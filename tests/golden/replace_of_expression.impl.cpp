@@ -171,7 +171,7 @@ void snk_h_top()
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg1_25_0);
     snakehead::shadow::unroot<11>(snk_roots_);
     // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-    H* snk_h_part_replaced_25_47 = snakehead::list<H*>{::snk::replace_of_expression::h}[0];
+    H* snk_h_part_replaced_25_47 = snakehead::list<H*>{::snk::replace_of_expression::h}.unchecked(0);
     snakehead::shadow::root<13>(snk_roots_, snk_h_part_replaced_25_47);
     H* snk_h_part_replaced_result_25_47 = snakehead::init_rooted(h_obj.make(),
                                                                  snakehead::init_rooted(snakehead::make<A>(), 9, ""),

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_decimal_eq_dynamic (std_decimal_eq_dynamic.py)
+imports decimal
+def $init() -> None: may raise ValueError, KeyError, IndexError, MemoryError, OverflowError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt, AttributeError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, decimal.DecimalException, decimal.Clamped, decimal.InvalidOperation, decimal.DivisionByZero, decimal.Inexact, decimal.Rounded, decimal.Subnormal, decimal.Overflow, decimal.Underflow, decimal.FloatOperation; may allocate
+def $start() -> None: may raise ValueError, KeyError, IndexError, MemoryError, OverflowError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt, AttributeError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, decimal.DecimalException, decimal.Clamped, decimal.InvalidOperation, decimal.DivisionByZero, decimal.Inexact, decimal.Rounded, decimal.Subnormal, decimal.Overflow, decimal.Underflow, decimal.FloatOperation; may allocate
+cpp-interface d2a27b5557a5201cb48ca19c34065890

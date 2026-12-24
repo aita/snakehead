@@ -7,7 +7,7 @@ class Quiet: heap
 def largest[T](xs: list[T]) -> T: may raise IndexError, KeyboardInterrupt, RecursionError; noalloc
 def same(x: i32) -> i32: may raise RecursionError; noalloc; escapes x
 def pick(n: int) -> int | str: may raise RecursionError; noalloc
-def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
-def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
-def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
 cpp-interface e736b4401bc8d78729a24a382c8e9548

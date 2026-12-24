@@ -28,8 +28,6 @@ let mark_of (ann : A.expr) =
   | A.Subscript ({ desc = A.Name n; _ }, t) -> Option.map (fun f -> (f, Some t)) (final n)
   | _ -> None
 
-let prefix = Names.hidden "class_"
-
 (* Which classes of the program's modules bind each name as a constant, and whether one of them has
    a base: a constant read through an object may be a subclass's only then. By the module's
    C++ name and the class. Lifetime: one program (Front.load_program resets it). *)
@@ -214,7 +212,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     end
     else begin
       let rec fresh k =
-        let h = prefix ^ c.cname ^ "_" ^ n ^ (if k = 0 then "" else "_" ^ string_of_int k) in
+        let h = Syntax.Made.name Syntax.Made.class_const ([ c.cname; n ] @ (if k = 0 then [] else [ string_of_int k ])) in
         if Hashtbl.mem taken h then fresh (k + 1) else h in
       let h = fresh 0 in
       Hashtbl.replace taken h ();

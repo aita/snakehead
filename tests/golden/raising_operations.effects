@@ -19,18 +19,18 @@ ldexp: may raise ValueError, OverflowError; noalloc
 isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
-fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 603 allocates a list
+fsum: may raise ValueError, OverflowError; may allocate: line 603 allocates a list
 factorial: may raise ValueError; may allocate: line 676 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 _gcd2: noraise; may allocate: line 682 makes an int that has no range (`def _gcd2(a: int, b: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 gcd: noraise; may allocate: line 690 makes an int that has no range (`_gcd2(g, a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _bit_length: noraise; noalloc
 isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 751 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError; may allocate: line 751 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [raising_operations.py]
 op: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 13 allocates a str
 mid: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 79 allocates a list
-direct: may raise OverflowError, ValueError, IndexError, KeyError; may allocate: line 94 allocates a list
-main: may raise KeyError, ValueError, IndexError; may allocate: line 112 calls mid, which allocates a list (line 79)
-$init: may raise ValueError, KeyError, IndexError; may allocate: line 124 calls main, which calls mid, which allocates a list (line 79)
-$start: may raise ValueError, KeyError, IndexError; may allocate: line 4 calls $init, which calls main, which calls mid, which allocates a list (line 79)
+direct: may raise OverflowError, ValueError, KeyError; may allocate: line 94 allocates a list
+main: may raise KeyError, ValueError; may allocate: line 112 calls mid, which allocates a list (line 79)
+$init: may raise ValueError, KeyError; may allocate: line 124 calls main, which calls mid, which allocates a list (line 79)
+$start: may raise ValueError, KeyError; may allocate: line 4 calls $init, which calls main, which calls mid, which allocates a list (line 79)

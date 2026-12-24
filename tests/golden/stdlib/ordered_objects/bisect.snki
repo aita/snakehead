@@ -6,4 +6,4 @@ def bisect_left[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise 
 def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, RecursionError, IndexError; may allocate; escapes lo
 def _bisect_right_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> int: may raise ValueError, RecursionError, IndexError; may allocate; escapes x, lo
 def _bisect_left_objects[T](a: list[T], x: T, lo: int, hi: int | None, less: Callable[[T, T], bool]) -> int: may raise ValueError, RecursionError, IndexError; may allocate; escapes x, lo
-cpp-interface 39171701885d89e75ad181a7a3e997c9
+cpp-interface acf84bb231e95e035323ed4bdcbddfcd

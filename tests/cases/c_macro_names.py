@@ -36,7 +36,23 @@ class INTPTR_MAX(CLOCK_REALTIME):
     pass
 
 
+# MSVC's own keywords, which it knows with one underscore too
+def _leave(_try: int, _finally: int = 2) -> int:
+    _int64 = _try + _finally
+    return _int64
+
+
+class _Based:
+    def __init__(self, _super: int) -> None:
+        self._asm = _super
+        self._except = [_super]
+
+    def _raise(self, _inline: int) -> int:
+        return self._asm + _inline + self._except[0]
+
+
 def main() -> None:
+    print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
     print(M_PI, DBL_MAX, EINVAL, SEEK_SET, PATH_MAX)
     print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
     c = CLOCK_REALTIME(5)

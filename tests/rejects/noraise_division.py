@@ -1,4 +1,4 @@
-# error: 7:12: ratio is claimed @noraise (line 5), but this may raise ZeroDivisionError
+# error: 7:12: ratio is claimed @noraise (line 5), but this may raise ZeroDivisionError: `b != 0` is not proven
 from snakehead.pragma import noraise
 
 

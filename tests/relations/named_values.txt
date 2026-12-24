@@ -1,0 +1,30 @@
+line 24, in reassigned: xs[i]: neither `i >= 0` nor `i < len(xs)` is proven
+line 34, in in_a_loop: xs[i]: `i >= 0` is not proven
+line 48, in two_names: zs[2]: `len(zs) >= 3` is not proven
+line 62, in given_away: ys[2]: `len(ys) >= 3` is not proven (line 60 calls shrink)
+line 72, in maybe_not: xs[i]: `i < len(xs)` is not proven
+5 of 8 list indexes keep their bounds check
+line 8, in drained: 0 <= n - 1
+    h1: 1 <= len(xs)
+    h2: len(xs) <= 0
+    s1 = h1 + h2
+line 9, in drained: 0 < len(xs)
+    h1: 1 <= len(xs)
+    h2: len(xs) <= 0
+    s1 = h1 + h2
+line 15, in tested: 0 <= j
+    h1: 0 <= i
+    h2: i + 2 <= 0
+    s1 = h1 + h2
+line 15, in tested: j < len(xs)
+    h1: i + 2 <= len(xs)
+    h2: len(xs) <= i + 1
+    s1 = h1 + h2
+line 15, in tested: 0 <= j - 1
+    h1: 0 <= i
+    h2: i + 1 <= 0
+    s1 = h1 + h2
+line 15, in tested: j - 1 < len(xs)
+    h1: i + 2 <= len(xs)
+    h2: len(xs) <= i
+    s1 = h1 + h2

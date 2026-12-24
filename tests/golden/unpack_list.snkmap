@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file unpack_list.cppm unpack_list.py
+0 48 main()
+20 8 class Point:
+file unpack_list.impl.cpp unpack_list.py
+0 48 main()
+21 9 def __init__(self, text: str) -> None:
+29 10 self.x, self.y = text.split(",")
+f 22 47 9 __init__
+63 4 def pair(s: str) -> tuple[str, ...]:
+71 5 return tuple(s.split("="))
+f 64 77 4 pair
+80 13 def main() -> None:
+105 14 a, b = "x y".split()
+122 15 print(a, b)
+126 16 k, v = pair("key=value")
+143 17 print(k, v)
+147 18 p = Point("1,2")
+151 19 print(p.x + p.y)
+153 20 one, two, three = [n * n for n in range(1, 4)]
+177 21 print(one + two + three)
+180 22 a, b = b, a
+185 23 print(a, b)
+189 24 for left, right in [["a", "b"], ["c", "d"]]:
+214 25 print(left + right)
+220 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
+262 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
+304 28 x, (y, z) = "head", ["t1", "t2"]
+326 29 print(x, y, z)
+331 30 for text in ["1", "1,2", "1,2,3"]:
+342 31 try:
+345 32 i, j = text.split(",")
+361 33 print(i, j)
+l 343 364
+366 35 print(e)
+l 365 367
+368 31 try:
+369 36 try:
+373 37 i, j = tuple(text.split(","))
+393 38 print(i, j)
+l 370 396
+398 40 print(e)
+l 397 399
+402 36 try:
+405 41 try:
+409 42 print([m + n for m, n in [[1, 2], [3]]])
+l 406 441
+443 44 print(e)
+l 442 445
+446 41 try:
+f 81 447 13 main

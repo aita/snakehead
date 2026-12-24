@@ -84,6 +84,7 @@ from hir import (
     UnionGet,
     Unpack,
     While,
+    Widen,
     With,
     Yield,
     YieldFrom,
@@ -158,7 +159,7 @@ def gives_back(x: Expr) -> list[Expr]:
             return [a, b]
         case BoolOp(xs):
             return xs
-        case Test("to_union" | "widen_union", y) | UnionCast(y) | UnionGet(y) | NotNone(y) | NarrowedAs(y):
+        case Test("to_union" | "widen_union", y) | UnionCast(y) | UnionGet(y) | NotNone(y) | NarrowedAs(y) | Widen(y):
             return [y]
         case Call(CBuiltin(Builtin("any_box" | "any_get" | "narrow")), [y]):
             return [y]  # an object boxed as Any, or read back from one, is the same object

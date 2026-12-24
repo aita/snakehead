@@ -250,6 +250,8 @@ void result_overflow()
 
 const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
 const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
+const GcType CGuard::gc_type = heap_type<CGuard, &CGuard::finalize>();
+const Descriptor CGuard::descriptor = snakehead::detail::runtime_descriptor<CGuard>("_cffi_backend.CGuard");
 const GcType Lent::gc_type = heap_type<Lent, &Lent::finalize>();
 const Descriptor Lent::descriptor = snakehead::detail::runtime_descriptor<Lent>("_cffi_backend.Lent");
 const GcType Handle::gc_type = heap_type<Handle, &Handle::finalize>();
@@ -300,6 +302,23 @@ void CMemory::finalize(Object* o) noexcept
     CMemory* m = static_cast<CMemory*>(o);
     std::free(m->block);
     outside.live -= static_cast<std::int64_t>(m->bytes);
+}
+
+void CGuard::finalize(Object* o) noexcept
+{
+    CGuard* g = static_cast<CGuard*>(o);
+    if (g->destroy.call != nullptr)
+        g->destroy.call(g->destroy.function, g->data);
+}
+
+CData* Destructor::operator()(const CData* c) const
+{
+    CGuard* g = make<CGuard>();
+    g->owner = snakehead::stored_new(g, c->owner);
+    CData* d = make_cdata(*c->type, c->data, c->length, g);
+    g->data = c->data;
+    g->destroy = *this;   // (last: nothing after it can fail and run it twice)
+    return d;
 }
 
 void Lent::finalize(Object* o) noexcept
@@ -820,6 +839,19 @@ void move_bytes(void* to, const void* from, Int n)
         return raise_kind(FaultKind::ValueError, "negative size");
     if (n.sign() > 0)
         std::memmove(to, from, static_cast<std::size_t>(n.value()));
+}
+
+void move_bytes(const bytearray& to, const void* from, Int n)
+{
+    bool fits = false;
+    if (n.sign() >= 0) {
+        const LockedWrite hold(to.object());
+        fits = n <= Int(static_cast<std::int64_t>(to.object()->items.size()));
+        if (fits && n.sign() > 0)
+            std::memmove(to.object()->items.begin(), from, static_cast<std::size_t>(n.value()));
+    }
+    if (!fits)
+        raise_kind(FaultKind::ValueError, n.sign() < 0 ? "negative size" : "memmove() past the end of a bytearray");
 }
 
 Buffer* buffer(const CData* c, Int size)

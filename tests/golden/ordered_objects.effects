@@ -28,7 +28,7 @@ largest_by: may raise IndexError, ValueError; may allocate: line 94 allocates a 
 clamp: may raise ValueError; noalloc
 same: noraise; noalloc
 Sorted.__init__: noraise; may allocate: line 112 allocates a list
-Sorted.add: may raise ValueError, IndexError; may allocate: line 116 makes an int that has no range (`i` has no range), which may be a big int, which allocates
+Sorted.add: may raise ValueError, IndexError; may allocate: line 118 grows a list, which can allocate
 Sorted.top: may raise IndexError, ValueError; noalloc
 Range.__init__: noraise; noalloc
 Range.has: may raise ValueError; noalloc

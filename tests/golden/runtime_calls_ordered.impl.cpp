@@ -43,8 +43,8 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
-    ::snk::runtime_calls_ordered::LOG.set(0,
-                                          snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 3, snakehead::Int(1)));
+    ::snk::runtime_calls_ordered::LOG.set_unchecked(0,
+                                                    snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 3, snakehead::Int(1)));
     return x == other->x;
 }
 
@@ -55,8 +55,8 @@ snakehead::Int K::hash_()
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
-    ::snk::runtime_calls_ordered::LOG.set(0,
-                                          snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 5, snakehead::Int(2)));
+    ::snk::runtime_calls_ordered::LOG.set_unchecked(0,
+                                                    snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 5, snakehead::Int(2)));
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
 }
 
@@ -120,7 +120,7 @@ void main()
     snakehead::print("b", ::snk::runtime_calls_ordered::LOG);
     snakehead::shadow::safe_point();
     // L31: print("c", both(LOG[0], d == e), LOG)
-    snakehead::Int a = ::snk::runtime_calls_ordered::LOG[0];
+    snakehead::Int a = ::snk::runtime_calls_ordered::LOG.unchecked(0);
     snakehead::shadow::root<5>(snk_roots_, a);
     bool b = snakehead::py_eq(d, e);
     snakehead::shadow::root<1>(snk_roots_, d);
@@ -167,7 +167,7 @@ void main()
     snakehead::print("f", ::snk::runtime_calls_ordered::LOG);
     snakehead::shadow::safe_point();
     // L37: print("g", LOG[0] + d[K(3)], LOG)
-    snakehead::Int tmp_3 = ::snk::runtime_calls_ordered::LOG[0];
+    snakehead::Int tmp_3 = ::snk::runtime_calls_ordered::LOG.unchecked(0);
     snakehead::shadow::root<12>(snk_roots_, tmp_3);
     K* k_7 = snakehead::init(snakehead::make<K>(), 3);
     SNK_CHECK(37);

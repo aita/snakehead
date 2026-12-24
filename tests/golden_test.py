@@ -71,10 +71,8 @@ def reserved_identifiers(text: str) -> set[str]:
 def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     """Where a generated file is kept: a standard module's (stdlib/) under the program's name in
     stdlib/, since each program reaches other parts of it."""
-    stem = name.split(".")[0]
-    stem = stem.removesuffix("_") if (ROOT / "stdlib" / (stem.removesuffix("_") + ".py")).exists() else stem   # (operator_: a C++ keyword)
-    top = stem.split(".")[0]   # (json.decoder: of the package json)
-    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / top).is_dir()):
+    stem = name.split(".")[0].rstrip("_")   # (errno_, struct_: a module named as a macro of C's or a word of C++; json.decoder: of json)
+    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / stem).is_dir()):
         return golden_dir / "stdlib" / program / name
     return golden_dir / name
 

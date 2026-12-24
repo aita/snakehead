@@ -17,8 +17,8 @@ import snakehead;
 
 export namespace snk::decorators_values {
 
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_inc_2{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_inc_3{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_incZd_2{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_incZd_3{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> inc{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> fib{};
 inline snakehead::fn<snakehead::str(snakehead::Int)> s{};
@@ -141,8 +141,8 @@ SNK_SMALL void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_inc_2);
-    snakehead::trace(snk_h_tracer, _decorated_inc_3);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_incZd_2);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_incZd_3);
     snakehead::trace(snk_h_tracer, inc);
     snakehead::trace(snk_h_tracer, fib);
     snakehead::trace(snk_h_tracer, s);

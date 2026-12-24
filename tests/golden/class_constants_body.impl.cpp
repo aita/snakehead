@@ -43,7 +43,7 @@ snakehead::list<snakehead::Int> A::snk_h_get0_c()
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 4};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER_LEAF();
-    return ::snk::class_constants_body::snk_h_class_A_c;
+    return ::snk::class_constants_body::snk_h_class_AZd_c;
 }
 
 // L4: class A:
@@ -61,7 +61,7 @@ snakehead::list<snakehead::Int> B::snk_h_get0_c()
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 18};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER_LEAF();
-    return ::snk::class_constants_body::snk_h_class_B_c;
+    return ::snk::class_constants_body::snk_h_class_BZd_c;
 }
 
 // L18: class B(A):
@@ -79,23 +79,23 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "class_constants_body.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::class_constants_body::snk_h_class_A_c = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{A::a,
-                                                                                                                                             A::b});
-    ::snk::class_constants_body::snk_h_class_A_d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>(snakehead::dict<snakehead::str,
-                                                                                                                                              snakehead::list<snakehead::Int>>{{"k", ::snk::class_constants_body::snk_h_class_A_c}});
-    ::snk::class_constants_body::snk_h_class_A_e = snakehead::stored_global<snakehead::Int>(snakehead::len(::snk::class_constants_body::snk_h_class_A_c).value() + A::a);
+    ::snk::class_constants_body::snk_h_class_AZd_c = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{A::a,
+                                                                                                                                               A::b});
+    ::snk::class_constants_body::snk_h_class_AZd_d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>(snakehead::dict<snakehead::str,
+                                                                                                                                                snakehead::list<snakehead::Int>>{{"k", ::snk::class_constants_body::snk_h_class_AZd_c}});
+    ::snk::class_constants_body::snk_h_class_AZd_e = snakehead::stored_global<snakehead::Int>(snakehead::len(::snk::class_constants_body::snk_h_class_AZd_c).value() + A::a);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::shadow::ErasedWide, A*);
-    ::snk::class_constants_body::snk_h_class_A_f = snakehead::stored_global<snakehead::str>(snakehead::format(A::a,
-                                                                                                              ::snk::class_constants_body::snk_h_class_A_c));
+    ::snk::class_constants_body::snk_h_class_AZd_f = snakehead::stored_global<snakehead::str>(snakehead::format(A::a,
+                                                                                                                ::snk::class_constants_body::snk_h_class_AZd_c));
     snakehead::shadow::safe_point();
-    ::snk::class_constants_body::snk_h_class_A_h = snakehead::stored_global<snakehead::Int>(A::a > 0 ? snakehead::Int(-A::a) : snakehead::Int(A::a));
-    ::snk::class_constants_body::snk_h_class_A_u = snakehead::stored_global<snakehead::str>(snakehead::str("xy") * 2);
+    ::snk::class_constants_body::snk_h_class_AZd_h = snakehead::stored_global<snakehead::Int>(A::a > 0 ? snakehead::Int(-A::a) : snakehead::Int(A::a));
+    ::snk::class_constants_body::snk_h_class_AZd_u = snakehead::stored_global<snakehead::str>(snakehead::str("xy") * 2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_15_8;
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_15_8);
     {
-        auto&& snk_held_1 = ::snk::class_constants_body::snk_h_class_A_c;
+        auto&& snk_held_1 = ::snk::class_constants_body::snk_h_class_AZd_c;
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (snakehead::Int snk_h_v_x_15_8 : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_15_8);
@@ -104,9 +104,9 @@ void snk_h_top()
             snk_h_comp_15_8.append(snk_h_v_x_15_8 + 1);
         }
     }
-    ::snk::class_constants_body::snk_h_class_A_v = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_15_8);
+    ::snk::class_constants_body::snk_h_class_AZd_v = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_15_8);
     snakehead::shadow::unroot<0>(snk_roots_);
-    ::snk::class_constants_body::snk_h_class_B_c = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::class_constants_body::snk_h_class_A_c + snakehead::list<snakehead::Int>{9});
+    ::snk::class_constants_body::snk_h_class_BZd_c = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::class_constants_body::snk_h_class_AZd_c + snakehead::list<snakehead::Int>{9});
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<A*>{snakehead::make<A>(), snakehead::make<B>()};
@@ -123,18 +123,18 @@ void snk_h_top()
             bool snk_h_get0_t_1 = ::snk::class_constants_body::o->snk_h_get0_t();
             SNK_CHECK(24);
             snakehead::print(A::a, A::b, snk_h_get0_c_1,
-                             ::snk::class_constants_body::snk_h_class_A_d,
-                             ::snk::class_constants_body::snk_h_class_A_e,
-                             ::snk::class_constants_body::snk_h_class_A_f,
-                             ::snk::class_constants_body::snk_h_class_A_h, snk_h_get0_t_1, "xy",
-                             ::snk::class_constants_body::snk_h_class_A_u,
-                             ::snk::class_constants_body::snk_h_class_A_v);
+                             ::snk::class_constants_body::snk_h_class_AZd_d,
+                             ::snk::class_constants_body::snk_h_class_AZd_e,
+                             ::snk::class_constants_body::snk_h_class_AZd_f,
+                             ::snk::class_constants_body::snk_h_class_AZd_h, snk_h_get0_t_1, "xy",
+                             ::snk::class_constants_body::snk_h_class_AZd_u,
+                             ::snk::class_constants_body::snk_h_class_AZd_v);
         }
     }
-    ::snk::class_constants_body::snk_h_class_A_c.append(5);
-    snakehead::print(::snk::class_constants_body::snk_h_class_A_d["k"],
-                     ::snk::class_constants_body::snk_h_class_B_c,
-                     ::snk::class_constants_body::snk_h_class_A_d);
+    ::snk::class_constants_body::snk_h_class_AZd_c.append(5);
+    snakehead::print(::snk::class_constants_body::snk_h_class_AZd_d["k"],
+                     ::snk::class_constants_body::snk_h_class_BZd_c,
+                     ::snk::class_constants_body::snk_h_class_AZd_d);
     snakehead::shadow::safe_point();
 }
 

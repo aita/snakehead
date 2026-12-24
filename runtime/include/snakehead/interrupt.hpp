@@ -38,11 +38,14 @@ SNAKEHEAD_EXPORT namespace snakehead {
 namespace detail {
 
 // The interrupt state, shared by every thread: 0 while there is nothing to do, which is all a
-// safe point tests. Bits: a request is waiting; a poll callback is set.
+// safe point tests. Bits: a request is waiting; a poll callback is set; a write to the standard output
+// failed (print() returns nothing, so its OSError is raised at the next safe point: text.cpp).
 // Also, in a program with threads: the shared heap's collector asks every thread to stop at its
 // next stopping point (interrupt_stop), or for the mark of its own region of one that may be in a
 // loop that allocates nothing (interrupt_mark; threads.hpp).
-enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u };
+enum : std::uint32_t {
+    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u
+};
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
 // signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
@@ -59,6 +62,12 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD bool safepoint_slow();
 // what the loop's function holds in a frame.
 SNAKEHEAD_COLD void loop_stop();
 #endif
+
+// The errno of the first write to a standard stream (1 stdout, 2 stderr) that failed since the last
+// call, 0 for none (text.cpp).
+int take_output_error(int which);
+extern std::atomic<bool> output_errors_raise;   // set_stand_alone
+BaseException* system_error(int code);   // OSError(code, its text), of the subclass it has
 
 }  // namespace detail
 
@@ -108,7 +117,12 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
     return true;
 }
 
-// The depth count of a function's entry (enter(), errors.hpp) with its safe point.
+// A safe point that a module of stdlib/ takes itself, whose functions have none of their own: after a
+// call of the system that a signal interrupted, before it is made again (io; PEP 475).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void check_signals() { static_cast<void>(safepoint()); }
+
+// The depth count of a function's entry (enter(), errors.hpp) with its safe point: the one branch
+// taken out of line tells the two apart.
 [[nodiscard]] SNAKEHEAD_INLINE bool enter_and_poll()
 {
     Context& c = ctx();
@@ -167,6 +181,15 @@ SNAKEHEAD_INLINE std::int64_t range_block_end(std::int64_t i, std::int64_t stop,
 // A stand-alone program's handler of SIGINT (the console's Ctrl+C on Windows): run_main installs
 // it. Nothing on WebAssembly.
 void catch_sigint();
+
+// A stand-alone program (run_main, the register VM's program), as CPython sets itself up: a write to a
+// pipe nobody reads gives EPIPE (BrokenPipeError), not a SIGPIPE that ends the process, and an error of
+// the standard output is raised in the program. Never in a host's process, whose signals are its own.
+void set_stand_alone();
+
+// The program's end: the standard output flushed; [status], or CPython's 120 with a line on stderr if it
+// could not be written.
+int finish_output(int status);
 
 namespace detail {
 // run_main's status after an uncaught KeyboardInterrupt (its report written), as CPython's: the

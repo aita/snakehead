@@ -18,7 +18,6 @@
 #include <vector>
 #endif
 
-#include "any.hpp"
 #include "core.hpp"
 #include "list.hpp"
 #include "str.hpp"
@@ -920,9 +919,6 @@ template <>
 inline constexpr bool key_runs_code<bytes> = false;
 }  // namespace detail
 
-// boxed as an Any (dynamic code); an empty bytes has no object
-inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
-inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)
@@ -966,6 +962,10 @@ inline str unicode_error_encode_object(const UnicodeError* e)
     return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->object_));
 }
 
+// What sys.stdout.buffer and sys.stderr.buffer write ([which]: 1 or 2; stdlib/io.py)
+// (their results: 0, or a negative errno)
+Int write_output(Int which, const bytes& data);
+Int flush_output(Int which);
 // n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder

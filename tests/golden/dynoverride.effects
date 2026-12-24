@@ -54,8 +54,8 @@ V.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError,
 V.$own_6___lt___V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 89 runs a dynamic operation, which may do anything
 V.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 91 calls V.$own_7___add___V, which runs a dynamic operation, which may do anything (line 92)
 V.$own_7___add___V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 92 runs a dynamic operation, which may do anything
-X.pair: may raise TypeError; noalloc
-X.$own_4_pair_X: noraise; noalloc
+X.pair: may raise TypeError; may allocate: line 96 calls X.$own_4_pair_X, which makes an object of what it stores as Any, which allocates (line 97)
+X.$own_4_pair_X: noraise; may allocate: line 97 makes an object of what it stores as Any, which allocates
 X.names: may raise TypeError; may allocate: line 99 calls X.$own_5_names_X, which allocates a list (line 100)
 X.$own_5_names_X: noraise; may allocate: line 100 allocates a list
 X.off: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 102 runs a dynamic operation, which may do anything

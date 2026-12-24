@@ -16,6 +16,7 @@ let error = Syntax.Diag.error
 let rec hashed_as_cpython = function
   | TInt | TFloat | TBool | TStr | TBytes | TFixed _ | TNone -> true
   | TLiteral (b, _) -> hashed_as_cpython b
+  | TMaybe t -> hashed_as_cpython (or_none t)
   | TTuple ts | TUnion ts -> List.for_all hashed_as_cpython ts
   | TFrozenSet t -> hashed_as_cpython t
   | _ -> false
@@ -44,6 +45,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> true
     | TLiteral (b, _) -> ok b
+    | TMaybe t -> ok (or_none t)
     | TFixed _ -> true
     | TClass c when find_method c "__repr__" <> None ->   (* its own __repr__ is its repr_ *)
       if List.exists has_type_var c.targs then ignore (Type_args.show ());
@@ -347,6 +349,7 @@ let eq_comparable t =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b
+    | TMaybe t -> ok (or_none t)
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
@@ -389,7 +392,7 @@ let rec mark_compared (t : ty) =
           d.compared <- true;
           List.iter (fun f -> mark_compared f.fty) (dc_fields d)
         end) (subtree (eq_root k))
-  | TList t | TTupleOf t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
+  | TList t | TTupleOf t | TOptional t | TMaybe t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
   | _ -> ()

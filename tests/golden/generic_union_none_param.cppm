@@ -82,7 +82,7 @@ template <class T> T lst(std::variant<snakehead::list<T>, std::monostate> xs, T 
     if (xs.index() == 1 || snakehead::len(*std::get_if<0>(&xs)) == 0) {
         return d;
     }
-    return (*std::get_if<0>(&xs))[0];
+    return (*std::get_if<0>(&xs)).unchecked(0);
 }
 
 // L20: def maybe(n: int) -> int | None:

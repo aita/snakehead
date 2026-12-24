@@ -34,6 +34,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic type and every virtual call the base's version.
   - The rule has no exception and no trigger analysis: a class whose `__init__` only sets
     fields is made the same way (one more inlined call per object).
+  - Until every new field is assigned, `__init__` uses `self` only for the fields it has assigned
+    already, and to give a field the object itself (`self.next = self`, a ring of one).
   - A field may then be read before it is set: one a subclass's `__init__` assigns after
     `super().__init__()`, where the base's construction lets `self` be seen (a method called on
     it, `self` passed on or stored, a dataclass's `__post_init__`), can be read by an override
@@ -61,7 +63,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     other faults keep the general rule (an operand that can fault is ordered against operands
     with effects, not against other faults), so of two other faults in one expression either
     may be the one reported.
-  - Value structs (frozen dataclasses of value fields, value NamedTuples) are aggregates built
+  - Value structs (frozen dataclasses of value fields, value NamedTuples; a dynamic module's
+    are heap objects; a typed module's goes into an `Any` of a program with dynamic code in an object of its
+    own, `snakehead::ValueBox`, and is copied out of it) are aggregates built
     with braces: no class derives from one, it has no virtual methods, and `__post_init__` in a
     frozen dataclass is not supported yet (it would run as an `init_` of its own then). Host
     code making an object of a script class makes it in two phases too
@@ -347,7 +351,17 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
     ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
     (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
-  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, an in-place
+  - **Iterator classes**: a class with a `__next__` is iterated by loops, comprehensions, `list()`,
+    `sum()` and the like, and where an `Iterator[T]` is expected (`return self` in an
+    `__iter__(self) -> Iterator[T]`); its `__iter__` may be annotated with the class itself.
+    `next(o)` calls `__next__`, and `next(o, default)` catches its StopIteration. Compiled code walks
+    a generator, so the class gets one more method, which calls `__next__` until it raises
+    StopIteration (`Syntax.Iterclass`); a traceback does not show it. One difference: `iter(o) is o`
+    is False where `iter(o)` is that generator. Not in dynamic code, which calls `__next__` itself.
+    Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
+  - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
+    int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
+  - Not yet: `in` through `__iter__` or `__getitem__`, slices, an in-place
     operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.

@@ -7,8 +7,9 @@ others that CPython computes with exact fractions are computed exactly here too 
 Snakehead: the data are floats. Of ints, a result is a float where CPython may give an int
 (mean, median, variance), and ints past 2**53 are rounded first; no Fraction or Decimal data.
 mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
-hashable value. Not there: NormalDist, median_grouped, kde and kde_random. The exact sums need
-ints of any size (not the build with --no-bigint).
+hashable value. Not there: kde and kde_random. A NormalDist is not pickled, and a number cannot
+stand left of one while typed classes have no __radd__ (write `d + 5`, not `5 + d`). The exact sums need
+ints of any size (not a build with --int 64 or 32).
 
 The functions' docstrings are CPython 3.14's Lib/statistics.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -17,13 +18,14 @@ Changes: written for floats, the exact sums with ints; a note where Snakehead is
 """
 
 import math
+import random
 from collections.abc import Iterable
 from typing import NamedTuple
 
 from snakehead.types import Ordered
 
-__all__ = ["LinearRegression", "StatisticsError", "correlation", "covariance", "fmean", "geometric_mean",
-           "harmonic_mean", "linear_regression", "mean", "median", "median_high", "median_low", "mode",
+__all__ = ["LinearRegression", "NormalDist", "StatisticsError", "correlation", "covariance", "fmean", "geometric_mean",
+           "harmonic_mean", "linear_regression", "mean", "median", "median_grouped", "median_high", "median_low", "mode",
            "multimode", "pstdev", "pvariance", "quantiles", "stdev", "variance"]
 
 
@@ -71,6 +73,26 @@ def median_high[T: Ordered](data: Iterable[T]) -> T:
     if n == 0:
         raise StatisticsError("no median for empty data")
     return values[n // 2]
+
+
+def median_grouped(data: Iterable[float], interval: float = 1.0) -> float:
+    """Estimates the median for numeric data binned around the midpoints
+    of consecutive, fixed-width intervals.
+    """
+    values = sorted(_floats(data))
+    n = len(values)
+    if n == 0:
+        raise StatisticsError("no median for empty data")
+    # the midpoint of the class interval, and where its values are in the data
+    x = values[n // 2]
+    i = 0
+    while i < n and values[i] < x:
+        i += 1
+    j = i
+    while j < n and not x < values[j]:
+        j += 1
+    low = x - interval / 2.0  # the lower limit of the median interval
+    return low + interval * (n / 2 - i) / (j - i)
 
 
 def mode[T: (int, float, str, bool)](data: Iterable[T]) -> T:
@@ -658,3 +680,226 @@ def quantiles(data: Iterable[float], *, n: int = 4, method: str = "exclusive") -
             result.append((values[j - 1] * (n - delta) + values[j] * delta) / n)
         return result
     raise ValueError(f"Unknown method: {method!r}")
+
+
+_SQRT2 = math.sqrt(2.0)
+
+
+def _normal_dist_inv_cdf(p: float, mu: float, sigma: float) -> float:
+    # There is no closed-form solution to the inverse CDF for the normal
+    # distribution, so we use a rational approximation instead:
+    # Wichura, M.J. (1988). "Algorithm AS241: The Percentage Points of the
+    # Normal Distribution".  Applied Statistics. Blackwell Publishing. 37
+    # (3): 477–484. doi:10.2307/2347330. JSTOR 2347330.
+    q = p - 0.5
+
+    if math.fabs(q) <= 0.425:
+        r = 0.180625 - q * q
+        # Hash sum: 55.88319_28806_14901_4439
+        num = (((((((2.50908_09287_30122_6727e+3 * r +
+                     3.34305_75583_58812_8105e+4) * r +
+                     6.72657_70927_00870_0853e+4) * r +
+                     4.59219_53931_54987_1457e+4) * r +
+                     1.37316_93765_50946_1125e+4) * r +
+                     1.97159_09503_06551_4427e+3) * r +
+                     1.33141_66789_17843_7745e+2) * r +
+                     3.38713_28727_96366_6080e+0) * q
+        den = (((((((5.22649_52788_52854_5610e+3 * r +
+                     2.87290_85735_72194_2674e+4) * r +
+                     3.93078_95800_09271_0610e+4) * r +
+                     2.12137_94301_58659_5867e+4) * r +
+                     5.39419_60214_24751_1077e+3) * r +
+                     6.87187_00749_20579_0830e+2) * r +
+                     4.23133_30701_60091_1252e+1) * r +
+                     1.0)
+        x = num / den
+        return mu + (x * sigma)
+
+    r = p if q <= 0.0 else 1.0 - p
+    r = math.sqrt(-math.log(r))
+    if r <= 5.0:
+        r = r - 1.6
+        # Hash sum: 49.33206_50330_16102_89036
+        num = (((((((7.74545_01427_83414_07640e-4 * r +
+                     2.27238_44989_26918_45833e-2) * r +
+                     2.41780_72517_74506_11770e-1) * r +
+                     1.27045_82524_52368_38258e+0) * r +
+                     3.64784_83247_63204_60504e+0) * r +
+                     5.76949_72214_60691_40550e+0) * r +
+                     4.63033_78461_56545_29590e+0) * r +
+                     1.42343_71107_49683_57734e+0)
+        den = (((((((1.05075_00716_44416_84324e-9 * r +
+                     5.47593_80849_95344_94600e-4) * r +
+                     1.51986_66563_61645_71966e-2) * r +
+                     1.48103_97642_74800_74590e-1) * r +
+                     6.89767_33498_51000_04550e-1) * r +
+                     1.67638_48301_83803_84940e+0) * r +
+                     2.05319_16266_37758_82187e+0) * r +
+                     1.0)
+    else:
+        r = r - 5.0
+        # Hash sum: 47.52583_31754_92896_71629
+        num = (((((((2.01033_43992_92288_13265e-7 * r +
+                     2.71155_55687_43487_57815e-5) * r +
+                     1.24266_09473_88078_43860e-3) * r +
+                     2.65321_89526_57612_30930e-2) * r +
+                     2.96560_57182_85048_91230e-1) * r +
+                     1.78482_65399_17291_33580e+0) * r +
+                     5.46378_49111_64114_36990e+0) * r +
+                     6.65790_46435_01103_77720e+0)
+        den = (((((((2.04426_31033_89939_78564e-15 * r +
+                     1.42151_17583_16445_88870e-7) * r +
+                     1.84631_83175_10054_68180e-5) * r +
+                     7.86869_13114_56132_59100e-4) * r +
+                     1.48753_61290_85061_48525e-2) * r +
+                     1.36929_88092_27358_05310e-1) * r +
+                     5.99832_20655_58879_37690e-1) * r +
+                     1.0)
+
+    x = num / den
+    if q < 0.0:
+        x = -x
+
+    return mu + (x * sigma)
+
+
+class NormalDist:
+    "Normal distribution of a random variable"
+
+    def __init__(self, mu: float = 0.0, sigma: float = 1.0) -> None:
+        "NormalDist where mu is the mean and sigma is the standard deviation."
+        if sigma < 0.0:
+            raise StatisticsError("sigma must be non-negative")
+        self._mu = mu
+        self._sigma = sigma
+
+    @classmethod
+    def from_samples(cls, data: Iterable[float]) -> "NormalDist":
+        "Make a normal distribution instance from sample data."
+        values = _floats(data)
+        if len(values) < 2:
+            raise StatisticsError("stdev requires at least two data points")
+        return NormalDist(mean(values), stdev(values))
+
+    def samples(self, n: int, *, seed: int | None = None) -> list[float]:
+        "Generate *n* samples for a given mean and standard deviation."
+        if seed is not None:
+            rnd = random.Random(seed)
+            return [_normal_dist_inv_cdf(rnd.random(), self._mu, self._sigma) for _ in range(n)]
+        return [_normal_dist_inv_cdf(random.random(), self._mu, self._sigma) for _ in range(n)]
+
+    def pdf(self, x: float) -> float:
+        "Probability density function.  P(x <= X < x+dx) / dx"
+        variance = self._sigma * self._sigma
+        if not variance:
+            raise StatisticsError("pdf() not defined when sigma is zero")
+        diff = x - self._mu
+        return math.exp(diff * diff / (-2.0 * variance)) / math.sqrt(math.tau * variance)
+
+    def cdf(self, x: float) -> float:
+        "Cumulative distribution function.  P(X <= x)"
+        if not self._sigma:
+            raise StatisticsError("cdf() not defined when sigma is zero")
+        return 0.5 * math.erfc((self._mu - x) / (self._sigma * _SQRT2))
+
+    def inv_cdf(self, p: float) -> float:
+        """Inverse cumulative distribution function.  x : P(X <= x) = p"""
+        if p <= 0.0 or p >= 1.0:
+            raise StatisticsError("p must be in the range 0.0 < p < 1.0")
+        return _normal_dist_inv_cdf(p, self._mu, self._sigma)
+
+    def quantiles(self, n: int = 4) -> list[float]:
+        """Divide into *n* continuous intervals with equal probability."""
+        return [self.inv_cdf(i / n) for i in range(1, n)]
+
+    def overlap(self, other: "NormalDist") -> float:
+        """Compute the overlapping coefficient (OVL) between two normal distributions."""
+        x, y = self, other
+        # sort to assure commutativity
+        if y._sigma < x._sigma or (y._sigma == x._sigma and y._mu < x._mu):
+            x, y = y, x
+        x_var = x._sigma * x._sigma
+        y_var = y._sigma * y._sigma
+        if not x_var or not y_var:
+            raise StatisticsError("overlap() not defined when sigma is zero")
+        dv = y_var - x_var
+        dm = math.fabs(y._mu - x._mu)
+        if not dv:
+            return math.erfc(dm / (2.0 * x._sigma * _SQRT2))
+        a = x._mu * y_var - y._mu * x_var
+        b = x._sigma * y._sigma * math.sqrt(dm * dm + dv * math.log(y_var / x_var))
+        x1 = (a + b) / dv
+        x2 = (a - b) / dv
+        return 1.0 - (math.fabs(y.cdf(x1) - x.cdf(x1)) + math.fabs(y.cdf(x2) - x.cdf(x2)))
+
+    def zscore(self, x: float) -> float:
+        """Compute the Standard Score.  (x - mean) / stdev"""
+        if not self._sigma:
+            raise StatisticsError("zscore() not defined when sigma is zero")
+        return (x - self._mu) / self._sigma
+
+    @property
+    def mean(self) -> float:
+        "Arithmetic mean of the normal distribution."
+        return self._mu
+
+    @property
+    def median(self) -> float:
+        "Return the median of the normal distribution"
+        return self._mu
+
+    @property
+    def mode(self) -> float:
+        """Return the mode of the normal distribution"""
+        return self._mu
+
+    @property
+    def stdev(self) -> float:
+        "Standard deviation of the normal distribution."
+        return self._sigma
+
+    @property
+    def variance(self) -> float:
+        "Square of the standard deviation."
+        return self._sigma * self._sigma
+
+    def __add__(self, x2: "float | NormalDist") -> "NormalDist":
+        """Add a constant or another NormalDist instance."""
+        if isinstance(x2, NormalDist):
+            return NormalDist(self._mu + x2._mu, math.hypot(self._sigma, x2._sigma))
+        return NormalDist(self._mu + x2, self._sigma)
+
+    def __sub__(self, x2: "float | NormalDist") -> "NormalDist":
+        """Subtract a constant or another NormalDist instance."""
+        if isinstance(x2, NormalDist):
+            return NormalDist(self._mu - x2._mu, math.hypot(self._sigma, x2._sigma))
+        return NormalDist(self._mu - x2, self._sigma)
+
+    def __mul__(self, x2: float) -> "NormalDist":
+        """Multiply both mu and sigma by a constant."""
+        return NormalDist(self._mu * x2, self._sigma * math.fabs(x2))
+
+    def __truediv__(self, x2: float) -> "NormalDist":
+        """Divide both mu and sigma by a constant."""
+        return NormalDist(self._mu / x2, self._sigma / math.fabs(x2))
+
+    def __pos__(self) -> "NormalDist":
+        "Return a copy of the instance."
+        return NormalDist(self._mu, self._sigma)
+
+    def __neg__(self) -> "NormalDist":
+        "Negates mu while keeping sigma the same."
+        return NormalDist(-self._mu, self._sigma)
+
+    def __eq__(self, x2: object) -> bool:
+        "Two NormalDist objects are equal if their mu and sigma are both equal."
+        if not isinstance(x2, NormalDist):
+            return False
+        return self._mu == x2._mu and self._sigma == x2._sigma
+
+    def __hash__(self) -> int:
+        "NormalDist objects hash equal if their mu and sigma are both equal."
+        return hash((self._mu, self._sigma))
+
+    def __repr__(self) -> str:
+        return f"NormalDist(mu={self._mu!r}, sigma={self._sigma!r})"

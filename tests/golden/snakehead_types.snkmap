@@ -4,41 +4,41 @@ file heapq.cppm ../../stdlib/heapq.py
 49 40 if len(heap) == 0:
 51 41 raise IndexError("index out of range")  # CPython's _heapq message
 54 42 lastelt = heap.pop()
-57 43 if heap:
-58 44 returnitem = heap[0]
-60 45 heap[0] = lastelt
-61 46 _siftup(heap, 0)
-63 47 return returnitem
-65 48 return lastelt
-70 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-73 86 n = len(heap)
-76 87 for i in reversed(range(n // 2)):
-90 88 _siftup(heap, i)
-100 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-103 290 newitem = heap[pos]
-104 291 while pos > startpos:
-105 292 parentpos = (pos - 1) >> 1
-106 293 parent = heap[parentpos]
-107 294 if newitem < parent:
-108 295 heap[pos] = parent
-109 296 pos = parentpos
-110 297 continue
-112 298 break
-114 299 heap[pos] = newitem
-118 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-121 303 endpos = len(heap)
-122 304 startpos = pos
-123 305 newitem = heap[pos]
-124 306 childpos = 2 * pos + 1
-125 307 while childpos < endpos:
-126 308 rightpos = childpos + 1
-127 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-128 310 childpos = rightpos
-130 311 heap[pos] = heap[childpos]
-131 312 pos = childpos
-132 313 childpos = 2 * pos + 1
-134 314 heap[pos] = newitem
-138 315 _siftdown(heap, startpos, pos)
+56 43 if heap:
+57 44 returnitem = heap[0]
+59 45 heap[0] = lastelt
+60 46 _siftup(heap, 0)
+62 47 return returnitem
+64 48 return lastelt
+69 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+72 86 n = len(heap)
+75 87 for i in reversed(range(n // 2)):
+89 88 _siftup(heap, i)
+99 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+102 290 newitem = heap[pos]
+103 291 while pos > startpos:
+104 292 parentpos = (pos - 1) >> 1
+105 293 parent = heap[parentpos]
+106 294 if newitem < parent:
+107 295 heap[pos] = parent
+108 296 pos = parentpos
+109 297 continue
+111 298 break
+113 299 heap[pos] = newitem
+117 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+120 303 endpos = len(heap)
+121 304 startpos = pos
+122 305 newitem = heap[pos]
+123 306 childpos = 2 * pos + 1
+124 307 while childpos < endpos:
+125 308 rightpos = childpos + 1
+126 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+127 310 childpos = rightpos
+129 311 heap[pos] = heap[childpos]
+130 312 pos = childpos
+131 313 childpos = 2 * pos + 1
+133 314 heap[pos] = newitem
+134 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
 19 12 class Quiet:

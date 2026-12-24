@@ -317,7 +317,7 @@ void main()
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     snakehead::Int snk_h_print_arg0_76_4 = b->size;
     std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
-    Item* snk_h_print_arg2_76_4 = b->items[1];
+    Item* snk_h_print_arg2_76_4 = b->items.unchecked(1);
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();

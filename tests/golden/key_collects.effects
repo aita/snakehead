@@ -1,14 +1,14 @@
 Item.__init__: noraise; noalloc
 junk: noraise; may allocate: line 16 allocates a list
 text_key: noraise; may allocate: line 21 calls junk, which allocates a list (line 16)
-fresh: may raise ZeroDivisionError; may allocate: line 26 allocates a list
+fresh: noraise; may allocate: line 26 allocates a list
 names: noraise; may allocate: line 30 allocates a list
 with_capture: noraise; may allocate: line 34 allocates a list
 raising: may raise ValueError; may allocate: line 39 calls junk, which allocates a list (line 16)
 ordered: may raise ValueError, IndexError, ZeroDivisionError, MemoryError, OverflowError; may allocate: line 46 allocates a list
 adding: may raise IndexError, ZeroDivisionError; may allocate: line 50 makes a function value, which allocates
-rounds: may raise ZeroDivisionError, ValueError, IndexError; may allocate: line 66 calls fresh, which allocates a list (line 26)
-main: may raise ZeroDivisionError, ValueError, IndexError, MemoryError, OverflowError; may allocate: line 74 calls fresh, which allocates a list (line 26)
+rounds: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 66 calls fresh, which allocates a list (line 26)
+main: may raise ValueError, IndexError, ZeroDivisionError, MemoryError, OverflowError; may allocate: line 74 calls fresh, which allocates a list (line 26)
 lambda (line 35): may raise IndexError, ZeroDivisionError; may allocate: line 35 calls junk, which allocates a list (line 16)
 key (line 50): noraise; may allocate: line 52 calls junk, which allocates a list (line 16)
 lambda (line 68): noraise; may allocate: line 68 allocates a str

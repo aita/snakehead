@@ -1,0 +1,32 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+repeat: noraise; may allocate: line 75 is a generator, whose call allocates its frame
+chain: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 144 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
+_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
+_advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 359 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 365 resumes a generator, which may do anything
+product: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 450 allocates a list
+_product: noraise; may allocate: line 456 is a generator, whose call allocates its frame
+combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 522 allocates a list
+_combinations: may raise IndexError; may allocate: line 525 is a generator, whose call allocates its frame
+[enum_as_iterable.py]
+pair: may raise MemoryError, OverflowError; may allocate: line 33 allocates a str
+$init: may raise ValueError, IndexError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 36 allocates a list
+$start: may raise ValueError, IndexError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate: line 2 calls $init, which allocates a list (line 36)
+lambda (line 40): noraise; noalloc
+lambda (line 40): noraise; may allocate: line 40 makes an int that has no range (`v` is the value of an IntEnum, not of a member named), which may be a big int, which allocates
+lambda (line 46): noraise; may allocate: line 46 allocates a str
+lambda (line 46): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 50): noraise; may allocate: line 50 allocates a str
+lambda (line 50): noraise; may allocate: line 50 allocates a str
+lambda (line 50): noraise; may allocate: line 50 allocates a str
+lambda (line 51): noraise; noalloc
+lambda (line 51): noraise; noalloc

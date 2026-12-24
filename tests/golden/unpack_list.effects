@@ -1,0 +1,3 @@
+pair: may raise ValueError; may allocate: line 5 allocates a list
+Point.__init__: may raise ValueError; may allocate: line 10 allocates a list
+main: may raise ValueError; may allocate: line 14 allocates a list

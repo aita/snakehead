@@ -1133,6 +1133,9 @@ void write_line(std::FILE* stream, const std::string& line);
 // write to the stream is made under the lock.
 using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
 void set_line_sink(LineSink sink, void* data);
+// Whether each "\x1e" a program writes to stdout goes out twice: the REPL's device marks the end of a
+// chunk with one, which the host tells from a program's own so (docs/design/repl.md, 2).
+void escape_marks(bool on) noexcept;
 
 // One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
 // encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing
@@ -1164,7 +1167,13 @@ void print_stderr(const Args&... args)
 // the start of a line written by an earlier call put before it.
 void write_text(std::FILE* stream, const std::string& text);
 // print(..., flush=True): what was printed to stdout (or stderr) handed on now
-void flush_output(bool err);
+void flush_printed(bool err);
+
+// sys.stdout.buffer's and sys.stderr's bytes (bytes.hpp, write_output): to the stream print() writes
+// to, after what it wrote, without the C library's translation of "\n" (Windows); a line sink gets
+// them as text.
+void write_raw(std::FILE* stream, std::string_view data);
+void flush_stream(std::FILE* stream);
 
 // The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
 // a line of its own (a job's thread calls it when the job ends).

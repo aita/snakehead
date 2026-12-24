@@ -74,7 +74,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
                       55);
         }
-        snakehead::shadow::root<4>(snk_roots_, value = first[0]);
+        snakehead::shadow::root<4>(snk_roots_, value = first.unchecked(0));
         snakehead::shadow::unroot<5>(snk_roots_);
     }
     snakehead::shadow::unroot<2>(snk_roots_);

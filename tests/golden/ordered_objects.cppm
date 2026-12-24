@@ -192,12 +192,11 @@ template <class T> void Sorted<T>::add(T x)
     static constexpr snakehead::Function fn_{"add", "ordered_objects.py", 114};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int i = snakehead::len(items);
+    std::int64_t i = snakehead::len(items).value();
     // L116: while i > 0 and x < self.items[i - 1]:
     //           i -= 1
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, i);
     while (true) {
         bool and_1 = i > 0;
         if (and_1) {
@@ -210,12 +209,9 @@ template <class T> void Sorted<T>::add(T x)
         if (!and_1)
             break;
         SNK_SAFEPOINT(116);
-        snakehead::shadow::root<1>(snk_roots_, i -= 1);
-        snakehead::shadow::safe_point_big(i);
-        snakehead::shadow::root<1>(snk_roots_, i);
+        i -= 1;
     }
     items.insert(i, x);
-    snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();

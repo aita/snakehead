@@ -186,10 +186,10 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
     if (snakehead::len(xs) == 0) {
         return "empty";
     } else if (snakehead::len(xs) == 1) {
-        snakehead::Int x = xs[0];
+        snakehead::Int x = xs.unchecked(0);
         return snakehead::format("one ", x);
     } else if (snakehead::len(xs) >= 1) {
-        snakehead::Int first = xs[0];
+        snakehead::Int first = xs.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, first);
         snakehead::list<snakehead::Int> rest = xs.slice(1,
                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());

@@ -873,6 +873,10 @@ public:
         list out;
         if (count == 0)
             return out;   // (an empty list times 10**18: no loop, as CPython)
+        if (a.o_->items.size() == 1) {   // [x] * n
+            out.o_->items.assign(static_cast<std::size_t>(count), a.o_->items[0]);
+            return out;
+        }
         out.o_->items.reserve(static_cast<std::size_t>(count));
         for (std::int64_t k = 0; k < n; ++k)
             out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());

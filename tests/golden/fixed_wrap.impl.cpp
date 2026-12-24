@@ -417,7 +417,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Board>, Board*, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<std::uint8_t>, Drone*);
+              snakehead::list<std::uint8_t>, Drone*);
     snakehead::stack<Board> board_obj;
     snakehead::shadow::root<0>(snk_roots_, board_obj);
     snakehead::print(FILE_A, FILE_H, RANK_8, ALL);
@@ -489,14 +489,9 @@ void main()
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
     x = snakehead::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
-    // L125: print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
-    std::uint64_t fixed_floordiv_1{};
-    SNK_REQUIRE(snakehead::fixed_floordiv<std::uint64_t>(x, static_cast<std::uint64_t>(2), fixed_floordiv_1),
-                125);
-    std::uint64_t fixed_mod_1{};
-    SNK_REQUIRE(snakehead::fixed_mod<std::uint64_t>(x, static_cast<std::uint64_t>(1000), fixed_mod_1),
-                125);
-    snakehead::print(x, fixed_floordiv_1, fixed_mod_1, snakehead::fixed_xor<std::uint64_t>(x, ALL),
+    snakehead::print(x, snakehead::fixed_floordiv<std::uint64_t>(x, static_cast<std::uint64_t>(2)),
+                     snakehead::fixed_mod<std::uint64_t>(x, static_cast<std::uint64_t>(1000)),
+                     snakehead::fixed_xor<std::uint64_t>(x, ALL),
                      snakehead::fixed_neg<std::uint64_t>(x), x);
     snakehead::shadow::safe_point();
     std::uint8_t y = static_cast<std::uint8_t>(250);
@@ -510,21 +505,11 @@ void main()
     snakehead::shadow::safe_point();
     std::int8_t z = static_cast<std::int8_t>(127);
     z = snakehead::fixed_add<std::int8_t>(z, static_cast<std::int8_t>(1));
-    // L131: print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
-    std::int64_t snk_u = static_cast<std::int64_t>(snakehead::fixed_neg<std::int8_t>(static_cast<std::int8_t>(-128)));
-    std::int8_t fixed_floordiv_2{};
-    SNK_REQUIRE(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2), fixed_floordiv_2),
-                131);
-    std::int8_t fixed_mod_2{};
-    SNK_REQUIRE(snakehead::fixed_mod<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2), fixed_mod_2),
-                131);
-    std::int8_t fixed_floordiv_3{};
-    SNK_REQUIRE(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-128), static_cast<std::int8_t>(-1), fixed_floordiv_3),
-                131);
-    snakehead::print(static_cast<std::int64_t>(z), snk_u,
-                     static_cast<std::int64_t>(fixed_floordiv_2),
-                     static_cast<std::int64_t>(fixed_mod_2),
-                     static_cast<std::int64_t>(fixed_floordiv_3),
+    snakehead::print(static_cast<std::int64_t>(z),
+                     static_cast<std::int64_t>(snakehead::fixed_neg<std::int8_t>(static_cast<std::int8_t>(-128))),
+                     static_cast<std::int64_t>(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2))),
+                     static_cast<std::int64_t>(snakehead::fixed_mod<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2))),
+                     static_cast<std::int64_t>(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-128), static_cast<std::int8_t>(-1))),
                      static_cast<std::int64_t>(snakehead::fixed_rshift<std::int8_t>(static_cast<std::int8_t>(-1), 10)));
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(static_cast<std::int32_t>(2147483647), static_cast<std::int32_t>(1))),
@@ -532,20 +517,11 @@ void main()
                      static_cast<std::int64_t>(snakehead::fixed_sub<std::uint32_t>(static_cast<std::uint32_t>(0), static_cast<std::uint32_t>(1))),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint16_t>(static_cast<std::uint16_t>(65535), static_cast<std::uint16_t>(1))));
     snakehead::shadow::safe_point();
-    // L133: print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
-    std::int64_t snk_u_1 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1),
-                                                                                        static_cast<std::uint8_t>(255)));
-    std::int64_t snk_u_2 = static_cast<std::int64_t>(snakehead::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3),
-                                                                                         static_cast<std::uint16_t>(5)));
-    snakehead::Int lshift_1{};
-    snakehead::shadow::root<7>(snk_roots_, lshift_1);
-    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::small(static_cast<std::int64_t>(static_cast<std::uint8_t>(10))), lshift_1),
-                133);
-    snakehead::shadow::root<7>(snk_roots_, lshift_1);
-    snakehead::print(snk_u_1, snk_u_2, lshift_1,
+    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1), static_cast<std::uint8_t>(255))),
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3), static_cast<std::uint16_t>(5))),
+                     snakehead::lshift(snakehead::Int(1), snakehead::small(static_cast<std::int64_t>(static_cast<std::uint8_t>(10)))),
                      snakehead::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
                      snakehead::pow64(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), 2));
-    snakehead::shadow::root<7>(snk_roots_, lshift_1);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
                      static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
@@ -554,23 +530,24 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<std::uint8_t> counts{static_cast<std::uint8_t>(254),
                                          static_cast<std::uint8_t>(1)};
-    snakehead::shadow::root<8>(snk_roots_, counts);
-    counts.set(0, snakehead::fixed_add<std::uint8_t>(counts[0], static_cast<std::uint8_t>(3)));
+    snakehead::shadow::root<7>(snk_roots_, counts);
+    counts.set_unchecked(0,
+                         snakehead::fixed_add<std::uint8_t>(counts.unchecked(0), static_cast<std::uint8_t>(3)));
     snakehead::print(counts,
                      snakehead::sorted(snakehead::list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL}, false));
-    snakehead::shadow::root<8>(snk_roots_, counts);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, counts);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     Drone* d = snakehead::init_rooted(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
-    snakehead::shadow::root<9>(snk_roots_, d);
+    snakehead::shadow::root<8>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::reflect::set(d, "armour",
                             snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
-    snakehead::shadow::root<9>(snk_roots_, d);
+    snakehead::shadow::root<8>(snk_roots_, d);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::fixed_wrap::kept();
     SNK_CHECK(141);

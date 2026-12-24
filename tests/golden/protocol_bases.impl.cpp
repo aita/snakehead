@@ -205,14 +205,14 @@ void snk_h_top()
             snakehead::shadow::unroot<5>(snk_roots_);
         }
     }
-    ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files[1]));
+    ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files.unchecked(1)));
     ::snk::protocol_bases::kept->name = snakehead::stored<snakehead::str>(::snk::protocol_bases::kept,
                                                                           "kept");
     ::snk::protocol_bases::kept->seek(0);
     SNK_CHECK(100);
     ::snk::protocol_bases::closers = snakehead::stored_global<snakehead::list<Closable*>>(snakehead::list<Closable*>{snakehead::make<Closable_of<Text*>>(::snk::protocol_bases::t),
-                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files[0]),
-                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files[1])});
+                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(0)),
+                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(1))});
     {
         auto&& snk_held_2 = ::snk::protocol_bases::closers;
         snakehead::shadow::root<6>(snk_roots_, snk_held_2);

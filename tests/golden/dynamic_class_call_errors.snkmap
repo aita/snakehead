@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
+19 9 class A:
+32 14 class B(A):
+40 18 class C(B):
+52 24 class D(C):
+60 28 class E:
+69 32 class F(E):
+81 38 class G:
+95 44 class H(G):
+107 48 class I(H):
+115 52 class N(NamedTuple):
+135 57 class X(ValueError):
+147 63 class Y(X):
+file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
+19 10 def __init__(self, x, *, k=1):
+24 11 self.x = x
+f 20 25 10 __init__
+53 19 def __init__(self, x, y=2):
+58 20 super().__init__(x)
+60 21 self.y = y
+f 54 61 19 __init__
+101 33 def m(self):
+106 34 return 1
+f 102 107 33 m
+182 52 class N(NamedTuple):
+f 183 215 52 _make
+f 219 240 52 __repr__
+258 58 def __init__(self, a, b):
+266 59 super().__init__(a)
+268 60 self.b = b
+f 259 269 58 __init__
+298 67 def main():
+308 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+340 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+356 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+385 71 try:
+389 72 c(*args, **kw)
+401 73 print(c.__name__, args, kw, "ok")
+l 386 409
+413 75 print(c.__name__, args, kw, e)
+l 410 423
+424 71 try:
+f 299 431 67 main
+434 0 
+443 25 z = 1
+445 52 class N(NamedTuple):
+448 78 main()
+f 435 450 1 <module>
+453 0 

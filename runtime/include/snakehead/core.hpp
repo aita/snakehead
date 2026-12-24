@@ -1205,6 +1205,10 @@ bool collecting() noexcept;
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
 bool collect();
+// Asks for a whole collection at compiled code's next safe point (a job's or a stand-alone program's:
+// under a host, as with any step there, nothing is done before the host collects): for a program out
+// of something that finalizers give back, as io's open() is of descriptors.
+void request_collection() noexcept;
 
 // The generators a collection found dropped while suspended where a cleanup waits (a try with a
 // finally, a with, ...), which the collector keeps and hands over instead of freeing: each one
@@ -2242,6 +2246,7 @@ namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
 // 'C' object has no attribute 'attr' (o null: NoneType), and a store's text for None, raised
 // (pending; errors.cpp)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_used(const char* text);   // TypeError: text (nullptr: KeyError: None)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_no_attribute(const Object* o, const char* attr);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_store(const char* attr);
 }  // namespace detail
@@ -2650,6 +2655,47 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_store_ok(const mem
 {
     return not_none_store_ok(static_cast<const T*>(static_cast<T*>(p)), attr);
 }
+// A `T | Any` where a T is needed, None: a TypeError with this text (CPython's for the use), or
+// CPython's AttributeError where its attribute is read
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const T* p, const char* text)
+{
+    if (p == nullptr) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const member<T>& p, const char* text)
+{
+    return not_none_or(static_cast<const T*>(static_cast<T*>(p)), text);
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const std::variant<T, std::monostate>& v, const char* text)
+{
+    if (v.index() != 0) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class F>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const fn<F>& f, const char* text)
+{
+    if (f == nullptr) [[unlikely]]
+        return detail::raise_none_used(text), false;
+    return true;
+}
+template <class P>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_key(const P& p) { return not_none_or(p, nullptr); }
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const std::variant<T, std::monostate>& v, const char* attr)
+{
+    if (v.index() != 0) [[unlikely]]
+        return detail::raise_no_attribute(nullptr, attr), false;
+    return true;
+}
+template <class T>
+SNAKEHEAD_INLINE const T& not_none(const std::variant<T, std::monostate>& v) { return *std::get_if<0>(&v); }
+template <class F>
+SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 // (a function value, whose call of None is the TypeError)
 template <class F>
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f, const char* where, const char* expected)
@@ -2658,8 +2704,6 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f,
         return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
     return true;
 }
-template <class F>
-SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 template <class T>
 SNAKEHEAD_INLINE T* not_none(T* p) { return p; }
 template <class T>

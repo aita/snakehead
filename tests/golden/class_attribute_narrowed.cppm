@@ -49,8 +49,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::class_attribute_narrowed {
 
-constexpr bool snk_h_class_Node_ready = false;
-constexpr double snk_h_class_Temp_value = 1.5;
+constexpr bool snk_h_class_NodeZd_ready = false;
+constexpr double snk_h_class_TempZd_value = 1.5;
 
 // L5: class Node:
 struct Node : snakehead::Object {
@@ -108,9 +108,9 @@ struct Temp : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Node* snk_h_class_Node_next{};
-inline std::variant<snakehead::Int, snakehead::str> snk_h_class_Node_tag{};
-inline snakehead::list<snakehead::Int> snk_h_class_Node_items = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline Node* snk_h_class_NodeZd_next{};
+inline std::variant<snakehead::Int, snakehead::str> snk_h_class_NodeZd_tag{};
+inline snakehead::list<snakehead::Int> snk_h_class_NodeZd_items = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline Node* a{};
 inline Node* b{};
 inline Node* n{};
@@ -125,9 +125,9 @@ inline Temp* u{};
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Node_next);
-    snakehead::trace(snk_h_tracer, snk_h_class_Node_tag);
-    snakehead::trace(snk_h_tracer, snk_h_class_Node_items);
+    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_next);
+    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_tag);
+    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_items);
     snakehead::trace(snk_h_tracer, a);
     snakehead::trace(snk_h_tracer, b);
     snakehead::trace(snk_h_tracer, n);

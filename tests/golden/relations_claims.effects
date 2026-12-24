@@ -1,0 +1,12 @@
+bisect: noraise; noalloc
+between: noraise; noalloc
+insertion_sort: noraise; noalloc
+count_positive: noraise; noalloc
+rotate: noraise; may allocate: line 55 allocates a list
+drain: noraise; may allocate: line 65 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+spread: noraise; may allocate: line 73 makes an int that has no range (`total` is a parameter of plain int), which may be a big int, which allocates
+Ring.__init__: may raise MemoryError; may allocate: line 78 allocates a list
+Ring.push: noraise; noalloc
+caught: noraise; may allocate: line 92 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
+changed: may raise IndexError, KeyError, ValueError; may allocate: line 104 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+main: may raise MemoryError, IndexError, KeyError, ValueError; may allocate: line 111 allocates a list

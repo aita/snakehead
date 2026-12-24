@@ -1,0 +1,8 @@
+Box.__init__: noraise; noalloc
+Box.__hash__: may raise ValueError; noalloc
+Box.code: may raise ValueError; noalloc
+Two.__init__: noraise; noalloc
+Two.__hash__: noraise; may allocate: line 18 makes an int that has no range (`hash(self.x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Two.code: noraise; noalloc
+$init: may raise ValueError; may allocate: line 25 calls Two.__hash__, which makes an int that has no range (`hash(self.x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 18)
+$start: may raise ValueError; may allocate: line 24 calls $init, which makes an int that has no range (`hash("a")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 25)

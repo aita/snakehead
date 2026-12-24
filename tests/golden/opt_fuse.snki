@@ -4,7 +4,7 @@ imports math
 def noted(x: int) -> int: may raise ValueError, RecursionError; may allocate; escapes x
 def shown(what: str) -> None: may raise RecursionError; may allocate
 def ints(xs: list[int]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
-def big(n: int) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def big(n: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def kept(n: int) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def floats(xs: list[float]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def strs(xs: list[str]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate

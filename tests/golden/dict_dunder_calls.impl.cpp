@@ -137,8 +137,8 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
-    ::snk::dict_dunder_calls::LOG.set(0,
-                                      snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 31, x), snakehead::Int(1)), snakehead::Int(1000003)));
+    ::snk::dict_dunder_calls::LOG.set_unchecked(0,
+                                                snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 31, x), snakehead::Int(1)), snakehead::Int(1000003)));
     ::snk::dict_dunder_calls::LOG.set(1, ::snk::dict_dunder_calls::LOG[1] + 1);
     return x == other->x;
 }
@@ -150,8 +150,8 @@ snakehead::Int K::hash_()
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
-    ::snk::dict_dunder_calls::LOG.set(0,
-                                      snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 37, x), snakehead::Int(1)), snakehead::Int(1000003)));
+    ::snk::dict_dunder_calls::LOG.set_unchecked(0,
+                                                snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 37, x), snakehead::Int(1)), snakehead::Int(1000003)));
     ::snk::dict_dunder_calls::LOG.set(1, ::snk::dict_dunder_calls::LOG[1] + 1);
     return snakehead::small((x % 7).value() * 8);
 }

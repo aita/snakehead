@@ -31,29 +31,29 @@ f 116 131 45 brighter
 149 53 return s
 f 135 150 49 total
 153 56 def halve(v: u16) -> u16:
-159 57 return u16(v // 2)
-f 154 163 56 halve
-166 60 def big(n: int) -> i64:
-171 61 return i64(n * 1000000)
-f 167 172 60 big
-175 64 def main() -> None:
-186 65 u = Unit(10)
-190 66 u.hit(3)
-192 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
-197 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
-203 69 print(p, p.r + p.g, p.alpha)
-210 70 c = Cell(i16(-3), i16(4))
-212 71 print(c.x * c.y, c.x, c.y)
-216 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
-219 73 xs.append(i32(len(xs)))
-220 74 xs[0] = i32(xs[0] + 100)
-222 75 print(xs, total(xs), len(xs))
-231 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-239 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
-244 78 h: i32 = u.hp
-246 79 h = i32(h + 1)
-247 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
-251 81 floats = [f32(0.5), f32(1.0 / 3.0)]
-253 82 print(floats, floats[1] * 3.0)
-257 83 print(i32(2147483647 + len(sys.argv)))
-f 176 259 64 main
+158 57 return u16(v // 2)
+f 154 159 56 halve
+162 60 def big(n: int) -> i64:
+167 61 return i64(n * 1000000)
+f 163 168 60 big
+171 64 def main() -> None:
+182 65 u = Unit(10)
+186 66 u.hit(3)
+188 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
+193 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
+199 69 print(p, p.r + p.g, p.alpha)
+206 70 c = Cell(i16(-3), i16(4))
+208 71 print(c.x * c.y, c.x, c.y)
+212 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
+215 73 xs.append(i32(len(xs)))
+216 74 xs[0] = i32(xs[0] + 100)
+219 75 print(xs, total(xs), len(xs))
+228 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
+236 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
+241 78 h: i32 = u.hp
+243 79 h = i32(h + 1)
+244 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
+248 81 floats = [f32(0.5), f32(1.0 / 3.0)]
+250 82 print(floats, floats[1] * 3.0)
+254 83 print(i32(2147483647 + len(sys.argv)))
+f 172 256 64 main

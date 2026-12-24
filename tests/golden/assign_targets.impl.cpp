@@ -188,19 +188,20 @@ void main()
     auto snk_held_5 = std::pair<snakehead::Int, snakehead::Int>{0, 2};
     snakehead::shadow::root<3>(snk_roots_, snk_held_5);
     auto& [i, j] = snk_held_5;
-    auto snk_held_6 = std::pair<snakehead::Int, snakehead::Int>{xs[j], xs[i]};
+    auto snk_held_6 = std::pair<snakehead::Int, snakehead::Int>{xs.unchecked(j.value()),
+                                                                xs.unchecked(i.value())};
     snakehead::shadow::root<4>(snk_roots_, snk_held_6);
     auto& [snk_h_unpacked42_4_0, snk_h_unpacked42_11_1] = snk_held_6;
-    xs.set(i, snk_h_unpacked42_4_0);
-    xs.set(j, snk_h_unpacked42_11_1);
+    xs.set_unchecked(i.value(), snk_h_unpacked42_4_0);
+    xs.set_unchecked(j.value(), snk_h_unpacked42_11_1);
     snakehead::print(xs);
     snakehead::shadow::root<2>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     auto snk_held_7 = std::pair<snakehead::Int, snakehead::Int>{9, 1};
     snakehead::shadow::root<5>(snk_roots_, snk_held_7);
     auto& [snk_h_unpacked45_4_0, snk_h_unpacked45_19_1] = snk_held_7;
-    xs.set(xs[0] - 1, snk_h_unpacked45_4_0);
-    xs.set(0, snk_h_unpacked45_19_1);
+    xs.set(xs.unchecked(0) - 1, snk_h_unpacked45_4_0);
+    xs.set_unchecked(0, snk_h_unpacked45_19_1);
     snakehead::print(xs);
     snakehead::shadow::root<2>(snk_roots_, xs);
     snakehead::shadow::safe_point();
@@ -231,7 +232,7 @@ void main()
     auto snk_held_12 = snk_h_unpacked49_16_1;
     snakehead::shadow::root<11>(snk_roots_, snk_held_12);
     auto& [snk_h_unpacked49_17_0, snk_h_unpacked49_24_1] = snk_held_12;
-    xs.set(2, snk_h_unpacked49_17_0);
+    xs.set_unchecked(2, snk_h_unpacked49_17_0);
     f = snk_h_unpacked49_24_1;
     snakehead::shadow::root<8>(snk_roots_, snk_held_9);
     snakehead::print(a, b->hits, xs, f);

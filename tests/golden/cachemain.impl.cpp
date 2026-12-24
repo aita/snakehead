@@ -102,30 +102,30 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::cachemain::shape = snakehead::stored_global<::snk::cachelib::Shape>(::snk::cachelib::Shape{4});
     // L15: print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
-    snakehead::Int snk_h_cached_method_5_Shape_area_1 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(2,
-                                                                                                          ::snk::cachemain::shape,
-                                                                                                          1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_method_5_Shape_area_1);
+    snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::cachelib::snk_h_cached_ShapeZd_area(2,
+                                                                                            ::snk::cachemain::shape,
+                                                                                            1);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_ShapeZd_area_1);
     SNK_CHECK(15);
-    snakehead::Int snk_h_cached_method_5_Shape_area_2 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(2,
-                                                                                                          ::snk::cachemain::shape,
-                                                                                                          1);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_method_5_Shape_area_2);
+    snakehead::Int snk_h_cached_ShapeZd_area_2 = ::snk::cachelib::snk_h_cached_ShapeZd_area(2,
+                                                                                            ::snk::cachemain::shape,
+                                                                                            1);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_ShapeZd_area_2);
     SNK_CHECK(15);
-    snakehead::Int snk_h_cached_method_5_Shape_area_3 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(10,
-                                                                                                          ::snk::cachemain::shape,
-                                                                                                          2);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_cached_method_5_Shape_area_3);
+    snakehead::Int snk_h_cached_ShapeZd_area_3 = ::snk::cachelib::snk_h_cached_ShapeZd_area(10,
+                                                                                            ::snk::cachemain::shape,
+                                                                                            2);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_cached_ShapeZd_area_3);
     SNK_CHECK(15);
-    snakehead::Int snk_h_cached_method_5_Shape_area_4 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(10,
-                                                                                                          ::snk::cachelib::Shape{4},
-                                                                                                          2);
+    snakehead::Int snk_h_cached_ShapeZd_area_4 = ::snk::cachelib::snk_h_cached_ShapeZd_area(10,
+                                                                                            ::snk::cachelib::Shape{4},
+                                                                                            2);
     SNK_CHECK(15);
-    snakehead::print(snk_h_cached_method_5_Shape_area_1, snk_h_cached_method_5_Shape_area_2,
-                     snk_h_cached_method_5_Shape_area_3, snk_h_cached_method_5_Shape_area_4);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_method_5_Shape_area_1);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_method_5_Shape_area_2);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_cached_method_5_Shape_area_3);
+    snakehead::print(snk_h_cached_ShapeZd_area_1, snk_h_cached_ShapeZd_area_2,
+                     snk_h_cached_ShapeZd_area_3, snk_h_cached_ShapeZd_area_4);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_ShapeZd_area_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_ShapeZd_area_2);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_cached_ShapeZd_area_3);
     snakehead::shadow::safe_point();
 }
 

@@ -49,9 +49,7 @@ SNK_SMALL snakehead::bytes decodestring(snakehead::bytes s, bool header)
 // ../../stdlib/quopri.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
     ::snk::binascii::snk_h_init();
-    SNK_CHECK(13);
 }
 
 // The module's initialisation (../../stdlib/quopri.py's top): it runs once, at the first import of the module (again after one that raised).

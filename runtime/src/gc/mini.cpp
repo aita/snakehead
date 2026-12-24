@@ -30,6 +30,26 @@
 #define SNAKEHEAD_GC_MINI_LINUX 1
 #endif
 
+/* Under AddressSanitizer (Clang) a free block is poisoned until it is allocated, in the arenas and
+   in the hosts' C heap, and nothing of this file is instrumented: it reads the stacks and the free
+   blocks. The stack is the thread's own, with the locals in it, for the scan to find; and the leak
+   check knows only a heap of the sanitizer's. */
+#if defined(__clang__) && defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define SNAKEHEAD_MINI_ASAN 1
+#endif
+#endif
+#if defined(SNAKEHEAD_MINI_ASAN)
+#include <sanitizer/asan_interface.h>
+#pragma clang attribute push(__attribute__((no_sanitize("address"))), apply_to = function)
+#define SNAKEHEAD_MINI_POISON(p, n) __asan_poison_memory_region(p, n)
+#define SNAKEHEAD_MINI_UNPOISON(p, n) __asan_unpoison_memory_region(p, n)
+extern "C" const char *__asan_default_options() { return "detect_stack_use_after_return=0:detect_leaks=0"; }  // NOLINT
+#else
+#define SNAKEHEAD_MINI_POISON(p, n) ((void)0)
+#define SNAKEHEAD_MINI_UNPOISON(p, n) ((void)0)
+#endif
+
 #if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_NO_HOST_MALLOC)
 #define SNAKEHEAD_GC_MINI_HOST_MALLOC 1
 #include "mini_host_malloc.inc"
@@ -371,6 +391,7 @@ void free_push(std::uint32_t g, std::uint32_t n) noexcept
     FreeBlock **list = n <= 16 ? &A->small_free[n] : &A->large_free;
     b->next = *list;
     *list = b;
+    SNAKEHEAD_MINI_POISON(b, std::size_t{n} * gran);
 }
 
 void init_arena(void *mem, std::size_t bytes) noexcept
@@ -1218,6 +1239,8 @@ bool in_block(std::uintptr_t p) noexcept
 void mark_and_sweep(const void *sp, bool compacting) noexcept
 {
     Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
+    for (std::uint32_t i = 0; i < narenas; i++)   /* (a compaction moves blocks into free ones; the sweep makes the free list again) */
+        SNAKEHEAD_MINI_UNPOISON(arenas[i].region_lo, static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo));
     scanned = 0;
     walks_kept = true;
     /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
@@ -1491,6 +1514,7 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         A->dirty_end = g + size;
 #endif
     bset(A->alloc, g);
+    SNAKEHEAD_MINI_UNPOISON(p, std::size_t{size} * gran);
     std::memset(p, 0, std::size_t{size} * gran);
     A->free_bytes -= std::size_t{size} * gran;
     detail::count_allocated(h, std::size_t{size} * gran);
@@ -1813,5 +1837,9 @@ double heap_pressure() noexcept
 LogStats log_stats() noexcept { return LogStats{}; }
 
 }  // namespace snakehead::gc
+
+#if defined(SNAKEHEAD_MINI_ASAN)
+#pragma clang attribute pop
+#endif
 
 #endif

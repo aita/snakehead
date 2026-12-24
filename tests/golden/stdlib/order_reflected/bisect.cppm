@@ -76,7 +76,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         if (order_1) {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
     }
     return lo;
@@ -128,7 +128,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(69);
         if (order_1) {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         }
@@ -174,7 +174,7 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         if (result_1) {
             snakehead::shadow::root<5>(snk_roots_, end = mid);
         } else {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
     }
     return lo;
@@ -215,7 +215,7 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(157);
         if (result_1) {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<5>(snk_roots_, end = mid);
         }

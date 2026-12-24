@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """json's scanner: a JSON document's text to its value, where no hook is given (json.decoder
 takes CPython's own code for the rest).
 
@@ -18,10 +19,18 @@ from typing import Any, Final
 
 import sys
 
+from snakehead.pragma import cpp
+from snakehead.types import i64
+
 __all__ = ["ScanError", "Scanner"]
 
 # The characters of a number that every int holds: digits, or a sign and digits
 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+
+
+# the characters of s whose UTF-8 is the bytes from a to b
+@cpp("snakehead::re::part_of", raises=False, allocates="allocates a str")
+def _part_of(s: str, a: i64, b: i64, /) -> str: ...
 
 
 class ScanError(Exception):
@@ -80,9 +89,7 @@ class Scanner:
 
     def slice(self, start: int, stop: int) -> str:
         """The characters of the bytes from start to stop."""
-        if self.ascii:
-            return self.text[start:stop]
-        return self.data[start:stop].decode("utf-8", "surrogatepass")
+        return _part_of(self.text, i64(start), i64(stop))
 
     def space(self, pos: int) -> int:
         """The first place from pos on that holds no white space."""
@@ -94,10 +101,11 @@ class Scanner:
             pos += 1
         return pos
 
-    def value(self, pos: int) -> Any:
-        """The value that starts at pos; self.end is then the place after it."""
+    def value(self, pos: int, missing: str = "") -> Any:
+        """The value that starts at pos; self.end is then the place after it. missing is the error's
+        message where none starts there."""
         if pos >= self.size:
-            raise ScanError("", pos)
+            raise ScanError(missing, pos)
         c = self.data[pos]
         if c == 34:   # "
             return self.string(pos + 1)
@@ -106,7 +114,7 @@ class Scanner:
         if c == 91:   # [
             return self.array(pos + 1)
         if c == 45 or 48 <= c <= 57:
-            return self.number(pos)
+            return self.number(pos, missing)
         if c == 110 and self.data.startswith(b"null", pos):
             self.end = pos + 4
             return None
@@ -122,7 +130,7 @@ class Scanner:
         if c == 73 and self.data.startswith(b"Infinity", pos):
             self.end = pos + 8
             return float("inf")
-        raise ScanError("", pos)
+        raise ScanError(missing, pos)
 
     def digits(self, pos: int) -> int:
         data = self.data
@@ -130,7 +138,7 @@ class Scanner:
             pos += 1
         return pos
 
-    def number(self, start: int) -> Any:
+    def number(self, start: int, missing: str) -> Any:
         data = self.data
         size = self.size
         pos = start
@@ -140,7 +148,7 @@ class Scanner:
                 self.end = pos + 8
                 return float("-inf")
         if pos >= size or not 48 <= data[pos] <= 57:
-            raise ScanError("", start)
+            raise ScanError(missing, start)
         pos = pos + 1 if data[pos] == 48 else self.digits(pos)
         real = False
         if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
@@ -167,37 +175,38 @@ class Scanner:
 
     def string(self, pos: int) -> str:
         """The string whose first character is at pos, after its quote."""
+        stop = self.plain(pos, pos - 1)
+        if self.data[stop] == 34:
+            self.end = stop + 1
+            return self.slice(pos, stop)
+        return self.escaped(pos, stop)
+
+    def plain(self, pos: int, begin: int) -> int:
+        """The first quote or backslash from pos on, in the string whose quote is at begin."""
         data = self.data
         size = self.size
-        begin = pos - 1
-        chunks: list[str] = []
-        start = pos
-        while True:
-            while pos < size:
-                c = data[pos]
-                if c == 34 or c == 92 or c < 32:
-                    break
-                pos += 1
-            if pos >= size:
-                raise ScanError("Unterminated string starting at", begin)
+        while pos < size:
             c = data[pos]
-            if c == 34:
-                self.end = pos + 1
-                last = self.slice(start, pos)
-                if not chunks:
-                    return last
-                chunks.append(last)
+            if c == 34 or c == 92:
+                return pos
+            if c < 32 and self.strict:
+                raise ScanError("Invalid control character at", pos)
+            pos += 1
+        raise ScanError("Unterminated string starting at", begin)
+
+    def escaped(self, start: int, stop: int) -> str:
+        """The string from start on, whose first backslash is at stop."""
+        begin = start - 1
+        chunks: list[str] = []
+        while True:
+            if stop > start:
+                chunks.append(self.slice(start, stop))
+            if self.data[stop] == 34:
+                self.end = stop + 1
                 return "".join(chunks)
-            if c != 92:
-                if self.strict:
-                    raise ScanError("Invalid control character at", pos)
-                pos += 1
-                continue
-            if pos > start:
-                chunks.append(self.slice(start, pos))
-            chunks.append(self.escape(pos + 1, begin))
-            pos = self.end
-            start = pos
+            chunks.append(self.escape(stop + 1, begin))
+            start = self.end
+            stop = self.plain(start, begin)
 
     def escape(self, pos: int, begin: int) -> str:
         """What the escape sequence after the backslash before pos is; self.end is after it."""
@@ -246,15 +255,6 @@ class Scanner:
             code = code * 16 + d
         return code
 
-    def item(self, pos: int) -> Any:
-        """A value inside an array or an object: one must start at pos."""
-        try:
-            return self.value(pos)
-        except ScanError as e:
-            if e.msg != "":
-                raise
-            raise ScanError("Expecting value", e.pos) from None
-
     def array(self, pos: int) -> list[Any]:
         data = self.data
         size = self.size
@@ -271,7 +271,7 @@ class Scanner:
             elif c == 123:
                 values.append(self.object(pos + 1))
             else:
-                values.append(self.item(pos))
+                values.append(self.value(pos, "Expecting value"))
             pos = self.space(self.end)
             c = data[pos] if pos < size else 0
             if c == 93:
@@ -308,7 +308,7 @@ class Scanner:
             elif c == 123:
                 pairs[key] = self.object(pos + 1)
             else:
-                pairs[key] = self.item(pos)
+                pairs[key] = self.value(pos, "Expecting value")
             pos = self.space(self.end)
             c = data[pos] if pos < size else 0
             if c == 125:

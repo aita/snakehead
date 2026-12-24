@@ -3,12 +3,26 @@
 the first pass of compiler/lib/semantic/effects.ml (Effects.raises_and_fails), a fixed point over the
 call graph, with the recursion test and the loops that poll for an interrupt it needs.
 
-The rest of effects.ml (what may allocate, the claims @noalloc and @noraise and their messages, the
-report) is not ported: it needs the range analysis."""
+What may allocate is in allocations.py, the claims @noalloc and @noraise in claims.py."""
 
 from __future__ import annotations
 
-from callgraph import Graph, NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_key, meth_key, on_cycle
+from callgraph import (
+    Graph,
+    NFunc,
+    NMeth,
+    Node,
+    NSet,
+    NVirtual,
+    Readers,
+    Worklist,
+    dispatch,
+    func_id,
+    func_key,
+    meth_id,
+    meth_key,
+    on_cycle,
+)
 from folding import Folding, Ints, masked_shift
 from hidden import is_made
 from hir import (
@@ -61,6 +75,7 @@ from hir import (
     Neg,
     NotNone,
     Operator,
+    Param,
     Program,
     Raise,
     SetIndex,
@@ -117,6 +132,8 @@ from hir import (
     subclass,
     ordered_classes,
 )
+from range_walk import Analysis
+from ranges import Ranges
 from texts import Texts
 from unset import ProtocolReads
 
@@ -225,7 +242,7 @@ def nonzero(x: Expr) -> bool:
             return nonzero(k.value)
         case Neg() | Arith() if FOLDING.folds(x):   # 2**64
             return FOLDING.const_big(x) != 0
-        case Neg(y) | ToFloat(y, _) | Widen(y):
+        case Neg(y) | ToFloat(y) | Widen(y):
             return nonzero(y)
         case _:
             return False
@@ -467,9 +484,14 @@ class Effects:
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
+        self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
         self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
         self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
+        self.looked = ""
+        self.params: list[Param] = []
+        self.body: list[Stmt] = []
+        self.analysed: dict[str, Analysis] = {}
         self.protocols = ProtocolReads(p)  # (Unset, a pass before this one)
         self.generator_raises: list[Cls] = []
         self.job_raises: list[Cls] = []
@@ -917,18 +939,36 @@ class Effects:
             case _:
                 return []
 
-    def float_overflows(self, x: Expr, by_ranges: bool) -> bool:
+    def look(self, id: str, params: list[Param], body: list[Stmt]) -> None:
+        """The function whose raise set is looked at."""
+        self.looked = id
+        self.params = params
+        self.body = body
+
+    def ranges(self) -> Analysis:
+        """The ranges of its ints, found once."""
+        known = self.analysed.get(self.looked)
+        if known is not None:
+            return known
+        made = Analysis(Ranges(FOLDING.ints), self.program.enums, lambda line, col: "", [q.var for q in self.params], self.body)
+        self.analysed[self.looked] = made
+        return made
+
+    def float_overflows(self, x: Expr) -> bool:
         """float(n) and n / m of an int that may be past a float's range. The raise sets are found with the ranges of the
-        function's ints (the document has the answer); what is asked later, by the int's form alone."""
-        if not self.by_form:
-            return by_ranges
+        function's ints; what is asked later, by the int's form alone."""
         n = int_bits(x)
-        return isinstance(x.ty, (TInt, TVar)) and (n is None or n > 1000)
+        if not isinstance(x.ty, (TInt, TVar)) or (n is not None and n <= 1000):
+            return False
+        if self.by_form or x.ty != TInt():
+            return True
+        found = self.ranges().walk.exprs.get(id(x))
+        return found is None or not found.info.range.full()
 
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
-            case Arith(op, a, b, over):
+            case Arith(op, a, b):
                 if FOLDING.folds(x):
                     return []
                 shift = masked_shift(FOLDING, x, op, a, b)
@@ -936,9 +976,9 @@ class Effects:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
                     return [] if small_repeat(a, b) else self.arith_raises(op, x.ty, b)
-                return self.arith_raises(op, a.ty, b, op == "div" and self.float_overflows(a, over))
-            case ToFloat(y, over):
-                return self.err("OverflowError") if self.float_overflows(y, over) else []
+                return self.arith_raises(op, a.ty, b, op == "div" and self.float_overflows(a))
+            case ToFloat(y):
+                return self.err("OverflowError") if self.float_overflows(y) else []
             case Index(a, _):
                 match a.ty:
                     case TDict(k, _):
@@ -954,7 +994,13 @@ class Effects:
             case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
                 return self.err("TypeError")
             case NotNone(_, use):
-                return self.err("TypeError") if use == "passed" else self.err("AttributeError")
+                match use:
+                    case "passed" | "raises":
+                        return self.err("TypeError")
+                    case "key":
+                        return self.err("KeyError")
+                    case _:
+                        return self.err("AttributeError")
             case Field():
                 return self.err("AttributeError") if self.checked(x) != "" else []
             case NarrowedAs():
@@ -1092,10 +1138,10 @@ class Effects:
                 return False
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
-            case Arith(op, a, b, over):
-                return (op == "div" and self.float_overflows(a, over)) or self.arith_fails(x, op, a, b)
-            case ToFloat(y, over):
-                return self.float_overflows(y, over) or self.expr_fails(y)
+            case Arith(op, a, b):
+                return (op == "div" and self.float_overflows(a)) or self.arith_fails(x, op, a, b)
+            case ToFloat(y):
+                return self.float_overflows(y) or self.expr_fails(y)
             case Call(c, xs):
                 return (self.callee_fails(c) and not self.cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
@@ -1347,6 +1393,7 @@ class Effects:
                 for y in xs:
                     if isinstance(y.ty, TFunc):
                         out.append(self.value(y.ty))
+                for y in xs:
                     self.runs_on(KEY_DUNDERS, y, out)
             case Compare(op, a, _):
                 self.runs_on(compare_dunders(op, a), a, out)
@@ -1548,13 +1595,20 @@ class Effects:
     def find_recursive(self, roots: list[Node]) -> None:
         calls = Graph(roots, lambda i, n: self.callees(n))
         inits = [isinstance(n, NFunc) and n.func.index in self.inits for n in calls.nodes]
-        cycle = on_cycle([[j for j in targets if not inits[j]] for targets in calls.succ])
+        succ = [[j for j in targets if not inits[j]] for targets in calls.succ]
+        cycle = on_cycle(succ)
         for i in range(calls.roots):
             if cycle[i]:
                 self.recursive[key_text(calls.nodes[i])] = True
         for key, n in self.generated_nodes.items():
             if any(cycle[i] for i in calls.find(NSet(n))):
                 self.recursive[key] = True
+        reentry = calls.find(NSet(HOST_REENTRY))
+        if len(reentry) > 0:
+            for i in reentry:
+                succ[i] = []
+            cycle = on_cycle(succ)
+        self.script_recursive = {key_text(calls.nodes[i]): True for i in range(calls.roots) if cycle[i]}
 
     def value_sets(self) -> list[tuple[Ty, list[Cls]]]:
         """What the function values of each type raise, the latest type first."""
@@ -1679,6 +1733,7 @@ class FixedPoint:
         counts = self.counted[i]
         match self.graph.nodes[i]:
             case NFunc(f):
+                e.look(func_id(f), f.params, f.body)
                 r = self.counted_raises(e.block_raises(f.body), counts, func_key(f))
                 fails = e.block_fails(f.body) or counts
                 if f.generator:
@@ -1688,6 +1743,7 @@ class FixedPoint:
                     f.fails = fails
                     self.changed(i)
             case NMeth(m):
+                e.look(meth_id(m), m.params, m.body)
                 r = self.counted_raises(e.block_raises(m.body), counts, meth_key(m))
                 fails = e.block_fails(m.body) or counts
                 if len(r) != len(m.raises) or fails != m.fails:
