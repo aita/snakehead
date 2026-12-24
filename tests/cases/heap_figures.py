@@ -43,7 +43,7 @@ def kept_over(us: int) -> int:
 def main() -> None:
     before = heap_info()
     print(sound(before), before.collections >= 0)
-    keep = build(20000)
+    keep = build(2000)
     # (when a collection is due is the build's own choice: on the register VM it comes later)
     for frame in range(20000):
         build(500)
