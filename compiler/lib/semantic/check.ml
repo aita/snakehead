@@ -354,6 +354,9 @@ let settling uses f =
   settles := uses @ saved;
   Fun.protect ~finally:(fun () -> settles := saved) f
 
+(* The statements check_stmt_ is in that call a function that never returns *)
+let never_checked : A.stmt list ref = ref []
+
 (* (Crossing.ask: where the parts of this knot ask one another) *)
 let rec check_expr fs ?expected (e : A.expr) : expr =
   Crossing.ask fs (Expr (e, expected)) (fun () -> none_of_call ?expected (checked fs ?expected e))
@@ -4031,6 +4034,11 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
       | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
+  (* assert_type(x, T): x (whether it is a T is a type checker's question) *)
+  | A.Name n when global_of fs n = Some (GTyping "assert_type") ->
+    (match args, kws with
+     | [ x; _ ], [] -> check_expr fs x
+     | _ -> error loc "assert_type() takes a value and a type")
   | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "get_type_hints") -> get_type_hints fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "InterpreterPoolExecutor") -> executor_new fs loc args kws
@@ -5622,6 +5630,8 @@ and sum_of fs loc args =
   let xs = match args with
     | [ a; s ] when s.A.desc = A.List [] -> let x = one a in [ x; (match x.ty with TList (TList _ as t) -> check_expr fs ~expected:t s | _ -> one s) ]
     | _ -> List.map one args in
+  (* (Literals, and typing.NewType's, as the numbers they are) *)
+  let xs = List.map (fun (x : expr) -> match x.ty with TList (TLiteral (b, _)) -> { x with ty = TList b } | _ -> x) xs in
   match xs with
   (* of objects, by their class's __add__ (and the first by its __radd__, of the int 0), or of lists: added in turn, as CPython does *)
   | ({ ty = TList (TClass _ | TList _); _ } as x) :: start when List.length start < 2 && not (start = [] && (match x.ty with TList (TList _) -> true | _ -> false)) ->
@@ -5665,6 +5675,13 @@ and sum_by_adding fs loc (x : expr) (start : expr option) =
 
 and builtin_isinstance fs loc args kws =
   match (args, kws) with
+  (* isinstance(x, A | B) *)
+  | [ a; ({ desc = A.BinOp (_, A.BitOr, _); _ } as t) ], [] when not (dynamic_now ()) ->
+    let rec leaves (t : A.expr) = match t.desc with A.BinOp (l, A.BitOr, r) -> leaves l @ leaves r | _ -> [ t ] in
+    builtin_isinstance fs loc [ a; { t with desc = A.Tuple (leaves t) } ] kws
+  (* None in such a union, and types.NoneType *)
+  | [ a; t ], [] when (match t.desc with A.Constant A.None_ -> true | A.Name "NoneType" -> global_of fs "NoneType" = Some (GTyping "NoneType") | _ -> false) ->
+    check_expr fs (A.mk (A.Compare (a, [ A.Is ], [ A.mk (A.Constant A.None_) t.loc ])) loc)
   | [ a; { desc = A.Tuple types; loc = tloc } ], [] ->
     (* isinstance(x, (A, B)): one test per type, on x read once each *)
     let x = check_expr fs a in
@@ -6705,6 +6722,17 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
+  | Some (GAlias (TLiteral (base, [ l ]) as t)) when is_new_type l ->
+    (* typing.NewType's: its argument, of the new type; a constant as it is, else a local's value *)
+    let x = match args, kws with
+      | [ a ], [] -> expect_ty a.A.loc ~target:base (check_expr fs ~expected:base a)
+      | _ -> error loc "%s() takes one argument" n in
+    (match x.e with
+     | Int _ | Float _ | Local _ -> { x with ty = t }
+     | _ ->
+       let held = new_var (Hidden.taken loc) t in
+       Hashtbl.replace fs.local_names held.vname (); Hashtbl.replace fs.vars held.vname held;
+       mk (Comp ([ mk_stmt (Assign (held, x)) loc ], held)) t loc)
   | Some (GAlias t) -> error loc "%s is a type alias: it can only be used in annotations (call %s itself)" n (ty_name t)
   | None -> cycle_not_ready loc n; error loc "%s is not callable" n
   | _ -> error loc "%s is not callable" n
@@ -6836,7 +6864,19 @@ and translate_value = function
 and is_sys_exit fs (st : A.stmt) =
   match W.exit_call_module st with
   | Some m -> (match global_of fs m with Some (GModule MSys) -> true | _ -> false)
-  | None -> false
+  | None -> calls_never fs st
+
+(* A call of a function, or of a method of self's, whose result is Never *)
+and calls_never fs (st : A.stmt) =
+  Hashtbl.length never_returns > 0
+  && match st.s with
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } ->
+    lookup_local fs n = None && (match global_of fs n with Some (GFunc f) -> Hashtbl.mem never_returns (f.fmod, f.name, f.floc_) | _ -> false)
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ }, _, _); _ } ->
+    (match fctx.cls with
+     | Some c -> (match find_method c n with Some m -> Hashtbl.mem never_returns (m.mcls.cmod, m.mname, m.mloc) | None -> false)
+     | None -> false)
+  | _ -> false
 
 (* sys.exit(status), a statement: raise SystemExit(status) (SPEC.md 4.2). The status is what
    typeshed's sys._ExitCode allows: an int, a str or None. *)
@@ -9956,6 +9996,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     let name = A.mk (A.Name (Hidden.file file.loc)) file.loc in
     let call = { e with desc = A.Call ({ f with desc = A.Attribute (name, m) }, args, kws) } in
     check_stmt fs { st with s = A.With ([ { A.context_expr = file; optional_vars = Some name } ], [ { st with s = A.Expr call } ]) }
+  | A.Expr _ when calls_never fs st && not (List.memq st !never_checked) ->
+    never_checked := st :: !never_checked;
+    let call = Fun.protect ~finally:(fun () -> never_checked := List.filter (fun s -> s != st) !never_checked) (fun () -> check_stmt_ fs st) in
+    call @ [ mk_stmt (ExprStmt (call_builtin AssertFail TNone loc [ mk (Str "a function that never returns came back") TStr loc ])) loc ]
   | A.Expr e ->
     let x = check_statement fs e in
     (match x.ty with
@@ -13841,7 +13885,9 @@ let import_names menv modname (names : A.alias list) =
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING" | "Self") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
-        | "types", "TracebackType" -> true
+        | "types", ("TracebackType" | "NoneType") -> true
+        | "typing", ("Never" | "NoReturn" | "ReadOnly" | "assert_type") -> true
+        | "typing", n when List.mem_assoc n typing_names -> true
         | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
         (* (snakehead.futures: the same two, which under CPython too run a job on a thread) *)
         | ("concurrent.futures" | "snakehead.futures"), ("InterpreterPoolExecutor" | "Future") -> true
@@ -13855,7 +13901,7 @@ let import_names menv modname (names : A.alias list) =
         | "typing", ("cast" | "get_type_hints") -> true
         | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
         | "snakehead", "third_party_notices" -> true
-        | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
+        | "typing", ("Literal" | "NewType" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true
         | "typing", ("ParamSpec" | "Concatenate" | "runtime_checkable" as n) ->
           error a.alias_loc "typing.%s is not supported%s" n
             (if n = "runtime_checkable" then ": isinstance() with a Protocol would need the members at run time (Protocols are checked when compiling)" else "")
@@ -13893,6 +13939,13 @@ let import_names menv modname (names : A.alias list) =
         else if not !Stdmods.files_allowed
              && ((modname = "sys" && List.mem a.aname [ "stdin"; "stdout"; "stderr" ]) || (modname = "typing" && List.mem a.aname [ "TextIO"; "BinaryIO"; "IO" ])) then
           error a.alias_loc "%s" (Stdmods.no_files (Printf.sprintf "from %s import %s" modname a.aname))
+        else if List.mem modname [ "typing"; "types"; "collections.abc" ] then
+          error a.alias_loc "from %s import %s is not supported yet%s" modname a.aname (match a.aname with
+              | "TypeGuard" | "TypeIs" -> ": write the isinstance() test where its answer is used"
+              | "reveal_type" -> ": it asks a type checker, and prints when it runs; take it out"
+              | "Deque" | "DefaultDict" | "OrderedDict" | "Counter" | "ChainMap" -> ": the classes are collections' own (deque, defaultdict, OrderedDict, Counter)"
+              | "TypeVarTuple" | "Unpack" -> ": write a tuple[T, ...], or a function for each number of values"
+              | _ -> "")
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;

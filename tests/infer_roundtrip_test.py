@@ -136,6 +136,10 @@ ORDER_UNHINTED = "a comparison method without its hints: a class meets Ordered, 
 TYPE_AS_CALLABLE = "a type (int, float, a class) passed as a function: without the Callable hint the parameter is a type[...] value"
 READ_ONLY_PARAMETER = "a parameter hinted Iterable, Sequence or Mapping: inference writes the one container type a call passes, and cannot join two"
 
+NEW_TYPE = "by design: a NewType's value read back: inference writes its base"
+NEVER_RETURNS = "a function that only raises, whose result is Never: inference gives None, and what calls it needs the hint to know that it ends there"
+OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], LiteralString, Generator[int]): inference writes the type's own"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
@@ -1801,6 +1805,27 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/type_statement.py::Held.__init__:self.last": PARTIAL_TYPES,
     "tests/cases/type_statement.py::Held.put:out": PARTIAL_TYPES,
     "tests/cases/type_statement_dynamic.py::f": DYNAMIC_MODULE,
+    "tests/cases/new_types.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/new_types.py::find": NEW_TYPE,
+    "tests/cases/new_types_dynamic.py::g": DYNAMIC_MODULE,
+    "tests/cases/typing_names.py::stop": NEVER_RETURNS,
+    "tests/cases/typing_names.py::again": NEVER_RETURNS,
+    "tests/cases/typing_names.py::Parser.fail": NEVER_RETURNS,
+    "tests/cases/typing_names.py::old": OLD_NAMES,
+    "tests/cases/typing_names.py::literal": OLD_NAMES,
+    "tests/cases/typing_names.py::kind": NARROWED_UNIONS,
+    "tests/cases/typing_names.py::some": NARROWED_UNIONS,
+    "tests/cases/typing_names.py::numbers": OLD_NAMES,
+    "tests/cases/typevar_generics.py::Animal.__init__": INIT_CALLED_LATER,
+    "tests/cases/typevar_generics.py::swap": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/typevar_generics.py::named": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/typevar_generics.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Box.get": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Box.both": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::Pair.__init__": GENERIC_CLASSES,
+    "tests/cases/typevar_generics.py::twice": DECORATORS,
+    "tests/cases/typevar_generics.py::twice.inner": DECORATORS,
+    "tests/cases/typevar_generics.py::show": DECORATORS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

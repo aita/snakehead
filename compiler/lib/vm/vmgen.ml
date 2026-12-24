@@ -473,6 +473,7 @@ let rec union_member_ok (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) ->
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
+  | TLiteral (b, _) -> union_member_ok b   (* (a NewType's, as its base) *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
   | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny | TFunc _ -> true

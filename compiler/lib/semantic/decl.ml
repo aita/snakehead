@@ -247,6 +247,10 @@ let init_shape (c : cls) (body : A.stmt list) =
         | _ -> List.iter uses_self (W.stmt_exprs s)
       end) body
 
+(* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
+   its block (Check.is_sys_exit) *)
+let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
@@ -366,6 +370,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
+    | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
     | Some r -> ann_ty menv r
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname

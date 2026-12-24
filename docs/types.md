@@ -1203,6 +1203,28 @@ mixed types, a `match` on a field (its subject is a hidden local, which narrows;
 not), a read after an `if`/`elif` chain whose branches that leave narrow it to one value (a
 local's narrowing does not get there either).
 
+### NewType
+
+`UserId = NewType("UserId", int)` is a type of its own, over int, float, str or bytes, and its base when the program runs: no
+wrapper, `type(u)` is `int`, `repr()` the base's. An int is no `UserId` (`UserId(3)` is), a `UserId` is an int, and what
+arithmetic gives is an int, as mypy has it. The compiler holds it as a Literal type of the base whose one value stands for the
+name (`Hir.is_new_type`, `Syntax.New_types`), so the back ends see the base alone. Not yet: over a class or a container, over
+another NewType, given as a function (`map(UserId, xs)`), in a union with its base. Tests: `tests/cases/new_types.py`.
+
+### Generics as before Python 3.12
+
+`T = TypeVar("T")` (with `bound=` or a list of types), `P = ParamSpec("P")`, `Generic[T]` and `AnyStr` are written as the type
+parameters `def f[T]` and `class C[T]` before the module is checked (`Syntax.Old_generics`). A TypeVar is of its own module: one
+imported from another is an error. Not yet: `default=`, `TypeVarTuple`, `Protocol[T]`. Tests: `tests/cases/typevar_generics.py`.
+
+### Smaller names of typing and types
+
+`List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` and `Text` are the built-in types; a `LiteralString` is a str; `NoneType` is
+None's, in an annotation and in `isinstance()`, which takes a union too (`isinstance(x, int | None)`). A function whose result is
+`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. `assert_type(x, T)` is
+`x`, and `ReadOnly[T]` a `T`: whether they hold, a type checker says. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
+`tests/cases/typing_names.py`.
+
 ### Overloads
 
 `@overload` defs before an implementation (`Context.overloads`, by the implementation's key).

@@ -902,6 +902,11 @@ let dview_name = function VKeys -> "dict_keys" | VValues -> "dict_values" | VIte
 (* The elements a dict view iterates: the keys, the values, or (key, value) tuples. *)
 let dview_elt w k v = match w with VKeys -> k | VValues -> v | VItems -> TTuple [ k; v ]
 
+(* typing.NewType's `UserId = NewType("UserId", int)`: a Literal type of its base whose one value stands for the name, no
+   value of the program: "$new:module.UserId" *)
+let new_type_mark = "$new:"
+let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
+
 let rec ty_name = function
   | TClass { cself = true; _ } -> "Self"
   | TInt -> "int"
@@ -940,6 +945,8 @@ let rec ty_name = function
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
   | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
+  | TLiteral (_, ls) when List.exists is_new_type ls ->
+    String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
   | TMaybe t -> ty_name t ^ " | Any"
 

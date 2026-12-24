@@ -728,6 +728,7 @@ let lit_test (a : expr) (b : expr) =
       | Field _ -> Option.map (fun id -> (id, true)) (narrow_key inner)
       | _ -> None in
     match (key, inner.ty, Types.lit_of_expr k) with
+    | _, TLiteral (_, ls), _ when List.exists is_new_type ls -> None   (* (any value of its base) *)
     | Some (id, ep), TLiteral (base, ls), Some (t, l) when equal_ty t base -> Some ((id, ep), base, ls, l)
     | Some (id, ep), (TEnum en as base), Some (_, (LEnum _ as l)) when not (is_flag en) ->
       Some ((id, ep), base, List.init (List.length en.members) (fun i -> LEnum i), l)
