@@ -63,6 +63,8 @@ let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. Its base
    is [g]'s, in the instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is
    Box[list[int]]). *)
+let as_base = ref false
+
 let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
@@ -74,6 +76,19 @@ let rec instantiate (g : cls) (args : ty list) : cls =
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
       i
+
+(* A generic class NAME of stdlib/ whose instances differ in more than a type argument (subprocess's Popen, whose
+   files are of text or of bytes): the class _snk_class_NAME_str or _snk_class_NAME_bytes of its module, derived from
+   Popen[str] or Popen[bytes], is what those names mean, but as its own base ([as_base]). *)
+and given_class (g : cls) (tys : ty list) =
+  if !as_base || not (Stdmods.is_std_module g.cmod) then None else
+  match tys with
+  | [ (TStr | TBytes) as t ] -> (
+    let n = Printf.sprintf "_snk_class_%s_%s" g.cname (if t = TStr then "str" else "bytes") in
+    match Option.bind (Hashtbl.find_opt pctx.module_globals g.cmod) (fun m -> Hashtbl.find_opt m n) with
+    | Some (GClass c) -> Some c
+    | _ -> None)
+  | _ -> None
 
 and instance_base (g : cls) args =
   let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args in
@@ -525,7 +540,7 @@ let rec ann_ty menv (e : A.expr) : ty =
         | Some b when not (has_type_var t) && not (!satisfies_hook t b) ->
           error a.loc "%s[%s]: %s does not meet the bound or constraints of %s" n (ty_name t) (ty_name t) p.tname
         | _ -> ()) g.tparams (List.combine args tys);
-    TClass (instantiate g tys)
+    (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
     | Some (GClass c) when c.tparams <> [] ->
@@ -1220,8 +1235,6 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
-(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
-   generator method Syntax.Iterclass gave the class *)
 (* A file open() has just made that the program gives no name: what the expression does with it is
    all that is ever done, so it is closed then, where CPython's last reference goes
    (docs/design/files.md, 4). A method that uses it up has a twin in stdlib/io.py that closes the
@@ -1232,8 +1245,19 @@ let rec unnamed_file (e : expr) =
   | Call (Builtin _, [ x ], _) -> (match e.ty with TClass _ -> unnamed_file x | _ -> false)   (* (open()'s union read as its member) *)
   | _ -> false
 
+(* The overloaded function _snk_new_NAME of stdlib/ that a call of its generic class NAME means, in every
+   other module: its overloads choose the type arguments from the arguments, as typeshed's overloads of
+   __init__ do *)
+let maker (c : cls) =
+  if c.tparams = [] || not (Stdmods.is_std_module c.cmod) || !Hir.cur_mod = c.cmod then None else
+  match Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g ("_snk_new_" ^ c.cname)) with
+  | Some (GFunc f) -> Some f
+  | _ -> None
+
 let then_close name = "_snk_then_close_" ^ name
 
+(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
+   generator method Syntax.Iterclass gave the class *)
 let iterate_object (e : expr) : expr option =
   match e.ty with
   | TClass c when unnamed_file e && find_method c (then_close "iterate") <> None ->

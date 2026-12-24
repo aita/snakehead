@@ -902,8 +902,17 @@ let dview_name = function VKeys -> "dict_keys" | VValues -> "dict_values" | VIte
 (* The elements a dict view iterates: the keys, the values, or (key, value) tuples. *)
 let dview_elt w k v = match w with VKeys -> k | VValues -> v | VItems -> TTuple [ k; v ]
 
+(* What a program calls a class of stdlib/ that stands for an instance of a generic one (Types.given_class):
+   the generic class's name and the argument, Popen and str of _snk_class_Popen_str *)
+let given_name (c : cls) =
+  let p = "_snk_class_" in
+  if not (String.starts_with ~prefix:p c.cname) then None else
+  let n = String.sub c.cname (String.length p) (String.length c.cname - String.length p) in
+  Option.map (fun i -> (String.sub n 0 i, String.sub n (i + 1) (String.length n - i - 1))) (String.rindex_opt n '_')
+
 let rec ty_name = function
   | TClass { cself = true; _ } -> "Self"
+  | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
   | TInt -> "int"
   | TFloat -> "float"
   | TBool -> "bool"

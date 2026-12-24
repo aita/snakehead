@@ -1,190 +1,190 @@
 snakehead-sourcemap 1
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1057 21 EPERM = lib.sys_errno(0)
-1069 22 ENOENT = lib.sys_errno(1)
-1075 23 ESRCH = lib.sys_errno(2)
-1081 24 EINTR = lib.sys_errno(3)
-1087 25 EIO = lib.sys_errno(4)
-1093 26 ENXIO = lib.sys_errno(5)
-1099 27 E2BIG = lib.sys_errno(6)
-1105 28 ENOEXEC = lib.sys_errno(7)
-1111 29 EBADF = lib.sys_errno(8)
-1117 30 ECHILD = lib.sys_errno(9)
-1123 31 EAGAIN = lib.sys_errno(10)
-1129 32 ENOMEM = lib.sys_errno(11)
-1135 33 EACCES = lib.sys_errno(12)
-1141 34 EFAULT = lib.sys_errno(13)
-1147 35 EBUSY = lib.sys_errno(14)
-1153 36 EEXIST = lib.sys_errno(15)
-1159 37 EXDEV = lib.sys_errno(16)
-1165 38 ENODEV = lib.sys_errno(17)
-1171 39 ENOTDIR = lib.sys_errno(18)
-1177 40 EISDIR = lib.sys_errno(19)
-1183 41 EINVAL = lib.sys_errno(20)
-1189 42 ENFILE = lib.sys_errno(21)
-1195 43 EMFILE = lib.sys_errno(22)
-1201 44 ENOTTY = lib.sys_errno(23)
-1207 45 EFBIG = lib.sys_errno(24)
-1213 46 ENOSPC = lib.sys_errno(25)
-1219 47 ESPIPE = lib.sys_errno(26)
-1225 48 EROFS = lib.sys_errno(27)
-1231 49 EMLINK = lib.sys_errno(28)
-1237 50 EPIPE = lib.sys_errno(29)
-1243 51 EDOM = lib.sys_errno(30)
-1249 52 ERANGE = lib.sys_errno(31)
-1255 53 EDEADLK = lib.sys_errno(32)
-1261 54 ENAMETOOLONG = lib.sys_errno(33)
-1267 55 ENOLCK = lib.sys_errno(34)
-1273 56 ENOSYS = lib.sys_errno(35)
-1279 57 ENOTEMPTY = lib.sys_errno(36)
-1285 58 EILSEQ = lib.sys_errno(37)
-1291 59 EWOULDBLOCK = lib.sys_errno(38)
-1297 60 EINPROGRESS = lib.sys_errno(39)
-1303 61 EALREADY = lib.sys_errno(40)
-1309 62 ENOTSOCK = lib.sys_errno(41)
-1315 63 EDESTADDRREQ = lib.sys_errno(42)
-1321 64 EMSGSIZE = lib.sys_errno(43)
-1327 65 EPROTOTYPE = lib.sys_errno(44)
-1333 66 ENOPROTOOPT = lib.sys_errno(45)
-1339 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1345 68 EOPNOTSUPP = lib.sys_errno(47)
-1351 69 EAFNOSUPPORT = lib.sys_errno(48)
-1357 70 EADDRINUSE = lib.sys_errno(49)
-1363 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1369 72 ENETDOWN = lib.sys_errno(51)
-1375 73 ENETUNREACH = lib.sys_errno(52)
-1381 74 ENETRESET = lib.sys_errno(53)
-1387 75 ECONNABORTED = lib.sys_errno(54)
-1393 76 ECONNRESET = lib.sys_errno(55)
-1399 77 ENOBUFS = lib.sys_errno(56)
-1405 78 EISCONN = lib.sys_errno(57)
-1411 79 ENOTCONN = lib.sys_errno(58)
-1417 80 ETIMEDOUT = lib.sys_errno(59)
-1423 81 ECONNREFUSED = lib.sys_errno(60)
-1429 82 ELOOP = lib.sys_errno(61)
-1435 83 EHOSTUNREACH = lib.sys_errno(62)
-1441 84 ECANCELED = lib.sys_errno(63)
-1447 85 EOVERFLOW = lib.sys_errno(64)
-1453 86 ENOTSUP = lib.sys_errno(65)
-1459 87 EPROTO = lib.sys_errno(66)
-1465 88 EIDRM = lib.sys_errno(67)
-1471 89 ENOMSG = lib.sys_errno(68)
-1476 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1477 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1501 21 EPERM = lib.sys_errno(0)
+1270 21 EPERM = lib.sys_errno(0)
+1282 22 ENOENT = lib.sys_errno(1)
+1288 23 ESRCH = lib.sys_errno(2)
+1294 24 EINTR = lib.sys_errno(3)
+1300 25 EIO = lib.sys_errno(4)
+1306 26 ENXIO = lib.sys_errno(5)
+1312 27 E2BIG = lib.sys_errno(6)
+1318 28 ENOEXEC = lib.sys_errno(7)
+1324 29 EBADF = lib.sys_errno(8)
+1330 30 ECHILD = lib.sys_errno(9)
+1336 31 EAGAIN = lib.sys_errno(10)
+1342 32 ENOMEM = lib.sys_errno(11)
+1348 33 EACCES = lib.sys_errno(12)
+1354 34 EFAULT = lib.sys_errno(13)
+1360 35 EBUSY = lib.sys_errno(14)
+1366 36 EEXIST = lib.sys_errno(15)
+1372 37 EXDEV = lib.sys_errno(16)
+1378 38 ENODEV = lib.sys_errno(17)
+1384 39 ENOTDIR = lib.sys_errno(18)
+1390 40 EISDIR = lib.sys_errno(19)
+1396 41 EINVAL = lib.sys_errno(20)
+1402 42 ENFILE = lib.sys_errno(21)
+1408 43 EMFILE = lib.sys_errno(22)
+1414 44 ENOTTY = lib.sys_errno(23)
+1420 45 EFBIG = lib.sys_errno(24)
+1426 46 ENOSPC = lib.sys_errno(25)
+1432 47 ESPIPE = lib.sys_errno(26)
+1438 48 EROFS = lib.sys_errno(27)
+1444 49 EMLINK = lib.sys_errno(28)
+1450 50 EPIPE = lib.sys_errno(29)
+1456 51 EDOM = lib.sys_errno(30)
+1462 52 ERANGE = lib.sys_errno(31)
+1468 53 EDEADLK = lib.sys_errno(32)
+1474 54 ENAMETOOLONG = lib.sys_errno(33)
+1480 55 ENOLCK = lib.sys_errno(34)
+1486 56 ENOSYS = lib.sys_errno(35)
+1492 57 ENOTEMPTY = lib.sys_errno(36)
+1498 58 EILSEQ = lib.sys_errno(37)
+1504 59 EWOULDBLOCK = lib.sys_errno(38)
+1510 60 EINPROGRESS = lib.sys_errno(39)
+1516 61 EALREADY = lib.sys_errno(40)
+1522 62 ENOTSOCK = lib.sys_errno(41)
+1528 63 EDESTADDRREQ = lib.sys_errno(42)
+1534 64 EMSGSIZE = lib.sys_errno(43)
+1540 65 EPROTOTYPE = lib.sys_errno(44)
+1546 66 ENOPROTOOPT = lib.sys_errno(45)
+1552 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1558 68 EOPNOTSUPP = lib.sys_errno(47)
+1564 69 EAFNOSUPPORT = lib.sys_errno(48)
+1570 70 EADDRINUSE = lib.sys_errno(49)
+1576 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1582 72 ENETDOWN = lib.sys_errno(51)
+1588 73 ENETUNREACH = lib.sys_errno(52)
+1594 74 ENETRESET = lib.sys_errno(53)
+1600 75 ECONNABORTED = lib.sys_errno(54)
+1606 76 ECONNRESET = lib.sys_errno(55)
+1612 77 ENOBUFS = lib.sys_errno(56)
+1618 78 EISCONN = lib.sys_errno(57)
+1624 79 ENOTCONN = lib.sys_errno(58)
+1630 80 ETIMEDOUT = lib.sys_errno(59)
+1636 81 ECONNREFUSED = lib.sys_errno(60)
+1642 82 ELOOP = lib.sys_errno(61)
+1648 83 EHOSTUNREACH = lib.sys_errno(62)
+1654 84 ECANCELED = lib.sys_errno(63)
+1660 85 EOVERFLOW = lib.sys_errno(64)
+1666 86 ENOTSUP = lib.sys_errno(65)
+1672 87 EPROTO = lib.sys_errno(66)
+1678 88 EIDRM = lib.sys_errno(67)
+1684 89 ENOMSG = lib.sys_errno(68)
+1689 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1690 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1714 21 EPERM = lib.sys_errno(0)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
-1056 34 def fspath(path: StrPath) -> str:
-1058 42 if isinstance(path, str):
-1059 43 return path
-1061 44 return path.__fspath__()
-1066 53 def taken(n: int) -> bytes:
-1072 55 return ffi.buffer(lib.sys_data(), n)[:]
-1088 58 def _text(code: int) -> str:
-1094 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1113 62 def os_error(code: int) -> OSError:
-1118 64 if code <= -65536:
-1120 65 return OSError(0, _text(code), None, -code - 65536)
-1130 66 return OSError(-code, _text(code))
-1142 81 def encode_path(path: str) -> bytes:
-1147 84 if "\0" in path:
-1149 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1157 86 if lib.sys_is_windows():
-1162 87 return path.encode("utf-8", "surrogatepass")
-1168 88 return path.encode("utf-8", "surrogateescape")
-1176 91 def decode_name(name: bytes) -> str:
-1183 93 if lib.sys_is_windows():
-1188 94 return name.decode("utf-8", "surrogatepass")
-1193 95 return name.decode("utf-8", "surrogateescape")
+1269 34 def fspath(path: StrPath) -> str:
+1271 42 if isinstance(path, str):
+1272 43 return path
+1274 44 return path.__fspath__()
+1279 53 def taken(n: int) -> bytes:
+1285 55 return ffi.buffer(lib.sys_data(), n)[:]
+1301 58 def _text(code: int) -> str:
+1307 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1326 62 def os_error(code: int) -> OSError:
+1331 64 if code <= -65536:
+1333 65 return OSError(0, _text(code), None, -code - 65536)
+1343 66 return OSError(-code, _text(code))
+1355 81 def encode_path(path: str) -> bytes:
+1360 84 if "\0" in path:
+1362 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1370 86 if lib.sys_is_windows():
+1375 87 return path.encode("utf-8", "surrogatepass")
+1381 88 return path.encode("utf-8", "surrogateescape")
+1389 91 def decode_name(name: bytes) -> str:
+1396 93 if lib.sys_is_windows():
+1401 94 return name.decode("utf-8", "surrogatepass")
+1406 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-334 22 class AllowMissing:
-346 134 class Environ:
-400 178 def __iter__(self) -> Iterator[str]:
+383 22 class AllowMissing:
+395 134 class Environ:
+449 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
-1053 25 def __repr__(self) -> str:
-1055 26 return "os.path.ALLOW_MISSING"
-1096 179 for key in list(self._data):
-1102 180 yield key
-1153 137 def __init__(self) -> None:
-1159 138 self._data: dict[str, str] = {}
-1162 139 i = 0
-1164 140 n = lib.sys_environ(i)
-1169 141 while n >= 0:
-1171 142 entry = decode_name(taken(n))
-1176 144 at = entry.find("=")
-1178 145 if at > 0:
-1179 146 name = entry[:at]
-1182 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-1187 148 i += 1
-1188 149 n = lib.sys_environ(i)
-1196 151 def _key(self, key: str) -> str:
-1200 152 return key.upper() if on_windows else key
-1204 154 def __getitem__(self, key: str) -> str:
-1209 155 value = self._data.get(self._key(key))
-1211 156 if value is None:
-1213 157 raise KeyError(key)
-1216 158 return value
-1220 160 def __setitem__(self, key: str, value: str) -> None:
-1225 161 name = self._key(key)
-1227 162 put(name, value)
-1229 163 self._data[name] = value
-1233 165 def __delitem__(self, key: str) -> None:
-1238 166 name = self._key(key)
-1240 167 remove(name)
-1242 168 if name not in self._data:
-1245 169 raise KeyError(key)
-1250 170 del self._data[name]
-1256 172 def __contains__(self, key: str) -> bool:
-1260 173 return self._key(key) in self._data
-1264 175 def __len__(self) -> int:
-1266 176 return len(self._data)
-1270 178 def __iter__(self) -> Iterator[str]:
-1276 182 def __repr__(self) -> str:
-1280 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1298 184 return f"environ({{{shown}}})"
-1303 186 def get(self, key: str, default: str | None = None) -> str | None:
-1310 188 value = self._data.get(self._key(key))
-1311 189 return default if value is None else value
-1315 191 def keys(self) -> list[str]:
-1317 192 return list(self._data)
-1321 194 def values(self) -> list[str]:
-1323 195 return list(self._data.values())
-1327 197 def items(self) -> list[tuple[str, str]]:
-1329 198 return list(self._data.items())
-1333 200 def copy(self) -> dict[str, str]:
-1335 201 return dict(self._data)
-1339 203 def setdefault(self, key: str, value: str) -> str:
-1345 204 if key not in self:
-1346 205 self[key] = value
-1351 206 return self[key]
-1357 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1366 209 value = self._data.get(self._key(key))
-1368 210 if value is None:
-1369 211 if default is None:
-1371 212 raise KeyError(key)
-1373 213 return default
-1376 214 del self[key]
-1378 215 return value
-1382 217 def update(self, other: dict[str, str]) -> None:
-1388 218 for key, value in other.items():
-1394 219 self[key] = value
-1405 222 def put(name: str, value: str) -> None:
-1412 223 if not name or "=" in name:
-1414 224 raise ValueError("illegal environment variable name")
-1418 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1436 226 if r < 0:
-1438 227 raise os_error(r)
-1445 230 def remove(name: str) -> None:
-1451 231 none = b""
-1454 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1471 233 if r < 0:
-1473 234 raise os_error(r)
-1484 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1488 19 on_windows: bool = lib.sys_is_windows() != 0
-1491 29 ALLOW_MISSING = AllowMissing()
-1493 237 environ = Environ()
-1500 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1266 25 def __repr__(self) -> str:
+1268 26 return "os.path.ALLOW_MISSING"
+1309 179 for key in list(self._data):
+1315 180 yield key
+1366 137 def __init__(self) -> None:
+1372 138 self._data: dict[str, str] = {}
+1375 139 i = 0
+1377 140 n = lib.sys_environ(i)
+1382 141 while n >= 0:
+1384 142 entry = decode_name(taken(n))
+1389 144 at = entry.find("=")
+1391 145 if at > 0:
+1392 146 name = entry[:at]
+1395 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+1400 148 i += 1
+1401 149 n = lib.sys_environ(i)
+1409 151 def _key(self, key: str) -> str:
+1413 152 return key.upper() if on_windows else key
+1417 154 def __getitem__(self, key: str) -> str:
+1422 155 value = self._data.get(self._key(key))
+1424 156 if value is None:
+1426 157 raise KeyError(key)
+1429 158 return value
+1433 160 def __setitem__(self, key: str, value: str) -> None:
+1438 161 name = self._key(key)
+1440 162 put(name, value)
+1442 163 self._data[name] = value
+1446 165 def __delitem__(self, key: str) -> None:
+1451 166 name = self._key(key)
+1453 167 remove(name)
+1455 168 if name not in self._data:
+1458 169 raise KeyError(key)
+1463 170 del self._data[name]
+1469 172 def __contains__(self, key: str) -> bool:
+1473 173 return self._key(key) in self._data
+1477 175 def __len__(self) -> int:
+1479 176 return len(self._data)
+1483 178 def __iter__(self) -> Iterator[str]:
+1489 182 def __repr__(self) -> str:
+1493 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1511 184 return f"environ({{{shown}}})"
+1516 186 def get(self, key: str, default: str | None = None) -> str | None:
+1523 188 value = self._data.get(self._key(key))
+1524 189 return default if value is None else value
+1528 191 def keys(self) -> list[str]:
+1530 192 return list(self._data)
+1534 194 def values(self) -> list[str]:
+1536 195 return list(self._data.values())
+1540 197 def items(self) -> list[tuple[str, str]]:
+1542 198 return list(self._data.items())
+1546 200 def copy(self) -> dict[str, str]:
+1548 201 return dict(self._data)
+1552 203 def setdefault(self, key: str, value: str) -> str:
+1558 204 if key not in self:
+1559 205 self[key] = value
+1564 206 return self[key]
+1570 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1579 209 value = self._data.get(self._key(key))
+1581 210 if value is None:
+1582 211 if default is None:
+1584 212 raise KeyError(key)
+1586 213 return default
+1589 214 del self[key]
+1591 215 return value
+1595 217 def update(self, other: dict[str, str]) -> None:
+1601 218 for key, value in other.items():
+1607 219 self[key] = value
+1618 222 def put(name: str, value: str) -> None:
+1625 223 if not name or "=" in name:
+1627 224 raise ValueError("illegal environment variable name")
+1631 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1649 226 if r < 0:
+1651 227 raise os_error(r)
+1658 230 def remove(name: str) -> None:
+1664 231 none = b""
+1667 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1684 233 if r < 0:
+1686 234 raise os_error(r)
+1697 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1701 19 on_windows: bool = lib.sys_is_windows() != 0
+1704 29 ALLOW_MISSING = AllowMissing()
+1706 237 environ = Environ()
+1713 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 33 34 def normcase(s: StrPath) -> str:

@@ -498,6 +498,20 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       the narrower type a subclass gives it (`Path.parents`), and `_snk_sort_key` what `sorted()` and
       `sort()` compare.
     - Tests: `tests/cases/std_pathlib.py`.
+  - `subprocess` ([design/subprocess.md](design/subprocess.md)): `run`, `call`, `check_call`, `check_output`, `getoutput`,
+    `getstatusoutput`, `list2cmdline`, `Popen`, `CompletedProcess` and the exceptions. On
+    Windows and WebAssembly its import raises ImportError when it runs, for now (differences.md, "a module that some
+    systems do not have yet").
+    - `text=`, `encoding=`, `errors=` and `universal_newlines=` choose `str` or `bytes`, as typeshed's overloads
+      do: a `text=` that is computed is a compile error.
+    - The command is a str, a path or a `list[str]`, `env` a `dict[str, str]`, `pass_fds` a `list[int]`.
+    - Not here: `preexec_fn=` (`start_new_session=`, `process_group=`, `umask=` and `cwd=` are), `user=`, `group=`,
+      `extra_groups=`, and a class derived from `Popen`.
+    - Two hooks of the checker, for `stdlib/` alone: the overloaded function `_snk_new_Popen` is what a call of the
+      generic class means, and `_snk_class_Popen_str` and `_snk_class_Popen_bytes` are the classes that `Popen[str]`
+      and `Popen[bytes]` name (`Types.maker`, `given_class`).
+    - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
+      `reaped_child.py`, `many_children.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
     a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
@@ -546,7 +560,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   and `tempfile` are not taken: they are mostly of bytes, mocks and modules as values.
 - **Not written yet**: `tomllib` and `html.parser` (over `re`), `configparser` (`re`, `ChainMap`),
   `argparse` (`re`; it also reads `os` and `gettext`).
-- **Unsupported modules** : importing `subprocess`, `socket`,
+- **Unsupported modules** : importing `socket`,
   `signal`, `asyncio`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`

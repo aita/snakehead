@@ -1,0 +1,8 @@
+tests/warnings/some_systems.py:4:8: warning: may differ from CPython: subprocess is not supported on WebAssembly yet, which this program is built for: this import raises ImportError when it runs [cpython-may-diff]
+  hint: put it in a try with an `except ImportError`, and do without subprocess there
+tests/warnings/some_systems.py:5:1: warning: may differ from CPython: subprocess is not supported on WebAssembly yet, which this program is built for: this import raises ImportError when it runs [cpython-may-diff]
+  hint: put it in a try with an `except ImportError`, and do without subprocess there
+tests/warnings/some_systems.py:15:5: warning: may differ from CPython: subprocess is not supported on WebAssembly yet, which this program is built for: this import raises ImportError when it runs [cpython-may-diff]
+  hint: put it in a try with an `except ImportError`, and do without subprocess there
+tests/warnings/some_systems.py:21:5: warning: may differ from CPython: subprocess is not supported on WebAssembly yet, which this program is built for: this import raises ImportError when it runs [cpython-may-diff]
+  hint: put it in a try with an `except ImportError`, and do without subprocess there
