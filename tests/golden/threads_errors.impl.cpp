@@ -93,9 +93,9 @@ void Worker::run()
             SNK_SAFEPOINT(55);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                snakehead::store(this, result,
-                                 snakehead::stored<snakehead::Int>(this, snakehead::load(result) + i));
-                snakehead::shadow::safe_point_big(snakehead::load(result));
+                snakehead::kept_t<decltype(result)> snk_kept_1 = snakehead::load(result) + i;
+                snakehead::store(this, result, snakehead::stored<snakehead::Int>(this, snk_kept_1));
+                snakehead::shadow::safe_point_kept(snk_kept_1, result);
             }
         }
     }

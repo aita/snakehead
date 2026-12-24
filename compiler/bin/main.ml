@@ -109,7 +109,8 @@ options:
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
   --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
-                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why
+                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why; of a program
+                     with threads, which module variables a started thread may come to
   --no-opt, --no-opt=NAME[,NAME]
                      check --opts, cpp, vm, build, run: none of those rewrites, or all but the named; also
                      SNAKEHEAD_NO_OPT=1 or =NAME,..., and build(opt=...) in snakehead.build
@@ -527,6 +528,7 @@ let () =
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
       if o.opts then begin
+        List.iter print_endline (Semantic.Thread_vars.report ());
         (* after the other reports, which are of the program as written *)
         let met = Opt.run p in
         List.iter (fun (m : Hir.module_) ->

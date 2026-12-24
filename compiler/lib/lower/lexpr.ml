@@ -94,9 +94,15 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
       else C.Call (C.Id "snakehead::get_field_d", [ obj; member; bits; bit; words; attr ])
     else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; attr ])
   | None ->
-    match objh.e with
-    | Self -> self_member fx n
-    | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
+    let place = match objh.e with
+      | Self -> self_member fx n
+      | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n)) in
+    Keep.note place (match f.fty, objh.ty with
+        | _, TClass c when c.value -> Keep.Other
+        | (TInt | TFloat | TBool | TFixed _), _ -> Keep.Number
+        | (TClass { value = false; chost = None; _ } | TList _ | TDict _ | TStr), _ -> Keep.Reference
+        | _ -> Keep.Other);
+    place
 
 (* In a program with threads (T7, SPEC.md 5.3) each read of a field, a module variable or a cell a
    closure shares is one atomic read (snakehead::load), and each store one atomic store
@@ -104,13 +110,17 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
    was tested is what is used. Otherwise the member itself, and an assignment. *)
 let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
 let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
+(* (of a variable that no started thread's code touches: a checked build tests that) *)
+let loaded_var (v : var) (c : C.expr) =
+  if Syntax.Threads.atomic_fields () && Semantic.Thread_vars.is_own v then C.Call (C.Id "snakehead::load_own_global", [ c ]) else loaded_global c
 
 (* (holder: the object whose field the target is, a name that may be written again, when what is
    stored may refer to an object: its header says at once whether other threads reach it, and if
    none does the store is a plain one) *)
-let stores ?holder (target : C.expr) (cv : C.expr) =
+(* (refs: it may refer to an object) *)
+let stores ?holder ?(refs = false) (target : C.expr) (cv : C.expr) =
   let set_field = match target with C.Call (C.Id "snakehead::set_field", _) -> true | _ -> false in
-  if not (Syntax.Threads.atomic_fields ()) && (holder = None || set_field || not !Syntax.Threads.on) then C.ExprS (C.Bin ("=", target, cv))
+  if not (Syntax.Threads.atomic_fields ()) && not (refs && Syntax.Threads.marked_stores ()) then C.ExprS (C.Bin ("=", target, cv))
   else match (target, holder) with
     | C.Call (C.Id "snakehead::set_field", args), _ -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
     | _, Some h -> C.ExprS (C.Call (C.Id "snakehead::store", [ h; target; cv ]))
@@ -408,14 +418,16 @@ let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
    The target's type ty is named, so that a conversion that makes an object (a function to a
    snakehead::fn, a literal to a str) runs before the value is published, not after. *)
 let stored (ty : ty) (holder : C.expr) (cv : C.expr) = C.Call (C.Id ("snakehead::stored<" ^ cty ty ^ ">"), [ holder; cv ])
-let stored_global (ty : ty) (cv : C.expr) = C.Call (C.Id ("snakehead::stored_global<" ^ cty ty ^ ">"), [ cv ])
+let stored_global (v : var) (cv : C.expr) =
+  let f = if !Syntax.Threads.on && Semantic.Thread_vars.is_own v then "snakehead::stored_own_global<" else "snakehead::stored_global<" in
+  C.Call (C.Id (f ^ cty v.vty ^ ">"), [ cv ])
 
 (* A store of [cv] into the heap or a root: through the barrier and T7's store entry where its
    type holds references and it is not a literal (Cnames.shaded_store says which), otherwise as
    it is. *)
 let barrier_needed ty (cv : C.expr) = shaded_store ty cv != cv
 let store_into ty holder cv = if barrier_needed ty cv then stored ty holder cv else cv
-let store_global_into ty cv = if barrier_needed ty cv then stored_global ty cv else cv
+let store_global_into (v : var) cv = if barrier_needed v.vty cv then stored_global v cv else cv
 
 (* Whether `t op= v` on a target of type ty makes a new object (an immutable type holding
    references), which goes through T7's store entry; a mutable one (a list, a bytearray, a class
@@ -1140,11 +1152,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
     let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
-      else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
+      else if v.vglobal <> None then loaded_var v (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
   | Local v when Semantic.Effects.optional_global e ->
-    ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
+    ([], C.Call (C.Id "snakehead::still_object", [ loaded_var v (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
   | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
     (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
     let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
@@ -1152,9 +1164,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
       else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], loaded_global (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
+    ([], loaded_var v (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
      if v.raw then KRaw else int_k e)
-  | Local v when v.vglobal <> None -> ([], loaded_global (C.Id (var_id v)), if v.raw then KRaw else int_k e)
+  | Local v when v.vglobal <> None -> ([], loaded_var v (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v when Eager.room v <> None && not (Eager.lends v e) ->
     (* a str that grows in place (Eager), read where its object may be kept *)
     ([], C.Call (C.Id "snakehead::own::share", [ C.Id (var_id v); C.Id (Option.get (Eager.room v)) ]), KNone)
@@ -1705,7 +1717,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh_temp fx "value" in
-      (pc @ [ C.s (C.Decl (cty e.ty, t, C.NoInit));
+      (pc @ [ C.s (C.Decl (cty e.ty, t, unset_init e.ty));
               C.s (C.If (cc, pa @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, ca))) ], pb @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, cb))) ])) ],
        C.Id t, int_k e)
     end

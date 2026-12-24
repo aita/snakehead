@@ -98,8 +98,8 @@ SNK_SMALL bool Watch::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 
 void Watch::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Watch::gc_type{sizeof(Watch), &snakehead::trace_object<Watch>, nullptr,
-                                       false, 0, &Watch::descriptor};
+const snakehead::GcType Watch::gc_type{sizeof(Watch), nullptr, nullptr, false, 0,
+                                       &Watch::descriptor};
 const snakehead::Descriptor Watch::descriptor{"Watch", nullptr, &Watch::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Watch"),
                                               snakehead::Kind::Class, 0,

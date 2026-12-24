@@ -196,6 +196,8 @@ JOBS = [
     corpus("clang-share-at-call", FULL, LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", FULL, FFI, [
+        py("tests/stop_model_test.py"),
+        py("tests/threads_alone_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
@@ -203,6 +205,8 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
         # the optimiser with the runtime's debug checks, which a release build leaves out
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),

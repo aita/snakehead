@@ -18,8 +18,8 @@ namespace snk::score {
 
 void Board::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr,
-                                       false, 0, &Board::descriptor};
+const snakehead::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0,
+                                       &Board::descriptor};
 const snakehead::Descriptor Board::descriptor{"score.Board", nullptr, &Board::gc_type, "score",
                                               snakehead::type_id("score", "Board"),
                                               snakehead::Kind::Class, 0,

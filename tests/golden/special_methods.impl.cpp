@@ -52,8 +52,7 @@ void Flag::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->on);
 }
 
-const snakehead::GcType Flag::gc_type{sizeof(Flag), &snakehead::trace_object<Flag>, nullptr, false,
-                                      0, &Flag::descriptor};
+const snakehead::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
 const snakehead::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Flag"),
                                              snakehead::Kind::Class, 0,
@@ -94,8 +93,7 @@ SNK_SMALL snakehead::Int Neg::snk_u_ZuZulen_Zu()
 
 void Neg::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Neg::gc_type{sizeof(Neg), &snakehead::trace_object<Neg>, nullptr, false, 0,
-                                     &Neg::descriptor};
+const snakehead::GcType Neg::gc_type{sizeof(Neg), nullptr, nullptr, false, 0, &Neg::descriptor};
 const snakehead::Descriptor Neg::descriptor{"Neg", nullptr, &Neg::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Neg"),
                                             snakehead::Kind::Class, 0,

@@ -282,6 +282,14 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(leaf = false
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else if leaf then "SNK_ENTER_LEAF" else "SNK_ENTER"), []))) ] else [] in
     fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
 
+(* Whether no object of class [c] refers to another: its fields, its bases' too, are floats, bools, enums. The collector is
+   told so (a type without a trace function): it puts none of them in line to be traced, and a thread that shares one
+   has nothing to follow. *)
+let rec refers_to_nothing (c : cls) =
+  c.tparams = [] && c.targs = [] && c.chost = None && (not c.cbuiltin) && (not (Dyn_tables.carries_extras c))
+  && (match c.base with None -> true | Some b -> refers_to_nothing b)
+  && List.for_all (fun (f : field) -> not (holds_references f.fty)) (c.fields @ c.dfields)
+
 (* The methods the runtime calls by their C++ names without a test after them, until Q1:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
    str(), f-strings), __lt__, and a value struct's operators. *)
@@ -321,7 +329,8 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list)
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    Fuse.statements (Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+    let body = Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body in
+    Fuse.statements (if Syntax.Threads.marked_stores () then Keep.statements body else body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -1488,8 +1497,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          let md = Hir.py_module_of c in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
-         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, %s, false, 0, &%s::descriptor};"
-                      head cn cn cn finalize cn);
+         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), %s, %s, false, 0, &%s::descriptor};"
+                      head cn cn (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn);
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
    @ exc_str @ hashing @ Structural.class_decls c,
@@ -1615,12 +1624,17 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
   (* hidden: a module variable that is a root may itself be named t *)
   let tracer_param = Semantic.Names.cpp (Semantic.Names.hidden "tracer") in
-  let tracer =
-    if traced = [] then []
-    else [ C.DFunc { comment = [ "The module variables that hold references: roots of the collector." ]; ret = "void"; name = tracer_name;
+  (* in a program with threads those that no started thread's code touches apart (Thread_vars): the main thread's *)
+  let own, traced = if !Syntax.Threads.on then List.partition Semantic.Thread_vars.is_own traced else ([], traced) in
+  let own_name = Semantic.Names.cpp (Semantic.Names.hidden "trace_own") in
+  let tracer_of comment name vars =
+    if vars = [] then []
+    else [ C.DFunc { comment = [ comment ]; ret = "void"; name;
                      params = [ "snakehead::Tracer& " ^ tracer_param; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
-                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) traced };
+                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) vars };
            C.DBlank ] in
+  let tracer = tracer_of "The module variables that hold references: roots of the collector." tracer_name traced
+    @ tracer_of "Those that only the main thread touches." own_name own in
   let lowered = Lctx.init_of := Some m.mod_name; Fun.protect ~finally:(fun () -> Lctx.init_of := None) (fun () -> lower_func m src f) in
   match lowered with
   | C.DFunc d ->
@@ -1630,11 +1644,12 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
     (* the top itself, in a function of its own: a raise in it returns from there *)
     let top_fn = C.DFunc { d with comment = [ Printf.sprintf "%s's top, which the initialisation runs." m.file ]; name = top } in
     let roots =
-      if traced = [] then []
+      if traced = [] && own = [] then []
       else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
              C.s (C.If (C.Un ("!", C.Id rooted),
-                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
-                          C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true"))) ]
+                          @ (if traced = [] then [] else [ C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ])
+                          @ (if own = [] then [] else [ C.s (C.ExprS (C.Call (C.Id "snakehead::add_own_roots", [ C.Id ("&" ^ own_name); C.Id "nullptr" ]))) ]), [])) ] in
     let body =
       if !Syntax.Threads.on then
         (* two threads may import it at once: one runs the top, the other waits until it is done;

@@ -1049,7 +1049,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
-    let g = generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    Syntax.Threads.whole := not (Semantic.Project.has_host project);
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     if !Syntax.Threads.on then begin
       (match t.kind with
        | Toolchain.Emscripten _ ->

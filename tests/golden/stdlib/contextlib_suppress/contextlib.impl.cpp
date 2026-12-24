@@ -52,9 +52,8 @@ SNK_SMALL bool NullContext_::exit_(snakehead::BaseException*)
 
 void NullContext_::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType NullContext_::gc_type{sizeof(NullContext_),
-                                              &snakehead::trace_object<NullContext_>, nullptr,
-                                              false, 0, &NullContext_::descriptor};
+const snakehead::GcType NullContext_::gc_type{sizeof(NullContext_), nullptr, nullptr, false, 0,
+                                              &NullContext_::descriptor};
 const snakehead::Descriptor NullContext_::descriptor{"contextlib._NullContext", nullptr,
                                                      &NullContext_::gc_type, "contextlib",
                                                      snakehead::type_id("contextlib", "_NullContext"),

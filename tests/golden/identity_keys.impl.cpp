@@ -125,8 +125,7 @@ const snakehead::Descriptor Sub::descriptor{"Sub", &Repo::descriptor, &Sub::gc_t
 
 void Node::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
+const snakehead::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
 const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Node"),
                                              snakehead::Kind::Class, 0,

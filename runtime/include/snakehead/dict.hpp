@@ -60,15 +60,16 @@ struct NoValue {
 // many as max_marks. The program runs between two pieces, and changes the table. The rule for each
 // operation of a table:
 // - one that moves an entry without the write barrier (drops the dead ones, closes a gap, sorts, makes
-//   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
-//   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
-//   not traced yet to the part that is would be freed while the table holds it;
+//   the table anew) calls rearranging(this) before it writes anything: a trace partway through the table
+//   starts anew. An entry moved from the part not traced yet to the part that is would be freed while
+//   the table holds it. One that takes another's storage calls snakehead::gc::before_move_inside(this):
+//   the rest of the table is traced then, as it stands;
 //   A table that takes another's storage also shades that block and what its entries refer to, unless
 //   they were all built under the barrier in the same operation: this one may be traced already;
 // - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
 //   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
-// In a program with threads the trace of a shared table holds its lock, which the other threads wait
-// for, and an operation that moves entries of one calls shifting(this) as well.
+// In a program with threads the trace of a shared table holds its lock, piece by piece, which the other
+// threads wait for.
 // `from` counts places of the array that is traced, never live entries, and may be past the end of an
 // array that became shorter. A table with no trace_from is traced whole, in one piece that no step
 // can cut: 10 to 20 ns an entry.
@@ -148,6 +149,9 @@ std::int64_t used_unlocked(const T& table)
 
 template <class K, class V>
 struct Table {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     // Whether d[k], k in d and len(d) of a shared dict look without its lock: keys of one word.
     static constexpr bool reads_unlocked = atomic_operations && one_word<K>;
     struct Entry {
@@ -433,8 +437,7 @@ private:
             size *= 2;
         if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && index.size() >= static_cast<std::size_t>(size))
             return;   // (nothing dead: no entry moves)
-        shifting(this);
-        snakehead::gc::before_move_inside(this);
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
         index.assign(static_cast<std::size_t>(first || size == 8 ? size : size * 2), -1);
@@ -457,6 +460,9 @@ std::int64_t element_hash(const T& v);
 // the set's lock, as Table's do: locked(), `version`.
 template <class K>
 struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVersion, NoVersion> {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     static constexpr std::uint64_t linear_probes = 9;
     static constexpr std::int64_t unused = -1, dummy = -2;
     struct Entry {
@@ -930,12 +936,11 @@ private:
 
     void compact()
     {
-        shifting(this);
         std::vector<std::int64_t> moved(entries.size(), 0);
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
-        snakehead::gc::before_move_inside(this);
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -981,6 +986,9 @@ bool same_key(const K& a, const K& b)
 // without it: locked_hashed().
 template <class K, class V>
 struct HashedTable {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     static constexpr bool reads_unlocked = false;
     static constexpr std::int64_t unused = -1, dummy = -2;
     struct Entry {
@@ -1302,8 +1310,7 @@ private:
     // program runs until the last of them has moved.
     void resize(std::int64_t need)
     {
-        shifting(this);
-        snakehead::gc::before_move_inside(this);   // (a trace of this table in pieces, ended first)
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need))
@@ -1341,10 +1348,10 @@ using DictTable = std::conditional_t<plain_key<K>, Table<K, V>, HashedTable<K, V
 }  // namespace detail
 
 template <class K, class V>
-struct DictObject : Object {
+struct DictObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::DictTable<K, V> table;
+    detail::DictTable<K, V> table;   // (the first member: detail::container_of)
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
@@ -1433,7 +1440,7 @@ public:
     Int size() const
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-        if (detail::shared_now(o_)) [[unlikely]] {
+        if (detail::shared_for_read(o_)) [[unlikely]] {
             const std::int64_t n = detail::used_unlocked(o_->table);
             if (n >= 0)
                 return Int::of_size(static_cast<std::size_t>(n));
@@ -1447,7 +1454,7 @@ public:
     dict stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
+            if (detail::shared_for_read(o_)) [[unlikely]]
                 return as_it_is();
         return *this;
     }
@@ -1514,18 +1521,20 @@ public:
         }
         check_lookup(key);
         if constexpr (atomic_operations) {
-            bool found = false;
-            o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
-                if (at < 0)
-                    return;
-                V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
-                detail::dropping(slot);
-                o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
-                found = true;
-            }, asked);
-            if (!found && !failed()) [[unlikely]]
-                detail::fault_key(key);
-            return;
+            if (!detail::plain_key<K> || detail::apart_now()) {
+                bool found = false;
+                o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
+                    if (at < 0)
+                        return;
+                    V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
+                    detail::dropping(slot);
+                    o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
+                    found = true;
+                }, asked);
+                if (!found && !failed()) [[unlikely]]
+                    detail::fault_key(key);
+                return;
+            }
         }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
@@ -2055,7 +2064,7 @@ private:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked && detail::one_word<V>)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+            if (!asked.unshared && detail::shared_for_read(o_)) [[unlikely]]
                 return dict(o_, detail::Adopt{}).read_shared(key);
 #endif
         return read_locked(key, asked);
@@ -2095,7 +2104,7 @@ private:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+            if (!asked.unshared && detail::shared_for_read(o_)) [[unlikely]]
                 return dict(o_, detail::Adopt{}).has_shared(key);
 #endif
         return has_locked(key, asked);
@@ -2399,10 +2408,10 @@ bool view_eq(const Other& a, const dict_items<K, V>& b)
 }
 
 template <class T>
-struct SetObject : Object {
+struct SetObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::SetTable<T> table;
+    detail::SetTable<T> table;   // (the first member: detail::container_of)
     void trace_fields(Tracer& t) const { table.trace_table(t); }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };
@@ -2551,7 +2560,7 @@ public:
     set stable() const
     {
         if constexpr (atomic_operations)
-            if (shares_itself || detail::shared_now(o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_for_read(o_)) [[unlikely]] {
                 set out;
                 const Locked hold(o_);
                 out.o_->table.become(o_->table);
@@ -2563,7 +2572,7 @@ public:
     static std::pair<set, set> stable(const set& a, const set& b)
     {
         if constexpr (atomic_operations)
-            if (shares_itself || detail::shared_now(a.o_) || detail::shared_now(b.o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_for_read(a.o_) || detail::shared_for_read(b.o_)) [[unlikely]] {
                 set x, y;
                 const LockedPair hold(a.o_, b.o_);
                 x.o_->table.become(a.o_->table);

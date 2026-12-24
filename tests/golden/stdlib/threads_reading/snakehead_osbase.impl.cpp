@@ -1296,9 +1296,8 @@ SNK_SMALL snakehead::str AllowMissing::repr_()
 
 void AllowMissing::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType AllowMissing::gc_type{sizeof(AllowMissing),
-                                              &snakehead::trace_object<AllowMissing>, nullptr,
-                                              false, 0, &AllowMissing::descriptor};
+const snakehead::GcType AllowMissing::gc_type{sizeof(AllowMissing), nullptr, nullptr, false, 0,
+                                              &AllowMissing::descriptor};
 const snakehead::Descriptor AllowMissing::descriptor{"snakehead_osbase.AllowMissing", nullptr,
                                                      &AllowMissing::gc_type, "snakehead_osbase",
                                                      snakehead::type_id("snakehead_osbase", "AllowMissing"),

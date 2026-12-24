@@ -232,6 +232,9 @@ let empty = { pfile = None; entry = None; runner = None; source_path = false; ma
    does, and one that runs under a host has the host's (docs/design/files.md) *)
 let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
 
+(* Whether C++ that is not Snakehead's is part of the program: it may have threads that run the program's code. *)
+let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
+
 let read path : t =
   let dir = Filename.dirname path in
   let p = ref { empty with pfile = Some path } in

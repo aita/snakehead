@@ -170,7 +170,7 @@ the optimised build, the one to ship and to time:
   the option too. [design/native-libs.md](design/native-libs.md).
 - `--threads=racy` builds a program that imports `threading` without the lock and the atomic
   reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use
-  itself. A data race in it may corrupt memory. `--threads=atomic` is the default (T7). Other
+  itself. A data race in it may corrupt memory. The collector's stops are as short as the default's. `--threads=atomic` is the default (T7). Other
   programs are the same in both.
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`

@@ -873,7 +873,7 @@ def main() -> int:
                     help="with --all-threads: the data is shared in the middle, at a construction or a call of a function value that differs "
                          "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
-                    help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
+                    help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text; with --all-threads, those of one thread as well")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -900,8 +900,9 @@ def main() -> int:
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
-    if args.racy:
-        programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
+    if args.racy:   # (with --all-threads, the programs of one thread as well, which races with nobody)
+        programs = [p for p in programs if (uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8"))
+                    or (args.all_threads and not uses_threads(p[1]))]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     if args.no_opt:

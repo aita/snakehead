@@ -199,12 +199,26 @@ let begins_nothing (b : stmt list) =
   b <> [] && all st b   (* (none: a method the compiler writes, a default __str__, which runs __repr__) *)
 
 (* The entry of a function or method that counts its depth and begins no other activation. *)
+(* Whether a program with threads calls sys.setrecursionlimit(). What a thread sets there holds for the others at their
+   next count, so no function is without one then; elsewhere a leaf looks at the thread's own count alone. *)
+let limit_moves = ref false
+let find_limit_moves (p : program) =
+  let sets (x : expr) = match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::sys::setrecursionlimit"; _ }; _ }, _, _) -> true | _ -> false in
+  let body b =
+    let found = ref false in
+    List.iter (iter_stmt (fun s -> List.iter (iter_expr (fun x -> if sets x then found := true)) (stmt_exprs s))) b;
+    !found in
+  limit_moves := !Syntax.Threads.on
+    && (List.exists (fun (f : func) -> body f.body) (program_funcs p) || List.exists (fun (m : meth) -> body m.mbody) (program_meths p)
+        || List.exists (fun (m : module_) -> Option.fold ~none:false ~some:(fun (f : func) -> body f.body) m.main) p.modules
+        || Hashtbl.fold (fun _ (f : func) r -> r || body f.body) Context.mod_inits false)
+
 let leaf_func (f : func) =
-  let r = counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
+  let r = not !limit_moves && counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
   Facts.note "leaf" (fact_func_key f) (fun () -> fact_bool r); r
 
 let leaf_meth (m : meth) =
-  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
+  let r = not !limit_moves && counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
   Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
 
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and

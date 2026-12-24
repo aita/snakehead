@@ -190,8 +190,9 @@ code and the runtime have nothing of what follows. How the threads' side works:
   while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
   the marking at the threads' safe points. A shared object's trace holds its lock byte. A field's
   store shades the value it overwrites; an operation that replaces or removes a value shades it
-  (`detail::dropping`), one that moves an array's elements has a trace partway through it finished
-  first (`detail::shifting`), and any other change (`LockedWrite`) first shades all the object
+  (`detail::dropping`), one that moves an array's elements down shades those that pass the place its trace
+  has come to (`list::moving_down`), one that changes their order has the trace start anew
+  (`detail::rearranging`), and any other change (`LockedWrite`) first shades all the object
   refers to, once a cycle.
 - **The release queue** (SPEC.md 5.3 T6; `RootCell` in `gc/shared.hpp`). A `Handle<T>` in a
   program with threads is a pointer to its root, a cell of its own: its destructor on the heap's
@@ -271,8 +272,8 @@ range of three runs (two of `region.py`):
 | `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
 | `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
 
-The full stop takes 218 to 234 ms with 1 million nodes (it is what `--threads=racy` has). Not measured: 8
-threads on 8 cores.
+The full stop takes 218 to 234 ms with 1 million nodes. `--threads=racy` marks beside the threads too, with stops as
+short (design/threads-gc.md section 12). Not measured: 8 threads on 8 cores.
 
 What makes them so:
 
@@ -730,15 +731,20 @@ used. The roots (the frames, the globals) are scanned at
 the mark's start and again at its end, and what is stored between is the barrier's.
 
 What had to be cut for it: the trace of a dict and a set (`trace_from`, as a list's was already;
-what moves entries down in a table finishes the rest of its trace first,
-`gc::before_move_inside`), a long list of ints (its elements are looked at though few are
+what moves entries down in a table has its trace start anew,
+`gc::mark_again`), a long list of ints (its elements are looked at though few are
 references), and the pages of a large freed buffer, given back to the system 512 KiB at a time.
 
 **The rule for a container traced in pieces.** The program runs between two pieces. An operation that
 moves elements without the write barrier (closes a gap, drops dead entries, sorts, makes the table
 anew, takes another's storage) first calls `gc::before_move(object)`, or `gc::before_move_inside(this)`
 from a member of the object, which traces the rest as it stands: an element moved from the part not
-traced yet to the part that is would be freed while the container holds it. One that adds or replaces
+traced yet to the part that is would be freed while the container holds it. Two kinds of operation need less
+than the rest of the trace, which takes some 50 ms for a million objects: one that closes a gap asks where the
+trace goes on (`gc::mark_goes_on_from`) and shades the elements that move down over that place, no more than
+the gap is wide (`list::moving_down`); and one that changes the order alone has the trace begin again
+(`gc::mark_again`), up to four times in a mark, and finished at once after that, or a program that sorts one
+list over and over would have no mark end. One that adds or replaces
 an element stores it through the barrier and needs nothing else, wherever the element goes; nor does
 one that marks an entry dead or drops the last ones. `trace_from`'s position counts places of the array,
 not live entries, and may be past the end of an array that became shorter.

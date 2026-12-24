@@ -24,13 +24,13 @@ f 62 68 22 __eq__
 83 27 def __eq__(self, other: object) -> bool:
 89 29 return True
 f 84 90 27 __eq__
-120 43 a = A(1)
-150 44 b = B(1)
-155 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
-174 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
-188 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
-207 48 print(say("left", a) == say("right", 3))
-217 49 print(say("left", 3) != say("right", b))
-226 51 print("different")
-f 121 228 1 <module>
-231 43 a = A(1)
+119 43 a = A(1)
+149 44 b = B(1)
+154 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
+173 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
+187 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
+206 48 print(say("left", a) == say("right", 3))
+216 49 print(say("left", 3) != say("right", b))
+225 51 print("different")
+f 120 227 1 <module>
+230 43 a = A(1)

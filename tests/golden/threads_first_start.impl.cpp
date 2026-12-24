@@ -472,13 +472,13 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, result_1);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::next_or_stop(snakehead::load_global(::snk::threads_first_start::COUNT));
+    snakehead::Int tmp_1 = snakehead::next_or_stop(snakehead::load_own_global(::snk::threads_first_start::COUNT));
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::print(length_1, result_1, tmp_1,
                      snakehead::len(snakehead::load_global(::snk::threads_first_start::TABLE)),
-                     snakehead::load_global(::snk::threads_first_start::TEXT_),
+                     snakehead::load_own_global(::snk::threads_first_start::TEXT_),
                      snakehead::load_global(::snk::threads_first_start::BIG) % 1000);
     snakehead::shadow::root<2>(snk_roots_, length_1);
     snakehead::shadow::root<3>(snk_roots_, result_1);
@@ -505,7 +505,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, result_2);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_2 = snakehead::next_or_stop(snakehead::load_global(::snk::threads_first_start::COUNT));
+    snakehead::Int tmp_2 = snakehead::next_or_stop(snakehead::load_own_global(::snk::threads_first_start::COUNT));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
@@ -652,10 +652,10 @@ void snk_h_top()
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_first_start::COUNT,
-                            snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::threads_first_start::counting>(node_5)));
+                            snakehead::stored_own_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::threads_first_start::counting>(node_5)));
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::store_global(::snk::threads_first_start::TEXT_,
-                            snakehead::stored_global<snakehead::str>(snakehead::str("text ") * 3));
+                            snakehead::stored_own_global<snakehead::str>(snakehead::str("text ") * 3));
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_first_start::BIG,
                             snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
@@ -677,6 +677,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

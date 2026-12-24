@@ -10,78 +10,78 @@ file generic_constrained_generator.cppm generic_constrained_generator.py
 f 385 390 32 items
 file generic_constrained_generator.impl.cpp generic_constrained_generator.py
 0 62 main()
-50 11 yield x * 2
-61 12 yield x + 1
-c 36 74 10 doubles
-134 11 yield x * 2
-145 12 yield x + 1
-c 120 158 10 doubles
-215 16 for x in xs:
-227 17 yield x * 2
-239 18 return xs[0]
-c 202 245 15 labelled
-307 16 for x in xs:
-319 17 yield x * 2
-331 18 return xs[0]
-c 294 337 15 labelled
-398 22 yield from doubles(x)
-415 23 yield x - 1
-c 384 428 21 chained
-489 22 yield from doubles(x)
-506 23 yield x - 1
-c 475 519 21 chained
-583 27 yield (a * 2, b + 1)
-595 28 yield (a - 1, b * 3)
-c 569 609 26 sums
-675 27 yield (a * 2, b + 1)
-687 28 yield (a - 1, b * 3)
-c 661 701 26 sums
-765 27 yield (a * 2, b + 1)
-777 28 yield (a - 1, b * 3)
-c 751 791 26 sums
-855 27 yield (a * 2, b + 1)
-867 28 yield (a - 1, b * 3)
-c 841 881 26 sums
-942 33 yield x * 2
-953 34 yield x * 3
-c 928 966 32 Seq_items
-1027 33 yield x * 2
-1038 34 yield x * 3
-c 1013 1051 32 Seq_items
-1094 37 def main() -> None:
-1100 38 for a in doubles(2):
-1119 39 print(a)
-1124 38 for a in doubles(2):
-1127 40 for b in doubles(1.5):
-1132 41 print(b)
-1135 40 for b in doubles(1.5):
-1138 42 for c in labelled([1, 2]):
-1145 43 print(c)
-1150 42 for c in labelled([1, 2]):
-1152 44 for d in labelled([0.5, 1.5]):
-1158 45 print(d)
-1161 44 for d in labelled([0.5, 1.5]):
-1164 46 for e in chained(5):
-1170 47 print(e)
-1175 46 for e in chained(5):
-1177 48 for f in chained(2.5):
-1182 49 print(f)
-1185 48 for f in chained(2.5):
-1186 50 s = Seq()
-1192 51 for g in s.items(3):
-1203 52 print(g)
-l 1197 1207
-l 1208 1212
-1214 51 for g in s.items(3):
-1218 53 for h in s.items(1.5):
-1229 54 print(h)
-l 1224 1231
-l 1232 1236
-1238 53 for h in s.items(1.5):
-1241 55 for i in sums(1, 2):
-1248 56 print(i)
-1254 55 for i in sums(1, 2):
-1257 57 for j in sums(1.5, 0.5):
-1264 58 print(j)
-1268 57 for j in sums(1.5, 0.5):
-f 1095 1269 37 main
+49 11 yield x * 2
+60 12 yield x + 1
+c 35 73 10 doubles
+133 11 yield x * 2
+144 12 yield x + 1
+c 119 157 10 doubles
+214 16 for x in xs:
+226 17 yield x * 2
+238 18 return xs[0]
+c 201 244 15 labelled
+306 16 for x in xs:
+318 17 yield x * 2
+330 18 return xs[0]
+c 293 336 15 labelled
+397 22 yield from doubles(x)
+414 23 yield x - 1
+c 383 427 21 chained
+488 22 yield from doubles(x)
+505 23 yield x - 1
+c 474 518 21 chained
+582 27 yield (a * 2, b + 1)
+594 28 yield (a - 1, b * 3)
+c 568 608 26 sums
+674 27 yield (a * 2, b + 1)
+686 28 yield (a - 1, b * 3)
+c 660 700 26 sums
+764 27 yield (a * 2, b + 1)
+776 28 yield (a - 1, b * 3)
+c 750 790 26 sums
+854 27 yield (a * 2, b + 1)
+866 28 yield (a - 1, b * 3)
+c 840 880 26 sums
+941 33 yield x * 2
+952 34 yield x * 3
+c 927 965 32 Seq_items
+1026 33 yield x * 2
+1037 34 yield x * 3
+c 1012 1050 32 Seq_items
+1093 37 def main() -> None:
+1099 38 for a in doubles(2):
+1118 39 print(a)
+1123 38 for a in doubles(2):
+1126 40 for b in doubles(1.5):
+1131 41 print(b)
+1134 40 for b in doubles(1.5):
+1137 42 for c in labelled([1, 2]):
+1144 43 print(c)
+1149 42 for c in labelled([1, 2]):
+1151 44 for d in labelled([0.5, 1.5]):
+1157 45 print(d)
+1160 44 for d in labelled([0.5, 1.5]):
+1163 46 for e in chained(5):
+1169 47 print(e)
+1174 46 for e in chained(5):
+1176 48 for f in chained(2.5):
+1181 49 print(f)
+1184 48 for f in chained(2.5):
+1185 50 s = Seq()
+1191 51 for g in s.items(3):
+1202 52 print(g)
+l 1196 1206
+l 1207 1211
+1213 51 for g in s.items(3):
+1217 53 for h in s.items(1.5):
+1228 54 print(h)
+l 1223 1230
+l 1231 1235
+1237 53 for h in s.items(1.5):
+1240 55 for i in sums(1, 2):
+1247 56 print(i)
+1253 55 for i in sums(1, 2):
+1256 57 for j in sums(1.5, 0.5):
+1263 58 print(j)
+1267 57 for j in sums(1.5, 0.5):
+f 1094 1268 37 main

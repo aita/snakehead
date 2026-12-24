@@ -82,6 +82,7 @@ str_padding_huge: ints past 64 bits
 tally: a host is given an int past 64 bits
 threads_faults: its errors are those of an index past 64 bits
 threads_first_start: ints past 64 bits
+threads_kept_values: one of its fields holds ints past 64 bits
 threads_top_targets: one of its module variables is an int past 64 bits
 value_aug_operator: a literal past 64 bits
 vm_dynamic_bigint: ints past 64 bits

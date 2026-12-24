@@ -31,8 +31,8 @@ snakehead::str Named::describe()
 
 void Named::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
+const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0,
+                                       &Named::descriptor};
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Named"),
                                               snakehead::Kind::Class, 0,

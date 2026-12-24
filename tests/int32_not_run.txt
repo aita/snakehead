@@ -135,6 +135,7 @@ str_sized: a literal past 32 bits
 tally: a host is given an int past 64 bits
 threads_faults: ints past 32 bits
 threads_first_start: ints past 32 bits
+threads_kept_values: one of its fields holds ints past 64 bits
 threads_log: snakehead.log keeps times in nanoseconds, past 32 bits
 threads_log_file: snakehead.log keeps times in nanoseconds, past 32 bits
 threads_reads: a literal past 32 bits

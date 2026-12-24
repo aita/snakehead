@@ -153,110 +153,110 @@ f 445 454 151 __init__
 f 472 479 158 __init__
 482 162 def hook(self) -> None:
 f 483 487 162 hook
-504 167 def __init__(self) -> None:
-509 168 super().__init__()
-512 169 self.g00 = 0
-513 170 self.g01 = 1
-514 171 self.g02 = 2
-515 172 self.g03 = 3
-516 173 self.g04 = 4
-517 174 self.g05 = 5
-518 175 self.g06 = 6
-519 176 self.g07 = 7
-520 177 self.g08 = 8
-521 178 self.g09 = 9
-522 179 self.g10 = 10
-523 180 self.g11 = 11
-524 181 self.g12 = 12
-525 182 self.g13 = 13
-526 183 self.g14 = 14
-527 184 self.g15 = 15
-528 185 self.g16 = 16
-529 186 self.g17 = 17
-530 187 self.g18 = 18
-531 188 self.g19 = 19
-532 189 self.g20 = 20
-533 190 self.g21 = 21
-534 191 self.g22 = 22
-535 192 self.g23 = 23
-536 193 self.g24 = 24
-537 194 self.g25 = 25
-538 195 self.g26 = 26
-539 196 self.g27 = 27
-540 197 self.g28 = 28
-541 198 self.g29 = 29
-542 199 self.g30 = 30
-543 200 self.g31 = 31
-544 201 self.g32 = 32
-545 202 self.g33 = 33
-546 203 self.g34 = 34
-547 204 self.g35 = 35
-548 205 self.g36 = 36
-549 206 self.g37 = 37
-550 207 self.g38 = 38
-551 208 self.g39 = 39
-552 209 self.g40 = 40
-553 210 self.g41 = 41
-554 211 self.g42 = 42
-555 212 self.g43 = 43
-556 213 self.g44 = 44
-557 214 self.g45 = 45
-558 215 self.g46 = 46
-559 216 self.g47 = 47
-560 217 self.g48 = 48
-561 218 self.g49 = 49
-562 219 self.g50 = 50
-563 220 self.g51 = 51
-564 221 self.g52 = 52
-565 222 self.g53 = 53
-566 223 self.g54 = 54
-567 224 self.g55 = 55
-568 225 self.g56 = 56
-569 226 self.g57 = 57
-570 227 self.g58 = 58
-571 228 self.g59 = 59
-572 229 self.g60 = 60
-573 230 self.g61 = 61
-574 231 self.g62 = 62
-575 232 self.g63 = 63
-576 233 self.g64 = 64
-577 234 self.g65 = 65
-578 235 self.g66 = 66
-579 236 self.g67 = 67
-580 237 self.g68 = 68
-581 238 self.g69 = 69
-f 505 582 167 __init__
-585 240 def hook(self) -> None:
-590 241 print("hook", hasattr(self, "g00"), hasattr(self, "g69"))
-f 586 592 240 hook
-678 248 def describe(w: Wide) -> str:
-684 250 case Wide(f129=0):
-692 251 return "zero"
-693 252 case Wide(f129=n):
-697 253 return f"f129={n}"
-699 255 return "no f129"
-f 679 701 248 describe
-704 258 def main() -> None:
-709 259 a = Lazy(True)
-711 260 b = Lazy(False)
-714 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-745 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
-760 263 b.f064 = 7
-761 264 setattr(b, ["f128"][0], 8)
-774 265 print(
-777 269 hasattr(b, ["f128"][0]),
-781 270 b.f064,
-783 265 print(
-784 270 b.f064,
-786 271 b.f128,
-787 265 print(
-788 269 hasattr(b, ["f128"][0]),
-789 271 b.f128,
-794 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-815 274 b.f129 = 0
-817 275 print(describe(b))
-821 276 c = Late()
-825 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-850 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-868 279 print(f100_of(b))
-f 705 873 258 main
+503 167 def __init__(self) -> None:
+508 168 super().__init__()
+511 169 self.g00 = 0
+512 170 self.g01 = 1
+513 171 self.g02 = 2
+514 172 self.g03 = 3
+515 173 self.g04 = 4
+516 174 self.g05 = 5
+517 175 self.g06 = 6
+518 176 self.g07 = 7
+519 177 self.g08 = 8
+520 178 self.g09 = 9
+521 179 self.g10 = 10
+522 180 self.g11 = 11
+523 181 self.g12 = 12
+524 182 self.g13 = 13
+525 183 self.g14 = 14
+526 184 self.g15 = 15
+527 185 self.g16 = 16
+528 186 self.g17 = 17
+529 187 self.g18 = 18
+530 188 self.g19 = 19
+531 189 self.g20 = 20
+532 190 self.g21 = 21
+533 191 self.g22 = 22
+534 192 self.g23 = 23
+535 193 self.g24 = 24
+536 194 self.g25 = 25
+537 195 self.g26 = 26
+538 196 self.g27 = 27
+539 197 self.g28 = 28
+540 198 self.g29 = 29
+541 199 self.g30 = 30
+542 200 self.g31 = 31
+543 201 self.g32 = 32
+544 202 self.g33 = 33
+545 203 self.g34 = 34
+546 204 self.g35 = 35
+547 205 self.g36 = 36
+548 206 self.g37 = 37
+549 207 self.g38 = 38
+550 208 self.g39 = 39
+551 209 self.g40 = 40
+552 210 self.g41 = 41
+553 211 self.g42 = 42
+554 212 self.g43 = 43
+555 213 self.g44 = 44
+556 214 self.g45 = 45
+557 215 self.g46 = 46
+558 216 self.g47 = 47
+559 217 self.g48 = 48
+560 218 self.g49 = 49
+561 219 self.g50 = 50
+562 220 self.g51 = 51
+563 221 self.g52 = 52
+564 222 self.g53 = 53
+565 223 self.g54 = 54
+566 224 self.g55 = 55
+567 225 self.g56 = 56
+568 226 self.g57 = 57
+569 227 self.g58 = 58
+570 228 self.g59 = 59
+571 229 self.g60 = 60
+572 230 self.g61 = 61
+573 231 self.g62 = 62
+574 232 self.g63 = 63
+575 233 self.g64 = 64
+576 234 self.g65 = 65
+577 235 self.g66 = 66
+578 236 self.g67 = 67
+579 237 self.g68 = 68
+580 238 self.g69 = 69
+f 504 581 167 __init__
+584 240 def hook(self) -> None:
+589 241 print("hook", hasattr(self, "g00"), hasattr(self, "g69"))
+f 585 591 240 hook
+677 248 def describe(w: Wide) -> str:
+683 250 case Wide(f129=0):
+691 251 return "zero"
+692 252 case Wide(f129=n):
+696 253 return f"f129={n}"
+698 255 return "no f129"
+f 678 700 248 describe
+703 258 def main() -> None:
+708 259 a = Lazy(True)
+710 260 b = Lazy(False)
+713 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
+744 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+759 263 b.f064 = 7
+760 264 setattr(b, ["f128"][0], 8)
+773 265 print(
+776 269 hasattr(b, ["f128"][0]),
+780 270 b.f064,
+782 265 print(
+783 270 b.f064,
+785 271 b.f128,
+786 265 print(
+787 269 hasattr(b, ["f128"][0]),
+788 271 b.f128,
+793 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+814 274 b.f129 = 0
+816 275 print(describe(b))
+820 276 c = Late()
+824 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+849 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+867 279 print(f100_of(b))
+f 704 872 258 main

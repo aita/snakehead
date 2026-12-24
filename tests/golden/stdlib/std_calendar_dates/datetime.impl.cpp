@@ -105,10 +105,8 @@ const snakehead::Descriptor snk_h_type_date::descriptor{"datetime.date", nullptr
 
 void snk_h_type_tzinfo::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType snk_h_type_tzinfo::gc_type{sizeof(snk_h_type_tzinfo),
-                                                   &snakehead::trace_object<snk_h_type_tzinfo>,
-                                                   nullptr, false, 0,
-                                                   &snk_h_type_tzinfo::descriptor};
+const snakehead::GcType snk_h_type_tzinfo::gc_type{sizeof(snk_h_type_tzinfo), nullptr, nullptr,
+                                                   false, 0, &snk_h_type_tzinfo::descriptor};
 const snakehead::Descriptor snk_h_type_tzinfo::descriptor{"datetime.tzinfo", nullptr,
                                                           &snk_h_type_tzinfo::gc_type, "datetime",
                                                           snakehead::type_id("datetime", "tzinfo"),

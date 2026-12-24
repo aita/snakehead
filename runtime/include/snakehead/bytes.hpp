@@ -38,10 +38,13 @@ struct BytesObject : Object {
 };
 
 // A bytearray's object: its bytes in a block of the script heap, as a list keeps its elements.
-struct ByteArrayObject : Object {
+struct ByteArrayObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::HeapVec<std::uint8_t> items;
+    detail::HeapVec<std::uint8_t, true> items;
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    inline void hide() noexcept { items.hide(); }   // (promoted: HeapVec, Hides)
+#endif
     bool lent = false;   // its bytes are lent (snakehead.ffi): no change of length while they are
     inline void trace_fields(Tracer& t) const { items.trace_buffer(t); }
 };
@@ -472,7 +475,7 @@ public:
     inline bytearray stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]] {
+            if (detail::shared_for_read(o_)) [[unlikely]] {
                 bytearray out;
                 const Locked hold(o_);
                 out.o_->items.assign(o_->items.begin(), o_->items.end());
@@ -481,17 +484,37 @@ public:
         return *this;
     }
 
-    inline Int size() const
+    // (len(), b[i] and b[i] = v in place where the length shown says that they may be, and otherwise apart, which is right
+    // of one that no other thread reaches as well: HeapVec, Hides)
+    SNAKEHEAD_INLINE Int size() const
     {
-        const Locked hold(o_);
-        return Int::of_size(o_->items.size());
+        const std::size_t n = o_->items.shown_size();
+        if constexpr (atomic_operations)
+            if (n == 0) [[unlikely]]
+                return Int::of_size(bytearray(*this).size_shared());
+        return Int::of_size(n);
+    }
+    SNAKEHEAD_NOINLINE inline std::size_t size_shared() const
+    {
+        const LockedRead hold(o_);
+        return o_->items.size();
     }
 
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
         const std::int64_t given = index.index();   // (before the lock: a fault past 64 bits)
+        const std::int64_t i = shown_position(given);
+        if (i >= 0) [[likely]]
+            return o_->items[static_cast<std::size_t>(i)];
+        if constexpr (atomic_operations)
+            return static_cast<std::int64_t>(bytearray(*this).at_shared(given));   // (or it faults)
+        else
+            fault(FaultKind::IndexError, "bytearray index out of range");
+    }
+    SNAKEHEAD_NOINLINE inline std::uint8_t at_shared(std::int64_t given) const
+    {
         {
-            const Locked hold(o_);
+            const LockedRead hold(o_);
             const std::int64_t i = position(given);
             if (i >= 0) [[likely]]
                 return o_->items[static_cast<std::size_t>(i)];
@@ -503,6 +526,19 @@ public:
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
         const std::int64_t given = index.index();
+        const std::int64_t i = shown_position(given);
+        if (i < 0) [[unlikely]] {
+            if constexpr (atomic_operations) {
+                bytearray(*this).set_shared(given, value);   // (or it faults)
+                return;
+            } else {
+                fault(FaultKind::IndexError, "bytearray index out of range");
+            }
+        }
+        o_->items[static_cast<std::size_t>(i)] = detail::byte_of(value);
+    }
+    SNAKEHEAD_NOINLINE inline void set_shared(std::int64_t given, Int value) const
+    {
         bool in_range = false;
         {
             const Locked hold(o_);
@@ -746,6 +782,10 @@ public:
         }
         inline bool operator!=(const iterator&)
         {
+            if (i_ < o_->items.shown_size()) [[likely]] {
+                at_ = o_->items[i_];
+                return true;
+            }
             const Locked hold(o_);
             if (i_ >= o_->items.size())
                 return false;
@@ -784,9 +824,12 @@ private:
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
     bool replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
     // the place index names, or -1 (the bytearray's lock held)
-    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
+    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const { return position_in(i, o_->items.size()); }
+    // the same by the length shown: -1 of a shared one
+    SNAKEHEAD_INLINE std::int64_t shown_position(std::int64_t i) const { return position_in(i, o_->items.shown_size()); }
+    SNAKEHEAD_INLINE static std::int64_t position_in(std::int64_t i, std::size_t size)
     {
-        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const auto n = static_cast<std::int64_t>(size);
         if (i < 0)
             i += n;
         return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;
