@@ -259,6 +259,7 @@ PROGRAMS += [
     ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
     ("totalmain", "tests/modules/totalmain/totalmain.py", "tests/modules/totalmain/totalmain.py", []),
     ("readmain", "tests/modules/readmain/readmain.py", "tests/modules/readmain/readmain.py", []),
+    ("eqdynmain", "tests/modules/eqdynmain/eqdynmain.py", "tests/modules/eqdynmain/eqdynmain.py", []),
     # cached and decorated methods of classes A (method B_c) and A_B (method c)
     ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)

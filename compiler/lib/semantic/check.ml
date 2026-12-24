@@ -12975,7 +12975,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
             (* (one that overrides another's, or is overridden, is never left out: the other would run for it) *)
             let rec below (k : cls) = List.exists (fun (d : cls) -> List.exists (fun (o : meth) -> o.mname = m.mname) d.methods || below d) (generic_of k).subclasses in
             let alone = Option.bind cls.base (fun b -> find_method b m.mname) = None && not (below cls) in
-            match if m.mname = Eq_object.name then Eq_object.checked cls m (fun () -> check_method menv cls m) else if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
+            match if m.mname = Eq_object.name then Eq_object.checked cls m (fun body -> check_method menv cls { m with mast = { m.mast with body } }) else if alone then read_alternative cls.cmod m.mname m.mloc (fun () -> check_method menv cls m) else Some (check_method menv cls m) with
             | Some b -> m.mbody <- b
             | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
   (* a cycle's other modules may have followed one of this module's classes first: its

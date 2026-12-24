@@ -18,23 +18,25 @@ f 40 46 17 __hash__
 57 10 return self.n == other.n
 62 11 if isinstance(other, int):
 64 12 return self.n == other
-69 13 if isinstance(other, float):
-71 14 return float(self.n) == other
-76 15 return NotImplemented
-f 50 77 7 __eq__
-92 21 v = V(1)
-116 23 v == 1,
-139 24 1 == v,
-155 25 v != 1,
-171 26 2 != v,
-187 27 v == 1.5,
-203 28 1.0 == v,
-219 29 v == True,
-235 30 True == v,
-251 31 v == "a",
-270 32 "a" == v,
-289 33 v != "a",
-308 34 v == None,
-324 22 print(
-f 93 331 1 <module>
-334 21 v = V(1)
+69 11 if isinstance(other, int):
+71 12 return self.n == other
+76 13 if isinstance(other, float):
+78 14 return float(self.n) == other
+83 15 return NotImplemented
+f 50 84 7 __eq__
+99 21 v = V(1)
+123 23 v == 1,
+146 24 1 == v,
+162 25 v != 1,
+178 26 2 != v,
+194 27 v == 1.5,
+210 28 1.0 == v,
+226 29 v == True,
+242 30 True == v,
+258 31 v == "a",
+277 32 "a" == v,
+296 33 v != "a",
+315 34 v == None,
+331 22 print(
+f 100 338 1 <module>
+341 21 v = V(1)

@@ -292,7 +292,11 @@ std::variant<bool, std::monostate> Raises::snk_h_eq_object(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 53};
     SNK_FRAME(std::variant<bool, std::monostate>);
     SNK_ENTER();
-    if (snakehead::any_is_int(other)) {
+    if (snakehead::any_is_bool(other)) {
+        // L55: raise ValueError("no ints")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no ints"))),
+                  55);
+    } else if (snakehead::any_is_int(other)) {
         // L55: raise ValueError("no ints")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no ints"))),
                   55);

@@ -1534,7 +1534,13 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     if (c == nullptr)
         return false;
     const Func* f = find_method(c, name);
-    if (f == nullptr || (n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])))
+    // (a typed __eq__ is asked about an object of its class alone; about another value, the one the class has for any)
+    bool any_eq = false;
+    if (f != nullptr && n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])) {
+        f = find_method(c, "$eq_object");
+        any_eq = true;
+    }
+    if (f == nullptr)
         return false;
     Word args[4];
     args[0] = self;
@@ -1542,6 +1548,8 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
         args[1 + i] = rest[i];
     snakehead::Asking asking;
     *out = dyn_call(f, args, n + 1, 1);
+    if (any_eq && any_kind(*out) == A_NONE && !raised())
+        return false;
     return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
@@ -1550,6 +1558,8 @@ bool takes_any_eq(Word w)
 {
     const VClass* c = script_class(w);
     const Func* f = c != nullptr ? find_method(c, "__eq__") : nullptr;
+    if (f != nullptr && find_method(c, "$eq_object") != nullptr)
+        return true;
     return f != nullptr && f->ptypes.size() > 1 && f->ptypes[1] != 0 && f->image->types[f->ptypes[1] - 1].any_value();
 }
 

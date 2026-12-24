@@ -67,11 +67,32 @@ let bool_as_int (m : meth) =
   | _ -> false
 
 let copies = ref 0
+let next () = incr copies; 60 + (!copies mod 200)
+
+(* `if isinstance(other, (int, float)): ...` as an if for each of them, and one for a bool before an int's (a bool in an Any
+   narrows to no int): an Any narrows to one type at a time *)
+let one_type_each other (body : A.stmt list) =
+  let rec block b = List.map (fun s -> stmt (W.map_blocks block s)) b
+  and stmt (s : A.stmt) = match s.s with
+    | A.If (({ desc = A.Call (({ desc = A.Name "isinstance"; _ } as f), [ ({ desc = A.Name x; _ } as o); t ], []); _ } as c), yes, no) when x = other ->
+      let ts = match t.desc with A.Tuple ts -> ts | _ -> [ t ] in
+      let has n = List.exists (fun (t : A.expr) -> t.desc = A.Name n) ts in
+      let ts = List.concat_map (fun (t : A.expr) -> if t.desc = A.Name "int" && not (has "bool") then [ { t with desc = A.Name "bool" }; t ] else [ t ]) ts in
+      let ts = List.stable_sort (fun (a : A.expr) (b : A.expr) -> compare (b.desc = A.Name "bool") (a.desc = A.Name "bool")) ts in
+      let test (t : A.expr) = { c with desc = A.Call (f, [ o; t ], []) } in
+      let rec chain first = function
+        | [] -> no
+        | t :: rest ->
+          let body = if first then yes else Syntax.Decorate.copy_body (next ()) yes in
+          [ { s with s = A.If (test t, body, chain false rest) } ] in
+      (match chain true ts with [ s ] -> s | _ -> s)
+    | _ -> s in
+  if Hashtbl.mem (W.assigned_names body) other then body else block body
 
 let copy (s : A.stmt) (f : A.funcdef) =
-  incr copies;
-  let k = 60 + (!copies mod 30) in
-  let body = Syntax.Decorate.copy_body k f.body in
+  let k = next () in
+  let other = (List.nth (f.fargs.posonlyargs @ f.fargs.args) 1).name in
+  let body = one_type_each other (Syntax.Decorate.copy_body k f.body) in
   let none (e : A.expr) = match e.desc with
     | A.Name "NotImplemented" -> { e with desc = A.Constant A.None_ }
     | A.Attribute (({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ } as b), "__eq__") -> { e with desc = A.Attribute (b, name) }
@@ -127,17 +148,23 @@ let expand (menv : Context.menv) classes =
         (cls, { c with cbody = List.map eq c.cbody @ [ copy d f ] }, s)
       | _ -> (cls, c, s)) classes
 
-(* The body of a copy checked by [check]; None where it has an error that no comparison met *)
-let checked (c : cls) (m : meth) check =
+(* The body of a copy checked by [check]; None where it has an error that no comparison met; where dynamic code may ask it, a
+   TypeError that says so ([check] of other statements) *)
+let checked (c : cls) (m : meth) (check : A.stmt list -> stmt list) =
   let closures = Context.mctx.method_closures in
-  try Some (check ()) with
+  try Some (check m.mast.body) with
   | Syntax.Diag.Error (l, why) ->
     if List.exists (related c) !asked then
       Syntax.Diag.error l "%s.__eq__ is asked for a value of another type, and with it: %s" c.cname why;
     Context.mctx.method_closures <- closures;
     failed := (c, (l, why)) :: !failed;
     Dunders.eq_left_out := (c, m) :: !Dunders.eq_left_out;
-    None
+    if Hashtbl.length Types.dynamic_mods = 0 then None
+    else
+      let at = m.mloc in
+      let mk d = A.mk d at in
+      let text = Printf.sprintf "== of a %s and a value of another type is not supported yet: line %d of its __eq__: %s" c.cname l.line why in
+      Some (check [ { A.s = A.Raise (Some (mk (A.Call (mk (A.Name (Context.Hidden.builtin "TypeError")), [ mk (A.Constant (A.Str text)) ], []))), None); sloc = at } ])
 
 let program (p : program) =
   let gone = ref [] in
@@ -153,7 +180,8 @@ let program (p : program) =
     List.iter (fun (f : func) -> body f.body) (program_funcs p);
     List.iter (fun (m : meth) -> if not (is_copy m) then body m.mbody) (program_meths p);
     List.iter (fun (c : cls) ->
-        if List.exists is_copy c.methods && not (List.exists (related c) !called) then begin
+        (* (dynamic code may ask any) *)
+        if List.exists is_copy c.methods && Hashtbl.length Types.dynamic_mods = 0 && not (List.exists (related c) !called) then begin
           List.iter (fun m -> if is_copy m then closures m.mbody) c.methods;
           c.methods <- List.filter (fun m -> not (is_copy m)) c.methods
         end) classes;

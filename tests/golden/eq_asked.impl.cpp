@@ -59,19 +59,26 @@ std::variant<bool, std::monostate> V::snk_h_eq_object(snakehead::Any other)
         SNK_CHECK(10);
         return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_1 == tmp_2->n};
     }
-    if (snakehead::any_is_int(other)) {
+    if (snakehead::any_is_bool(other)) {
         // L12: return self.n == other
         snakehead::Int tmp_3 = n;
-        snakehead::Int tmp_4 = snakehead::unbox_int(other, nullptr);
+        bool tmp_4 = snakehead::unbox_bool(other, nullptr);
         SNK_CHECK(12);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_3 == tmp_4};
+        return std::variant<bool, std::monostate>{std::in_place_index<0>,
+                                                  tmp_3 == snakehead::Int(tmp_4)};
+    } else if (snakehead::any_is_int(other)) {
+        // L12: return self.n == other
+        snakehead::Int tmp_5 = n;
+        snakehead::Int tmp_6 = snakehead::unbox_int(other, nullptr);
+        SNK_CHECK(12);
+        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_5 == tmp_6};
     }
     if (snakehead::any_is_float(other)) {
         // L14: return float(self.n) == other
-        double tmp_5 = snakehead::to_float(n);
-        double tmp_6 = snakehead::unbox_float(other, nullptr);
+        double tmp_7 = snakehead::to_float(n);
+        double tmp_8 = snakehead::unbox_float(other, nullptr);
         SNK_CHECK(14);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_5 == tmp_6};
+        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_7 == tmp_8};
     }
     return std::variant<bool, std::monostate>{std::in_place_index<1>};
 }
@@ -221,7 +228,7 @@ void snk_h_top()
     // L29: v == True,
     bool snk_h_part_compared_with_29_4 = true;
     // L29: v == True,
-    std::variant<bool, std::monostate> snk_h_part_asked_29_4 = snk_h_part_compared_29_4->snk_h_eq_object(snakehead::box(snk_h_part_compared_with_29_4 ? snakehead::Int(1) : snakehead::Int(0)));
+    std::variant<bool, std::monostate> snk_h_part_asked_29_4 = snk_h_part_compared_29_4->snk_h_eq_object(snakehead::box(snk_h_part_compared_with_29_4));
     snakehead::shadow::root<13>(snk_roots_, snk_h_part_asked_29_4);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(29);
@@ -237,7 +244,7 @@ void snk_h_top()
     V* snk_h_part_compared_with_30_4 = ::snk::eq_asked::v;
     snakehead::shadow::root<14>(snk_roots_, snk_h_part_compared_with_30_4);
     // L30: True == v,
-    std::variant<bool, std::monostate> snk_h_part_asked_30_4 = snk_h_part_compared_with_30_4->snk_h_eq_object(snakehead::box(snk_h_part_compared_30_4 ? snakehead::Int(1) : snakehead::Int(0)));
+    std::variant<bool, std::monostate> snk_h_part_asked_30_4 = snk_h_part_compared_with_30_4->snk_h_eq_object(snakehead::box(snk_h_part_compared_30_4));
     snakehead::shadow::root<15>(snk_roots_, snk_h_part_asked_30_4);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(30);

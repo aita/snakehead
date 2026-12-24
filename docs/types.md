@@ -647,6 +647,8 @@ instead, converted at the call ("The host API and the project file").
 - `==`, `!=` and `x in xs` of an object and a value of another type (`Decimal(1) == 1`, `1 == v`): the `__eq__(self, other: object)` of
   the left one, then of the right one where that gives NotImplemented, then False. A class whose `__eq__` may answer for a value not
   of its class has it a second time, for an `other` of any type (`Semantic.Eq_object`), kept where a comparison asks it.
+  Dynamic code's `==` asks that one too, in containers as well (`tests/modules/eqdynmain`); where it does not check for any type, it
+  raises a TypeError there that says why.
   Not yet: a class with an `__ne__` of its own under `!=`, dict keys that are equal across types. Tests:
   `tests/cases/eq_asked.py`, `eq_asked_more.py`, `tests/rejects/union_eq_own_eq.py`.
 - Objects of a union are compared at once where the members are all classes below one with an `__eq__` (or None): they are compared as
