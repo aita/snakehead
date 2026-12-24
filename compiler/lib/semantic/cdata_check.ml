@@ -128,6 +128,13 @@ let rt ?(fails = false) ~allocates ?(writes = false) ?(escape = in_container) na
   call_rt_ (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape (CFunc name)) ty loc args order
 
 let seq n = List.init n Fun.id
+(* ffi.release(x), and `with x:` (Check.check_with): its test, which gives x, and its end. The destructor
+   of ffi.gc's runs, which may call the program (Effects.calls_of). *)
+let released loc (x : expr) =
+  rt ~allocates:(Some "runs the destructor of ffi.gc, which may do anything") ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
+(* the end of a with, a call that no source spells *)
+let release_name = "_ffi release"
+let entered loc (x : expr) = rt ~allocates:nothing ~fails:true "entered" [] x.ty loc [ x ] [ 0 ]
 let int_lit loc n = mk (Int (Int64.of_int n)) TInt loc
 
 (* -- pointers' types ------------------------------------------------------------------- *)
@@ -835,7 +842,7 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
     | [ a ], [] ->
       let x = chk a in
       (match data_of x.ty with Some (Data _) -> () | _ -> error a.loc "%s takes a cdata, not %s" what (describe x.ty));
-      rt ~allocates:nothing ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
+      released loc x
     | _ -> error loc "%s takes one cdata" what)
   | "memmove" -> (
     match bind [ "dest"; "src"; "n" ] with
@@ -853,29 +860,28 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
       rt ~allocates:nothing ~fails:true ~writes:true "memmove" [] TNone loc [ d; s; maxlen (Some n) ] (seq 3)
     | _ -> error loc "%s takes a destination, a source and a size" what)
   | "gc" -> (
-    (* ffi.gc(p, lib.f): a cdata of its own, whose finalizer calls the C function *)
+    (* ffi.gc(p, lib.f, size): a cdata of its own, with the C function that is called once it is let go of *)
     match bind [ "cdata"; "destructor"; "size" ] with
-    | [ Some a; Some d; None ] -> (
+    | [ Some a; Some d; size ] -> (
       let x = chk a in
-      let t = match data_of x.ty with
-        | Some (Data (_, ({ d = Cdef.Ptr _; _ } as t))) -> t
-        | _ -> error a.loc "%s takes a pointer cdata, not %s" what (describe x.ty) in
+      let item = match data_of x.ty with
+        | Some (Data (_, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })) -> b
+        | _ -> error a.loc "%s takes a pointer or array cdata, not %s" what (describe x.ty) in
       match d.desc with
       | A.Attribute ({ desc = A.Name l; _ }, name) when lib_module l <> None -> (
         let lm = Option.get (lib_module l) in
         match List.find_opt (fun (f : Cdef.fn) -> f.name = name) lm.fns with
         | None -> error d.loc "%s.%s is not a C function of the cdef" l name
-        | Some { args = [ { d = Cdef.Ptr b; _ } ]; ret = { d = Cdef.Void | Cdef.Scalar _; _ }; _ } as f ->
-          let item = match t.d with Cdef.Ptr b -> b | _ -> t in
+        | Some { args = [ { d = Cdef.Ptr b; _ } ]; ret = { d = Cdef.Void | Cdef.Scalar _ | Cdef.Ptr _; _ }; _ } as f ->
           if not (is_void b || same_type b item) then
             error d.loc "%s.%s takes a '%s', not %s" l name (Cdef.show (pointer_to b)) (describe x.ty);
-          if Ffi.defines_callbacks lm then
-            error d.loc "%s: a destructor of a module with functions that C calls (extern \"Python\") is not supported: the collector cannot run the program's code" what;
-          rt ~allocates ("Destructor{&" ^ Ffi.wrapper_cpp lm (Option.get f) ^ "}") [] x.ty loc [ x ] [ 0 ]
-        | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing or a number" what)
-      | A.Constant A.None_ -> error d.loc "%s(p, None), which takes the destructor away, is not supported" what
+          let size = Option.map (fun (s : A.expr) -> expect_ty s.loc ~target:TInt (chk ~expected:TInt s)) size in
+          let args = x :: Option.to_list size in
+          rt ~fails:true ~allocates (Ffi.destructor_cpp lm (Option.get f)) [] x.ty loc args (seq (List.length args))
+        | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing, a number or a pointer" what)
+      (* ffi.gc(p, None): p's destructor taken away *)
+      | A.Constant A.None_ -> rt ~allocates:nothing ~fails:true ~writes:true "no_destructor" [] TNone loc [ x ] [ 0 ]
       | _ -> error d.loc "%s takes a C function as its destructor, lib.NAME" what)
-    | [ _; _; Some s ] -> error s.loc "%s's size is not supported" what
     | _ -> error loc "%s takes a cdata and a C function" what)
   | _ -> unknown loc ffi attr
 

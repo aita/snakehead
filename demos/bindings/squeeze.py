@@ -29,11 +29,11 @@ def decompress(data: bytes, size: int) -> bytes:
 
 def compress_pieces(pieces: list[bytes], room: int) -> bytes:
     """The pieces as one stream, written out `room` bytes at a time."""
-    stream = ffi.new("z_stream *")
-    check(lib.deflateInit(stream, lib.Z_BEST_COMPRESSION))
+    begun = ffi.new("z_stream *")
+    check(lib.deflateInit(begun, lib.Z_BEST_COMPRESSION))
     out = bytearray()
     buffer = ffi.new("Bytef[]", room)
-    try:
+    with ffi.gc(begun, lib.deflateEnd) as stream:
         for i, piece in enumerate(pieces):
             held = ffi.from_buffer("Bytef[]", piece)  # (the stream has only its address)
             stream.next_in = held
@@ -47,8 +47,6 @@ def compress_pieces(pieces: list[bytes], room: int) -> bytes:
                 if stream.avail_out != 0:
                     break
         print("in", stream.total_in, "out", stream.total_out)
-    finally:
-        lib.deflateEnd(stream)
     return bytes(out)
 
 

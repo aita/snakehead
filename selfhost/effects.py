@@ -1358,6 +1358,10 @@ class Effects:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
                 out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
+                # ffi.release: a destructor, which may call the program as any C function
+                if len(self.program.called_by_c) > 0:
+                    out.append(NSet(HOST_REENTRY))
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
