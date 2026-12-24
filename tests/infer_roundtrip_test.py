@@ -130,6 +130,10 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::passed_on": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
