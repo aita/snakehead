@@ -230,6 +230,8 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   is the same each time (`tests/cases/jobs_ordered.py`). CPython's other parameters
   (`thread_name_prefix`, `initializer`, `initargs`) are rejected, and so are `map()`,
   `shutdown(cancel_futures=...)`, CPython's other executors and `concurrent.interpreters`.
+  **`from snakehead.futures import InterpreterPoolExecutor, Future`** is the same two names: under
+  CPython it is the support package's executor whether or not its startup hook ran (below).
   `import concurrent.futures` is rejected too: the names are imported from it (`as` other names
   too). A module or package of the program named `snakehead` (or `concurrent`) is an error that
   asks to rename it: it would hide the support package.

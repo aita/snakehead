@@ -11826,11 +11826,12 @@ let import_names menv modname (names : A.alias list) =
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING" | "Self") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
-        | "concurrent.futures", ("InterpreterPoolExecutor" | "Future") -> true
+        (* (snakehead.futures: the same two, which under CPython too run a job on a thread) *)
+        | ("concurrent.futures" | "snakehead.futures"), ("InterpreterPoolExecutor" | "Future") -> true
         | "array", "array" -> true
         | "array", n -> error a.alias_loc "from array import %s is not supported (only array)" n
-        | "concurrent.futures", n ->
-          error a.alias_loc "from concurrent.futures import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" n
+        | ("concurrent.futures" | "snakehead.futures"), n ->
+          error a.alias_loc "from %s import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" modname n
         | "snakehead", "jobs" ->
           error a.alias_loc "from snakehead import jobs: snakehead.jobs is gone; write `from concurrent.futures import InterpreterPoolExecutor` and submit to an executor"
         | "typing", ("final" | "override") -> true
@@ -11851,7 +11852,7 @@ let import_names menv modname (names : A.alias list) =
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
       (* (concurrent.futures's two names may be imported `as` another: they are found by what they
          are bound to, GTyping) *)
-      let own = modname = "concurrent.futures" || modname = "array" in
+      let own = List.mem modname [ "concurrent.futures"; "snakehead.futures"; "array" ] in
       let aliased = a.asname <> None && not own in
       if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
