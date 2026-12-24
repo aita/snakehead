@@ -110,7 +110,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | Defaults in a Protocol's method | `a default value in a Protocol's method is not supported yet` | with files (`read(size=...)`) |
 | `T.parse(s)` | Python has no T at run time. `cls: type[T]` with a base class as the bound: `type[T] has no method parse` | 0.4. `parse: Callable[[str], T]` does it today |
 | A trait for a type one does not own | no form: neither checker lets a program add a method to `int` | no. The best form is an object of functions, below; it works today. `functools.singledispatch` finds the function at run time: 0.4 |
-| Derive | `@dataclass` (`==`, `repr`, `order=True`, `frozen` for the hash) | `functools.total_ordering` **0.3**, small: with it a class meets `Ordered` by one method. More decorators: no |
+| Derive | `@dataclass` (`==`, `repr`, `order=True`, `frozen` for the hash) | `functools.total_ordering`, built: with it a class meets `Ordered` by one method. More decorators: no |
 
 A trait for a type one does not own, as Python has it, and it compiles today:
 
@@ -138,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |

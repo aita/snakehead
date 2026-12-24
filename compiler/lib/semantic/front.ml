@@ -671,6 +671,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
       let dynamic = Dynamic.is_dynamic_source src || forced in
+      let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -1479,7 +1480,7 @@ let reach st (root : unit_) =
       List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef { fname = "__lt__" | "__gt__"; _ } -> true | _ -> false) c.cbody
       || List.exists (fun (d : A.expr) -> match d.desc with A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order") kws | _ -> false) c.cdecorators
     | _ -> false in
-  if List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
+  if Hashtbl.length Total_ordering.marked > 0 || List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;

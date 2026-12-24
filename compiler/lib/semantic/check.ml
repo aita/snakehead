@@ -6325,7 +6325,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
   match found with
   | Some m when implicit_meth m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (match fctx.meth with Some t -> Total_ordering.makes t | None -> false) then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
   | Some m when method_overloads c m <> None && not (String.starts_with ~prefix:"__" attr) ->
@@ -6334,7 +6334,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__"
-       && not (match fctx.meth with Some t -> trampoline_of_name t.mname | None -> false) then   (* (the compiler's own call) *)
+       && not (match fctx.meth with Some t -> trampoline_of_name t.mname || Total_ordering.makes t | None -> false) then   (* (the compiler's own call) *)
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
@@ -13432,6 +13432,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let menv = menv () in
     declare_aliases menv ~ordered:!ordered m.body;
     List.iter (class_header menv) !classes;
+    Total_ordering.note !classes;
     declare_constants menv ~const:const_expr mod_name !ordered;
     early_value_structs menv !classes in
   let p3 () =
@@ -13439,6 +13440,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* again, now that the value structs are known: `OptReg: TypeAlias = Reg | None` of a value
        struct Reg is a union, not a pointer *)
     declare_aliases menv ~ordered:!ordered m.body;
+    classes := Total_ordering.expand ~md:mod_name !ordered !classes;
     gen_methods := List.concat_map (class_members menv ~const:const_expr) !classes in
   let p3b () =
     let menv = menv () in

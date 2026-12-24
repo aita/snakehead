@@ -257,6 +257,7 @@ PROGRAMS += [
     ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
     # cached functions of another module: called, cache_info(), cache_clear()
     ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
+    ("totalmain", "tests/modules/totalmain/totalmain.py", "tests/modules/totalmain/totalmain.py", []),
     # cached and decorated methods of classes A (method B_c) and A_B (method c)
     ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
