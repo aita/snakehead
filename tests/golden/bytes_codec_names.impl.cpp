@@ -126,11 +126,34 @@ void main()
     static constexpr snakehead::Function fn_{"main", "bytes_codec_names.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> names{"utf-8", "UTF8", "  Utf--8 ", "u8", "cp65001", "ascii",
-                                          "US-ASCII", "646", "ansi_x3.4_1968", "iso_646.irv:1991",
-                                          "latin-1", "Latin_1", "iso-8859-1", "iso.8859.1", "l1",
-                                          "ibm819", "utf-8é", "éutf8", "utf.8", "latin.1", "",
-                                          "bogus", "ütf-8"};
+    snakehead::list<snakehead::str> names = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "utf-8",
+            "UTF8",
+            "  Utf--8 ",
+            "u8",
+            "cp65001",
+            "ascii",
+            "US-ASCII",
+            "646",
+            "ansi_x3.4_1968",
+            "iso_646.irv:1991",
+            "latin-1",
+            "Latin_1",
+            "iso-8859-1",
+            "iso.8859.1",
+            "l1",
+            "ibm819",
+            "utf-8é",
+            "éutf8",
+            "utf.8",
+            "latin.1",
+            "",
+            "bogus",
+            "ütf-8",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
     snakehead::str enc;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::bytes, snakehead::bytes,

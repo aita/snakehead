@@ -7,6 +7,7 @@
 // bisect from snakehead's standard modules (stdlib/bisect.py), against CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -140,7 +141,19 @@ void main()
     snakehead::list<snakehead::Int> ys;
     snakehead::shadow::root<12>(snk_roots_, ys);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6};
+        auto&& snk_held_3 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                5,
+                1,
+                4,
+                1,
+                5,
+                9,
+                2,
+                6,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<13>(snk_roots_, snk_held_3);
         for (snakehead::Int v : snk_held_3) {
             snakehead::shadow::root<14>(snk_roots_, v);

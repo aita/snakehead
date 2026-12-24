@@ -961,30 +961,30 @@ f 24 123 9 total
 193 31 v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
 209 32 print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
 269 33 for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
-279 34 try:
-282 35 json.loads(bad)
-286 36 print("no error")
-l 280 287
-290 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
-l 288 312
-313 34 try:
-316 39 loop: list[Any] = []
-318 40 loop.append(loop)
-321 41 try:
-324 42 json.dumps(loop)
-l 322 330
-332 44 print(e)
-l 331 334
-336 41 try:
-337 45 try:
-341 46 json.dumps(float("nan"), allow_nan=False)
-l 338 349
-351 48 print(e)
-l 350 353
-354 45 try:
-356 49 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
-f 127 398 23 main
-401 4 import json
-f 402 409 1 <module>
-426 23 def main() -> None:
-431 53 main()
+293 34 try:
+296 35 json.loads(bad)
+300 36 print("no error")
+l 294 301
+304 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
+l 302 326
+327 34 try:
+330 39 loop: list[Any] = []
+332 40 loop.append(loop)
+335 41 try:
+338 42 json.dumps(loop)
+l 336 344
+346 44 print(e)
+l 345 348
+350 41 try:
+351 45 try:
+355 46 json.dumps(float("nan"), allow_nan=False)
+l 352 363
+365 48 print(e)
+l 364 367
+368 45 try:
+370 49 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
+f 127 412 23 main
+415 4 import json
+f 416 423 1 <module>
+440 23 def main() -> None:
+445 53 main()

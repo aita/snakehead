@@ -184,7 +184,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   let go = calls_but skip in
   match e with
   | C.Id s -> String.contains s '('
-  | C.Line _ -> false
+  | C.Line _ | C.Rows _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
   | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
@@ -207,6 +207,7 @@ let rec allocates_any (e : C.expr) =
   match e with
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
+  | C.Rows _ -> true
   | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
@@ -241,7 +242,7 @@ let mentions x s =
 let rec uses x (e : C.expr) =
   match e with
   | C.Id s -> s = x || String.contains s '(' || mentions x s  (* text with a call: maybe *)
-  | C.Line _ -> false
+  | C.Line _ | C.Rows _ -> false
   | C.Call (g, xs) -> uses x g || List.exists (uses x) xs
   | C.Bin (_, a, b) | C.Index (a, b) -> uses x a || uses x b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> uses x a
@@ -296,7 +297,7 @@ let passed_only v (x : C.stmt) =
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if String.contains s '(' then 2 else 0
-      | C.Line _ -> 0
+      | C.Line _ | C.Rows _ -> 0
       | C.Bin (_, a, b) | C.Index (a, b) -> ncalls a + ncalls b
       | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> ncalls a
       | C.Cond (a, b, c) -> ncalls a + ncalls b + ncalls c
@@ -335,7 +336,7 @@ let needed ~(params : string list) (body : C.stmt list) =
     | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> note_assign a
     | C.Cond (a, b, c) -> note_assign a; note_assign b; note_assign c
     | C.Braced (_, xs) -> List.iter note_assign xs
-    | C.Id _ | C.Line _ -> () in
+    | C.Id _ | C.Line _ | C.Rows _ -> () in
   let rec all_assigns (xs : C.stmt list) = List.iter (fun x -> List.iter note_assign (own_exprs x); all_assigns (sub_stmts x)) xs in
   all_assigns body;
   let whole v rest = (* any use after any call, anywhere in the rest *)
@@ -389,7 +390,7 @@ let fresh_held () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted
 let hoist (x : C.stmt) : C.stmt list =
   (* (xs + ys, xs * 2, a | b: an operator makes a new container too) *)
   let rec made (e : C.expr) =
-    calls e || (match e with C.Braced _ | C.Bin _ -> true | C.Cond (_, a, b) -> made a || made b | _ -> false) in
+    calls e || (match e with C.Braced _ | C.Rows _ | C.Bin _ -> true | C.Cond (_, a, b) -> made a || made b | _ -> false) in
   let plain n = n <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) n in
   (* whether the body may write the local n: an assignment, or n passed by name to a call of the
      runtime's (an out parameter) *)
@@ -406,7 +407,7 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Cond (a, b, c) -> go a || go b || go c
     | C.Braced (_, xs) -> List.exists go xs
     | C.Id t -> String.contains t '(' && mentions n t
-    | C.Line _ -> false in
+    | C.Line _ | C.Rows _ -> false in
   let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
   let let_go ?(before = false) (e : C.expr) body =
     (before || List.exists stmt_calls body || List.exists stmt_collects body)
@@ -664,7 +665,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
       let rec ex (e : C.expr) : C.expr =
         match e with
         | C.Bin (op, (C.Id name as l), r) when assigns op && slotted name -> root (index name) (C.Bin (op, l, ex r))
-        | C.Id _ | C.Line _ -> e
+        | C.Id _ | C.Line _ | C.Rows _ -> e
         | C.Call (g, xs) -> C.Call (ex g, List.map ex xs)
         | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
         | C.Un (op, a) -> C.Un (op, ex a)
@@ -711,7 +712,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
           | C.Braced (_, xs) -> List.iter go xs
-          | C.Id _ | C.Line _ -> () in
+          | C.Id _ | C.Line _ | C.Rows _ -> () in
         go e;
         List.rev !acc in
       (* the locals an expression gives back to the heap by eager freeing (snakehead::drop(old,
@@ -728,7 +729,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
           | C.Braced (_, xs) -> List.iter go xs
-          | C.Id _ | C.Line _ -> () in
+          | C.Id _ | C.Line _ | C.Rows _ -> () in
         go e;
         List.rev !acc in
       let clear name = C.s (C.ExprS (root (index name) (C.Call (C.Id "snakehead::Int", [])))) in
@@ -745,7 +746,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
           | C.Braced (_, xs) -> List.iter go xs
-          | C.Id _ | C.Line _ -> () in
+          | C.Id _ | C.Line _ | C.Rows _ -> () in
         go e;
         List.rev !acc in
       let restore es =
@@ -773,7 +774,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
         | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> note_steps a
         | C.Cond (a, b, c) -> note_steps a; note_steps b; note_steps c
         | C.Braced (_, xs) -> List.iter note_steps xs
-        | C.Id _ | C.Line _ -> () in
+        | C.Id _ | C.Line _ | C.Rows _ -> () in
       let rec all_steps (xs : C.stmt list) = List.iter (fun x -> List.iter note_steps (own_exprs x); all_steps (sub_stmts x)) xs in
       all_steps body;
       let clears = m = Live && context = "" && Semantic.Ffi.used () = [] in

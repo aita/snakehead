@@ -1050,7 +1050,19 @@ void iterators()
     static constexpr snakehead::Function fn_{"iterators", "builtins_more.py", 113};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     snakehead::list<snakehead::Int> seen;
     snakehead::Int x;
     // L116: for x in reversed(xs):

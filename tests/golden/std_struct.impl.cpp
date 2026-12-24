@@ -105,9 +105,23 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"", "<", "3h2x5s", "!hxx 3s", "c0i",
-                                                            "ic", "@ci", "<0s", "12p", " h", "h ",
-                                                            "<10000000d"};
+        auto&& snk_held_5 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "",
+                "<",
+                "3h2x5s",
+                "!hxx 3s",
+                "c0i",
+                "ic",
+                "@ci",
+                "<0s",
+                "12p",
+                " h",
+                "h ",
+                "<10000000d",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<12>(snk_roots_, snk_held_5);
         for (snakehead::str f_item_1 : snk_held_5) {
             snakehead::shadow::root<13>(snk_roots_, f_item_1);
@@ -126,9 +140,20 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::str>{"z", "3", "<n", "2 h", "<<h", "z<",
-                                                            "99999999999999999999B",
-                                                            "9223372036854775807i", "h<"};
+        auto&& snk_held_6 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "z",
+                "3",
+                "<n",
+                "2 h",
+                "<<h",
+                "z<",
+                "99999999999999999999B",
+                "9223372036854775807i",
+                "h<",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<15>(snk_roots_, snk_held_6);
         for (snakehead::str f_item_2 : snk_held_6) {
             snakehead::shadow::root<16>(snk_roots_, f_item_2);

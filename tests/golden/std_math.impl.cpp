@@ -646,9 +646,21 @@ void integers()
     snakehead::list<snakehead::Int> snk_h_comp_69_10;
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_69_10);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, 3, 4, 15, 16, 17, 99,
-                                                            std::int64_t{1000000000000},
-                                                            std::int64_t{999999999999}};
+        auto&& snk_held_2 = [] {
+            static constexpr std::int64_t snk_rows_[] = {
+                0,
+                1,
+                3,
+                4,
+                15,
+                16,
+                17,
+                99,
+                std::int64_t{1000000000000},
+                std::int64_t{999999999999},
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<8>(snk_roots_, snk_held_2);
         for (snakehead::Int snk_h_v_n_69_10 : snk_held_2) {
             snakehead::shadow::root<9>(snk_roots_, snk_h_v_n_69_10);

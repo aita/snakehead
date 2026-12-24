@@ -15,6 +15,12 @@ void *__dso_handle = 0;
 void _init(void) {}
 void _fini(void) {}
 
+#if defined(__arm__)
+/* newlib's setjmp names the unwinder's routine in its table, which would link 5 KB of an unwinder
+   that nothing calls: no C++ exception is thrown here (-fno-exceptions). */
+int __aeabi_unwind_cpp_pr0(void) { return 9; /* _URC_FAILURE */ }
+#endif
+
 uint8_t *snakehead_heap_top = __heap_start;
 
 void *_sbrk(ptrdiff_t incr)

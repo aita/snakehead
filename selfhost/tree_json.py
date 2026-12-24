@@ -57,6 +57,7 @@ from cpp import (
     NoInit,
     Post,
     Return,
+    Rows,
     Stmt,
     StmtDesc,
     Switch,
@@ -222,6 +223,8 @@ def expr_node(r: Reader, tag: str) -> Expr:
         return Cond(read_expr(r), read_expr(r), read_expr(r))
     if tag == "Braced":
         return Braced(r.optional_string(), read_exprs(r))
+    if tag == "Rows":
+        return Rows(r.string(), r.string(), read_exprs(r))
     if tag == "Post":
         return Post(r.string(), read_expr(r))
     if tag == "Lined":

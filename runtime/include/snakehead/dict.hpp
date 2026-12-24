@@ -2559,6 +2559,90 @@ set<T> set_constant(std::initializer_list<T> items)
     return out;
 }
 
+// -- displays of literals: containers made from a constant table (docs/design/displays.md) ---------
+//
+// A large list, set or dict display of literals is a static constexpr array of rows, and of_rows makes the
+// container in a loop: the display's items are never temporaries of one frame. No collection can run
+// meanwhile (a safe point is none of these functions'), and nothing here raises or runs code of the program's.
+
+// A str in a row: a literal without a NUL inside.
+struct TextRow {
+    const char* text;
+    std::size_t size;
+    template <std::size_t N>
+    constexpr TextRow(const char (&literal)[N]) : text(literal), size(N - 1) {}
+};
+
+namespace detail {
+// The value of type T a part of a row stands for.
+template <class T>
+struct RowValue {
+    static T of(const T& part) { return part; }
+};
+template <>
+struct RowValue<str> {
+    static inline str of(const TextRow& part) { return str::of_literal(part.text, part.size); }
+};
+template <>
+struct RowValue<Int> {
+    static inline Int of(std::int64_t part) { return Int(part); }
+};
+template <class A, class B>
+struct RowValue<std::pair<A, B>> {
+    template <class P, class Q>
+    static std::pair<A, B> of(const std::pair<P, Q>& row)
+    {
+        return {RowValue<A>::of(row.first), RowValue<B>::of(row.second)};
+    }
+};
+template <class... Ts>
+struct RowValue<std::tuple<Ts...>> {
+    template <class... Ps>
+    static std::tuple<Ts...> of(const std::tuple<Ps...>& row)
+    {
+        return std::apply([](const Ps&... parts) { return std::tuple<Ts...>{RowValue<Ts>::of(parts)...}; }, row);
+    }
+};
+
+template <class T, class Row>
+SNAKEHEAD_NOINLINE void add_rows(const list<T>& out, const Row* row, std::size_t n)
+{
+    out.object()->items.reserve(n);
+    for (const Row* const end = row + n; row != end; ++row)
+        out.append(RowValue<T>::of(*row));
+}
+// (as the display: each item in turn, the first of equal keys kept and the last value)
+template <class T, class Row>
+SNAKEHEAD_NOINLINE void add_rows(const set<T>& out, const Row* row, std::size_t n)
+{
+    for (const Row* const end = row + n; row != end; ++row)
+        out.add(RowValue<T>::of(*row));
+}
+template <class K, class V, class Row>
+SNAKEHEAD_NOINLINE void add_rows(const dict<K, V>& out, const Row* row, std::size_t n)
+{
+    for (const Row* const end = row + n; row != end; ++row)
+        out.set(RowValue<K>::of(row->first), RowValue<V>::of(row->second));
+}
+}  // namespace detail
+
+template <class Container, class Row, std::size_t N>
+Container of_rows(const Row (&rows)[N])
+{
+    Container out;
+    detail::add_rows(out, rows, N);
+    return out;
+}
+// (set_constant's order)
+template <class Container, class Row, std::size_t N>
+Container constant_of_rows(const Row (&rows)[N])
+{
+    const Container constant = of_rows<Container>(rows);
+    Container out;
+    out.object()->table.merge(constant.object()->table);
+    return out;
+}
+
 /// s.translate(table): each code point the table has replaced by its value (an int: that code
 // point, a ValueError fault beyond range(0x110000); a str: that text; None: dropped), as
 // CPython translates. The faults are raised by the inline functions, so that they are
