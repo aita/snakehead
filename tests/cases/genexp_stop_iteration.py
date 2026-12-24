@@ -1,6 +1,6 @@
 """A StopIteration raised inside a generator expression is a RuntimeError, inside a comprehension itself."""
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 def fail(x: int) -> int:

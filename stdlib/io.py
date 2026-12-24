@@ -26,7 +26,7 @@ from types import TracebackType
 from typing import Final, Literal, TypeAlias, overload
 
 from snakehead_system import ffi, lib
-from snakehead import cpp
+from snakehead.pragma import cpp
 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 
 __all__ = ["BufferedFile", "DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",

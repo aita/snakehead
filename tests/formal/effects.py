@@ -3,7 +3,7 @@
 # what it writes to is its own object.
 from dataclasses import dataclass
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Gauge:

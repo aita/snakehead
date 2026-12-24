@@ -3,7 +3,7 @@
 import os
 from pathlib import PurePath
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def text(p: str | os.PathLike[str] | PurePath) -> str:

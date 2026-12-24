@@ -1516,6 +1516,16 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
       (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
     end else (pre, r, KNone)
+  | Compare (((Eq | NotEq | Lt | LtE | Gt | GtE) as op), ({ ty = TVar _; _ } as a), b) when Semantic.Types.ordered_classes () <> [] ->
+    (* two of a type parameter that a class of the program may stand for: the class's method (core.hpp) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let f = match op with Lt -> "param_lt" | LtE -> "param_le" | Gt -> "param_gt" | GtE -> "param_ge" | Eq -> "param_eq" | _ -> "param_ne" in
+    let r = C.Call (C.Id (Printf.sprintf "snakehead::%s<%s>" f (cty a.ty)), [ ca; cb ]) in
+    if Semantic.Effects.compare_raises op a <> [] then begin
+      let t = fresh_temp fx "order" in
+      (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
+    end else (pre, r, KNone)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _; _ } as a), b) ->
     (* a tuple's order: C++'s lexicographic order of std::pair and std::tuple, which compares
        the items with < as CPython does (a float item is a "may differ" at the checker) *)

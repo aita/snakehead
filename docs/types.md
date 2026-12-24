@@ -35,7 +35,7 @@ and the others of a generator expression build its list first. `min`, `max` and 
 own C++. A host function marked `@allocates` in its stub does count (it allocates on the script
 heap), and so does one returning a `str`, which is copied into a new `snakehead::str`.
 
-`from snakehead import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
+`from snakehead.pragma import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
 claim it (either, or both, in any order). The build fails at the first site that breaks a claim,
 naming the call path down to the cause (`total is claimed @noraise (line 9), but this calls
 lookup, which may raise KeyError (line 6)`). Every override of a claimed method, and theirs, must
@@ -653,9 +653,16 @@ instead, converted at the call ("The host API and the project file").
   as `==` on that member compares them (`snakehead::py_eq`: a dataclass by its fields, a list
   item by item, an object without `__eq__` by identity). Each side may be the union, a member,
   None or a union of some of the members; both convert to the union of all
-  (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
-  CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
-  Not so where the members are all classes below one with an `__eq__` (or None): they are compared as
+  (`Builtins.union_operands`). Where a member's class has an `__eq__` of its own, which CPython calls with a value of
+  another member, the two are compared member by member (`Check.eq_of_members`).
+- `==`, `!=` and `x in xs` of an object and a value of another type (`Decimal(1) == 1`, `1 == v`): the `__eq__(self, other: object)` of
+  the left one, then of the right one where that gives NotImplemented, then False. A class whose `__eq__` may answer for a value not
+  of its class has it a second time, for an `other` of any type (`Semantic.Eq_object`), kept where a comparison asks it.
+  Dynamic code's `==` asks that one too, in containers as well (`tests/modules/eqdynmain`); where it does not check for any type, it
+  raises a TypeError there that says why.
+  Not yet: a class with an `__ne__` of its own under `!=`, dict keys that are equal across types. Tests:
+  `tests/cases/eq_asked.py`, `eq_asked_more.py`, `tests/rejects/union_eq_own_eq.py`.
+- Objects of a union are compared at once where the members are all classes below one with an `__eq__` (or None): they are compared as
   objects of that class (`Types.union_family`, tests/cases/union_family_equal.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
@@ -769,7 +776,7 @@ same tree as CPython's `ast`).
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
 a union of `Any` with one other type is a `T | Any` (below); with more it is rejected. It holds None, a bool,
 an int, a float, a str, a bytes, a bytearray (the same one: what changes it is seen), a tuple of those, a
-`list[Any]`, a `dict[str, Any]` or an object of a class, which `isinstance()` and `snakehead.narrow()` read back.
+`list[Any]`, a `dict[str, Any]` or an object of a class, which `isinstance()` and `snakehead.types.narrow()` read back.
 
 - **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
   bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector
@@ -1006,6 +1013,12 @@ parameter types and the same result (or a subclass of a class result). Conforman
 at each use (`Types.conform_error`), and an error names what differs (`its method area is ()
 -> int, where Shape's is () -> float`).
 
+`class File(ReadSeeker, Closable, Protocol)` has the members of every Protocol it names and its own
+(`Decl.protocol_members`, `tests/cases/protocol_bases.py`); a member that two of them have must be of one type.
+
+A Protocol's method may have default values (`def seek(self, pos: int, whence: int = 0) -> int: ...`), which a call through the
+Protocol gives. The class's method must have the same ones there: CPython gives the class's, whatever the Protocol says.
+
 Two C++ shapes, by where the value is:
 
 - **A parameter of a module function** makes the function a template: `def describe(s:
@@ -1040,7 +1053,7 @@ allocate where one may, and its arguments escape where one keeps them; an implem
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
-methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
+properties; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a

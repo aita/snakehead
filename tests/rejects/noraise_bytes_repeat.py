@@ -1,5 +1,5 @@
 # error: 7:5: pad is claimed @noraise (line 5), but this may raise MemoryError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

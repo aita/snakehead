@@ -317,8 +317,8 @@ implemented and tested.
   ordinary Python stub (`host.pyi`): functions and classes with Python types, `@cpp("host::emit")`
   for the C++ name and `@reenters` for a host call that can re-enter script code; the module
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
-  Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
-  `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+  Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.types.i32`,
+  `snakehead.types.u8`, `snakehead.types.f32`... (SPEC.md 3.3).
 - **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.

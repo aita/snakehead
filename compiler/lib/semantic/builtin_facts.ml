@@ -82,10 +82,11 @@ let info_of (bk : bkind) (ret : ty) : info =
       | TFloat -> true
       | TTuple ts -> List.exists has_float ts
       | TFrozenSet t -> has_float t
+      | TVar _ -> true   (* (or an object's __hash__, which may raise) *)
       | _ -> false in
     let name = match t with
       | TInt -> "snakehead::hash_int" | TFloat -> "snakehead::hash_float" | TBool -> "snakehead::hash_bool"
-      | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | _ -> "snakehead::hash_tuple" in
+      | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | TVar _ -> "snakehead::hash_param" | _ -> "snakehead::hash_tuple" in
     fact ~allocates:nothing ~fails:(has_float t) (CFunc name)
   | IterOp "borrow" -> fact ~allocates:nothing (CFunc "snakehead::borrow")
   | IterOp op ->

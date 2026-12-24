@@ -275,6 +275,8 @@ enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
+eq_asked
+eq_asked_more
 eq_changes_container
 eq_declined
 eq_declined_dropped
@@ -289,6 +291,7 @@ eq_raises_checked
 eq_reflected
 eq_with_none
 eq_with_none_fields
+eqdynmain
 errors
 escape_kept_by_runtime
 escape_kept_operands
@@ -447,6 +450,8 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+hashable_bound
+hashable_listed
 hashes
 heap_figures
 heapq_objects_expression
@@ -631,6 +636,11 @@ number_sweeps
 number_text
 number_text_space
 numbers
+numdecimal
+numeric_bound
+numeric_class
+numeric_decimal
+numeric_listed
 object_annotation
 object_part_after_vtable
 objects
@@ -653,6 +663,9 @@ or_nested
 or_operand_read_once
 order
 order_reflected
+ordered_listed
+ordered_objects
+ordered_sorting
 os_errors
 os_files
 os_path
@@ -677,6 +690,7 @@ private_names
 privateconst
 properties
 property_setters
+protocol_bases
 protocol_called_early
 protocol_in_union
 protocol_isinstance
@@ -696,6 +710,8 @@ range_limits
 range_nested_big
 range_proofs
 range_reversed_big
+read_params
+readmain
 recursion
 recursion_caught
 recursion_leaf
@@ -758,6 +774,7 @@ shelf
 shift_constants
 skipped
 slice_big
+snakehead_types
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -789,6 +806,8 @@ std_counter
 std_csv
 std_datetime
 std_decimal
+std_decimal_eq_dynamic
+std_decimal_eq_other
 std_decimal_random
 std_deepcopy_fields
 std_defaultdict
@@ -866,6 +885,7 @@ str_tables
 str_translate_fault
 strings
 subclassed
+sum_objects
 super_calls
 super_init_branches
 super_init_late_nested
@@ -891,6 +911,8 @@ text
 text_changes_container
 timeclash
 toplevel
+total_ordering
+totalmain
 trace_pair_value_structs
 tracebacks
 tryimport
@@ -901,12 +923,15 @@ tuple_of_unions
 tuple_values
 two_phase
 type_aliases
+type_as_function
 type_checking_annotations
 type_checking_reads
 type_name_union
 type_values
 typechecking
 typed_dicts
+types_closable
+types_closable_files
 typing_cast
 typing_self
 typing_self_more

@@ -115,6 +115,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
   object's class and address.
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
+- Of the types of `collections.abc` a parameter may have: a set for an `Iterable[T]` is refused, for its order (write `sorted(s)`, or take
+  a `set[T]`); a str, a dict, a range or a view for one that the function names more than once (write `list(x)`); a `str`, `bytes` or
+  `range` for a `Sequence[T]` (write `list(x)`); an `__init__` with such a parameter (take a `list[T]`, or make the object in a
+  function that takes the `Iterable[T]`); a `list[Derived]` for a `Sequence[Base]` (take a `T: Base` and a `Sequence[T]`).
+- `sum()` of objects over a generator expression makes the elements first, then adds them: an `__add__` or an element's
+  expression that prints does so in another order.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
@@ -216,8 +222,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
   no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
-- `decimal` in dynamic code: `d == 0` is False, where CPython's is True for a zero; a context's
-  attributes and signals cannot be set (an error).
+- `decimal` in dynamic code: a context's attributes and signals cannot be set (an error).
 
 ### The REPL
 
@@ -366,7 +371,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `total_ordering`,
+  `functools.partial` (ParamSpec), `total_ordering` of a class without an `__eq__` or not at the module's top
+  (a traceback through an order it makes has the decorator's line, not functools.py's),
   `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
@@ -483,7 +489,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
+  them across members), `!=` on a union with a member whose class has an `__ne__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from callgraph import Worklist, components, func_key, meth_key, nothing
-from effects import KEY_DUNDERS, TEXT_DUNDERS, Effects, chain_dunders, cmp_dunders
+from effects import KEY_DUNDERS, TEXT_DUNDERS, Effects, chain_dunders, compare_dunders
 from hir import (
     Arith,
     Assign,
@@ -107,7 +107,7 @@ class Levels:
         return [m for c in cs for n in names for m in self.effects.runtime_dunder(c, n)]
 
     def of_value(self, names: list[str], x: Expr) -> list[Meth]:
-        return self.methods_of(names, self.effects.classes_in(x.ty))
+        return self.methods_of(names, self.effects.classes_for(names, x.ty))
 
     def compared(self, names: list[str], x: Expr) -> list[Meth]:
         return self.of_value(names, x) + self.methods_of(["__hash__"], self.effects.hashed_in(x.ty))
@@ -120,7 +120,7 @@ class Levels:
             case Compare("is" | "is_not", _, _):
                 return []
             case Compare(op, a, b):
-                return self.compared(cmp_dunders(op), a) + self.compared(cmp_dunders(op), b)
+                return self.compared(compare_dunders(op, a), a) + self.compared(compare_dunders(op, b), b)
             case Chain(xs, ops):
                 return [m for y in xs for m in self.compared(chain_dunders(ops), y)]
             case Index(Expr(ty=TDict()), k):

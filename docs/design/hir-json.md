@@ -420,7 +420,7 @@ The operations, with their arguments in order where they are not Python's:
 | `range_last` | — | start, stop, step: the first value of `reversed(range(...))` |
 | `random_random`, `random_seed`, `third_party_notices` | — | |
 | `any_box` | — | a value as an Any |
-| `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
+| `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.types.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
 | `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
 | `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |

@@ -38,6 +38,9 @@ from hir import (
     Ty,
     generic_of,
     is_exception_class,
+    CMethod,
+    TVar,
+    find_method,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
@@ -215,6 +218,16 @@ MATH = {
 def one(g: Gen, code: Code, op: int, a: Expr, d: int) -> None:
     r = expr(g, code, a)
     code.abc(op, d, r, 0)
+
+
+def param_hash(g: Gen, t: Ty | None, x: Expr, line: int) -> Expr | None:
+    """The call of __hash__ of a type parameter's value that is an object here, for hash(x)."""
+    match t, base_ty(x.ty):
+        case TVar(), TClass(i):
+            m = find_method(g.program.classes[i], "__hash__")
+            return None if m is None else Expr(Call(CMethod(m), [x], [0]), INT, line)
+        case _:
+            return None
 
 
 def native_call(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -430,7 +443,11 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             code.abc(DYNTO, d, r, 0)
             code.word(type_index(g, b.of, line))
         case "hash" if b.of is not None:
-            hash_of(g, code, line, args[0], b.of, d)
+            hashed = param_hash(g, b.of, args[0], line)
+            if hashed is None:
+                hash_of(g, code, line, args[0], b.of, d)
+            else:
+                native_call(g, code, line, "hash_result", [hashed], [0], d)
         case "reflect":
             reflect(g, code, x, b.name, b.of, args, order, d)
         case "executor_new":

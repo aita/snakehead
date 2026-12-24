@@ -9,9 +9,8 @@ first trapped signal in CPython's order is raised, its text naming the trapped c
 Snakehead: typed, for typed code. Not there yet: ** and pow(), sqrt, exp, ln, log10,
 __format__ (f"{d:.2f}"), as_tuple, the tuple form of Decimal(), from_float, the logical and next_*
 operations, and most of Context's operation methods. float does not mix into arithmetic (a compile
-error, as CPython raises TypeError). d == 0 and d == 0.5 are compile errors: a class's == answers
-for its own class only so far (write d == Decimal(0)); in dynamic code d == 0 is False, and a
-context's attributes and signals cannot be set there. An exception class has one base:
+error, as CPython raises TypeError). In dynamic code a context's attributes and signals cannot be
+set. An exception class has one base:
 DivisionByZero is a ZeroDivisionError and no DecimalException, Overflow is an Inexact and no
 Rounded, Underflow an Inexact and neither Rounded nor Subnormal, FloatOperation no TypeError, so an
 `except` of the base left out lets them through. ctx.flags and ctx.traps take a signal class as a
@@ -29,7 +28,7 @@ import math
 from collections.abc import Iterator
 from typing import overload
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["BasicContext", "Clamped", "Context", "Decimal", "DecimalException", "DefaultContext",
            "DivisionByZero", "ExtendedContext", "FloatOperation", "Inexact", "InvalidOperation",
@@ -699,17 +698,22 @@ class Decimal:
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Decimal):
-            if self.is_snan() or other.is_snan():
-                context = getcontext()
-                context._signal(_INVALID, "InvalidOperation")
-                context._check()
-                return False
-            if self.is_nan() or other.is_nan():
-                return False
-            return self._cmp(other) == 0
-        # not `return NotImplemented` or False: a comparison with another type then stays a
-        # compile error in typed code, where False would not be CPython's answer
-        return bool(0)
+            right = other
+        elif isinstance(other, int):
+            right = _from_int(other)
+        elif isinstance(other, float):
+            getcontext().flags[FloatOperation] = True
+            right = _exact_float(other)
+        else:
+            return NotImplemented
+        if self.is_snan() or right.is_snan():
+            context = getcontext()
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return False
+        if self.is_nan() or right.is_nan():
+            return False
+        return self._cmp(right) == 0
 
     def __lt__(self, other: "Decimal | int | float") -> bool:
         self._ordered_float(other)

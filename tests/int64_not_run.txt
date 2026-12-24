@@ -44,6 +44,8 @@ long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
 neg_of_big_part: ints past 64 bits
 number_space: ints past 64 bits
+numeric_bound: ints past 64 bits
+numeric_class: ints past 64 bits
 opt_concat: ints past 64 bits
 opt_fuse: ints past 64 bits
 opt_len_conversions: an int of 5,000 digits

@@ -479,6 +479,8 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
         case ToFloat(a):
             r = expr(g, code, a)
             code.abc(I2F, d, r, 0)
+        case Compare("lt" | "le" | "gt" | "ge" as op, a, b) if (asked := by_methods(g, a.ty)) is not None:
+            order_objects(g, code, line, asked, op, a, b, d)
         case Compare(op, a, b):
             compare(g, code, line, op, a, b, d)
         case Chain(xs, ops):
@@ -1205,6 +1207,43 @@ def cmp_code(op: str) -> int:
             return 5
         case _:
             return -1
+
+
+def by_methods(g: Gen, t: Ty) -> Cls | None:
+    """The class whose methods an order of two values of the type asks: a type parameter's that stands for one here."""
+    match base_ty(t):
+        case TClass(i):
+            c = g.program.classes[i]
+            return None if ordered_by_fields(c) else c
+        case _:
+            return None
+
+
+ORDER_METHOD = {"lt": "__lt__", "le": "__le__", "gt": "__gt__", "ge": "__ge__"}
+MIRRORED = {"lt": "gt", "gt": "lt", "le": "ge", "ge": "le"}
+REFLECTED_FIRST = Builtin("runtime", "", None, "function", "snakehead::reflected_first", False, False)
+
+
+def order_objects(g: Gen, code: Code, line: int, c: Cls, op: str, a: Expr, b: Expr, d: int) -> None:
+    """The left one's method, or the right one's mirrored first where its class derives from the left's."""
+    ra = code.temp(line)
+    into(g, code, a, ra)
+    rb = code.temp(line)
+    into(g, code, b, rb)
+    x = code.reg_local(ra, a.ty, line)
+    y = code.reg_local(rb, b.ty, line)
+    asked = order_call(c, op, x, y, line)
+    if len(generic_of(c).subclasses) > 0:
+        first = Expr(Call(CBuiltin(REFLECTED_FIRST), [x, y], [0, 1]), BOOL, line)
+        asked = Expr(IfExp(first, order_call(c, MIRRORED[op], y, x, line), asked), BOOL, line)
+    into(g, code, asked, d)
+
+
+def order_call(c: Cls, op: str, x: Expr, y: Expr, line: int) -> Expr:
+    m = find_method(c, ORDER_METHOD[op])
+    if m is None:
+        raise Unsupported(f"{c.name} has no {ORDER_METHOD[op]}", line)
+    return Expr(Call(CMethod(m), [x, y], [0, 1]), BOOL, line)
 
 
 def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) -> None:

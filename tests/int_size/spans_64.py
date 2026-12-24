@@ -3,7 +3,7 @@
 """As spans.py, at the edges of 64 bits."""
 import math
 import random
-from snakehead import i64
+from snakehead.types import i64
 
 
 def turns(a: int, b: int, k: int) -> list[int]:

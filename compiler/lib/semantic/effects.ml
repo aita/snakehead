@@ -848,7 +848,7 @@ let dunders_raises names (x : expr) =
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names) [] (classes_in x.ty)
+        acc names) [] (classes_for names x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -856,6 +856,13 @@ let key_dunders = [ "__eq__"; "__hash__" ]
 (* What == or != runs on its left operand's objects: __eq__, and for != __ne__ (a default
    __ne__ runs __eq__; a class's own, or a subclass's over the default, its own:). *)
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+(* An order of two values of a type parameter runs the methods of the classes given for it, the left
+   one's or the right one's mirrored *)
+let compare_dunders (op : Syntax.Ast.cmpop) (a : expr) =
+  match (op, a.ty) with
+  | (Lt | Gt), TVar _ -> [ "__lt__"; "__gt__" ]
+  | (LtE | GtE), TVar _ -> [ "__lt__"; "__le__"; "__ge__" ]   (* (__lt__ tells the classes: Runtime_calls.classes_for) *)
+  | _ -> cmp_dunders op
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 
 (* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
@@ -865,12 +872,12 @@ let runtime_methods (x : expr) : meth list =
   let of_classes names cs =
     List.concat_map (fun c -> List.concat_map (fun n ->
         List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
-  let of_value names (y : expr) = of_classes names (classes_in y.ty) in
+  let of_value names (y : expr) = of_classes names (classes_for names y.ty) in
   let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
   match x.e with
   | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
   | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
-  | Compare (op, a, b) -> compared (cmp_dunders op) a @ compared (cmp_dunders op) b
+  | Compare (op, a, b) -> compared (compare_dunders op a) a @ compared (compare_dunders op b) b
   | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
   | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
@@ -886,6 +893,7 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   match a.ty with
   | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
+  | TVar _ when Types.ordered_classes () <> [] -> dunders_raises (compare_dunders op a) a
   | _ -> []
 
 (* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
@@ -953,7 +961,7 @@ let runtime_calls_raises (e : expr) =
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
   | Format ps ->
     List.fold_left (fun acc p -> match p with FValue y | FFixed (y, _) -> union acc (dunders_raises text_dunders y) | FLit _ -> acc) [] ps
-  | Compare (op, a, _) -> dunders_raises (cmp_dunders op) a
+  | Compare (op, a, _) -> dunders_raises (compare_dunders op a) a
   | Chain (xs, ops) -> List.fold_left (fun acc x -> union acc (dunders_raises (chain_dunders ops) x)) [] xs
   | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
@@ -1065,6 +1073,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
   | Index (l, _) when index_ok l -> any (children e)
+  | Compare (op, ({ ty = TVar _; _ } as a), b) when compare_raises op a <> [] -> ignore b; true
   | Compare ((Syntax.Ast.Eq | NotEq), ({ ty = TUnion _ | TOptional _; _ } as a), b) -> runtime_calls_raises e <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
@@ -1337,7 +1346,10 @@ let constrained_site at (t : ty) =
     let cs =
       match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
       | Some { tbound = Some { desc = Syntax.Ast.Tuple cs; _ }; _ } ->
-        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
+        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with
+            | Name ("int" | "float" | "bool" as t) -> t
+            | Name n when n = Syntax.Read_params.numeric_mark -> "float"
+            | _ -> "str") cs
       | _ -> [] in
     if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
     else if !Syntax.Int_mode.bigint && (not !for_steps) && List.mem "int" cs then
@@ -1364,10 +1376,10 @@ let dunders_unsafe at names (classes : cls list) =
     classes
 
 let runtime_calls_unsafe (e : expr) : unsafe option =
-  let runs names (x : expr) = dunders_unsafe e.loc names (classes_in x.ty) in
+  let runs names (x : expr) = dunders_unsafe e.loc names (classes_for names x.ty) in
   let hashed (t : ty) = match t with TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false in
   match e.e with
-  | Compare (op, a, _) -> first (runs (cmp_dunders op) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
+  | Compare (op, a, _) -> first (runs (compare_dunders op a) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
   | Chain (xs, ops) -> first_of (fun (x : expr) -> first (runs (chain_dunders ops) x) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in x.ty)))) xs
   | Index (({ ty = TDict _; _ }), k) -> runs key_dunders k
   | Call (Builtin { bk = Contains _ | Hash _; _ }, xs, _) -> first_of (runs key_dunders) xs
@@ -1735,7 +1747,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
   let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
@@ -1755,7 +1767,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> runtime (cmp_dunders op) a
+     | Compare (op, a, _) -> runtime (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
@@ -1799,7 +1811,7 @@ let reads_of body =
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
@@ -1812,7 +1824,7 @@ let reads_of body =
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> dunders (cmp_dunders op) a
+     | Compare (op, a, _) -> dunders (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a

@@ -2165,6 +2165,62 @@ bool asked(const A& a, const B& b, F op)
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
 }
 
+// a < b and the others of two values of a type parameter T, which a class of the program may stand for
+// (snakehead.types.Ordered): an object's by its class's method, the right one's mirrored first where its class
+// derives from the left's, as CPython asks them; any other type's as C++ compares it.
+#define SNK_PARAM_ORDER(NAME, OP, OWN, USER, MIRRORED_USER)                       \
+    template <class T>                                                                      \
+    bool NAME(const T& a, const T& b)                                                       \
+    {                                                                                       \
+        if constexpr (std::is_pointer_v<T>) {                                               \
+            if constexpr (requires { a->USER(b); })   /* a method the program wrote */      \
+                return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
+            else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
+                return a->OWN(b);                                                           \
+        } else if constexpr (requires { a.OWN(b); })                                        \
+            return a.OWN(b);                                                                \
+        else                                                                                \
+            return a OP b;                                                                  \
+    }
+SNK_PARAM_ORDER(param_lt, <, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
+SNK_PARAM_ORDER(param_gt, >, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
+SNK_PARAM_ORDER(param_le, <=, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
+SNK_PARAM_ORDER(param_ge, >=, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
+#undef SNK_PARAM_ORDER
+// == and != of them: by __eq__ (and __ne__, where the class has one), which one object beside itself is asked too
+template <class T>
+bool param_eq(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        using C = std::remove_pointer_t<T>;
+        const auto eq = [](auto* x, auto* y) { return x->eq_(y); };
+        if constexpr (!requires { a->eq_(b); })
+            return a == b;
+        else if constexpr (requires { C::snk_eq_declines_; })
+            return asked<false>(a, b, eq);
+        else if constexpr (requires { C::snk_reflects_eq_; })
+            return reflected(a, b, eq);
+        else
+            return a->eq_(b);
+    } else if constexpr (requires { a.eq_(b); })
+        return a.eq_(b);
+    else
+        return a == b;
+}
+template <class T>
+bool param_ne(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (requires { a->ne_(b); })
+            return reflected(a, b, [](auto* x, auto* y) { return x->ne_(y); });
+        else
+            return !param_eq<T>(a, b);
+    } else if constexpr (requires { a.eq_(b); })
+        return !a.eq_(b);
+    else
+        return a != b;
+}
+
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
 //
 // For a pointer to any heap object (a host class's, a generated class's, an exception):

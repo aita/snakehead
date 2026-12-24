@@ -146,18 +146,24 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_protocols" ]
 
-(* The names of the snakehead module that are a standard module's, written in Python: importing them imports
+(* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
 let heap_names = [ "HeapInfo"; "heap_info"; "collect_for" ]
+let type_protocols = [ "Closable"; "Seekable" ]
 let rec heap_imports (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
-      | A.ImportFrom (Some "snakehead", names, 0) ->
+      | A.ImportFrom (Some (("snakehead" | "snakehead.runtime") as from), names, 0) ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
-        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some "snakehead", rest, 0) } ] else [])
+        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some from, rest, 0) } ] else [])
         @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
+      (* (and snakehead.types' Protocols as stdlib's _snakehead_protocols) *)
+      | A.ImportFrom (Some "snakehead.types", names, 0) when List.exists (fun (a : A.alias) -> List.mem a.aname type_protocols) names ->
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname type_protocols) names in
+        (if rest <> [] then [ { s with s = A.ImportFrom (Some "snakehead.types", rest, 0) } ] else [])
+        @ [ { s with s = A.ImportFrom (Some "_snakehead_protocols", ours, 0) } ]
       | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = heap_imports f.body } } ]
       | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = heap_imports c.cbody } } ]
       | _ -> [ Syntax.Ast_walk.map_blocks heap_imports s ]) body
@@ -727,12 +733,15 @@ and load_unit ?(again = false) st (u : unit_) =
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) then Syntax.Twins.module_ ~twin ~absolute ast else ast in
+      let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
       let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
+      let ast = Syntax.Read_params.numeric ast in
+      let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
@@ -1482,6 +1491,33 @@ let cycles (order : unit_ list) : unit_ list list =
 
 (* -- reachability across modules -------------------------------------------------- *)
 
+(* A program that loads decimal and names Numeric: the module, with what it imports, comes before the modules that
+   name Numeric, whose functions have an instance for a Decimal *)
+let numbers_first st =
+  let names_numeric (u : unit_) =
+    let bound (p : A.type_param) = match p.tbound with
+      | Some { desc = A.Tuple [ _; { desc = A.Name n; _ } ]; _ } -> n = Syntax.Read_params.numeric_mark
+      | _ -> false in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.FunctionDef f -> List.exists bound f.type_params
+      | A.ClassDef c -> List.exists bound c.ctype_params || List.exists stmt c.cbody
+      | _ -> false in
+    List.exists stmt u.ast.body in
+  match Hashtbl.find_opt st.units "decimal" with
+  | Some d when Stdmods.in_dir d.path ->
+    let users = List.filter names_numeric st.order in
+    if users <> [] then begin
+      let first = ref [] in
+      let rec visit py =
+        if not (List.mem py !first) then
+          Option.iter (fun (u : unit_) -> first := py :: !first; List.iter visit u.deps) (Hashtbl.find_opt st.units py) in
+      visit d.pyname;
+      let before, after = List.partition (fun (u : unit_) -> List.mem u.pyname !first) st.order in
+      st.order <- before @ after;
+      List.iter (fun (u : unit_) -> if not (List.mem u.pyname !first || List.mem d.pyname u.deps) then u.deps <- u.deps @ [ d.pyname ]) users
+    end
+  | _ -> ()
+
 let is_private_in (u : unit_) n =
   match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
 
@@ -1562,7 +1598,7 @@ let reach st (root : unit_) =
       List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef { fname = "__lt__" | "__gt__"; _ } -> true | _ -> false) c.cbody
       || List.exists (fun (d : A.expr) -> match d.desc with A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order") kws | _ -> false) c.cdecorators
     | _ -> false in
-  if List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
+  if Hashtbl.length Total_ordering.marked > 0 || List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
@@ -2554,7 +2590,7 @@ and load_program_once ~again ~project source : program =
   Check.reflect_checks := [];
   program_reflects := false;
   ne_defaults := [];
-  Type_args.reset (); Closed_world.reset ();
+  Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
@@ -2567,6 +2603,7 @@ and load_program_once ~again ~project source : program =
   if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
+  let () = numbers_first st in
   let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->
@@ -2612,7 +2649,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -2652,6 +2689,9 @@ and load_program_once ~again ~project source : program =
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.ast in
           Hashtbl.replace mod_private u.cname m.private_names;
+          if u.pyname = "decimal" && Stdmods.in_dir u.path then
+            Option.iter (function Context.GClass c -> Types.numeric := Types.numbers @ [ TClass c ] | _ -> ())
+              (Option.bind (Hashtbl.find_opt Context.pctx.module_globals u.cname) (fun g -> Hashtbl.find_opt g "Decimal"));
           Hashtbl.replace checked u.pyname m
         | Some members when List.memq u members && u == List.nth members (List.length members - 1) ->
           (* an import cycle, once its last module is loaded (every module it imports from

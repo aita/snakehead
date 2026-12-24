@@ -11,7 +11,7 @@ Changes: type annotations; float_info is an object and not a named tuple."""
 
 import sys
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["_sys_byteorder", "_sys_exit", "_sys_float_info", "_sys_getdefaultencoding", "_sys_getfilesystemencoding",
            "_sys_maxunicode", "_sys_platform", "float_info"]

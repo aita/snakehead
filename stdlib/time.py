@@ -14,7 +14,7 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 Changes: none.
 """
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns", "sleep", "time", "time_ns"]
 

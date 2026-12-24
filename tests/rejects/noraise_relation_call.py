@@ -1,5 +1,5 @@
 # error: 17:20: last is claimed @noraise (line 11), but this may raise IndexError: `n - 1 < len(xs)` is not proven (line 16 calls shorten)
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

@@ -114,6 +114,8 @@ note and the sections above disagree about what is built, the sections above are
 | Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |
 | subprocess (proposed for 0.3) | [docs/design/subprocess.md](docs/design/subprocess.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
+| `snakehead.types`: which ready-made types, and what of Rust's traits (decided; `Ordered` built) | [docs/design/types-module.md](docs/design/types-module.md) |
+| Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them (proposed for 0.4; not built) | [docs/design/records.md](docs/design/records.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin (proposed for 0.4; not built) | [docs/design/comptime.md](docs/design/comptime.md) |

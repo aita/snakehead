@@ -1,0 +1,68 @@
+snakehead-sourcemap 1
+file protocol_bases.cppm protocol_bases.py
+357 34 class Text:
+387 60 class Loud(Text):
+407 66 def head(f: Reader) -> str:
+415 67 return f.read(2)
+f 408 421 66 head
+424 70 def twice(f: ReadSeeker) -> str:
+429 71 at = f.tell()
+434 72 a = head(f)
+438 73 f.seek(at)
+441 74 return a + f.read(3) + f.name
+f 425 444 70 twice
+447 77 def same[T: ReadSeeker](f: T) -> T:
+452 78 f.seek(1)
+454 79 return f
+f 448 455 77 same
+458 82 def finish(f: File) -> int:
+463 83 f.flush()
+465 84 shut(f)
+467 85 return f.size
+f 459 468 82 finish
+471 88 def shut(c: Closable) -> None:
+476 89 c.close()
+f 472 478 88 shut
+file protocol_bases.impl.cpp protocol_bases.py
+26 35 def __init__(self, text: str) -> None:
+31 36 self.name = "text"
+32 37 self.text = text
+33 38 self.pos = 0
+34 39 self.size = len(text)
+f 27 35 35 __init__
+38 41 def read(self, n: int) -> str:
+45 42 out = self.text[self.pos : self.pos + n]
+49 43 self.pos += len(out)
+50 44 return out
+f 39 51 41 read
+54 46 def seek(self, pos: int) -> int:
+59 47 self.pos = pos
+60 48 return pos
+f 55 61 46 seek
+64 50 def tell(self) -> int:
+69 51 return self.pos
+f 65 70 50 tell
+73 53 def close(self) -> None:
+78 54 print("close", self.name)
+f 74 79 53 close
+82 56 def flush(self) -> None:
+87 57 print("flush")
+f 83 88 56 flush
+106 61 def read(self, n: int) -> str:
+113 62 print("read", n)
+117 63 return super().read(n)
+f 107 120 61 read
+136 92 t = Text("abcdef")
+151 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
+169 94 print(twice(Loud("xyzw")))
+179 95 files: list[File] = [Text("12345"), Loud("6789")]
+186 96 for f in files:
+196 97 print(twice(f), head(f), finish(f))
+208 98 kept: ReadSeeker = files[1]
+209 99 kept.name = "kept"
+211 100 kept.seek(0)
+213 101 closers: list[Closable] = [t, files[0], files[1]]
+216 102 for c in closers:
+223 103 c.close()
+f 137 227 1 <module>
+230 92 t = Text("abcdef")

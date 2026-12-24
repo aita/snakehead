@@ -126,13 +126,16 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
-    if (snakehead::len(heap) != 0 && heap.unchecked(0) < item) {
+    if (snakehead::len(heap) != 0 && snakehead::param_lt<T>(heap.unchecked(0), item)) {
+        snakehead::shadow::root<1>(snk_roots_, item);
         T returnitem = heap[0];
         snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set_unchecked(0, item);
         ::snk::heapq::_siftup<T>(heap, 0);
         SNK_CHECK(79);
         return returnitem;
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, item);
     }
     return item;
 }
@@ -176,7 +179,7 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
     while (pos > startpos) {
         std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
         T parent = heap[parentpos];
-        if (newitem < parent) {
+        if (snakehead::param_lt<T>(newitem, parent)) {
             heap.set(pos, parent);
             pos = snakehead::small(parentpos);
             continue;
@@ -194,14 +197,23 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
     snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Int, T, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, startpos);
+    snakehead::shadow::root<3>(snk_roots_, newitem);
+    snakehead::shadow::root<4>(snk_roots_, childpos);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
-        if (rightpos < snakehead::small(endpos) && !(heap[childpos] < heap[rightpos])) {
-            childpos = rightpos;
+        snakehead::shadow::root<5>(snk_roots_, rightpos);
+        if (rightpos < snakehead::small(endpos) && !snakehead::param_lt<T>(heap[childpos],
+                                                                           heap[rightpos])) {
+            snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
         }
         heap.set(pos, heap[childpos]);
-        pos = childpos;
-        childpos = snakehead::small(2 * pos.value() + 1);
+        snakehead::shadow::root<1>(snk_roots_, pos = childpos);
+        snakehead::shadow::root<4>(snk_roots_, childpos = snakehead::small(2 * pos.value() + 1));
     }
     heap.set(pos, newitem);
     ::snk::heapq::_siftdown<T>(heap, startpos, pos);

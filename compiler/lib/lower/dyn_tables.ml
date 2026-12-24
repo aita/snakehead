@@ -159,6 +159,12 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
       let body = match (me.mname, ps) with
+        (* (or the one it has for any value: Semantic.Eq_object) *)
+        | "__eq__", [ { pty = TClass k; _ } ] when find_method c Semantic.Eq_object.name <> None ->
+          let any = Option.get (find_method c Semantic.Eq_object.name) in
+          let asked = Printf.sprintf "%s->%s(a[0])" cast (cpp_name any) in
+          Option.map (Printf.sprintf "if (!snakehead::any_is_object<%s>(a[0])) { const snakehead::Any r = %s; return !r.is_none() || snakehead::raised() ? r : snakehead::Any::of_type(&snakehead::dyn::not_implemented); } %s"
+                        (cls_cpp k) (Option.get (box_text any.msig.ret asked))) body
         | "__eq__", [ { pty = TClass k; _ } ] ->
           Option.map (Printf.sprintf "if (!snakehead::any_is_object<%s>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); %s" (cls_cpp k)) body
         | _ -> body in

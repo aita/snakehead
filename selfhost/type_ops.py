@@ -51,6 +51,7 @@ from hir import (
     find_method,
     generic_of,
     subclass,
+    ordered_class,
 )
 from pyast import Loc, SourceError
 from type_names import ty_name
@@ -80,7 +81,7 @@ class OneOf:
 
 @dataclass(frozen=True)
 class Ordered:
-    """T: snakehead.Ordered, the types sorted() orders."""
+    """T: snakehead.types.Ordered, the types sorted() orders."""
 
 
 TypeBound = Upper | OneOf | Ordered
@@ -986,7 +987,8 @@ class Types:
                 return None
 
     def ordered(self, t: Ty) -> bool:
-        """The types snakehead.Ordered admits: those sorted() orders without a key, as CPython does."""
+        """The built-in types snakehead.types.Ordered admits (of the classes, satisfies): those sorted() orders without a
+        key, as CPython does."""
         match t:
             case TInt() | TFloat() | TStr() | TBool() | TFixed():
                 return True
@@ -1014,7 +1016,7 @@ class Types:
                 pass
         match b:
             case Ordered():
-                return self.ordered(t)
+                return self.ordered(t) or (isinstance(t, TClass) and ordered_class(self.p, self.cls(t.cls)))
             case OneOf(ts):
                 return t in ts
             case Upper(u):

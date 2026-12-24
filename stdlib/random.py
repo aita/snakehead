@@ -59,7 +59,8 @@ import sys as _sys
 from collections.abc import Iterable
 from typing import Final
 
-from snakehead import cpp, i64, u32, u64
+from snakehead.pragma import cpp
+from snakehead.types import i64, u32, u64
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",

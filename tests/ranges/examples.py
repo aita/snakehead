@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # The worked examples of docs/design/integers.md 2.8 and the three programs of 2.4, under
 # snakehead check --ranges (tests/ranges_test.py compares with examples.txt).
-from snakehead import i32
+from snakehead.types import i32
 
 
 class Bad(Exception):

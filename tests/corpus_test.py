@@ -284,6 +284,9 @@ PROGRAMS += [
     ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
     # cached functions of another module: called, cache_info(), cache_clear()
     ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
+    ("totalmain", "tests/modules/totalmain/totalmain.py", "tests/modules/totalmain/totalmain.py", []),
+    ("readmain", "tests/modules/readmain/readmain.py", "tests/modules/readmain/readmain.py", []),
+    ("eqdynmain", "tests/modules/eqdynmain/eqdynmain.py", "tests/modules/eqdynmain/eqdynmain.py", []),
     # cached and decorated methods of classes A (method B_c) and A_B (method c)
     ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
@@ -348,6 +351,10 @@ PROGRAMS += [
     ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
     # classes deriving from another module's generic classes
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
+    ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
+    ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
+    ("numeric_decimal", "tests/modules/numeric_decimal/numeric_decimal.py", "tests/modules/numeric_decimal/numeric_decimal.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),

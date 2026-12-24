@@ -14,7 +14,7 @@ from geometry import vec as vec_module
 from geometry.shapes import Shape, Square, total_area
 from inventory import LIMIT, Kind, Priority, Stock, StockError, clamp
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Circle(Shape):

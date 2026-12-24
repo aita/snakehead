@@ -1,7 +1,7 @@
 """A host API written by hand (no handmade_field.cppm exists): a field stubgen would leave out."""
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __cpp_module__: Final = "handmade_field"
 

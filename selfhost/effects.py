@@ -130,6 +130,7 @@ from hir import (
     str_method,
     sub_blocks,
     subclass,
+    ordered_classes,
 )
 from range_walk import Analysis
 from ranges import Ranges
@@ -190,6 +191,17 @@ FIRST_VALUE = 3
 
 def cmp_dunders(op: str) -> list[str]:
     return ["__eq__", "__ne__"] if op == "ne" else ["__eq__"]
+
+
+def compare_dunders(op: str, a: Expr) -> list[str]:
+    """An order of two values of a type parameter runs the methods of the classes given for it, the left one's or the
+    right one's mirrored (__lt__ among them tells classes_for the classes)."""
+    if isinstance(a.ty, TVar):
+        if op in ("lt", "gt"):
+            return ["__lt__", "__gt__"]
+        if op in ("le", "ge"):
+            return ["__lt__", "__le__", "__ge__"]
+    return cmp_dunders(op)
 
 
 def chain_dunders(ops: list[str]) -> list[str]:
@@ -498,6 +510,13 @@ class Effects:
 
     def classes_in(self, t: Ty) -> list[Cls]:
         return self.texts.classes_in(t)
+
+    def classes_for(self, names: list[str], t: Ty) -> list[Cls]:
+        """The classes whose methods `names` an operation on a value of type t may run: of a type parameter's order,
+        those that Ordered admits."""
+        if isinstance(t, TVar) and "__lt__" in names:
+            return [generic_of(c) for c in ordered_classes(self.program)]
+        return self.classes_in(t)
 
     def hashed_in(self, t: Ty) -> list[Cls]:
         """The classes of the keys and elements comparing a value of type t hashes."""
@@ -1042,13 +1061,15 @@ class Effects:
                 if own or (op == "ne" and find_method(g, "__ne__") is not None):
                     return self.dunders_raise(cmp_dunders(op), a)
                 return []
+            case TVar() if len(ordered_classes(self.program)) > 0:
+                return self.dunders_raise(compare_dunders(op, a), a)
             case _:
                 return []
 
     def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
         out: list[Cls] = []
-        for c in self.classes_in(x.ty):
+        for c in self.classes_for(names, x.ty):
             for n in names:
                 made = generated_name(n)
                 if self.generates(c, made) and generated_key(c, made) in self.recursive:
@@ -1075,7 +1096,7 @@ class Effects:
                     if isinstance(y.ty, TFunc):
                         out = union(out, self.value_raises(y.ty))
             case Compare(op, a, _):
-                return self.dunders_raise(cmp_dunders(op), a)
+                return self.dunders_raise(compare_dunders(op, a), a)
             case Chain(xs, ops):
                 for y in xs:
                     out = union(out, self.dunders_raise(chain_dunders(ops), y))
@@ -1127,6 +1148,8 @@ class Effects:
                 g = self.program.classes[k]
                 own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
                 return (own and len(self.dunders_raise(cmp_dunders(op), a)) > 0) or self.any_fails([a, b])
+            case Compare(op, Expr(ty=TVar()) as a, _) if len(self.compare_raises(op, a)) > 0:
+                return True
             case Compare("eq" | "ne", Expr(ty=TUnion() | TOptional()), _):
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
@@ -1337,7 +1360,7 @@ class Effects:
                 self.calls_of(b, out)
 
     def runs_on(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        for c in self.classes_in(x.ty):
+        for c in self.classes_for(names, x.ty):
             for n in names:
                 out.extend(self.runtime_runs(c, n))
 
@@ -1377,7 +1400,7 @@ class Effects:
                 for y in xs:
                     self.runs_on(KEY_DUNDERS, y, out)
             case Compare(op, a, _):
-                self.runs_on(cmp_dunders(op), a, out)
+                self.runs_on(compare_dunders(op, a), a, out)
             case Chain(xs, ops):
                 for y in xs:
                     self.runs_on(chain_dunders(ops), y, out)
@@ -1438,7 +1461,7 @@ class Effects:
     # -- what a body reads of other functions --
 
     def dunder_reads(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        for c in self.classes_in(x.ty):
+        for c in self.classes_for(names, x.ty):
             for n in names:
                 for m in self.runtime_dunder(c, n):
                     out.append(NVirtual(m))
@@ -1502,7 +1525,7 @@ class Effects:
                     self.dunder_reads(KEY_DUNDERS, y, out)
                     shared = shared or isinstance(y.ty, TFunc)
             case Compare(op, a, _):
-                self.dunder_reads(cmp_dunders(op), a, out)
+                self.dunder_reads(compare_dunders(op, a), a, out)
             case Chain(xs, ops):
                 for y in xs:
                     self.dunder_reads(chain_dunders(ops), y, out)
