@@ -21,7 +21,7 @@ from __future__ import annotations
 import argparse
 
 # the standard modules over C libraries (docs/design/native-libs.md), and what links the system's
-NATIVE = {"zlib": ["-lz"]}
+NATIVE = {"zlib": ["-lz"], "sqlite3": ["-lsqlite3"]}
 
 PROFILES: dict[str, dict[str, str]] = {
     # a desktop: the image in RAM, quickened, with the caches

@@ -99,3 +99,35 @@ Int adler32(const bytes& data, Int value);
 str version(bool runtime);
 
 }  // namespace snakehead::zlib
+
+// sqlite3 (runtime/native/sqlite3.cpp): a connection and a statement are Resources; a Reply's left() is the
+// call's number, or with a failure SQLite's extended code.
+SNAKEHEAD_EXPORT namespace snakehead::sqlite3 {
+
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+Any open(const str& path, double timeout, bool uri);
+void close(const Any& connection);
+Any exec(const Any& connection, const str& sql);
+Any script(const Any& connection, const str& sql);
+Any prepare(const Any& connection, const str& sql);
+Any step(const Any& statement);
+void reset(const Any& statement);
+Any bind(const Any& statement, Int position, const Any& value);
+Any column(const Any& statement, Int i);
+str undecodable(const Any& statement);
+bool busy(const Any& statement);
+Int column_count(const Any& statement);
+Int parameter_count(const Any& statement);
+str column_name(const Any& statement, Int i);
+str parameter_name(const Any& statement, Int i);
+Int figure(const Any& connection, Int which);
+str version();
+bool complete(const str& sql);
+// threading.get_ident(), or 1 in a program without threads
+Int this_thread();
+
+}  // namespace snakehead::sqlite3

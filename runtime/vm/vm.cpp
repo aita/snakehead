@@ -7356,6 +7356,14 @@ int resume(std::uint64_t gen, std::uint64_t* out)
     return g->state == G_SUSPENDED ? 1 : 0;
 }
 
+snakehead::Any host::any_of_word(std::uint64_t w)
+{
+    Word x;
+    x.u = w;
+    return to_any(x);
+}
+std::uint64_t host::word_of_any(const snakehead::Any& a) { return from_any(a).u; }
+
 // An int, a float, a bool or a str (kind 0 to 3, vm_host.hpp's) as an Any word (an `X | None` of
 // the VM's), and back: false for None
 std::uint64_t box_value(std::uint64_t w, int kind)

@@ -156,7 +156,7 @@ from vm_types import (
 )
 
 # The standard modules over a C library: Stdmods.native_modules
-NATIVE_MODULES = ["zlib"]
+NATIVE_MODULES = ["zlib", "sqlite3"]
 
 # The runtime's functions that are one native, called with the arguments
 NATIVES = {

@@ -19,21 +19,18 @@ import snakehead;
 
 namespace snakehead::native {
 
-// (an Any here is a heap object of the runtime's own, whose word is its address)
 template <class T>
 T argument(std::uint64_t w)
 {
-    if constexpr (std::is_same_v<T, Any>) {
-        auto* const o = reinterpret_cast<Object*>(static_cast<std::uintptr_t>(w));
-        return Any::of_object(descriptor_of(o), o);
-    }
+    if constexpr (std::is_same_v<T, Any>)
+        return vm::host::any_of_word(w);
     else if constexpr (std::is_same_v<T, bytes>)
         return bytes::of_object(reinterpret_cast<BytesObject*>(static_cast<std::uintptr_t>(w)));
     else
         return vm::host::from_word<T>(w);
 }
 
-inline std::uint64_t result(const Any& a) { return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(a.object())); }
+inline std::uint64_t result(const Any& a) { return vm::host::word_of_any(a); }
 inline std::uint64_t result(const bytes& b)
 {
     BytesObject* o = b.object();
@@ -50,7 +47,12 @@ std::uint64_t result(const T& v) { return vm::host::to_word(v); }
 template <class R, class... A, std::size_t... I>
 std::uint64_t call(R (*f)(A...), const std::uint64_t* a, std::index_sequence<I...>)
 {
-    return result(f(argument<std::remove_cvref_t<A>>(a[I])...));
+    if constexpr (std::is_void_v<R>) {
+        f(argument<std::remove_cvref_t<A>>(a[I])...);
+        return 0;   // None
+    }
+    else
+        return result(f(argument<std::remove_cvref_t<A>>(a[I])...));
 }
 template <class R, class... A>
 std::uint64_t call(R (*f)(A...), const std::uint64_t* a) { return call(f, a, std::index_sequence_for<A...>{}); }

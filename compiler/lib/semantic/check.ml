@@ -2858,6 +2858,9 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
     if is_dynamic_any p && not (dynamic_now ()) then
       let x = match a.desc with
         | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
+        (* a list of tuples ([(1, "a"), (2, "b")]): each boxed as a tuple passed alone is *)
+        | A.List ((_ :: _) as elts) when List.for_all (fun (e : A.expr) -> match e.desc with A.Tuple _ -> true | _ -> false) elts ->
+          mk (ListLit (List.map (fun (e : A.expr) -> let y = check_expr fs e in for_dynamic (fun () -> to_any e.loc y)) elts)) (TList TAny) a.loc
         | A.List _ | A.Dict _ -> check_expr fs ~expected:TAny a
         | _ -> as_bound (check_expr fs a) in
       for_dynamic (fun () -> to_any a.loc x)

@@ -54,6 +54,10 @@ struct Natives {
     Natives* next;
     explicit Natives(const Entry* e);
 };
+// An Any of the VM's (its word) as the runtime's, and back (vm.cpp).
+snakehead::Any any_of_word(std::uint64_t w);
+std::uint64_t word_of_any(const snakehead::Any& a);
+
 extern Natives* added_natives;   // vm.cpp
 inline Natives::Natives(const Entry* e) : entries(e), next(added_natives) { added_natives = this; }
 

@@ -49,6 +49,7 @@ OTHER = {
     "compiler/lib/formal/unicode_tables.ml": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
     "runtime/native/zlib_notice.inc": "Zlib",
+    "runtime/native/sqlite3_notice.inc": "blessing",
 }
 
 LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")

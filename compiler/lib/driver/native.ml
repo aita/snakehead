@@ -37,7 +37,19 @@ let libraries = [
                 sha256 = "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16"; top = "zlib-1.3.2";
                 files = [ "adler32.c"; "crc32.c"; "deflate.c"; "inffast.c"; "inflate.c"; "inftrees.c"; "trees.c"; "zutil.c" ];
                 defines = [] };
-    install = "Debian, Ubuntu: apt install zlib1g-dev; Fedora: dnf install zlib-devel" } ]
+    install = "Debian, Ubuntu: apt install zlib1g-dev; Fedora: dnf install zlib-devel" };
+  (* (its sources: the archive CPython's builds take, SQLite's own amalgamation) *)
+  { name = "sqlite3"; modules = [ "sqlite3" ]; header = "sqlite3.h";
+    test = "#include <sqlite3.h>\nint main(void) { return sqlite3_libversion()[0] == 0; }\n";
+    pkg = "sqlite3"; link = "sqlite3"; windows = "sqlite3"; port = [ "-sUSE_SQLITE3=1" ];
+    sources = { version = "3.53.4"; archive = "sqlite-3.53.4.0.tar.gz";
+                urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/sqlite-3.53.4.0.tar.gz" ];
+                sha256 = "acc27a72ca7745781bb902269370303e778736a090585cc13acd2ea9ab785666"; top = "cpython-source-deps-sqlite-3.53.4.0";
+                files = [ "sqlite3.c" ];
+                (* CPython's Windows build's; no load_extension *)
+                defines = [ "SQLITE_ENABLE_MATH_FUNCTIONS"; "SQLITE_ENABLE_FTS4"; "SQLITE_ENABLE_FTS5"; "SQLITE_ENABLE_RTREE";
+                            "SQLITE_THREADSAFE=1"; "SQLITE_OMIT_LOAD_EXTENSION" ] };
+    install = "Debian, Ubuntu: apt install libsqlite3-dev; Fedora: dnf install sqlite-devel" } ]
 
 (* --libs=MODE, or build(libs=MODE) in snakehead.build *)
 type mode = Auto | System | Static | Source
