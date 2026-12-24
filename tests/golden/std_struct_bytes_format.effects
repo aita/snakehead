@@ -41,13 +41,13 @@ _records: may raise IndexError, TypeError, error, ZeroDivisionError; may allocat
 iter_unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 453 calls _text, which allocates a str (line 270)
 pack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, Exception, BufferError; may allocate: line 461 calls _text, which allocates a str (line 270)
 pack_into: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, Exception, AttributeError, BufferError, ValueError; may allocate: line 470 calls _text, which allocates a str (line 270)
-Struct.__init__: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 485 calls _text, which allocates a str (line 270)
-Struct.__repr__: noraise; may allocate: line 489 allocates a str
-Struct.unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 493 calls unpack, which calls _text, which allocates a str (line 270)
-Struct.unpack_from: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 497 calls unpack_from, which calls _text, which allocates a str (line 270)
-Struct.iter_unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 501 calls iter_unpack, which calls _text, which allocates a str (line 270)
-Struct.pack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, Exception, BufferError; may allocate: line 505 calls pack, which calls _text, which allocates a str (line 270)
-Struct.pack_into: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, Exception, AttributeError, BufferError, ValueError; may allocate: line 509 calls pack_into, which calls _text, which allocates a str (line 270)
+Struct.__init__: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 486 calls _text, which allocates a str (line 270)
+Struct.__repr__: noraise; may allocate: line 492 allocates a str
+Struct.unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 496 calls unpack, which calls _text, which allocates a str (line 270)
+Struct.unpack_from: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 500 calls unpack_from, which calls _text, which allocates a str (line 270)
+Struct.iter_unpack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError; may allocate: line 504 calls iter_unpack, which calls _text, which allocates a str (line 270)
+Struct.pack: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, Exception, BufferError; may allocate: line 508 calls pack, which calls _text, which allocates a str (line 270)
+Struct.pack_into: may raise UnicodeEncodeError, error, IndexError, TypeError, ZeroDivisionError, Exception, AttributeError, BufferError, ValueError; may allocate: line 512 calls pack_into, which calls _text, which allocates a str (line 270)
 $init: noraise; noalloc
 [std_struct_bytes_format.py]
 main: may raise ValueError, MemoryError, error, UnicodeEncodeError, IndexError, TypeError, ZeroDivisionError; may allocate: line 10 allocates a bytearray

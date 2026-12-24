@@ -94,6 +94,9 @@ void main();
 // L76: def resized():
 void resized();
 
+// L91: def made_again():
+void made_again();
+
 // std_struct_objects.py's top, which the initialisation runs.
 void snk_h_top();
 

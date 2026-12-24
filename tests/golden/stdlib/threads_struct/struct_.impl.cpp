@@ -67,22 +67,20 @@ const snakehead::Descriptor error::descriptor{"struct.error", &snakehead::Except
 SNK_SMALL void Struct::init_(std::variant<snakehead::bytes, snakehead::str> format)
 {
     SNK_LIB_FRAME(void);
-    // L485: self.format = _text(format)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), std::pair<snakehead::list<std::tuple<snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str _text_1 = ::snk::struct_::_text(format);
-    SNK_CHECK(485);
-    snakehead::store(this->format, snakehead::stored<snakehead::str>(this, _text_1));
-    // L486: self.size = _groups(self.format)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(snakehead::load(this->format));
-    snakehead::shadow::root<1>(snk_roots_, _groups_1);
+    snakehead::str text = ::snk::struct_::_text(format);
+    snakehead::shadow::root<1>(snk_roots_, text);
     SNK_CHECK(486);
-    snakehead::store(size, snakehead::stored<snakehead::Int>(this, std::get<1>(_groups_1)));
-    snakehead::shadow::root<1>(snk_roots_, _groups_1);
+    // L487: size = _groups(text)[1]
+    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    SNK_CHECK(487);
+    snakehead::Int size = std::get<1>(_groups_1);
+    snakehead::store(this->format, snakehead::stored<snakehead::str>(this, text));
+    snakehead::store(this->size, snakehead::stored<snakehead::Int>(this, size));
 }
 
-// L488: def __repr__(self) -> str:
+// L491: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Struct::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -92,63 +90,63 @@ SNK_SMALL snakehead::str Struct::repr_()
                              snakehead::repr(snakehead::load(format)), ")");
 }
 
-// L491: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+// L494: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
 SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack(std::variant<snakehead::bytearray,
                                                              snakehead::bytes> buffer)
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
-    // L493: return unpack(self.format, buffer)
+    // L496: return unpack(self.format, buffer)
     snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
                                                                           snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                           buffer);
-    SNK_CHECK(493);
+    SNK_CHECK(496);
     return unpack_1;
 }
 
-// L495: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+// L498: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
 SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack_from(std::variant<snakehead::bytearray,
                                                                   snakehead::bytes> buffer,
                                                                   snakehead::Any offset)
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
-    // L497: return unpack_from(self.format, buffer, offset)
+    // L500: return unpack_from(self.format, buffer, offset)
     snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
                                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                                     buffer, offset);
-    SNK_CHECK(497);
+    SNK_CHECK(500);
     return unpack_from_1;
 }
 
-// L499: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+// L502: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
 // Return an iterator yielding tuples.
 SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* Struct::iter_unpack(std::variant<snakehead::bytearray,
                                                                                         snakehead::bytes> buffer)
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*);
-    // L501: return iter_unpack(self.format, buffer)
+    // L504: return iter_unpack(self.format, buffer)
     snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
                                                                                                           snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                                                           buffer);
-    SNK_CHECK(501);
+    SNK_CHECK(504);
     return iter_unpack_1;
 }
 
-// L503: def pack(self, *values: Any) -> bytes:
+// L506: def pack(self, *values: Any) -> bytes:
 // Return a bytes object containing values packed according to the format string.
 SNK_SMALL snakehead::bytes Struct::pack(snakehead::tuple_of<snakehead::Any> values)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    // L505: return pack(self.format, *values)
+    // L508: return pack(self.format, *values)
     snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
                                                    snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                    values);
-    SNK_CHECK(505);
+    SNK_CHECK(508);
     return pack_1;
 }
 
-// L507: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+// L510: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
 SNK_SMALL void Struct::pack_into(snakehead::bytearray buffer, snakehead::Any offset,
                                  snakehead::tuple_of<snakehead::Any> values)
@@ -157,7 +155,7 @@ SNK_SMALL void Struct::pack_into(snakehead::bytearray buffer, snakehead::Any off
     ::snk::struct_::pack_into(std::variant<snakehead::bytes,
                               snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                               buffer, offset, values);
-    SNK_CHECK(509);
+    SNK_CHECK(512);
 }
 
 void Struct::trace_fields(snakehead::Tracer& t) const

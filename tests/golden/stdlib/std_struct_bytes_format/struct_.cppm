@@ -108,30 +108,30 @@ struct Struct : snakehead::Object {
     // L484: def __init__(self, format: str | bytes) -> None:
     SNK_SMALL void init_(std::variant<snakehead::bytes, snakehead::str> format);
 
-    // L488: def __repr__(self) -> str:
+    // L491: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
-    // L491: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+    // L494: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL snakehead::tuple_of<snakehead::Any> unpack(std::variant<snakehead::bytearray,
                                                          snakehead::bytes> buffer);
 
-    // L495: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+    // L498: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL snakehead::tuple_of<snakehead::Any> unpack_from(std::variant<snakehead::bytearray,
                                                               snakehead::bytes> buffer,
                                                               snakehead::Any offset = snakehead::box(snakehead::Int(0)));
 
-    // L499: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+    // L502: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
     // Return an iterator yielding tuples.
     SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack(std::variant<snakehead::bytearray,
                                                                                     snakehead::bytes> buffer);
 
-    // L503: def pack(self, *values: Any) -> bytes:
+    // L506: def pack(self, *values: Any) -> bytes:
     // Return a bytes object containing values packed according to the format string.
     SNK_SMALL snakehead::bytes pack(snakehead::tuple_of<snakehead::Any> values);
 
-    // L507: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+    // L510: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
     // Pack the values and write the packed bytes into the buffer starting at offset.
     SNK_SMALL void pack_into(snakehead::bytearray buffer, snakehead::Any offset,
                              snakehead::tuple_of<snakehead::Any> values);

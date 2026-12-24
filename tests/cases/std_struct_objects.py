@@ -86,3 +86,17 @@ def resized():
 
 
 resized()
+
+
+def made_again():
+    s = struct.Struct(">h")
+    s.__init__(">hh")
+    for bad in ("$", "h\0", "\udc00"):
+        try:
+            s.__init__(bad)
+        except (struct.error, UnicodeEncodeError) as e:
+            print(type(e).__name__)
+        print(s.format, s.size, s.pack(1, 2))
+
+
+made_again()

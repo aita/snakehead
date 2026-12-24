@@ -726,6 +726,77 @@ void resized()
     }
 }
 
+// L91: def made_again():
+void made_again()
+{
+    static constexpr snakehead::Function fn_{"made_again", "std_struct_objects.py", 91};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, ::snk::struct_::Struct*,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::Any);
+    snakehead::Any s = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    snakehead::Any bad = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<1>(snk_roots_, bad);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    // L92: s = struct.Struct(">h")
+    ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, ">h"});
+    snakehead::shadow::root<2>(snk_roots_, struct_1);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<0>(snk_roots_, s = snakehead::box(struct_1));
+    snakehead::shadow::root<2>(snk_roots_, struct_1);
+    snakehead::shadow::safe_point();
+    snakehead::dyn::eval(snakehead::dyn::Op(36), "__init__",
+                         {s, snakehead::box(snakehead::str(">hh"))});
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_15 = snakehead::list<snakehead::str>{"$",
+                                                             snakehead::str(std::string_view("h\000", 2)),
+                                                             "\355\260\200"};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_15);
+        snakehead::shadow::safe_point();
+        for (snakehead::str _dyn_bad_94_4 : snk_held_15) {
+            snakehead::shadow::root<4>(snk_roots_, _dyn_bad_94_4);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(94);
+            snakehead::shadow::root<1>(snk_roots_, bad = snakehead::box(_dyn_bad_94_4));
+            snakehead::shadow::root<4>(snk_roots_, _dyn_bad_94_4);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    snakehead::dyn::eval(snakehead::dyn::Op(36), "__init__", {s, bad});
+                    SNK_CHECK(96);
+                },
+                snakehead::except_as<snakehead::Exception, ::snk::struct_::error, snakehead::UnicodeEncodeError>([&](snakehead::Exception* e) {
+                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+                }));
+            SNK_PASS
+            // L99: print(s.format, s.size, s.pack(1, 2))
+            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "format", {s});
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(99);
+            snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(34), "size", {s});
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            SNK_CHECK(99);
+            snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(36), "pack",
+                                                        {s, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+            SNK_CHECK(99);
+            snakehead::print(tmp_1, tmp_2, tmp_3);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+        }
+    }
+}
+
 // std_struct_objects.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -738,6 +809,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::std_struct_objects::resized();
     SNK_CHECK(88);
+    ::snk::std_struct_objects::made_again();
+    SNK_CHECK(102);
 }
 
 // The module's initialisation (std_struct_objects.py's top): it runs once, at the first import of the module (again after one that raised).

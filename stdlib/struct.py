@@ -482,8 +482,11 @@ class Struct:
     """Struct(format) --> compiled struct object"""
 
     def __init__(self, format: str | bytes) -> None:
-        self.format = _text(format)
-        self.size = _groups(self.format)[1]
+        # (a format that is an error leaves the object, made before, as it was)
+        text = _text(format)
+        size = _groups(text)[1]
+        self.format = text
+        self.size = size
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.format!r})"
