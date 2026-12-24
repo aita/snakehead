@@ -22,7 +22,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
-#include <cstdio>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -43,6 +42,7 @@
 #endif
 
 #include "fault_state.hpp"
+#include "message.hpp"
 #include "pauses.hpp"
 
 // (the runtime's own macros do not cross a module's boundary)
@@ -999,9 +999,10 @@ PauseStats pause_stats() noexcept
 void report_pauses()
 {
     const PauseStats s = pause_stats();
-    std::fprintf(stderr, "stops %llu (withdrawn %llu), cycles marked beside the threads %llu (regions marked in their last stop %llu)\n",
-                 static_cast<unsigned long long>(s.stops), static_cast<unsigned long long>(s.withdrawn),
-                 static_cast<unsigned long long>(s.cycles), static_cast<unsigned long long>(s.marked_in_stop));
+    char line[256];
+    snakehead::detail::message(line, "stops ", s.stops, " (withdrawn ", s.withdrawn, "), cycles marked beside the threads ", s.cycles,
+                               " (regions marked in their last stop ", s.marked_in_stop, ")\n");
+    snakehead::detail::write_report(line);
     snakehead::detail::report_pauses();
 }
 #endif

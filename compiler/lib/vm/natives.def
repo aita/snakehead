@@ -494,6 +494,7 @@ sys:$check_signals = snakehead::check_signals
 sys:$fill = snakehead::ffi::memmove
 sys:$flush_output = snakehead::flush_output
 sys:$of_bytes = snakehead::ffi::of_bytes
+sys:$output_lines = snakehead::output_lines
 sys:$platform = snakehead::sys_platform
 sys:$program_file = snakehead::program_file
 sys:$write_output = snakehead::write_output

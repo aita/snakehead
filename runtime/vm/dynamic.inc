@@ -4934,9 +4934,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wp(nullptr);
     }
     if (name == "answer") {   // what the prompt asked, apart from what the program writes: "\x1e" "A", the text, "\x1e" "Z"
-        std::fputs("\x1e" "A", stdout);
-        snakehead::write_text(stdout, as_str_text(x[0]));
-        std::fputs("\x1e" "Z", stdout);
+        snakehead::detail::write_mark("\x1e" "A");
+        snakehead::write_text(Stream::out, as_str_text(x[0]));
+        snakehead::detail::write_mark("\x1e" "Z");
         return wp(nullptr);
     }
     if (name == "peek") {   // x.name, where reading it runs no code of the program's: not a property

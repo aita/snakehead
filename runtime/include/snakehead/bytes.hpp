@@ -1020,6 +1020,8 @@ inline str unicode_error_encode_object(const UnicodeError* e)
 // (their results: 0, or a negative errno)
 Int write_output(Int which, const bytes& data);
 Int flush_output(Int which);
+// sys.stdout.reconfigure(line_buffering=...), for print() too. (The errors' output goes out at once in any case.)
+void output_lines(Int which, bool on);
 // n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder

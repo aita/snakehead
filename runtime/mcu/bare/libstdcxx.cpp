@@ -10,7 +10,6 @@
 
 #include <chrono>
 #include <cstddef>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -26,7 +25,6 @@ namespace {
 // (no allocation and no printf: there may be no memory left)
 [[noreturn, gnu::noinline]] void stop(const char* kind, const char* reason)
 {
-    std::fflush(stdout);
     for (const char* text : {"Fatal error: ", kind, "\n", reason, "\n"})
         snakehead_board_write(text, std::strlen(text));
     snakehead_board_exit(1);

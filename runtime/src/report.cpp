@@ -17,7 +17,6 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -48,6 +47,9 @@
 #endif
 
 #include "fault_state.hpp"
+#if defined(__linux__) || !defined(SNAKEHEAD_MCU)
+#include "files.hpp"
+#endif
 #include "pauses.hpp"
 
 #if defined(_WIN32)
@@ -433,15 +435,11 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
                     "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
                     "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='", info.dli_fname, "' 0x", at, "; done; "
                     "exec addr2line -i -e '", info.dli_fname, "' 0x", at);
-    std::FILE* pipe = popen(command, "r");
-    if (pipe == nullptr)
-        return false;
+    const std::string answer = detail::output_of(command);
+    std::string_view rows = answer;
     bool found = false;
-    char row[4096];
-    while (!found && std::fgets(row, sizeof row, pipe) != nullptr) {
-        std::string text(row);
-        while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
-            text.pop_back();
+    std::string text;
+    while (!found && detail::next_line(rows, text)) {
         if (text.empty() || text[0] != '/' || text.find("include/snakehead/") != std::string::npos)
             continue;   // a function name, or a frame in the runtime
         // "path:line:column" (llvm-symbolizer) or "path:line" (addr2line)
@@ -455,7 +453,6 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
         line_number = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
         found = line_number != 0 && (accept == nullptr || accept(file, line_number));
     }
-    pclose(pipe);
     return found;
 #else
     (void)file, (void)line_number, (void)accept;
@@ -521,21 +518,11 @@ std::string source_map_text()
     const auto dot = path.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
         path.erase(dot);
-    std::FILE* f = nullptr;
-    const std::string name = path + ".snkmap";
-#if defined(_MSC_VER)
-    if (fopen_s(&f, name.c_str(), "rb") != 0)
-        f = nullptr;
-#else
-    f = std::fopen(name.c_str(), "rb");
-#endif
-    if (f == nullptr)
+    const int fd = detail::open_file((path + ".snkmap").c_str(), false);
+    if (fd < 0)
         return {};
-    std::string out;
-    char buf[4096];
-    for (std::size_t got; (got = std::fread(buf, 1, sizeof buf, f)) > 0;)
-        out.append(buf, got);
-    std::fclose(f);
+    std::string out = detail::read_rest(fd);
+    detail::close_file(fd);
     return out;
 #endif
 }
@@ -1146,16 +1133,12 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 llvm-symbolizer-18; do "
             "command -v $s >/dev/null && exec $s --obj='" + object + "' --functions=none --addresses" + list +
             "; done; exec addr2line -a -i -e '" + object + "'" + list;
-        std::FILE* pipe = popen(command.c_str(), "r");
-        if (pipe == nullptr)
-            continue;
+        const std::string answer = detail::output_of(command.c_str());
+        std::string_view rows = answer;
         std::size_t k = 0;
         bool started = false;
-        char row[4096];
-        while (std::fgets(row, sizeof row, pipe) != nullptr) {
-            std::string text(row);
-            while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
-                text.pop_back();
+        std::string text;
+        while (detail::next_line(rows, text)) {
             if (text.empty())
                 continue;
             if (text.rfind("0x", 0) == 0) {   // the next address
@@ -1181,7 +1164,6 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             if (line != 0)
                 out[addresses[k].first].push_back({text.substr(0, colon), line});
         }
-        pclose(pipe);
     }
 #elif defined(__EMSCRIPTEN__)
     // one llvm-symbolizer run for all the offsets (walk_stack's), read as on Linux; no step back
@@ -2021,9 +2003,7 @@ void write_unraisable(const char* heading, const BaseException* e)
     text += ": ";
     text += exception_text(e);
     text += "\n";
-    std::fflush(stdout);
-    std::fwrite(text.data(), 1, text.size(), stderr);   // str(e) may hold a NUL
-    std::fflush(stderr);
+    detail::write_report(text);
 }
 
 }  // namespace
@@ -2039,16 +2019,14 @@ void close_ignored(const char* generator, BaseException* e)
         write_unraisable(heading.c_str(), e);
         return;
     }
-    std::fflush(stdout);
-    std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
+    write_report(heading + "RuntimeError: generator ignored GeneratorExit\n");
 }
 
 void report_unraisable(const char* heading, BaseException* e)
 {
     if (e != nullptr)
         return write_unraisable(heading, e);
-    std::fflush(stdout);
-    std::fputs(heading, stderr);
+    write_report(heading);
 }
 
 // A dropped generator's close left by a fault (an operation's error in its cleanups, which the
@@ -2068,8 +2046,7 @@ void close_fault_ignored(const char* generator)
     const std::string none;
     const std::string text = one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, none, none);
 #endif
-    std::fflush(stdout);
-    std::fprintf(stderr, "%s%s", heading.c_str(), text.c_str());
+    write_report(heading + text);
 }
 
 }  // namespace detail
@@ -2081,10 +2058,7 @@ void detail::report_thread(const std::string& name)
 {
     if (ctx().fault.kind == FaultKind::Uncaught && ctx().fault_object != nullptr && is<SystemExit>(ctx().fault_object))
         return;
-    std::fflush(stdout);
-    const std::string text = "Exception in thread " + name + ":\n" + fault_report_text();
-    std::fwrite(text.data(), 1, text.size(), stderr);
-    std::fflush(stderr);
+    write_report("Exception in thread " + name + ":\n" + fault_report_text());
 }
 #endif
 
@@ -2094,7 +2068,7 @@ int run_host(void (*body)(), int argc, char** argv)
 {
     init_argv(argc, argv);
     body();
-    std::fflush(stdout);
+    flush_stream(Stream::out);
     return 0;
 }
 
@@ -2109,11 +2083,7 @@ int main_status(bool faulted)
         return system_exit_status(uncaught);
     if (faulted || raised()) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        flush_stream(stdout);
-        const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
-        // the bytes as they are: str(e) may hold a NUL
-        std::fwrite(text.data(), 1, text.size(), stderr);
-        std::fflush(stderr);
+        detail::write_report(faulted ? fault_report_text() : format_exception_text(ctx().raised));
         return 1;
     }
     return 0;
@@ -2140,7 +2110,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 #endif
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    flush_stream(stdout);
+    flush_stream(Stream::out);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
@@ -2164,9 +2134,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     if (!all_ended) {
         // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
         // yet (nothing of theirs, or that they may use, is closed or freed)
-        std::fflush(stdout);
-        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
-        std::fflush(stderr);
+        detail::write_report("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n");
         threading::cut_short();
         if (interrupted)
             status = detail::interrupted_exit();

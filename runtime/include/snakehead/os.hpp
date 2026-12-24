@@ -35,6 +35,11 @@ public:
             h_ = snakehead_mcu_mutex_new();
         snakehead_mcu_mutex_lock(h_);
     }
+    bool try_lock() noexcept   // (the port has none that does not wait)
+    {
+        lock();
+        return true;
+    }
     void unlock() noexcept
     {
         if (h_ != nullptr)

@@ -88,7 +88,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
 - `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
-- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
+- What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
+  keeps a text without a newline until one comes, a flush or the program's end.
+- A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
+  printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.

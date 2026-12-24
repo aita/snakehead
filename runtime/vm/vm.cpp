@@ -934,7 +934,7 @@ void trace_register(Tracer& t, const Word& w, const Image* im, std::uint32_t ty)
         const bool big = SNAKEHEAD_BIGINT && tag == T_INT && (w.u & 3) == 1;
         if ((ref && !snakehead::gc::mini::is_reference(w.p))
             || (big && !snakehead::gc::mini::is_reference(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(w.u - 1))))) {   // (inside a collection: no unwinding)
-            std::fputs("fatal: a register of the VM holds a value of another type than its variable's\n", stderr);
+            snakehead::detail::write_report("fatal: a register of the VM holds a value of another type than its variable's\n", true);
             std::abort();
         }
     }
@@ -7333,7 +7333,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(FIXED) R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
         VM_CASE(PRINT) {
             const std::uint32_t n = opB(ins), flags = opC(ins);
-            std::FILE* stream = (flags & 1) != 0 ? stderr : stdout;
+            const Stream stream = (flags & 1) != 0 ? Stream::err : Stream::out;
             const std::string sep = (flags & 2) != 0 ? as_str_text(R[a + n]) : std::string(" ");
             const std::string end = (flags & 2) != 0 ? as_str_text(R[a + n + 1]) : std::string("\n");
             std::string line;
@@ -7539,7 +7539,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (d.tag == T_NONE || ((d.tag == T_OPT || d.tag == T_CLASS || d.tag == T_ANY) && R[a].u == 0))
                 break;
             const std::string text = text_of(R[a], im, t, false);
-            write_line(stdout, text);
+            write_line(Stream::out, text);
             keep_shown(R[a], im, t);
             break;
         }
@@ -7898,7 +7898,7 @@ int run(Image* image, bool program)
     if (raised()) {
         BaseException* e = take_raised();
         interrupted = program && is_instance(e, &KeyboardInterrupt::descriptor);
-        flush_stream(stdout);
+        flush_stream(Stream::out);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
@@ -7908,9 +7908,7 @@ int run(Image* image, bool program)
             exit_asked = true;
             exit_code = code;
         } else {
-            const std::string text = format_exception(e).text();
-            std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
-            std::fflush(stderr);
+            snakehead::detail::write_report(format_exception(e).text());
             status = 1;
         }
     }
@@ -7933,8 +7931,7 @@ int run(Image* image, bool program)
     if (program)
         status = finish_output(status);
     else
-        std::fflush(stdout);
-    std::fflush(stderr);
+        flush_stream(Stream::out);
     if (stopped() != Fatal::none) {
         restart();
         return 2;
@@ -8235,7 +8232,7 @@ std::uint64_t call_method(const Object* self, const char* name, const std::uint6
                 break;
             }
     if (f == nullptr || f->nparams != n + 1) {
-        std::fprintf(stderr, "vm: no method %s of %u arguments\n", name, static_cast<unsigned>(n));
+        snakehead::detail::write_report(std::string("vm: no method ") + name + " of " + std::to_string(n) + " arguments\n");
         vm_fatal("snakehead::vm::call_method: unknown method");
     }
     Word w[16];
@@ -8267,7 +8264,7 @@ std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
     ensure_program();
     Func* f = find_named(linker.funcs, name);
     if (f == nullptr || f->nparams != n) {
-        std::fprintf(stderr, "vm: no function %s of %u arguments\n", name, static_cast<unsigned>(n));
+        snakehead::detail::write_report(std::string("vm: no function ") + name + " of " + std::to_string(n) + " arguments\n");
         vm_fatal("snakehead::vm::call: unknown function");
     }
     Word w[16];
@@ -8296,14 +8293,12 @@ void ensure_program()
         if (bytes == nullptr)
             vm_fatal("snakehead::vm::call: no program is linked into this executable");
         if (const char* err = load(bytes, size, &program)) {
-            std::fprintf(stderr, "vm: %s\n", err);
+            snakehead::detail::write_report(std::string("vm: ") + err + "\n");
             vm_fatal("snakehead::vm::call: the program does not load");
         }
         const int status = run(program, false);
-        if (status != 0) {
-            std::fflush(stderr);
+        if (status != 0)
             std::exit(status);
-        }
     }
 }
 
@@ -8338,8 +8333,8 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         if (!read(data, head, 8))
             return;
         if (std::memcmp(head, "SHRP", 4) != 0) {
-            std::fputs("\x1e" "3\n", stdout);
-            std::fflush(stdout);
+            snakehead::detail::write_mark("\x1e" "3\n");
+            flush_stream(Stream::out);
             continue;
         }
         std::uint32_t n;
@@ -8347,9 +8342,9 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         if (n == 0) {
             // no image: the host asks what this device does beside running images (docs/design/repl.md,
             // 2); one from before the question answers that this is no image
-            std::printf("features: exit shown escaped%s\n\x1e" "0\n", features);
+            snakehead::detail::write_mark(std::string("features: exit shown escaped") + features + "\n\x1e" "0\n");
             snakehead::escape_marks(true);   // (a host that asks reads what a program writes so)
-            std::fflush(stdout);
+            flush_stream(Stream::out);
             continue;
         }
         auto* buf = new std::uint32_t[(n + 3) / 4];   // kept: the image's code is used in place
@@ -8359,17 +8354,16 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         const char* err = load(reinterpret_cast<std::uint8_t*>(buf), n, &im);
         int status;
         if (err != nullptr) {
-            std::fprintf(stderr, "vm: %s\n", err);
+            snakehead::detail::write_report(std::string("vm: ") + err + "\n");
             status = 3;
         } else {
             status = run(im, false);
         }
-        std::fflush(stderr);
         if (err == nullptr && exit_asked)
-            std::printf("\x1e" "4 %d\n", exit_code);
+            snakehead::detail::write_mark("\x1e" "4 " + std::to_string(exit_code) + "\n");
         else
-            std::printf("\x1e%d\n", status);
-        std::fflush(stdout);
+            snakehead::detail::write_mark("\x1e" + std::to_string(status) + "\n");
+        flush_stream(Stream::out);
     }
 }
 
