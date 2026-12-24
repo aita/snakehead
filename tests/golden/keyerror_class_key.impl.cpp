@@ -138,8 +138,10 @@ void classes()
                     // L37: print(e, repr(e), len(e.args))
                     snakehead::str snk_h_print_arg1_37_12 = snakehead::exception_repr(e);
                     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_37_12);
+                    SNK_CHECK(37);
                     std::int64_t snk_h_print_arg2_37_12 = snakehead::len(snakehead::exception_args(e)).value();
                     snakehead::str snk_h_print_text0_37_12 = snakehead::exception_str(e);
+                    SNK_CHECK(37);
                     snakehead::print(snk_h_print_text0_37_12, snk_h_print_arg1_37_12,
                                      snk_h_print_arg2_37_12);
                     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_37_12);
@@ -174,11 +176,13 @@ void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k)
             // L44: print(e, repr(e), len(e.args))
             snakehead::str snk_h_print_arg1_44_8 = snakehead::exception_repr(e);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_44_8);
+            SNK_CHECK(44);
             snakehead::shadow::safe_point();
             std::int64_t snk_h_print_arg2_44_8 = snakehead::len(snakehead::exception_args(e)).value();
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text0_44_8 = snakehead::exception_str(e);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text0_44_8);
+            SNK_CHECK(44);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_44_8, snk_h_print_arg1_44_8, snk_h_print_arg2_44_8);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_44_8);

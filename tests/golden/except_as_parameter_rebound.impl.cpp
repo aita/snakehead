@@ -24,7 +24,7 @@ snakehead::Int parse(snakehead::str e)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = -1;
-    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -40,7 +40,14 @@ snakehead::Int parse(snakehead::str e)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
             SNK_FRAME(void);
-            snakehead::print("bad", snakehead::exception_str(err));
+            // L11: print("bad", str(err))
+            snakehead::str tmp_2 = snakehead::exception_str(err);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(11);
+            snakehead::shadow::safe_point();
+            snakehead::print("bad", tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
@@ -86,7 +93,10 @@ snakehead::str first(snakehead::list<snakehead::str> words)
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
                 SNK_FRAME(void);
                 returning = false;
-                snakehead::print("skip", x, snakehead::exception_str(err));
+                // L23: print("skip", x, str(err))
+                snakehead::str tmp_3 = snakehead::exception_str(err);
+                SNK_CHECK(23);
+                snakehead::print("skip", x, tmp_3);
                 snakehead::shadow::root<3>(snk_roots_, x);
                 SNK_CHECK(23);
             }));

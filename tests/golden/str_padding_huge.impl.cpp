@@ -201,7 +201,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{(-std::int64_t{9223372036854775807} - 1),
                                                             -std::int64_t{4611686018427387904},
@@ -261,9 +261,14 @@ void main()
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::MemoryError, snakehead::ValueError>([&](snakehead::Exception* e) {
                             SNK_FRAME(void);
-                            snakehead::print(k, w, snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e));
+                            // L32: print(k, w, type(e).__name__, str(e))
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<5>(snk_roots_, snk_u);
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(32);
+                            snakehead::print(k, w, snk_u, tmp_1);
                             snakehead::shadow::root<3>(snk_roots_, k);
+                            snakehead::shadow::root<5>(snk_roots_, snk_u);
                             snakehead::shadow::root<1>(snk_roots_, w);
                             SNK_CHECK(32);
                         }));

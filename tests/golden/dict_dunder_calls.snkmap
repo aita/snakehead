@@ -133,64 +133,64 @@ f 437 473 50 grows
 649 105 print("done", i)
 l 504 650
 654 107 print(i, type(e).__name__, e, len(d))
-l 651 666
-667 64 try:
-670 108 print(d)
-f 477 675 58 raises
-678 133 def random_calls() -> None:
-683 134 seed = 12345
-684 135 d: dict[K, int] = {}
-688 136 for step in range(3000):
-694 137 seed = (seed * 1103515245 + 12345) % 2147483648
-695 138 op = seed // 65536 % 16
-696 139 k = K(seed // 1048576 % 40)
-699 140 if op < 6:
-700 141 d[k] = step
-702 142 elif op < 9:
-705 143 if k in d:
-709 144 del d[k]
-713 145 elif op == 9:
-714 146 d.pop(k, 0)
-717 147 elif op == 10:
-718 148 d.setdefault(k, step)
-735 149 elif op == 11 and len(d) > 0:
-742 150 d.popitem()
-744 151 elif op == 12:
-745 152 d = d.copy()
-747 153 elif op == 13:
-748 154 e = {k: 1, K(3): 2, K(10): 3}
-753 155 e.update(d)
-757 156 LOG[0] += len(e)
-762 157 d.update(e)
-766 158 elif op == 14:
-768 159 LOG[0] += 1 if d == d.copy() else 0
-778 160 elif op == 15 and step % 5 == 0:
-779 161 d.clear()
-783 162 if step % 300 == 0:
-784 163 print(step, LOG, d)
-f 679 790 133 random_calls
-793 191 def changed() -> None:
-801 192 for act in range(4):
-807 193 d: dict[M, int] = {}
-809 194 NOW[:] = [d]
-813 195 a = M(1)
-815 196 d[a] = 1
-817 197 d[M(11)] = 2
-819 198 a.act = act
-821 199 print(act, d.get(M(11)), len(d))
-832 200 a.act = act
-834 201 d[M(1)] = 5
-837 202 print(sorted([k.x for k in d]), list(d.values())[-1])
-f 794 857 191 changed
-860 205 def main() -> None:
-865 206 calls()
-868 207 grows()
-870 208 raises()
-872 209 random_calls()
-874 210 changed()
-f 861 876 205 main
-879 112 LOG = [0, 0]
-886 188 NOW: list[dict[M, int]] = []
-889 213 main()
-f 880 891 1 <module>
-894 112 LOG = [0, 0]
+l 651 667
+668 64 try:
+671 108 print(d)
+f 477 676 58 raises
+679 133 def random_calls() -> None:
+684 134 seed = 12345
+685 135 d: dict[K, int] = {}
+689 136 for step in range(3000):
+695 137 seed = (seed * 1103515245 + 12345) % 2147483648
+696 138 op = seed // 65536 % 16
+697 139 k = K(seed // 1048576 % 40)
+700 140 if op < 6:
+701 141 d[k] = step
+703 142 elif op < 9:
+706 143 if k in d:
+710 144 del d[k]
+714 145 elif op == 9:
+715 146 d.pop(k, 0)
+718 147 elif op == 10:
+719 148 d.setdefault(k, step)
+736 149 elif op == 11 and len(d) > 0:
+743 150 d.popitem()
+745 151 elif op == 12:
+746 152 d = d.copy()
+748 153 elif op == 13:
+749 154 e = {k: 1, K(3): 2, K(10): 3}
+754 155 e.update(d)
+758 156 LOG[0] += len(e)
+763 157 d.update(e)
+767 158 elif op == 14:
+769 159 LOG[0] += 1 if d == d.copy() else 0
+779 160 elif op == 15 and step % 5 == 0:
+780 161 d.clear()
+784 162 if step % 300 == 0:
+785 163 print(step, LOG, d)
+f 680 791 133 random_calls
+794 191 def changed() -> None:
+802 192 for act in range(4):
+808 193 d: dict[M, int] = {}
+810 194 NOW[:] = [d]
+814 195 a = M(1)
+816 196 d[a] = 1
+818 197 d[M(11)] = 2
+820 198 a.act = act
+822 199 print(act, d.get(M(11)), len(d))
+833 200 a.act = act
+835 201 d[M(1)] = 5
+838 202 print(sorted([k.x for k in d]), list(d.values())[-1])
+f 795 858 191 changed
+861 205 def main() -> None:
+866 206 calls()
+869 207 grows()
+871 208 raises()
+873 209 random_calls()
+875 210 changed()
+f 862 877 205 main
+880 112 LOG = [0, 0]
+887 188 NOW: list[dict[M, int]] = []
+890 213 main()
+f 881 892 1 <module>
+895 112 LOG = [0, 0]

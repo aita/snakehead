@@ -245,7 +245,7 @@ void snk_h_top()
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::list<double>>,
               snakehead::list<double>, snakehead::list<double>, snakehead::list<Strict*>, Strict*,
-              snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     snakehead::stack<V> v_obj_1;
@@ -508,7 +508,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L64: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<41>(snk_roots_, tmp_1);
+            SNK_CHECK(64);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<41>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<41>(snk_roots_);
             SNK_CHECK(64);
             snakehead::shadow::safe_point();
         }));
@@ -516,11 +523,11 @@ void snk_h_top()
     // L74: print(over(vs, V(0)))
     snakehead::Int over_1 = ::snk::sum_objects::over(::snk::sum_objects::vs,
                                                      snakehead::init(v_obj_3.make(), 0));
-    snakehead::shadow::root<41>(snk_roots_, over_1);
+    snakehead::shadow::root<42>(snk_roots_, over_1);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::print(over_1);
-    snakehead::shadow::root<41>(snk_roots_, over_1);
+    snakehead::shadow::root<42>(snk_roots_, over_1);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
 }

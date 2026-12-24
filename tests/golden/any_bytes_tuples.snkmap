@@ -62,9 +62,9 @@ f 246 313 36 parts
 562 70 try:
 566 71 narrow(bytes, d["t"])
 l 563 571
-574 73 print(e)
-l 572 577
-578 70 try:
-f 317 579 55 main
-582 76 main()
-f 583 590 1 <module>
+575 73 print(e)
+l 572 584
+585 70 try:
+f 317 586 55 main
+589 76 main()
+f 590 597 1 <module>

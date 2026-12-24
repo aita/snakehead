@@ -56,10 +56,10 @@ l 691 695
 994 54 try:
 998 55 print(max(bags(3), default=bad()))
 l 995 1035
-1038 57 print(e)
-l 1036 1041
-1042 54 try:
-1044 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 303 1084 40 main
-1087 61 main()
-f 1088 1095 1 <module>
+1039 57 print(e)
+l 1036 1048
+1049 54 try:
+1051 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 303 1091 40 main
+1094 61 main()
+f 1095 1102 1 <module>

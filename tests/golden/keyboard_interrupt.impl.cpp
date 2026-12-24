@@ -135,7 +135,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "keyboard_interrupt.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -152,21 +153,35 @@ void main()
         },
         snakehead::except<snakehead::KeyboardInterrupt>([&](snakehead::KeyboardInterrupt* e) {
             SNK_FRAME(void);
-            snakehead::print("interrupted:", snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::len(snakehead::exception_args(e)),
-                             snakehead::exception_str(e), true, false);
+            // L32: print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::Int snk_u_1 = snakehead::len(snakehead::exception_args(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(32);
+            snakehead::shadow::safe_point();
+            snakehead::print("interrupted:", snk_u, snk_u_1, tmp_1, true, false);
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L33: print(guarded(2))
     snakehead::str guarded_2 = ::snk::keyboard_interrupt::guarded(2);
-    snakehead::shadow::root<1>(snk_roots_, guarded_2);
+    snakehead::shadow::root<4>(snk_roots_, guarded_2);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::print(guarded_2);
-    snakehead::shadow::root<1>(snk_roots_, guarded_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, guarded_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -177,7 +192,19 @@ void main()
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_repr(e), snakehead::exception_str(e) == "");
+            // L37: print(repr(e), str(e) == "")
+            snakehead::str tmp_2 = snakehead::exception_repr(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(37);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            SNK_CHECK(37);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2, tmp_3 == "");
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(37);
             snakehead::shadow::safe_point();
         }));

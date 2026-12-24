@@ -324,19 +324,19 @@ f 25 52 7 tokens
 122 26 try:
 126 27 print(shlex.split(bad))
 l 123 130
-133 29 print(e)
-l 131 135
-136 26 try:
-139 30 lexer = shlex.shlex("a && b; c | d > e", punctuation_chars=True)
-146 31 lexer.whitespace_split = True
-148 32 print(tokens(lexer))
-153 33 lexer = shlex.shlex("one two\nthree", posix=True)
-157 34 first = lexer.get_token()
-160 35 print(first, lexer.lineno)
-164 36 lexer.push_token("back")
-167 37 print(tokens(lexer), lexer.lineno)
-f 56 173 16 main
-176 4 import shlex
-f 177 182 1 <module>
-199 16 def main() -> None:
-204 41 main()
+134 29 print(e)
+l 131 138
+139 26 try:
+142 30 lexer = shlex.shlex("a && b; c | d > e", punctuation_chars=True)
+149 31 lexer.whitespace_split = True
+151 32 print(tokens(lexer))
+156 33 lexer = shlex.shlex("one two\nthree", posix=True)
+160 34 first = lexer.get_token()
+163 35 print(first, lexer.lineno)
+167 36 lexer.push_token("back")
+170 37 print(tokens(lexer), lexer.lineno)
+f 56 176 16 main
+179 4 import shlex
+f 180 185 1 <module>
+202 16 def main() -> None:
+207 41 main()

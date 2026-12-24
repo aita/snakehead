@@ -41,7 +41,8 @@ snakehead::str shown(snakehead::fn<snakehead::str()> work)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(work), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(work), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, work);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -55,13 +56,20 @@ snakehead::str shown(snakehead::fn<snakehead::str()> work)
             snakehead::shadow::root<1>(snk_roots_, result = result_1);
         },
         snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError, snakehead::EOFError, ::snk::_lzma::LZMAError, ::snk::_zstd::ZstdError>([&](snakehead::Exception* e) {
+            SNK_FRAME(void);
             snakehead::str name = snakehead::type_attr_name(snakehead::type_of(e));
             snakehead::shadow::root<3>(snk_roots_, name);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format(name, ": ", snakehead::exception_str(e)));
+            // L21: return f"{name}: {e}"
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(21);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::format(name, ": ", tmp_1));
             snakehead::shadow::root<3>(snk_roots_, name);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1134,7 +1142,7 @@ void main()
               snakehead::Int, snakehead::Int, snakehead::Int,
               std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::Int, snakehead::str,
-              ::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*, snakehead::str,
+              ::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, ::snk::bz2::BZ2File*, ::snk::bz2::BZ2File*,
               ::snk::bz2::BZ2File*, ::snk::compression::zstd::ZstdFile*,
               ::snk::compression::zstd::ZstdFile*, ::snk::compression::zstd::ZstdFile*,
@@ -2384,13 +2392,17 @@ void main()
                         // L152: print(turn, type(e).__name__, str(e).split(": ")[0])
                         snakehead::str snk_u_6 = snakehead::type_attr_name(snakehead::type_of(e));
                         snakehead::shadow::root<109>(snk_roots_, snk_u_6);
-                        snakehead::list<snakehead::str> tmp_18 = snakehead::exception_str(e).split(": ");
+                        snakehead::str tmp_18 = snakehead::exception_str(e);
                         snakehead::shadow::root<110>(snk_roots_, tmp_18);
                         SNK_CHECK(152);
-                        snakehead::print(turn, snk_u_6, tmp_18.unchecked(0));
+                        snakehead::list<snakehead::str> tmp_19 = tmp_18.split(": ");
+                        snakehead::shadow::root<111>(snk_roots_, tmp_19);
+                        snakehead::shadow::unroot<110>(snk_roots_);
+                        SNK_CHECK(152);
+                        snakehead::print(turn, snk_u_6, tmp_19.unchecked(0));
                         snakehead::shadow::root<109>(snk_roots_, snk_u_6);
                         snakehead::shadow::unroot<109>(snk_roots_);
-                        snakehead::shadow::unroot<110>(snk_roots_);
+                        snakehead::shadow::unroot<111>(snk_roots_);
                         SNK_CHECK(152);
                     }));
                 SNK_PASS
@@ -2417,13 +2429,13 @@ void main()
                                                                 ::snk::io::BinaryBase_*,
                                                                 snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
                                                                 "w", 9);
-        snakehead::shadow::root<112>(snk_roots_, bz2file_2);
+        snakehead::shadow::root<113>(snk_roots_, bz2file_2);
         SNK_CHECK(154);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 154, bz2file_2, [&](::snk::bz2::BZ2File* closed_2) {
             SNK_FRAME(void);
-            snakehead::shadow::root<113>(snk_roots_, closed_2);
-            snakehead::shadow::root<111>(snk_roots_, closed = closed_2);
+            snakehead::shadow::root<114>(snk_roots_, closed_2);
+            snakehead::shadow::root<112>(snk_roots_, closed = closed_2);
             closed->write(snakehead::bytes_literal<"x">());
             SNK_CHECK(155);
             snakehead::shadow::safe_point();
@@ -2443,14 +2455,14 @@ void main()
                                                                                 snakehead::Int>,
                                                                                 std::monostate>{std::in_place_index<1>},
                                                                                 snakehead::Any());
-        snakehead::shadow::root<115>(snk_roots_, zstdfile_3);
+        snakehead::shadow::root<116>(snk_roots_, zstdfile_3);
         snakehead::shadow::unroot<59>(snk_roots_);
         SNK_CHECK(156);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 156, zstdfile_3, [&](::snk::compression::zstd::ZstdFile* closed_zstd_1) {
             SNK_FRAME(void);
-            snakehead::shadow::root<116>(snk_roots_, closed_zstd_1);
-            snakehead::shadow::root<114>(snk_roots_, closed_zstd = closed_zstd_1);
+            snakehead::shadow::root<117>(snk_roots_, closed_zstd_1);
+            snakehead::shadow::root<115>(snk_roots_, closed_zstd = closed_zstd_1);
             closed_zstd->write(snakehead::bytes_literal<"x">());
             SNK_CHECK(157);
             snakehead::shadow::safe_point();
@@ -2458,10 +2470,10 @@ void main()
         SNK_PASS
         // L158: print(closed.mode, closed_zstd.mode)
         snakehead::str mode_2 = closed->mode();
-        snakehead::shadow::root<117>(snk_roots_, mode_2);
+        snakehead::shadow::root<118>(snk_roots_, mode_2);
         snakehead::print(mode_2, closed_zstd->mode());
-        snakehead::shadow::root<117>(snk_roots_, mode_2);
-        snakehead::shadow::unroot<117>(snk_roots_);
+        snakehead::shadow::root<118>(snk_roots_, mode_2);
+        snakehead::shadow::unroot<118>(snk_roots_);
         SNK_CHECK(158);
         snakehead::shadow::safe_point();
     });

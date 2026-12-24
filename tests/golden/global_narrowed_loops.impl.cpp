@@ -424,7 +424,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* er) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(er));
+                    // L96: print(er)
+                    snakehead::str tmp_1 = snakehead::exception_str(er);
+                    SNK_CHECK(96);
+                    snakehead::print(tmp_1);
                     SNK_CHECK(96);
                 }));
             SNK_PASS
@@ -455,7 +458,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* er) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(er));
+                    // L153: print(er)
+                    snakehead::str tmp_2 = snakehead::exception_str(er);
+                    SNK_CHECK(153);
+                    snakehead::print(tmp_2);
                     SNK_CHECK(153);
                 }));
             SNK_PASS

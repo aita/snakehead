@@ -91,38 +91,38 @@ f 207 217 23 member
 301 54 box.by_name(b, "fixed", "x")
 306 55 print("no error")
 l 285 307
-310 57 print("ValueError", e)
-l 308 312
-315 59 print("AttributeError", e)
-l 313 317
-318 46 try:
-322 60 print(b.level, b.stores, b.fixed)
-f 233 330 37 stores
-332 71 b.anything = lambda x: x
-340 63 def main() -> None:
-346 64 stores(box.Box())
-356 65 stores(box.Loud())
-361 66 for n in range(4):
-368 67 print(shown(box.row(n)), shown(box.other(n)))
-384 68 print(member(packed(1, "x")), member("text"), member(None))
-406 69 b = box.Box()
-409 70 b.anything = twice
-g 411
-412 70 b.anything = twice
-413 71 b.anything = lambda x: x
-g 414
-415 71 b.anything = lambda x: x
-421 72 b.anything = box.Loud
-424 73 b.anything = [(1, "a"), (2, "b")]
-427 74 held = b.anything
-430 75 if isinstance(held, list):
-433 76 print(shown(held[1]))
-451 77 v = box.row(2)
-454 78 if isinstance(v, tuple):
-456 79 try:
-460 80 print(shown(v[2]))
-l 457 473
-476 82 print(e)
-l 474 479
-480 79 try:
-f 341 486 63 main
+311 57 print("ValueError", e)
+l 308 315
+319 59 print("AttributeError", e)
+l 316 323
+324 46 try:
+328 60 print(b.level, b.stores, b.fixed)
+f 233 336 37 stores
+338 71 b.anything = lambda x: x
+346 63 def main() -> None:
+352 64 stores(box.Box())
+363 65 stores(box.Loud())
+368 66 for n in range(4):
+375 67 print(shown(box.row(n)), shown(box.other(n)))
+391 68 print(member(packed(1, "x")), member("text"), member(None))
+413 69 b = box.Box()
+416 70 b.anything = twice
+g 418
+419 70 b.anything = twice
+420 71 b.anything = lambda x: x
+g 421
+422 71 b.anything = lambda x: x
+428 72 b.anything = box.Loud
+431 73 b.anything = [(1, "a"), (2, "b")]
+434 74 held = b.anything
+437 75 if isinstance(held, list):
+440 76 print(shown(held[1]))
+458 77 v = box.row(2)
+461 78 if isinstance(v, tuple):
+463 79 try:
+467 80 print(shown(v[2]))
+l 464 480
+484 82 print(e)
+l 481 493
+494 79 try:
+f 347 500 63 main

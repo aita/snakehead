@@ -67,23 +67,23 @@ f 37 179 9 ops
 194 71 p = 0 / p >= 0
 197 72 print(p)
 l 191 199
-202 74 print(e, p)
-l 200 205
-206 70 try:
-207 75 p = q
-208 76 try:
-212 77 p = zero != 1 > 0 % p
-220 78 print(p)
-l 209 222
-225 80 print(e, p)
-l 223 228
-229 76 try:
-f 183 230 68 divided
-233 62 for p in [False, True]:
-248 63 for q in [False, True]:
-256 64 for n in [1, 2]:
-266 65 ops(p, q, n, "s")
-277 83 divided(False, 0)
-280 84 divided(True, 0)
-f 234 282 1 <module>
-285 62 for p in [False, True]:
+203 74 print(e, p)
+l 200 212
+213 70 try:
+214 75 p = q
+215 76 try:
+219 77 p = zero != 1 > 0 % p
+227 78 print(p)
+l 216 229
+233 80 print(e, p)
+l 230 242
+243 76 try:
+f 183 244 68 divided
+247 62 for p in [False, True]:
+262 63 for q in [False, True]:
+270 64 for n in [1, 2]:
+280 65 ops(p, q, n, "s")
+291 83 divided(False, 0)
+294 84 divided(True, 0)
+f 248 296 1 <module>
+299 62 for p in [False, True]:

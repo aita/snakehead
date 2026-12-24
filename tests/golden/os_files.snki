@@ -5,7 +5,7 @@ class Named: heap
   field name: str
   def __init__(name: str) -> None: noalloc; escapes name
   def __fspath__() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def fails(what: str, e: OSError) -> None: may raise UnicodeEncodeError, Exception, RecursionError; may allocate
+def fails(what: str, e: OSError) -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception; may allocate
 def clear(top: str) -> None: may raise RecursionError, KeyboardInterrupt, Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, io.UnsupportedOperation, OSError, ZeroDivisionError, BaseException; may allocate; escapes top
 def put(name: str, text: str) -> str: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation; may allocate; escapes name, text
 def directories() -> None: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, KeyError, ZeroDivisionError; may allocate

@@ -379,7 +379,7 @@ void refused()
     static constexpr snakehead::Function fn_{"refused", "threads_sqlite3.py", 71};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -391,12 +391,17 @@ void refused()
         snakehead::except<::snk::sqlite3::ProgrammingError>([&](::snk::sqlite3::ProgrammingError* e) {
             SNK_FRAME(void);
             // L75: said.append(str(e).split(".")[0])
-            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).split(".");
+            snakehead::str tmp_1 = snakehead::exception_str(e);
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
             SNK_CHECK(75);
             snakehead::shadow::safe_point();
+            snakehead::list<snakehead::str> tmp_2 = tmp_1.split(".");
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(75);
+            snakehead::shadow::safe_point();
             snakehead::str item_1{};
-            SNK_REQUIRE(tmp_1.item(0, item_1), 75);
+            SNK_REQUIRE(tmp_2.item(0, item_1), 75);
             snakehead::load_global(::snk::threads_sqlite3::said).append(item_1);
         }));
     SNK_PASS
@@ -666,6 +671,7 @@ void snk_h_top()
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_97_4);
             snakehead::str snk_h_print_text0_97_4 = snakehead::exception_str(e);
             snakehead::shadow::root<25>(snk_roots_, snk_h_print_text0_97_4);
+            SNK_CHECK(97);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_97_4, snk_h_print_arg1_97_4);
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_97_4);

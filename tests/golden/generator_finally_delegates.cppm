@@ -80,6 +80,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int i;
     snakehead::ValueError* e = nullptr;
     snakehead::Int item_1;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

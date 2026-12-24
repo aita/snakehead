@@ -14,7 +14,7 @@ class Base: heap
   def maybe(x: float) -> int | None: virtual; noalloc; overridden in dynoverride.A
   def size() -> int: virtual; noalloc; overridden in dynoverride.A
 def run(b: Base) -> None: may raise TypeError, RecursionError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError; may allocate; escapes b
-def named(b: Base) -> str: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
+def named(b: Base) -> str: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad, ValueError; may allocate
 class T: heap
   def off() -> int | None: virtual; noalloc; overridden in bases.U, dynoverride.X
   def f(n: int) -> Any: may raise RecursionError; noalloc; escapes n

@@ -199,8 +199,8 @@ f 284 292 78 <lambda>
 503 77 try:
 506 78 read_all(int, "1 x")
 l 504 508
-511 80 print(e)
-l 509 514
-515 77 try:
-f 298 516 1 <module>
-519 3 from collections import defaultdict
+512 80 print(e)
+l 509 521
+522 77 try:
+f 298 523 1 <module>
+526 3 from collections import defaultdict

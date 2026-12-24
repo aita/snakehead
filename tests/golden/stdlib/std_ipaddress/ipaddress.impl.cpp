@@ -1079,7 +1079,7 @@ snakehead::Int _v4_from_string(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::list<snakehead::str>, snakehead::Int,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     if (snakehead::len(text) == 0) {
         // L199: raise AddressValueError("Address cannot be empty")
@@ -1111,7 +1111,10 @@ snakehead::Int _v4_from_string(snakehead::str text)
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 SNK_LIB_FRAME(void);
                 // L208: raise AddressValueError(f"{e} in {text!r}") from None
-                SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(snakehead::exception_str(e), " in ", snakehead::repr(text)))), nullptr),
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                SNK_CHECK(208);
+                SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(tmp_1, " in ", snakehead::repr(text)))), nullptr),
                           208);
             }));
         SNK_PASS
@@ -1176,8 +1179,9 @@ snakehead::Int _v6_from_string(snakehead::str text)
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::stack<IPv4Address>, snakehead::Int,
               snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::RangeLoop<true>);
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::stack<IPv4Address> ipv4address_obj;
     snakehead::shadow::root<1>(snk_roots_, ipv4address_obj);
@@ -1230,7 +1234,10 @@ snakehead::Int _v6_from_string(snakehead::str text)
             snakehead::except<AddressValueError>([&](AddressValueError* e) {
                 SNK_LIB_FRAME(void);
                 // L318: raise AddressValueError(f"{e} in {text!r}") from None
-                SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(snakehead::exception_str(e), " in ", snakehead::repr(text)))), nullptr),
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<6>(snk_roots_, tmp_1);
+                SNK_CHECK(318);
+                SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(tmp_1, " in ", snakehead::repr(text)))), nullptr),
                           318);
             }));
         SNK_PASS
@@ -1243,39 +1250,39 @@ snakehead::Int _v6_from_string(snakehead::str text)
         // L322: raise AddressValueError(f"At most {max_parts - 1} colons permitted in {text!r}")
         snakehead::str value_2 = snakehead::format("At most ", max_parts - 1,
                                                    " colons permitted in ", snakehead::repr(text));
-        snakehead::shadow::root<6>(snk_roots_, value_2);
+        snakehead::shadow::root<7>(snk_roots_, value_2);
         snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(322);
         SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(value_2)), 322);
     }
     snakehead::Int skip = -1;
-    snakehead::shadow::root<7>(snk_roots_, skip);
+    snakehead::shadow::root<8>(snk_roots_, skip);
     snakehead::Int i;
-    snakehead::shadow::root<8>(snk_roots_, i);
+    snakehead::shadow::root<9>(snk_roots_, i);
     std::int64_t i_stop_1 = snakehead::len(parts).value() - 1;
     for (std::int64_t i_i_1 = 1; i_i_1 < i_stop_1; i_i_1++) {
-        snakehead::shadow::root<8>(snk_roots_, i = i_i_1);
+        snakehead::shadow::root<9>(snk_roots_, i = i_i_1);
         if (snakehead::len(parts.unchecked(i.value())) == 0) {
             if (skip >= 0) {
                 // L327: raise AddressValueError(f"At most one '::' permitted in {text!r}")
                 SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("At most one '::' permitted in ", snakehead::repr(text)))),
                           327);
             }
-            snakehead::shadow::root<7>(snk_roots_, skip = i);
+            snakehead::shadow::root<8>(snk_roots_, skip = i);
         }
     }
     snakehead::Int hi = 0;
-    snakehead::shadow::root<9>(snk_roots_, hi);
+    snakehead::shadow::root<10>(snk_roots_, hi);
     snakehead::Int lo = 0;
-    snakehead::shadow::root<10>(snk_roots_, lo);
+    snakehead::shadow::root<11>(snk_roots_, lo);
     std::int64_t skipped = 0;
     if (skip >= 0) {
-        snakehead::shadow::root<9>(snk_roots_, hi = skip);
+        snakehead::shadow::root<10>(snk_roots_, hi = skip);
         snakehead::replace(lo,
                            snakehead::own::sub<1>(snakehead::len(parts) - skip, snakehead::Int(1)));
-        snakehead::shadow::root<10>(snk_roots_, lo);
+        snakehead::shadow::root<11>(snk_roots_, lo);
         if (snakehead::len(parts.unchecked(0)) == 0) {
-            snakehead::shadow::root<9>(snk_roots_, hi -= 1);
+            snakehead::shadow::root<10>(snk_roots_, hi -= 1);
             if (hi != 0) {
                 // L338: raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
                 SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Leading ':' only permitted as part of '::' in ", snakehead::repr(text)))),
@@ -1283,7 +1290,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             }
         }
         if (snakehead::len(parts[-1]) == 0) {
-            snakehead::shadow::root<10>(snk_roots_,
+            snakehead::shadow::root<11>(snk_roots_,
                                         lo = snakehead::own::sub<1>(lo, snakehead::Int(1)));
             if (lo != 0) {
                 // L342: raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
@@ -1313,20 +1320,20 @@ snakehead::Int _v6_from_string(snakehead::str text)
             SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Trailing ':' only permitted as part of '::' in ", snakehead::repr(text)))),
                       352);
         }
-        snakehead::shadow::root<9>(snk_roots_, hi = snakehead::len(parts));
+        snakehead::shadow::root<10>(snk_roots_, hi = snakehead::len(parts));
     }
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::Int value = 0;
-            snakehead::shadow::root<11>(snk_roots_, value);
+            snakehead::shadow::root<12>(snk_roots_, value);
             snakehead::Int i_from_1 = snakehead::Int(0);
             snakehead::Int i_to_1 = hi;
             snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-            snakehead::shadow::root<12>(snk_roots_, i_range_1);
+            snakehead::shadow::root<13>(snk_roots_, i_range_1);
             for (; i_range_1.next(i); ) {
-                snakehead::shadow::root<8>(snk_roots_, i);
-                snakehead::shadow::root<12>(snk_roots_, i_range_1);
+                snakehead::shadow::root<9>(snk_roots_, i);
+                snakehead::shadow::root<13>(snk_roots_, i_range_1);
                 // L357: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::str item_1{};
                 SNK_REQUIRE(parts.item(i, item_1), 357);
@@ -1334,21 +1341,21 @@ snakehead::Int _v6_from_string(snakehead::str text)
                 SNK_CHECK(357);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_1));
-                snakehead::shadow::root<11>(snk_roots_, value);
+                snakehead::shadow::root<12>(snk_roots_, value);
             }
             // L358: value <<= 16 * skipped
             const snakehead::Int old_1 = value;
-            snakehead::shadow::root<11>(snk_roots_,
+            snakehead::shadow::root<12>(snk_roots_,
                                         value = snakehead::lshift(value, snakehead::Int(16 * skipped)));
             snakehead::drop(old_1, value);
-            snakehead::shadow::root<11>(snk_roots_, value);
+            snakehead::shadow::root<12>(snk_roots_, value);
             snakehead::Int i_from_2 = snakehead::len(parts) - lo;
             snakehead::Int i_to_2 = snakehead::len(parts);
             snakehead::RangeLoop<true> i_range_2 = snakehead::RangeLoop<true>(i_from_2, i_to_2, 1);
-            snakehead::shadow::root<13>(snk_roots_, i_range_2);
+            snakehead::shadow::root<14>(snk_roots_, i_range_2);
             for (; i_range_2.next(i); ) {
-                snakehead::shadow::root<8>(snk_roots_, i);
-                snakehead::shadow::root<13>(snk_roots_, i_range_2);
+                snakehead::shadow::root<9>(snk_roots_, i);
+                snakehead::shadow::root<14>(snk_roots_, i_range_2);
                 // L360: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::str item_2{};
                 SNK_REQUIRE(parts.item(i, item_2), 360);
@@ -1356,14 +1363,17 @@ snakehead::Int _v6_from_string(snakehead::str text)
                 SNK_CHECK(360);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_2));
-                snakehead::shadow::root<11>(snk_roots_, value);
+                snakehead::shadow::root<12>(snk_roots_, value);
             }
             snakehead::shadow::root<2>(snk_roots_, result = value);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_LIB_FRAME(void);
             // L363: raise AddressValueError(f"{e} in {text!r}") from None
-            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(snakehead::exception_str(e), " in ", snakehead::repr(text)))), nullptr),
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_2);
+            SNK_CHECK(363);
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format(tmp_2, " in ", snakehead::repr(text)))), nullptr),
                       363);
         }));
     SNK_PASS

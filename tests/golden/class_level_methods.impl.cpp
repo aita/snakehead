@@ -1143,7 +1143,7 @@ void attempt(snakehead::fn<Temperature*()> make)
     static constexpr snakehead::Function fn_{"attempt", "class_level_methods.py", 182};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(make), Temperature*);
+    SNK_ROOTS(depth_.context(), decltype(make), Temperature*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, make);
     snakehead::try_(
         [&] {
@@ -1162,7 +1162,14 @@ void attempt(snakehead::fn<Temperature*()> make)
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            // L186: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(186);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(186);
             snakehead::shadow::safe_point();
         }));
@@ -1691,6 +1698,7 @@ void main()
             snakehead::shadow::root<75>(snk_roots_, snk_h_print_arg3_221_8);
             snakehead::str snk_h_print_text1_221_8 = snakehead::exception_str(e);
             snakehead::shadow::root<76>(snk_roots_, snk_h_print_text1_221_8);
+            SNK_CHECK(221);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_arg0_221_8, snk_h_print_text1_221_8,
                              snk_h_print_arg2_221_8, snk_h_print_arg3_221_8);

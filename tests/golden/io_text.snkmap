@@ -2269,362 +2269,362 @@ l 1431 1449
 file io_text.cppm io_text.py
 file io_text.impl.cpp io_text.py
 28 11 def fails(what: str, e: BaseException) -> None:
-36 12 print(what, type(e).__name__, e)
-f 29 44 11 fails
-47 15 def put(data: bytes) -> None:
-58 16 with open(PATH, "wb") as f:
-84 17 f.write(data)
-l 81 86
-87 16 with open(PATH, "wb") as f:
-f 48 88 15 put
-91 20 def got() -> bytes:
-103 21 with open(PATH, "rb") as f:
-130 22 return f.read()
-l 126 134
-135 21 with open(PATH, "rb") as f:
-f 92 137 20 got
-140 25 def writing() -> None:
-176 26 with open(PATH, "w", encoding="utf-8") as f:
-203 27 print(f, f.mode, f.encoding, f.errors, f.name, f.readable(), f.writable(), f.seekable(), f.isatty(), f.line_buffering)
-240 28 print(f.write("héllo\nwörld\n"), f.tell(), f.write(""), f.write("€"), f.tell())
-261 29 f.writelines(["one\n", "two\n"])
-264 30 print(1, "a", [1.5, 2.5], file=f)
-267 31 print("x", "y", sep="", end="|", file=f)
-270 32 print(file=f)
-273 33 try:
-276 34 f.read()
-l 274 278
-281 36 fails("read", e)
-l 279 283
+37 12 print(what, type(e).__name__, e)
+f 29 55 11 fails
+58 15 def put(data: bytes) -> None:
+69 16 with open(PATH, "wb") as f:
+95 17 f.write(data)
+l 92 97
+98 16 with open(PATH, "wb") as f:
+f 59 99 15 put
+102 20 def got() -> bytes:
+114 21 with open(PATH, "rb") as f:
+141 22 return f.read()
+l 137 145
+146 21 with open(PATH, "rb") as f:
+f 103 148 20 got
+151 25 def writing() -> None:
+187 26 with open(PATH, "w", encoding="utf-8") as f:
+214 27 print(f, f.mode, f.encoding, f.errors, f.name, f.readable(), f.writable(), f.seekable(), f.isatty(), f.line_buffering)
+251 28 print(f.write("héllo\nwörld\n"), f.tell(), f.write(""), f.write("€"), f.tell())
+272 29 f.writelines(["one\n", "two\n"])
+275 30 print(1, "a", [1.5, 2.5], file=f)
+278 31 print("x", "y", sep="", end="|", file=f)
+281 32 print(file=f)
 284 33 try:
-285 37 try:
-288 38 f.readline()
-l 286 290
-293 40 fails("readline", e)
-l 291 295
+287 34 f.read()
+l 285 289
+292 36 fails("read", e)
+l 290 294
+295 33 try:
 296 37 try:
-297 41 try:
-301 42 f.write("ok" + chr(0xD800))
-l 298 309
-312 44 fails("surrogate", e)
-l 310 314
-315 41 try:
-317 45 print(f.seek(0, 2), f.closed)
-l 198 324
-325 26 with open(PATH, "w", encoding="utf-8") as f:
-327 46 print(f.closed, got())
-333 47 f.close()
-335 48 for what in ("write", "read", "flush", "tell", "readable", "with", "iterate"):
-343 49 try:
-346 50 if what == "write":
-347 51 f.write("x")
-349 52 elif what == "read":
-350 53 f.read()
-353 54 elif what == "flush":
-354 55 f.flush()
-356 56 elif what == "tell":
-357 57 f.tell()
-359 58 elif what == "readable":
-360 59 f.readable()
-362 60 elif what == "with":
-363 61 with f:
-l 363 364
-369 64 for line in f:
-375 65 print(line)
-382 64 for line in f:
-l 344 384
-387 67 fails(what, e)
-l 385 389
-390 49 try:
-395 68 with open(PATH, "a") as f:
-418 69 print(f.tell() > 0, f.write("end\n"))
-l 413 426
-427 68 with open(PATH, "a") as f:
-430 70 with open(PATH, "w", newline="\r\n") as f:
-453 71 print(f.write("a\nb\r\nc"), f.tell())
-l 448 462
-463 70 with open(PATH, "w", newline="\r\n") as f:
-465 72 print(got())
-471 73 with open(PATH, "w", newline="\r") as f:
-493 74 f.write("a\nb\n")
-l 489 495
-496 73 with open(PATH, "w", newline="\r") as f:
-498 75 print(got())
-504 76 with open(PATH, "w", newline="") as f:
-526 77 f.write("a\nb\r\n")
-l 522 528
-529 76 with open(PATH, "w", newline="") as f:
-531 78 print(got())
-f 141 535 25 writing
-538 81 def encodings() -> None:
-561 82 for encoding, errors in [("latin-1", "strict"), ("ascii", "replace"), ("ascii", "backslashreplace"), ("utf-8-sig", "strict"),
-589 84 with open(PATH, "w", encoding=encoding, errors=errors) as f:
-611 85 f.write("né\n")
-613 86 f.write("2é")
-l 607 615
-616 84 with open(PATH, "w", encoding=encoding, errors=errors) as f:
-618 87 print(encoding, errors, got())
-626 88 with open(PATH, encoding=encoding, errors=errors) as f:
-650 89 print(repr(f.read()), f.encoding, f.errors)
-l 645 659
-660 88 with open(PATH, encoding=encoding, errors=errors) as f:
-663 90 put(b"\xef\xbb\xbfmark\nnext")
-668 91 with open(PATH, encoding="utf-8-sig") as f:
-691 92 print(repr(f.readline()), f.tell(), repr(f.read()), f.seek(0), repr(f.read(2)))
-l 686 725
-726 91 with open(PATH, encoding="utf-8-sig") as f:
-729 93 with open(PATH, encoding="utf-8") as f:
-752 94 print(repr(f.readline()))
-l 747 760
-761 93 with open(PATH, encoding="utf-8") as f:
-764 95 with open(PATH, "a", encoding="utf-8-sig") as f:
-786 96 f.write("!")
-l 782 788
-789 95 with open(PATH, "a", encoding="utf-8-sig") as f:
-791 97 print(got())
-795 98 put(b"ok\nbad \xff here\n")
-803 99 with open(PATH) as f:
-825 100 try:
-829 101 print(f.read())
-l 826 835
-838 103 fails("decode", e)
-l 836 840
-841 100 try:
-l 821 842
-843 99 with open(PATH) as f:
-849 104 with open(PATH, encoding="ascii") as f:
-871 105 try:
-875 106 print(f.readline())
-l 872 880
-883 108 fails("decode", e)
-l 881 885
-886 105 try:
-l 867 887
-888 104 with open(PATH, encoding="ascii") as f:
-891 109 with open(PATH, errors="replace") as f:
-914 110 print(f.readlines())
-l 909 920
-921 109 with open(PATH, errors="replace") as f:
-924 111 with open(PATH, "rb") as b, io.TextIOWrapper(b, errors="surrogateescape") as f:
-965 112 print([ord(c) for c in f.read()])
-l 960 991
-992 111 with open(PATH, "rb") as b, io.TextIOWrapper(b, errors="surrogateescape") as f:
-l 943 993
-995 113 for encoding in ("nope", "utf-8"):
-1003 114 try:
-1007 115 open(PATH, encoding=encoding, newline="x")
-l 1004 1029
-1032 117 fails(encoding, e)
-l 1030 1034
-1035 114 try:
-1039 118 try:
-1043 119 open(PATH, encoding="nope")
-l 1040 1065
-1068 121 fails("nope", e)
-l 1066 1070
-1071 118 try:
-1072 122 try:
-1076 123 open(PATH, buffering=0)
-l 1073 1098
-1101 125 fails("unbuffered", e)
-l 1099 1103
-1104 122 try:
-1105 126 put(b"cut \xe2\x82")
-1113 127 with open(PATH) as f:
-1136 128 try:
-1140 129 print(f.read())
-l 1137 1146
-1149 131 fails("cut", e)
-l 1147 1151
-1152 128 try:
-l 1132 1153
-1154 127 with open(PATH) as f:
-f 539 1155 81 encodings
-1158 134 def line_ends() -> None:
-1177 135 put(b"a\r\nb\rc\nd\r\n\r\ne\r")
-1183 136 for newline in (None, "", "\n", "\r", "\r\n"):
-1204 137 with open(PATH, newline=newline) as f:
-1226 138 lines = f.readlines()
-l 1221 1230
-1231 137 with open(PATH, newline=newline) as f:
-1234 139 with open(PATH, newline=newline) as f:
-1256 140 print(repr(newline), lines, repr(f.read()), f.seek(0), repr(f.read(3)), repr(f.readline()), repr(f.readline(1)), repr(f.readline(20)))
-l 1251 1296
-1298 139 with open(PATH, newline=newline) as f:
-1301 141 with open(PATH, newline=newline) as f:
-1323 142 print([repr(f.readline(2)) for _ in range(9)])
-l 1318 1345
-1346 141 with open(PATH, newline=newline) as f:
-1349 143 put(b"one\r\n")
-1354 144 with open(PATH) as f:
-1377 145 print(f.newlines, f.read(), repr(f.newlines))
-l 1372 1395
-1396 144 with open(PATH) as f:
-1397 147 text = "x" * 8191 + "\r\n" + "é" * 4096 + "\r" + "€" * 2731 + "\n" + "y" * 20000
-1403 148 for newline in (None, "", "\r\n"):
-1418 149 with open(PATH, "w", encoding="utf-8", newline="") as f:
-1440 150 f.write(text)
-l 1436 1442
-1443 149 with open(PATH, "w", encoding="utf-8", newline="") as f:
-1446 151 with open(PATH, encoding="utf-8", newline=newline) as f:
-1468 152 print([len(line) for line in f])
-l 1463 1488
-1489 151 with open(PATH, encoding="utf-8", newline=newline) as f:
-1497 153 with open(PATH, encoding="utf-8", newline=newline) as f:
-1518 154 n = 0
-1520 155 part = f.read(1000)
-1524 156 while part:
-1527 157 n += len(part)
-1529 158 part = f.read(1000)
-1535 159 print(n)
-l 1514 1538
-1539 153 with open(PATH, encoding="utf-8", newline=newline) as f:
-f 1159 1542 134 line_ends
-1545 162 def positions() -> None:
-1568 163 put("héllo\nwörld\n€uro\nlast".encode())
-1601 164 with open(PATH, encoding="utf-8") as f:
-1624 165 print(f.tell(), f.read(2), f.tell(), repr(f.readline()), f.tell(), f.read(1), f.tell())
-1660 166 at = f.tell()
-1663 167 rest = f.read()
-1668 168 print(f.tell(), f.seek(at), f.read() == rest, f.seek(0, 1) == f.tell(), f.seek(0, 2), repr(f.read()))
-1702 169 f.seek(0)
-1706 170 for line in f:
-1712 171 try:
-1715 172 f.tell()
-l 1713 1717
-1720 174 fails("tell", e)
-l 1718 1722
+299 38 f.readline()
+l 297 301
+304 40 fails("readline", e)
+l 302 306
+307 37 try:
+308 41 try:
+312 42 f.write("ok" + chr(0xD800))
+l 309 320
+323 44 fails("surrogate", e)
+l 321 325
+326 41 try:
+328 45 print(f.seek(0, 2), f.closed)
+l 209 335
+336 26 with open(PATH, "w", encoding="utf-8") as f:
+338 46 print(f.closed, got())
+344 47 f.close()
+346 48 for what in ("write", "read", "flush", "tell", "readable", "with", "iterate"):
+354 49 try:
+357 50 if what == "write":
+358 51 f.write("x")
+360 52 elif what == "read":
+361 53 f.read()
+364 54 elif what == "flush":
+365 55 f.flush()
+367 56 elif what == "tell":
+368 57 f.tell()
+370 58 elif what == "readable":
+371 59 f.readable()
+373 60 elif what == "with":
+374 61 with f:
+l 374 375
+380 64 for line in f:
+386 65 print(line)
+393 64 for line in f:
+l 355 395
+398 67 fails(what, e)
+l 396 400
+401 49 try:
+406 68 with open(PATH, "a") as f:
+429 69 print(f.tell() > 0, f.write("end\n"))
+l 424 437
+438 68 with open(PATH, "a") as f:
+441 70 with open(PATH, "w", newline="\r\n") as f:
+464 71 print(f.write("a\nb\r\nc"), f.tell())
+l 459 473
+474 70 with open(PATH, "w", newline="\r\n") as f:
+476 72 print(got())
+482 73 with open(PATH, "w", newline="\r") as f:
+504 74 f.write("a\nb\n")
+l 500 506
+507 73 with open(PATH, "w", newline="\r") as f:
+509 75 print(got())
+515 76 with open(PATH, "w", newline="") as f:
+537 77 f.write("a\nb\r\n")
+l 533 539
+540 76 with open(PATH, "w", newline="") as f:
+542 78 print(got())
+f 152 546 25 writing
+549 81 def encodings() -> None:
+572 82 for encoding, errors in [("latin-1", "strict"), ("ascii", "replace"), ("ascii", "backslashreplace"), ("utf-8-sig", "strict"),
+600 84 with open(PATH, "w", encoding=encoding, errors=errors) as f:
+622 85 f.write("né\n")
+624 86 f.write("2é")
+l 618 626
+627 84 with open(PATH, "w", encoding=encoding, errors=errors) as f:
+629 87 print(encoding, errors, got())
+637 88 with open(PATH, encoding=encoding, errors=errors) as f:
+661 89 print(repr(f.read()), f.encoding, f.errors)
+l 656 670
+671 88 with open(PATH, encoding=encoding, errors=errors) as f:
+674 90 put(b"\xef\xbb\xbfmark\nnext")
+679 91 with open(PATH, encoding="utf-8-sig") as f:
+702 92 print(repr(f.readline()), f.tell(), repr(f.read()), f.seek(0), repr(f.read(2)))
+l 697 736
+737 91 with open(PATH, encoding="utf-8-sig") as f:
+740 93 with open(PATH, encoding="utf-8") as f:
+763 94 print(repr(f.readline()))
+l 758 771
+772 93 with open(PATH, encoding="utf-8") as f:
+775 95 with open(PATH, "a", encoding="utf-8-sig") as f:
+797 96 f.write("!")
+l 793 799
+800 95 with open(PATH, "a", encoding="utf-8-sig") as f:
+802 97 print(got())
+806 98 put(b"ok\nbad \xff here\n")
+814 99 with open(PATH) as f:
+836 100 try:
+840 101 print(f.read())
+l 837 846
+849 103 fails("decode", e)
+l 847 851
+852 100 try:
+l 832 853
+854 99 with open(PATH) as f:
+860 104 with open(PATH, encoding="ascii") as f:
+882 105 try:
+886 106 print(f.readline())
+l 883 891
+894 108 fails("decode", e)
+l 892 896
+897 105 try:
+l 878 898
+899 104 with open(PATH, encoding="ascii") as f:
+902 109 with open(PATH, errors="replace") as f:
+925 110 print(f.readlines())
+l 920 931
+932 109 with open(PATH, errors="replace") as f:
+935 111 with open(PATH, "rb") as b, io.TextIOWrapper(b, errors="surrogateescape") as f:
+976 112 print([ord(c) for c in f.read()])
+l 971 1002
+1003 111 with open(PATH, "rb") as b, io.TextIOWrapper(b, errors="surrogateescape") as f:
+l 954 1004
+1006 113 for encoding in ("nope", "utf-8"):
+1014 114 try:
+1018 115 open(PATH, encoding=encoding, newline="x")
+l 1015 1040
+1043 117 fails(encoding, e)
+l 1041 1045
+1046 114 try:
+1050 118 try:
+1054 119 open(PATH, encoding="nope")
+l 1051 1076
+1079 121 fails("nope", e)
+l 1077 1081
+1082 118 try:
+1083 122 try:
+1087 123 open(PATH, buffering=0)
+l 1084 1109
+1112 125 fails("unbuffered", e)
+l 1110 1114
+1115 122 try:
+1116 126 put(b"cut \xe2\x82")
+1124 127 with open(PATH) as f:
+1147 128 try:
+1151 129 print(f.read())
+l 1148 1157
+1160 131 fails("cut", e)
+l 1158 1162
+1163 128 try:
+l 1143 1164
+1165 127 with open(PATH) as f:
+f 550 1166 81 encodings
+1169 134 def line_ends() -> None:
+1188 135 put(b"a\r\nb\rc\nd\r\n\r\ne\r")
+1194 136 for newline in (None, "", "\n", "\r", "\r\n"):
+1215 137 with open(PATH, newline=newline) as f:
+1237 138 lines = f.readlines()
+l 1232 1241
+1242 137 with open(PATH, newline=newline) as f:
+1245 139 with open(PATH, newline=newline) as f:
+1267 140 print(repr(newline), lines, repr(f.read()), f.seek(0), repr(f.read(3)), repr(f.readline()), repr(f.readline(1)), repr(f.readline(20)))
+l 1262 1307
+1309 139 with open(PATH, newline=newline) as f:
+1312 141 with open(PATH, newline=newline) as f:
+1334 142 print([repr(f.readline(2)) for _ in range(9)])
+l 1329 1356
+1357 141 with open(PATH, newline=newline) as f:
+1360 143 put(b"one\r\n")
+1365 144 with open(PATH) as f:
+1388 145 print(f.newlines, f.read(), repr(f.newlines))
+l 1383 1406
+1407 144 with open(PATH) as f:
+1408 147 text = "x" * 8191 + "\r\n" + "é" * 4096 + "\r" + "€" * 2731 + "\n" + "y" * 20000
+1414 148 for newline in (None, "", "\r\n"):
+1429 149 with open(PATH, "w", encoding="utf-8", newline="") as f:
+1451 150 f.write(text)
+l 1447 1453
+1454 149 with open(PATH, "w", encoding="utf-8", newline="") as f:
+1457 151 with open(PATH, encoding="utf-8", newline=newline) as f:
+1479 152 print([len(line) for line in f])
+l 1474 1499
+1500 151 with open(PATH, encoding="utf-8", newline=newline) as f:
+1508 153 with open(PATH, encoding="utf-8", newline=newline) as f:
+1529 154 n = 0
+1531 155 part = f.read(1000)
+1535 156 while part:
+1538 157 n += len(part)
+1540 158 part = f.read(1000)
+1546 159 print(n)
+l 1525 1549
+1550 153 with open(PATH, encoding="utf-8", newline=newline) as f:
+f 1170 1553 134 line_ends
+1556 162 def positions() -> None:
+1579 163 put("héllo\nwörld\n€uro\nlast".encode())
+1612 164 with open(PATH, encoding="utf-8") as f:
+1635 165 print(f.tell(), f.read(2), f.tell(), repr(f.readline()), f.tell(), f.read(1), f.tell())
+1671 166 at = f.tell()
+1674 167 rest = f.read()
+1679 168 print(f.tell(), f.seek(at), f.read() == rest, f.seek(0, 1) == f.tell(), f.seek(0, 2), repr(f.read()))
+1713 169 f.seek(0)
+1717 170 for line in f:
 1723 171 try:
-1724 175 break
-1729 170 for line in f:
-1730 176 f.seek(7)
-1733 177 print(repr(f.readline()), f.tell())
-1745 178 for offset, whence in [(3, 1), (3, 2), (-1, 0), (0, 5)]:
-1760 179 try:
-1763 180 f.seek(offset, whence)
-l 1761 1765
-1768 182 fails("seek", e)
-l 1766 1770
+1726 172 f.tell()
+l 1724 1728
+1731 174 fails("tell", e)
+l 1729 1733
+1734 171 try:
+1735 175 break
+1740 170 for line in f:
+1741 176 f.seek(7)
+1744 177 print(repr(f.readline()), f.tell())
+1756 178 for offset, whence in [(3, 1), (3, 2), (-1, 0), (0, 5)]:
 1771 179 try:
-1774 183 try:
-1777 184 f.write("x")
-l 1775 1779
-1782 186 fails("write", e)
-l 1780 1784
+1774 180 f.seek(offset, whence)
+l 1772 1776
+1779 182 fails("seek", e)
+l 1777 1781
+1782 179 try:
 1785 183 try:
-1786 187 f.seek(0)
-1789 188 print(next(f), next(f, "none"), f.readlines(1), f.readlines(), next(f, "none"))
-l 1619 1823
-1824 164 with open(PATH, encoding="utf-8") as f:
-1825 189 put(b"a\r\nb\r\nc\n")
-1830 190 with open(PATH) as f:
-1853 191 print([(f.read(1), f.tell()) for _ in range(6)])
-l 1848 1878
-1879 190 with open(PATH) as f:
-1882 192 with open(PATH, "r+") as f:
-1905 193 print(repr(f.readline()), f.tell(), f.seek(0, 2), f.write("new\n"), f.seek(0), repr(f.read()), f.truncate(3), f.seek(0), repr(f.read()))
-l 1900 1957
-1958 192 with open(PATH, "r+") as f:
-1961 194 with open(PATH, "w+") as f:
-1984 195 print(f.write("0123456789"), f.seek(4), f.read(2), f.tell(), f.truncate(), f.seek(0), f.read())
-l 1979 2017
-2018 194 with open(PATH, "w+") as f:
-2021 196 with open(PATH, "a+") as f:
-2044 197 print(f.tell(), f.write("é"), f.tell(), f.seek(0), f.read())
-l 2039 2066
-2067 196 with open(PATH, "a+") as f:
-2070 198 with open(PATH, "x" if PATH == "" else "r") as f:
-2093 199 print(f.read(0) == "", f.read(-1), f.read(3) == "")
-l 2088 2112
-2113 198 with open(PATH, "x" if PATH == "" else "r") as f:
-f 1546 2114 162 positions
-2117 202 def memory() -> None:
-2136 203 s = io.StringIO("line 1\nline 2\nrest")
-2145 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
-2198 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
-2237 206 t = io.StringIO()
-2245 207 for i in range(5):
-2251 208 print("item", i, sep="=", file=t)
-2256 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
-l 2279 2288
-l 2289 2293
-2316 210 for newline in (None, "", "\n", "\r", "\r\n"):
-2332 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
-2339 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
-2367 213 try:
-2370 214 s.seek(-1)
-l 2368 2372
-2375 216 fails("seek", e)
-l 2373 2377
+1788 184 f.write("x")
+l 1786 1790
+1793 186 fails("write", e)
+l 1791 1795
+1796 183 try:
+1797 187 f.seek(0)
+1800 188 print(next(f), next(f, "none"), f.readlines(1), f.readlines(), next(f, "none"))
+l 1630 1834
+1835 164 with open(PATH, encoding="utf-8") as f:
+1836 189 put(b"a\r\nb\r\nc\n")
+1841 190 with open(PATH) as f:
+1864 191 print([(f.read(1), f.tell()) for _ in range(6)])
+l 1859 1889
+1890 190 with open(PATH) as f:
+1893 192 with open(PATH, "r+") as f:
+1916 193 print(repr(f.readline()), f.tell(), f.seek(0, 2), f.write("new\n"), f.seek(0), repr(f.read()), f.truncate(3), f.seek(0), repr(f.read()))
+l 1911 1968
+1969 192 with open(PATH, "r+") as f:
+1972 194 with open(PATH, "w+") as f:
+1995 195 print(f.write("0123456789"), f.seek(4), f.read(2), f.tell(), f.truncate(), f.seek(0), f.read())
+l 1990 2028
+2029 194 with open(PATH, "w+") as f:
+2032 196 with open(PATH, "a+") as f:
+2055 197 print(f.tell(), f.write("é"), f.tell(), f.seek(0), f.read())
+l 2050 2077
+2078 196 with open(PATH, "a+") as f:
+2081 198 with open(PATH, "x" if PATH == "" else "r") as f:
+2104 199 print(f.read(0) == "", f.read(-1), f.read(3) == "")
+l 2099 2123
+2124 198 with open(PATH, "x" if PATH == "" else "r") as f:
+f 1557 2125 162 positions
+2128 202 def memory() -> None:
+2147 203 s = io.StringIO("line 1\nline 2\nrest")
+2156 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
+2209 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
+2248 206 t = io.StringIO()
+2256 207 for i in range(5):
+2262 208 print("item", i, sep="=", file=t)
+2267 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
+l 2290 2299
+l 2300 2304
+2327 210 for newline in (None, "", "\n", "\r", "\r\n"):
+2343 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
+2350 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
 2378 213 try:
-2379 217 try:
-2382 218 s.seek(1, 1)
-l 2380 2384
-2387 220 fails("seek", e)
-l 2385 2389
+2381 214 s.seek(-1)
+l 2379 2383
+2386 216 fails("seek", e)
+l 2384 2388
+2389 213 try:
 2390 217 try:
-2391 221 try:
-2394 222 s.fileno()
-l 2392 2396
-2399 224 fails("fileno", e)
-l 2397 2401
+2393 218 s.seek(1, 1)
+l 2391 2395
+2398 220 fails("seek", e)
+l 2396 2400
+2401 217 try:
 2402 221 try:
-2403 225 with s:
-l 2403 2404
-2406 227 try:
-2409 228 s.getvalue()
-l 2407 2411
-2414 230 fails("closed", e)
-l 2412 2416
+2405 222 s.fileno()
+l 2403 2407
+2410 224 fails("fileno", e)
+l 2408 2412
+2413 221 try:
+2414 225 with s:
+l 2414 2415
 2417 227 try:
-2418 231 b = io.BytesIO()
-2422 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
-2434 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
-f 2118 2448 202 memory
-2451 236 def count(f: TextIO) -> int:
-2457 237 return sum(len(line) for line in f)
-l 2472 2482
-l 2483 2487
-f 2452 2490 236 count
-2493 240 def shout(f: IO[str], text: str) -> None:
-2501 241 f.write(text.upper() + "\n")
-f 2494 2505 240 shout
-2508 244 def main() -> None:
-2520 245 os.makedirs("build", exist_ok=True)
-2524 246 writing()
-2526 247 encodings()
-2528 248 line_ends()
-2530 249 positions()
-2532 250 memory()
-2534 251 put(b"ab\ncd\n")
-2540 252 with open(PATH) as f:
-2563 253 print(count(f), count(io.StringIO("xyz\n")))
-l 2558 2581
-2582 252 with open(PATH) as f:
-2584 254 shout(sys.stdout, "loud")
-2588 255 print("between")
-2591 256 sys.stdout.write("no newline;")
-2598 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
-2605 258 sys.stdout.buffer.write(b" bytes\n")
-2612 259 print("flushed", flush=True)
-2617 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
-2653 261 out = sys.stdout
-2656 262 print("to a name", file=out)
-2659 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
-2664 264 with open(PATH, newline="\r\n") as f:
-2687 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 2682 2706
-2707 264 with open(PATH, newline="\r\n") as f:
-2708 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
-2713 267 with open(PATH, newline="\r\n") as f:
-2736 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 2731 2755
-2756 267 with open(PATH, newline="\r\n") as f:
-2757 269 os.remove(PATH)
-f 2509 2760 244 main
-2763 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
-2769 4 import os
-2772 8 PATH = "build/io_text.tmp"
-2773 272 main()
-f 2764 2775 1 <module>
-2778 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+2420 228 s.getvalue()
+l 2418 2422
+2425 230 fails("closed", e)
+l 2423 2427
+2428 227 try:
+2429 231 b = io.BytesIO()
+2433 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
+2445 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
+f 2129 2459 202 memory
+2462 236 def count(f: TextIO) -> int:
+2468 237 return sum(len(line) for line in f)
+l 2483 2493
+l 2494 2498
+f 2463 2501 236 count
+2504 240 def shout(f: IO[str], text: str) -> None:
+2512 241 f.write(text.upper() + "\n")
+f 2505 2516 240 shout
+2519 244 def main() -> None:
+2531 245 os.makedirs("build", exist_ok=True)
+2535 246 writing()
+2537 247 encodings()
+2539 248 line_ends()
+2541 249 positions()
+2543 250 memory()
+2545 251 put(b"ab\ncd\n")
+2551 252 with open(PATH) as f:
+2574 253 print(count(f), count(io.StringIO("xyz\n")))
+l 2569 2592
+2593 252 with open(PATH) as f:
+2595 254 shout(sys.stdout, "loud")
+2599 255 print("between")
+2602 256 sys.stdout.write("no newline;")
+2609 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
+2616 258 sys.stdout.buffer.write(b" bytes\n")
+2623 259 print("flushed", flush=True)
+2628 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
+2664 261 out = sys.stdout
+2667 262 print("to a name", file=out)
+2670 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
+2675 264 with open(PATH, newline="\r\n") as f:
+2698 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 2693 2717
+2718 264 with open(PATH, newline="\r\n") as f:
+2719 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
+2724 267 with open(PATH, newline="\r\n") as f:
+2747 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 2742 2766
+2767 267 with open(PATH, newline="\r\n") as f:
+2768 269 os.remove(PATH)
+f 2520 2771 244 main
+2774 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+2780 4 import os
+2783 8 PATH = "build/io_text.tmp"
+2784 272 main()
+f 2775 2786 1 <module>
+2789 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""

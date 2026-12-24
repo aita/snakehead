@@ -46,7 +46,8 @@ void show(snakehead::str name, snakehead::fn<snakehead::str()> f)
     static constexpr snakehead::Function fn_{"show", "int_big_conversions.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(f), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(f), snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::try_(
@@ -66,9 +67,20 @@ void show(snakehead::str name, snakehead::fn<snakehead::str()> f)
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(name, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L22: print(name, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(22);
+            snakehead::shadow::safe_point();
+            snakehead::print(name, snk_u, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, name);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
@@ -177,7 +189,7 @@ snakehead::str in_finally()
     snakehead::str result = {};
     bool returning = false;
     double y;
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::try_(
         [&] {
@@ -200,16 +212,22 @@ snakehead::str in_finally()
             SNK_PASS
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::shadow::root<0>(snk_roots_,
-                                       result = snakehead::format("caught ", snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L64: return f"caught {e}"
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(64);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<0>(snk_roots_, result = snakehead::format("caught ", tmp_1));
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
             returning = true;
         }));
-    snakehead::expect_none_left();
+    SNK_PASS
     if (returning)
         return result;
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return snakehead::to_str(y);
 }
 

@@ -77,5 +77,5 @@ f 764 792 66 tried
 960 83 problems: list[Problem] = [Problem("p"), Named("n")]
 971 84 for p in problems:
 981 85 print(repr(p.of("x")))
-f 796 993 1 <module>
-996 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
+f 796 992 1 <module>
+995 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]

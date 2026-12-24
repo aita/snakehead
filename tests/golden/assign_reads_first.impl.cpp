@@ -185,7 +185,7 @@ void divided(bool p, snakehead::Int zero)
     SNK_FRAME(void);
     SNK_ENTER();
     bool q = p;
-    SNK_ROOTS(depth_.context(), decltype(zero));
+    SNK_ROOTS(depth_.context(), decltype(zero), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, zero);
     snakehead::try_(
         [&] {
@@ -199,7 +199,14 @@ void divided(bool p, snakehead::Int zero)
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e), p);
+            // L74: print(e, p)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(74);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1, p);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(74);
             snakehead::shadow::safe_point();
         }));
@@ -222,7 +229,14 @@ void divided(bool p, snakehead::Int zero)
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e), p);
+            // L80: print(e, p)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(80);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2, p);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(80);
             snakehead::shadow::safe_point();
         }));

@@ -11,7 +11,7 @@ class B: heap
   def __bool__() -> bool: noalloc
 class Raises: heap
   def __index__() -> int: may raise ValueError, RecursionError; noalloc
-def t(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise UnicodeEncodeError, RecursionError; may allocate; escapes f, _dyn_a, _dyn_k
+def t(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes f, _dyn_a, _dyn_k
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, BufferError, MemoryError, KeyboardInterrupt; may allocate
 class Grow: heap
   field b: Any

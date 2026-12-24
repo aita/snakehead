@@ -102,6 +102,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_22_8 = snakehead::exception_str(e);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_22_8);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
             snakehead::print("OverflowError:", snk_h_print_text1_22_8, snk_h_print_arg2_22_8);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_22_8);

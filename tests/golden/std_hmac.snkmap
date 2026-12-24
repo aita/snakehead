@@ -214,12 +214,12 @@ g 188
 293 30 print(hmac.digest(b"k", b"m", "MD5").hex())
 302 31 print("no error")
 l 273 303
-306 33 print(type(e).__name__, e)
-l 304 309
-310 22 try:
-f 23 313 7 main
-316 3 import hashlib
-324 4 import hmac
-326 36 main()
-f 317 328 1 <module>
-331 3 import hashlib
+307 33 print(type(e).__name__, e)
+l 304 315
+316 22 try:
+f 23 319 7 main
+322 3 import hashlib
+330 4 import hmac
+332 36 main()
+f 323 334 1 <module>
+337 3 import hashlib

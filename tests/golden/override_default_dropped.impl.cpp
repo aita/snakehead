@@ -110,7 +110,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<D> d_obj;
@@ -143,7 +144,14 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            // L23: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(23);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }));
@@ -159,7 +167,14 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            // L27: print("TypeError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(27);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
@@ -175,7 +190,14 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            // L31: print("TypeError:", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_3);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));

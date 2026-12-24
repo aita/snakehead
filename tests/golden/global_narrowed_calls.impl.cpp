@@ -269,7 +269,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("AE", snakehead::exception_str(e));
+                    // L104: print("AE", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(104);
+                    snakehead::print("AE", tmp_1);
                     SNK_CHECK(104);
                 }));
             SNK_PASS

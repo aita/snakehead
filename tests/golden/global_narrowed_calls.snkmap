@@ -78,8 +78,8 @@ f 209 232 89 a7
 258 101 try:
 262 102 print(f())
 l 259 269
-272 104 print("AE", e)
-l 270 274
-275 101 try:
-f 236 278 1 <module>
-281 15 cur: N | None = None
+273 104 print("AE", e)
+l 270 277
+278 101 try:
+f 236 281 1 <module>
+284 15 cur: N | None = None

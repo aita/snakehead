@@ -11,7 +11,7 @@ class Pair: value dataclass frozen
   field a: int
   field b: int
   dataclass eq hash repr; init(a: int, b: int)
-def attempt(k: int, key: Key) -> str: may raise IndexError, RecursionError; may allocate; escapes key
+def attempt(k: int, key: Key) -> str: may raise IndexError, ValueError, RecursionError; may allocate; escapes key
 def fail(start: Event, out: list[str]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
 def work(start: Event, first: int, out: list[str]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate
 def main() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate

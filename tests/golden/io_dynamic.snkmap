@@ -2278,23 +2278,23 @@ f 27 73 7 write
 84 12 return open(p).read()
 f 77 113 11 read
 116 15 def attempt(p, mode):
-129 16 try:
-133 17 open(p, mode)
-l 130 160
-162 19 return str(e)
-l 161 166
-167 16 try:
-171 20 return "opened"
-f 117 172 15 attempt
-175 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
-186 4 import os
-189 0 
-191 23 os.makedirs("build", exist_ok=True)
-194 24 place = "build/io_dynamic.tmp"
-197 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-234 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-262 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-295 28 os.remove(place)
-303 29 print(os.path.exists(place))
-f 176 335 1 <module>
-338 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+130 16 try:
+134 17 open(p, mode)
+l 131 161
+165 19 return str(e)
+l 162 174
+175 16 try:
+179 20 return "opened"
+f 117 180 15 attempt
+183 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+194 4 import os
+197 0 
+199 23 os.makedirs("build", exist_ok=True)
+202 24 place = "build/io_dynamic.tmp"
+205 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
+242 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+270 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+303 28 os.remove(place)
+311 29 print(os.path.exists(place))
+f 184 343 1 <module>
+346 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

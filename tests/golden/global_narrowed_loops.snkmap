@@ -118,15 +118,15 @@ f 344 378 136 k
 406 93 try:
 410 94 print(fn(1), fn(2))
 l 407 424
-427 96 print(er)
-l 425 429
-430 93 try:
-433 149 for fn in [g, h, k]:
-444 150 try:
-448 151 print(fn(1))
-l 445 455
-458 153 print(er)
-l 456 460
-461 150 try:
-f 382 464 1 <module>
-467 15 cur: N | None = None
+428 96 print(er)
+l 425 432
+433 93 try:
+436 149 for fn in [g, h, k]:
+447 150 try:
+451 151 print(fn(1))
+l 448 458
+462 153 print(er)
+l 459 466
+467 150 try:
+f 382 470 1 <module>
+473 15 cur: N | None = None

@@ -43,64 +43,64 @@ f 200 217 26 __repr__
 240 37 try:
 244 38 print(f())
 l 241 253
-256 40 print(type(e).__name__, e)
-l 254 260
-261 37 try:
-f 234 262 36 t
-264 45 t(lambda: f)
-274 46 t(lambda: setattr(f, "a", 9))
-f 275 287 46 <lambda>
-294 47 t(lambda: f)
-304 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-f 305 356 48 <lambda>
-363 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-f 364 403 49 <lambda>
-410 50 t(lambda: M(1, [2]) == (1, [2]))
-f 411 421 50 <lambda>
-425 51 t(lambda: hash([M(1, [2])][0]))
-f 426 438 51 <lambda>
-442 52 t(lambda: m < (1, 3))
-f 443 453 52 <lambda>
-460 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-f 461 473 53 <lambda>
-480 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-f 481 491 54 <lambda>
-496 43 def main():
-513 44 f, m, q = [F(3), M(1), Q(5)]
-544 45 t(lambda: f)
-g 546
-547 45 t(lambda: f)
-553 46 t(lambda: setattr(f, "a", 9))
-g 555
-556 46 t(lambda: setattr(f, "a", 9))
-562 47 t(lambda: f)
-g 564
-565 47 t(lambda: f)
-571 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-g 573
-574 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-580 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-g 582
-583 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-589 50 t(lambda: M(1, [2]) == (1, [2]))
-g 591
-592 50 t(lambda: M(1, [2]) == (1, [2]))
-598 51 t(lambda: hash([M(1, [2])][0]))
-g 600
-601 51 t(lambda: hash([M(1, [2])][0]))
-607 52 t(lambda: m < (1, 3))
-g 609
-610 52 t(lambda: m < (1, 3))
-616 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-g 618
-619 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-625 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 627
-628 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-f 497 648 43 main
-651 0 
-660 15 class M(NamedTuple):
-663 26 class Q(NamedTuple):
-665 57 main()
-f 652 667 1 <module>
-670 0 
+257 40 print(type(e).__name__, e)
+l 254 271
+272 37 try:
+f 234 273 36 t
+275 45 t(lambda: f)
+285 46 t(lambda: setattr(f, "a", 9))
+f 286 298 46 <lambda>
+305 47 t(lambda: f)
+315 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+f 316 367 48 <lambda>
+374 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+f 375 414 49 <lambda>
+421 50 t(lambda: M(1, [2]) == (1, [2]))
+f 422 432 50 <lambda>
+436 51 t(lambda: hash([M(1, [2])][0]))
+f 437 449 51 <lambda>
+453 52 t(lambda: m < (1, 3))
+f 454 464 52 <lambda>
+471 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+f 472 484 53 <lambda>
+491 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 492 502 54 <lambda>
+507 43 def main():
+524 44 f, m, q = [F(3), M(1), Q(5)]
+555 45 t(lambda: f)
+g 557
+558 45 t(lambda: f)
+564 46 t(lambda: setattr(f, "a", 9))
+g 566
+567 46 t(lambda: setattr(f, "a", 9))
+573 47 t(lambda: f)
+g 575
+576 47 t(lambda: f)
+582 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+g 584
+585 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+591 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+g 593
+594 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+600 50 t(lambda: M(1, [2]) == (1, [2]))
+g 602
+603 50 t(lambda: M(1, [2]) == (1, [2]))
+609 51 t(lambda: hash([M(1, [2])][0]))
+g 611
+612 51 t(lambda: hash([M(1, [2])][0]))
+618 52 t(lambda: m < (1, 3))
+g 620
+621 52 t(lambda: m < (1, 3))
+627 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+g 629
+630 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+636 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 638
+639 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 508 659 43 main
+662 0 
+671 15 class M(NamedTuple):
+674 26 class Q(NamedTuple):
+676 57 main()
+f 663 678 1 <module>
+681 0 

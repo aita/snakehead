@@ -781,36 +781,36 @@ f 121 150 21 __repr__
 568 83 print(dict_of.popitem(), dict_of.popitem())
 584 84 print(dict_of.popitem())
 l 562 594
-597 86 print("KeyError", e)
-l 595 600
-601 81 try:
-604 88 print(N(deque()), N(deque([N(deque())])))
-649 89 print(Tree(1, [Tree(2, [])]))
-658 90 m = M()
-662 91 m.q.append(m)
-664 92 m.d["m"] = m
-666 93 m.o["m"] = m
-669 94 print(m.q)
-676 95 m.which = 1
-678 96 print(m.d)
-685 97 m.which = 2
-687 98 print(m.o)
-694 100 d.default_factory = None
-705 101 print(d)
-712 102 d.default_factory = int
-722 103 print(d, d["new"])
-733 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
-744 105 print(other)
-751 106 d.default_factory = one
-760 107 made: Callable[[], int] | None = d.default_factory
-763 108 print(made is None, d["newer"])
-770 109 d.default_factory = other.default_factory
-829 110 print(d, d.copy())
-839 112 x = Counter(a=2, b=-3, c=0)
-849 113 print(+x, -x, x)
-866 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
-f 210 951 42 main
-954 4 from collections import Counter, OrderedDict, defaultdict, deque
-959 117 main()
-f 955 962 1 <module>
-965 4 from collections import Counter, OrderedDict, defaultdict, deque
+598 86 print("KeyError", e)
+l 595 607
+608 81 try:
+611 88 print(N(deque()), N(deque([N(deque())])))
+656 89 print(Tree(1, [Tree(2, [])]))
+665 90 m = M()
+669 91 m.q.append(m)
+671 92 m.d["m"] = m
+673 93 m.o["m"] = m
+676 94 print(m.q)
+683 95 m.which = 1
+685 96 print(m.d)
+692 97 m.which = 2
+694 98 print(m.o)
+701 100 d.default_factory = None
+712 101 print(d)
+719 102 d.default_factory = int
+729 103 print(d, d["new"])
+740 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
+751 105 print(other)
+758 106 d.default_factory = one
+767 107 made: Callable[[], int] | None = d.default_factory
+770 108 print(made is None, d["newer"])
+777 109 d.default_factory = other.default_factory
+836 110 print(d, d.copy())
+846 112 x = Counter(a=2, b=-3, c=0)
+856 113 print(+x, -x, x)
+873 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
+f 210 958 42 main
+961 4 from collections import Counter, OrderedDict, defaultdict, deque
+966 117 main()
+f 962 969 1 <module>
+972 4 from collections import Counter, OrderedDict, defaultdict, deque

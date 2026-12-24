@@ -22,9 +22,9 @@ f 49 96 16 run
 111 25 try:
 114 26 run(c, ["name"])
 l 112 116
-119 28 print(e)
-l 117 122
-123 25 try:
-127 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-156 30 print(handlers["n"]())
-f 100 163 22 main
+120 28 print(e)
+l 117 129
+130 25 try:
+134 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
+163 30 print(handlers["n"]())
+f 100 170 22 main

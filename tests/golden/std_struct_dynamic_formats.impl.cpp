@@ -261,7 +261,7 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::str, snakehead::Any,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::Any f = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<0>(snk_roots_, f);
     SNK_CHECK(14);
@@ -372,21 +372,25 @@ void main()
                                                                                                 {f}));
                             snakehead::shadow::root<16>(snk_roots_, tmp_12);
                             SNK_CHECK(20);
-                            snakehead::print(tmp_12,
-                                             snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e));
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<17>(snk_roots_, snk_u);
+                            snakehead::str tmp_13 = snakehead::exception_str(e);
+                            SNK_CHECK(20);
+                            snakehead::print(tmp_12, snk_u, tmp_13);
+                            snakehead::shadow::root<17>(snk_roots_, snk_u);
                             snakehead::shadow::root<16>(snk_roots_, tmp_12);
+                            snakehead::shadow::unroot<17>(snk_roots_);
                             snakehead::shadow::unroot<16>(snk_roots_);
                             SNK_CHECK(20);
                         }),
                         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
                             SNK_FRAME(void);
                             // L22: print(repr(f), "TypeError")
-                            snakehead::str tmp_13 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
+                            snakehead::str tmp_14 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                                 "",
                                                                                                 {f}));
                             SNK_CHECK(22);
-                            snakehead::print(tmp_13, "TypeError");
+                            snakehead::print(tmp_14, "TypeError");
                             SNK_CHECK(22);
                         }));
                     SNK_PASS

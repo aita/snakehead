@@ -274,73 +274,73 @@ file threads_thread.impl.cpp threads_thread.py
 f 24 37 7 __init__
 40 11 def run(self) -> None:
 46 12 self.said.append(f"{self.ident == get_ident()} {self.is_alive()}")
-56 13 try:
-59 14 self.join()
-l 57 61
-63 16 self.said.append(str(e))
-l 62 65
-66 13 try:
-f 41 67 11 run
-86 19 def nothing() -> None:
-89 23 def one(x: str) -> None:
-92 27 def said(e: BaseException) -> str:
-99 29 return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
-f 93 102 27 said
-105 32 def main() -> None:
-129 33 for _ in range(50):
-135 34 s = Selfish()
-138 35 assert s.ident is None and not s.is_alive()
-142 36 s.start()
-144 37 s.join()
-146 38 assert s.said == ["True True", "cannot join current thread"], str(s.said)
-154 40 lock = Lock()
-157 41 a = Thread(target=nothing, name="")
-170 42 b = Thread(target=one, args=("x",), name="mine")
-182 43 c = Thread(target=last_part, args=("x",))
-193 44 b.name += "!"
-197 45 print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
-223 47 big = 1e30
-224 48 a.start()
-243 49 for timeout in (big, float("nan"), float("inf")):
-255 50 try:
-258 51 a.join(timeout)
-l 256 260
-264 53 print(said(e))
-l 261 268
-269 50 try:
-270 54 try:
-273 55 lock.acquire(True, timeout)
-l 271 275
-279 57 print(said(e))
-l 276 283
-284 54 try:
-285 58 try:
-288 59 RLock().acquire(True, timeout)
-l 286 290
-294 61 print(said(e))
-l 291 298
-299 58 try:
-300 62 try:
-303 63 Event().wait(timeout)
-l 301 306
-310 65 print(said(e))
-l 307 314
-315 62 try:
-318 66 a.join(-5.0)
-321 67 try:
-324 68 lock.acquire(False, big)
-l 322 326
-330 70 print(said(e))
-l 327 335
-336 67 try:
-337 71 cond = Condition(lock)
-343 72 with cond:
-346 73 print(cond.wait(0.001), lock.locked())
-l 343 351
-352 72 with cond:
-353 74 print(lock.locked())
-f 106 356 32 main
-359 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
-f 360 366 1 <module>
-380 32 def main() -> None:
-385 78 main()
+57 13 try:
+60 14 self.join()
+l 58 62
+66 16 self.said.append(str(e))
+l 63 73
+74 13 try:
+f 41 75 11 run
+94 19 def nothing() -> None:
+97 23 def one(x: str) -> None:
+100 27 def said(e: BaseException) -> str:
+106 29 return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
+f 101 129 27 said
+132 32 def main() -> None:
+156 33 for _ in range(50):
+162 34 s = Selfish()
+165 35 assert s.ident is None and not s.is_alive()
+169 36 s.start()
+171 37 s.join()
+173 38 assert s.said == ["True True", "cannot join current thread"], str(s.said)
+181 40 lock = Lock()
+184 41 a = Thread(target=nothing, name="")
+197 42 b = Thread(target=one, args=("x",), name="mine")
+209 43 c = Thread(target=last_part, args=("x",))
+220 44 b.name += "!"
+224 45 print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
+250 47 big = 1e30
+251 48 a.start()
+270 49 for timeout in (big, float("nan"), float("inf")):
+282 50 try:
+285 51 a.join(timeout)
+l 283 287
+291 53 print(said(e))
+l 288 295
+296 50 try:
+297 54 try:
+300 55 lock.acquire(True, timeout)
+l 298 302
+306 57 print(said(e))
+l 303 310
+311 54 try:
+312 58 try:
+315 59 RLock().acquire(True, timeout)
+l 313 317
+321 61 print(said(e))
+l 318 325
+326 58 try:
+327 62 try:
+330 63 Event().wait(timeout)
+l 328 333
+337 65 print(said(e))
+l 334 341
+342 62 try:
+345 66 a.join(-5.0)
+348 67 try:
+351 68 lock.acquire(False, big)
+l 349 353
+357 70 print(said(e))
+l 354 362
+363 67 try:
+364 71 cond = Condition(lock)
+370 72 with cond:
+373 73 print(cond.wait(0.001), lock.locked())
+l 370 378
+379 72 with cond:
+380 74 print(lock.locked())
+f 133 383 32 main
+386 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
+f 387 393 1 <module>
+407 32 def main() -> None:
+412 78 main()

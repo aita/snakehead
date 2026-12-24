@@ -3,9 +3,9 @@ module contextlib_contextmanager (contextlib_contextmanager.py)
 imports contextlib
 def _contextmanager_tag_2(name: str) -> Generator[str, None, None]: generator; may raise UnicodeEncodeError, RecursionError; may allocate; escapes name
 def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
-def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise UnicodeEncodeError, RecursionError; may allocate; escapes kinds
+def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes kinds
 def swallow(kinds: tuple[str, ...]) -> _GeneratorContextManagerNone: may raise RecursionError; may allocate; escapes kinds
-def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
 def reraise() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_replace() -> Generator[int, None, None]: generator; may raise KeyError, RecursionError; noalloc
 def replace() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
@@ -36,11 +36,11 @@ class Account: heap
   def transaction(amount: int) -> _GeneratorContextManager[int]: may raise RecursionError; may allocate; escapes self, amount
 def inside() -> Generator[str, None, None]: generator; may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def returns() -> int: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def show(e: BaseException) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def show(e: BaseException) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise ValueError, RecursionError; may allocate; escapes self, amount
 def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes prefix, n
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-cpp-interface aeae6ef2af3e6ecea7b0de0da9f438ea
+cpp-interface d066accd410295981b457100d69a4677

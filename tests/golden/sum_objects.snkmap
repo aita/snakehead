@@ -57,9 +57,9 @@ f 169 231 67 over
 490 61 try:
 494 62 sum([Strict()], Strict())
 l 491 508
-511 64 print(e)
-l 509 514
-515 61 try:
-517 74 print(over(vs, V(0)))
-f 235 526 1 <module>
-529 46 vs = [V(1), V(2), V(3)]
+512 64 print(e)
+l 509 521
+522 61 try:
+524 74 print(over(vs, V(0)))
+f 235 533 1 <module>
+536 46 vs = [V(1), V(2), V(3)]

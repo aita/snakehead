@@ -53,26 +53,26 @@ f 85 103 27 wide
 150 40 return str(i64(round(x)))
 159 41 return str(u16(int(x)))
 l 116 165
-167 43 return type(e).__name__ + ": " + str(e)
-l 166 170
-172 32 try:
-f 107 175 31 failing
-178 46 def values() -> list[float]:
-183 47 out = [0.0, -0.0, 0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 0.49999999999999994, 127.5, 128.0, 255.5, 32767.5, 65535.9]
-205 48 for power in [31, 32, 52, 53, 62, 63, 64, 65, 100, 1000]:
-227 49 p = 2.0**power
-233 50 out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
-244 51 out += [1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0]
-248 52 return out + [-x for x in out]
-f 179 256 46 values
-259 56 def main() -> None:
-265 57 print(cell(-1.0, 16.0), cell(33.0, 16.0), cell(1e30, 1.0))
-278 58 for x in values():
-285 59 print(x, signed(x), unsigned(x), wide(x))
-294 60 for how in range(5):
-301 61 print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
-f 260 325 56 main
-328 6 import math
-f 329 335 1 <module>
-352 56 def main() -> None:
-357 65 main()
+169 43 return type(e).__name__ + ": " + str(e)
+l 166 182
+183 32 try:
+f 107 185 31 failing
+188 46 def values() -> list[float]:
+193 47 out = [0.0, -0.0, 0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 0.49999999999999994, 127.5, 128.0, 255.5, 32767.5, 65535.9]
+215 48 for power in [31, 32, 52, 53, 62, 63, 64, 65, 100, 1000]:
+237 49 p = 2.0**power
+243 50 out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
+254 51 out += [1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0]
+258 52 return out + [-x for x in out]
+f 189 266 46 values
+269 56 def main() -> None:
+275 57 print(cell(-1.0, 16.0), cell(33.0, 16.0), cell(1e30, 1.0))
+288 58 for x in values():
+295 59 print(x, signed(x), unsigned(x), wide(x))
+304 60 for how in range(5):
+311 61 print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
+f 270 335 56 main
+338 6 import math
+f 339 345 1 <module>
+362 56 def main() -> None:
+367 65 main()

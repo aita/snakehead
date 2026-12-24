@@ -356,7 +356,8 @@ void main()
               snakehead::Future<snakehead::Int>*, snakehead::str, snakehead::tuple_of<double>,
               snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>>,
               snakehead::Future<snakehead::str>*, snakehead::str,
-              snakehead::Future<snakehead::Int>*, snakehead::Future<snakehead::Int>*);
+              snakehead::Future<snakehead::Int>*, snakehead::str,
+              snakehead::Future<snakehead::Int>*);
     snakehead::Executor* snk_h_executor_62_9 = snakehead::make_executor(3);
     snakehead::shadow::root<0>(snk_roots_, snk_h_executor_62_9);
     SNK_CHECK(62);
@@ -567,7 +568,14 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             SNK_FRAME(void);
-            snakehead::print("after shutdown:", snakehead::exception_str(err));
+            // L95: print("after shutdown:", err)
+            snakehead::str tmp_8 = snakehead::exception_str(err);
+            snakehead::shadow::root<23>(snk_roots_, tmp_8);
+            SNK_CHECK(95);
+            snakehead::shadow::safe_point();
+            snakehead::print("after shutdown:", tmp_8);
+            snakehead::shadow::root<23>(snk_roots_, tmp_8);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(95);
             snakehead::shadow::safe_point();
         }));
@@ -575,10 +583,10 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     snakehead::Future<snakehead::Int>* kept = f;
-    snakehead::shadow::root<23>(snk_roots_, kept);
+    snakehead::shadow::root<24>(snk_roots_, kept);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(kept->done());
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

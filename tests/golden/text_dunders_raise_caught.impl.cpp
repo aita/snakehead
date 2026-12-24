@@ -309,6 +309,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "text_dunders_raise_caught.py", 71};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     for (std::int64_t k = 0; k < 19; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
@@ -324,8 +325,14 @@ void main()
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
                     snakehead::print();
-                    snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L77: print(k, type(e).__name__, e)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<0>(snk_roots_, snk_u);
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(77);
+                    snakehead::print(k, snk_u, tmp_1);
+                    snakehead::shadow::root<0>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<0>(snk_roots_);
                     SNK_CHECK(77);
                 }));
             SNK_PASS

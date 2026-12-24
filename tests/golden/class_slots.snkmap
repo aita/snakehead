@@ -67,10 +67,10 @@ f 248 267 88 __init__
 419 102 raise Err(4)
 l 416 424
 428 104 print(e, e.code, e.extra)
-l 425 443
-444 101 try:
-f 286 445 94 main
-448 2 from abc import ABC, abstractmethod
-453 107 main()
-f 449 456 1 <module>
-459 2 from abc import ABC, abstractmethod
+l 425 444
+445 101 try:
+f 286 446 94 main
+449 2 from abc import ABC, abstractmethod
+454 107 main()
+f 450 457 1 <module>
+460 2 from abc import ABC, abstractmethod

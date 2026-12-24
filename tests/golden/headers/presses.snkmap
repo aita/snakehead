@@ -93,41 +93,41 @@ f 1073 1083 112 <lambda>
 1256 113 print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
 f 1090 1268 102 spreads
 1271 116 def errors() -> None:
-1276 117 try:
-1280 118 print(find("a", "", "b"))
-l 1277 1288
-1291 120 print("ValueError:", e)
-l 1289 1294
-1295 117 try:
-1296 121 try:
-1300 122 print(sum(1, 2, 2**70))
-l 1297 1308
-1311 124 print("OverflowError:", e)
-l 1309 1314
-1315 121 try:
-1316 125 try:
-1320 126 print(sum(1, *[2**70, 1]))
-l 1317 1328
-1331 128 print("OverflowError:", e)
-l 1329 1334
-1335 125 try:
-1337 129 print(sum(1, 2**62))
-f 1272 1344 116 errors
-1348 132 def derived() -> None:
-1353 134 c = Controls()
-1354 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
-1382 136 for more in (0, 20):
-1390 137 combos += [Combo(["up"]) for _ in range(more)]
-1443 138 best = c.longest(*combos)
-1449 139 print(best is combos[1], best.text() if best is not None else "none")
-1473 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
-1497 141 print(best.text() if best is not None else "none")
-f 1349 1523 132 derived
-1526 144 def main() -> None:
-1531 145 buttons()
-1534 146 constructors()
-1536 147 numbers()
-1538 148 derived()
-1540 149 spreads()
-1542 150 errors()
-f 1527 1544 144 main
+1277 117 try:
+1281 118 print(find("a", "", "b"))
+l 1278 1289
+1293 120 print("ValueError:", e)
+l 1290 1302
+1303 117 try:
+1304 121 try:
+1308 122 print(sum(1, 2, 2**70))
+l 1305 1316
+1320 124 print("OverflowError:", e)
+l 1317 1329
+1330 121 try:
+1331 125 try:
+1335 126 print(sum(1, *[2**70, 1]))
+l 1332 1343
+1347 128 print("OverflowError:", e)
+l 1344 1356
+1357 125 try:
+1359 129 print(sum(1, 2**62))
+f 1272 1366 116 errors
+1370 132 def derived() -> None:
+1375 134 c = Controls()
+1376 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
+1404 136 for more in (0, 20):
+1412 137 combos += [Combo(["up"]) for _ in range(more)]
+1465 138 best = c.longest(*combos)
+1471 139 print(best is combos[1], best.text() if best is not None else "none")
+1495 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+1519 141 print(best.text() if best is not None else "none")
+f 1371 1545 132 derived
+1548 144 def main() -> None:
+1553 145 buttons()
+1556 146 constructors()
+1558 147 numbers()
+1560 148 derived()
+1562 149 spreads()
+1564 150 errors()
+f 1549 1566 144 main

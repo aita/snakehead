@@ -199,7 +199,7 @@ snk_h_type_time* snk_h_type_time::fromisoformat(snakehead::str time_string)
     SNK_ROOTS(snakehead::ctx(), decltype(time_string), snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*,
               std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snk_h_type_tzinfo*, bool>);
+              snk_h_type_tzinfo*, bool>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, time_string);
     snakehead::str text = time_string.startswith("T") ? time_string.slice(1,
                                                                           snakehead::len(time_string)) : time_string;
@@ -236,11 +236,17 @@ snk_h_type_time* snk_h_type_time::fromisoformat(snakehead::str time_string)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_LIB_FRAME(void);
-            if (snakehead::exception_str(e) == "Invalid isoformat string") {
+            // L1286: if str(e) == "Invalid isoformat string":
+            //            raise ValueError(f"Invalid isoformat string: {time_string!r}")
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(1286);
+            if (tmp_1 == "Invalid isoformat string") {
                 // L1287: raise ValueError(f"Invalid isoformat string: {time_string!r}")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(time_string)))),
                           1287);
             }
+            snakehead::shadow::unroot<8>(snk_roots_);
             // L1288: raise
             snakehead::raise(e);
             SNK_PASS
@@ -2293,8 +2299,8 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
               snakehead::Int, snakehead::Int, std::tuple<snakehead::Int, snakehead::Int,
               snakehead::Int>, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snk_h_type_tzinfo*, std::tuple<snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snk_h_type_tzinfo*, bool>, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::Int, snk_h_type_tzinfo*, bool>, snakehead::str,
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, date_string);
     if (snakehead::len(date_string) < 7) {
         // L1638: raise ValueError(f"Invalid isoformat string: {date_string!r}")
@@ -2386,11 +2392,17 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_LIB_FRAME(void);
-            if (snakehead::exception_str(e) == "Invalid isoformat string") {
+            // L1652: if str(e) == "Invalid isoformat string":
+            //            raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_1);
+            SNK_CHECK(1652);
+            if (tmp_1 == "Invalid isoformat string") {
                 // L1653: raise ValueError(f"Invalid isoformat string: {date_string!r}")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid isoformat string: ", snakehead::repr(date_string)))),
                           1653);
             }
+            snakehead::shadow::unroot<13>(snk_roots_);
             // L1654: raise
             snakehead::raise(e);
             SNK_PASS
@@ -2401,16 +2413,16 @@ datetime* datetime::fromisoformat(snakehead::str date_string)
     if ((next_day || hour == 24) && m <= 12) {
         // L1658: dim = _days_in_month(y, m) if m else 0
         snakehead::Int value_1;
-        snakehead::shadow::root<13>(snk_roots_, value_1);
+        snakehead::shadow::root<14>(snk_roots_, value_1);
         if (m != 0) {
             snakehead::Int _days_in_month_1 = ::snk::datetime::_days_in_month(y, m);
             SNK_CHECK(1658);
-            snakehead::shadow::root<13>(snk_roots_, value_1 = _days_in_month_1);
+            snakehead::shadow::root<14>(snk_roots_, value_1 = _days_in_month_1);
         } else {
-            snakehead::shadow::root<13>(snk_roots_, value_1 = snakehead::Int(0));
+            snakehead::shadow::root<14>(snk_roots_, value_1 = snakehead::Int(0));
         }
         snakehead::Int dim = value_1;
-        snakehead::shadow::root<14>(snk_roots_, dim);
+        snakehead::shadow::root<15>(snk_roots_, dim);
         if (d <= dim) {
             if (!next_day) {
                 // L1661: raise ValueError(_HOUR_24)

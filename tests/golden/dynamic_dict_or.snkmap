@@ -26,43 +26,43 @@ f 104 141 23 __eq__
 157 33 LOG.clear()
 f 145 162 31 show
 165 36 def main():
-182 37 a = {1: 2, "x": 3}
-210 38 b = {3: 4, 1: 5}
-215 39 print(a | b, b | a, a, b, a | a)
-235 40 try:
-239 41 print(a | 3)
-l 236 249
-252 43 print(err)
-l 250 255
-256 40 try:
-258 44 d = {K(1): 1, K(5): 5, K(2): 2}
-284 45 e = {K(5): 6, K(7): 7}
-301 46 show("made", d)
-305 47 show("|", d | e)
-315 48 show("pop", d.pop(K(5)))
-330 49 show("pop default", d.pop(K(9), None))
-346 50 show("setdefault", d.setdefault(K(6), 0))
-362 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-400 52 d.update(e)
-403 53 show("update", d)
-407 54 del d[K(7)]
-415 55 show("del", d)
-419 56 show("popitem", d.popitem())
-428 57 try:
-432 58 del {}[K(3)]
-l 429 446
-449 60 show("del of an empty dict", repr(err))
-l 447 453
-454 57 try:
-456 61 s = {K(1), K(5), K(9)}
-476 62 t = {K(9), K(2), K(1)}
-496 63 show("isdisjoint", s.isdisjoint(t))
-506 64 show("s == s", s == s)
-518 65 show("s != s", s != s)
-530 66 print({P(i, i) for i in range(9)})
-f 166 607 36 main
-610 0 
-617 28 LOG = []
-619 69 main()
-f 611 621 1 <module>
-624 0 
+183 37 a = {1: 2, "x": 3}
+211 38 b = {3: 4, 1: 5}
+216 39 print(a | b, b | a, a, b, a | a)
+236 40 try:
+240 41 print(a | 3)
+l 237 250
+254 43 print(err)
+l 251 263
+264 40 try:
+266 44 d = {K(1): 1, K(5): 5, K(2): 2}
+292 45 e = {K(5): 6, K(7): 7}
+309 46 show("made", d)
+313 47 show("|", d | e)
+323 48 show("pop", d.pop(K(5)))
+338 49 show("pop default", d.pop(K(9), None))
+354 50 show("setdefault", d.setdefault(K(6), 0))
+370 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+408 52 d.update(e)
+411 53 show("update", d)
+415 54 del d[K(7)]
+423 55 show("del", d)
+427 56 show("popitem", d.popitem())
+436 57 try:
+440 58 del {}[K(3)]
+l 437 454
+458 60 show("del of an empty dict", repr(err))
+l 455 471
+472 57 try:
+474 61 s = {K(1), K(5), K(9)}
+494 62 t = {K(9), K(2), K(1)}
+514 63 show("isdisjoint", s.isdisjoint(t))
+524 64 show("s == s", s == s)
+536 65 show("s != s", s != s)
+548 66 print({P(i, i) for i in range(9)})
+f 166 625 36 main
+628 0 
+635 28 LOG = []
+637 69 main()
+f 629 639 1 <module>
+642 0 

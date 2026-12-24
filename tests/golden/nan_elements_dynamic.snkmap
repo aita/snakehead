@@ -13,32 +13,32 @@ file nan_elements_dynamic.impl.cpp nan_elements_dynamic.py
 108 31 d[x] = 1
 113 33 print(d.setdefault(x, 2), len(d))
 l 46 129
-132 35 print("ValueError:", e)
-l 130 134
-135 25 try:
-f 23 137 22 store
-140 0 
-157 5 n = float("nan")
-162 6 for x in [n, (1, n), 2.5]:
-179 7 d = {1.0: "one"}
-186 8 s = {1.0, 2.0}
-193 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
-218 10 s.discard(x)
-222 11 print(len(s), len(s & {1.0}))
-243 12 try:
-247 13 print(d[x])
-l 244 252
-255 15 print("KeyError", e)
-l 253 257
-258 12 try:
-259 16 try:
-262 17 s.remove(x)
-l 260 265
-268 19 print("KeyError", e)
-l 266 270
-279 16 try:
-282 38 store(2.5)
-285 39 store(n)
-287 40 store((1, n))
-f 141 291 1 <module>
-294 0 
+133 35 print("ValueError:", e)
+l 130 137
+138 25 try:
+f 23 140 22 store
+143 0 
+160 5 n = float("nan")
+165 6 for x in [n, (1, n), 2.5]:
+182 7 d = {1.0: "one"}
+189 8 s = {1.0, 2.0}
+196 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
+221 10 s.discard(x)
+225 11 print(len(s), len(s & {1.0}))
+246 12 try:
+250 13 print(d[x])
+l 247 255
+259 15 print("KeyError", e)
+l 256 263
+264 12 try:
+265 16 try:
+268 17 s.remove(x)
+l 266 271
+275 19 print("KeyError", e)
+l 272 279
+288 16 try:
+291 38 store(2.5)
+294 39 store(n)
+296 40 store((1, n))
+f 144 300 1 <module>
+303 0 

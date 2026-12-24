@@ -95,90 +95,90 @@ l 461 466
 467 32 with m:
 468 34 print("swallowed")
 l 459 470
-473 36 print(repr(e), repr(e.__context__))
-l 471 477
-478 31 try:
-f 452 479 30 go
-482 39 def noexc(m: W):
-493 40 for i in range(3):
-506 41 with m as x:
-512 42 if i == 0:
-516 43 continue
-521 44 if i == 1:
-525 45 break
-l 506 528
-532 41 with m as x:
-538 46 with m:
-541 47 return x.r
-l 538 554
-559 46 with m:
-f 483 564 39 noexc
-567 50 def fin(m: W):
-577 51 with m:
-579 52 try:
-581 53 return 1
-l 580 584
-588 55 raise ValueError("f")
-l 585 590
+474 36 print(repr(e), repr(e.__context__))
+l 471 489
+490 31 try:
+f 452 491 30 go
+494 39 def noexc(m: W):
+505 40 for i in range(3):
+518 41 with m as x:
+524 42 if i == 0:
+528 43 continue
+533 44 if i == 1:
+537 45 break
+l 518 540
+544 41 with m as x:
+550 46 with m:
+553 47 return x.r
+l 550 566
+571 46 with m:
+f 495 576 39 noexc
+579 50 def fin(m: W):
+589 51 with m:
 591 52 try:
-l 577 594
-597 51 with m:
-601 56 return 2
-f 568 602 50 fin
-605 81 def callit(o):
-613 82 return o.__exit__(1, "two", [3])
-f 606 620 81 callit
-623 142 def keep(k: Keep):
-630 143 for i in range(400):
-637 144 with k:
-640 145 raise ValueError("n" * i)
-l 637 644
-645 144 with k:
-648 146 print(len(k.seen), k.seen[3])
-665 147 try:
-668 148 with k:
-l 668 669
-l 666 671
-674 151 print(e)
-l 672 677
+593 53 return 1
+l 592 596
+600 55 raise ValueError("f")
+l 597 602
+603 52 try:
+l 589 606
+609 51 with m:
+613 56 return 2
+f 580 614 50 fin
+617 81 def callit(o):
+625 82 return o.__exit__(1, "two", [3])
+f 618 632 81 callit
+635 142 def keep(k: Keep):
+643 143 for i in range(400):
+650 144 with k:
+653 145 raise ValueError("n" * i)
+l 650 657
+658 144 with k:
+661 146 print(len(k.seen), k.seen[3])
 678 147 try:
-f 624 679 142 keep
-682 0 
-705 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-744 67 go(W(r))
-746 68 go(V(r))
-751 69 print(noexc(W(3)))
-761 70 print(noexc(V(T())) is None)
-769 71 print(fin(W(1)))
-779 72 print(list(gen(W("x"))))
-788 73 try:
-792 74 print(list(gen(W(T()))))
-l 789 802
-805 76 print(repr(e), repr(e.__context__))
-l 803 809
-810 73 try:
-811 77 w = W(5)
-815 78 print(w.__exit__(None, None, None))
-830 85 print(callit(W(7)), callit(V("s")))
-847 116 with Mixed() as three:
-855 117 print(three)
-859 118 raise OSError(2, "no")
-l 851 861
-863 116 with Mixed() as three:
-864 119 with Bools():
-870 120 raise KeyError(1)
-l 867 872
-874 119 with Bools():
-875 121 try:
-878 122 with Bools(), Nones():
-889 123 raise IndexError("i")
-l 886 891
-893 122 with Bools(), Nones():
-l 881 894
-l 876 897
-900 125 print(e)
-l 898 903
-904 121 try:
-906 154 keep(Keep())
-f 683 912 1 <module>
-915 0 
+681 148 with k:
+l 681 682
+l 679 684
+688 151 print(e)
+l 685 697
+698 147 try:
+f 636 699 142 keep
+702 0 
+725 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+764 67 go(W(r))
+766 68 go(V(r))
+771 69 print(noexc(W(3)))
+781 70 print(noexc(V(T())) is None)
+789 71 print(fin(W(1)))
+799 72 print(list(gen(W("x"))))
+808 73 try:
+812 74 print(list(gen(W(T()))))
+l 809 822
+826 76 print(repr(e), repr(e.__context__))
+l 823 841
+842 73 try:
+843 77 w = W(5)
+847 78 print(w.__exit__(None, None, None))
+862 85 print(callit(W(7)), callit(V("s")))
+879 116 with Mixed() as three:
+887 117 print(three)
+891 118 raise OSError(2, "no")
+l 883 893
+895 116 with Mixed() as three:
+896 119 with Bools():
+902 120 raise KeyError(1)
+l 899 904
+906 119 with Bools():
+907 121 try:
+910 122 with Bools(), Nones():
+921 123 raise IndexError("i")
+l 918 923
+925 122 with Bools(), Nones():
+l 913 926
+l 908 929
+933 125 print(e)
+l 930 942
+943 121 try:
+945 154 keep(Keep())
+f 703 951 1 <module>
+954 0 

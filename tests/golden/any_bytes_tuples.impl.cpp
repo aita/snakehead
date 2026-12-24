@@ -327,7 +327,7 @@ void main()
               snakehead::str, snakehead::str, snakehead::list<snakehead::Any>, snakehead::Any,
               snakehead::Any, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box> box_obj_1;
@@ -571,7 +571,14 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L73: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<33>(snk_roots_, tmp_3);
+            SNK_CHECK(73);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<33>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<33>(snk_roots_);
             SNK_CHECK(73);
             snakehead::shadow::safe_point();
         }));

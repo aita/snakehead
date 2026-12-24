@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_bz2 (std_bz2.py)
 imports bz2 random
-def tried(data: bytes) -> str: may raise Exception, MemoryError, OverflowError, EOFError, BaseException, RecursionError; may allocate; escapes data
+def tried(data: bytes) -> str: may raise Exception, MemoryError, OverflowError, EOFError, BaseException, ValueError, RecursionError; may allocate; escapes data
 def main() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, OSError, MemoryError, EOFError, BaseException, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, OSError, MemoryError, EOFError, BaseException, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, OSError, MemoryError, EOFError, BaseException, UnicodeEncodeError, RecursionError; may allocate

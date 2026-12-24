@@ -163,7 +163,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_compression_big_ints.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::str);
     ::snk::lzma::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::compression::zstd::snk_h_init();
@@ -218,9 +219,14 @@ void snk_h_top()
                             // L32: print(k, type(e).__name__, e)
                             snakehead::Int k_5 = ::snk::std_compression_big_ints::k;
                             snakehead::shadow::root<2>(snk_roots_, k_5);
-                            snakehead::print(k_5, snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e));
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<3>(snk_roots_, snk_u);
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(32);
+                            snakehead::print(k_5, snk_u, tmp_1);
                             snakehead::shadow::root<2>(snk_roots_, k_5);
+                            snakehead::shadow::root<3>(snk_roots_, snk_u);
+                            snakehead::shadow::unroot<3>(snk_roots_);
                             SNK_CHECK(32);
                         }));
                     SNK_PASS

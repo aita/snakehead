@@ -376,7 +376,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::stack<date>, snakehead::stack<date>, timedelta*,
               timedelta*, timedelta*, timedelta*, snakehead::Int, timedelta*, timedelta*, date*,
               date*, date*, std::variant<date*, timedelta*>, timedelta*, std::variant<date*,
-              timedelta*>, timedelta*, timedelta*, timedelta*);
+              timedelta*>, timedelta*, timedelta*, timedelta*, snakehead::str);
     snakehead::stack<date> date_obj;
     snakehead::shadow::root<0>(snk_roots_, date_obj);
     snakehead::stack<date> date_obj_1;
@@ -558,7 +558,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L107: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<18>(snk_roots_, tmp_2);
+            SNK_CHECK(107);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<18>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<18>(snk_roots_);
             SNK_CHECK(107);
             snakehead::shadow::safe_point();
         }));

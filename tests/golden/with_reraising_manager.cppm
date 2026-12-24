@@ -32,6 +32,7 @@ struct _contextmanager_logged final : snakehead::Generator<snakehead::str, snake
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str name;
     snakehead::ValueError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

@@ -58,8 +58,8 @@ f 226 287 35 pairs
 505 58 try:
 508 59 pairs(bad)
 l 506 510
-513 61 print(e)
-l 511 515
-516 58 try:
-f 291 519 1 <module>
-522 0 
+514 61 print(e)
+l 511 518
+519 58 try:
+f 291 522 1 <module>
+525 0 

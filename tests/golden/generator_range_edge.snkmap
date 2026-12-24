@@ -20,20 +20,20 @@ c 47 101 6 cut
 c 159 198 18 inside
 241 24 def main() -> None:
 247 25 print(list(cut(2**63 - 1)))
-273 26 print(list(cut(2**70)))
-296 27 try:
-301 28 for x in inside(2**63):
-310 29 print(x)
-316 28 for x in inside(2**63):
-317 30 for x in inside(2**66):
-326 31 print(x)
-329 32 if x > 2**63 + 3:
-332 33 break
-336 30 for x in inside(2**66):
-l 297 337
-340 35 print("OverflowError", e)
-l 338 343
-344 27 try:
-f 242 345 24 main
-348 38 main()
-f 349 356 1 <module>
+274 26 print(list(cut(2**70)))
+297 27 try:
+302 28 for x in inside(2**63):
+311 29 print(x)
+317 28 for x in inside(2**63):
+318 30 for x in inside(2**66):
+327 31 print(x)
+330 32 if x > 2**63 + 3:
+333 33 break
+337 30 for x in inside(2**66):
+l 298 338
+342 35 print("OverflowError", e)
+l 339 351
+352 27 try:
+f 242 353 24 main
+356 38 main()
+f 357 364 1 <module>

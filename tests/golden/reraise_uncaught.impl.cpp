@@ -52,6 +52,7 @@ void main()
     // L16: print(check(1))
     snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     SNK_CHECK(16);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::print(check_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -63,8 +64,20 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("seen", snakehead::exception_repr(e),
-                             snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+            // L20: print("seen", repr(e), repr(e.__cause__))
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::print("seen", tmp_1, tmp_2);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(20);
             snakehead::shadow::safe_point();
             ::snk::reraise_uncaught::rethrow();

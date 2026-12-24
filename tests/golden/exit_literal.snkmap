@@ -39,8 +39,8 @@ f 149 177 39 loud
 202 45 try:
 205 46 loud("c")
 l 203 207
-210 48 print(e)
-l 208 213
-214 45 try:
-f 181 215 1 <module>
-218 44 print(after(), narrowed(), loud("3"))
+211 48 print(e)
+l 208 220
+221 45 try:
+f 181 222 1 <module>
+225 44 print(after(), narrowed(), loud("3"))

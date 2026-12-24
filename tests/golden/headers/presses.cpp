@@ -1273,6 +1273,7 @@ void errors()
     static constexpr snakehead::Function fn_{"errors", "presses.py", 116};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1288,7 +1289,14 @@ void errors()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError:", snakehead::exception_str(e));
+            // L120: print("ValueError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(120);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError:", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(120);
             snakehead::shadow::safe_point();
         }));
@@ -1308,7 +1316,14 @@ void errors()
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
-            snakehead::print("OverflowError:", snakehead::exception_str(e));
+            // L124: print("OverflowError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(124);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError:", tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(124);
             snakehead::shadow::safe_point();
         }));
@@ -1328,7 +1343,14 @@ void errors()
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
-            snakehead::print("OverflowError:", snakehead::exception_str(e));
+            // L128: print("OverflowError:", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            SNK_CHECK(128);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError:", tmp_3);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(128);
             snakehead::shadow::safe_point();
         }));

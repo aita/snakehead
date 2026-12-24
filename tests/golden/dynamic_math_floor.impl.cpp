@@ -132,7 +132,8 @@ void show(snakehead::Any f, snakehead::Any v)
     static constexpr snakehead::Function fn_{"show", "dynamic_math_floor.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(v), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(v), snakehead::Any, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::try_(
@@ -151,8 +152,19 @@ void show(snakehead::Any f, snakehead::Any v)
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L39: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(39);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(39);
             snakehead::shadow::safe_point();
         }));

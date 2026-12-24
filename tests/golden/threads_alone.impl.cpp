@@ -155,7 +155,8 @@ snakehead::list<bool> waits()
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::threading::Event>,
               snakehead::stack<::snk::threading::Condition>,
               snakehead::stack<::snk::threading::RLock>, ::snk::threading::Event*,
-              snakehead::list<bool>, ::snk::threading::Condition*, ::snk::threading::RLock*);
+              snakehead::list<bool>, ::snk::threading::Condition*, ::snk::threading::RLock*,
+              snakehead::str);
     snakehead::stack<::snk::threading::Event> event_obj;
     snakehead::shadow::root<0>(snk_roots_, event_obj);
     snakehead::stack<::snk::threading::Condition> condition_obj;
@@ -229,7 +230,14 @@ snakehead::list<bool> waits()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L58: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            SNK_CHECK(58);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(58);
             snakehead::shadow::safe_point();
         }));

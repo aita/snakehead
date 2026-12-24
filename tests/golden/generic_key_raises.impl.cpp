@@ -131,7 +131,10 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::KeyError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print("passed on", snakehead::exception_str(e));
+                    // L48: print("passed on", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(48);
+                    snakehead::print("passed on", tmp_1);
                     SNK_CHECK(48);
                 }));
             SNK_PASS
@@ -164,12 +167,18 @@ void main()
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("overflow", snakehead::exception_str(e));
+                    // L55: print("overflow", e)
+                    snakehead::str tmp_2 = snakehead::exception_str(e);
+                    SNK_CHECK(55);
+                    snakehead::print("overflow", tmp_2);
                     SNK_CHECK(55);
                 }),
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("key", snakehead::exception_str(e));
+                    // L57: print("key", e)
+                    snakehead::str tmp_3 = snakehead::exception_str(e);
+                    SNK_CHECK(57);
+                    snakehead::print("key", tmp_3);
                     SNK_CHECK(57);
                 }));
             SNK_PASS
@@ -184,12 +193,18 @@ void main()
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("key", snakehead::exception_str(e));
+                    // L61: print("key", e)
+                    snakehead::str tmp_4 = snakehead::exception_str(e);
+                    SNK_CHECK(61);
+                    snakehead::print("key", tmp_4);
                     SNK_CHECK(61);
                 }),
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("overflow", snakehead::exception_str(e));
+                    // L63: print("overflow", e)
+                    snakehead::str tmp_5 = snakehead::exception_str(e);
+                    SNK_CHECK(63);
+                    snakehead::print("overflow", tmp_5);
                     SNK_CHECK(63);
                 }));
             SNK_PASS

@@ -53,20 +53,20 @@ f 171 198 46 long_ones
 273 64 try:
 277 65 print(float(t))
 l 274 281
-284 67 print(e)
-l 282 286
-287 64 try:
-f 202 290 56 texts
-293 70 def rounds() -> None:
-300 71 for x in [2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0]:
-309 72 print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-345 73 print(round(-x, 1), round(x, -1))
-f 294 352 70 rounds
-355 76 edges()
-363 77 powers()
-365 78 some()
-367 79 long_ones()
-369 80 texts()
-371 81 rounds()
-f 356 373 1 <module>
-376 76 edges()
+285 67 print(e)
+l 282 289
+290 64 try:
+f 202 293 56 texts
+296 70 def rounds() -> None:
+303 71 for x in [2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0]:
+312 72 print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
+348 73 print(round(-x, 1), round(x, -1))
+f 297 355 70 rounds
+358 76 edges()
+366 77 powers()
+368 78 some()
+370 79 long_ones()
+372 80 texts()
+374 81 rounds()
+f 359 376 1 <module>
+379 76 edges()

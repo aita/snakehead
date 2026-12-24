@@ -223,7 +223,10 @@ void snk_h_top()
                 },
                 snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L19: print(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(19);
+                    snakehead::print(tmp_1);
                     SNK_CHECK(19);
                 }));
             SNK_PASS

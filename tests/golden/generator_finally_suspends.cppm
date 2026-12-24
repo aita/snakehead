@@ -50,6 +50,8 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
+    snakehead::str tmp_1;
+    snakehead::str tmp_2;
     snakehead::Int item_1;
     snakehead::Int item_2;
     int tstate_1 = 0;
@@ -162,6 +164,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
     snakehead::IndexError* e = nullptr;
+    snakehead::str tmp_1;
     snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -329,6 +332,7 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int r;
+    snakehead::str tmp_1;
     snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

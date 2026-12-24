@@ -41,10 +41,10 @@ f 130 141 43 <lambda>
 608 39 try:
 612 40 print([stop(x) for x in xs])
 l 609 628
-631 42 print("stop", repr(e))
-l 629 634
-635 39 try:
-637 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-f 147 712 22 main
-715 46 main()
-f 716 723 1 <module>
+632 42 print("stop", repr(e))
+l 629 641
+642 39 try:
+644 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+f 147 719 22 main
+722 46 main()
+f 723 730 1 <module>

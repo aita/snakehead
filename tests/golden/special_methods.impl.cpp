@@ -436,7 +436,7 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::special_methods::Bag_ZuZuiter_Zu*, snakehead::str, snakehead::str,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     snakehead::stack<Bag> bag_obj_1;
@@ -974,7 +974,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(err));
+            // L121: print("ValueError", err)
+            snakehead::str tmp_10 = snakehead::exception_str(err);
+            snakehead::shadow::root<71>(snk_roots_, tmp_10);
+            SNK_CHECK(121);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_10);
+            snakehead::shadow::root<71>(snk_roots_, tmp_10);
+            snakehead::shadow::unroot<71>(snk_roots_);
             SNK_CHECK(121);
             snakehead::shadow::safe_point();
         }));

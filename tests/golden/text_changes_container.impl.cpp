@@ -700,7 +700,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::dict<snakehead::Int, Item*>,
               snakehead::dict<Item*, snakehead::Int>, snakehead::dict<Item*, snakehead::Int>,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     for (std::int64_t how = 0; how < 7; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(100);
@@ -790,8 +790,16 @@ void main()
                             snakehead::shadow::root<4>(snk_roots_, r = attempt_1);
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::RuntimeError>([&](snakehead::Exception* e) {
+                            SNK_FRAME(void);
+                            // L112: r = f"{type(e).__name__} {e}"
+                            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                            snakehead::str tmp_2 = snakehead::exception_str(e);
+                            SNK_CHECK(112);
                             snakehead::shadow::root<4>(snk_roots_,
-                                                       r = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), " ", snakehead::exception_str(e)));
+                                                       r = snakehead::format(tmp_1, " ", tmp_2));
+                            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                            snakehead::shadow::unroot<5>(snk_roots_);
                         }));
                     SNK_PASS
                     ::snk::text_changes_container::W->calls = 99;

@@ -25,20 +25,20 @@ l 124 127
 128 20 try:
 f 98 130 19 guarded
 133 28 def main() -> None:
-139 29 try:
-143 30 print(guarded(10))
-l 140 152
-155 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
-l 153 160
-161 29 try:
-163 33 print(guarded(2))
-172 34 try:
-176 35 raise KeyboardInterrupt
-l 173 177
-180 37 print(repr(e), str(e) == "")
-l 178 183
-184 34 try:
-186 38 print(work(5))
-f 134 191 28 main
-194 41 main()
-f 195 202 1 <module>
+140 29 try:
+144 30 print(guarded(10))
+l 141 153
+157 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 154 175
+176 29 try:
+178 33 print(guarded(2))
+187 34 try:
+191 35 raise KeyboardInterrupt
+l 188 192
+196 37 print(repr(e), str(e) == "")
+l 193 210
+211 34 try:
+213 38 print(work(5))
+f 134 218 28 main
+221 41 main()
+f 222 229 1 <module>

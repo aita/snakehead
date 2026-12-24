@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_hashlib (std_hashlib.py)
 imports hashlib random
 def main() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, UnicodeEncodeError, MemoryError, RecursionError; may allocate
-def errors() -> None: may raise Exception, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def errors() -> None: may raise Exception, IndexError, UnicodeEncodeError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise Exception, ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, MemoryError, RecursionError; may allocate
 def $start() -> None: may raise Exception, ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, MemoryError, RecursionError; may allocate
 cpp-interface d34bccaa4719d16f16aedba5d5e644a2

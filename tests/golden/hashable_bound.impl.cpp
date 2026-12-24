@@ -157,7 +157,7 @@ void snk_h_top()
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snk_h_type_V*, snk_h_type_V*, snk_h_type_V*,
               snk_h_type_V*, snk_h_type_V*, snk_h_type_V*, Memo<std::pair<snakehead::Int,
-              snakehead::str>, snakehead::Int>*);
+              snakehead::str>, snakehead::Int>*, snakehead::str);
     snakehead::stack<snk_h_type_V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     // L101: print(
@@ -442,7 +442,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L132: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<36>(snk_roots_, tmp_1);
+            SNK_CHECK(132);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<36>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<36>(snk_roots_);
             SNK_CHECK(132);
             snakehead::shadow::safe_point();
         }));

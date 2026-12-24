@@ -146,45 +146,45 @@ f 1131 1138 178 apply
 1148 183 try:
 1152 184 print(make().show())
 l 1149 1162
-1165 186 print("TypeError:", e)
-l 1163 1168
-1169 183 try:
-f 1142 1170 182 attempt
-1172 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-f 1173 1184 197 <lambda>
-1188 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
-f 1189 1200 198 <lambda>
-1205 189 def main() -> None:
-1244 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
-1260 191 t = Temperature.from_fahrenheit(50.0)
-1265 192 print(t.show(), t.to_celsius(32.0))
-1276 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
-1296 194 print(x.show(), x.zero().show(), type(x).__name__)
-1315 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
-1353 196 attempt(Strict.zero)
-1357 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-1359 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
-1361 199 attempt(NoKeyword.zero)
-1365 200 attempt(Reading.zero)
-1370 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
-1391 203 for s in shapes:
-1396 204 print(s.about(), type(s).build().kind())
-1412 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
-1434 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
-1467 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
-1493 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
-1503 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
-1536 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
-l 1566 1575
-l 1576 1580
-1591 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
-1635 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
-1656 216 maker = Shape.build
-1661 217 print(maker().about())
-1672 218 try:
-1676 219 raise EmptyInput.at(12)
-l 1673 1681
-1685 221 print(type(e).__name__, e, e.code(), ParseError.code())
-l 1682 1705
-1706 218 try:
-f 1206 1707 189 main
+1166 186 print("TypeError:", e)
+l 1163 1175
+1176 183 try:
+f 1142 1177 182 attempt
+1179 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+f 1180 1191 197 <lambda>
+1195 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+f 1196 1207 198 <lambda>
+1212 189 def main() -> None:
+1251 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
+1267 191 t = Temperature.from_fahrenheit(50.0)
+1272 192 print(t.show(), t.to_celsius(32.0))
+1283 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
+1303 194 print(x.show(), x.zero().show(), type(x).__name__)
+1322 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
+1360 196 attempt(Strict.zero)
+1364 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+1366 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+1368 199 attempt(NoKeyword.zero)
+1372 200 attempt(Reading.zero)
+1377 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
+1398 203 for s in shapes:
+1403 204 print(s.about(), type(s).build().kind())
+1419 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
+1441 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
+1474 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
+1500 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
+1510 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+1543 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
+l 1573 1582
+l 1583 1587
+1598 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
+1642 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
+1663 216 maker = Shape.build
+1668 217 print(maker().about())
+1679 218 try:
+1683 219 raise EmptyInput.at(12)
+l 1680 1688
+1692 221 print(type(e).__name__, e, e.code(), ParseError.code())
+l 1689 1713
+1714 218 try:
+f 1213 1715 189 main

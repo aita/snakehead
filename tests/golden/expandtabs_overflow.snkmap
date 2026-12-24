@@ -5,16 +5,16 @@ file expandtabs_overflow.impl.cpp expandtabs_overflow.py
 26 5 try:
 30 6 print("a\tb".expandtabs(2**63 - 1))
 l 27 39
-42 8 print("OverflowError", e)
-l 40 45
-46 5 try:
-47 9 try:
-51 10 print("ab".expandtabs(-2**31 - 1))
-l 48 60
-63 12 print("OverflowError", e)
-l 61 66
-67 9 try:
-68 13 print(repr("a\tb".expandtabs(-2**31)))
-f 21 71 4 main
-74 16 main()
-f 75 82 1 <module>
+43 8 print("OverflowError", e)
+l 40 52
+53 5 try:
+54 9 try:
+58 10 print("ab".expandtabs(-2**31 - 1))
+l 55 67
+71 12 print("OverflowError", e)
+l 68 80
+81 9 try:
+82 13 print(repr("a\tb".expandtabs(-2**31)))
+f 21 85 4 main
+88 16 main()
+f 89 96 1 <module>

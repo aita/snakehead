@@ -181,7 +181,8 @@ void attempt(snakehead::Int k)
               snakehead::Iterator<snakehead::Int>*, snakehead::dict_items<snakehead::str,
               snakehead::Int>, snakehead::list<std::pair<snakehead::str, snakehead::Int>>,
               std::pair<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::tuple_of<snakehead::Int> t = snakehead::to_tuple(xs);
@@ -552,8 +553,15 @@ void attempt(snakehead::Int k)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
             SNK_FRAME(void);
-            snakehead::print(k, snakehead::exception_str(err));
+            // L63: print(k, err)
+            snakehead::str tmp_1 = snakehead::exception_str(err);
+            snakehead::shadow::root<35>(snk_roots_, tmp_1);
+            SNK_CHECK(63);
+            snakehead::shadow::safe_point();
+            snakehead::print(k, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, k);
+            snakehead::shadow::root<35>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<35>(snk_roots_);
             SNK_CHECK(63);
             snakehead::shadow::safe_point();
         }));

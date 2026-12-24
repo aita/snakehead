@@ -4,9 +4,9 @@ imports
 class _GeneratorContextManager: heap
   field gen: Generator[T, None, None]
   def __init__(gen: Generator[T, None, None]) -> None: noalloc; escapes gen
-  def __enter__() -> T: may raise UnicodeEncodeError, RuntimeError, BaseException, RecursionError, ValueError; may allocate
+  def __enter__() -> T: may raise UnicodeEncodeError, RecursionError, RuntimeError, BaseException, ValueError; may allocate
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, UnicodeEncodeError, RecursionError; may allocate; escapes value, traceback
-  def _finish() -> bool: may raise UnicodeEncodeError, RuntimeError, BaseException, RecursionError, ValueError; may allocate
+  def _finish() -> bool: may raise UnicodeEncodeError, RecursionError, RuntimeError, BaseException, ValueError; may allocate
 class suppress: heap
   field _exceptions: tuple[type[BaseException], ...]
   def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions

@@ -202,7 +202,8 @@ snakehead::str Node::bad()
     //              return str(self.next.v)
     //          except AttributeError as e:
     //              return str(e)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, Node*, Node*, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, Node*, Node*, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     Node* snk_h_attribute_value_0;
@@ -241,9 +242,14 @@ snakehead::str Node::bad()
                 returning = true;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                SNK_FRAME(void);
                 returning = false;
-                snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
+                // L35: return str(e)
+                snakehead::str tmp_2 = snakehead::exception_str(e);
+                snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                SNK_CHECK(35);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
                 returning = true;
             }));
         SNK_PASS

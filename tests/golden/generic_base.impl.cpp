@@ -634,6 +634,7 @@ void main()
             snakehead::shadow::root<56>(snk_roots_, snk_h_print_arg1_178_8);
             snakehead::str snk_h_print_text0_178_8 = snakehead::exception_str(e);
             snakehead::shadow::root<57>(snk_roots_, snk_h_print_text0_178_8);
+            SNK_CHECK(178);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_178_8, snk_h_print_arg1_178_8);
             snakehead::shadow::root<56>(snk_roots_, snk_h_print_arg1_178_8);

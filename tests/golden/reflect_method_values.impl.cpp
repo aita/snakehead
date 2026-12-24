@@ -102,8 +102,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Counter* c = snakehead::init(snakehead::make<Counter>());
-    SNK_ROOTS(depth_.context(), Counter*, snakehead::fn<snakehead::str()>, Counter*, snakehead::str,
-              snakehead::fn<snakehead::str()>);
+    SNK_ROOTS(depth_.context(), Counter*, snakehead::str, snakehead::fn<snakehead::str()>, Counter*,
+              snakehead::str, snakehead::fn<snakehead::str()>);
     snakehead::shadow::root<0>(snk_roots_, c);
     ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"bump", "bump"});
     SNK_CHECK(24);
@@ -116,18 +116,25 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L28: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::fn<snakehead::str()> snk_h_rmeth_value_29_54;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_rmeth_value_29_54);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_value_29_54);
     // L29: handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
     Counter* snk_h_rmeth_obj_29_54 = c;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_29_54);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_29_54);
     snakehead::str snk_h_rmeth_name_29_54 = "name";
-    snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_name_29_54);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_rmeth_name_29_54);
     if (snk_h_rmeth_name_29_54 == "bump") {
         // L29: reflect.method(c, "name", str)}
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'bump' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)), "' is not a () -> str"))),
@@ -137,9 +144,9 @@ void main()
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'n' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)), "' is not a method"))),
                   29);
     } else if (snk_h_rmeth_name_29_54 == "name") {
-        snakehead::shadow::root<1>(snk_roots_,
+        snakehead::shadow::root<2>(snk_roots_,
                                    snk_h_rmeth_value_29_54 = snakehead::bind_method(snk_h_rmeth_obj_29_54, &Counter::name));
-        snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_29_54);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_29_54);
         snakehead::shadow::safe_point();
     } else {
         // L29: reflect.method(c, "name", str)}
@@ -147,17 +154,17 @@ void main()
                   29);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>> handlers = snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>{{"n",
                                                                                                                                                   snk_h_rmeth_value_29_54}};
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L30: print(handlers["n"]())
     snakehead::fn<snakehead::str()> item_1{};
     SNK_REQUIRE(handlers.item("n", item_1), 30);
-    snakehead::shadow::root<4>(snk_roots_, item_1);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
     snakehead::print(item_1());
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }

@@ -198,7 +198,7 @@ void main()
               snakehead::str>, snakehead::str, snakehead::str, N*, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>, D*, snakehead::str,
               snakehead::str, snakehead::Int, snakehead::str, Base*, std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>,
+              std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::str,
               std::variant<snakehead::str, std::monostate>);
     snakehead::stack<Sub> sub_obj;
     snakehead::shadow::root<0>(snk_roots_, sub_obj);
@@ -326,7 +326,14 @@ void main()
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L61: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<16>(snk_roots_, tmp_1);
+            SNK_CHECK(61);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<16>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));
@@ -354,16 +361,16 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     std::variant<snakehead::str, std::monostate> x = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                   "q"};
-    snakehead::shadow::root<16>(snk_roots_, x);
-    snakehead::shadow::root<16>(snk_roots_, x = std::variant<snakehead::str,
+    snakehead::shadow::root<17>(snk_roots_, x);
+    snakehead::shadow::root<17>(snk_roots_, x = std::variant<snakehead::str,
                                 std::monostate>{std::in_place_index<1>});
     if (x.index() == 1) {
-        snakehead::shadow::root<16>(snk_roots_, x = std::variant<snakehead::str,
+        snakehead::shadow::root<17>(snk_roots_, x = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<0>, "w"});
     }
     snakehead::print((*std::get_if<0>(&x)).upper());
-    snakehead::shadow::root<16>(snk_roots_, x);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, x);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
 }

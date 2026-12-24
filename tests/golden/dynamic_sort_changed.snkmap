@@ -44,24 +44,24 @@ g 176
 194 28 xs.sort(key=make(xs))
 201 29 print("sorted", xs)
 l 191 204
-207 31 print(e, xs)
-l 205 210
-211 27 try:
-214 32 xs = [3, 1, 2]
-217 33 try:
-221 34 xs.sort(key=bad)
-g 223
+208 31 print(e, xs)
+l 205 213
+214 27 try:
+217 32 xs = [3, 1, 2]
+220 33 try:
 224 34 xs.sort(key=bad)
-l 218 231
-234 36 print(repr(e), xs)
-l 232 238
-239 33 try:
-240 37 xs.sort(reverse=True)
-244 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-g 262
-263 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 145 286 24 main
-289 0 
-294 41 main()
-f 290 297 1 <module>
-300 0 
+g 226
+227 34 xs.sort(key=bad)
+l 221 234
+238 36 print(repr(e), xs)
+l 235 248
+249 33 try:
+250 37 xs.sort(reverse=True)
+254 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+g 272
+273 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 145 296 24 main
+299 0 
+304 41 main()
+f 300 307 1 <module>
+310 0 

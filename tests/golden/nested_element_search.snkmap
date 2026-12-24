@@ -15,19 +15,19 @@ file nested_element_search.impl.cpp nested_element_search.py
 92 17 try:
 95 18 xs.remove(["z"])
 l 93 99
-102 20 print(e)
-l 100 105
-106 17 try:
-f 22 107 5 nested
-110 23 def long_text() -> None:
-116 25 try:
-120 26 print(int("é" * 300))
-l 117 128
-131 28 print(len(str(e)), e)
-l 129 135
-136 25 try:
-f 111 137 23 long_text
-140 31 nested()
-148 32 long_text()
-f 141 150 1 <module>
-153 31 nested()
+103 20 print(e)
+l 100 112
+113 17 try:
+f 22 114 5 nested
+117 23 def long_text() -> None:
+123 25 try:
+127 26 print(int("é" * 300))
+l 124 135
+139 28 print(len(str(e)), e)
+l 136 156
+157 25 try:
+f 118 158 23 long_text
+161 31 nested()
+169 32 long_text()
+f 162 171 1 <module>
+174 31 nested()

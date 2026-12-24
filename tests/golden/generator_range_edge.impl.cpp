@@ -250,7 +250,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_range_edge::cut*, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_range_edge::cut*, snakehead::Int,
-              ::snk::generator_range_edge::inside*, ::snk::generator_range_edge::inside*);
+              ::snk::generator_range_edge::inside*, ::snk::generator_range_edge::inside*,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_25_15);
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_25_15);
     snakehead::shadow::root<2>(snk_roots_, cut_1);
@@ -337,7 +338,14 @@ void main()
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
-            snakehead::print("OverflowError", snakehead::exception_str(e));
+            // L35: print("OverflowError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError", tmp_1);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));

@@ -261,7 +261,10 @@ void main()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError:", snakehead::exception_str(e));
+                    // L69: print("ValueError:", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(69);
+                    snakehead::print("ValueError:", tmp_1);
                     SNK_CHECK(69);
                 }));
             SNK_PASS

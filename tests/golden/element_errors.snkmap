@@ -80,8 +80,8 @@ f 135 209 43 one
 280 100 one(n, xs, big, d, e, b)
 l 278 282
 286 102 print(n, type(x).__name__, x, repr(x))
-l 283 298
-299 99 try:
-f 213 302 83 main
-305 105 main()
-f 306 313 1 <module>
+l 283 300
+301 99 try:
+f 213 304 83 main
+307 105 main()
+f 308 315 1 <module>

@@ -387,89 +387,89 @@ f 89 96 27 __index__
 142 76 return 1
 f 119 143 71 __index__
 160 31 def t(f, *a, **k):
-179 32 try:
-183 33 print(f(*a, **k))
-l 180 203
-206 35 print(type(e).__name__, e)
-l 204 210
-211 32 try:
-f 162 212 31 t
-214 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
-f 215 264 47 <lambda>
-269 38 def main():
-284 39 b = bytes(range(16))
-310 40 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
-334 41 t(struct.unpack_from, "<i", b, off)
-g 338
-339 41 t(struct.unpack_from, "<i", b, off)
-346 42 t(struct.pack_into, "<i", bytearray(16), off, 7)
+180 32 try:
+184 33 print(f(*a, **k))
+l 181 204
+208 35 print(type(e).__name__, e)
+l 205 222
+223 32 try:
+f 162 224 31 t
+226 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
+f 227 276 47 <lambda>
+281 38 def main():
+296 39 b = bytes(range(16))
+322 40 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
+346 41 t(struct.unpack_from, "<i", b, off)
 g 350
-351 42 t(struct.pack_into, "<i", bytearray(16), off, 7)
-364 43 t(struct.Struct("<i").unpack_from, b, offset=off)
-g 371
-379 44 for c in "bBhHiIlLqQnN":
-389 45 for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
-410 46 if c in "lLnN":   # (of another size on WebAssembly)
-416 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
-g 418
-419 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
-428 49 t(struct.pack, c, v)
+351 41 t(struct.unpack_from, "<i", b, off)
+358 42 t(struct.pack_into, "<i", bytearray(16), off, 7)
+g 362
+363 42 t(struct.pack_into, "<i", bytearray(16), off, 7)
+376 43 t(struct.Struct("<i").unpack_from, b, offset=off)
+g 383
+391 44 for c in "bBhHiIlLqQnN":
+401 45 for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
+422 46 if c in "lLnN":   # (of another size on WebAssembly)
+428 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
 g 430
-431 49 t(struct.pack, c, v)
-441 50 if c not in "nN":
-447 51 t(struct.pack, ">" + c, v)
-g 449
-450 51 t(struct.pack, ">" + c, v)
-466 52 for c in "efd":
-476 53 for v in (I(5), F(), I(2**2000), Raises(), True, 1, "1", None, 10**400):
-493 54 t(struct.pack, "<" + c, v)
-g 495
-496 54 t(struct.pack, "<" + c, v)
-511 55 for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
-529 56 t(struct.pack, "?", v)
-g 531
-532 56 t(struct.pack, "?", v)
-540 57 for v in (I(65), 65, "a", b"ab", b"a", bytearray(b"a")):
-555 58 t(struct.pack, "c", v)
-g 557
-558 58 t(struct.pack, "c", v)
-565 59 t(struct.pack, "3s", v)
-g 567
-568 59 t(struct.pack, "3s", v)
-575 60 t(struct.pack, "3p", v)
-g 577
-578 60 t(struct.pack, "3p", v)
-f 270 586 38 main
-589 79 def resized():
-597 80 for grow in (True, False):
-620 81 for n in range(3):
-630 82 b = bytearray(12)
-635 83 vals = [1, 2, 3]
-637 84 vals[n] = Grow(b, grow)
-640 85 try:
-644 86 struct.pack_into("<iii", b, 0, *vals)
-g 648
-649 86 struct.pack_into("<iii", b, 0, *vals)
-l 641 666
-669 88 print("BufferError", e)
-l 667 671
-673 85 try:
-f 590 678 79 resized
-681 94 def made_again():
-688 95 s = struct.Struct(">h")
-706 96 s.__init__(">hh")
-710 97 for bad in ("$", "h\0", "\udc00"):
-722 98 try:
-725 99 s.__init__(bad)
-l 723 727
-730 101 print(type(e).__name__)
-l 728 732
-733 98 try:
-735 102 print(s.format, s.size, s.pack(1, 2))
-f 682 752 94 made_again
-755 5 import struct
-761 63 main()
-764 91 resized()
-766 105 made_again()
-f 756 768 1 <module>
-771 5 import struct
+431 47 t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
+440 49 t(struct.pack, c, v)
+g 442
+443 49 t(struct.pack, c, v)
+453 50 if c not in "nN":
+459 51 t(struct.pack, ">" + c, v)
+g 461
+462 51 t(struct.pack, ">" + c, v)
+478 52 for c in "efd":
+488 53 for v in (I(5), F(), I(2**2000), Raises(), True, 1, "1", None, 10**400):
+505 54 t(struct.pack, "<" + c, v)
+g 507
+508 54 t(struct.pack, "<" + c, v)
+523 55 for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
+541 56 t(struct.pack, "?", v)
+g 543
+544 56 t(struct.pack, "?", v)
+552 57 for v in (I(65), 65, "a", b"ab", b"a", bytearray(b"a")):
+567 58 t(struct.pack, "c", v)
+g 569
+570 58 t(struct.pack, "c", v)
+577 59 t(struct.pack, "3s", v)
+g 579
+580 59 t(struct.pack, "3s", v)
+587 60 t(struct.pack, "3p", v)
+g 589
+590 60 t(struct.pack, "3p", v)
+f 282 598 38 main
+601 79 def resized():
+609 80 for grow in (True, False):
+632 81 for n in range(3):
+642 82 b = bytearray(12)
+647 83 vals = [1, 2, 3]
+649 84 vals[n] = Grow(b, grow)
+652 85 try:
+656 86 struct.pack_into("<iii", b, 0, *vals)
+g 660
+661 86 struct.pack_into("<iii", b, 0, *vals)
+l 653 678
+682 88 print("BufferError", e)
+l 679 686
+688 85 try:
+f 602 693 79 resized
+696 94 def made_again():
+703 95 s = struct.Struct(">h")
+721 96 s.__init__(">hh")
+725 97 for bad in ("$", "h\0", "\udc00"):
+737 98 try:
+740 99 s.__init__(bad)
+l 738 742
+745 101 print(type(e).__name__)
+l 743 747
+748 98 try:
+750 102 print(s.format, s.size, s.pack(1, 2))
+f 697 767 94 made_again
+770 5 import struct
+776 63 main()
+779 91 resized()
+781 105 made_again()
+f 771 783 1 <module>
+786 5 import struct

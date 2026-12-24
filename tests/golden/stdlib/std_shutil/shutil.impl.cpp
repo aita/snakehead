@@ -2052,7 +2052,8 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
               ::snk::os::ScandirIterator*, ::snk::os::ScandirIterator_Zusnk_iterate*,
               snakehead::list<::snk::os::DirEntry*>, snakehead::set<snakehead::str>,
               snakehead::list<snakehead::str>, ::snk::os::DirEntry*, snakehead::set<snakehead::str>,
-              ::snk::os::DirEntry*, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              ::snk::os::DirEntry*, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, errors);
     snakehead::shadow::root<1>(snk_roots_, src);
     snakehead::shadow::root<2>(snk_roots_, dst);
@@ -2203,9 +2204,13 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
                 }
             },
             snakehead::except<snakehead::OSError>([&](snakehead::OSError* why) {
+                SNK_LIB_FRAME(void);
                 continuing = false;
+                // L281: errors.append((srcname, dstname, str(why)))
+                snakehead::str tmp_1 = snakehead::exception_str(why);
+                SNK_CHECK(281);
                 errors.append(std::tuple<snakehead::str, snakehead::str,
-                              snakehead::str>{srcname, dstname, snakehead::exception_str(why)});
+                              snakehead::str>{srcname, dstname, tmp_1});
             }));
         snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
@@ -2225,10 +2230,15 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
             SNK_CHECK(283);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* why) {
+            SNK_LIB_FRAME(void);
             if (::snk::snakehead_sys::_sys_platform != "win32") {
-                errors.append(std::tuple<snakehead::str, snakehead::str,
-                              snakehead::str>{src, dst, snakehead::exception_str(why)});
+                // L287: errors.append((src, dst, str(why)))
+                snakehead::str tmp_2 = snakehead::exception_str(why);
+                snakehead::shadow::root<19>(snk_roots_, tmp_2);
+                SNK_CHECK(287);
                 snakehead::shadow::safe_point();
+                errors.append(std::tuple<snakehead::str, snakehead::str,
+                              snakehead::str>{src, dst, tmp_2});
             }
         }));
     SNK_PASS

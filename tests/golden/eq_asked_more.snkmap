@@ -135,13 +135,13 @@ f 594 680 131 same
 1437 104 try:
 1441 105 print(Raises() == 1)
 l 1438 1460
-1463 107 print(e)
-l 1461 1466
-1467 104 try:
-1469 108 print(Raises() == "x")
-1475 135 c = Counts()
-1477 136 print(c == Plain(), Plain() != c, c.asked)
-1521 137 p = Plain()
-1523 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
-f 684 1548 1 <module>
-1551 77 n, s, t = Num(3), Sub(3), Text("3")
+1464 107 print(e)
+l 1461 1473
+1474 104 try:
+1476 108 print(Raises() == "x")
+1482 135 c = Counts()
+1484 136 print(c == Plain(), Plain() != c, c.asked)
+1528 137 p = Plain()
+1530 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
+f 684 1555 1 <module>
+1558 77 n, s, t = Num(3), Sub(3), Text("3")

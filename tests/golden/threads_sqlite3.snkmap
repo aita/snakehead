@@ -909,44 +909,44 @@ f 296 374 57 texts
 386 73 strict.execute("select 1")
 l 384 390
 394 75 said.append(str(e).split(".")[0])
-l 391 401
-402 72 try:
-f 378 403 71 refused
-406 82 def stop() -> None:
-413 83 while not stopped.wait(0.01):
-421 84 endless.interrupt()
-f 407 424 82 stop
-427 4 import sqlite3
-451 7 lock = threading.Lock()
-453 8 sums: list[int] = []
-456 9 kept: list[list[str]] = []
-460 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-469 38 shared.execute("create table c (who int, n int)")
-474 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
-484 67 strict = sqlite3.connect(":memory:")
-493 68 said: list[str] = []
-497 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
-506 79 stopped = threading.Event()
-510 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-548 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
-590 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
-620 90 threads.append(threading.Thread(target=stop))
-633 91 for t in threads:
-645 92 t.start()
-652 93 try:
-655 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
-659 95 print("it ended")
-l 653 661
-665 97 print(e, e.sqlite_errorname)
-l 662 677
-678 93 try:
-679 98 stopped.set()
-681 99 for t in threads:
-693 100 t.join()
-700 101 print(sorted(sums), said)
-709 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-742 103 if isinstance(row, tuple):
-747 104 print([v for v in row if isinstance(v, int)])
-780 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-f 428 781 1 <module>
-784 4 import sqlite3
+l 391 406
+407 72 try:
+f 378 408 71 refused
+411 82 def stop() -> None:
+418 83 while not stopped.wait(0.01):
+426 84 endless.interrupt()
+f 412 429 82 stop
+432 4 import sqlite3
+456 7 lock = threading.Lock()
+458 8 sums: list[int] = []
+461 9 kept: list[list[str]] = []
+465 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+474 38 shared.execute("create table c (who int, n int)")
+479 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
+489 67 strict = sqlite3.connect(":memory:")
+498 68 said: list[str] = []
+502 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
+511 79 stopped = threading.Event()
+515 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+553 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+595 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
+625 90 threads.append(threading.Thread(target=stop))
+638 91 for t in threads:
+650 92 t.start()
+657 93 try:
+660 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+664 95 print("it ended")
+l 658 666
+670 97 print(e, e.sqlite_errorname)
+l 667 683
+684 93 try:
+685 98 stopped.set()
+687 99 for t in threads:
+699 100 t.join()
+706 101 print(sorted(sums), said)
+715 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+748 103 if isinstance(row, tuple):
+753 104 print([v for v in row if isinstance(v, int)])
+786 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+f 433 787 1 <module>
+790 4 import sqlite3

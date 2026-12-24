@@ -765,8 +765,10 @@ snakehead::Int excepts()
                             snakehead::Int churn_1 = ::snk::shadow_roots::churn(2);
                             snakehead::shadow::root<2>(snk_roots_, churn_1);
                             SNK_CHECK(112);
+                            snakehead::str tmp_1 = snakehead::exception_str(v);
+                            SNK_CHECK(112);
                             snakehead::shadow::root<0>(snk_roots_,
-                                                       total += churn_1 + snakehead::len(snakehead::exception_str(v)));
+                                                       total += churn_1 + snakehead::len(tmp_1));
                         }),
                         snakehead::finally([&] {
                             SNK_FRAME(void);

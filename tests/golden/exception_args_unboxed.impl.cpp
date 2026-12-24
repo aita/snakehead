@@ -132,11 +132,13 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_39_8);
             snakehead::str snk_h_print_arg2_39_8 = snakehead::exception_repr(k);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_39_8);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
             std::int64_t snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k)).value();
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(k);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_39_8);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_arg0_39_8, snk_h_print_text1_39_8, snk_h_print_arg2_39_8,
                              snk_h_print_arg3_39_8);

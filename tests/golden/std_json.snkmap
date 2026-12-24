@@ -995,49 +995,49 @@ file std_json.impl.cpp std_json.py
 f 24 146 9 total
 149 23 def main() -> None:
 154 24 text = '{"name": "caf\\u00e9 \\ud83d\\ude00", "n": [1, -2.5, 1e3, true, null], "o": {"big": 123456789012345678901234567890}}'
-165 25 v = json.loads(text)
-174 26 print(total(v))
-179 27 print(json.dumps(v))
-192 28 print(json.dumps(v, ensure_ascii=False, sort_keys=True))
-205 29 print(json.dumps(v, indent=2, separators=(",", ": ")))
-218 30 if isinstance(v, dict):
-221 31 v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
-237 32 print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
-304 33 for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
-329 34 try:
-332 35 json.loads(bad)
-336 36 print("no error")
-l 330 337
-341 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
-l 338 364
-365 34 try:
-368 40 wide = '{"名前": "日本", "é": ["\\n日", "日\\n", "日\\n本\\u00e9", "", "\\\\"], "名前 ": "a", "n": [12, -0.5e1]} '
-371 41 print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
-409 42 for bad in ['["日", ]', '["日", x]', '{"日": }', '{"日": -}', "[-]", "[tru]", '["日\\q"]', '"日']:
-429 43 try:
-432 44 json.loads(bad)
-436 45 print("no error")
-l 430 437
-441 47 print(repr(bad), "->", e, "|", e.pos)
-l 438 453
-454 43 try:
-458 48 loop: list[Any] = []
-460 49 loop.append(loop)
-463 50 try:
-466 51 json.dumps(loop)
-l 464 472
-475 53 print(e)
-l 473 478
-480 50 try:
-481 54 try:
-485 55 json.dumps(float("nan"), allow_nan=False)
-l 482 493
-496 57 print(e)
-l 494 499
-500 54 try:
-502 58 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
-f 150 545 23 main
-548 4 import json
-f 549 556 1 <module>
-573 23 def main() -> None:
-578 62 main()
+166 25 v = json.loads(text)
+175 26 print(total(v))
+180 27 print(json.dumps(v))
+193 28 print(json.dumps(v, ensure_ascii=False, sort_keys=True))
+206 29 print(json.dumps(v, indent=2, separators=(",", ": ")))
+219 30 if isinstance(v, dict):
+222 31 v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
+238 32 print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
+305 33 for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
+330 34 try:
+333 35 json.loads(bad)
+337 36 print("no error")
+l 331 338
+342 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
+l 339 366
+367 34 try:
+370 40 wide = '{"名前": "日本", "é": ["\\n日", "日\\n", "日\\n本\\u00e9", "", "\\\\"], "名前 ": "a", "n": [12, -0.5e1]} '
+373 41 print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
+411 42 for bad in ['["日", ]', '["日", x]', '{"日": }', '{"日": -}', "[-]", "[tru]", '["日\\q"]', '"日']:
+431 43 try:
+434 44 json.loads(bad)
+438 45 print("no error")
+l 432 439
+443 47 print(repr(bad), "->", e, "|", e.pos)
+l 440 456
+457 43 try:
+461 48 loop: list[Any] = []
+463 49 loop.append(loop)
+466 50 try:
+469 51 json.dumps(loop)
+l 467 475
+479 53 print(e)
+l 476 488
+490 50 try:
+491 54 try:
+495 55 json.dumps(float("nan"), allow_nan=False)
+l 492 503
+507 57 print(e)
+l 504 516
+517 54 try:
+519 58 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
+f 150 562 23 main
+565 4 import json
+f 566 573 1 <module>
+590 23 def main() -> None:
+595 62 main()

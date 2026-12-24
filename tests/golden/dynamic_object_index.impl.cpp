@@ -57,7 +57,7 @@ void attempt(snakehead::Any f)
     static constexpr snakehead::Function fn_{"attempt", "dynamic_object_index.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::try_(
         [&] {
@@ -75,8 +75,19 @@ void attempt(snakehead::Any f)
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::IndexError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L18: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(18);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));

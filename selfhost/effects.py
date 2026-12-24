@@ -129,6 +129,7 @@ from hir import (
     find_method,
     generic_of,
     is_default_text,
+    is_exception_class,
     own_exprs,
     stmt_blocks,
     stmt_exprs,
@@ -143,6 +144,11 @@ from ranges import WORD, Range, Ranges
 from texts import Texts, holds_any, is_log_call
 from type_ops import Types
 from unset import ProtocolReads, bit_owner
+
+# the text of an exception, by its args
+EXCEPTION_TEXTS = [
+    "snakehead::exception_str", "snakehead::exception_repr", "snakehead::exception_str_or_none", "snakehead::exception_repr_or_none",
+]
 
 # a dict's views and clear() run no method of its keys
 NO_KEY_RUN = ["keys", "values", "items", "keys_view", "values_view", "items_view", "clear"]
@@ -1126,6 +1132,37 @@ class Effects:
             case _:
                 return False
 
+    def exception_in_text(self, t: Ty, printed: bool = True, seen: list[Cls] | None = None) -> bool:
+        """Whether it may show an exception, whose args may hold such an int, or one another too deep (RecursionError)."""
+        met: list[Cls] = [] if seen is None else seen
+        match t:
+            case TList(u) | TTupleOf(u) | TOptional(u) | TSet(u) | TFrozenSet(u):
+                return self.exception_in_text(u, False, met)
+            case TDict(k, v) | TDictView(_, k, v):
+                return self.exception_in_text(k, False, met) or self.exception_in_text(v, False, met)
+            case TTuple(ts) | TUnion(ts):
+                return any(self.exception_in_text(u, False, met) for u in ts)
+            case TClass() as named:
+                c = self.cls(named)
+                if is_exception_class(c):
+                    return True
+                if any(generic_of(c) is d for d in met):
+                    return False
+                met.append(generic_of(c))
+                g = generated_by(c, "__repr__")
+                own = find_method(c, "__str__")
+                if g is not None and not (printed and own is not None and not is_default_text(own)):
+                    for f in g.dfields:
+                        if f.in_repr and self.exception_in_text(self.types.member_type(c, f.ty), False, met):
+                            return True
+                return any(self.exception_in_text(TClass(k.index), printed, met) for k in generic_of(c).subclasses)
+            case _:
+                return False
+
+    def args_text(self) -> list[Cls]:
+        """What the text of an exception raises for its args."""
+        return [self.too_long] + self.err("RecursionError")
+
     def int_range(self, x: Expr) -> Range | None:
         """The range of an int, where the function's are looked at."""
         if self.by_form or not is_int_result(x.ty):
@@ -1156,6 +1193,10 @@ class Effects:
     def argument_raises(self, x: Expr, b: Builtin, xs: list[Expr]) -> list[Cls]:
         """What a built-in raises for its arguments' values, its own table apart: the text of an int past 4300 digits, an
         int past the machine's, a nan as a key."""
+        shown = b.form == "function" and b.cpp in EXCEPTION_TEXTS
+        if b.op in ("print", "str", "repr"):
+            shown = shown or any(self.exception_in_text(y.ty) for y in xs)
+        before = self.args_text() if shown else []
         out: list[Cls] = []
         text = b.op in ("print", "str", "repr") or (b.form == "function" and b.cpp == "snakehead::int_text")
         if text and any(self.long_text(y) for y in xs):
@@ -1170,7 +1211,7 @@ class Effects:
             out = union(out, self.err("OverflowError"))
         if (len(xs) > 1 and keyed_by_float(xs[0].ty)) or (len(xs) > 0 and keyed_by_float(x.ty)):
             out = union(out, self.err("ValueError"))
-        return out
+        return union(before, out)
 
     def format_raises(self, spec: list[Expr]) -> list[Cls]:
         """What the format of an int past 64 bits raises, by its type's letter: base 2, 8 or 16 has no limit."""
@@ -1246,8 +1287,10 @@ class Effects:
                 return self.err("TypeError", "AttributeError")
             case Call(CBuiltin(called), xs):
                 return self.argument_raises(x, called, xs)
-            case Format(_, parts) if any(q.value is not None and q.digits < 0 and self.long_text(q.value) for q in parts):
-                return [self.too_long]
+            case Format(_, parts):
+                shown = [q.value for q in parts if q.value is not None and q.digits < 0]
+                before = self.args_text() if any(self.exception_in_text(y.ty) for y in shown) else []
+                return union(before, [self.too_long] if any(self.long_text(y) for y in shown) else [])
             case _:
                 return []
 
@@ -1331,7 +1374,9 @@ class Effects:
         for k in self.classes_in(t):
             if self.generates(k, "__repr__") and generated_key(k, "__repr__") in self.recursive:
                 out = union(out, self.err("RecursionError"))
-        return union(out, [self.too_long]) if self.int_in_text(t) else out
+        if self.int_in_text(t):
+            out = union(out, [self.too_long])
+        return union(out, self.args_text()) if self.exception_in_text(t) else out
 
     def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""

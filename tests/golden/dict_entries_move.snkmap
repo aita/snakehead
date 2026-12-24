@@ -12,50 +12,50 @@ file dict_entries_move.impl.cpp dict_entries_move.py
 47 13 d[k + n] = k
 49 8 for k in d:
 l 34 50
-53 15 print(e)
-l 51 56
-58 7 try:
-59 16 print(seen, d)
-f 23 66 5 churn
-69 19 def again(d: dict[str, int], times: int) -> None:
-74 20 n = 0
-80 21 try:
-83 22 for k, v in d.items():
-92 23 n += 1
-93 24 print(n, k, v)
-95 25 if n > 12:
-96 26 break
-100 27 for _ in range(times):
-124 28 d[k] = d.pop(k) + 1
-131 27 for _ in range(times):
-136 28 d[k] = d.pop(k) + 1
-144 22 for k, v in d.items():
-l 81 145
-148 30 print(n, e)
-l 146 151
-153 21 try:
-154 31 print(d)
-f 70 158 19 again
-161 34 for size in [1, 2, 4, 5, 6, 10, 11]:
-182 35 churn({i: i for i in range(size)}, 100)
-232 36 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 1: 6}, 10)
-237 37 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5}, 10)
-240 38 for times in range(1, 7):
-249 39 again({"a": 1, "b": 2}, times)
-256 40 again({"a": 1, "b": 2, "c": 3, "a": 4, "b": 5, "d": 6}, times)
-268 41 base = {i: i for i in range(7)}
-276 42 churn(base.copy(), 50)
-279 43 churn(base | {3: 1, 9: 2}, 50)
-284 44 churn({**base, 8: 1}, 50)
-295 45 for i in range(3):
-300 46 del base[i]
-304 47 churn(base.copy(), 50)
-307 48 one = {1: 1}
-309 49 for _ in range(9):
-317 50 for k in one:
-327 51 a, b = one.popitem()
-334 52 one[a] = b
-339 50 for k in one:
-342 53 print(one)
-f 162 345 1 <module>
-348 34 for size in [1, 2, 4, 5, 6, 10, 11]:
+54 15 print(e)
+l 51 63
+65 7 try:
+66 16 print(seen, d)
+f 23 73 5 churn
+76 19 def again(d: dict[str, int], times: int) -> None:
+81 20 n = 0
+87 21 try:
+90 22 for k, v in d.items():
+99 23 n += 1
+100 24 print(n, k, v)
+102 25 if n > 12:
+103 26 break
+107 27 for _ in range(times):
+131 28 d[k] = d.pop(k) + 1
+138 27 for _ in range(times):
+143 28 d[k] = d.pop(k) + 1
+151 22 for k, v in d.items():
+l 88 152
+156 30 print(n, e)
+l 153 165
+167 21 try:
+168 31 print(d)
+f 77 172 19 again
+175 34 for size in [1, 2, 4, 5, 6, 10, 11]:
+196 35 churn({i: i for i in range(size)}, 100)
+246 36 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 1: 6}, 10)
+251 37 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5}, 10)
+254 38 for times in range(1, 7):
+263 39 again({"a": 1, "b": 2}, times)
+270 40 again({"a": 1, "b": 2, "c": 3, "a": 4, "b": 5, "d": 6}, times)
+282 41 base = {i: i for i in range(7)}
+290 42 churn(base.copy(), 50)
+293 43 churn(base | {3: 1, 9: 2}, 50)
+298 44 churn({**base, 8: 1}, 50)
+309 45 for i in range(3):
+314 46 del base[i]
+318 47 churn(base.copy(), 50)
+321 48 one = {1: 1}
+323 49 for _ in range(9):
+331 50 for k in one:
+341 51 a, b = one.popitem()
+348 52 one[a] = b
+353 50 for k in one:
+356 53 print(one)
+f 176 359 1 <module>
+362 34 for size in [1, 2, 4, 5, 6, 10, 11]:

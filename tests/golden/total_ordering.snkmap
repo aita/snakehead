@@ -173,8 +173,8 @@ f 730 746 149 <lambda>
 1340 150 try:
 1344 151 print(Raises() >= Raises())
 l 1341 1356
-1359 153 print(e)
-l 1357 1362
-1363 150 try:
-f 752 1364 1 <module>
-1367 4 import functools
+1360 153 print(e)
+l 1357 1369
+1370 150 try:
+f 752 1371 1 <module>
+1374 4 import functools

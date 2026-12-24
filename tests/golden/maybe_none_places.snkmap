@@ -40,18 +40,18 @@ f 183 189 30 setname
 313 58 try:
 317 59 print(Base().get().upper())
 l 314 326
-329 61 print(e)
-l 327 332
-333 58 try:
-334 62 if NAME is not None:
-336 63 print(NAME + "!")
-355 64 x: str | Any = "q"
-358 65 x = None
-360 66 if x is None:
-361 67 x = "w"
-364 68 print(x.upper())
-f 193 369 45 main
-372 27 NAME: str | Any = None
-f 373 379 1 <module>
-401 45 def main() -> None:
-406 72 main()
+330 61 print(e)
+l 327 339
+340 58 try:
+341 62 if NAME is not None:
+343 63 print(NAME + "!")
+362 64 x: str | Any = "q"
+365 65 x = None
+367 66 if x is None:
+368 67 x = "w"
+371 68 print(x.upper())
+f 193 376 45 main
+379 27 NAME: str | Any = None
+f 380 386 1 <module>
+408 45 def main() -> None:
+413 72 main()

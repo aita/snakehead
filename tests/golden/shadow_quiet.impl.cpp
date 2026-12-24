@@ -873,6 +873,7 @@ void main()
             SNK_CHECK(144);
             snakehead::str snk_h_print_text0_144_8 = snakehead::exception_str(e);
             snakehead::shadow::root<9>(snk_roots_, snk_h_print_text0_144_8);
+            SNK_CHECK(144);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_144_8, snk_h_print_arg1_144_8,
                              snk_h_print_arg2_144_8);

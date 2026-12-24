@@ -35,20 +35,20 @@ f 256 288 64 first
 354 31 try:
 357 32 g(1, None, {})
 l 355 364
-367 34 print(e)
-l 365 370
-371 31 try:
-372 35 try:
-375 36 g("", B(), (1, 2))
-l 373 382
-385 38 print(e)
-l 383 388
-389 35 try:
-390 45 h(1, None)
-394 46 h(None, "")
-398 57 shared: int | str = 5
-401 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
-426 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
-445 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-f 292 463 1 <module>
-466 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+368 34 print(e)
+l 365 377
+378 31 try:
+379 35 try:
+382 36 g("", B(), (1, 2))
+l 380 389
+393 38 print(e)
+l 390 402
+403 35 try:
+404 45 h(1, None)
+408 46 h(None, "")
+412 57 shared: int | str = 5
+415 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
+440 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
+459 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
+f 292 477 1 <module>
+480 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

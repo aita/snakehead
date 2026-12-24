@@ -307,12 +307,18 @@ void stores(::snk::box::Box* b)
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError", snakehead::exception_str(e));
+                    // L57: print("ValueError", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(57);
+                    snakehead::print("ValueError", tmp_1);
                     SNK_CHECK(57);
                 }),
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("AttributeError", snakehead::exception_str(e));
+                    // L59: print("AttributeError", e)
+                    snakehead::str tmp_2 = snakehead::exception_str(e);
+                    SNK_CHECK(59);
+                    snakehead::print("AttributeError", tmp_2);
                     SNK_CHECK(59);
                 }));
             SNK_PASS
@@ -347,7 +353,8 @@ void main()
     SNK_CHECK(64);
     SNK_ROOTS(depth_.context(), ::snk::box::Box*, ::snk::box::Loud*, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, ::snk::box::Box*, snakehead::Any,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::tuple_of<snakehead::Any>);
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::tuple_of<snakehead::Any>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, box_1);
     ::snk::dynprop::stores(box_1);
     SNK_CHECK(64);
@@ -473,7 +480,14 @@ void main()
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                 SNK_FRAME(void);
-                snakehead::print(snakehead::exception_str(e));
+                // L82: print(e)
+                snakehead::str tmp_3 = snakehead::exception_str(e);
+                snakehead::shadow::root<11>(snk_roots_, tmp_3);
+                SNK_CHECK(82);
+                snakehead::shadow::safe_point();
+                snakehead::print(tmp_3);
+                snakehead::shadow::root<11>(snk_roots_, tmp_3);
+                snakehead::shadow::unroot<11>(snk_roots_);
                 SNK_CHECK(82);
                 snakehead::shadow::safe_point();
             }));

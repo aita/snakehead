@@ -2,8 +2,8 @@ snakehead-interface 1
 module std_struct_formats (std_struct_formats.py)
 imports struct_
 def anys(x: Any) -> str: may raise TypeError, AttributeError, RecursionError; may allocate
-def main() -> None: may raise ValueError, MemoryError, struct.error, ZeroDivisionError, KeyboardInterrupt, Exception, UnicodeEncodeError, TypeError, AttributeError, RecursionError; may allocate
+def main() -> None: may raise ValueError, MemoryError, struct.error, ZeroDivisionError, KeyboardInterrupt, Exception, UnicodeEncodeError, RecursionError, TypeError, AttributeError; may allocate
 def at_top() -> None: may raise ValueError, struct.error, RecursionError; may allocate
-def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, KeyboardInterrupt, Exception, AttributeError, RecursionError, NameError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, KeyboardInterrupt, Exception, AttributeError, RecursionError, NameError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, KeyboardInterrupt, Exception, RecursionError, AttributeError, NameError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, KeyboardInterrupt, Exception, RecursionError, AttributeError, NameError; may allocate
 cpp-interface 8f80bed17dfb9eda6299482069db7f2f

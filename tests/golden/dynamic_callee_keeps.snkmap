@@ -173,18 +173,18 @@ g 1510
 1758 155 box["n"](Node("x"))
 l 1755 1772
 1775 157 churn(40)
-1777 158 print(e)
-l 1773 1779
-1904 154 try:
-1908 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-g 1931
-1932 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-1954 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-g 1961
-1962 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-f 1124 2033 121 main
-2036 0 
-2045 7 box = {}
-2052 163 main()
-f 2037 2054 1 <module>
-2057 0 
+1778 158 print(e)
+l 1773 1782
+1907 154 try:
+1911 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+g 1934
+1935 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+1957 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 1964
+1965 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+f 1124 2036 121 main
+2039 0 
+2048 7 box = {}
+2055 163 main()
+f 2040 2057 1 <module>
+2060 0 

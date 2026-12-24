@@ -181,15 +181,15 @@ l 1116 1120
 1137 86 print(x)
 1143 85 for x in Broken():
 l 1129 1144
-1147 88 print("caught", e)
-l 1145 1150
-1151 84 try:
-1152 89 shared: Count = Doubled(2)
-1155 90 print([x for x in shared])
-l 1166 1175
-l 1176 1180
-f 647 1188 60 main
-1191 3 import itertools
-1196 93 main()
-f 1192 1199 1 <module>
-1202 3 import itertools
+1148 88 print("caught", e)
+l 1145 1157
+1158 84 try:
+1159 89 shared: Count = Doubled(2)
+1162 90 print([x for x in shared])
+l 1173 1182
+l 1183 1187
+f 647 1195 60 main
+1198 3 import itertools
+1203 93 main()
+f 1199 1206 1 <module>
+1209 3 import itertools

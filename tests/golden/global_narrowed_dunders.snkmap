@@ -437,8 +437,8 @@ f 1435 1441 22 Mode_repr_
 1510 600 try:
 1514 601 print(f(1))
 l 1511 1521
-1524 603 print(e)
-l 1522 1526
-1527 600 try:
-f 1445 1530 1 <module>
-1533 117 cur: N | None = None
+1525 603 print(e)
+l 1522 1529
+1530 600 try:
+f 1445 1533 1 <module>
+1536 117 cur: N | None = None

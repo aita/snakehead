@@ -850,6 +850,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "functools_cache_calls.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::functools_cache_calls::snk_h_cache_deep = snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>(snakehead::dict<std::pair<snakehead::Int,
                                                                                                                                                           snakehead::Int>,
                                                                                                                                                           snakehead::Int>());
@@ -903,7 +904,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             SNK_FRAME(void);
-            snakehead::print("RecursionError", snakehead::exception_str(e));
+            // L75: print("RecursionError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(75);
+            snakehead::shadow::safe_point();
+            snakehead::print("RecursionError", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(75);
             snakehead::shadow::safe_point();
         }));

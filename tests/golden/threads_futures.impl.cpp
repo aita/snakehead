@@ -196,7 +196,7 @@ void take_error(snakehead::Future<snakehead::Int>* f, snakehead::list<snakehead:
     static constexpr snakehead::Function fn_{"take_error", "threads_futures.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(out_));
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(out_), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::try_(
@@ -208,12 +208,22 @@ void take_error(snakehead::Future<snakehead::Int>* f, snakehead::list<snakehead:
             out_.append("nothing");
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            out_.append(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L48: out.append(str(e))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
+            out_.append(tmp_1);
         }),
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-            out_.append(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L50: out.append(str(e))
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(50);
             snakehead::shadow::safe_point();
+            out_.append(tmp_2);
         }));
     SNK_PASS
 }

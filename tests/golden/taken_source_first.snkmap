@@ -43,15 +43,15 @@ f 356 362 45 grow
 380 51 try:
 384 52 print(sum((k for k in d.keys()), grow(d)))
 l 381 411
-414 54 print(e)
-l 412 417
-418 51 try:
-419 55 d = {1: 1, 2: 2}
-421 56 try:
-425 57 print(sum((k for k in d), grow(d)))
-l 422 452
-455 59 print(e)
-l 453 458
-459 56 try:
-f 366 460 1 <module>
-463 5 N = 3
+415 54 print(e)
+l 412 424
+425 51 try:
+426 55 d = {1: 1, 2: 2}
+428 56 try:
+432 57 print(sum((k for k in d), grow(d)))
+l 429 459
+463 59 print(e)
+l 460 472
+473 56 try:
+f 366 474 1 <module>
+477 5 N = 3

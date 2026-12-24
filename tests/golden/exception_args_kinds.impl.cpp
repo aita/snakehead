@@ -108,6 +108,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exception_args_kinds.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     for (std::int64_t k = 0; k < 11; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(37);
@@ -122,7 +123,15 @@ void main()
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(k, snakehead::exception_str(e), snakehead::exception_repr(e));
+                    // L41: print(k, str(e), repr(e))
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+                    SNK_CHECK(41);
+                    snakehead::str tmp_2 = snakehead::exception_repr(e);
+                    SNK_CHECK(41);
+                    snakehead::print(k, tmp_1, tmp_2);
+                    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+                    snakehead::shadow::unroot<0>(snk_roots_);
                     SNK_CHECK(41);
                 }));
             SNK_PASS

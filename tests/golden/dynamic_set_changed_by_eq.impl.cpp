@@ -874,7 +874,10 @@ void main()
                     },
                     snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
                         SNK_FRAME(void);
-                        snakehead::print(snakehead::exception_str(e));
+                        // L65: print(e)
+                        snakehead::str tmp_40 = snakehead::exception_str(e);
+                        SNK_CHECK(65);
+                        snakehead::print(tmp_40);
                         SNK_CHECK(65);
                     }));
                 SNK_PASS

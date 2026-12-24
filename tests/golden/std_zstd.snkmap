@@ -2677,174 +2677,174 @@ l 227 234
 file std_zstd.cppm std_zstd.py
 file std_zstd.impl.cpp std_zstd.py
 26 10 def tried(data: bytes) -> str:
-35 11 try:
-39 12 return f"{len(zstd.decompress(data))} bytes"
-l 36 50
-52 14 return f"{type(e).__name__} {e}"
-l 51 55
-56 11 try:
-f 27 58 10 tried
-61 17 def options(given: dict[int, int]) -> None:
-66 18 numbers = [(k + 0, v + 0) for k, v in given.items()]   # (not the Enum's members, which CPython's dict keeps)
-89 19 try:
-92 20 packed = zstd.compress(b"0123456789" * 90, options=given)
-102 21 info = zstd.get_frame_info(packed)
-107 22 print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) == len(packed))
-l 90 129
-132 24 print(numbers, type(e).__name__, e)
-l 130 137
-138 19 try:
-f 62 139 17 options
-142 27 def dictionaries(rng: random.Random) -> None:
-163 28 words = [b"alpha", b"beta", b"gamma", b"delta", b"epsilon", b"zeta", b"eta", b"theta"]
-173 29 samples = [b" ".join([rng.choice(words) for _ in range(30)]) + str(i).encode() for i in range(400)]
-218 30 trained = zstd.train_dict(samples, 2000)
-224 31 print(0 < len(trained) <= 2000, trained.dict_id != 0, len(trained.dict_content) == len(trained), repr(trained).startswith("<ZstdDict dict_id="))
-238 32 data = samples[7]
-243 33 plain = len(zstd.compress(data))
-257 34 for turn in range(3):
-265 35 if turn == 0:
-266 36 packed = zstd.compress(data, zstd_dict=trained)
-270 37 back = zstd.decompress(packed, trained)
-274 38 elif turn == 1:
-275 39 packed = zstd.compress(data, 5, zstd_dict=trained.as_digested_dict)
-278 40 back = zstd.decompress(packed, trained.as_undigested_dict)
-282 42 packed = zstd.compress(data, zstd_dict=trained.as_undigested_dict)
-285 43 back = zstd.decompress(packed, trained.as_digested_dict)
-290 44 print(turn, len(packed) < plain, back == data, zstd.get_frame_info(packed).dictionary_id == trained.dict_id)
-298 45 print(tried(packed))
-304 46 raw = ZstdDict(data, is_raw=True)
-310 47 print(repr(raw), len(raw), raw.dict_id, raw.dict_content == data)
-320 48 packed = zstd.compress(data, zstd_dict=raw.as_prefix)
-325 49 print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
-338 50 final = zstd.finalize_dict(raw, samples, 1000, 3)
-345 51 print(final.dict_id != 0, zstd.decompress(zstd.compress(data, zstd_dict=final), final) == data)
-370 52 c = ZstdCompressor(zstd_dict=trained)
-381 53 for i in range(3):
-388 54 packed = c.compress(samples[i], ZstdCompressor.FLUSH_FRAME)
-394 55 print(zstd.decompress(packed, trained) == samples[i])
-411 56 for turn in range(6):
-417 57 try:
-420 58 if turn == 0:
-421 59 ZstdDict(b"1234567")
-424 60 elif turn == 1:
-425 61 ZstdDict(b"12345678")
-428 62 elif turn == 2:
-429 63 zstd.train_dict([], 100)
-432 64 elif turn == 3:
-433 65 zstd.train_dict(samples, 0)
-436 66 elif turn == 4:
-437 67 zstd.train_dict([b"a", b"b"], 100)
-441 69 zstd.finalize_dict(raw, [b"", b""], 100, 1)
-446 70 print("no error")
-l 418 447
-450 72 print(turn, type(e).__name__, e)
-l 448 453
-454 57 try:
-f 143 457 27 dictionaries
-460 75 def main() -> None:
-504 76 rng = random.Random(13)
-510 77 text = b"some text, some more text\n" * 400
-514 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
-537 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
-565 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
-576 81 for level in (-5, 0, 1, 12):
-583 82 packed = zstd.compress(data, level)
-587 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
-617 84 c = ZstdCompressor()
-621 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
-680 86 first = c.last_mode
-683 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
-686 88 d = ZstdDecompressor()
-689 89 got = d.decompress(packed)
-691 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
-695 91 packed += c.flush()
-698 92 d = ZstdDecompressor()
-701 93 got = b""
-702 94 for at in range(0, len(packed), 401):
-713 95 got += d.decompress(packed[at:at + 401])
-720 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
-737 97 packed = zstd.compress(text)
-741 98 d = ZstdDecompressor()
-745 99 steps: list[str] = []
-747 100 got = d.decompress(packed + b"after", 1000)
-751 101 while not d.eof:
-754 102 steps.append(f"{len(got)} {d.needs_input}")
-756 103 got += d.decompress(b"", 3000)
-760 104 print(steps, got == text, d.unused_data, d.needs_input)
-766 105 d = ZstdDecompressor()
-771 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
-794 107 print(zstd.decompress(packed + packed) == text * 2)
-810 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
-843 109 for at in (0, 3):
-852 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-872 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
-888 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
-914 115 options(given)
-918 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
-922 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
-933 118 print(p.name, p.value, p.bounds())
-949 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
-974 120 dictionaries(rng)
-977 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
-981 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
-990 124 wrong: Any = 3
-993 125 for turn in range(14):
-999 126 c = ZstdCompressor()
-1002 127 d = ZstdDecompressor()
-1005 128 try:
-1008 129 if turn == 0:
-1009 130 zstd.compress(b"", 100)
-1017 131 elif turn == 1:
-1018 132 zstd.compress(b"", 2**40)
-1026 133 elif turn == 2:
-1028 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
-1035 135 elif turn == 3:
-1036 136 c.set_pledged_input_size(2**62)
-1039 137 c.flush()
-1041 138 elif turn == 4:
-1042 139 d.decompress(packed)
-1044 140 d.decompress(b"")
-1046 141 elif turn == 5:
-1047 142 try:
-1050 143 d.decompress(b"no stream at all")
-l 1048 1052
-1056 145 print(e, d.needs_input, d.eof)
-l 1053 1062
-1063 142 try:
-1065 146 print(d.decompress(packed) == text)
-1070 147 elif turn == 6:
-1071 148 c.set_pledged_input_size(5)
-1075 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
-1090 150 elif turn == 7:
-1091 151 c.set_pledged_input_size(5)
-1094 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
-1097 153 elif turn == 8:
-1098 154 c.compress(b"x")
-1100 155 c.set_pledged_input_size(None)
-1103 156 elif turn == 9:
-1104 157 c.set_pledged_input_size(-1)
-1107 158 elif turn == 10:
-1108 159 zstd.compress(b"", 1, {100: 1})
-1116 160 elif turn == 11:
-1117 161 zstd.compress(b"", zstd_dict=wrong)
-1124 162 elif turn == 12:
-1125 163 zstd.decompress(big, options=small)
-1131 165 zstd.get_frame_size(packed[:-1])
-1134 166 print("no error")
-l 1006 1135
-1138 168 print(turn, type(e).__name__, e)
-l 1136 1141
-1142 128 try:
-1148 169 try:
-1151 170 zstd.get_frame_info(b"no")
-l 1149 1154
-1157 172 print(e)
-l 1155 1160
-1161 169 try:
-f 461 1162 75 main
-1165 3 import random
-1173 6 from compression import zstd
-1174 175 main()
-f 1166 1176 1 <module>
-1179 3 import random
+36 11 try:
+40 12 return f"{len(zstd.decompress(data))} bytes"
+l 37 51
+55 14 return f"{type(e).__name__} {e}"
+l 52 68
+69 11 try:
+f 27 71 10 tried
+74 17 def options(given: dict[int, int]) -> None:
+79 18 numbers = [(k + 0, v + 0) for k, v in given.items()]   # (not the Enum's members, which CPython's dict keeps)
+102 19 try:
+105 20 packed = zstd.compress(b"0123456789" * 90, options=given)
+115 21 info = zstd.get_frame_info(packed)
+120 22 print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) == len(packed))
+l 103 142
+146 24 print(numbers, type(e).__name__, e)
+l 143 161
+162 19 try:
+f 75 163 17 options
+166 27 def dictionaries(rng: random.Random) -> None:
+187 28 words = [b"alpha", b"beta", b"gamma", b"delta", b"epsilon", b"zeta", b"eta", b"theta"]
+197 29 samples = [b" ".join([rng.choice(words) for _ in range(30)]) + str(i).encode() for i in range(400)]
+242 30 trained = zstd.train_dict(samples, 2000)
+248 31 print(0 < len(trained) <= 2000, trained.dict_id != 0, len(trained.dict_content) == len(trained), repr(trained).startswith("<ZstdDict dict_id="))
+262 32 data = samples[7]
+267 33 plain = len(zstd.compress(data))
+281 34 for turn in range(3):
+289 35 if turn == 0:
+290 36 packed = zstd.compress(data, zstd_dict=trained)
+294 37 back = zstd.decompress(packed, trained)
+298 38 elif turn == 1:
+299 39 packed = zstd.compress(data, 5, zstd_dict=trained.as_digested_dict)
+302 40 back = zstd.decompress(packed, trained.as_undigested_dict)
+306 42 packed = zstd.compress(data, zstd_dict=trained.as_undigested_dict)
+309 43 back = zstd.decompress(packed, trained.as_digested_dict)
+314 44 print(turn, len(packed) < plain, back == data, zstd.get_frame_info(packed).dictionary_id == trained.dict_id)
+322 45 print(tried(packed))
+328 46 raw = ZstdDict(data, is_raw=True)
+334 47 print(repr(raw), len(raw), raw.dict_id, raw.dict_content == data)
+344 48 packed = zstd.compress(data, zstd_dict=raw.as_prefix)
+349 49 print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
+362 50 final = zstd.finalize_dict(raw, samples, 1000, 3)
+369 51 print(final.dict_id != 0, zstd.decompress(zstd.compress(data, zstd_dict=final), final) == data)
+394 52 c = ZstdCompressor(zstd_dict=trained)
+405 53 for i in range(3):
+412 54 packed = c.compress(samples[i], ZstdCompressor.FLUSH_FRAME)
+418 55 print(zstd.decompress(packed, trained) == samples[i])
+435 56 for turn in range(6):
+441 57 try:
+444 58 if turn == 0:
+445 59 ZstdDict(b"1234567")
+448 60 elif turn == 1:
+449 61 ZstdDict(b"12345678")
+452 62 elif turn == 2:
+453 63 zstd.train_dict([], 100)
+456 64 elif turn == 3:
+457 65 zstd.train_dict(samples, 0)
+460 66 elif turn == 4:
+461 67 zstd.train_dict([b"a", b"b"], 100)
+465 69 zstd.finalize_dict(raw, [b"", b""], 100, 1)
+470 70 print("no error")
+l 442 471
+475 72 print(turn, type(e).__name__, e)
+l 472 483
+484 57 try:
+f 167 487 27 dictionaries
+490 75 def main() -> None:
+534 76 rng = random.Random(13)
+540 77 text = b"some text, some more text\n" * 400
+544 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
+567 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
+595 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
+606 81 for level in (-5, 0, 1, 12):
+613 82 packed = zstd.compress(data, level)
+617 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
+647 84 c = ZstdCompressor()
+651 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
+710 86 first = c.last_mode
+713 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
+716 88 d = ZstdDecompressor()
+719 89 got = d.decompress(packed)
+721 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
+725 91 packed += c.flush()
+728 92 d = ZstdDecompressor()
+731 93 got = b""
+732 94 for at in range(0, len(packed), 401):
+743 95 got += d.decompress(packed[at:at + 401])
+750 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
+767 97 packed = zstd.compress(text)
+771 98 d = ZstdDecompressor()
+775 99 steps: list[str] = []
+777 100 got = d.decompress(packed + b"after", 1000)
+781 101 while not d.eof:
+784 102 steps.append(f"{len(got)} {d.needs_input}")
+786 103 got += d.decompress(b"", 3000)
+790 104 print(steps, got == text, d.unused_data, d.needs_input)
+796 105 d = ZstdDecompressor()
+801 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
+824 107 print(zstd.decompress(packed + packed) == text * 2)
+840 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
+873 109 for at in (0, 3):
+882 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
+902 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
+918 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
+944 115 options(given)
+948 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
+952 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
+963 118 print(p.name, p.value, p.bounds())
+979 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
+1004 120 dictionaries(rng)
+1007 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
+1011 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
+1020 124 wrong: Any = 3
+1023 125 for turn in range(14):
+1029 126 c = ZstdCompressor()
+1032 127 d = ZstdDecompressor()
+1035 128 try:
+1038 129 if turn == 0:
+1039 130 zstd.compress(b"", 100)
+1047 131 elif turn == 1:
+1048 132 zstd.compress(b"", 2**40)
+1056 133 elif turn == 2:
+1058 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
+1065 135 elif turn == 3:
+1066 136 c.set_pledged_input_size(2**62)
+1069 137 c.flush()
+1071 138 elif turn == 4:
+1072 139 d.decompress(packed)
+1074 140 d.decompress(b"")
+1076 141 elif turn == 5:
+1077 142 try:
+1080 143 d.decompress(b"no stream at all")
+l 1078 1082
+1086 145 print(e, d.needs_input, d.eof)
+l 1083 1093
+1094 142 try:
+1096 146 print(d.decompress(packed) == text)
+1101 147 elif turn == 6:
+1102 148 c.set_pledged_input_size(5)
+1106 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
+1121 150 elif turn == 7:
+1122 151 c.set_pledged_input_size(5)
+1125 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
+1128 153 elif turn == 8:
+1129 154 c.compress(b"x")
+1131 155 c.set_pledged_input_size(None)
+1134 156 elif turn == 9:
+1135 157 c.set_pledged_input_size(-1)
+1138 158 elif turn == 10:
+1139 159 zstd.compress(b"", 1, {100: 1})
+1147 160 elif turn == 11:
+1148 161 zstd.compress(b"", zstd_dict=wrong)
+1155 162 elif turn == 12:
+1156 163 zstd.decompress(big, options=small)
+1162 165 zstd.get_frame_size(packed[:-1])
+1165 166 print("no error")
+l 1036 1166
+1170 168 print(turn, type(e).__name__, e)
+l 1167 1178
+1179 128 try:
+1185 169 try:
+1188 170 zstd.get_frame_info(b"no")
+l 1186 1191
+1195 172 print(e)
+l 1192 1204
+1205 169 try:
+f 491 1206 75 main
+1209 3 import random
+1217 6 from compression import zstd
+1218 175 main()
+f 1210 1220 1 <module>
+1223 3 import random

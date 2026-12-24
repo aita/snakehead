@@ -5,13 +5,13 @@ file except_as_parameter.impl.cpp except_as_parameter.py
 29 6 try:
 33 7 return int(e)
 l 30 39
-42 9 print("bad", str(e))
-45 10 return 0
-l 40 46
-47 6 try:
-f 21 49 5 parse
-52 13 def main() -> None:
-59 14 print(parse("3"), parse("x"))
-f 53 69 13 main
-72 17 main()
-f 73 80 1 <module>
+43 9 print("bad", str(e))
+52 10 return 0
+l 40 53
+54 6 try:
+f 21 56 5 parse
+59 13 def main() -> None:
+66 14 print(parse("3"), parse("x"))
+f 60 76 13 main
+79 17 main()
+f 80 87 1 <module>

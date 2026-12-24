@@ -126,7 +126,10 @@ void main()
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L26: print(e)
+                    snakehead::str tmp_6 = snakehead::exception_str(e);
+                    SNK_CHECK(26);
+                    snakehead::print(tmp_6);
                     SNK_CHECK(26);
                 }));
             snakehead::shadow::unroot<5>(snk_roots_);

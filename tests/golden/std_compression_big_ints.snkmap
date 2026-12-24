@@ -2416,15 +2416,15 @@ file std_compression_big_ints.impl.cpp std_compression_big_ints.py
 146 23 zstd.finalize_dict(zstd.ZstdDict(b"x" * 100, is_raw=True), samples, n, 1)
 f 28 158 8 one
 161 4 import lzma
-169 5 from compression import zstd
-170 26 for k in range(6):
-184 27 for n in (10**30, -(10**30), 2**64, 2**64 - 2, 2**63 + 1 if k in (0, 3) else 2**63):
-203 28 try:
-207 29 one(k, n)
-212 30 print(k, "ok")
-l 204 215
-219 32 print(k, type(e).__name__, e)
-l 216 225
-226 28 try:
-f 162 231 1 <module>
-234 4 import lzma
+170 5 from compression import zstd
+171 26 for k in range(6):
+185 27 for n in (10**30, -(10**30), 2**64, 2**64 - 2, 2**63 + 1 if k in (0, 3) else 2**63):
+204 28 try:
+208 29 one(k, n)
+213 30 print(k, "ok")
+l 205 216
+220 32 print(k, type(e).__name__, e)
+l 217 231
+232 28 try:
+f 162 237 1 <module>
+240 4 import lzma

@@ -33,7 +33,7 @@ void main()
               std::monostate>, snakehead::Any, ::snk::hmac::HMAC*, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, std::variant<snakehead::bytes, std::monostate>,
               snakehead::Any, ::snk::hmac::HMAC*, snakehead::str, ::snk::hmac::HMAC*,
-              snakehead::bytes);
+              snakehead::bytes, snakehead::str);
     snakehead::stack<::snk::hmac::HMAC> hmac_obj;
     snakehead::shadow::root<0>(snk_roots_, hmac_obj);
     snakehead::list<snakehead::bytes> keys{snakehead::bytes_literal<"">(),
@@ -303,8 +303,14 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::TypeError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L33: print(type(e).__name__, e)
+                    snakehead::str snk_u_5 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<32>(snk_roots_, snk_u_5);
+                    snakehead::str tmp_4 = snakehead::exception_str(e);
+                    SNK_CHECK(33);
+                    snakehead::print(snk_u_5, tmp_4);
+                    snakehead::shadow::root<32>(snk_roots_, snk_u_5);
+                    snakehead::shadow::unroot<32>(snk_roots_);
                     SNK_CHECK(33);
                 }));
             SNK_PASS

@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file exception_text_raises.cppm exception_text_raises.py
+file exception_text_raises.impl.cpp exception_text_raises.py
+21 5 def after(s: str) -> int:
+26 6 print("after", len(s))
+27 7 return len(s)
+f 22 28 5 after
+31 10 def quiet(e: Exception) -> str:
+38 11 return str(e)
+f 32 43 10 quiet
+46 14 def show(e: Exception) -> None:
+54 15 for k in range(6):
+60 16 try:
+63 17 if k == 0:
+64 18 s = str(e)
+67 19 after(s)
+69 20 elif k == 1:
+71 21 after(repr(e))
+76 22 elif k == 2:
+78 23 print(f"{e} {after('a')}")
+87 24 elif k == 3:
+89 25 print(e, after("b"))
+98 26 elif k == 4:
+99 27 x = quiet(e)
+101 28 after(x)
+105 30 d = {str(e): 1}
+111 31 after(str(len(d)))
+l 61 115
+117 33 print(k, "ValueError")
+l 116 118
+119 16 try:
+f 47 122 14 show
+125 36 show(ValueError(1, 2))
+134 37 show(ValueError(10**5000))
+140 38 show(KeyError(10**5000, "a"))
+144 39 show(OSError(2, "No such file", "a"))
+f 126 149 1 <module>
+152 36 show(ValueError(1, 2))

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module io_text (io_text.py)
 imports io os
-def fails(what: str, e: BaseException) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def fails(what: str, e: BaseException) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
 def put(data: bytes) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate
 def got() -> bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate
 def writing() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, AttributeError, ZeroDivisionError; may allocate

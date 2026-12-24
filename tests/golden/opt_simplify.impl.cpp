@@ -252,7 +252,8 @@ snakehead::Int jumps(snakehead::list<snakehead::Int> xs)
     bool returning = false;
     snakehead::Int total = 0;
     bool snk_h_broke36_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::shadow::root<2>(snk_roots_, total);
@@ -283,15 +284,18 @@ snakehead::Int jumps(snakehead::list<snakehead::Int> xs)
             }
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::len(snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L51: return len(str(e))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(51);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::len(tmp_1));
             returning = true;
         }));
-    snakehead::expect_none_left();
+    SNK_PASS
     if (returning)
         return result;
-    snakehead::shadow::safe_point();
     return total;
 }
 
@@ -356,7 +360,10 @@ void instances()
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("OverflowError", snakehead::exception_str(e));
+                    // L100: print("OverflowError", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(100);
+                    snakehead::print("OverflowError", tmp_1);
                     SNK_CHECK(100);
                 }));
             SNK_PASS

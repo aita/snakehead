@@ -94,17 +94,17 @@ l 211 222
 l 223 227
 229 18 for n in reversed(e):
 l 203 230
-233 21 print(err)
-l 231 236
-237 17 try:
-239 22 print(dict(zip(reversed(d), [1, 2])))
-l 249 261
-l 262 266
-276 23 c: defaultdict[str, int] = defaultdict(int)
-290 24 c["x"] += 1
-298 25 c["y"] += 1
-307 26 print(list(reversed(c)))
-l 315 324
-l 325 329
-f 31 338 1 <module>
-341 4 from collections import defaultdict
+234 21 print(err)
+l 231 243
+244 17 try:
+246 22 print(dict(zip(reversed(d), [1, 2])))
+l 256 268
+l 269 273
+283 23 c: defaultdict[str, int] = defaultdict(int)
+297 24 c["x"] += 1
+305 25 c["y"] += 1
+314 26 print(list(reversed(c)))
+l 322 331
+l 332 336
+f 31 345 1 <module>
+348 4 from collections import defaultdict

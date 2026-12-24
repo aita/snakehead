@@ -29,8 +29,8 @@ f 74 87 25 parse
 164 35 try:
 167 36 Level.parse("x")
 l 165 170
-173 38 print(e)
-l 171 176
-177 35 try:
-179 39 print(Deep.parse("12").n)
-f 150 187 33 main
+174 38 print(e)
+l 171 183
+184 35 try:
+186 39 print(Deep.parse("12").n)
+f 150 194 33 main

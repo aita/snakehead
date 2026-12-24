@@ -33,7 +33,7 @@ void main()
               snakehead::Int, snakehead::list<snakehead::list<double>>,
               snakehead::list<std::variant<snakehead::list<snakehead::str>, std::monostate>>,
               snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>, snakehead::Int,
-              snakehead::list<snakehead::bytearray>, snakehead::Int);
+              snakehead::list<snakehead::bytearray>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     bool snk_u = snakehead::py_contains(a, snakehead::list<snakehead::Int>{2, 3});
     snakehead::shadow::root<0>(snk_roots_, a);
@@ -181,7 +181,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L26: print(e)
+            snakehead::str tmp_6 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_6);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_6);
+            snakehead::shadow::root<13>(snk_roots_, tmp_6);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));

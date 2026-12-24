@@ -155,7 +155,7 @@ class time: heap
   def microsecond() -> int: noalloc
   def tzinfo() -> tzinfo | None: noalloc
   def fold() -> int: noalloc
-  def fromisoformat(time_string: str) -> time: may raise IndexError, TypeError, OverflowError, ZeroDivisionError, AttributeError, ValueError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes time_string
+  def fromisoformat(time_string: str) -> time: may raise IndexError, TypeError, OverflowError, ZeroDivisionError, RecursionError, AttributeError, ValueError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes time_string
   def __eq__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def __le__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def __lt__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
@@ -210,7 +210,7 @@ class datetime: heap
   def fromordinal(ordinal: int) -> datetime: may raise ValueError, ZeroDivisionError, IndexError; may allocate; escapes ordinal
   def fromisocalendar(year: int, week: int, day: int) -> datetime: may raise ValueError, IndexError, ZeroDivisionError; may allocate
   def combine(date: date, time: time, tzinfo: bool | tzinfo | None) -> datetime: may raise TypeError, ValueError, IndexError; may allocate; escapes tzinfo
-  def fromisoformat(date_string: str) -> datetime: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes date_string
+  def fromisoformat(date_string: str) -> datetime: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, RecursionError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes date_string
   def date() -> date: may raise ValueError, IndexError; may allocate
   def time() -> time: may raise ValueError; may allocate
   def timetz() -> time: may raise ValueError; may allocate

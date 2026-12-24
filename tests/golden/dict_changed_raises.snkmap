@@ -44,18 +44,18 @@ f 162 182 32 comp
 230 48 swap({1: 1, 2: 2})
 234 50 comp({1: 1, 2: 2})
 l 200 238
-241 52 print(i, x)
-l 239 243
-244 38 try:
-247 53 d = {1: 1}
-252 54 for k in d.keys():
-261 55 d[k] += 1
-263 56 if k == 1:
-264 57 break
-268 58 for k in d:
-273 59 d[k] = 7
-275 58 for k in d:
-276 60 print(d)
-f 186 280 36 main
-283 63 main()
-f 284 291 1 <module>
+242 52 print(i, x)
+l 239 246
+247 38 try:
+250 53 d = {1: 1}
+255 54 for k in d.keys():
+264 55 d[k] += 1
+266 56 if k == 1:
+267 57 break
+271 58 for k in d:
+276 59 d[k] = 7
+278 58 for k in d:
+279 60 print(d)
+f 186 283 36 main
+286 63 main()
+f 287 294 1 <module>

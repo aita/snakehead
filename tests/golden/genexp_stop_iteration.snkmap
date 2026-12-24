@@ -84,7 +84,7 @@ l 618 629
 633 73 print(k, "stop")
 l 630 636
 641 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 637 653
-654 70 try:
-f 585 657 1 <module>
-660 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+l 637 654
+655 70 try:
+f 585 658 1 <module>
+661 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

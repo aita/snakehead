@@ -17,78 +17,78 @@ f 34 42 18 __post_init__
 101 41 def show(self) -> str:
 103 42 return self.name
 148 53 def report(what: str, e: Exception) -> None:
-156 54 print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
-f 149 164 53 report
-167 57 def text(v: Any) -> str:
-174 58 if isinstance(v, bool):
-177 59 return "bool " + str(v)
-186 60 if isinstance(v, int):
-189 61 return "int " + str(v)
-204 62 if isinstance(v, float):
-207 63 return "float " + str(v)
-216 64 if isinstance(v, str):
-219 65 return "str " + v
-229 66 if v is None:
-230 67 return "None"
-234 68 return "other"
-f 168 235 57 text
-238 71 def main() -> None:
-248 72 p = Packed()
-252 73 d = Drone()
-256 74 lab = Label()
-259 75 pl = Plain()
-266 77 for n in ["n", "nope", "__dict__", "scale"]:
-274 78 try:
-277 79 v: Any = getattr(p, n)
-282 80 print("getattr", n, text(v))
-l 275 287
-290 82 report("getattr " + n, e)
-l 288 292
-293 78 try:
-296 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
-305 84 print("hasattr", n, hasattr(p, n))
-314 86 for n in ["tag", "count", "raw"]:
-322 87 iv: Any = getattr(pl, n)
-327 88 print("initvar", n, text(iv), hasattr(pl, n))
-342 90 value: Any = 5
-345 91 for n in ["nope", "LIMIT", "bump", "scale"]:
-353 92 try:
-356 93 setattr(p, n, value)
-361 94 print("set", n)
-l 354 364
-367 96 report("setattr " + n, e)
-l 365 369
-370 92 try:
-373 98 for n in ["name", "size", "nope", "show"]:
-381 99 try:
-384 100 setattr(lab, n, value)
-l 382 389
-392 102 report("frozen " + n, e)
-l 390 394
-395 99 try:
-399 103 try:
-402 104 reflect.set(lab, "size", 2)
-l 400 406
-409 106 report("reflect.set frozen", e)
-l 407 411
-412 103 try:
-413 108 try:
-416 109 reflect.set(d, "small", 1e300)
-l 414 420
-423 111 print("reflect.set", type(e).__name__, str(e))
-l 421 427
-428 108 try:
-429 112 try:
-432 113 reflect.set(d, "hp", "x")
-l 430 436
-439 115 print("reflect.set", type(e).__name__, str(e))
-l 437 443
-444 112 try:
-445 116 try:
-448 117 reflect.set(d, "owner", lab)
-l 446 453
-456 119 print("reflect.set", type(e).__name__, str(e))
-l 454 460
-462 116 try:
-463 120 print(d.hp, d.speed, d.small, p.n)
-f 239 468 71 main
+157 54 print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
+f 149 175 53 report
+178 57 def text(v: Any) -> str:
+185 58 if isinstance(v, bool):
+188 59 return "bool " + str(v)
+197 60 if isinstance(v, int):
+200 61 return "int " + str(v)
+215 62 if isinstance(v, float):
+218 63 return "float " + str(v)
+227 64 if isinstance(v, str):
+230 65 return "str " + v
+240 66 if v is None:
+241 67 return "None"
+245 68 return "other"
+f 179 246 57 text
+249 71 def main() -> None:
+260 72 p = Packed()
+264 73 d = Drone()
+268 74 lab = Label()
+271 75 pl = Plain()
+278 77 for n in ["n", "nope", "__dict__", "scale"]:
+286 78 try:
+289 79 v: Any = getattr(p, n)
+294 80 print("getattr", n, text(v))
+l 287 299
+302 82 report("getattr " + n, e)
+l 300 304
+305 78 try:
+308 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
+317 84 print("hasattr", n, hasattr(p, n))
+326 86 for n in ["tag", "count", "raw"]:
+334 87 iv: Any = getattr(pl, n)
+339 88 print("initvar", n, text(iv), hasattr(pl, n))
+354 90 value: Any = 5
+357 91 for n in ["nope", "LIMIT", "bump", "scale"]:
+365 92 try:
+368 93 setattr(p, n, value)
+373 94 print("set", n)
+l 366 376
+379 96 report("setattr " + n, e)
+l 377 381
+382 92 try:
+385 98 for n in ["name", "size", "nope", "show"]:
+393 99 try:
+396 100 setattr(lab, n, value)
+l 394 401
+404 102 report("frozen " + n, e)
+l 402 406
+407 99 try:
+411 103 try:
+414 104 reflect.set(lab, "size", 2)
+l 412 418
+421 106 report("reflect.set frozen", e)
+l 419 423
+424 103 try:
+425 108 try:
+428 109 reflect.set(d, "small", 1e300)
+l 426 432
+436 111 print("reflect.set", type(e).__name__, str(e))
+l 433 450
+451 108 try:
+452 112 try:
+455 113 reflect.set(d, "hp", "x")
+l 453 459
+463 115 print("reflect.set", type(e).__name__, str(e))
+l 460 477
+478 112 try:
+479 116 try:
+482 117 reflect.set(d, "owner", lab)
+l 480 487
+491 119 print("reflect.set", type(e).__name__, str(e))
+l 488 505
+507 116 try:
+508 120 print(d.hp, d.speed, d.small, p.n)
+f 250 513 71 main

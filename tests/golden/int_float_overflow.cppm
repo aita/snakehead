@@ -77,6 +77,7 @@ struct gen2 final : snakehead::Generator<double, snakehead::NoneType, snakehead:
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
     snakehead::OverflowError* e = nullptr;
+    snakehead::str tmp_1;
     double value_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

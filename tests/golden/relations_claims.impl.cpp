@@ -275,7 +275,7 @@ snakehead::Int caught(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(i), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(i), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -290,7 +290,14 @@ snakehead::Int caught(snakehead::list<snakehead::Int> xs, snakehead::Int i)
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_str(e));
+            // L94: print("caught", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(94);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(94);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = -1);

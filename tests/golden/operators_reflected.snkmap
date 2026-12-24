@@ -85,27 +85,27 @@ f 382 393 91 delta
 589 106 try:
 593 107 print(Delta(1) + (bad - 1))
 l 590 605
-608 109 print(e)
-l 606 610
-611 106 try:
-614 110 for d in [Delta(2), Delta(0)]:
-624 111 try:
-628 112 print(Delta(4) // d)
-l 625 640
-643 114 print(e)
-l 641 645
-646 111 try:
-649 115 try:
-653 116 print(Delta(4) // None)
-l 650 662
-665 118 print(e)
-l 663 668
-669 115 try:
-670 119 try:
-674 120 print(Delta(4) // 2)
-l 671 683
-686 122 print(e)
-l 684 689
-690 119 try:
-f 397 691 1 <module>
-694 96 print(num(2) * delta(3))
+609 109 print(e)
+l 606 613
+614 106 try:
+617 110 for d in [Delta(2), Delta(0)]:
+627 111 try:
+631 112 print(Delta(4) // d)
+l 628 643
+647 114 print(e)
+l 644 651
+652 111 try:
+655 115 try:
+659 116 print(Delta(4) // None)
+l 656 668
+672 118 print(e)
+l 669 681
+682 115 try:
+683 119 try:
+687 120 print(Delta(4) // 2)
+l 684 696
+700 122 print(e)
+l 697 709
+710 119 try:
+f 397 711 1 <module>
+714 96 print(num(2) * delta(3))

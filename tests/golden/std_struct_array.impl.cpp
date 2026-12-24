@@ -606,7 +606,10 @@ void main()
                 },
                 snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L38: print(e)
+                    snakehead::str tmp_17 = snakehead::exception_str(e);
+                    SNK_CHECK(38);
+                    snakehead::print(tmp_17);
                     SNK_CHECK(38);
                 }));
             SNK_PASS
@@ -616,11 +619,11 @@ void main()
     snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     // L39: pixels = array("I", [0]) * 4
-    snakehead::array<snakehead::Int> tmp_17 = snakehead::array_of_list<snakehead::Int, 'I'>(snakehead::list<snakehead::Int>{0});
-    snakehead::shadow::root<62>(snk_roots_, tmp_17);
+    snakehead::array<snakehead::Int> tmp_18 = snakehead::array_of_list<snakehead::Int, 'I'>(snakehead::list<snakehead::Int>{0});
+    snakehead::shadow::root<62>(snk_roots_, tmp_18);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::array<snakehead::Int> value_1 = tmp_17 * 4;
+    snakehead::array<snakehead::Int> value_1 = tmp_18 * 4;
     snakehead::shadow::root<63>(snk_roots_, value_1);
     snakehead::shadow::unroot<62>(snk_roots_);
     SNK_CHECK(39);
@@ -696,90 +699,89 @@ void main()
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     // L42: struct.unpack("<16B", pixels))
-    snakehead::Int tmp_18 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
+    snakehead::Int tmp_19 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
                                                           snk_h_part_struct_at_42_18, 1, true);
-    snakehead::shadow::root<69>(snk_roots_, tmp_18);
+    snakehead::shadow::root<69>(snk_roots_, tmp_19);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::root<68>(snk_roots_, snk_h_part_struct_at_42_18);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_19 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 1, 1, true);
-    snakehead::shadow::root<70>(snk_roots_, tmp_19);
-    snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_20 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 2, 1, true);
-    snakehead::shadow::root<71>(snk_roots_, tmp_20);
+                                                          snk_h_part_struct_at_42_18 + 1, 1, true);
+    snakehead::shadow::root<70>(snk_roots_, tmp_20);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_21 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 3, 1, true);
-    snakehead::shadow::root<72>(snk_roots_, tmp_21);
+                                                          snk_h_part_struct_at_42_18 + 2, 1, true);
+    snakehead::shadow::root<71>(snk_roots_, tmp_21);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_22 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 4, 1, true);
-    snakehead::shadow::root<73>(snk_roots_, tmp_22);
+                                                          snk_h_part_struct_at_42_18 + 3, 1, true);
+    snakehead::shadow::root<72>(snk_roots_, tmp_22);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_23 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 5, 1, true);
-    snakehead::shadow::root<74>(snk_roots_, tmp_23);
+                                                          snk_h_part_struct_at_42_18 + 4, 1, true);
+    snakehead::shadow::root<73>(snk_roots_, tmp_23);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_24 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 6, 1, true);
-    snakehead::shadow::root<75>(snk_roots_, tmp_24);
+                                                          snk_h_part_struct_at_42_18 + 5, 1, true);
+    snakehead::shadow::root<74>(snk_roots_, tmp_24);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_25 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 7, 1, true);
-    snakehead::shadow::root<76>(snk_roots_, tmp_25);
+                                                          snk_h_part_struct_at_42_18 + 6, 1, true);
+    snakehead::shadow::root<75>(snk_roots_, tmp_25);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_26 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 8, 1, true);
-    snakehead::shadow::root<77>(snk_roots_, tmp_26);
+                                                          snk_h_part_struct_at_42_18 + 7, 1, true);
+    snakehead::shadow::root<76>(snk_roots_, tmp_26);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_27 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 9, 1, true);
-    snakehead::shadow::root<78>(snk_roots_, tmp_27);
+                                                          snk_h_part_struct_at_42_18 + 8, 1, true);
+    snakehead::shadow::root<77>(snk_roots_, tmp_27);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_28 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 10, 1, true);
-    snakehead::shadow::root<79>(snk_roots_, tmp_28);
+                                                          snk_h_part_struct_at_42_18 + 9, 1, true);
+    snakehead::shadow::root<78>(snk_roots_, tmp_28);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_29 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 11, 1, true);
-    snakehead::shadow::root<80>(snk_roots_, tmp_29);
+                                                          snk_h_part_struct_at_42_18 + 10, 1, true);
+    snakehead::shadow::root<79>(snk_roots_, tmp_29);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_30 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 12, 1, true);
-    snakehead::shadow::root<81>(snk_roots_, tmp_30);
+                                                          snk_h_part_struct_at_42_18 + 11, 1, true);
+    snakehead::shadow::root<80>(snk_roots_, tmp_30);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_31 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 13, 1, true);
-    snakehead::shadow::root<82>(snk_roots_, tmp_31);
+                                                          snk_h_part_struct_at_42_18 + 12, 1, true);
+    snakehead::shadow::root<81>(snk_roots_, tmp_31);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_32 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-                                                          snk_h_part_struct_at_42_18 + 14, 1, true);
-    snakehead::shadow::root<83>(snk_roots_, tmp_32);
+                                                          snk_h_part_struct_at_42_18 + 13, 1, true);
+    snakehead::shadow::root<82>(snk_roots_, tmp_32);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_33 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
+                                                          snk_h_part_struct_at_42_18 + 14, 1, true);
+    snakehead::shadow::root<83>(snk_roots_, tmp_33);
+    snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_34 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
                                                           snk_h_part_struct_at_42_18 + 15, 1, true);
-    snakehead::shadow::root<84>(snk_roots_, tmp_33);
+    snakehead::shadow::root<84>(snk_roots_, tmp_34);
     snakehead::shadow::root<67>(snk_roots_, snk_h_part_struct_buffer_42_18);
     snakehead::shadow::unroot<67>(snk_roots_);
     snakehead::shadow::safe_point();
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_struct_struct_42_18 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{tmp_18,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           tmp_19,
+    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_struct_struct_42_18 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{tmp_19,
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_20,
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_21,
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_22,
@@ -793,7 +795,8 @@ void main()
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_30,
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_31,
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            tmp_32,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           tmp_33};
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           tmp_33,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           tmp_34};
     snakehead::print(pixels, snk_h_part_struct_struct_42_18);
     snakehead::shadow::root<64>(snk_roots_, pixels);
     snakehead::shadow::unroot<64>(snk_roots_);

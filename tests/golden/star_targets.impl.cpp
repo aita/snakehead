@@ -661,7 +661,7 @@ void short_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::list<snakehead::Int>);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::try_(
         [&] {
@@ -692,7 +692,14 @@ void short_(snakehead::list<snakehead::Int> xs)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L73: print("ValueError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(73);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_1);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(73);
             snakehead::shadow::safe_point();
         }));

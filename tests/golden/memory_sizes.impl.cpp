@@ -41,14 +41,25 @@ SNK_SMALL void show(snakehead::str what, snakehead::Exception* e)
     static constexpr snakehead::Function fn_{"show", "memory_sizes.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(e));
+    // L17: print(what, type(e).__name__, repr(str(e)))
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(e), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, e);
-    snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                     snakehead::repr(snakehead::exception_str(e)));
+    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::exception_str(e);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, e);
-    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    snakehead::print(what, snk_u, snakehead::repr(tmp_1));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();

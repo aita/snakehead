@@ -122,7 +122,8 @@ snakehead::Any attempt(snakehead::Any p, snakehead::Any mode)
     bool returning = false;
     SNK_ROOTS(depth_.context(), decltype(p), decltype(mode), snakehead::Any, snakehead::str,
               snakehead::str, std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>);
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -159,8 +160,15 @@ snakehead::Any attempt(snakehead::Any p, snakehead::Any mode)
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception* e) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = snakehead::box(snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L19: return str(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            SNK_CHECK(19);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = snakehead::box(tmp_3));
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
             returning = true;
         }));

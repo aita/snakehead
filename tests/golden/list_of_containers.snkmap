@@ -64,29 +64,29 @@ f 83 88 46 among
 391 72 try:
 394 73 x.remove([5])
 l 392 397
-400 75 print(e)
-l 398 403
-404 72 try:
-405 76 try:
-408 77 x.index([5])
-l 406 411
-414 79 print(e)
-l 412 417
-418 76 try:
-419 83 uv: list[int | list[int]] = [1, [2]]
-422 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
-435 85 ux: int | list[int] = [2]
-437 86 print(ux in uv)
-440 87 ux = 5
-442 88 print(ux in uv, ux not in uv)
-445 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
-450 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
-463 91 uv.remove(uv[1])
-466 92 print(len(uv))
-468 93 one = K(1)
-470 94 uk: list[K | int] = [one, 3, K(1)]
-473 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-492 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
-496 97 print(ut[1] in ut, ut.index(ut[1]))
-f 92 508 1 <module>
-511 14 a = [[1], [2, 3], [1]]
+401 75 print(e)
+l 398 410
+411 72 try:
+412 76 try:
+415 77 x.index([5])
+l 413 418
+422 79 print(e)
+l 419 431
+432 76 try:
+433 83 uv: list[int | list[int]] = [1, [2]]
+436 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+449 85 ux: int | list[int] = [2]
+451 86 print(ux in uv)
+454 87 ux = 5
+456 88 print(ux in uv, ux not in uv)
+459 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+464 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+477 91 uv.remove(uv[1])
+480 92 print(len(uv))
+482 93 one = K(1)
+484 94 uk: list[K | int] = [one, 3, K(1)]
+487 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+506 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+510 97 print(ut[1] in ut, ut.index(ut[1]))
+f 92 522 1 <module>
+525 14 a = [[1], [2, 3], [1]]

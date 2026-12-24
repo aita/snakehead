@@ -44,7 +44,8 @@ void Selfish::run()
     SNK_ENTER();
     // L12: self.said.append(f"{self.ident == get_ident()} {self.is_alive()}")
     snakehead::list<snakehead::str> snk_u = snakehead::load(said);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     bool tmp_1 = ident() == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                          snakehead::threading::get_ident()};
@@ -60,8 +61,15 @@ void Selfish::run()
             SNK_CHECK(14);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::load(said).append(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L16: self.said.append(str(e))
+            snakehead::list<snakehead::str> snk_u_1 = snakehead::load(said);
+            snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
+            snk_u_1.append(tmp_2);
         }));
     SNK_PASS
 }
@@ -94,11 +102,30 @@ SNK_SMALL snakehead::str said(snakehead::BaseException* e)
     static constexpr snakehead::Function fn_{"said", "threads_thread.py", 27};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(e));
+    // L29: return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
+    snakehead::str value_1;
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
-    return snakehead::is<snakehead::OverflowError>(e) ? "OverflowError" : snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)),
-                                                                                            ": ",
-                                                                                            snakehead::exception_str(e));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (snakehead::is<snakehead::OverflowError>(e)) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "OverflowError");
+    } else {
+        snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::safe_point();
+        snakehead::str tmp_2 = snakehead::exception_str(e);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        snakehead::shadow::root<0>(snk_roots_, e);
+        SNK_CHECK(29);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::format(tmp_1, ": ", tmp_2));
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::safe_point();
+    }
+    return value_1;
 }
 
 // L32: def main() -> None:

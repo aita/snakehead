@@ -23,7 +23,8 @@ snakehead::str tried(snakehead::Int k, snakehead::list<snakehead::Int> xs)
     snakehead::str result = {};
     SNK_ROOTS(depth_.context(), decltype(k), decltype(xs), snakehead::str, snakehead::str,
               snakehead::str, snakehead::Int, snakehead::str, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str);
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -177,13 +178,25 @@ snakehead::str tried(snakehead::Int k, snakehead::list<snakehead::Int> xs)
             snakehead::shadow::root<2>(snk_roots_, result = tmp_6);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = "OverflowError " + snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L20: return "OverflowError " + str(e)
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_7);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = "OverflowError " + tmp_7);
+            snakehead::shadow::unroot<13>(snk_roots_);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = "ValueError " + snakehead::exception_str(e).slice(0, 40));
+            SNK_FRAME(void);
+            // L22: return "ValueError " + str(e)[:40]
+            snakehead::str tmp_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_8);
+            SNK_CHECK(22);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = "ValueError " + tmp_8.slice(0, 40));
+            snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -33,7 +33,8 @@ void each(snakehead::Any x)
     static constexpr snakehead::Function fn_{"each", "dyn_slice_texts.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Any, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::try_(
         [&] {
@@ -52,7 +53,14 @@ void each(snakehead::Any x)
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("read:", snakehead::exception_str(e));
+            // L11: print("read:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(11);
+            snakehead::shadow::safe_point();
+            snakehead::print("read:", tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
@@ -67,7 +75,14 @@ void each(snakehead::Any x)
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("store:", snakehead::exception_str(e));
+            // L15: print("store:", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            SNK_CHECK(15);
+            snakehead::shadow::safe_point();
+            snakehead::print("store:", tmp_3);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
         }));
@@ -82,7 +97,14 @@ void each(snakehead::Any x)
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print("del:", snakehead::exception_str(e));
+            // L19: print("del:", e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_4);
+            SNK_CHECK(19);
+            snakehead::shadow::safe_point();
+            snakehead::print("del:", tmp_4);
+            snakehead::shadow::root<4>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(19);
             snakehead::shadow::safe_point();
         }));

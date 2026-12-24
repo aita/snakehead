@@ -49,14 +49,31 @@ SNK_SMALL void describe(snakehead::BaseException* e)
     static constexpr snakehead::Function fn_{"describe", "exception_chaining.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(e));
+    // L8: print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
-    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                     snakehead::exception_repr_or_none(snakehead::exception_cause(e)),
-                     snakehead::exception_repr_or_none(snakehead::exception_context(e)),
-                     snakehead::exception_suppress_context(e));
+    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, e);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, tmp_1, tmp_2, snakehead::exception_suppress_context(e));
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
 }
@@ -79,7 +96,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
-              snakehead::shadow::ErasedWide, snakehead::ValueError*);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::ValueError*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -284,14 +301,22 @@ void main()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* again) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::same_object(snakehead::exception_cause(again), again),
-                             snakehead::exception_str_or_none(snakehead::exception_context(again)));
+            // L80: print(again.__cause__ is again, again.__context__)
+            bool snk_u_2 = snakehead::same_object(snakehead::exception_cause(again), again);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str_or_none(snakehead::exception_context(again));
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(80);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u_2, tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(80);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::ValueError* plain = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("never raised")));
-    snakehead::shadow::root<4>(snk_roots_, plain);
+    snakehead::shadow::root<5>(snk_roots_, plain);
     snakehead::shadow::safe_point();
     ::snk::exception_chaining::describe(plain);
     SNK_CHECK(82);

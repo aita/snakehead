@@ -686,7 +686,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError", snakehead::exception_str(e));
+                    // L64: print("ValueError", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(64);
+                    snakehead::print("ValueError", tmp_1);
                     SNK_CHECK(64);
                 }));
             SNK_PASS
@@ -712,12 +715,12 @@ void snk_h_top()
     snakehead::Int snk_h_elt_67_18;
     snakehead::shadow::root<13>(snk_roots_, snk_h_elt_67_18);
     // L67: map(fib, [5, 6])), fib.cache_info())
-    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::map_iter(::snk::functools_cache::snk_h_value_fib,
+    snakehead::Iterator<snakehead::Int>* tmp_2 = snakehead::map_iter(::snk::functools_cache::snk_h_value_fib,
                                                                      snakehead::iter_list(snakehead::list<snakehead::Int>{5, 6}));
-    snakehead::shadow::root<14>(snk_roots_, tmp_1);
+    snakehead::shadow::root<14>(snk_roots_, tmp_2);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_1;
+    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_2;
     snakehead::shadow::root<15>(snk_roots_, generator_1);
     snakehead::shadow::unroot<14>(snk_roots_);
     while (generator_1->next(snk_h_elt_67_18)) {

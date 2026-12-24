@@ -28,9 +28,9 @@ f 107 122 4 add
 195 28 try:
 198 29 e1.f()
 l 196 201
-204 31 print(e)
-l 202 207
-208 28 try:
-f 126 209 25 main
-212 34 main()
-f 213 220 1 <module>
+205 31 print(e)
+l 202 214
+215 28 try:
+f 126 216 25 main
+219 34 main()
+f 220 227 1 <module>

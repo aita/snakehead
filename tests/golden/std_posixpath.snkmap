@@ -303,10 +303,10 @@ file std_posixpath.impl.cpp std_posixpath.py
 285 19 try:
 289 20 print(posixpath.commonpath(bad))
 l 286 297
-300 22 print(e)
-l 298 302
-303 19 try:
-307 23 print(repr(posixpath.commonprefix([])))
-316 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
-f 23 321 1 <module>
-324 2 import posixpath
+301 22 print(e)
+l 298 305
+306 19 try:
+310 23 print(repr(posixpath.commonprefix([])))
+319 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
+f 23 324 1 <module>
+327 2 import posixpath

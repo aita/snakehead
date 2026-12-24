@@ -76,8 +76,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "str_literal_nul.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>);
     ::snk::str_literal_nul::f("x");
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -107,11 +107,17 @@ void snk_h_top()
                       31);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::len(snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L33: print(len(str(e)))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+            snakehead::print(snakehead::len(tmp_1));
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -120,11 +126,17 @@ void snk_h_top()
                       35);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::len(snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L37: print(len(str(e)))
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(37);
+            snakehead::shadow::safe_point();
+            snakehead::print(snakehead::len(tmp_2));
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     ::snk::str_literal_nul::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                           snakehead::Int>{{snakehead::str(std::string_view("a\000b", 3)), 1}, {"a", 2}});
     snakehead::shadow::safe_point();
@@ -139,23 +151,23 @@ void snk_h_top()
     //          "{}\0{}".format(1, 2) == "1\02",
     //      )
     snakehead::Int snk_u_1 = snakehead::len(::snk::str_literal_nul::d);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
     snakehead::Int item_1{};
     SNK_REQUIRE(::snk::str_literal_nul::d.item(snakehead::str(std::string_view("a\000b", 3)), item_1),
                 41);
-    snakehead::shadow::root<3>(snk_roots_, item_1);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> tmp_1 = snakehead::str(std::string_view("a\000b",
+    snakehead::list<snakehead::str> tmp_3 = snakehead::str(std::string_view("a\000b",
                                                                             3)).split(snakehead::str(std::string_view("\000", 1)));
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<6>(snk_roots_, tmp_3);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1,
             snakehead::line_arg(item_1),
-            snakehead::line_arg(tmp_1), snakehead::str(std::string_view("\000",
+            snakehead::line_arg(tmp_3), snakehead::str(std::string_view("\000",
                                                                         1)).join(snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(std::string_view("x\000y", 3)), snakehead::str(std::string_view("a\000b", 3)).contains(snakehead::str(std::string_view("\000", 1))), snakehead::str(std::string_view("a\000b", 3)).replace(snakehead::str(std::string_view("\000", 1)), "-"), snakehead::format("z", "\000", snakehead::format_int(3, "d")) == "z\003", snakehead::format(1, "\000", 2) == "1\002");
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }

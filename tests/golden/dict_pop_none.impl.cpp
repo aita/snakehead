@@ -415,10 +415,11 @@ void keys()
     // L83: print(d.pop(Key(1), None), d.pop(Key(1), None), len(d))
     SNK_ROOTS(depth_.context(), snakehead::dict<Key*, snakehead::Int>, std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::Int, std::monostate>, snakehead::Int,
-              std::variant<snakehead::Int, std::monostate>, snakehead::dict<snakehead::Int,
-              snakehead::Int>, std::variant<snakehead::Int, std::monostate>,
+              std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::dict<snakehead::Int, snakehead::Int>, std::variant<snakehead::Int,
+              std::monostate>, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int,
-              std::monostate>, std::variant<snakehead::Int, std::monostate>);
+              std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, d);
     std::variant<snakehead::Int, std::monostate> tmp_1 = d.pop_or_none(snakehead::init(snakehead::make<Key>(),
                                                                                        1));
@@ -456,43 +457,50 @@ void keys()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L87: print("ValueError", e)
+            snakehead::str tmp_5 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_5);
+            SNK_CHECK(87);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_5);
+            snakehead::shadow::root<5>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(87);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L88: print(len(d))
-    snakehead::Int tmp_5 = snakehead::len(d);
+    snakehead::Int tmp_6 = snakehead::len(d);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(88);
-    snakehead::print(tmp_5);
+    snakehead::print(tmp_6);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> q = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
                                                                                                         {3, 4}};
-    snakehead::shadow::root<5>(snk_roots_, q);
+    snakehead::shadow::root<6>(snk_roots_, q);
     // L90: print(q.get(u64(1)), q.get(u64(1), None), q.pop(u64(1), None), q.pop(u64(1), None), q)
     std::variant<snakehead::Int, std::monostate> snk_u = q.get_or_none(snakehead::Int::from_u64(static_cast<std::uint64_t>(1)));
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> snk_u_1 = q.get_or_none(snakehead::Int::from_u64(static_cast<std::uint64_t>(1)));
-    snakehead::shadow::root<7>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> snk_u_2 = q.pop_or_none(snakehead::Int::from_u64(static_cast<std::uint64_t>(1)));
-    snakehead::shadow::root<8>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> snk_u_3 = q.pop_or_none(snakehead::Int::from_u64(static_cast<std::uint64_t>(1)));
-    snakehead::shadow::root<9>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dict_pop_none::union_text_(snk_u),
                      ::snk::dict_pop_none::union_text_(snk_u_1),
                      ::snk::dict_pop_none::union_text_(snk_u_2),
                      ::snk::dict_pop_none::union_text_(snk_u_3), q);
-    snakehead::shadow::root<5>(snk_roots_, q);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, q);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
 }

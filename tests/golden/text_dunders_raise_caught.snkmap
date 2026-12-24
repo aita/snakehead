@@ -59,14 +59,14 @@ g 115
 301 68 print("end")
 f 135 304 33 show
 307 71 def main() -> None:
-312 72 for k in range(19):
-318 73 try:
-321 74 show(k)
-l 319 323
-326 76 print()
-327 77 print(k, type(e).__name__, e)
-l 324 330
-331 73 try:
-f 308 334 71 main
-337 80 main()
-f 338 345 1 <module>
+313 72 for k in range(19):
+319 73 try:
+322 74 show(k)
+l 320 324
+327 76 print()
+329 77 print(k, type(e).__name__, e)
+l 325 337
+338 73 try:
+f 308 341 71 main
+344 80 main()
+f 345 352 1 <module>

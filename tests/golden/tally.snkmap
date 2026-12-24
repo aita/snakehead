@@ -17,7 +17,7 @@ file tally.impl.cpp tally.py
 91 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
 l 89 95
 99 22 print("OverflowError:", e, total())
-l 96 112
-113 19 try:
-115 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 32 121 11 main
+l 96 113
+114 19 try:
+116 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 32 122 11 main

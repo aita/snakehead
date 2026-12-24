@@ -593,6 +593,7 @@ void snk_h_top()
             std::int64_t snk_h_print_arg1_58_4 = snakehead::len(::snk::std_heapq_objects::jobs).value();
             snakehead::str snk_h_print_text0_58_4 = snakehead::exception_str(e);
             snakehead::shadow::root<8>(snk_roots_, snk_h_print_text0_58_4);
+            SNK_CHECK(58);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_58_4, snk_h_print_arg1_58_4);
             snakehead::shadow::root<8>(snk_roots_, snk_h_print_text0_58_4);

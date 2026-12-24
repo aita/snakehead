@@ -20,6 +20,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "uncaught_nul.py", 2};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -29,8 +30,24 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::repr(snakehead::exception_str(e)),
-                             snakehead::len(snakehead::exception_str(e)));
+            // L6: print(repr(str(e)), len(str(e)))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(6);
+            snakehead::shadow::safe_point();
+            snakehead::str snk_u = snakehead::repr(tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(6);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, snakehead::len(tmp_2));
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(6);
             snakehead::shadow::safe_point();
         }));

@@ -157,47 +157,47 @@ f 389 518 75 uses
 934 175 elif k == 34:
 936 176 print({"text1": 5}[t])
 l 550 947
-950 178 print(k, type(e).__name__, e)
-l 948 953
-954 103 try:
-f 522 957 99 errors
-961 181 def passed(x: int) -> None:
-969 183 try:
-973 184 print(length(text(x)))
-l 970 984
-986 186 print("TypeError")
-l 985 988
-989 183 try:
-990 187 try:
-994 188 s: str = text(x)
-1004 189 print(s.upper())
-l 991 1008
-1010 191 print("raised")
-l 1009 1012
-1013 187 try:
-1014 192 try:
-1018 193 print(pick(x).upper())
-l 1015 1026
-1028 195 print("raised")
-l 1027 1030
-1031 192 try:
-f 962 1032 181 passed
-1035 198 def main() -> None:
-1049 199 uses(1)
-1052 200 uses(-1)
-1054 201 errors(1)
-1056 202 errors(-1)
-1058 203 generic(1)
-1060 204 passed(1)
-1062 205 generic(-1)
-1064 206 passed(-1)
-1066 207 xs = [text(i) for i in range(-1, 2)]
-1085 208 print(xs, [x for x in xs if x is not None])
-1104 209 print(list(names(3)))
-1126 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
-1131 211 for k, v in d.items():
-1140 212 print(k, v)
-1145 213 print(d["a"].upper(), d.get("b"))
-1155 214 ys: list[str | None] = [text(0), text(-1)]
-1162 215 print(ys)
-f 1036 1165 198 main
+951 178 print(k, type(e).__name__, e)
+l 948 959
+960 103 try:
+f 522 963 99 errors
+967 181 def passed(x: int) -> None:
+975 183 try:
+979 184 print(length(text(x)))
+l 976 990
+992 186 print("TypeError")
+l 991 994
+995 183 try:
+996 187 try:
+1000 188 s: str = text(x)
+1010 189 print(s.upper())
+l 997 1014
+1016 191 print("raised")
+l 1015 1018
+1019 187 try:
+1020 192 try:
+1024 193 print(pick(x).upper())
+l 1021 1032
+1034 195 print("raised")
+l 1033 1036
+1037 192 try:
+f 968 1038 181 passed
+1041 198 def main() -> None:
+1055 199 uses(1)
+1058 200 uses(-1)
+1060 201 errors(1)
+1062 202 errors(-1)
+1064 203 generic(1)
+1066 204 passed(1)
+1068 205 generic(-1)
+1070 206 passed(-1)
+1072 207 xs = [text(i) for i in range(-1, 2)]
+1091 208 print(xs, [x for x in xs if x is not None])
+1110 209 print(list(names(3)))
+1132 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
+1137 211 for k, v in d.items():
+1146 212 print(k, v)
+1151 213 print(d["a"].upper(), d.get("b"))
+1161 214 ys: list[str | None] = [text(0), text(-1)]
+1168 215 print(ys)
+f 1042 1171 198 main

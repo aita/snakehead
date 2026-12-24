@@ -96,9 +96,9 @@ f 360 521 59 run
 560 101 run(k, BIG)
 l 557 563
 567 103 print(k, str(e)[:22], log)
-l 564 573
-574 100 try:
-576 104 run(k, 7)
-582 105 print(direct(BIG))
-f 525 587 1 <module>
-590 4 BIG = 10**5000
+l 564 576
+577 100 try:
+579 104 run(k, 7)
+585 105 print(direct(BIG))
+f 525 590 1 <module>
+593 4 BIG = 10**5000

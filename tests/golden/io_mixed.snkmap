@@ -2620,117 +2620,117 @@ f 78 131 17 start
 365 56 got = str(f.truncate() if n == 7 else f.tell())
 383 58 got = repr(f.read()) if n == 5 else f"{f.read(3)!r} {f.write(b'--')} {f.read(3)!r}"
 l 241 418
-420 60 got = f"{type(e).__name__} {e}"
-l 419 422
-423 30 try:
-425 61 seen.append(f"{op}:{got}@{f.tell()}")
-l 209 439
-441 26 with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
-443 62 print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
-f 135 477 22 mixed
-481 65 def update() -> None:
-494 67 with open(PATH, "wb") as f:
-521 68 f.write(bytes(300_000))
-l 517 528
-529 67 with open(PATH, "wb") as f:
-541 69 with open(PATH, "r+b") as g:
-563 70 for i in range(0, 9000, 30):
-569 71 g.seek(i * 32)
-571 72 d = g.read(8)
-575 73 g.seek(-8, 1)
-578 74 g.write(bytes([b + i % 251 for b in d]))
-596 75 g.seek(0)
-599 76 print(sum(list(g.read())), g.tell())
-613 77 g.seek(150_000)
-615 78 g.write(b"x" * 140_000)   # more than the buffer
-619 79 print(g.tell(), g.read(3), g.tell())
-l 560 634
-635 69 with open(PATH, "r+b") as g:
-637 80 print(sum(list(content())))
-f 482 644 65 update
-647 83 def text() -> None:
-654 84 start()
-668 85 with open(PATH, "r+", encoding="utf-8") as f:
-690 86 print(f.readline(), f.tell())
-700 87 at = f.tell()
-703 88 f.seek(at)
-705 89 f.write("LINE")
-707 90 f.seek(0)
-710 91 print(f.read(40))
-716 92 f.seek(0, 2)
-718 93 f.write("the end\n")
-720 94 f.seek(at)
-723 95 print(f.readlines()[-1])
-l 686 731
-732 85 with open(PATH, "r+", encoding="utf-8") as f:
-f 648 733 83 text
-736 98 def reader(size: int, seed: int) -> None:
-746 99 rng = random.Random(seed)
-753 100 start()
-778 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
-795 102 for _ in range(300):
-801 103 op = rng.randrange(8)
-805 104 n = rng.choice([0, 1, 5, 16, 33, 90])
-812 105 if op == 0:
-814 106 print(f.read(n), end=" ")
-818 107 elif op == 1:
-820 108 print(f.readline(n), end=" ")
-824 109 elif op == 2:
-826 110 print(f.seek(rng.randrange(0, 260)), end=" ")
-834 111 elif op == 3:
-835 112 b = bytearray(n)
-840 113 print(f.readinto(b), b, end=" ")
-846 114 elif op == 4:
-848 115 print(f.seek(-n, 2), end=" ")
-860 116 elif op == 5 and f.tell() >= n:
-868 117 print(f.seek(-n, 1), end=" ")
-872 118 elif op == 6:
-873 119 found = f.read1(n)   # (how much is there is the system's to say)
-878 120 print(len(found) <= n, f.seek(-len(found), 1), end=" ")
-887 122 print(f.tell(), end=" ")
-895 123 print()
-l 792 897
-898 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
-f 737 899 98 reader
-902 126 def large() -> None:
-919 127 with open(PATH, "wb") as w:
-946 128 w.write(bytes([i for i in range(253)]) * 2000)
-l 942 966
-967 127 with open(PATH, "wb") as w:
-976 129 with open(PATH, "rb") as f:
-998 130 b = bytearray(200_000)
-1003 131 print(f.read(10), f.readinto(b), b[:3], b[-3:], f.tell())
-1030 132 print(f.readinto(b), b[-3:], f.tell(), f.readinto(b), b[99_980:99_992], f.readinto(b), f.tell())
-1062 133 f.seek(100)
-1065 134 print(len(f.read(300_000)), f.read(2), len(f.read(300_000)), f.tell())
-1088 135 f.seek(-131_072, 2)
-1091 136 print(f.readinto(b), f.read(1), f.readinto(bytearray()))
-l 995 1110
-1111 129 with open(PATH, "rb") as f:
-1115 137 with io.FileIO(PATH) as raw:
-1126 138 small = bytearray(20)
-1131 139 print(raw.readinto(small), small, raw.tell())
-l 1123 1142
-1143 137 with io.FileIO(PATH) as raw:
-f 903 1144 126 large
-1147 142 def main() -> None:
-1157 143 for mode in ["rb+", "ab+", "wb+"]:
-1164 144 for size in [1, 7, 16, 64, 8192]:
-1172 145 for seed in range(4):
-1178 146 mixed(mode, size, seed)
-1186 147 update()
-1189 148 text()
-1191 149 for size in [2, 16, 100, 8192]:
-1199 150 reader(size, size)
-1203 151 large()
-1205 152 os.remove(PATH)
-f 1148 1208 142 main
-1211 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
-1217 3 import binascii
-1219 5 import os
-1221 6 import random
-1223 8 os.makedirs("build", exist_ok=True)
-1226 9 PATH = "build/io_mixed.tmp"
-1227 155 main()
-f 1212 1229 1 <module>
-1232 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
+422 60 got = f"{type(e).__name__} {e}"
+l 419 430
+431 30 try:
+433 61 seen.append(f"{op}:{got}@{f.tell()}")
+l 209 447
+449 26 with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
+451 62 print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
+f 135 485 22 mixed
+489 65 def update() -> None:
+502 67 with open(PATH, "wb") as f:
+529 68 f.write(bytes(300_000))
+l 525 536
+537 67 with open(PATH, "wb") as f:
+549 69 with open(PATH, "r+b") as g:
+571 70 for i in range(0, 9000, 30):
+577 71 g.seek(i * 32)
+579 72 d = g.read(8)
+583 73 g.seek(-8, 1)
+586 74 g.write(bytes([b + i % 251 for b in d]))
+604 75 g.seek(0)
+607 76 print(sum(list(g.read())), g.tell())
+621 77 g.seek(150_000)
+623 78 g.write(b"x" * 140_000)   # more than the buffer
+627 79 print(g.tell(), g.read(3), g.tell())
+l 568 642
+643 69 with open(PATH, "r+b") as g:
+645 80 print(sum(list(content())))
+f 490 652 65 update
+655 83 def text() -> None:
+662 84 start()
+676 85 with open(PATH, "r+", encoding="utf-8") as f:
+698 86 print(f.readline(), f.tell())
+708 87 at = f.tell()
+711 88 f.seek(at)
+713 89 f.write("LINE")
+715 90 f.seek(0)
+718 91 print(f.read(40))
+724 92 f.seek(0, 2)
+726 93 f.write("the end\n")
+728 94 f.seek(at)
+731 95 print(f.readlines()[-1])
+l 694 739
+740 85 with open(PATH, "r+", encoding="utf-8") as f:
+f 656 741 83 text
+744 98 def reader(size: int, seed: int) -> None:
+754 99 rng = random.Random(seed)
+761 100 start()
+786 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
+803 102 for _ in range(300):
+809 103 op = rng.randrange(8)
+813 104 n = rng.choice([0, 1, 5, 16, 33, 90])
+820 105 if op == 0:
+822 106 print(f.read(n), end=" ")
+826 107 elif op == 1:
+828 108 print(f.readline(n), end=" ")
+832 109 elif op == 2:
+834 110 print(f.seek(rng.randrange(0, 260)), end=" ")
+842 111 elif op == 3:
+843 112 b = bytearray(n)
+848 113 print(f.readinto(b), b, end=" ")
+854 114 elif op == 4:
+856 115 print(f.seek(-n, 2), end=" ")
+868 116 elif op == 5 and f.tell() >= n:
+876 117 print(f.seek(-n, 1), end=" ")
+880 118 elif op == 6:
+881 119 found = f.read1(n)   # (how much is there is the system's to say)
+886 120 print(len(found) <= n, f.seek(-len(found), 1), end=" ")
+895 122 print(f.tell(), end=" ")
+903 123 print()
+l 800 905
+906 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
+f 745 907 98 reader
+910 126 def large() -> None:
+927 127 with open(PATH, "wb") as w:
+954 128 w.write(bytes([i for i in range(253)]) * 2000)
+l 950 974
+975 127 with open(PATH, "wb") as w:
+984 129 with open(PATH, "rb") as f:
+1006 130 b = bytearray(200_000)
+1011 131 print(f.read(10), f.readinto(b), b[:3], b[-3:], f.tell())
+1038 132 print(f.readinto(b), b[-3:], f.tell(), f.readinto(b), b[99_980:99_992], f.readinto(b), f.tell())
+1070 133 f.seek(100)
+1073 134 print(len(f.read(300_000)), f.read(2), len(f.read(300_000)), f.tell())
+1096 135 f.seek(-131_072, 2)
+1099 136 print(f.readinto(b), f.read(1), f.readinto(bytearray()))
+l 1003 1118
+1119 129 with open(PATH, "rb") as f:
+1123 137 with io.FileIO(PATH) as raw:
+1134 138 small = bytearray(20)
+1139 139 print(raw.readinto(small), small, raw.tell())
+l 1131 1150
+1151 137 with io.FileIO(PATH) as raw:
+f 911 1152 126 large
+1155 142 def main() -> None:
+1165 143 for mode in ["rb+", "ab+", "wb+"]:
+1172 144 for size in [1, 7, 16, 64, 8192]:
+1180 145 for seed in range(4):
+1186 146 mixed(mode, size, seed)
+1194 147 update()
+1197 148 text()
+1199 149 for size in [2, 16, 100, 8192]:
+1207 150 reader(size, size)
+1211 151 large()
+1213 152 os.remove(PATH)
+f 1156 1216 142 main
+1219 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
+1225 3 import binascii
+1227 5 import os
+1229 6 import random
+1231 8 os.makedirs("build", exist_ok=True)
+1234 9 PATH = "build/io_mixed.tmp"
+1235 155 main()
+f 1220 1237 1 <module>
+1240 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the

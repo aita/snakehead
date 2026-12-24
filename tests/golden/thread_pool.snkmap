@@ -2152,70 +2152,70 @@ f 53 65 26 <lambda>
 72 27 a.add_done_callback(lambda f: log.append("a done " + str(f.result())))
 f 73 91 27 <lambda>
 99 20 def main() -> None:
-125 21 ev = threading.Event()
-128 22 ex = ThreadPoolExecutor(1, thread_name_prefix="w")
-136 23 a = ex.submit(slow, ev)
-144 24 b = ex.submit(slow, ev)
-151 25 log: list[str] = []
-154 26 b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))
-164 27 a.add_done_callback(lambda f: log.append("a done " + str(f.result())))
-174 28 print(b.cancel(), b.cancel(), b.cancelled(), b.done(), b.running(), log)
-188 29 try:
-191 30 b.result()
-l 189 193
-196 32 print("cancelled", repr(e))
-l 194 199
-200 29 try:
-201 33 try:
-204 34 a.result(timeout=0.01)
-l 202 206
-209 36 print("timeout", repr(e), str(e) == "")
-l 207 213
-214 33 try:
-215 37 try:
-219 38 for f in as_completed([a, b, a], timeout=0.05):
-231 39 print("one", f is b)
-l 225 235
-l 236 240
-242 38 for f in as_completed([a, b, a], timeout=0.05):
-l 216 243
-246 41 print(e)
-l 244 249
-250 37 try:
-251 42 ev.set()
-255 43 print(a.result(), a.cancel(), a.exception())
-272 44 done, rest = wait([a, b], return_when=ALL_COMPLETED)
-283 45 print(len(done), len(rest))
-286 46 c = ex.submit(boom)
-293 47 print(repr(c.exception()))
-303 48 d, r = wait([c, a], return_when=FIRST_EXCEPTION)
-314 49 print(len(d) >= 1, len(d) + len(r))
-317 50 try:
-321 51 wait([ex.submit(time.sleep, 0.05)], return_when="X")
-l 318 340
-343 53 print(e)
-l 341 346
-347 50 try:
-348 54 g: Future[int] = Future()
-351 55 g.set_result(3)
-353 56 try:
-356 57 g.set_result(4)
-l 354 358
-361 59 print(str(e)[:20])
-l 359 364
-365 56 try:
-366 60 print(log)
-371 61 try:
-374 62 ThreadPoolExecutor(0)
-l 372 378
-381 64 print(e)
-l 379 384
-385 61 try:
-386 65 print("end")
-f 100 388 20 main
-391 5 import threading
-398 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
-f 392 399 1 <module>
-402 5 import threading
-413 20 def main() -> None:
-418 68 main()
+127 21 ev = threading.Event()
+130 22 ex = ThreadPoolExecutor(1, thread_name_prefix="w")
+138 23 a = ex.submit(slow, ev)
+146 24 b = ex.submit(slow, ev)
+153 25 log: list[str] = []
+156 26 b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))
+166 27 a.add_done_callback(lambda f: log.append("a done " + str(f.result())))
+176 28 print(b.cancel(), b.cancel(), b.cancelled(), b.done(), b.running(), log)
+190 29 try:
+193 30 b.result()
+l 191 195
+199 32 print("cancelled", repr(e))
+l 196 208
+209 29 try:
+210 33 try:
+213 34 a.result(timeout=0.01)
+l 211 215
+219 36 print("timeout", repr(e), str(e) == "")
+l 216 233
+234 33 try:
+235 37 try:
+239 38 for f in as_completed([a, b, a], timeout=0.05):
+251 39 print("one", f is b)
+l 245 255
+l 256 260
+262 38 for f in as_completed([a, b, a], timeout=0.05):
+l 236 263
+267 41 print(e)
+l 264 276
+277 37 try:
+278 42 ev.set()
+282 43 print(a.result(), a.cancel(), a.exception())
+302 44 done, rest = wait([a, b], return_when=ALL_COMPLETED)
+313 45 print(len(done), len(rest))
+316 46 c = ex.submit(boom)
+323 47 print(repr(c.exception()))
+336 48 d, r = wait([c, a], return_when=FIRST_EXCEPTION)
+347 49 print(len(d) >= 1, len(d) + len(r))
+350 50 try:
+354 51 wait([ex.submit(time.sleep, 0.05)], return_when="X")
+l 351 373
+377 53 print(e)
+l 374 386
+387 50 try:
+388 54 g: Future[int] = Future()
+391 55 g.set_result(3)
+393 56 try:
+396 57 g.set_result(4)
+l 394 398
+402 59 print(str(e)[:20])
+l 399 410
+411 56 try:
+412 60 print(log)
+417 61 try:
+420 62 ThreadPoolExecutor(0)
+l 418 424
+428 64 print(e)
+l 425 437
+438 61 try:
+439 65 print("end")
+f 100 441 20 main
+444 5 import threading
+451 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
+f 445 452 1 <module>
+455 5 import threading
+466 20 def main() -> None:
+471 68 main()

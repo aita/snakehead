@@ -151,7 +151,8 @@ void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
     static constexpr snakehead::Function fn_{"show", "decorators_traceback.py", 39};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(x), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(x), snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::try_(
@@ -170,8 +171,19 @@ void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::KeyError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L43: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(43);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));

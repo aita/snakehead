@@ -69,14 +69,14 @@ f 351 448 32 order
 1093 67 try:
 1096 68 up(1, 2, 0)
 l 1094 1098
-1101 70 print(e)
-l 1099 1104
-1105 67 try:
-1106 71 print("a", 1, flush=True)
-1110 72 print("b", end="", flush=False)
-1112 73 print("c", sep="-", flush=None is None)
-1119 74 verbose = SIZE > 3
-1120 75 print("d", file=sys.stderr, flush=verbose)
-1127 76 print("e", flush=len([1]) == 1)
-f 452 1134 1 <module>
-1137 6 SIZE = 4
+1102 70 print(e)
+l 1099 1111
+1112 67 try:
+1113 71 print("a", 1, flush=True)
+1117 72 print("b", end="", flush=False)
+1119 73 print("c", sep="-", flush=None is None)
+1126 74 verbose = SIZE > 3
+1127 75 print("d", file=sys.stderr, flush=verbose)
+1134 76 print("e", flush=len([1]) == 1)
+f 452 1141 1 <module>
+1144 6 SIZE = 4

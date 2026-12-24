@@ -141,12 +141,12 @@ f 253 271 138 total
 624 176 raise IntFault(41)
 l 621 629
 633 178 print(e, e.value + 1)
-l 630 644
-645 175 try:
-f 275 646 149 main
-649 8 tags = ["box"]
-655 54 tags = ["int", "box"]
-f 650 657 1 <module>
-660 8 tags = ["box"]
-679 149 def main() -> None:
-684 182 main()
+l 630 645
+646 175 try:
+f 275 647 149 main
+650 8 tags = ["box"]
+656 54 tags = ["int", "box"]
+f 651 658 1 <module>
+661 8 tags = ["box"]
+680 149 def main() -> None:
+685 182 main()

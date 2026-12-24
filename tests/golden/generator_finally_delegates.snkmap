@@ -10,62 +10,62 @@ file generator_finally_delegates.impl.cpp generator_finally_delegates.py
 31 12 print("enter", self.name)
 f 27 33 11 __enter__
 36 14 def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
-42 15 print("exit", self.name, e)
-f 37 46 14 __exit__
-70 20 yield n
-80 21 yield n + 1
-c 64 92 18 inner
-110 19 try:
-120 23 print("inner ends")
+43 15 print("exit", self.name, e)
+f 37 58 14 __exit__
+82 20 yield n
+92 21 yield n + 1
+c 76 104 18 inner
 122 19 try:
-c 96 132 18 inner
-194 28 yield xs[i]
-210 29 yield 0
-c 188 222 26 outer
-232 32 try:
-240 35 print("caught", e)
-247 32 try:
-c 226 254 26 outer
-264 33 yield from inner(10)
-c 258 278 26 outer
-288 39 yield 20
-c 282 300 26 outer
-318 27 try:
-328 31 print("finally")
-332 32 try:
-342 37 print("nested finally")
-344 32 try:
-352 38 with Log("w"):
-372 40 print("finally ends")
-374 27 try:
-c 304 384 26 outer
-457 43 def run(i: int) -> None:
-462 44 g = outer([1, 2], i)
-467 45 try:
-474 46 for v in g:
-480 47 print(v)
-486 46 for v in g:
-l 468 488
-491 49 print("IndexError", e)
-l 489 494
-496 45 try:
-497 50 print("--")
-f 458 499 43 run
-502 53 def main() -> None:
-510 54 run(0)
-513 55 run(5)
-515 56 d = {"a": 1}
-518 57 g = outer([1], 0)
-522 58 print(next(g))
-531 59 try:
-535 60 print(d["b"])
-l 532 540
-543 62 print("KeyError", e)
-l 541 546
-548 59 try:
-553 63 for v in g:
-560 64 print(v)
-565 63 for v in g:
-f 503 566 53 main
-569 67 main()
-f 570 577 1 <module>
+132 23 print("inner ends")
+134 19 try:
+c 108 144 18 inner
+206 28 yield xs[i]
+222 29 yield 0
+c 200 234 26 outer
+244 32 try:
+253 35 print("caught", e)
+266 32 try:
+c 238 273 26 outer
+283 33 yield from inner(10)
+c 277 297 26 outer
+307 39 yield 20
+c 301 319 26 outer
+337 27 try:
+347 31 print("finally")
+351 32 try:
+361 37 print("nested finally")
+363 32 try:
+371 38 with Log("w"):
+391 40 print("finally ends")
+393 27 try:
+c 323 403 26 outer
+477 43 def run(i: int) -> None:
+482 44 g = outer([1, 2], i)
+487 45 try:
+494 46 for v in g:
+500 47 print(v)
+506 46 for v in g:
+l 488 508
+512 49 print("IndexError", e)
+l 509 521
+523 45 try:
+524 50 print("--")
+f 478 526 43 run
+529 53 def main() -> None:
+537 54 run(0)
+540 55 run(5)
+542 56 d = {"a": 1}
+545 57 g = outer([1], 0)
+549 58 print(next(g))
+558 59 try:
+562 60 print(d["b"])
+l 559 567
+571 62 print("KeyError", e)
+l 568 580
+582 59 try:
+587 63 for v in g:
+594 64 print(v)
+599 63 for v in g:
+f 530 600 53 main
+603 67 main()
+f 604 611 1 <module>

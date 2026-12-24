@@ -54,47 +54,47 @@ f 196 243 13 conditions
 246 34 def jumps(xs: list[int]) -> int:
 253 35 total = 0
 254 36 for x in xs:
-263 37 if x == 2:
-264 38 continue
-266 40 if x == 5:
-267 41 break
-270 43 total += x
-273 36 for x in xs:
-274 45 return -total
-276 46 try:
-279 47 if total > 3:
-281 48 raise ValueError("large")
-l 277 284
-286 51 return len(str(e))
-l 285 290
-291 46 try:
-295 53 return total
-f 247 296 34 jumps
-298 71 def twice(x: int) -> int:
-300 72 return 2 * x
-306 70 def nested() -> Callable[[int], int]:
-311 71 def twice(x: int) -> int:
-312 74 return twice
-f 307 313 70 nested
-316 94 def instances() -> None:
-322 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
-341 96 for n in (4, 10**400):
-349 97 try:
-353 98 print(scaled(0.5, n))
-l 350 356
-359 100 print("OverflowError", e)
-l 357 361
-362 97 try:
-f 317 365 94 instances
-368 103 def main() -> None:
-378 104 instances()
-382 105 print(conditions(1), "/", conditions(3))
-393 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
-407 107 print(list(nothing()), list(one()), nested()(4))
-448 108 if DEBUG:
-449 109 print("debug")
-453 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 369 474 103 main
-477 5 DEBUG = False
-497 103 def main() -> None:
-501 114 main()
+264 37 if x == 2:
+265 38 continue
+267 40 if x == 5:
+268 41 break
+271 43 total += x
+274 36 for x in xs:
+275 45 return -total
+277 46 try:
+280 47 if total > 3:
+282 48 raise ValueError("large")
+l 278 285
+289 51 return len(str(e))
+l 286 295
+296 46 try:
+299 53 return total
+f 247 300 34 jumps
+302 71 def twice(x: int) -> int:
+304 72 return 2 * x
+310 70 def nested() -> Callable[[int], int]:
+315 71 def twice(x: int) -> int:
+316 74 return twice
+f 311 317 70 nested
+320 94 def instances() -> None:
+326 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
+345 96 for n in (4, 10**400):
+353 97 try:
+357 98 print(scaled(0.5, n))
+l 354 360
+364 100 print("OverflowError", e)
+l 361 368
+369 97 try:
+f 321 372 94 instances
+375 103 def main() -> None:
+385 104 instances()
+389 105 print(conditions(1), "/", conditions(3))
+400 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+414 107 print(list(nothing()), list(one()), nested()(4))
+455 108 if DEBUG:
+456 109 print("debug")
+460 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 376 481 103 main
+484 5 DEBUG = False
+504 103 def main() -> None:
+508 114 main()

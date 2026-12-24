@@ -456,7 +456,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_big_containers.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{5,
                                                             snakehead::int_constant<std::int64_t{4611686018427387904}>(),
@@ -482,9 +482,15 @@ void main()
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::ValueError, snakehead::MemoryError, snakehead::KeyError>([&](snakehead::Exception* e) {
                             SNK_FRAME(void);
-                            snakehead::print(k, a, snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e));
+                            // L54: print(k, a, type(e).__name__, e)
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<2>(snk_roots_, snk_u);
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(54);
+                            snakehead::print(k, a, snk_u, tmp_1);
                             snakehead::shadow::root<1>(snk_roots_, a);
+                            snakehead::shadow::root<2>(snk_roots_, snk_u);
+                            snakehead::shadow::unroot<2>(snk_roots_);
                             SNK_CHECK(54);
                         }));
                     SNK_PASS

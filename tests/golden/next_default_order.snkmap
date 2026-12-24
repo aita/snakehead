@@ -28,30 +28,30 @@ f 128 136 19 bad
 230 33 elif k == 6: print(max(xs, default=7))
 236 34 else: print(max(max(xs) for _ in range(1)))
 l 164 263
-266 36 print(k, type(e).__name__, e)
-l 264 269
-270 26 try:
-f 148 273 24 mx
-276 39 def main() -> None:
-281 40 g = gen(1)
-288 41 print(next(g, d(3)), next(g, d(4)), LOG)
-311 42 LOG.clear()
-313 43 try:
-317 44 print(next(gen(1), bad()))
-l 314 331
-334 46 print(e, LOG)
-l 332 337
-338 43 try:
-339 47 LOG.clear()
-341 48 it = iter([1, 2])
-346 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
-374 50 LOG.clear()
-376 51 m = map(d, [1])
-382 52 print(next(m, d(8)), next(m, d(9)), LOG)
-402 53 mx([], [], [])
-406 54 mx([1, 2], [1.5], ["a"])
-f 277 410 39 main
-413 5 LOG: list[str] = []
-420 57 main()
-f 414 422 1 <module>
-425 5 LOG: list[str] = []
+267 36 print(k, type(e).__name__, e)
+l 264 275
+276 26 try:
+f 148 279 24 mx
+282 39 def main() -> None:
+287 40 g = gen(1)
+294 41 print(next(g, d(3)), next(g, d(4)), LOG)
+317 42 LOG.clear()
+319 43 try:
+323 44 print(next(gen(1), bad()))
+l 320 337
+341 46 print(e, LOG)
+l 338 350
+351 43 try:
+352 47 LOG.clear()
+354 48 it = iter([1, 2])
+359 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
+387 50 LOG.clear()
+389 51 m = map(d, [1])
+395 52 print(next(m, d(8)), next(m, d(9)), LOG)
+415 53 mx([], [], [])
+419 54 mx([1, 2], [1.5], ["a"])
+f 283 423 39 main
+426 5 LOG: list[str] = []
+433 57 main()
+f 427 435 1 <module>
+438 5 LOG: list[str] = []

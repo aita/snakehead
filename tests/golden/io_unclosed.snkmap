@@ -2068,24 +2068,24 @@ l 239 248
 253 38 try:
 257 39 open(path + ".none", "rb")
 l 254 283
-286 41 print(e)
-l 284 289
-290 38 try:
-291 42 raw = io.FileIO(path)
-299 43 fd = raw.fileno()
-302 44 raw.close()
-304 45 try:
-308 46 open(fd, "rb")
-l 305 329
-332 48 print(type(e).__name__)   # (its text on Windows is CPython's own: WinError 6)
-l 330 335
-336 45 try:
-f 187 337 28 main
-340 1 """Files left open: written at the program's end, however they are held."""
-347 4 import os
-350 6 os.makedirs("build", exist_ok=True)
-353 7 path = "build/io_unclosed.tmp"
-355 8 kept = open(path, "wb")
-377 51 main()
-f 341 379 1 <module>
-382 1 """Files left open: written at the program's end, however they are held."""
+287 41 print(e)
+l 284 296
+297 38 try:
+298 42 raw = io.FileIO(path)
+306 43 fd = raw.fileno()
+309 44 raw.close()
+311 45 try:
+315 46 open(fd, "rb")
+l 312 336
+339 48 print(type(e).__name__)   # (its text on Windows is CPython's own: WinError 6)
+l 337 342
+343 45 try:
+f 187 344 28 main
+347 1 """Files left open: written at the program's end, however they are held."""
+354 4 import os
+357 6 os.makedirs("build", exist_ok=True)
+360 7 path = "build/io_unclosed.tmp"
+362 8 kept = open(path, "wb")
+384 51 main()
+f 348 386 1 <module>
+389 1 """Files left open: written at the program's end, however they are held."""

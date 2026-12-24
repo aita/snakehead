@@ -25,7 +25,8 @@ void show(snakehead::Int what)
                                                                                             3, 3,
                                                                                             {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
     SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
-              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
+              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, big);
     snakehead::try_(
@@ -99,8 +100,15 @@ void show(snakehead::Int what)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(what, snakehead::exception_str(e));
+            // L23: print(what, e)
+            snakehead::str tmp_6 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_6);
+            SNK_CHECK(23);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, tmp_6);
+            snakehead::shadow::root<7>(snk_roots_, tmp_6);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }));

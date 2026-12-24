@@ -181,11 +181,11 @@ l 168 172
 176 32 try:
 179 33 ts.add("late")
 l 177 182
-185 35 print(e)
-l 183 188
-189 32 try:
-f 87 190 22 main
-193 6 from graphlib import CycleError, TopologicalSorter
-f 194 199 1 <module>
-216 22 def main() -> None:
-221 39 main()
+186 35 print(e)
+l 183 195
+196 32 try:
+f 87 197 22 main
+200 6 from graphlib import CycleError, TopologicalSorter
+f 201 206 1 <module>
+223 22 def main() -> None:
+228 39 main()

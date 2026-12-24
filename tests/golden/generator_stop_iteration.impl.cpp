@@ -536,7 +536,7 @@ void main()
               snakehead::Int, snakehead::str, snakehead::str,
               ::snk::generator_stop_iteration::kept*, Counter*, snakehead::list<snakehead::Int>,
               snakehead::Int, ::snk::generator_stop_iteration::counting*,
-              snakehead::Iterator<snakehead::Int>*);
+              snakehead::Iterator<snakehead::Int>*, snakehead::str);
     snakehead::stack<Counter> counter_obj;
     snakehead::shadow::root<0>(snk_roots_, counter_obj);
     snakehead::Int x;
@@ -573,6 +573,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_65_8 = snakehead::exception_str(e);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_65_8);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
             snakehead::print("RuntimeError:", snk_h_print_text1_65_8, "| cause",
                              snk_h_print_arg3_65_8, "| context", snk_h_print_arg5_65_8,
@@ -608,9 +609,11 @@ void main()
             // L72: print("RuntimeError:", e, "| cause", repr(e.__cause__))
             snakehead::str snk_h_print_arg3_72_8 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
             snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_72_8);
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_72_8 = snakehead::exception_str(e);
             snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_72_8);
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
             snakehead::print("RuntimeError:", snk_h_print_text1_72_8, "| cause",
                              snk_h_print_arg3_72_8);
@@ -648,9 +651,11 @@ void main()
             // L79: print("RuntimeError:", e, "| cause", repr(e.__cause__))
             snakehead::str snk_h_print_arg3_79_8 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
             snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg3_79_8);
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_79_8 = snakehead::exception_str(e);
             snakehead::shadow::root<11>(snk_roots_, snk_h_print_text1_79_8);
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
             snakehead::print("RuntimeError:", snk_h_print_text1_79_8, "| cause",
                              snk_h_print_arg3_79_8);
@@ -751,7 +756,14 @@ void main()
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* s) {
             SNK_FRAME(void);
-            snakehead::print("StopIteration", snakehead::exception_repr(s));
+            // L101: print("StopIteration", repr(s))
+            snakehead::str tmp_2 = snakehead::exception_repr(s);
+            snakehead::shadow::root<18>(snk_roots_, tmp_2);
+            SNK_CHECK(101);
+            snakehead::shadow::safe_point();
+            snakehead::print("StopIteration", tmp_2);
+            snakehead::shadow::root<18>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<18>(snk_roots_);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
         }));

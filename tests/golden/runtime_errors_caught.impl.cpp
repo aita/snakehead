@@ -56,7 +56,7 @@ snakehead::str saug(snakehead::str s, snakehead::Int n)
     static constexpr snakehead::Function fn_{"saug", "runtime_errors_caught.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -70,8 +70,15 @@ snakehead::str saug(snakehead::str s, snakehead::Int n)
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
-            snakehead::print("s", s, snakehead::exception_str(e));
+            // L18: print("s", s, e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(18);
+            snakehead::shadow::safe_point();
+            snakehead::print("s", s, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));
@@ -101,7 +108,7 @@ void main()
                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::bytearray, snakehead::str, snakehead::str);
+              snakehead::bytearray, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
@@ -345,8 +352,14 @@ void main()
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L114: print(k, type(e).__name__, e)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<5>(snk_roots_, snk_u);
+                    snakehead::str tmp_22 = snakehead::exception_str(e);
+                    SNK_CHECK(114);
+                    snakehead::print(k, snk_u, tmp_22);
+                    snakehead::shadow::root<5>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<5>(snk_roots_);
                     SNK_CHECK(114);
                 }));
             SNK_PASS

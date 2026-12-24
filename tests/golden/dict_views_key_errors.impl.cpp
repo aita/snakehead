@@ -186,6 +186,7 @@ void snk_h_top()
             std::int64_t snk_h_print_arg1_38_4 = tmp_4.value();
             snakehead::str snk_h_print_text0_38_4 = snakehead::exception_str(e);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_38_4);
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_38_4);

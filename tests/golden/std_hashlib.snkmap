@@ -660,58 +660,58 @@ file std_hashlib.impl.cpp std_hashlib.py
 633 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
 f 23 666 7 main
 669 44 def errors() -> None:
-674 45 for turn in range(21):
-680 46 try:
-683 47 if turn == 0:
-684 48 hashlib.new("nope")
-686 49 elif turn == 1:
-687 50 hashlib.new("Sha3_256")
-689 51 elif turn == 2:
-690 52 hashlib.blake2b(digest_size=0)
-696 53 elif turn == 3:
-697 54 hashlib.blake2s(digest_size=33)
-703 55 elif turn == 4:
-704 56 hashlib.blake2b(key=b"x" * 65)
-710 57 elif turn == 5:
-711 58 hashlib.blake2b(salt=b"x" * 17)
-717 59 elif turn == 6:
-718 60 hashlib.blake2s(person=b"x" * 9)
-724 61 elif turn == 7:
-725 62 hashlib.blake2b(fanout=256)
-731 63 elif turn == 8:
-732 64 hashlib.blake2b(depth=0)
-738 65 elif turn == 9:
-739 66 hashlib.blake2b(leaf_size=2**32)
-745 67 elif turn == 10:
-746 68 hashlib.blake2s(node_offset=2**48)
-752 69 elif turn == 11:
-753 70 hashlib.blake2b(node_depth=256)
-759 71 elif turn == 12:
-760 72 hashlib.blake2b(inner_size=65)
-766 73 elif turn == 13:
-767 74 hashlib.blake2b(node_offset=-1)
-773 75 elif turn == 14:
-774 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
-779 77 elif turn == 15:
-780 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
-785 79 elif turn == 16:
-786 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
-791 81 elif turn == 17:
-792 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
-798 83 elif turn == 18:
-799 84 hashlib.blake2b(leaf_size=-1)
-805 85 elif turn == 19:
-806 86 hashlib.blake2s(key=b"x" * 33)
-813 88 hashlib.blake2s(inner_size=-1)
-820 89 print(turn, "no error")
-l 681 821
-824 91 print(turn, type(e).__name__, e)
-l 822 827
-828 46 try:
-f 670 831 44 errors
-834 3 import hashlib
-842 4 import random
-844 94 main()
-846 95 errors()
-f 835 848 1 <module>
-851 3 import hashlib
+675 45 for turn in range(21):
+681 46 try:
+684 47 if turn == 0:
+685 48 hashlib.new("nope")
+687 49 elif turn == 1:
+688 50 hashlib.new("Sha3_256")
+690 51 elif turn == 2:
+691 52 hashlib.blake2b(digest_size=0)
+697 53 elif turn == 3:
+698 54 hashlib.blake2s(digest_size=33)
+704 55 elif turn == 4:
+705 56 hashlib.blake2b(key=b"x" * 65)
+711 57 elif turn == 5:
+712 58 hashlib.blake2b(salt=b"x" * 17)
+718 59 elif turn == 6:
+719 60 hashlib.blake2s(person=b"x" * 9)
+725 61 elif turn == 7:
+726 62 hashlib.blake2b(fanout=256)
+732 63 elif turn == 8:
+733 64 hashlib.blake2b(depth=0)
+739 65 elif turn == 9:
+740 66 hashlib.blake2b(leaf_size=2**32)
+746 67 elif turn == 10:
+747 68 hashlib.blake2s(node_offset=2**48)
+753 69 elif turn == 11:
+754 70 hashlib.blake2b(node_depth=256)
+760 71 elif turn == 12:
+761 72 hashlib.blake2b(inner_size=65)
+767 73 elif turn == 13:
+768 74 hashlib.blake2b(node_offset=-1)
+774 75 elif turn == 14:
+775 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
+780 77 elif turn == 15:
+781 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
+786 79 elif turn == 16:
+787 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
+792 81 elif turn == 17:
+793 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
+799 83 elif turn == 18:
+800 84 hashlib.blake2b(leaf_size=-1)
+806 85 elif turn == 19:
+807 86 hashlib.blake2s(key=b"x" * 33)
+814 88 hashlib.blake2s(inner_size=-1)
+821 89 print(turn, "no error")
+l 682 822
+826 91 print(turn, type(e).__name__, e)
+l 823 834
+835 46 try:
+f 670 838 44 errors
+841 3 import hashlib
+849 4 import random
+851 94 main()
+853 95 errors()
+f 842 855 1 <module>
+858 3 import hashlib

@@ -414,39 +414,39 @@ l 498 502
 730 59 print(n["a"], n["b"])
 l 727 739
 743 61 print("KeyError", e, n)
-l 740 753
-755 58 try:
-757 62 m = defaultdict(int, {"a": 1})
-770 63 c = m.copy()
-773 64 c["b"] += 1
-780 65 print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
-809 66 m.update({"k": 3})
-811 67 m.setdefault("l", 4)
-813 68 del m["a"]
-816 69 print(m, m.default_factory is None, m | c)
-828 70 k2 = defaultdict(int, [("a", 1), ("b", 2)])
-843 71 print(k2, defaultdict(int, a=1, b=2) == k2)
-867 72 try:
-870 73 del m["nope"]
-l 868 872
-875 75 print("KeyError", e)
-l 873 878
-879 72 try:
-880 76 try:
-887 77 for key in m:
-898 78 m[key + "!"]
-l 892 902
-l 903 907
-910 77 for key in m:
-l 881 911
-914 80 print(e2)
-l 912 917
-919 76 try:
-920 81 t: defaultdict[tuple[int, int], str] = defaultdict(str)
-931 82 t[1, 2] += "ab"
-948 83 print(t)
-f 203 954 22 main
-957 3 from collections import defaultdict, deque
-962 86 main()
-f 958 965 1 <module>
-968 3 from collections import defaultdict, deque
+l 740 754
+756 58 try:
+758 62 m = defaultdict(int, {"a": 1})
+771 63 c = m.copy()
+774 64 c["b"] += 1
+781 65 print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
+810 66 m.update({"k": 3})
+812 67 m.setdefault("l", 4)
+814 68 del m["a"]
+817 69 print(m, m.default_factory is None, m | c)
+829 70 k2 = defaultdict(int, [("a", 1), ("b", 2)])
+844 71 print(k2, defaultdict(int, a=1, b=2) == k2)
+868 72 try:
+871 73 del m["nope"]
+l 869 873
+877 75 print("KeyError", e)
+l 874 886
+887 72 try:
+888 76 try:
+895 77 for key in m:
+906 78 m[key + "!"]
+l 900 910
+l 911 915
+918 77 for key in m:
+l 889 919
+923 80 print(e2)
+l 920 932
+934 76 try:
+935 81 t: defaultdict[tuple[int, int], str] = defaultdict(str)
+946 82 t[1, 2] += "ab"
+963 83 print(t)
+f 203 969 22 main
+972 3 from collections import defaultdict, deque
+977 86 main()
+f 973 980 1 <module>
+983 3 from collections import defaultdict, deque

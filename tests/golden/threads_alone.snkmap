@@ -633,52 +633,52 @@ l 110 117
 146 36 return total
 f 44 147 19 fill
 150 39 def waits() -> list[bool]:
-165 40 done = Event()
-169 41 out = [done.wait(0.001)]
-173 42 done.set()
-176 43 out.append(done.wait())
-180 44 changed = Condition()
-186 45 with changed:
-189 46 out.append(changed.wait(0.001))
-193 47 changed.notify_all()
-l 186 195
-196 45 with changed:
-197 48 again = RLock()
-200 49 with again, again:
-205 50 out.append(again.acquire(blocking=False))
-208 51 again.release()
-l 202 210
-211 49 with again, again:
-l 200 212
-215 52 out.append(LOCK.acquire(timeout=0.01))
-219 53 out.append(LOCK.acquire(timeout=0.01))
-222 54 LOCK.release()
-224 55 try:
-227 56 LOCK.release()
-l 225 229
-232 58 print(e)
-l 230 235
-236 55 try:
-237 59 return out
-f 151 238 39 waits
-241 62 def queued() -> int:
-250 63 q: queue.Queue[int] = queue.Queue(maxsize=3)
-254 64 for i in range(3):
-260 65 q.put(i)
-265 66 try:
-268 67 q.put(3, block=False)
-l 266 270
-272 69 print("full")
-l 271 274
-275 66 try:
-277 70 return q.get() + q.get() + q.get()
-f 242 289 62 queued
-292 4 import queue
-302 5 import threading
-303 8 LOCK = threading.Lock()
-305 9 TABLE: dict[int, list[int]] = {}
-309 10 LAST: list[int] | None = None
-313 73 print(fill(5000), sum(len(row) for row in TABLE.values()))
-338 74 print(waits(), queued(), threading.get_ident() == threading.get_ident())
-f 293 356 1 <module>
-359 4 import queue
+166 40 done = Event()
+170 41 out = [done.wait(0.001)]
+174 42 done.set()
+177 43 out.append(done.wait())
+181 44 changed = Condition()
+187 45 with changed:
+190 46 out.append(changed.wait(0.001))
+194 47 changed.notify_all()
+l 187 196
+197 45 with changed:
+198 48 again = RLock()
+201 49 with again, again:
+206 50 out.append(again.acquire(blocking=False))
+209 51 again.release()
+l 203 211
+212 49 with again, again:
+l 201 213
+216 52 out.append(LOCK.acquire(timeout=0.01))
+220 53 out.append(LOCK.acquire(timeout=0.01))
+223 54 LOCK.release()
+225 55 try:
+228 56 LOCK.release()
+l 226 230
+234 58 print(e)
+l 231 243
+244 55 try:
+245 59 return out
+f 151 246 39 waits
+249 62 def queued() -> int:
+258 63 q: queue.Queue[int] = queue.Queue(maxsize=3)
+262 64 for i in range(3):
+268 65 q.put(i)
+273 66 try:
+276 67 q.put(3, block=False)
+l 274 278
+280 69 print("full")
+l 279 282
+283 66 try:
+285 70 return q.get() + q.get() + q.get()
+f 250 297 62 queued
+300 4 import queue
+310 5 import threading
+311 8 LOCK = threading.Lock()
+313 9 TABLE: dict[int, list[int]] = {}
+317 10 LAST: list[int] | None = None
+321 73 print(fill(5000), sum(len(row) for row in TABLE.values()))
+346 74 print(waits(), queued(), threading.get_ident() == threading.get_ident())
+f 301 364 1 <module>
+367 4 import queue

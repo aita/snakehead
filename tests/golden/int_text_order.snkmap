@@ -35,7 +35,7 @@ f 39 191 14 f
 226 38 print(k, f(k, big, 0), log)
 l 223 235
 239 40 print(k, type(e).__name__, str(e)[:20], log)
-l 236 246
-247 37 try:
-f 195 252 1 <module>
-255 1 log: list[str] = []
+l 236 253
+254 37 try:
+f 195 259 1 <module>
+262 1 log: list[str] = []

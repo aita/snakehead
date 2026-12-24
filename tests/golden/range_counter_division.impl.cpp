@@ -270,7 +270,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L28: print(halves(4), pairs(3), loop(5))
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>);
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>,
+              snakehead::str);
     snakehead::list<double> halves_1 = ::snk::range_counter_division::halves(4);
     snakehead::shadow::root<0>(snk_roots_, halves_1);
     SNK_CHECK(28);
@@ -305,7 +306,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L33: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));

@@ -111,8 +111,8 @@ g 124
 433 129 try:
 437 130 print(same_hash(Strict(), Strict()))
 l 434 442
-445 132 print(e)
-l 443 448
-449 129 try:
-f 144 450 1 <module>
-453 101 print(
+446 132 print(e)
+l 443 455
+456 129 try:
+f 144 457 1 <module>
+460 101 print(

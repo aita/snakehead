@@ -34,10 +34,10 @@ void snk_h_top()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>,
               snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-              snakehead::shadow::ErasedWide, snakehead::str, std::variant<snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::Int,
-              std::monostate>, ::snk::urllib::parse::DefragResult*,
+              std::variant<snakehead::Int, std::monostate>, ::snk::urllib::parse::DefragResult*,
               ::snk::urllib::parse::DefragResult*, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               ::snk::urllib::parse::SplitResult*, std::variant<snakehead::str, std::monostate>,
@@ -311,7 +311,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L17: print(e)
+                    snakehead::str tmp_3 = snakehead::exception_str(e);
+                    SNK_CHECK(17);
+                    snakehead::print(tmp_3);
                     SNK_CHECK(17);
                 }));
             SNK_PASS
@@ -327,7 +330,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L21: print(e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<27>(snk_roots_, tmp_4);
+            SNK_CHECK(21);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_4);
+            snakehead::shadow::root<27>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<27>(snk_roots_);
             SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));
@@ -349,26 +359,26 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L27: print(r.username, r.password, r.hostname, r.port, r.geturl(), r[0], len(r))
     std::variant<snakehead::str, std::monostate> username_1 = ::snk::std_urllib_parse::r->username();
-    snakehead::shadow::root<27>(snk_roots_, username_1);
+    snakehead::shadow::root<28>(snk_roots_, username_1);
     SNK_CHECK(27);
     std::variant<snakehead::str, std::monostate> password_1 = ::snk::std_urllib_parse::r->password();
-    snakehead::shadow::root<28>(snk_roots_, password_1);
+    snakehead::shadow::root<29>(snk_roots_, password_1);
     SNK_CHECK(27);
     std::variant<snakehead::str, std::monostate> hostname_1 = ::snk::std_urllib_parse::r->hostname();
-    snakehead::shadow::root<29>(snk_roots_, hostname_1);
+    snakehead::shadow::root<30>(snk_roots_, hostname_1);
     SNK_CHECK(27);
     std::variant<snakehead::Int, std::monostate> port_1 = ::snk::std_urllib_parse::r->port();
-    snakehead::shadow::root<30>(snk_roots_, port_1);
+    snakehead::shadow::root<31>(snk_roots_, port_1);
     SNK_CHECK(27);
     snakehead::print(::snk::std_urllib_parse::union_text_(username_1),
                      ::snk::std_urllib_parse::union_text_(password_1),
                      ::snk::std_urllib_parse::union_text_(hostname_1),
                      ::snk::std_urllib_parse::union_text_(port_1),
                      ::snk::std_urllib_parse::r->geturl(), ::snk::std_urllib_parse::r->scheme, 6);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: split = urlsplit(URL)
@@ -388,15 +398,15 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L31: print(parse.urldefrag(URL), parse.urldefrag("a/b").geturl())
     ::snk::urllib::parse::DefragResult* urldefrag_1 = ::snk::urllib::parse::urldefrag(::snk::std_urllib_parse::URL);
-    snakehead::shadow::root<31>(snk_roots_, urldefrag_1);
+    snakehead::shadow::root<32>(snk_roots_, urldefrag_1);
     SNK_CHECK(31);
     ::snk::urllib::parse::DefragResult* urldefrag_2 = ::snk::urllib::parse::urldefrag("a/b");
-    snakehead::shadow::root<32>(snk_roots_, urldefrag_2);
+    snakehead::shadow::root<33>(snk_roots_, urldefrag_2);
     SNK_CHECK(31);
     snakehead::print(urldefrag_1, urldefrag_2->geturl());
-    snakehead::shadow::root<31>(snk_roots_, urldefrag_1);
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, urldefrag_1);
     snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     {
@@ -424,9 +434,9 @@ void snk_h_top()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<33>(snk_roots_, snk_held_32);
+        snakehead::shadow::root<34>(snk_roots_, snk_held_32);
         for (snakehead::str ref_item_1 : snk_held_32) {
-            snakehead::shadow::root<34>(snk_roots_, ref_item_1);
+            snakehead::shadow::root<35>(snk_roots_, ref_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_urllib_parse::ref = ref_item_1;
             SNK_SAFEPOINT(32);
@@ -434,14 +444,14 @@ void snk_h_top()
             // L34: print(repr(ref), urljoin("http://a/b/c/d;p?q", ref))
             snakehead::str ref_1 = ::snk::std_urllib_parse::ref;
             snakehead::str snk_u_1 = snakehead::repr(ref_1);
-            snakehead::shadow::root<35>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<36>(snk_roots_, snk_u_1);
             snakehead::str ref_2 = ::snk::std_urllib_parse::ref;
             snakehead::str urljoin_1 = ::snk::urllib::parse::urljoin("http://a/b/c/d;p?q", ref_2,
                                                                      true);
             SNK_CHECK(34);
             snakehead::print(snk_u_1, urljoin_1);
-            snakehead::shadow::root<35>(snk_roots_, snk_u_1);
-            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::shadow::root<36>(snk_roots_, snk_u_1);
+            snakehead::shadow::unroot<36>(snk_roots_);
             SNK_CHECK(34);
         }
     }
@@ -449,9 +459,9 @@ void snk_h_top()
         auto&& snk_held_33 = snakehead::list<snakehead::str>{"http://[::1", "http://[1.2.3.4]/",
                                                              "http://[zz]/", "http://a＃b/",
                                                              "http://[v1.x]/", "http://[::1]:x/"};
-        snakehead::shadow::root<36>(snk_roots_, snk_held_33);
+        snakehead::shadow::root<37>(snk_roots_, snk_held_33);
         for (snakehead::str bad_item_2 : snk_held_33) {
-            snakehead::shadow::root<37>(snk_roots_, bad_item_2);
+            snakehead::shadow::root<38>(snk_roots_, bad_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_urllib_parse::bad = bad_item_2;
             SNK_SAFEPOINT(35);
@@ -470,28 +480,31 @@ void snk_h_top()
                     ::snk::std_urllib_parse::snk_h_set_parts = true;
                     // L38: print(parts.hostname)
                     ::snk::urllib::parse::SplitResult* parts_1 = ::snk::std_urllib_parse::parts;
-                    snakehead::shadow::root<38>(snk_roots_, parts_1);
+                    snakehead::shadow::root<39>(snk_roots_, parts_1);
                     std::variant<snakehead::str, std::monostate> hostname_2 = parts_1->hostname();
-                    snakehead::shadow::root<39>(snk_roots_, hostname_2);
-                    snakehead::shadow::unroot<38>(snk_roots_);
+                    snakehead::shadow::root<40>(snk_roots_, hostname_2);
+                    snakehead::shadow::unroot<39>(snk_roots_);
                     SNK_CHECK(38);
                     snakehead::print(::snk::std_urllib_parse::union_text_(hostname_2));
-                    snakehead::shadow::unroot<39>(snk_roots_);
+                    snakehead::shadow::unroot<40>(snk_roots_);
                     SNK_CHECK(38);
                     // L39: print(parts.port)
                     ::snk::urllib::parse::SplitResult* parts_2 = ::snk::std_urllib_parse::parts;
-                    snakehead::shadow::root<40>(snk_roots_, parts_2);
+                    snakehead::shadow::root<41>(snk_roots_, parts_2);
                     std::variant<snakehead::Int, std::monostate> port_2 = parts_2->port();
-                    snakehead::shadow::root<41>(snk_roots_, port_2);
-                    snakehead::shadow::unroot<40>(snk_roots_);
+                    snakehead::shadow::root<42>(snk_roots_, port_2);
+                    snakehead::shadow::unroot<41>(snk_roots_);
                     SNK_CHECK(39);
                     snakehead::print(::snk::std_urllib_parse::union_text_(port_2));
-                    snakehead::shadow::unroot<41>(snk_roots_);
+                    snakehead::shadow::unroot<42>(snk_roots_);
                     SNK_CHECK(39);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L41: print(e)
+                    snakehead::str tmp_5 = snakehead::exception_str(e);
+                    SNK_CHECK(41);
+                    snakehead::print(tmp_5);
                     SNK_CHECK(41);
                 }));
             SNK_PASS

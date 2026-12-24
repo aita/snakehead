@@ -2064,61 +2064,61 @@ file random.impl.cpp ../../stdlib/random.py
 file std_gzip.cppm std_gzip.py
 file std_gzip.impl.cpp std_gzip.py
 25 9 def tried(data: bytes) -> str:
-34 10 try:
-38 11 return f"{len(gzip.decompress(data))} bytes"
-l 35 46
-48 13 return f"BadGzipFile {e}"
-l 47 51
-53 15 return f"EOFError {e}"
-l 52 56
-58 17 return "zlib.error"
-l 57 59
-60 10 try:
-f 26 62 9 tried
-66 20 def member(data: bytes, flag: int, extra: bytes) -> bytes:
-78 22 body = zlib.compressobj(wbits=-15)
-84 23 raw = body.compress(data) + body.flush()
-96 24 return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw + zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
-f 67 124 20 member
-127 27 def main() -> None:
-144 28 rng = random.Random(5)
-152 29 for size in (0, 1, 100, 5000, 70000):
-160 30 data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
-221 31 for level in (0, 1, 6, 9):
-228 32 packed = gzip.compress(data, level, mtime=1234567890.75)
-232 33 print(size, level, packed[:10], gzip.decompress(packed) == data, zlib.decompress(packed, wbits=31) == data)
-252 34 text = b"some text, some more text\n" * 40
-255 35 packed = gzip.compress(text)
-259 36 print(packed[:10], gzip.compress(text, mtime=0) == packed)
-271 37 print(gzip.decompress(packed + packed) == text * 2, gzip.decompress(packed + b"\0" * 9 + packed + b"\0") == text * 2)
-294 38 print(gzip.decompress(b""), tried(b"\0"), tried(packed + b"rest"), tried(b"\x1f"), tried(b"PK\x03\x04"))
-327 39 fields = {4: b"\x03\0abc", 8: b"name.txt\0", 16: b"a comment\0", 2: b"\0\0"}
-333 40 for flag in range(0, 32, 2):
-340 41 extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
-364 42 whole = member(text, flag, extra)
-368 43 print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 + len(extra)]))
-389 44 for cut in (2, 9, 10, 15, len(packed) - 9, len(packed) - 8, len(packed) - 1):
-400 45 print(str(cut) if cut < 20 else "end", tried(packed[:cut]))
-419 46 for at in (0, 1, 2, len(packed) - 8, len(packed) - 1):
-429 47 print(str(at) if at < 20 else "end", tried(packed[:at] + bytes([packed[at] ^ 1]) + packed[at + 1:]))
-459 48 for bad in (-1, 2**32):
-466 49 try:
-470 50 gzip.compress(text, mtime=bad)
-l 467 475
-478 52 print(e)
-l 476 480
-481 49 try:
-484 53 try:
-487 54 gzip.compress(text, 10)
-l 485 490
-493 56 print(e)
-l 491 496
-497 53 try:
-f 128 498 27 main
-501 3 import gzip
-509 4 import random
-511 5 import struct
-512 6 import zlib
-513 59 main()
-f 502 515 1 <module>
-518 3 import gzip
+35 10 try:
+39 11 return f"{len(gzip.decompress(data))} bytes"
+l 36 47
+51 13 return f"BadGzipFile {e}"
+l 48 60
+64 15 return f"EOFError {e}"
+l 61 72
+74 17 return "zlib.error"
+l 73 75
+76 10 try:
+f 26 78 9 tried
+82 20 def member(data: bytes, flag: int, extra: bytes) -> bytes:
+94 22 body = zlib.compressobj(wbits=-15)
+100 23 raw = body.compress(data) + body.flush()
+112 24 return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw + zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
+f 83 140 20 member
+143 27 def main() -> None:
+161 28 rng = random.Random(5)
+169 29 for size in (0, 1, 100, 5000, 70000):
+177 30 data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
+238 31 for level in (0, 1, 6, 9):
+245 32 packed = gzip.compress(data, level, mtime=1234567890.75)
+249 33 print(size, level, packed[:10], gzip.decompress(packed) == data, zlib.decompress(packed, wbits=31) == data)
+269 34 text = b"some text, some more text\n" * 40
+272 35 packed = gzip.compress(text)
+276 36 print(packed[:10], gzip.compress(text, mtime=0) == packed)
+288 37 print(gzip.decompress(packed + packed) == text * 2, gzip.decompress(packed + b"\0" * 9 + packed + b"\0") == text * 2)
+311 38 print(gzip.decompress(b""), tried(b"\0"), tried(packed + b"rest"), tried(b"\x1f"), tried(b"PK\x03\x04"))
+344 39 fields = {4: b"\x03\0abc", 8: b"name.txt\0", 16: b"a comment\0", 2: b"\0\0"}
+350 40 for flag in range(0, 32, 2):
+357 41 extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
+381 42 whole = member(text, flag, extra)
+385 43 print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 + len(extra)]))
+406 44 for cut in (2, 9, 10, 15, len(packed) - 9, len(packed) - 8, len(packed) - 1):
+417 45 print(str(cut) if cut < 20 else "end", tried(packed[:cut]))
+436 46 for at in (0, 1, 2, len(packed) - 8, len(packed) - 1):
+446 47 print(str(at) if at < 20 else "end", tried(packed[:at] + bytes([packed[at] ^ 1]) + packed[at + 1:]))
+476 48 for bad in (-1, 2**32):
+483 49 try:
+487 50 gzip.compress(text, mtime=bad)
+l 484 492
+496 52 print(e)
+l 493 500
+501 49 try:
+504 53 try:
+507 54 gzip.compress(text, 10)
+l 505 510
+514 56 print(e)
+l 511 523
+524 53 try:
+f 144 525 27 main
+528 3 import gzip
+536 4 import random
+538 5 import struct
+539 6 import zlib
+540 59 main()
+f 529 542 1 <module>
+545 3 import gzip

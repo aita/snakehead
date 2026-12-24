@@ -91,7 +91,7 @@ void main()
     // L23: print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::Any,
               snakehead::str, ::snk::graphlib::TopologicalSorter*, snakehead::Any,
-              ::snk::graphlib::TopologicalSorter_static_order*);
+              ::snk::graphlib::TopologicalSorter_static_order*, snakehead::str);
     snakehead::list<snakehead::str> order_1 = ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
                                                                          snakehead::Any>{{"D", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("B")), snakehead::box(snakehead::str("C"))})}, {"C", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}});
     snakehead::shadow::root<0>(snk_roots_, order_1);
@@ -182,7 +182,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L35: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));

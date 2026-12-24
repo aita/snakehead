@@ -23,18 +23,18 @@ f 45 70 11 lowered
 91 24 try:
 94 25 sys.setrecursionlimit(bad)
 l 92 97
-100 27 print(type(e).__name__, e)
-l 98 103
-104 24 try:
-107 28 lowered(50)
-109 29 sys.setrecursionlimit(100)
-113 30 print(sys.getrecursionlimit(), down(90))
-122 31 try:
-126 32 print(down(110))
-l 123 131
-134 34 print("RecursionError", e)
-l 132 137
-138 31 try:
-139 35 sys.setrecursionlimit(5000)
-143 36 print(sys.getrecursionlimit(), down(150))
-f 74 152 21 main
+101 27 print(type(e).__name__, e)
+l 98 109
+110 24 try:
+113 28 lowered(50)
+115 29 sys.setrecursionlimit(100)
+119 30 print(sys.getrecursionlimit(), down(90))
+128 31 try:
+132 32 print(down(110))
+l 129 137
+141 34 print("RecursionError", e)
+l 138 150
+151 31 try:
+152 35 sys.setrecursionlimit(5000)
+156 36 print(sys.getrecursionlimit(), down(150))
+f 74 165 21 main

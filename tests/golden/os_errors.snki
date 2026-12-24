@@ -6,8 +6,8 @@ class NamedError(OSError): heap
   field path: str
   def __init__(path: str) -> None: may raise RecursionError; may allocate; escapes path
 def name(x: Any) -> str: may raise TypeError, AttributeError, ValueError, RecursionError; may allocate
-def show(e: OSError) -> None: may raise UnicodeEncodeError, ValueError, Exception, TypeError, AttributeError, RecursionError; may allocate
-def main() -> None: may raise UnicodeEncodeError, ValueError, Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
-def $init() -> None: may raise UnicodeEncodeError, ValueError, Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, ValueError, Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
+def show(e: OSError) -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError; may allocate
+def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
 cpp-interface 2ee2b160f5f3e4232993deaff714657e

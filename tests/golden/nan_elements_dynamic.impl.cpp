@@ -129,7 +129,10 @@ void store(snakehead::Any x)
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 SNK_FRAME(void);
-                snakehead::print("ValueError:", snakehead::exception_str(e));
+                // L35: print("ValueError:", e)
+                snakehead::str tmp_10 = snakehead::exception_str(e);
+                SNK_CHECK(35);
+                snakehead::print("ValueError:", tmp_10);
                 SNK_CHECK(35);
             }));
         SNK_PASS
@@ -252,7 +255,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("KeyError", snakehead::exception_str(e));
+                    // L15: print("KeyError", e)
+                    snakehead::str tmp_15 = snakehead::exception_str(e);
+                    SNK_CHECK(15);
+                    snakehead::print("KeyError", tmp_15);
                     SNK_CHECK(15);
                 }));
             SNK_PASS
@@ -265,7 +271,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("KeyError", snakehead::exception_str(e));
+                    // L19: print("KeyError", e)
+                    snakehead::str tmp_16 = snakehead::exception_str(e);
+                    SNK_CHECK(19);
+                    snakehead::print("KeyError", tmp_16);
                     SNK_CHECK(19);
                 }));
             snakehead::shadow::unroot<2>(snk_roots_);

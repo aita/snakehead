@@ -103,7 +103,8 @@ snakehead::str attempt(snakehead::Int k, Key* key)
     SNK_ROOTS(depth_.context(), decltype(k), decltype(key), snakehead::str, snakehead::Int,
               snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
-              std::variant<snakehead::Int, std::monostate>, snakehead::str);
+              std::variant<snakehead::Int, std::monostate>, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -221,8 +222,20 @@ snakehead::str attempt(snakehead::Int k, Key* key)
             snakehead::shadow::root<2>(snk_roots_, result = "done");
         },
         snakehead::except_as<snakehead::Exception, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception* e) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), " ", snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L60: return f"{type(e).__name__} {e}"
+            snakehead::str tmp_12 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<14>(snk_roots_, tmp_12);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_13 = snakehead::exception_str(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_13);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_12, " ", tmp_13));
+            snakehead::shadow::root<14>(snk_roots_, tmp_12);
+            snakehead::shadow::root<15>(snk_roots_, tmp_13);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

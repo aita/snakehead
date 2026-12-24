@@ -476,7 +476,7 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_range_step_41_9);
     if (snk_h_part_range_step_41_9 == 0) {
         // L41: for i in range(0, 20, SIZE * 2):
@@ -1098,7 +1098,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L70: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<70>(snk_roots_, tmp_1);
+            SNK_CHECK(70);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<70>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<70>(snk_roots_);
             SNK_CHECK(70);
             snakehead::shadow::safe_point();
         }));

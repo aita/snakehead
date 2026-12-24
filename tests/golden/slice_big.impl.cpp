@@ -148,7 +148,7 @@ void more()
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::bytearray, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::bytearray);
+              snakehead::bytearray, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
@@ -264,8 +264,14 @@ void more()
             },
             snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::IndexError>([&](snakehead::Exception* e) {
                 SNK_FRAME(void);
-                snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                 snakehead::exception_str(e));
+                // L57: print(k, type(e).__name__, e)
+                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                snakehead::shadow::root<8>(snk_roots_, snk_u);
+                snakehead::str tmp_6 = snakehead::exception_str(e);
+                SNK_CHECK(57);
+                snakehead::print(k, snk_u, tmp_6);
+                snakehead::shadow::root<8>(snk_roots_, snk_u);
+                snakehead::shadow::unroot<8>(snk_roots_);
                 SNK_CHECK(57);
             }));
         SNK_PASS
@@ -297,7 +303,7 @@ void index(snakehead::Int k)
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytearray,
               snakehead::tuple_of<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              char32_t);
+              char32_t, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, big);
     snakehead::shadow::root<2>(snk_roots_, xs);
@@ -412,9 +418,15 @@ void index(snakehead::Int k)
             },
             snakehead::except_as<snakehead::Exception, snakehead::IndexError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                 SNK_FRAME(void);
-                snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                 snakehead::exception_str(e));
+                // L114: print(k, type(e).__name__, e)
+                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                snakehead::shadow::root<11>(snk_roots_, snk_u);
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                SNK_CHECK(114);
+                snakehead::print(k, snk_u, tmp_1);
                 snakehead::shadow::root<0>(snk_roots_, k);
+                snakehead::shadow::root<11>(snk_roots_, snk_u);
+                snakehead::shadow::unroot<11>(snk_roots_);
                 SNK_CHECK(114);
             }));
         SNK_PASS

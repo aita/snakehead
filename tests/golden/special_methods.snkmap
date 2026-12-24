@@ -115,9 +115,9 @@ l 694 698
 962 118 try:
 966 119 print(len(Neg()))
 l 963 974
-977 121 print("ValueError", err)
-l 975 980
-981 118 try:
-f 408 982 90 main
-985 124 main()
-f 986 993 1 <module>
+978 121 print("ValueError", err)
+l 975 987
+988 118 try:
+f 408 989 90 main
+992 124 main()
+f 993 1000 1 <module>

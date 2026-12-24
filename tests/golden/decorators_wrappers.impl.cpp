@@ -70,7 +70,10 @@ snakehead::Int wrapper_closure_0::operator()(snakehead::str s)
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
                     returning = false;
-                    snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
+                    // L15: last = str(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(15);
+                    snakehead::shadow::root<2>(snk_roots_, last = tmp_1);
                     snakehead::print("retry", i_big_1, last);
                     snakehead::shadow::root<6>(snk_roots_, i_big_1);
                     snakehead::shadow::root<2>(snk_roots_, last);
@@ -101,7 +104,10 @@ snakehead::Int wrapper_closure_0::operator()(snakehead::str s)
                     snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                         SNK_FRAME(void);
                         returning = false;
-                        snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
+                        // L15: last = str(e)
+                        snakehead::str tmp_2 = snakehead::exception_str(e);
+                        SNK_CHECK(15);
+                        snakehead::shadow::root<2>(snk_roots_, last = tmp_2);
                         snakehead::print("retry", i, last);
                         snakehead::shadow::root<2>(snk_roots_, last);
                         SNK_CHECK(16);
@@ -220,7 +226,10 @@ snakehead::Int parse(snakehead::str s)
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
                     returning = false;
-                    snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
+                    // L15: last = str(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(15);
+                    snakehead::shadow::root<2>(snk_roots_, last = tmp_1);
                     snakehead::print("retry", i_big_1, last);
                     snakehead::shadow::root<6>(snk_roots_, i_big_1);
                     snakehead::shadow::root<2>(snk_roots_, last);
@@ -250,7 +259,10 @@ snakehead::Int parse(snakehead::str s)
                     snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                         SNK_FRAME(void);
                         returning = false;
-                        snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
+                        // L15: last = str(e)
+                        snakehead::str tmp_2 = snakehead::exception_str(e);
+                        SNK_CHECK(15);
+                        snakehead::shadow::root<2>(snk_roots_, last = tmp_2);
                         snakehead::print("retry", i, last);
                         snakehead::shadow::root<2>(snk_roots_, last);
                         SNK_CHECK(16);
@@ -621,7 +633,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::str);
+              snakehead::Iterator<snakehead::Int>*, snakehead::str, snakehead::str);
     snakehead::Int parse_1 = ::snk::decorators_wrappers::parse("12");
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(63);
@@ -697,7 +709,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print("gave up", snakehead::exception_str(e));
+            // L68: print("gave up", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            SNK_CHECK(68);
+            snakehead::shadow::safe_point();
+            snakehead::print("gave up", tmp_2);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(68);
             snakehead::shadow::safe_point();
         }));
@@ -705,14 +724,14 @@ void snk_h_top()
     // L76: print(clash([1], "n"), clash(names="m", args=[2], f=5))
     snakehead::str clash_1 = ::snk::decorators_wrappers::clash(snakehead::list<snakehead::Int>{1},
                                                                "n", 1, 2, 3);
-    snakehead::shadow::root<10>(snk_roots_, clash_1);
+    snakehead::shadow::root<11>(snk_roots_, clash_1);
     SNK_CHECK(76);
     snakehead::str clash_2 = ::snk::decorators_wrappers::clash(snakehead::list<snakehead::Int>{2},
                                                                "m", 1, 2, 5);
     SNK_CHECK(76);
     snakehead::print(clash_1, clash_2);
-    snakehead::shadow::root<10>(snk_roots_, clash_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, clash_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }

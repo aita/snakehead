@@ -41,7 +41,10 @@ void show(snakehead::bytes data)
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
                     SNK_FRAME(void);
-                    snakehead::print(data, snakehead::exception_str(e));
+                    // L10: print(data, e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(10);
+                    snakehead::print(data, tmp_1);
                     snakehead::shadow::root<0>(snk_roots_, data);
                     SNK_CHECK(10);
                 }));
@@ -255,7 +258,10 @@ void snk_h_top()
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L28: print(e)
+                    snakehead::str tmp_8 = snakehead::exception_str(e);
+                    SNK_CHECK(28);
+                    snakehead::print(tmp_8);
                     SNK_CHECK(28);
                 }),
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -372,7 +378,10 @@ void snk_h_top()
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L48: print(e)
+                    snakehead::str tmp_9 = snakehead::exception_str(e);
+                    SNK_CHECK(48);
+                    snakehead::print(tmp_9);
                     SNK_CHECK(48);
                 }));
             SNK_PASS

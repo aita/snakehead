@@ -10,7 +10,7 @@ def floats(xs: list[float]) -> None: may raise KeyboardInterrupt, ValueError, Re
 def strs(xs: list[str]) -> None: may raise UnicodeEncodeError, KeyboardInterrupt, ValueError, RecursionError; may allocate
 def later() -> int: may allocate
 def effects() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, OverflowError; may allocate
-def empty(xs: list[int]) -> None: may raise KeyboardInterrupt, UnicodeEncodeError, ValueError, OverflowError, RecursionError; may allocate
+def empty(xs: list[int]) -> None: may raise KeyboardInterrupt, UnicodeEncodeError, ValueError, RecursionError, OverflowError; may allocate
 class Row: heap dataclass
   field cells: list[int]
   dataclass eq repr; init(cells: list[int])

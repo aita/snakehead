@@ -8,103 +8,103 @@ file exception_chaining.impl.cpp exception_chaining.py
 33 20 raise LookupError("from __exit__")
 f 28 36 19 __exit__
 47 7 def describe(e: BaseException) -> None:
-54 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
-f 48 62 7 describe
-65 11 def fail_inside() -> None:
-71 12 raise RuntimeError("from a call")
-f 66 73 11 fail_inside
-76 23 def main() -> None:
-83 24 try:
-86 25 try:
-90 26 raise KeyError("k")
-l 87 92
-96 28 raise ValueError("v") from k
-l 93 98
-99 25 try:
-l 84 100
-103 30 describe(v)
-106 31 print(v.__cause__ is v.__context__)
-l 101 109
-110 24 try:
-111 32 try:
-114 33 try:
-118 34 raise KeyError("k")
-l 115 120
-124 36 raise ValueError("v") from None
-l 121 126
-127 33 try:
-l 112 128
-131 38 describe(v)
-l 129 134
-135 32 try:
-136 39 try:
-140 40 raise ValueError("v") from KeyError
-l 137 147
-150 42 describe(v)
-l 148 153
-154 39 try:
-155 43 try:
-158 44 cause = OSError("disk")
-162 45 raise ValueError("v") from cause
-l 156 164
-167 47 describe(v)
+55 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+f 48 79 7 describe
+82 11 def fail_inside() -> None:
+88 12 raise RuntimeError("from a call")
+f 83 90 11 fail_inside
+93 23 def main() -> None:
+100 24 try:
+103 25 try:
+107 26 raise KeyError("k")
+l 104 109
+113 28 raise ValueError("v") from k
+l 110 115
+116 25 try:
+l 101 117
+120 30 describe(v)
+123 31 print(v.__cause__ is v.__context__)
+l 118 126
+127 24 try:
+128 32 try:
+131 33 try:
+135 34 raise KeyError("k")
+l 132 137
+141 36 raise ValueError("v") from None
+l 138 143
+144 33 try:
+l 129 145
+148 38 describe(v)
+l 146 151
+152 32 try:
+153 39 try:
+157 40 raise ValueError("v") from KeyError
+l 154 164
+167 42 describe(v)
 l 165 170
-171 43 try:
-172 48 try:
-175 49 try:
-179 50 raise KeyError("k")
-l 176 181
-185 52 raise ValueError("ctx")
+171 39 try:
+172 43 try:
+175 44 cause = OSError("disk")
+179 45 raise ValueError("v") from cause
+l 173 181
+184 47 describe(v)
 l 182 187
-188 49 try:
-l 173 189
-192 54 describe(v)
-l 190 195
-196 48 try:
-197 55 try:
-200 56 try:
-204 57 raise KeyError("k")
-l 201 206
-209 59 fail_inside()
-l 207 211
-212 56 try:
-l 198 213
-216 61 describe(r)
-l 214 219
-220 55 try:
-221 62 try:
-224 63 try:
-228 64 raise KeyError("in try")
-l 225 230
-234 66 raise ValueError("in finally")
+188 43 try:
+189 48 try:
+192 49 try:
+196 50 raise KeyError("k")
+l 193 198
+202 52 raise ValueError("ctx")
+l 199 204
+205 49 try:
+l 190 206
+209 54 describe(v)
+l 207 212
+213 48 try:
+214 55 try:
+217 56 try:
+221 57 raise KeyError("k")
+l 218 223
+226 59 fail_inside()
+l 224 228
+229 56 try:
+l 215 230
+233 61 describe(r)
 l 231 236
-237 63 try:
-l 222 238
-241 68 describe(v)
-l 239 244
-245 62 try:
-246 69 try:
-249 70 with Exit():
-255 71 raise KeyError("in with")
-l 252 257
-259 70 with Exit():
-l 247 260
-263 73 describe(e)
-l 261 266
-267 69 try:
-268 74 try:
-271 75 try:
-275 76 raise KeyError("k")
-l 272 277
-281 78 raise k from k
-l 278 282
-283 75 try:
-l 269 284
-287 80 print(again.__cause__ is again, again.__context__)
-l 285 291
-292 74 try:
-293 81 plain = ValueError("never raised")
-296 82 describe(plain)
-f 77 298 23 main
-301 85 main()
-f 302 309 1 <module>
+237 55 try:
+238 62 try:
+241 63 try:
+245 64 raise KeyError("in try")
+l 242 247
+251 66 raise ValueError("in finally")
+l 248 253
+254 63 try:
+l 239 255
+258 68 describe(v)
+l 256 261
+262 62 try:
+263 69 try:
+266 70 with Exit():
+272 71 raise KeyError("in with")
+l 269 274
+276 70 with Exit():
+l 264 277
+280 73 describe(e)
+l 278 283
+284 69 try:
+285 74 try:
+288 75 try:
+292 76 raise KeyError("k")
+l 289 294
+298 78 raise k from k
+l 295 299
+300 75 try:
+l 286 301
+305 80 print(again.__cause__ is again, again.__context__)
+l 302 316
+317 74 try:
+318 81 plain = ValueError("never raised")
+321 82 describe(plain)
+f 94 323 23 main
+326 85 main()
+f 327 334 1 <module>

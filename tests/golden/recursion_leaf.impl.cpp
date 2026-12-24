@@ -1493,7 +1493,7 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
     SNK_ENTER_POLL();
     snakehead::str result = {};
     SNK_ROOTS(depth_.context(), decltype(depth), decltype(p), snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>);
+              snakehead::str, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, depth);
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -1510,11 +1510,16 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             SNK_FRAME(void);
             // L234: return str(e).split(" in ")[0]
-            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).split(" in ");
+            snakehead::str tmp_1 = snakehead::exception_str(e);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             SNK_CHECK(234);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = tmp_1.unchecked(0));
+            snakehead::list<snakehead::str> tmp_2 = tmp_1.split(" in ");
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(234);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_2.unchecked(0));
         }));
     SNK_PASS
     return result;
@@ -1529,7 +1534,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Point>, snakehead::stack<Point>,
               snakehead::stack<Point>, snakehead::stack<Text>, snakehead::stack<Shown>,
               snakehead::stack<Shown>, Point*, snakehead::Int, snakehead::list<bool>,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, snakehead::str);
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::str);
     snakehead::stack<Point> point_obj;
     snakehead::shadow::root<0>(snk_roots_, point_obj);
     snakehead::stack<Point> point_obj_1;
@@ -1588,7 +1594,14 @@ void main()
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             SNK_FRAME(void);
-            snakehead::print("IndexError", snakehead::exception_str(e));
+            // L247: print("IndexError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            SNK_CHECK(247);
+            snakehead::shadow::safe_point();
+            snakehead::print("IndexError", tmp_1);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(247);
             snakehead::shadow::safe_point();
         }));
@@ -1602,17 +1615,17 @@ void main()
     snakehead::shadow::safe_point();
     // L249: print(str(Text()), repr(Shown()), str(Shown()))
     snakehead::str snk_u_1 = text_obj.make()->str_();
-    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::str(repr_text(shown_obj.make()));
-    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    snakehead::str tmp_2 = snakehead::str(repr_text(shown_obj.make()));
+    snakehead::shadow::root<12>(snk_roots_, tmp_2);
     SNK_CHECK(249);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_1, tmp_1, shown_obj_1.make()->str_());
-    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<11>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::print(snk_u_1, tmp_2, shown_obj_1.make()->str_());
+    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<12>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(249);
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(200);
@@ -1620,7 +1633,7 @@ void main()
     snakehead::shadow::safe_point();
     // L251: print(base - deepest(0, p, 0))
     snakehead::Int deepest_3 = ::snk::recursion_leaf::deepest(0, p, 0);
-    snakehead::shadow::root<12>(snk_roots_, deepest_3);
+    snakehead::shadow::root<13>(snk_roots_, deepest_3);
     SNK_CHECK(251);
     snakehead::print(base - deepest_3);
     SNK_CHECK(251);
@@ -1643,13 +1656,13 @@ void main()
     snakehead::shadow::safe_point();
     // L255: print(bottom(), ended(0))
     snakehead::str bottom_2 = ::snk::recursion_leaf::bottom();
-    snakehead::shadow::root<13>(snk_roots_, bottom_2);
+    snakehead::shadow::root<14>(snk_roots_, bottom_2);
     SNK_CHECK(255);
     snakehead::Int ended_1 = ::snk::recursion_leaf::ended(0);
     SNK_CHECK(255);
     snakehead::print(bottom_2, ended_1);
-    snakehead::shadow::root<13>(snk_roots_, bottom_2);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, bottom_2);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(255);
     snakehead::shadow::safe_point();
 }

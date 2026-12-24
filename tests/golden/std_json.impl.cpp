@@ -160,7 +160,8 @@ void main()
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::str, snakehead::Int, snakehead::list<snakehead::Any>,
-              snakehead::Any, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::Any v = ::snk::json::loads(text, snakehead::Any(), snakehead::Any(),
                                           snakehead::Any(), snakehead::Any(), snakehead::Any(),
@@ -350,6 +351,7 @@ void main()
                     snakehead::Int snk_h_print_arg7_38_12 = e->colno;
                     snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg7_38_12);
                     snakehead::str snk_h_print_text2_38_12 = snakehead::exception_str(e);
+                    SNK_CHECK(38);
                     snakehead::print(snk_h_print_arg0_38_12, "->", snk_h_print_text2_38_12, "|",
                                      snk_h_print_arg4_38_12, snk_h_print_arg5_38_12,
                                      snk_h_print_arg6_38_12, snk_h_print_arg7_38_12);
@@ -444,6 +446,7 @@ void main()
                     snakehead::Int snk_h_print_arg4_47_12 = e->pos;
                     snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg4_47_12);
                     snakehead::str snk_h_print_text2_47_12 = snakehead::exception_str(e);
+                    SNK_CHECK(47);
                     snakehead::print(snk_h_print_arg0_47_12, "->", snk_h_print_text2_47_12, "|",
                                      snk_h_print_arg4_47_12);
                     snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg0_47_12);
@@ -472,7 +475,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L53: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<32>(snk_roots_, tmp_3);
+            SNK_CHECK(53);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<32>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<32>(snk_roots_);
             SNK_CHECK(53);
             snakehead::shadow::safe_point();
         }));
@@ -482,10 +492,10 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L55: json.dumps(float("nan"), allow_nan=False)
-            double tmp_3 = snakehead::parse_float("nan");
+            double tmp_4 = snakehead::parse_float("nan");
             SNK_CHECK(55);
             snakehead::shadow::safe_point();
-            ::snk::json::dumps(snakehead::box(tmp_3), false, true, true, false, snakehead::Any(),
+            ::snk::json::dumps(snakehead::box(tmp_4), false, true, true, false, snakehead::Any(),
                                snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
                                snakehead::dict<snakehead::str, snakehead::Any>());
             SNK_CHECK(55);
@@ -493,28 +503,35 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L57: print(e)
+            snakehead::str tmp_5 = snakehead::exception_str(e);
+            snakehead::shadow::root<33>(snk_roots_, tmp_5);
+            SNK_CHECK(57);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_5);
+            snakehead::shadow::root<33>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<33>(snk_roots_);
             SNK_CHECK(57);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L58: print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
-    double tmp_4 = snakehead::parse_float("inf");
+    double tmp_6 = snakehead::parse_float("inf");
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_5 = snakehead::box(tmp_4);
-    snakehead::shadow::root<32>(snk_roots_, tmp_5);
+    snakehead::Any tmp_7 = snakehead::box(tmp_6);
+    snakehead::shadow::root<34>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
-    double tmp_6 = snakehead::parse_float("nan");
+    double tmp_8 = snakehead::parse_float("nan");
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::str dumps_10 = ::snk::json::dumps(snakehead::box(snakehead::list<snakehead::Any>{tmp_5, snakehead::box(tmp_6)}),
+    snakehead::str dumps_10 = ::snk::json::dumps(snakehead::box(snakehead::list<snakehead::Any>{tmp_7, snakehead::box(tmp_8)}),
                                                  false, true, true, true, snakehead::Any(),
                                                  snakehead::Any(), snakehead::Any(),
                                                  snakehead::Any(), false,
                                                  snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<33>(snk_roots_, dumps_10);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<35>(snk_roots_, dumps_10);
+    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::str dumps_11 = ::snk::json::dumps(snakehead::box(snakehead::str(" \177")), false,
@@ -522,7 +539,7 @@ void main()
                                                  snakehead::Any(), snakehead::Any(),
                                                  snakehead::Any(), false,
                                                  snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<34>(snk_roots_, dumps_11);
+    snakehead::shadow::root<36>(snk_roots_, dumps_11);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::str dumps_12 = ::snk::json::dumps(snakehead::box(snakehead::str(" \177")), false,
@@ -530,16 +547,16 @@ void main()
                                                  snakehead::Any(), snakehead::Any(),
                                                  snakehead::Any(), false,
                                                  snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<35>(snk_roots_, dumps_12);
+    snakehead::shadow::root<37>(snk_roots_, dumps_12);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::print(dumps_10, dumps_11, dumps_12);
-    snakehead::shadow::root<33>(snk_roots_, dumps_10);
-    snakehead::shadow::root<34>(snk_roots_, dumps_11);
-    snakehead::shadow::root<35>(snk_roots_, dumps_12);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::root<35>(snk_roots_, dumps_10);
+    snakehead::shadow::root<36>(snk_roots_, dumps_11);
+    snakehead::shadow::root<37>(snk_roots_, dumps_12);
     snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }

@@ -124,91 +124,115 @@ void main()
                 snakehead::shadow::unroot<3>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L22: out.append(str(e))
+                snakehead::str tmp_2 = snakehead::exception_str(e);
+                SNK_CHECK(22);
+                out_.append(tmp_2);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L24: out.append(format(big(5), spec))
-                snakehead::str tmp_2 = snakehead::format_int(::snk::format_spec_runtime::big(5),
+                snakehead::str tmp_3 = snakehead::format_int(::snk::format_spec_runtime::big(5),
                                                              snakehead::format(spec));
-                snakehead::shadow::root<4>(snk_roots_, tmp_2);
+                snakehead::shadow::root<4>(snk_roots_, tmp_3);
                 snakehead::shadow::root<1>(snk_roots_, spec);
                 SNK_CHECK(24);
-                out_.append(snakehead::format(tmp_2));
-                snakehead::shadow::root<4>(snk_roots_, tmp_2);
+                out_.append(snakehead::format(tmp_3));
+                snakehead::shadow::root<4>(snk_roots_, tmp_3);
                 snakehead::shadow::unroot<4>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L26: out.append(str(e))
+                snakehead::str tmp_4 = snakehead::exception_str(e);
+                SNK_CHECK(26);
+                out_.append(tmp_4);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L28: out.append(format(True, spec))
-                snakehead::str tmp_3 = snakehead::format_bool(true, snakehead::format(spec));
-                snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                snakehead::str tmp_5 = snakehead::format_bool(true, snakehead::format(spec));
+                snakehead::shadow::root<5>(snk_roots_, tmp_5);
                 snakehead::shadow::root<1>(snk_roots_, spec);
                 SNK_CHECK(28);
-                out_.append(snakehead::format(tmp_3));
-                snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                out_.append(snakehead::format(tmp_5));
+                snakehead::shadow::root<5>(snk_roots_, tmp_5);
                 snakehead::shadow::unroot<5>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L30: out.append(str(e))
+                snakehead::str tmp_6 = snakehead::exception_str(e);
+                SNK_CHECK(30);
+                out_.append(tmp_6);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L32: out.append(format(-1234.56789012, spec))
-                snakehead::str tmp_4 = snakehead::format_float(-1234.56789012,
+                snakehead::str tmp_7 = snakehead::format_float(-1234.56789012,
                                                                snakehead::format(spec));
-                snakehead::shadow::root<6>(snk_roots_, tmp_4);
+                snakehead::shadow::root<6>(snk_roots_, tmp_7);
                 snakehead::shadow::root<1>(snk_roots_, spec);
                 SNK_CHECK(32);
-                out_.append(snakehead::format(tmp_4));
-                snakehead::shadow::root<6>(snk_roots_, tmp_4);
+                out_.append(snakehead::format(tmp_7));
+                snakehead::shadow::root<6>(snk_roots_, tmp_7);
                 snakehead::shadow::unroot<6>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L34: out.append(str(e))
+                snakehead::str tmp_8 = snakehead::exception_str(e);
+                SNK_CHECK(34);
+                out_.append(tmp_8);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L36: out.append(f"{1.797e308:{spec}}"[:40])
-                snakehead::str tmp_5 = snakehead::format_float(1.797e308, snakehead::format(spec));
-                snakehead::shadow::root<7>(snk_roots_, tmp_5);
+                snakehead::str tmp_9 = snakehead::format_float(1.797e308, snakehead::format(spec));
+                snakehead::shadow::root<7>(snk_roots_, tmp_9);
                 snakehead::shadow::root<1>(snk_roots_, spec);
                 SNK_CHECK(36);
-                out_.append(snakehead::format(tmp_5).slice(0, 40));
-                snakehead::shadow::root<7>(snk_roots_, tmp_5);
+                out_.append(snakehead::format(tmp_9).slice(0, 40));
+                snakehead::shadow::root<7>(snk_roots_, tmp_9);
                 snakehead::shadow::unroot<7>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L38: out.append(str(e))
+                snakehead::str tmp_10 = snakehead::exception_str(e);
+                SNK_CHECK(38);
+                out_.append(tmp_10);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L40: out.append(format("héy", spec))
-                snakehead::str tmp_6 = snakehead::format_str("héy", snakehead::format(spec));
-                snakehead::shadow::root<8>(snk_roots_, tmp_6);
+                snakehead::str tmp_11 = snakehead::format_str("héy", snakehead::format(spec));
+                snakehead::shadow::root<8>(snk_roots_, tmp_11);
                 snakehead::shadow::root<1>(snk_roots_, spec);
                 SNK_CHECK(40);
-                out_.append(snakehead::format(tmp_6));
-                snakehead::shadow::root<8>(snk_roots_, tmp_6);
+                out_.append(snakehead::format(tmp_11));
+                snakehead::shadow::root<8>(snk_roots_, tmp_11);
                 snakehead::shadow::unroot<8>(snk_roots_);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                out_.append(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L42: out.append(str(e))
+                snakehead::str tmp_12 = snakehead::exception_str(e);
+                SNK_CHECK(42);
+                out_.append(tmp_12);
             }));
-        snakehead::expect_none_left();
+        SNK_PASS
         snakehead::print(snakehead::repr(spec));
         snakehead::shadow::root<1>(snk_roots_, spec);
         SNK_CHECK(43);

@@ -26,12 +26,13 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::str, snakehead::bytes,
-              snakehead::bytes, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str);
+              snakehead::bytes, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -105,13 +106,21 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, tmp_10);
             SNK_CHECK(14);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, snakehead::len(tmp_10),
-                             snakehead::exception_str(e));
+            snakehead::Int snk_u = snakehead::len(tmp_10);
+            snakehead::shadow::root<10>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::str tmp_11 = snakehead::exception_str(e);
+            snakehead::shadow::root<11>(snk_roots_, tmp_11);
+            SNK_CHECK(14);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, snk_u, tmp_11);
+            snakehead::shadow::root<10>(snk_roots_, snk_u);
+            snakehead::shadow::root<11>(snk_roots_, tmp_11);
             snakehead::shadow::root<5>(snk_roots_, tmp_6);
             snakehead::shadow::root<6>(snk_roots_, tmp_7);
             snakehead::shadow::root<7>(snk_roots_, tmp_8);
             snakehead::shadow::root<8>(snk_roots_, tmp_9);
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(14);
@@ -128,29 +137,29 @@ void main()
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             SNK_FRAME(void);
             // L18: print(e.encoding, e.start, e.end, e.reason)
-            snakehead::str tmp_11 = snakehead::unicode_error_encoding(e);
-            snakehead::shadow::root<10>(snk_roots_, tmp_11);
+            snakehead::str tmp_12 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<12>(snk_roots_, tmp_12);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_12 = snakehead::unicode_error_start(e);
-            snakehead::shadow::root<11>(snk_roots_, tmp_12);
+            snakehead::Int tmp_13 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_13);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_13 = snakehead::unicode_error_end(e);
-            snakehead::shadow::root<12>(snk_roots_, tmp_13);
+            snakehead::Int tmp_14 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_14);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_14 = snakehead::unicode_error_reason(e);
-            snakehead::shadow::root<13>(snk_roots_, tmp_14);
+            snakehead::str tmp_15 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_15);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14);
-            snakehead::shadow::root<10>(snk_roots_, tmp_11);
-            snakehead::shadow::root<11>(snk_roots_, tmp_12);
-            snakehead::shadow::root<12>(snk_roots_, tmp_13);
-            snakehead::shadow::root<13>(snk_roots_, tmp_14);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15);
+            snakehead::shadow::root<12>(snk_roots_, tmp_12);
+            snakehead::shadow::root<13>(snk_roots_, tmp_13);
+            snakehead::shadow::root<14>(snk_roots_, tmp_14);
+            snakehead::shadow::root<15>(snk_roots_, tmp_15);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));
@@ -165,35 +174,35 @@ void main()
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             SNK_FRAME(void);
             // L22: print(e.start, e.end, e.reason, e.encoding, e.object)
-            snakehead::Int tmp_15 = snakehead::unicode_error_start(e);
-            snakehead::shadow::root<14>(snk_roots_, tmp_15);
+            snakehead::Int tmp_16 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<16>(snk_roots_, tmp_16);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_16 = snakehead::unicode_error_end(e);
-            snakehead::shadow::root<15>(snk_roots_, tmp_16);
+            snakehead::Int tmp_17 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_17);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_17 = snakehead::unicode_error_reason(e);
-            snakehead::shadow::root<16>(snk_roots_, tmp_17);
+            snakehead::str tmp_18 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<18>(snk_roots_, tmp_18);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_18 = snakehead::unicode_error_encoding(e);
-            snakehead::shadow::root<17>(snk_roots_, tmp_18);
+            snakehead::str tmp_19 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<19>(snk_roots_, tmp_19);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_19 = snakehead::unicode_error_encode_object(e);
-            snakehead::shadow::root<18>(snk_roots_, tmp_19);
+            snakehead::str tmp_20 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<20>(snk_roots_, tmp_20);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            snakehead::shadow::root<14>(snk_roots_, tmp_15);
-            snakehead::shadow::root<15>(snk_roots_, tmp_16);
-            snakehead::shadow::root<16>(snk_roots_, tmp_17);
-            snakehead::shadow::root<17>(snk_roots_, tmp_18);
-            snakehead::shadow::root<18>(snk_roots_, tmp_19);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
+            snakehead::shadow::root<16>(snk_roots_, tmp_16);
+            snakehead::shadow::root<17>(snk_roots_, tmp_17);
+            snakehead::shadow::root<18>(snk_roots_, tmp_18);
+            snakehead::shadow::root<19>(snk_roots_, tmp_19);
+            snakehead::shadow::root<20>(snk_roots_, tmp_20);
             snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
@@ -207,43 +216,50 @@ void main()
         },
         snakehead::except<snakehead::UnicodeError>([&](snakehead::UnicodeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L26: print(e)
+            snakehead::str tmp_21 = snakehead::exception_str(e);
+            snakehead::shadow::root<21>(snk_roots_, tmp_21);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_21);
+            snakehead::shadow::root<21>(snk_roots_, tmp_21);
+            snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
             if (snakehead::is<snakehead::UnicodeEncodeError>(e)) {
                 // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
-                snakehead::Int tmp_20 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<19>(snk_roots_, tmp_20);
+                snakehead::Int tmp_22 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<22>(snk_roots_, tmp_22);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::Int tmp_21 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<20>(snk_roots_, tmp_21);
+                snakehead::Int tmp_23 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<23>(snk_roots_, tmp_23);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::str tmp_22 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<21>(snk_roots_, tmp_22);
+                snakehead::str tmp_24 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<24>(snk_roots_, tmp_24);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::str tmp_23 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<22>(snk_roots_, tmp_23);
+                snakehead::str tmp_25 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<25>(snk_roots_, tmp_25);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::Int tmp_24 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<23>(snk_roots_, tmp_24);
+                snakehead::Int tmp_26 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<26>(snk_roots_, tmp_26);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::Int tmp_25 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
-                snakehead::shadow::root<24>(snk_roots_, tmp_25);
+                snakehead::Int tmp_27 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<27>(snk_roots_, tmp_27);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
-                snakehead::print(tmp_20, tmp_21, tmp_22, tmp_23.slice(tmp_24, tmp_25));
-                snakehead::shadow::root<19>(snk_roots_, tmp_20);
-                snakehead::shadow::root<20>(snk_roots_, tmp_21);
-                snakehead::shadow::root<21>(snk_roots_, tmp_22);
-                snakehead::shadow::root<23>(snk_roots_, tmp_24);
-                snakehead::shadow::root<24>(snk_roots_, tmp_25);
-                snakehead::shadow::unroot<21>(snk_roots_);
-                snakehead::shadow::unroot<22>(snk_roots_);
+                snakehead::print(tmp_22, tmp_23, tmp_24, tmp_25.slice(tmp_26, tmp_27));
+                snakehead::shadow::root<22>(snk_roots_, tmp_22);
+                snakehead::shadow::root<23>(snk_roots_, tmp_23);
+                snakehead::shadow::root<24>(snk_roots_, tmp_24);
+                snakehead::shadow::root<26>(snk_roots_, tmp_26);
+                snakehead::shadow::root<27>(snk_roots_, tmp_27);
+                snakehead::shadow::unroot<24>(snk_roots_);
+                snakehead::shadow::unroot<25>(snk_roots_);
                 SNK_CHECK(28);
                 snakehead::shadow::safe_point();
             }
@@ -253,53 +269,53 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L30: print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-            snakehead::str tmp_26 = snakehead::chr(55296);
-            snakehead::shadow::root<25>(snk_roots_, tmp_26);
+            snakehead::str tmp_28 = snakehead::chr(55296);
+            snakehead::shadow::root<28>(snk_roots_, tmp_28);
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_27 = snakehead::chr(56320);
-            snakehead::shadow::root<26>(snk_roots_, tmp_27);
+            snakehead::str tmp_29 = snakehead::chr(56320);
+            snakehead::shadow::root<29>(snk_roots_, tmp_29);
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
-            snakehead::print(snakehead::format("ab", tmp_26, tmp_27, "c"));
-            snakehead::shadow::root<25>(snk_roots_, tmp_26);
-            snakehead::shadow::root<26>(snk_roots_, tmp_27);
-            snakehead::shadow::unroot<25>(snk_roots_);
-            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::print(snakehead::format("ab", tmp_28, tmp_29, "c"));
+            snakehead::shadow::root<28>(snk_roots_, tmp_28);
+            snakehead::shadow::root<29>(snk_roots_, tmp_29);
+            snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             SNK_FRAME(void);
             // L32: print(e.encoding, e.start, e.end, e.reason, len(e.object))
-            snakehead::str tmp_28 = snakehead::unicode_error_encoding(e);
-            snakehead::shadow::root<27>(snk_roots_, tmp_28);
+            snakehead::str tmp_30 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<30>(snk_roots_, tmp_30);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_29 = snakehead::unicode_error_start(e);
-            snakehead::shadow::root<28>(snk_roots_, tmp_29);
+            snakehead::Int tmp_31 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<31>(snk_roots_, tmp_31);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_30 = snakehead::unicode_error_end(e);
-            snakehead::shadow::root<29>(snk_roots_, tmp_30);
+            snakehead::Int tmp_32 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<32>(snk_roots_, tmp_32);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_31 = snakehead::unicode_error_reason(e);
-            snakehead::shadow::root<30>(snk_roots_, tmp_31);
+            snakehead::str tmp_33 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<33>(snk_roots_, tmp_33);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_32 = snakehead::unicode_error_encode_object(e);
-            snakehead::shadow::root<31>(snk_roots_, tmp_32);
+            snakehead::str tmp_34 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<34>(snk_roots_, tmp_34);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_28, tmp_29, tmp_30, tmp_31, snakehead::len(tmp_32));
-            snakehead::shadow::root<27>(snk_roots_, tmp_28);
-            snakehead::shadow::root<28>(snk_roots_, tmp_29);
-            snakehead::shadow::root<29>(snk_roots_, tmp_30);
-            snakehead::shadow::root<30>(snk_roots_, tmp_31);
-            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::print(tmp_30, tmp_31, tmp_32, tmp_33, snakehead::len(tmp_34));
+            snakehead::shadow::root<30>(snk_roots_, tmp_30);
+            snakehead::shadow::root<31>(snk_roots_, tmp_31);
+            snakehead::shadow::root<32>(snk_roots_, tmp_32);
+            snakehead::shadow::root<33>(snk_roots_, tmp_33);
             snakehead::shadow::unroot<30>(snk_roots_);
-            snakehead::shadow::unroot<31>(snk_roots_);
+            snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::unroot<34>(snk_roots_);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
@@ -314,35 +330,35 @@ void main()
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             SNK_FRAME(void);
             // L36: print(e.encoding, e.start, e.end, e.reason, e.object)
-            snakehead::str tmp_33 = snakehead::unicode_error_encoding(e);
-            snakehead::shadow::root<32>(snk_roots_, tmp_33);
+            snakehead::str tmp_35 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<35>(snk_roots_, tmp_35);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_34 = snakehead::unicode_error_start(e);
-            snakehead::shadow::root<33>(snk_roots_, tmp_34);
+            snakehead::Int tmp_36 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<36>(snk_roots_, tmp_36);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
-            snakehead::Int tmp_35 = snakehead::unicode_error_end(e);
-            snakehead::shadow::root<34>(snk_roots_, tmp_35);
+            snakehead::Int tmp_37 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<37>(snk_roots_, tmp_37);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_36 = snakehead::unicode_error_reason(e);
-            snakehead::shadow::root<35>(snk_roots_, tmp_36);
+            snakehead::str tmp_38 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<38>(snk_roots_, tmp_38);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_37 = snakehead::unicode_error_encode_object(e);
-            snakehead::shadow::root<36>(snk_roots_, tmp_37);
+            snakehead::str tmp_39 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<39>(snk_roots_, tmp_39);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_33, tmp_34, tmp_35, tmp_36, tmp_37);
-            snakehead::shadow::root<32>(snk_roots_, tmp_33);
-            snakehead::shadow::root<33>(snk_roots_, tmp_34);
-            snakehead::shadow::root<34>(snk_roots_, tmp_35);
-            snakehead::shadow::root<35>(snk_roots_, tmp_36);
-            snakehead::shadow::root<36>(snk_roots_, tmp_37);
-            snakehead::shadow::unroot<32>(snk_roots_);
+            snakehead::print(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
+            snakehead::shadow::root<35>(snk_roots_, tmp_35);
+            snakehead::shadow::root<36>(snk_roots_, tmp_36);
+            snakehead::shadow::root<37>(snk_roots_, tmp_37);
+            snakehead::shadow::root<38>(snk_roots_, tmp_38);
+            snakehead::shadow::root<39>(snk_roots_, tmp_39);
             snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::shadow::unroot<36>(snk_roots_);
+            snakehead::shadow::unroot<38>(snk_roots_);
+            snakehead::shadow::unroot<39>(snk_roots_);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));

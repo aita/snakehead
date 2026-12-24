@@ -23,18 +23,18 @@ f 24 50 13 where
 136 23 zs.remove(2)
 140 24 zs.remove(1.0)
 l 134 144
-147 26 print(e)
-l 145 150
-151 22 try:
-152 27 print(zs)
-155 28 o: int | float | None = 2
-158 29 p: int | float | None = 2.0
-161 30 print(o == p, [o] == [p])
-164 31 big: int | float = 2**53 + 1
-167 32 fl: int | float = 2.0**53
-172 33 print(big == fl, [big].count(fl), [fl].count(big))
-178 34 nan = float("nan")
-183 35 ns: list[int | float | str] = [nan, 1]
-186 36 print(ns.count(1.0))
-f 54 191 1 <module>
-194 3 xs: list[int | float | str] = [1, 2.0, "3", 4]
+148 26 print(e)
+l 145 157
+158 22 try:
+159 27 print(zs)
+162 28 o: int | float | None = 2
+165 29 p: int | float | None = 2.0
+168 30 print(o == p, [o] == [p])
+171 31 big: int | float = 2**53 + 1
+174 32 fl: int | float = 2.0**53
+179 33 print(big == fl, [big].count(fl), [fl].count(big))
+185 34 nan = float("nan")
+190 35 ns: list[int | float | str] = [nan, 1]
+193 36 print(ns.count(1.0))
+f 54 198 1 <module>
+201 3 xs: list[int | float | str] = [1, 2.0, "3", 4]

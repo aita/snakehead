@@ -20,9 +20,9 @@ file dynamic_init_again.impl.cpp dynamic_init_again.py
 121 23 try:
 124 24 o.__init__()
 l 122 126
-129 26 print(e)
-l 127 131
-137 23 try:
-f 51 140 14 main
-143 29 main()
-f 144 151 1 <module>
+130 26 print(e)
+l 127 134
+140 23 try:
+f 51 143 14 main
+146 29 main()
+f 147 154 1 <module>

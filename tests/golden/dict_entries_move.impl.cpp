@@ -26,7 +26,7 @@ void churn(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int n)
     SNK_ENTER();
     snakehead::list<snakehead::Int> seen;
     SNK_ROOTS(depth_.context(), decltype(d), decltype(n), snakehead::list<snakehead::Int>,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, seen);
@@ -50,7 +50,14 @@ void churn(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int n)
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L15: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(15);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
         }));
@@ -74,7 +81,7 @@ void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int tim
     std::int64_t n = 0;
     SNK_ROOTS(depth_.context(), decltype(d), decltype(times), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, times);
     snakehead::try_(
@@ -145,7 +152,14 @@ void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int tim
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print(n, snakehead::exception_str(e));
+            // L30: print(n, e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            SNK_CHECK(30);
+            snakehead::shadow::safe_point();
+            snakehead::print(n, tmp_3);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
         }));

@@ -123,101 +123,101 @@ f 553 561 86 h
 591 89 try:
 595 90 r = h()
 l 592 600
-602 92 before = str(e)
-l 601 604
-608 94 before = str(r)
-l 605 615
-616 89 try:
-617 95 x = 5
-622 96 return before + " / " + str(g() + h())
-f 571 639 82 two_closures
-641 103 fs.append(lambda: k + m)
-f 642 651 103 <lambda>
-661 99 def called_in_loop() -> str:
-670 100 fs: list[Callable[[], int]] = []
-671 101 out = ""
-682 102 for k in range(2):
-689 103 fs.append(lambda: k + m)
-691 104 try:
-695 105 out += str(fs[k]()) + ","
-l 692 706
-708 107 out += type(e).__name__ + ","
-l 707 711
-712 104 try:
-716 108 m = 100
-721 109 return out + str(fs[0]())
-f 662 738 99 called_in_loop
-740 121 def early() -> int:
-746 122 return late
-f 741 749 121 early
-758 120 def via_global() -> str:
-765 121 def early() -> int:
-766 124 saved.append(early)
-768 125 msg = ""
-774 126 try:
-777 127 saved[0]()
-l 775 780
-782 129 msg = str(e)
-l 781 784
-785 126 try:
-786 130 late = 7
-791 131 return msg + " / " + str(saved[0]())
-f 759 807 120 via_global
-809 136 obj.cb = lambda: val
-f 810 818 136 <lambda>
-827 134 def via_attribute() -> str:
-840 135 obj = Holder()
-844 136 obj.cb = lambda: val
-846 137 msg = ""
-848 138 try:
-851 139 obj.cb()
-l 849 853
-855 141 msg = str(e)
-l 854 857
-858 138 try:
-859 142 val = 3
-864 143 return msg + " / " + str(obj.cb())
-f 828 874 134 via_attribute
-876 147 def get() -> int:
-882 148 return nothing_yet
-f 877 886 147 get
-895 146 def uncaught_message() -> int:
-903 147 def get() -> int:
-904 150 out = 0
-911 151 try:
-915 152 out = get()
-l 912 920
-922 154 out = len(str(e))
-l 921 925
-926 151 try:
-928 155 nothing_yet = 1
-933 156 return out + get()
-f 896 939 146 uncaught_message
-941 165 def peek() -> int:
-948 166 if node is not None:
-952 167 return node.value
-958 168 return -1
-f 942 959 165 peek
-968 164 def narrowed() -> str:
-975 165 def peek() -> int:
-976 170 out = ""
-984 171 try:
-988 172 out = str(peek())
-l 985 999
-1001 174 out = type(e).__name__
-l 1000 1004
-1005 171 try:
-1006 175 node: Node | None = Node(8)
-1011 176 return out + " " + str(peek())
-f 969 1024 164 narrowed
-1027 117 saved: list[Callable[[], int]] = []
-1037 179 print(narrowed())
-1043 180 print(two_closures())
-1049 181 print(called_in_loop())
-1055 182 print(via_global())
-1061 183 print(via_attribute())
-1067 184 print(uncaught_message())
-1073 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
-1092 186 print(outer(), outer2(), outer4(), outer5())
-f 1028 1109 1 <module>
-1112 117 saved: list[Callable[[], int]] = []
+604 92 before = str(e)
+l 601 610
+614 94 before = str(r)
+l 611 621
+622 89 try:
+623 95 x = 5
+628 96 return before + " / " + str(g() + h())
+f 571 645 82 two_closures
+647 103 fs.append(lambda: k + m)
+f 648 657 103 <lambda>
+667 99 def called_in_loop() -> str:
+676 100 fs: list[Callable[[], int]] = []
+677 101 out = ""
+688 102 for k in range(2):
+695 103 fs.append(lambda: k + m)
+697 104 try:
+701 105 out += str(fs[k]()) + ","
+l 698 712
+714 107 out += type(e).__name__ + ","
+l 713 717
+718 104 try:
+722 108 m = 100
+727 109 return out + str(fs[0]())
+f 668 744 99 called_in_loop
+746 121 def early() -> int:
+752 122 return late
+f 747 755 121 early
+764 120 def via_global() -> str:
+771 121 def early() -> int:
+772 124 saved.append(early)
+774 125 msg = ""
+781 126 try:
+784 127 saved[0]()
+l 782 787
+791 129 msg = str(e)
+l 788 797
+798 126 try:
+799 130 late = 7
+804 131 return msg + " / " + str(saved[0]())
+f 765 820 120 via_global
+822 136 obj.cb = lambda: val
+f 823 831 136 <lambda>
+840 134 def via_attribute() -> str:
+853 135 obj = Holder()
+857 136 obj.cb = lambda: val
+859 137 msg = ""
+861 138 try:
+864 139 obj.cb()
+l 862 866
+870 141 msg = str(e)
+l 867 876
+877 138 try:
+878 142 val = 3
+883 143 return msg + " / " + str(obj.cb())
+f 841 893 134 via_attribute
+895 147 def get() -> int:
+901 148 return nothing_yet
+f 896 905 147 get
+914 146 def uncaught_message() -> int:
+922 147 def get() -> int:
+923 150 out = 0
+931 151 try:
+935 152 out = get()
+l 932 940
+944 154 out = len(str(e))
+l 941 950
+951 151 try:
+952 155 nothing_yet = 1
+957 156 return out + get()
+f 915 963 146 uncaught_message
+965 165 def peek() -> int:
+972 166 if node is not None:
+976 167 return node.value
+982 168 return -1
+f 966 983 165 peek
+992 164 def narrowed() -> str:
+999 165 def peek() -> int:
+1000 170 out = ""
+1008 171 try:
+1012 172 out = str(peek())
+l 1009 1023
+1025 174 out = type(e).__name__
+l 1024 1028
+1029 171 try:
+1030 175 node: Node | None = Node(8)
+1035 176 return out + " " + str(peek())
+f 993 1048 164 narrowed
+1051 117 saved: list[Callable[[], int]] = []
+1061 179 print(narrowed())
+1067 180 print(two_closures())
+1073 181 print(called_in_loop())
+1079 182 print(via_global())
+1085 183 print(via_attribute())
+1091 184 print(uncaught_message())
+1097 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
+1116 186 print(outer(), outer2(), outer4(), outer5())
+f 1052 1133 1 <module>
+1136 117 saved: list[Callable[[], int]] = []

@@ -128,7 +128,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>,
-              snakehead::stack<M>, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int);
+              snakehead::stack<M>, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     snakehead::stack<P> p_obj_1;
@@ -198,7 +199,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L41: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(41);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));

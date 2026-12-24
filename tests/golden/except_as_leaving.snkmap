@@ -28,9 +28,9 @@ f 49 75 12 h
 78 23 try:
 87 24 g()
 l 85 90
-93 26 print(x)
-l 91 96
-97 23 try:
-99 27 print(h())
-f 79 107 1 <module>
-110 23 try:
+94 26 print(x)
+l 91 103
+104 23 try:
+106 27 print(h())
+f 79 114 1 <module>
+117 23 try:

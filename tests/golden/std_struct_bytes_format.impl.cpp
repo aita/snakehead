@@ -30,7 +30,7 @@ void main()
               snakehead::Int, ::snk::struct_::Struct*, snakehead::str, snakehead::str,
               snakehead::Int, snakehead::bytes, snakehead::Int, std::tuple<snakehead::Int>,
               snakehead::Int, snakehead::bytearray, snakehead::bytes, ::snk::struct_::Struct*,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::bytearray snk_h_part_struct_out_10_11 = snakehead::bytearray::of_count(8);
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_struct_out_10_11);
     SNK_CHECK(10);
@@ -175,7 +175,14 @@ void main()
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L18: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<20>(snk_roots_, tmp_3);
+            SNK_CHECK(18);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<20>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));

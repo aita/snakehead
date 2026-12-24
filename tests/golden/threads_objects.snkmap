@@ -394,30 +394,30 @@ f 439 447 108 fail
 721 142 try:
 724 143 lock.release()
 l 722 726
-729 145 print("RuntimeError:", e)
-l 727 732
-734 142 try:
-735 146 try:
-739 147 ws[0].start()
-l 736 745
-748 149 print("RuntimeError:", e)
-l 746 751
-753 146 try:
-755 150 print(go.wait(0.01), Event().wait(0.01))
-765 151 t = Thread(target=fail, args=(3,))
-773 152 t.start()
-775 153 t.join()
-778 154 last = a.last
-780 155 assert last is not None
-786 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-f 451 799 112 main
-802 1 import threading
-809 77 results: dict[str, int] = {}
-813 78 results_lock = RLock()
-816 79 go = Event()
-819 80 spinning: bool = True
-820 81 turns: int = 0
-f 803 821 1 <module>
-824 1 import threading
-840 112 def main() -> None:
-845 160 main()
+730 145 print("RuntimeError:", e)
+l 727 739
+741 142 try:
+742 146 try:
+746 147 ws[0].start()
+l 743 752
+756 149 print("RuntimeError:", e)
+l 753 765
+767 146 try:
+769 150 print(go.wait(0.01), Event().wait(0.01))
+779 151 t = Thread(target=fail, args=(3,))
+787 152 t.start()
+789 153 t.join()
+792 154 last = a.last
+794 155 assert last is not None
+800 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
+f 451 813 112 main
+816 1 import threading
+823 77 results: dict[str, int] = {}
+827 78 results_lock = RLock()
+830 79 go = Event()
+833 80 spinning: bool = True
+834 81 turns: int = 0
+f 817 835 1 <module>
+838 1 import threading
+854 112 def main() -> None:
+859 160 main()

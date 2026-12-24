@@ -6,8 +6,8 @@ def round_trips() -> None: may raise TypeError, OverflowError, ValueError, Index
 def pieces() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError, Exception, zlib.error, MemoryError; may allocate
 def outcome(data: bytes, wbits: int) -> str: may raise OverflowError, ValueError, Exception, MemoryError, RecursionError; may allocate; escapes wbits
 def damaged() -> None: may raise UnicodeEncodeError, OverflowError, ValueError, Exception, MemoryError, RecursionError, TypeError, IndexError, ZeroDivisionError, KeyboardInterrupt; may allocate
-def objects() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
-def errors() -> None: may raise Exception, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def objects() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
+def errors() -> None: may raise Exception, MemoryError, UnicodeEncodeError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def checksums() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def many() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError, Exception, zlib.error, MemoryError, UnicodeEncodeError; may allocate

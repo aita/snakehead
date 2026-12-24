@@ -301,11 +301,11 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Parser>, snakehead::stack<Parser>,
               snakehead::stack<Row>, snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
-              std::variant<snakehead::Int, std::monostate>, snakehead::list<snakehead::Int>,
-              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::tuple_of<snakehead::Int>,
-              snakehead::set<snakehead::Int>, snakehead::frozenset<snakehead::Int>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::typing_names::numbers*, Row*);
+              std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::tuple_of<snakehead::Int>, snakehead::set<snakehead::Int>,
+              snakehead::frozenset<snakehead::Int>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::typing_names::numbers*, Row*);
     snakehead::stack<Parser> parser_obj;
     snakehead::shadow::root<0>(snk_roots_, parser_obj);
     snakehead::stack<Parser> parser_obj_1;
@@ -347,7 +347,10 @@ void main()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError", snakehead::exception_str(e));
+                    // L75: print("ValueError", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(75);
+                    snakehead::print("ValueError", tmp_1);
                     SNK_CHECK(75);
                 }));
             SNK_PASS
@@ -362,37 +365,44 @@ void main()
         },
         snakehead::except<snakehead::SyntaxError>([&](snakehead::SyntaxError* e) {
             SNK_FRAME(void);
-            snakehead::print("SyntaxError", snakehead::exception_str(e));
+            // L79: print("SyntaxError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(79);
+            snakehead::shadow::safe_point();
+            snakehead::print("SyntaxError", tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(79);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L80: print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
     snakehead::list<snakehead::Int> a = snakehead::list<snakehead::Int>{1};
-    snakehead::shadow::root<7>(snk_roots_, a);
+    snakehead::shadow::root<8>(snk_roots_, a);
     snakehead::dict<snakehead::str, snakehead::Int> b = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                          2}};
-    snakehead::shadow::root<8>(snk_roots_, b);
+    snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::tuple_of<snakehead::Int> c = snakehead::tuple_of<snakehead::Int>{1, 2};
-    snakehead::shadow::root<9>(snk_roots_, c);
+    snakehead::shadow::root<10>(snk_roots_, c);
     snakehead::set<snakehead::Int> d = snakehead::set<snakehead::Int>{1};
-    snakehead::shadow::root<10>(snk_roots_, d);
-    snakehead::frozenset<snakehead::Int> tmp_1 = snakehead::frozenset_of(snakehead::set<snakehead::Int>{1});
-    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    snakehead::shadow::root<11>(snk_roots_, d);
+    snakehead::frozenset<snakehead::Int> tmp_3 = snakehead::frozenset_of(snakehead::set<snakehead::Int>{1});
+    snakehead::shadow::root<12>(snk_roots_, tmp_3);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> old_1 = ::snk::typing_names::old(a, b, c, d,
-                                                                     &Parser::descriptor, tmp_1,
+                                                                     &Parser::descriptor, tmp_3,
                                                                      "t");
-    snakehead::shadow::root<12>(snk_roots_, old_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, old_1);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(80);
     snakehead::print(old_1, ::snk::typing_names::literal("lit"));
-    snakehead::shadow::root<12>(snk_roots_, old_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, old_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::typing_names::kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, 1}),
@@ -402,36 +412,36 @@ void main()
                      ::snk::typing_names::some(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
                      ::snk::typing_names::some(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "a"}),
                      ::snk::typing_names::some(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}));
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     std::int64_t n = snakehead::len("abc").value();
     // L83: print(n, list(numbers()))
     snakehead::list<snakehead::Int> snk_h_comp_83_18;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_83_18);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_83_18);
     snakehead::Int snk_h_elt_83_18;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_83_18);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_elt_83_18);
     ::snk::typing_names::numbers* numbers_1 = snakehead::make<::snk::typing_names::numbers>();
-    snakehead::shadow::root<15>(snk_roots_, numbers_1);
+    snakehead::shadow::root<16>(snk_roots_, numbers_1);
     while (numbers_1->snk_h_next(snk_h_elt_83_18)) {
-        snakehead::shadow::root<14>(snk_roots_, snk_h_elt_83_18);
+        snakehead::shadow::root<15>(snk_roots_, snk_h_elt_83_18);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(83);
         snk_h_comp_83_18.append(snk_h_elt_83_18);
     }
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_83_18);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_elt_83_18);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(83);
     snakehead::print(n, snk_h_comp_83_18);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_83_18);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_83_18);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     Row* row = row_obj.make(snakehead::KeyOrder<2>{0, 1}, 1, "x");
-    snakehead::shadow::root<16>(snk_roots_, row);
+    snakehead::shadow::root<17>(snk_roots_, row);
     snakehead::shadow::safe_point();
     snakehead::print(row->a);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
 }

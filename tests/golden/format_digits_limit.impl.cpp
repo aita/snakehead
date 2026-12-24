@@ -23,7 +23,7 @@ void show(double v, snakehead::str spec)
     static constexpr snakehead::Function fn_{"show", "format_digits_limit.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::try_(
         [&] {
@@ -42,7 +42,14 @@ void show(double v, snakehead::str spec)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L10: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(10);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(10);
             snakehead::shadow::safe_point();
         }));
@@ -55,6 +62,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "format_digits_limit.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::format_digits_limit::show(1.5, "8.2f");
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
@@ -74,7 +82,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L21: print("ValueError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(21);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));

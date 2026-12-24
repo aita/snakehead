@@ -671,6 +671,7 @@ void errors()
     static constexpr snakehead::Function fn_{"errors", "std_hashlib.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     for (std::int64_t turn = 0; turn < 21; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
@@ -821,8 +822,14 @@ void errors()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L91: print(turn, type(e).__name__, e)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<0>(snk_roots_, snk_u);
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(91);
+                    snakehead::print(turn, snk_u, tmp_1);
+                    snakehead::shadow::root<0>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<0>(snk_roots_);
                     SNK_CHECK(91);
                 }));
             SNK_PASS

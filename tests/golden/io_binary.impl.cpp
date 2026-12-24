@@ -26,14 +26,25 @@ SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e)
     static constexpr snakehead::Function fn_{"fails", "io_binary.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(e));
+    // L8: print(what, type(e).__name__, e)
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(e), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, e);
-    snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                     snakehead::exception_str(e));
+    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::exception_str(e);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, e);
-    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    snakehead::print(what, snk_u, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();

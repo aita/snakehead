@@ -1934,25 +1934,25 @@ file os_path.impl.cpp os_path.py
 313 32 try:
 316 33 posixpath.commonpath(paths)
 l 314 319
-322 35 print(e)
-l 320 324
-325 32 try:
-328 36 try:
-331 37 posixpath.relpath("")
-l 329 336
-339 39 print(e)
-l 337 342
-343 36 try:
-344 40 os.environ["V"] = "val"
-346 41 for text in ("$V", "${V}", "a$V/b", "$V1", "${none}", "$", "${V", "%V%", "'$V'$V", "$$V", "%none%x", "%%V%"):
-370 42 print(posixpath.expandvars(text), ntpath.expandvars(text))
-382 43 print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")), os.path.realpath(".") == os.path.realpath(os.getcwd()))
-415 44 print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"), os.path.ismount("/"), os.path.splitext("x.py"))
-f 31 436 12 main
-439 3 import ntpath
-447 4 import os
-449 5 import posixpath
-451 7 PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
-488 47 main()
-f 440 490 1 <module>
-493 3 import ntpath
+323 35 print(e)
+l 320 327
+328 32 try:
+331 36 try:
+334 37 posixpath.relpath("")
+l 332 339
+343 39 print(e)
+l 340 352
+353 36 try:
+354 40 os.environ["V"] = "val"
+356 41 for text in ("$V", "${V}", "a$V/b", "$V1", "${none}", "$", "${V", "%V%", "'$V'$V", "$$V", "%none%x", "%%V%"):
+380 42 print(posixpath.expandvars(text), ntpath.expandvars(text))
+392 43 print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")), os.path.realpath(".") == os.path.realpath(os.getcwd()))
+425 44 print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"), os.path.ismount("/"), os.path.splitext("x.py"))
+f 31 446 12 main
+449 3 import ntpath
+457 4 import os
+459 5 import posixpath
+461 7 PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
+498 47 main()
+f 450 500 1 <module>
+503 3 import ntpath

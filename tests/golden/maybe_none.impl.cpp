@@ -531,7 +531,7 @@ void errors(snakehead::Int x)
               snakehead::Int, snakehead::str, snakehead::str, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::Int, std::variant<snakehead::list<snakehead::str>,
-              std::monostate>, snakehead::dict<snakehead::str, snakehead::Int>);
+              std::monostate>, snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     std::variant<snakehead::str, std::monostate> t = ::snk::maybe_none::text(x);
     snakehead::shadow::root<1>(snk_roots_, t);
@@ -947,8 +947,14 @@ void errors(snakehead::Int x)
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::AttributeError, snakehead::KeyError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L178: print(k, type(e).__name__, e)
+                    snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<24>(snk_roots_, snk_u_2);
+                    snakehead::str tmp_9 = snakehead::exception_str(e);
+                    SNK_CHECK(178);
+                    snakehead::print(k, snk_u_2, tmp_9);
+                    snakehead::shadow::root<24>(snk_roots_, snk_u_2);
+                    snakehead::shadow::unroot<24>(snk_roots_);
                     SNK_CHECK(178);
                 }));
             SNK_PASS

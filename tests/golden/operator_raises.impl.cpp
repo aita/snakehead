@@ -158,7 +158,8 @@ void show(snakehead::list<Money*> parts)
     static constexpr snakehead::Function fn_{"show", "operator_raises.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::try_(
         [&] {
@@ -187,7 +188,14 @@ void show(snakehead::list<Money*> parts)
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
             SNK_FRAME(void);
-            snakehead::print("mismatch:", snakehead::exception_str(e));
+            // L48: print("mismatch:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(48);
+            snakehead::shadow::safe_point();
+            snakehead::print("mismatch:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }),
@@ -206,6 +214,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::operator_raises::yen = snakehead::stored_global<Money*>(snakehead::init(snakehead::make<Money>(),
                                                                                    100, "JPY"));
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
                                                          snakehead::init(snakehead::make<Money>(), 5, "JPY"),
                                                          snakehead::init(snakehead::make<Money>(), 7, "JPY")});
@@ -233,7 +242,14 @@ void snk_h_top()
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L61: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(61);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));

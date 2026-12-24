@@ -197,7 +197,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str, snakehead::str);
     ::snk::int_text_order::log = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     {
@@ -238,10 +238,17 @@ void snk_h_top()
                             // L40: print(k, type(e).__name__, str(e)[:20], log)
                             snakehead::Int k_3 = ::snk::int_text_order::k;
                             snakehead::shadow::root<3>(snk_roots_, k_3);
-                            snakehead::print(k_3, snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e).slice(0, 20),
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<4>(snk_roots_, snk_u);
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                            SNK_CHECK(40);
+                            snakehead::print(k_3, snk_u, tmp_1.slice(0, 20),
                                              ::snk::int_text_order::log);
                             snakehead::shadow::root<3>(snk_roots_, k_3);
+                            snakehead::shadow::root<4>(snk_roots_, snk_u);
+                            snakehead::shadow::unroot<4>(snk_roots_);
+                            snakehead::shadow::unroot<5>(snk_roots_);
                             SNK_CHECK(40);
                         }));
                     SNK_PASS

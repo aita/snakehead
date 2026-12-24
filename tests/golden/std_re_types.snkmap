@@ -3335,73 +3335,73 @@ f 174 217 40 total
 356 57 try:
 360 58 print(m.group(1, 9))
 l 357 366
-369 60 print(e)
-l 367 372
-373 57 try:
-f 221 374 47 groups
-376 96 print(sorted(words, key=len), shout(words[0]))
-383 111 print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
-f 384 391 111 <lambda>
-396 63 def main() -> None:
-450 64 groups()
-454 65 print(parse("a = 1 # one"), parse("??"), parse("b="))
-469 66 print(notes(["a = 1 # one", "b = 2", "c =", "--"]))
-480 67 print(re.sub(r"\d+", number, "a1b22"), total("1 22 333"))
-495 68 m = re.search(r"(a)|(b)", "xxb")
-501 69 assert m is not None
-507 70 print(m.group(1), m.group(2), shout(m.group(2)), m.group(2) + "!", len(m[2]))
-554 71 for g in m.groups():
-562 72 print(g, g is None)
-565 73 try:
-569 74 print(m.group(1).upper())
-l 566 578
-581 76 print(e)
-l 579 584
-585 73 try:
-586 77 try:
-590 78 print("x" + m.group(1))
-l 587 602
-605 80 print(e)
-l 603 608
-609 77 try:
-611 81 print(re.sub("x", m.group(2), "axa"), re.escape(m[2]), re.sub(m[2], "-", "abc"))
-657 82 first: str | None = m.group(1)
-663 83 print(first or "no", first)
-671 84 if m.group(2):
-683 85 print("two", m.group(2).upper())
-696 86 if m.group(1):
-707 87 print("never")
-710 88 g2 = m.group(2)
-714 89 if g2 and g2 == "b":
-716 90 print(g2.upper())
-724 91 d = m.groupdict()
-728 92 print(d, d.get("x"))
-734 93 parts = re.split(r"[,;]\s*", "a, b;c")
-743 94 print(parts, parts[0].upper(), [p.strip() for p in parts], "-".join(p for p in parts))
-777 95 words: list[str] = re.split(r"\s+", "the quick fox")
-786 96 print(sorted(words, key=len), shout(words[0]))
-803 97 print("|".join(re.split(r"\s", "a b c")))
-816 98 ws: list[str] = re.findall(r"\w+", "one two")
-826 99 print(ws, len(ws[0]))
-835 100 ps: list[tuple[str, str]] = re.findall(r"(\w)-(\d)", "a-1 b-2")
-883 101 print(ps, ps[0][1])
-893 102 for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
-923 103 print(k, v)
-928 104 for w in re.findall("[a-z]+", "ab cd"):
-941 105 print(w.upper())
-945 106 print(PAIR.findall("a-1 b-2"), PAIR.split("x a-1 y"))
-959 107 anys: list[Any] = re.findall("a", "aa")
-965 108 print(len(anys), [a for a in anys if isinstance(a, str)])
-990 109 print({k: int(v) for k, v in PAIR.findall("a-1 b-2")})
-1089 110 print(max(int(x) for x in re.findall(r"\d+", "3 10 2")))
-1132 111 print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
-l 1144 1153
-l 1154 1158
-f 397 1173 63 main
-1176 4 import re
-1186 7 LINE = re.compile(r"(?P<key>\w+)\s*=\s*(?P<value>[^#]*?)\s*(?:#(?P<note>.*))?$")
-1195 8 PAIR = re.compile(r"(\w)-(\d)")
-f 1177 1204 1 <module>
-1207 4 import re
-1226 63 def main() -> None:
-1231 115 main()
+370 60 print(e)
+l 367 379
+380 57 try:
+f 221 381 47 groups
+383 96 print(sorted(words, key=len), shout(words[0]))
+390 111 print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
+f 391 398 111 <lambda>
+403 63 def main() -> None:
+457 64 groups()
+461 65 print(parse("a = 1 # one"), parse("??"), parse("b="))
+476 66 print(notes(["a = 1 # one", "b = 2", "c =", "--"]))
+487 67 print(re.sub(r"\d+", number, "a1b22"), total("1 22 333"))
+502 68 m = re.search(r"(a)|(b)", "xxb")
+508 69 assert m is not None
+514 70 print(m.group(1), m.group(2), shout(m.group(2)), m.group(2) + "!", len(m[2]))
+561 71 for g in m.groups():
+569 72 print(g, g is None)
+572 73 try:
+576 74 print(m.group(1).upper())
+l 573 585
+589 76 print(e)
+l 586 598
+599 73 try:
+600 77 try:
+604 78 print("x" + m.group(1))
+l 601 616
+620 80 print(e)
+l 617 629
+630 77 try:
+632 81 print(re.sub("x", m.group(2), "axa"), re.escape(m[2]), re.sub(m[2], "-", "abc"))
+678 82 first: str | None = m.group(1)
+684 83 print(first or "no", first)
+692 84 if m.group(2):
+704 85 print("two", m.group(2).upper())
+717 86 if m.group(1):
+728 87 print("never")
+731 88 g2 = m.group(2)
+735 89 if g2 and g2 == "b":
+737 90 print(g2.upper())
+745 91 d = m.groupdict()
+749 92 print(d, d.get("x"))
+755 93 parts = re.split(r"[,;]\s*", "a, b;c")
+764 94 print(parts, parts[0].upper(), [p.strip() for p in parts], "-".join(p for p in parts))
+798 95 words: list[str] = re.split(r"\s+", "the quick fox")
+807 96 print(sorted(words, key=len), shout(words[0]))
+824 97 print("|".join(re.split(r"\s", "a b c")))
+837 98 ws: list[str] = re.findall(r"\w+", "one two")
+847 99 print(ws, len(ws[0]))
+856 100 ps: list[tuple[str, str]] = re.findall(r"(\w)-(\d)", "a-1 b-2")
+904 101 print(ps, ps[0][1])
+914 102 for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
+944 103 print(k, v)
+949 104 for w in re.findall("[a-z]+", "ab cd"):
+962 105 print(w.upper())
+966 106 print(PAIR.findall("a-1 b-2"), PAIR.split("x a-1 y"))
+980 107 anys: list[Any] = re.findall("a", "aa")
+986 108 print(len(anys), [a for a in anys if isinstance(a, str)])
+1011 109 print({k: int(v) for k, v in PAIR.findall("a-1 b-2")})
+1110 110 print(max(int(x) for x in re.findall(r"\d+", "3 10 2")))
+1153 111 print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
+l 1165 1174
+l 1175 1179
+f 404 1194 63 main
+1197 4 import re
+1207 7 LINE = re.compile(r"(?P<key>\w+)\s*=\s*(?P<value>[^#]*?)\s*(?:#(?P<note>.*))?$")
+1216 8 PAIR = re.compile(r"(\w)-(\d)")
+f 1198 1225 1 <module>
+1228 4 import re
+1247 63 def main() -> None:
+1252 115 main()

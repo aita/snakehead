@@ -786,7 +786,7 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, Inherits*, snakehead::Int, snakehead::Int, Inherits*,
               snakehead::Int, Version*, Version*, snakehead::list<Version*>, Pre*, Version*,
               Version*, Pre*, snakehead::Int, snakehead::fn<Version*(Version*, Version*)>, Version*,
-              Raises*, Raises*);
+              Raises*, Raises*, snakehead::str);
     snakehead::stack<ByLt> bylt_obj;
     snakehead::shadow::root<0>(snk_roots_, bylt_obj);
     snakehead::stack<ByLt> bylt_obj_1;
@@ -1356,7 +1356,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L153: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<140>(snk_roots_, tmp_1);
+            SNK_CHECK(153);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<140>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<140>(snk_roots_);
             SNK_CHECK(153);
             snakehead::shadow::safe_point();
         }));

@@ -26,53 +26,53 @@ f 84 89 34 __init__
 133 46 print(n, "=", v)
 143 48 print(n, "is something")
 l 122 150
-153 50 print(n, "AttributeError", e)
-l 151 157
-160 52 print(n, "ValueError", e)
-l 158 164
-165 43 try:
-166 53 try:
-170 54 print("has", n, hasattr(o, n))
-l 167 179
-182 56 print("has", n, "ValueError", e)
-l 180 186
-187 53 try:
-188 57 d: Any = "dflt"
-191 58 try:
-194 59 w = getattr(o, n, d)
-201 60 print("or", n, isinstance(w, str))
-l 192 207
-210 62 print("or", n, "ValueError", e)
-l 208 214
-215 58 try:
-f 113 216 42 show
-219 71 def write(o: Rect, n: str) -> None:
-227 72 try:
-230 73 setattr(o, n, 3.0)
-l 228 235
-238 75 print(e)
-l 236 241
-242 72 try:
-f 220 243 71 write
-246 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
-274 66 for n in ["area", "broken", "bad", "w"]:
-284 67 show(o, n)
-292 68 r = Rect(1.0, 1.0)
-296 78 write(r, "area")
-298 79 try:
-301 80 reflect.set(r, "area", 3.0)
-l 299 304
-307 82 print(type(e).__name__, e)
-l 305 311
-312 79 try:
-313 83 try:
-316 84 reflect.get(r, "area", float)
-l 314 320
-323 86 print(type(e).__name__, e)
-l 321 327
-328 83 try:
-330 87 print([f.name for f in reflect.fields(r)])
-351 88 for k, v in vars(r).items():
-370 89 print(k)
-f 247 375 1 <module>
-378 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+154 50 print(n, "AttributeError", e)
+l 151 164
+168 52 print(n, "ValueError", e)
+l 165 178
+179 43 try:
+180 53 try:
+184 54 print("has", n, hasattr(o, n))
+l 181 193
+197 56 print("has", n, "ValueError", e)
+l 194 207
+208 53 try:
+209 57 d: Any = "dflt"
+212 58 try:
+215 59 w = getattr(o, n, d)
+222 60 print("or", n, isinstance(w, str))
+l 213 228
+232 62 print("or", n, "ValueError", e)
+l 229 242
+243 58 try:
+f 113 244 42 show
+247 71 def write(o: Rect, n: str) -> None:
+255 72 try:
+258 73 setattr(o, n, 3.0)
+l 256 263
+267 75 print(e)
+l 264 276
+277 72 try:
+f 248 278 71 write
+281 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+310 66 for n in ["area", "broken", "bad", "w"]:
+320 67 show(o, n)
+328 68 r = Rect(1.0, 1.0)
+332 78 write(r, "area")
+334 79 try:
+337 80 reflect.set(r, "area", 3.0)
+l 335 340
+344 82 print(type(e).__name__, e)
+l 341 358
+359 79 try:
+360 83 try:
+363 84 reflect.get(r, "area", float)
+l 361 367
+371 86 print(type(e).__name__, e)
+l 368 385
+386 83 try:
+388 87 print([f.name for f in reflect.fields(r)])
+409 88 for k, v in vars(r).items():
+428 89 print(k)
+f 282 433 1 <module>
+436 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

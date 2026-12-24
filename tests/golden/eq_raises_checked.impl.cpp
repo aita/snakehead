@@ -100,8 +100,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Strict>, snakehead::stack<Strict>,
               snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              Strict*);
+              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>, Strict*,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::stack<Strict> strict_obj;
     snakehead::shadow::root<0>(snk_roots_, strict_obj);
     snakehead::stack<Strict> strict_obj_1;
@@ -133,7 +133,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_str(e));
+            // L33: print("caught", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));
@@ -151,7 +158,14 @@ void main()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_str(e));
+            // L38: print("caught", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            SNK_CHECK(38);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_2);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
@@ -182,7 +196,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught in call", snakehead::exception_str(e));
+            // L43: print("caught in call", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<11>(snk_roots_, tmp_3);
+            SNK_CHECK(43);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught in call", tmp_3);
+            snakehead::shadow::root<11>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));

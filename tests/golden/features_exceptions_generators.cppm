@@ -257,6 +257,7 @@ struct throwing final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     snakehead::ValueError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;

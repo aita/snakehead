@@ -447,7 +447,7 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::len(xs);
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -505,7 +505,14 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                 SNK_FRAME(void);
-                snakehead::print(snakehead::exception_str(e), j);
+                // L105: print(e, j)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                SNK_CHECK(105);
+                snakehead::shadow::safe_point();
+                snakehead::print(tmp_1, j);
+                snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<4>(snk_roots_);
                 SNK_CHECK(105);
                 snakehead::shadow::safe_point();
             }));

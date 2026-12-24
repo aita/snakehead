@@ -22,63 +22,63 @@ f 57 66 19 classify
 106 29 leave(code)
 l 104 108
 112 31 print("caught", e.code, len(e.args), repr(e))
-l 109 120
-121 28 try:
-124 32 try:
-128 33 sys.exit()
-l 125 129
-133 35 print(e.code is None, len(e.args))
-l 130 140
-141 32 try:
-142 36 try:
-145 37 try:
-149 38 sys.exit(2)
-l 146 150
-152 40 print("not here")
-l 151 154
-155 37 try:
-l 143 156
-159 42 print(type(e).__name__)
-l 157 162
-163 36 try:
-164 43 try:
-168 44 raise SystemExit(5)
-l 165 170
-174 46 print(e.code)
-l 171 182
-183 43 try:
-184 47 try:
-188 48 raise Done("custom")
-l 185 190
-194 50 print(type(e).__name__, e.code, str(e))
-l 191 208
-209 47 try:
-210 51 try:
-214 52 raise SystemExit
-l 211 215
-219 54 print(e.code)
-l 216 227
-228 51 try:
-230 55 print(classify(1))
-235 56 try:
-238 57 classify(-1)
-l 236 240
-244 59 code = e.code
-250 60 if isinstance(code, str):
-251 61 print(code.upper())
-l 241 256
-258 56 try:
-259 62 flag = True
-260 63 try:
-264 64 sys.exit(flag)
-l 261 265
-267 66 print(len(e.args))
-l 266 269
-270 63 try:
-272 67 print("leaving")
-275 68 sys.exit(3)
-f 70 276 25 main
-279 72 main()
-287 73 print("not reached")
-f 280 289 1 <module>
-292 72 main()
+l 109 126
+127 28 try:
+130 32 try:
+134 33 sys.exit()
+l 131 135
+139 35 print(e.code is None, len(e.args))
+l 136 146
+147 32 try:
+148 36 try:
+151 37 try:
+155 38 sys.exit(2)
+l 152 156
+158 40 print("not here")
+l 157 160
+161 37 try:
+l 149 162
+165 42 print(type(e).__name__)
+l 163 168
+169 36 try:
+170 43 try:
+174 44 raise SystemExit(5)
+l 171 176
+180 46 print(e.code)
+l 177 188
+189 43 try:
+190 47 try:
+194 48 raise Done("custom")
+l 191 196
+200 50 print(type(e).__name__, e.code, str(e))
+l 197 219
+220 47 try:
+221 51 try:
+225 52 raise SystemExit
+l 222 226
+230 54 print(e.code)
+l 227 238
+239 51 try:
+241 55 print(classify(1))
+246 56 try:
+249 57 classify(-1)
+l 247 251
+255 59 code = e.code
+261 60 if isinstance(code, str):
+262 61 print(code.upper())
+l 252 267
+269 56 try:
+270 62 flag = True
+271 63 try:
+275 64 sys.exit(flag)
+l 272 276
+278 66 print(len(e.args))
+l 277 280
+281 63 try:
+283 67 print("leaving")
+286 68 sys.exit(3)
+f 70 287 25 main
+290 72 main()
+298 73 print("not reached")
+f 291 300 1 <module>
+303 72 main()

@@ -51,7 +51,7 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_10_6);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2};
@@ -388,7 +388,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L17: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<39>(snk_roots_, tmp_1);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<39>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<39>(snk_roots_);
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));

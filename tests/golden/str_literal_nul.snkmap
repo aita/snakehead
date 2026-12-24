@@ -19,22 +19,22 @@ f 46 71 19 g
 102 30 try:
 106 31 raise ValueError("a\0b")
 l 103 108
-110 33 print(len(str(e)))
-l 109 112
-113 30 try:
-115 34 try:
-119 35 raise ValueError(f"a\0b{len('x')}")
-l 116 121
-123 37 print(len(str(e)))
-l 122 125
-126 34 try:
-128 38 d = {"a\0b": 1, "a": 2}
-141 39 print(
-143 41 d["a\0b"],
-148 42 "a\0b".split("\0"),
+112 33 print(len(str(e)))
+l 109 119
+120 30 try:
+121 34 try:
+125 35 raise ValueError(f"a\0b{len('x')}")
+l 122 127
+131 37 print(len(str(e)))
+l 128 138
+139 34 try:
+140 38 d = {"a\0b": 1, "a": 2}
 153 39 print(
-154 41 d["a\0b"],
-155 42 "a\0b".split("\0"),
-159 39 print(
-f 75 161 1 <module>
-164 16 f("x")
+155 41 d["a\0b"],
+160 42 "a\0b".split("\0"),
+165 39 print(
+166 41 d["a\0b"],
+167 42 "a\0b".split("\0"),
+171 39 print(
+f 75 173 1 <module>
+176 16 f("x")

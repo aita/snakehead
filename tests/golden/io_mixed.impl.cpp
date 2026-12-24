@@ -142,8 +142,8 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
               snakehead::Int, snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes,
-              snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::bytes);
+              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<1>(snk_roots_, size);
     snakehead::shadow::root<2>(snk_roots_, seed);
@@ -417,19 +417,27 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
                         }
                     },
                     snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
+                        SNK_FRAME(void);
+                        // L60: got = f"{type(e).__name__} {e}"
+                        snakehead::str tmp_8 = snakehead::type_attr_name(snakehead::type_of(e));
+                        snakehead::shadow::root<25>(snk_roots_, tmp_8);
+                        snakehead::str tmp_9 = snakehead::exception_str(e);
+                        SNK_CHECK(60);
                         snakehead::shadow::root<10>(snk_roots_,
-                                                    got = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), " ", snakehead::exception_str(e)));
+                                                    got = snakehead::format(tmp_8, " ", tmp_9));
+                        snakehead::shadow::root<25>(snk_roots_, tmp_8);
+                        snakehead::shadow::unroot<25>(snk_roots_);
                     }));
                 SNK_PASS
                 // L61: seen.append(f"{op}:{got}@{f.tell()}")
-                snakehead::Int tmp_8 = snakehead::int_text(op);
-                snakehead::shadow::root<25>(snk_roots_, tmp_8);
+                snakehead::Int tmp_10 = snakehead::int_text(op);
+                snakehead::shadow::root<26>(snk_roots_, tmp_10);
                 snakehead::shadow::root<8>(snk_roots_, op);
                 SNK_CHECK(61);
                 snakehead::Int tell_2 = f->tell();
                 SNK_CHECK(61);
-                snakehead::str value_6 = snakehead::format(tmp_8, ":", got, "@", tell_2);
-                snakehead::shadow::root<25>(snk_roots_, tmp_8);
+                snakehead::str value_6 = snakehead::format(tmp_10, ":", got, "@", tell_2);
+                snakehead::shadow::root<26>(snk_roots_, tmp_10);
                 snakehead::shadow::root<10>(snk_roots_, got);
                 snakehead::shadow::unroot<10>(snk_roots_);
                 SNK_CHECK(61);
@@ -440,38 +448,38 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_PASS
     // L62: print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
-    snakehead::bytes tmp_9 = snakehead::encode_utf8(snakehead::str("\n").join(seen));
-    snakehead::shadow::root<26>(snk_roots_, tmp_9);
+    snakehead::bytes tmp_11 = snakehead::encode_utf8(snakehead::str("\n").join(seen));
+    snakehead::shadow::root<27>(snk_roots_, tmp_11);
     snakehead::shadow::root<4>(snk_roots_, seen);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::Int crc32_1 = ::snk::binascii::crc32(tmp_9, 0);
-    snakehead::shadow::root<27>(snk_roots_, crc32_1);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::Int crc32_1 = ::snk::binascii::crc32(tmp_11, 0);
+    snakehead::shadow::root<28>(snk_roots_, crc32_1);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(62);
     snakehead::bytes content_2 = ::snk::io_mixed::content();
     SNK_CHECK(62);
     snakehead::Int snk_u = snakehead::len(content_2);
-    snakehead::shadow::root<28>(snk_roots_, snk_u);
+    snakehead::shadow::root<29>(snk_roots_, snk_u);
     snakehead::bytes content_3 = ::snk::io_mixed::content();
-    snakehead::shadow::root<29>(snk_roots_, content_3);
+    snakehead::shadow::root<30>(snk_roots_, content_3);
     SNK_CHECK(62);
     snakehead::bytes snk_u_1 = content_3.slice(0, 30);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(mode, size, seed, crc32_1, snk_u, snk_u_1);
-    snakehead::shadow::root<27>(snk_roots_, crc32_1);
+    snakehead::shadow::root<28>(snk_roots_, crc32_1);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, seed);
     snakehead::shadow::root<1>(snk_roots_, size);
-    snakehead::shadow::root<28>(snk_roots_, snk_u);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<29>(snk_roots_, snk_u);
+    snakehead::shadow::root<31>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
 }

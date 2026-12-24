@@ -339,7 +339,9 @@ void snk_h_top()
                     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg0_50_8);
                     snakehead::str snk_h_print_arg2_50_8 = snakehead::exception_repr(e);
                     snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg2_50_8);
+                    SNK_CHECK(50);
                     snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(e);
+                    SNK_CHECK(50);
                     snakehead::print(snk_h_print_arg0_50_8, snk_h_print_text1_50_8,
                                      snk_h_print_arg2_50_8);
                     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg0_50_8);

@@ -10,43 +10,43 @@ file format_spec_runtime.impl.cpp format_spec_runtime.py
 114 19 try:
 118 20 out.append(format(-1234567, spec))
 l 115 125
-127 22 out.append(str(e))
-l 126 128
-129 19 try:
-130 23 try:
-134 24 out.append(format(big(5), spec))
-l 131 142
-144 26 out.append(str(e))
-l 143 145
-146 23 try:
-147 27 try:
-151 28 out.append(format(True, spec))
-l 148 158
-160 30 out.append(str(e))
-l 159 161
-162 27 try:
-163 31 try:
-167 32 out.append(format(-1234.56789012, spec))
-l 164 175
-177 34 out.append(str(e))
-l 176 178
-179 31 try:
-180 35 try:
-184 36 out.append(f"{1.797e308:{spec}}"[:40])
-l 181 191
-193 38 out.append(str(e))
-l 192 194
-195 35 try:
-196 39 try:
-200 40 out.append(format("héy", spec))
+129 22 out.append(str(e))
+l 126 132
+133 19 try:
+134 23 try:
+138 24 out.append(format(big(5), spec))
+l 135 146
+150 26 out.append(str(e))
+l 147 153
+154 23 try:
+155 27 try:
+159 28 out.append(format(True, spec))
+l 156 166
+170 30 out.append(str(e))
+l 167 173
+174 27 try:
+175 31 try:
+179 32 out.append(format(-1234.56789012, spec))
+l 176 187
+191 34 out.append(str(e))
+l 188 194
+195 31 try:
+196 35 try:
+200 36 out.append(f"{1.797e308:{spec}}"[:40])
 l 197 207
-209 42 out.append(str(e))
-l 208 210
-211 39 try:
-212 43 print(repr(spec))
-215 44 for line in out:
-219 45 print("   ", repr(line))
-226 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
-f 26 231 9 main
-234 49 main()
-f 235 242 1 <module>
+211 38 out.append(str(e))
+l 208 214
+215 35 try:
+216 39 try:
+220 40 out.append(format("héy", spec))
+l 217 227
+231 42 out.append(str(e))
+l 228 234
+235 39 try:
+236 43 print(repr(spec))
+239 44 for line in out:
+243 45 print("   ", repr(line))
+250 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 26 255 9 main
+258 49 main()
+f 259 266 1 <module>

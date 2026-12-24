@@ -67,7 +67,7 @@ void main()
               std::pair<snakehead::str, snakehead::Int>>>, std::pair<snakehead::str,
               snakehead::Int>, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::fn<bool(snakehead::str)>, snakehead::Iterator<snakehead::str>*,
-              snakehead::str, std::pair<snakehead::str, snakehead::Int>,
+              snakehead::str, snakehead::str, std::pair<snakehead::str, snakehead::Int>,
               snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>*, snakehead::str,
               snakehead::Iterator<snakehead::str>*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
@@ -613,7 +613,14 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             SNK_FRAME(void);
-            snakehead::print("RuntimeError:", snakehead::exception_str(err));
+            // L45: print("RuntimeError:", err)
+            snakehead::str tmp_24 = snakehead::exception_str(err);
+            snakehead::shadow::root<65>(snk_roots_, tmp_24);
+            SNK_CHECK(45);
+            snakehead::shadow::safe_point();
+            snakehead::print("RuntimeError:", tmp_24);
+            snakehead::shadow::root<65>(snk_roots_, tmp_24);
+            snakehead::shadow::unroot<65>(snk_roots_);
             SNK_CHECK(45);
             snakehead::shadow::safe_point();
         }));
@@ -622,12 +629,12 @@ void main()
         [&] {
             SNK_FRAME(void);
             std::pair<snakehead::str, snakehead::Int> snk_h_item47_12;
-            snakehead::shadow::root<65>(snk_roots_, snk_h_item47_12);
+            snakehead::shadow::root<66>(snk_roots_, snk_h_item47_12);
             // L47: for k, v in zip(ks, vs):
             //          del d[k]
             snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* generator_6 = snakehead::zip_iter(snakehead::iter_view(ks),
                                                                                                               snakehead::iter_view(vs));
-            snakehead::shadow::root<66>(snk_roots_, generator_6);
+            snakehead::shadow::root<67>(snk_roots_, generator_6);
             snakehead::shadow::root<1>(snk_roots_, ks);
             snakehead::shadow::root<2>(snk_roots_, vs);
             snakehead::shadow::safe_point();
@@ -635,7 +642,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (generator_6->next(snk_h_item47_12)) {
-                        snakehead::shadow::root<65>(snk_roots_, snk_h_item47_12);
+                        snakehead::shadow::root<66>(snk_roots_, snk_h_item47_12);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(47);
                         // L47: for k, v in zip(ks, vs):
@@ -646,15 +653,15 @@ void main()
                         snakehead::shadow::root<10>(snk_roots_, k);
                         SNK_CHECK(48);
                     }
-                    snakehead::shadow::root<65>(snk_roots_, snk_h_item47_12);
+                    snakehead::shadow::root<66>(snk_roots_, snk_h_item47_12);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(generator_6);
-                    snakehead::shadow::root<66>(snk_roots_, generator_6);
+                    snakehead::shadow::root<67>(snk_roots_, generator_6);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<67>(snk_roots_);
             snakehead::shadow::unroot<66>(snk_roots_);
-            snakehead::shadow::unroot<65>(snk_roots_);
             SNK_CHECK(47);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
@@ -662,11 +669,12 @@ void main()
             // L50: print("RuntimeError:", err, len(d))
             std::int64_t snk_h_print_arg2_50_8 = snakehead::len(d).value();
             snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(err);
-            snakehead::shadow::root<67>(snk_roots_, snk_h_print_text1_50_8);
+            snakehead::shadow::root<68>(snk_roots_, snk_h_print_text1_50_8);
+            SNK_CHECK(50);
             snakehead::shadow::safe_point();
             snakehead::print("RuntimeError:", snk_h_print_text1_50_8, snk_h_print_arg2_50_8);
-            snakehead::shadow::root<67>(snk_roots_, snk_h_print_text1_50_8);
-            snakehead::shadow::unroot<67>(snk_roots_);
+            snakehead::shadow::root<68>(snk_roots_, snk_h_print_text1_50_8);
+            snakehead::shadow::unroot<68>(snk_roots_);
             SNK_CHECK(50);
             snakehead::shadow::safe_point();
         }));
@@ -679,7 +687,7 @@ void main()
             // L52: for k in reversed(d.keys()):
             //          d.pop(k)
             snakehead::Iterator<snakehead::str>* generator_7 = snakehead::reversed_view(d.keys_view());
-            snakehead::shadow::root<68>(snk_roots_, generator_7);
+            snakehead::shadow::root<69>(snk_roots_, generator_7);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
@@ -696,7 +704,7 @@ void main()
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(generator_7);
-                    snakehead::shadow::root<68>(snk_roots_, generator_7);
+                    snakehead::shadow::root<69>(snk_roots_, generator_7);
                     snakehead::shadow::safe_point();
                 }));
             SNK_CHECK(52);
@@ -706,11 +714,12 @@ void main()
             // L55: print("RuntimeError:", err, len(d))
             std::int64_t snk_h_print_arg2_55_8 = snakehead::len(d).value();
             snakehead::str snk_h_print_text1_55_8 = snakehead::exception_str(err);
-            snakehead::shadow::root<69>(snk_roots_, snk_h_print_text1_55_8);
+            snakehead::shadow::root<70>(snk_roots_, snk_h_print_text1_55_8);
+            SNK_CHECK(55);
             snakehead::shadow::safe_point();
             snakehead::print("RuntimeError:", snk_h_print_text1_55_8, snk_h_print_arg2_55_8);
-            snakehead::shadow::root<69>(snk_roots_, snk_h_print_text1_55_8);
-            snakehead::shadow::unroot<69>(snk_roots_);
+            snakehead::shadow::root<70>(snk_roots_, snk_h_print_text1_55_8);
+            snakehead::shadow::unroot<70>(snk_roots_);
             SNK_CHECK(55);
             snakehead::shadow::safe_point();
         }));

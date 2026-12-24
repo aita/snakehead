@@ -876,7 +876,7 @@ snakehead::str divided_by_zero(snakehead::Int k)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -893,8 +893,13 @@ snakehead::str divided_by_zero(snakehead::Int k)
             snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
-            snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L215: return str(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(215);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
         }));
     SNK_PASS
     return result;

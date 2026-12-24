@@ -188,7 +188,7 @@ void tried(snakehead::Any what, snakehead::Any f)
     static constexpr snakehead::Function fn_{"tried", "dynamic_operator_order.py", 45};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::try_(
@@ -208,8 +208,15 @@ void tried(snakehead::Any what, snakehead::Any f)
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            snakehead::print(what, "TypeError", snakehead::exception_str(e));
+            // L49: print(what, "TypeError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(49);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, "TypeError", tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(49);
             snakehead::shadow::safe_point();
         }));

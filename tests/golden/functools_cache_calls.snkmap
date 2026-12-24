@@ -64,20 +64,20 @@ f 751 769 63 fail
 776 63 @cache
 f 815 826 63 fail
 848 1 """Recursion depth, tracebacks and exceptions of cached functions."""
-853 13 @cache
-859 18 @lru_cache(None)
-868 24 @lru_cache(maxsize=1)
-874 30 @cache
-884 36 @cache
-889 63 @cache
-895 70 main()
-897 71 try:
-900 72 deep.cache_clear()
-901 73 deep(5000)
-l 898 903
-906 75 print("RecursionError", e)
-l 904 909
-910 71 try:
-911 76 fail(2)
-f 849 913 1 <module>
-916 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+854 13 @cache
+860 18 @lru_cache(None)
+869 24 @lru_cache(maxsize=1)
+875 30 @cache
+885 36 @cache
+890 63 @cache
+896 70 main()
+898 71 try:
+901 72 deep.cache_clear()
+902 73 deep(5000)
+l 899 904
+908 75 print("RecursionError", e)
+l 905 917
+918 71 try:
+919 76 fail(2)
+f 849 921 1 <module>
+924 1 """Recursion depth, tracebacks and exceptions of cached functions."""

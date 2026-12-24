@@ -2885,184 +2885,184 @@ l 1611 1695
 2031 248 return result
 2039 251 def _copytree(errors: list[tuple[str, str, str]], src: str, dst: str, symlinks: bool,
 2049 254 entries = list(os.scandir(src))
-2086 255 ignored_names: set[str] = set()
-2088 256 if ignore is not None:
-2090 257 ignored_names = ignore(src, [x.name for x in entries])
-2108 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
-2111 259 for srcentry in entries:
-2116 260 if srcentry.name in ignored_names:
-2117 261 continue
-2119 262 srcname = os.path.join(src, srcentry.name)
-2124 263 dstname = os.path.join(dst, srcentry.name)
-2129 264 try:
-2139 265 if srcentry.is_symlink() and symlinks:
-2143 269 os.symlink(os.readlink(srcname), dstname)
-2153 270 copystat(srcname, dstname, False)
-2159 271 continue
-2164 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
-2183 274 continue
-2191 275 if srcentry.is_dir():
-2194 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
-2199 279 copy_function(srcname, dstname)
-l 2130 2204
-2207 281 errors.append((srcname, dstname, str(why)))
-l 2205 2209
-2212 264 try:
-2218 282 try:
-2221 283 copystat(src, dst)
-l 2219 2226
-2228 286 if sys.platform != "win32":
-2229 287 errors.append((src, dst, str(why)))
-l 2227 2233
-2234 282 try:
-2235 288 return dst
-2239 291 def _unlink(path: str) -> None:
-2244 292 os.unlink(path)
-2250 295 def _rmdir(path: str) -> None:
-2255 296 os.rmdir(path)
-2261 299 def _list(path: str) -> None:
-2266 300 os.listdir(path)
-2284 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
-2296 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
-2305 315 if n < 0:
-2307 316 raise os_error(n)
-2311 317 if n == 0 or ignore_errors:
-2312 318 return
-2341 319 for note in taken(n).split(b"\0"):
-2350 320 if not note:
-2351 321 continue
-2353 322 what = chr(note[0])
-2356 323 space = note.find(b" ")
-2358 324 failed = decode_name(note[space + 1:])
-2363 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-2374 326 if what == "i":
-2375 327 e = OSError("Cannot call rmtree on a symbolic link")
-2378 328 if onexc is None:
-2379 329 if what == "u" and sys.platform != "win32":
-2381 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-2396 332 raise e
-2398 333 if what == "u" and sys.platform != "win32":
-2400 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-2410 336 if what == "r":
-2411 338 try:
-2414 339 os.rmdir(failed)
-2417 340 continue
-l 2412 2418
-2421 342 continue
-l 2419 2422
-2425 344 e = again
-l 2423 2426
-2427 338 try:
-2431 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-2471 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
-2476 378 a = os.fspath(src)
-2477 379 b = os.fspath(dst)
-2478 380 real_dst = b
-2500 381 if os.path.isdir(b):
-2510 382 if _samefile(a, b) and not os.path.islink(a):
-2520 385 os.rename(a, b)
-2525 386 return b
-2527 388 altsep = os.path.altsep
-2529 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
-2534 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
-2540 391 if os.path.exists(real_dst):
-2546 392 raise Error(f"Destination path '{real_dst}' already exists")
-2550 393 try:
-2553 394 os.rename(a, real_dst)
-l 2551 2558
-2575 396 if os.path.islink(a):
-2580 397 os.symlink(os.readlink(a), real_dst)
-2590 398 os.unlink(a)
-2605 399 elif os.path.isdir(a):
-2612 400 if _destinsrc(a, b):
-2616 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
-2619 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
-2625 403 rmtree(a)
-2630 405 if copy_function is None:
-2631 406 copy2(a, real_dst)
-2638 408 copy_function(a, real_dst)
-2643 409 os.unlink(a)
-l 2559 2648
-2649 393 try:
-2650 410 return real_dst
-2658 413 def _destinsrc(src: str, dst: str) -> bool:
-2663 414 a = os.path.realpath(src)
-2674 415 b = os.path.realpath(dst)
-2682 416 if not a.endswith(os.path.sep):
-2683 417 a += os.path.sep
-2687 418 if not b.endswith(os.path.sep):
-2688 419 b += os.path.sep
-2692 420 return b.startswith(a)
-2704 435 def disk_usage(path: StrPath) -> usage:
-2707 441 p = os.fspath(path)
-2712 442 encoded = encode_path(p)
-2715 443 total = lib.sys_disk(encoded, 0)
-2721 444 if total < 0:
-2723 445 raise path_error(total, p)
-2729 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
-2748 449 def _size_of(name: str) -> int:
-2754 450 try:
-2758 451 return int(os.environ[name])
-l 2755 2763
-2765 453 return 0
-l 2764 2766
-2768 450 try:
-2794 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
-2800 476 columns = _size_of("COLUMNS")
-2802 477 lines = _size_of("LINES")
-2804 479 if columns <= 0 or lines <= 0:
-2805 480 found_columns = 0
-2807 481 found_lines = 0
-2809 482 try:
-2812 483 size = os.get_terminal_size(1)
-2814 484 found_columns = size.columns
-2815 485 found_lines = size.lines
-l 2810 2816
-l 2817 2818
+2087 255 ignored_names: set[str] = set()
+2089 256 if ignore is not None:
+2091 257 ignored_names = ignore(src, [x.name for x in entries])
+2109 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
+2112 259 for srcentry in entries:
+2117 260 if srcentry.name in ignored_names:
+2118 261 continue
+2120 262 srcname = os.path.join(src, srcentry.name)
+2125 263 dstname = os.path.join(dst, srcentry.name)
+2130 264 try:
+2140 265 if srcentry.is_symlink() and symlinks:
+2144 269 os.symlink(os.readlink(srcname), dstname)
+2154 270 copystat(srcname, dstname, False)
+2160 271 continue
+2165 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
+2184 274 continue
+2192 275 if srcentry.is_dir():
+2195 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
+2200 279 copy_function(srcname, dstname)
+l 2131 2205
+2210 281 errors.append((srcname, dstname, str(why)))
+l 2206 2214
+2217 264 try:
+2223 282 try:
+2226 283 copystat(src, dst)
+l 2224 2231
+2234 286 if sys.platform != "win32":
+2236 287 errors.append((src, dst, str(why)))
+l 2232 2243
+2244 282 try:
+2245 288 return dst
+2249 291 def _unlink(path: str) -> None:
+2254 292 os.unlink(path)
+2260 295 def _rmdir(path: str) -> None:
+2265 296 os.rmdir(path)
+2271 299 def _list(path: str) -> None:
+2276 300 os.listdir(path)
+2294 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
+2306 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
+2315 315 if n < 0:
+2317 316 raise os_error(n)
+2321 317 if n == 0 or ignore_errors:
+2322 318 return
+2351 319 for note in taken(n).split(b"\0"):
+2360 320 if not note:
+2361 321 continue
+2363 322 what = chr(note[0])
+2366 323 space = note.find(b" ")
+2368 324 failed = decode_name(note[space + 1:])
+2373 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+2384 326 if what == "i":
+2385 327 e = OSError("Cannot call rmtree on a symbolic link")
+2388 328 if onexc is None:
+2389 329 if what == "u" and sys.platform != "win32":
+2391 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+2406 332 raise e
+2408 333 if what == "u" and sys.platform != "win32":
+2410 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+2420 336 if what == "r":
+2421 338 try:
+2424 339 os.rmdir(failed)
+2427 340 continue
+l 2422 2428
+2431 342 continue
+l 2429 2432
+2435 344 e = again
+l 2433 2436
+2437 338 try:
+2441 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+2481 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
+2486 378 a = os.fspath(src)
+2487 379 b = os.fspath(dst)
+2488 380 real_dst = b
+2510 381 if os.path.isdir(b):
+2520 382 if _samefile(a, b) and not os.path.islink(a):
+2530 385 os.rename(a, b)
+2535 386 return b
+2537 388 altsep = os.path.altsep
+2539 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
+2544 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
+2550 391 if os.path.exists(real_dst):
+2556 392 raise Error(f"Destination path '{real_dst}' already exists")
+2560 393 try:
+2563 394 os.rename(a, real_dst)
+l 2561 2568
+2585 396 if os.path.islink(a):
+2590 397 os.symlink(os.readlink(a), real_dst)
+2600 398 os.unlink(a)
+2615 399 elif os.path.isdir(a):
+2622 400 if _destinsrc(a, b):
+2626 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
+2629 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
+2635 403 rmtree(a)
+2640 405 if copy_function is None:
+2641 406 copy2(a, real_dst)
+2648 408 copy_function(a, real_dst)
+2653 409 os.unlink(a)
+l 2569 2658
+2659 393 try:
+2660 410 return real_dst
+2668 413 def _destinsrc(src: str, dst: str) -> bool:
+2673 414 a = os.path.realpath(src)
+2684 415 b = os.path.realpath(dst)
+2692 416 if not a.endswith(os.path.sep):
+2693 417 a += os.path.sep
+2697 418 if not b.endswith(os.path.sep):
+2698 419 b += os.path.sep
+2702 420 return b.startswith(a)
+2714 435 def disk_usage(path: StrPath) -> usage:
+2717 441 p = os.fspath(path)
+2722 442 encoded = encode_path(p)
+2725 443 total = lib.sys_disk(encoded, 0)
+2731 444 if total < 0:
+2733 445 raise path_error(total, p)
+2739 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
+2758 449 def _size_of(name: str) -> int:
+2764 450 try:
+2768 451 return int(os.environ[name])
+l 2765 2773
+2775 453 return 0
+l 2774 2776
+2778 450 try:
+2804 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
+2810 476 columns = _size_of("COLUMNS")
+2812 477 lines = _size_of("LINES")
+2814 479 if columns <= 0 or lines <= 0:
+2815 480 found_columns = 0
+2817 481 found_lines = 0
 2819 482 try:
-2820 489 if columns <= 0:
-2821 490 columns = found_columns if found_columns else fallback[0]
-2825 491 if lines <= 0:
-2826 492 lines = found_lines if found_lines else fallback[1]
-2831 493 return os.terminal_size((columns, lines))
-2840 499 def _access_check(fn: str, mode: int) -> bool:
-2847 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
-2881 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
-2898 516 dirname, name = os.path.split(os.fspath(cmd))
-2903 517 places: list[str] = []
-2905 518 if dirname:
-2906 519 places.append(dirname)
-2909 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
-2931 526 if not where:
-2932 527 return None
-2934 528 places = where.split(os.pathsep)
-2937 529 if sys.platform == "win32":
-2938 530 places.insert(0, os.curdir)
-2941 531 files = [name]
-2943 532 if sys.platform == "win32":
-2945 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
-2957 535 if not source:
-2958 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
-2961 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
-2978 538 files = [name + ext for ext in pathext]
-2986 543 normcmd = name.upper()
-2990 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
-3012 545 files.insert(0, name)
-3015 546 seen: set[str] = set()
-3017 547 for place in places:
-3019 548 normdir = os.path.normcase(place)
-3022 549 if normdir not in seen:
-3024 550 seen.add(normdir)
-3026 551 for thefile in files:
-3028 552 found = os.path.join(place, thefile)
-3035 553 if _access_check(found, mode):
-3038 554 return found
-3048 555 return None
-3052 2 """Utility functions for copying and archiving files and directory trees.
-3057 12 import fnmatch
-3058 13 import os
-3060 23 _BUFSIZE = 256 * 1024
-3064 2 """Utility functions for copying and archiving files and directory trees.
+2822 483 size = os.get_terminal_size(1)
+2824 484 found_columns = size.columns
+2825 485 found_lines = size.lines
+l 2820 2826
+l 2827 2828
+2829 482 try:
+2830 489 if columns <= 0:
+2831 490 columns = found_columns if found_columns else fallback[0]
+2835 491 if lines <= 0:
+2836 492 lines = found_lines if found_lines else fallback[1]
+2841 493 return os.terminal_size((columns, lines))
+2850 499 def _access_check(fn: str, mode: int) -> bool:
+2857 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
+2891 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
+2908 516 dirname, name = os.path.split(os.fspath(cmd))
+2913 517 places: list[str] = []
+2915 518 if dirname:
+2916 519 places.append(dirname)
+2919 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
+2941 526 if not where:
+2942 527 return None
+2944 528 places = where.split(os.pathsep)
+2947 529 if sys.platform == "win32":
+2948 530 places.insert(0, os.curdir)
+2951 531 files = [name]
+2953 532 if sys.platform == "win32":
+2955 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
+2967 535 if not source:
+2968 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
+2971 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
+2988 538 files = [name + ext for ext in pathext]
+2996 543 normcmd = name.upper()
+3000 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
+3022 545 files.insert(0, name)
+3025 546 seen: set[str] = set()
+3027 547 for place in places:
+3029 548 normdir = os.path.normcase(place)
+3032 549 if normdir not in seen:
+3034 550 seen.add(normdir)
+3036 551 for thefile in files:
+3038 552 found = os.path.join(place, thefile)
+3045 553 if _access_check(found, mode):
+3048 554 return found
+3058 555 return None
+3062 2 """Utility functions for copying and archiving files and directory trees.
+3067 12 import fnmatch
+3068 13 import os
+3070 23 _BUFSIZE = 256 * 1024
+3074 2 """Utility functions for copying and archiving files and directory trees.
 file std_shutil.cppm std_shutil.py
 74 66 attempt("same", lambda: shutil.copyfile(a, a))
 82 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
@@ -3099,146 +3099,146 @@ l 142 157
 179 28 return sorted(found)
 f 84 180 18 tree
 183 31 def attempt(what: str, f: Callable[[], str]) -> None:
-191 32 try:
-195 33 print(what, repr(f()).replace("\\\\", "/"))
-l 192 205
-208 35 print(what, type(e).__name__, str(e).replace("\\\\", "/").replace("\\", "/"))
-l 206 213
-214 32 try:
-f 184 215 31 attempt
-218 38 def copy_there(a: str, b: str) -> str:
-226 39 print("copying", a.replace(os.sep, "/"))
-230 40 return shutil.copyfile(a, b)
-f 219 237 38 copy_there
-240 43 def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-250 44 print("onexc", type(exc).__name__, path.replace(os.sep, "/"))
-f 242 256 43 failed
-259 47 def removed(path: str) -> str:
-266 48 shutil.rmtree(path)
-271 49 return "removed"
-f 260 272 47 removed
-274 66 attempt("same", lambda: shutil.copyfile(a, a))
-f 275 290 66 <lambda>
-297 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
-f 298 313 67 <lambda>
-317 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
-f 318 333 68 <lambda>
-340 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
-f 341 356 85 <lambda>
-363 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
-f 364 379 96 <lambda>
-386 103 attempt("rmtree of a file", lambda: removed(a))
-f 387 398 103 <lambda>
-405 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
-f 406 421 111 <lambda>
-425 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
-f 426 441 113 <lambda>
-445 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
-f 446 457 123 <lambda>
-461 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
-f 463 478 127 <lambda>
-485 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
-f 486 497 134 <lambda>
-502 52 def main() -> None:
-536 53 shutil.rmtree(ROOT, ignore_errors=True)
-541 54 a = ROOT + "/a.txt"
-544 55 write(a, "first\n" * 1000)
-548 56 print(shutil.copyfile(a, ROOT + "/b.txt"), os.path.getsize(ROOT + "/b.txt"))
-568 57 os.mkdir(ROOT + "/dir")
-574 58 print(shutil.copy(a, ROOT + "/dir").replace("\\", "/"), sorted(os.listdir(ROOT + "/dir")))
-604 59 os.utime(a, (1000000000, 1000000001.5))
-612 60 print(shutil.copy2(a, ROOT + "/c.txt"), os.stat(ROOT + "/c.txt").st_mtime)
-633 61 if sys.platform != "win32":
-634 62 os.chmod(a, 0o640)
-637 63 shutil.copymode(a, ROOT + "/b.txt")
-644 64 shutil.copystat(a, ROOT + "/c.txt")
-652 65 print(oct(os.stat(ROOT + "/b.txt").st_mode), oct(os.stat(ROOT + "/c.txt").st_mode))
-682 66 attempt("same", lambda: shutil.copyfile(a, a))
-684 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
-686 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
-688 69 write(ROOT + "/empty", "")
-692 70 print(shutil.copyfile(ROOT + "/empty", ROOT + "/empty2"), os.path.getsize(ROOT + "/empty2"))
-712 72 one = io.BytesIO(b"bytes" * 3)
-716 73 two = io.BytesIO()
-720 74 shutil.copyfileobj(one, two, 4)
-726 75 print(two.getvalue())
-730 76 text = io.StringIO("text" * 3)
-738 77 text2 = io.StringIO()
-746 78 shutil.copyfileobj(text, text2)
-753 79 print(text2.getvalue())
-759 81 src = ROOT + "/src"
-764 82 for name in ["one.py", "two.txt", "sub/three.py", "sub/deep/four.txt", "skip/five.py", "n.pyc"]:
-774 83 write(src + "/" + name, name)
-781 84 print(shutil.copytree(src, ROOT + "/dst"), tree(ROOT + "/dst"))
-800 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
-803 86 print(shutil.copytree(src, ROOT + "/dst", dirs_exist_ok=True))
-817 87 shutil.copytree(src, ROOT + "/some", ignore=shutil.ignore_patterns("*.pyc", "skip"))
-827 88 print(tree(ROOT + "/some"))
-836 89 shutil.copytree(ROOT + "/src/sub/deep", ROOT + "/by", copy_function=copy_there)
-843 90 if sys.platform != "win32":
-844 91 os.symlink("one.py", src + "/link")
-850 92 os.symlink("sub", src + "/linkdir")
-856 93 os.symlink("nowhere", src + "/dangling")
-862 94 shutil.copytree(src, ROOT + "/links", symlinks=True)
-870 95 print(sorted(os.listdir(ROOT + "/links")), os.readlink(ROOT + "/links/link"), os.path.islink(ROOT + "/links/linkdir"))
-897 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
-899 97 shutil.copytree(src, ROOT + "/links3", ignore_dangling_symlinks=True)
-907 98 print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
-927 99 try:
-930 100 shutil.rmtree(src + "/linkdir")
-l 928 935
-938 102 print("rmtree of a link", type(e).__name__)
-l 936 942
-943 99 try:
-944 103 attempt("rmtree of a file", lambda: removed(a))
-946 104 shutil.rmtree(src + "/linkdir", onexc=failed)
-951 105 shutil.rmtree(ROOT + "/links")
-957 106 print(sorted(os.listdir(src + "/sub")))
-971 108 print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
-990 109 print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
-1002 110 write(ROOT + "/moved.txt", "x")
-1005 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
-1008 112 print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
-1031 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
-1033 115 if sys.platform != "win32":
-1034 117 for name in ["a", "b/x", "b/y", "c/z", "d/in/w", "e"]:
-1043 118 write(ROOT + "/fixed/" + name, name)
-1049 119 for name in ["b", "d/in"]:
-1057 120 os.chmod(ROOT + "/fixed/" + name, 0o500)
-1064 121 write(ROOT + "/stuck/b/x", "x")
-1067 122 os.chmod(ROOT + "/stuck/b", 0o500)
-1072 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
-1076 124 if os.path.exists(ROOT + "/stuck"):
-1082 125 os.chmod(ROOT + "/stuck/b", 0o700)
-1088 126 told: list[str] = []
-1090 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
-1095 128 print(sorted(told))
-1105 129 if os.path.exists(ROOT + "/fixed"):
-1112 130 print(tree(ROOT + "/fixed"))
-1121 131 for name in ["b", "d/in"]:
-1131 132 if os.path.exists(ROOT + "/fixed/" + name):
-1137 133 os.chmod(ROOT + "/fixed/" + name, 0o700)
-1148 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
-1150 135 shutil.rmtree(ROOT + "/none", ignore_errors=True)
-1155 136 shutil.rmtree(ROOT + "/none", onexc=failed)
-1160 138 usage = shutil.disk_usage(ROOT)
-1165 139 print(usage.total >= usage.used > 0, usage.free > 0)
-1172 140 os.environ["COLUMNS"] = "33"
-1174 141 os.environ["LINES"] = "44"
-1177 142 print(shutil.get_terminal_size())
-1185 143 if sys.platform != "win32":
-1186 144 write(ROOT + "/bin/tool", "#!/bin/sh\n")
-1190 145 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
-1203 146 os.chmod(ROOT + "/bin/tool", 0o755)
-1209 147 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
-1245 148 print(shutil.which("no such tool"))
-1257 149 shutil.rmtree(ROOT)
-1262 150 print(os.path.exists(ROOT))
-f 503 1268 52 main
-1271 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
-1279 4 import os
-1281 5 import shutil
-1283 9 ROOT = "build/std_shutil.tmp"
-1284 153 main()
-f 1272 1286 1 <module>
-1289 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
+192 32 try:
+196 33 print(what, repr(f()).replace("\\\\", "/"))
+l 193 206
+210 35 print(what, type(e).__name__, str(e).replace("\\\\", "/").replace("\\", "/"))
+l 207 224
+225 32 try:
+f 184 226 31 attempt
+229 38 def copy_there(a: str, b: str) -> str:
+237 39 print("copying", a.replace(os.sep, "/"))
+241 40 return shutil.copyfile(a, b)
+f 230 248 38 copy_there
+251 43 def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+261 44 print("onexc", type(exc).__name__, path.replace(os.sep, "/"))
+f 253 267 43 failed
+270 47 def removed(path: str) -> str:
+277 48 shutil.rmtree(path)
+282 49 return "removed"
+f 271 283 47 removed
+285 66 attempt("same", lambda: shutil.copyfile(a, a))
+f 286 301 66 <lambda>
+308 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
+f 309 324 67 <lambda>
+328 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
+f 329 344 68 <lambda>
+351 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
+f 352 367 85 <lambda>
+374 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
+f 375 390 96 <lambda>
+397 103 attempt("rmtree of a file", lambda: removed(a))
+f 398 409 103 <lambda>
+416 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
+f 417 432 111 <lambda>
+436 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
+f 437 452 113 <lambda>
+456 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
+f 457 468 123 <lambda>
+472 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
+f 474 501 127 <lambda>
+508 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
+f 509 520 134 <lambda>
+525 52 def main() -> None:
+559 53 shutil.rmtree(ROOT, ignore_errors=True)
+564 54 a = ROOT + "/a.txt"
+567 55 write(a, "first\n" * 1000)
+571 56 print(shutil.copyfile(a, ROOT + "/b.txt"), os.path.getsize(ROOT + "/b.txt"))
+591 57 os.mkdir(ROOT + "/dir")
+597 58 print(shutil.copy(a, ROOT + "/dir").replace("\\", "/"), sorted(os.listdir(ROOT + "/dir")))
+627 59 os.utime(a, (1000000000, 1000000001.5))
+635 60 print(shutil.copy2(a, ROOT + "/c.txt"), os.stat(ROOT + "/c.txt").st_mtime)
+656 61 if sys.platform != "win32":
+657 62 os.chmod(a, 0o640)
+660 63 shutil.copymode(a, ROOT + "/b.txt")
+667 64 shutil.copystat(a, ROOT + "/c.txt")
+675 65 print(oct(os.stat(ROOT + "/b.txt").st_mode), oct(os.stat(ROOT + "/c.txt").st_mode))
+705 66 attempt("same", lambda: shutil.copyfile(a, a))
+707 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
+709 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
+711 69 write(ROOT + "/empty", "")
+715 70 print(shutil.copyfile(ROOT + "/empty", ROOT + "/empty2"), os.path.getsize(ROOT + "/empty2"))
+735 72 one = io.BytesIO(b"bytes" * 3)
+739 73 two = io.BytesIO()
+743 74 shutil.copyfileobj(one, two, 4)
+749 75 print(two.getvalue())
+753 76 text = io.StringIO("text" * 3)
+761 77 text2 = io.StringIO()
+769 78 shutil.copyfileobj(text, text2)
+776 79 print(text2.getvalue())
+782 81 src = ROOT + "/src"
+787 82 for name in ["one.py", "two.txt", "sub/three.py", "sub/deep/four.txt", "skip/five.py", "n.pyc"]:
+797 83 write(src + "/" + name, name)
+804 84 print(shutil.copytree(src, ROOT + "/dst"), tree(ROOT + "/dst"))
+823 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
+826 86 print(shutil.copytree(src, ROOT + "/dst", dirs_exist_ok=True))
+840 87 shutil.copytree(src, ROOT + "/some", ignore=shutil.ignore_patterns("*.pyc", "skip"))
+850 88 print(tree(ROOT + "/some"))
+859 89 shutil.copytree(ROOT + "/src/sub/deep", ROOT + "/by", copy_function=copy_there)
+866 90 if sys.platform != "win32":
+867 91 os.symlink("one.py", src + "/link")
+873 92 os.symlink("sub", src + "/linkdir")
+879 93 os.symlink("nowhere", src + "/dangling")
+885 94 shutil.copytree(src, ROOT + "/links", symlinks=True)
+893 95 print(sorted(os.listdir(ROOT + "/links")), os.readlink(ROOT + "/links/link"), os.path.islink(ROOT + "/links/linkdir"))
+920 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
+922 97 shutil.copytree(src, ROOT + "/links3", ignore_dangling_symlinks=True)
+930 98 print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
+950 99 try:
+953 100 shutil.rmtree(src + "/linkdir")
+l 951 958
+961 102 print("rmtree of a link", type(e).__name__)
+l 959 965
+966 99 try:
+967 103 attempt("rmtree of a file", lambda: removed(a))
+969 104 shutil.rmtree(src + "/linkdir", onexc=failed)
+974 105 shutil.rmtree(ROOT + "/links")
+980 106 print(sorted(os.listdir(src + "/sub")))
+994 108 print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
+1013 109 print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
+1025 110 write(ROOT + "/moved.txt", "x")
+1028 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
+1031 112 print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
+1054 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
+1056 115 if sys.platform != "win32":
+1057 117 for name in ["a", "b/x", "b/y", "c/z", "d/in/w", "e"]:
+1066 118 write(ROOT + "/fixed/" + name, name)
+1072 119 for name in ["b", "d/in"]:
+1080 120 os.chmod(ROOT + "/fixed/" + name, 0o500)
+1087 121 write(ROOT + "/stuck/b/x", "x")
+1090 122 os.chmod(ROOT + "/stuck/b", 0o500)
+1095 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
+1099 124 if os.path.exists(ROOT + "/stuck"):
+1105 125 os.chmod(ROOT + "/stuck/b", 0o700)
+1111 126 told: list[str] = []
+1113 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
+1118 128 print(sorted(told))
+1128 129 if os.path.exists(ROOT + "/fixed"):
+1135 130 print(tree(ROOT + "/fixed"))
+1144 131 for name in ["b", "d/in"]:
+1154 132 if os.path.exists(ROOT + "/fixed/" + name):
+1160 133 os.chmod(ROOT + "/fixed/" + name, 0o700)
+1171 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
+1173 135 shutil.rmtree(ROOT + "/none", ignore_errors=True)
+1178 136 shutil.rmtree(ROOT + "/none", onexc=failed)
+1183 138 usage = shutil.disk_usage(ROOT)
+1188 139 print(usage.total >= usage.used > 0, usage.free > 0)
+1195 140 os.environ["COLUMNS"] = "33"
+1197 141 os.environ["LINES"] = "44"
+1200 142 print(shutil.get_terminal_size())
+1208 143 if sys.platform != "win32":
+1209 144 write(ROOT + "/bin/tool", "#!/bin/sh\n")
+1213 145 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
+1226 146 os.chmod(ROOT + "/bin/tool", 0o755)
+1232 147 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
+1268 148 print(shutil.which("no such tool"))
+1280 149 shutil.rmtree(ROOT)
+1285 150 print(os.path.exists(ROOT))
+f 526 1291 52 main
+1294 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
+1302 4 import os
+1304 5 import shutil
+1306 9 ROOT = "build/std_shutil.tmp"
+1307 153 main()
+f 1295 1309 1 <module>
+1312 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""

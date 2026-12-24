@@ -149,7 +149,7 @@ void none_again()
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
     n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 1));
     snakehead::fn<void()> clear = clear_closure_0{n};
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, clear);
     if (n->value != nullptr) {
@@ -170,7 +170,14 @@ void none_again()
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 SNK_FRAME(void);
-                snakehead::print("AttributeError:", snakehead::exception_str(e));
+                // L45: print("AttributeError:", e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                SNK_CHECK(45);
+                snakehead::shadow::safe_point();
+                snakehead::print("AttributeError:", tmp_1);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 SNK_CHECK(45);
                 snakehead::shadow::safe_point();
             }));
@@ -201,7 +208,7 @@ void subclass_again()
     m->value = snakehead::stored<Node*>(m, big_1);
     SNK_CHECK(49);
     snakehead::fn<void()> clear = clear_closure_1{m};
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, clear);
     if (snakehead::is<Big>(m->value)) {
@@ -224,7 +231,14 @@ void subclass_again()
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 SNK_FRAME(void);
-                snakehead::print("AttributeError:", snakehead::exception_str(e));
+                // L61: print("AttributeError:", e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                SNK_CHECK(61);
+                snakehead::shadow::safe_point();
+                snakehead::print("AttributeError:", tmp_1);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 SNK_CHECK(61);
                 snakehead::shadow::safe_point();
             }));
@@ -312,7 +326,10 @@ void loop_before_def()
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("AttributeError:", snakehead::exception_str(e));
+                    // L85: print("AttributeError:", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(85);
+                    snakehead::print("AttributeError:", tmp_1);
                     SNK_CHECK(85);
                 }));
             SNK_PASS
@@ -369,7 +386,10 @@ void loop_before_def_subclass()
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("AttributeError:", snakehead::exception_str(e));
+                    // L101: print("AttributeError:", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(101);
+                    snakehead::print("AttributeError:", tmp_1);
                     SNK_CHECK(101);
                 }));
             SNK_PASS

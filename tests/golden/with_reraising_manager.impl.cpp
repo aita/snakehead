@@ -33,7 +33,14 @@ bool _contextmanager_logged::body_1(snakehead::str& out)
             // L36: except ValueError as e:
             e = snakehead::take_raised<snakehead::ValueError>();
             snakehead::generator_handle(this, e, hprev_2);
-            snakehead::print("value", snakehead::exception_str(e));
+            // L37: print("value", e)
+            tmp_1 = snakehead::exception_str(e);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 37);
+                tstate_1 = 0;
+                return false;
+            }
+            snakehead::print("value", tmp_1);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 37);
                 tstate_1 = 0;
@@ -171,6 +178,7 @@ void _contextmanager_logged::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->name);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -391,7 +399,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::fn<snakehead::Int(snakehead::Int)>);
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::str);
     snakehead::str a_1 = ::snk::with_reraising_manager::a(std::variant<snakehead::Int,
                                                           snakehead::str>{std::in_place_index<0>, 1},
                                                           1);
@@ -471,8 +479,15 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_repr(e),
-                                     snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+                    // L62: print(repr(e), repr(e.__cause__))
+                    snakehead::str tmp_1 = snakehead::exception_repr(e);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+                    SNK_CHECK(62);
+                    snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+                    SNK_CHECK(62);
+                    snakehead::print(tmp_1, tmp_2);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+                    snakehead::shadow::unroot<10>(snk_roots_);
                     SNK_CHECK(62);
                 }));
             SNK_PASS

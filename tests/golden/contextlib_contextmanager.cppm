@@ -88,6 +88,7 @@ struct _contextmanager_swallow final : snakehead::Generator<snakehead::NoneType,
     static constexpr bool holds_exc = true;
     snakehead::tuple_of<snakehead::str> kinds;
     snakehead::KeyError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -120,6 +121,7 @@ struct _contextmanager_reraise final : snakehead::Generator<snakehead::Int, snak
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     snakehead::ValueError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -614,6 +616,7 @@ struct _contextmanager_captured_gen final : snakehead::Generator<snakehead::str,
     snakehead::str prefix;
     snakehead::Int n;
     snakehead::KeyError* e = nullptr;
+    snakehead::str tmp_1;
     snakehead::str value_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

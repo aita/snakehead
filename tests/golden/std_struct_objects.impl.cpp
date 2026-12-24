@@ -164,7 +164,8 @@ void t(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a, snakehead::
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(f), decltype(_dyn_a), decltype(_dyn_k), snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, _dyn_a);
     snakehead::shadow::root<2>(snk_roots_, _dyn_k);
@@ -203,8 +204,19 @@ void t(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a, snakehead::
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L35: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_4);
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
@@ -666,7 +678,10 @@ void resized()
                         },
                         snakehead::except<snakehead::BufferError>([&](snakehead::BufferError* e) {
                             SNK_FRAME(void);
-                            snakehead::print("BufferError", snakehead::exception_str(e));
+                            // L88: print("BufferError", e)
+                            snakehead::str tmp_5 = snakehead::exception_str(e);
+                            SNK_CHECK(88);
+                            snakehead::print("BufferError", tmp_5);
                             SNK_CHECK(88);
                         }));
                     snakehead::shadow::unroot<5>(snk_roots_);

@@ -29,7 +29,8 @@ snakehead::str tried(snakehead::bytes data)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(data), snakehead::str, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(data), snakehead::str, snakehead::bytes, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -49,8 +50,20 @@ snakehead::str tried(snakehead::bytes data)
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::_zstd::ZstdError>([&](::snk::_zstd::ZstdError* e) {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), " ", snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L14: return f"{type(e).__name__} {e}"
+            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(14);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::format(tmp_1, " ", tmp_2));
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -67,7 +80,7 @@ void options(snakehead::dict<snakehead::Int, snakehead::Int> given)
     SNK_ROOTS(depth_.context(), decltype(given), snakehead::list<std::pair<snakehead::Int,
               snakehead::Int>>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, snakehead::bytes,
-              ::snk::_zstd::FrameInfo*, snakehead::bytes);
+              ::snk::_zstd::FrameInfo*, snakehead::bytes, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, given);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_14);
     {
@@ -129,9 +142,20 @@ void options(snakehead::dict<snakehead::Int, snakehead::Int> given)
         },
         snakehead::except_as<snakehead::Exception, ::snk::_zstd::ZstdError, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            snakehead::print(numbers, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            // L24: print(numbers, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            snakehead::print(numbers, snk_u, tmp_1);
             snakehead::shadow::root<4>(snk_roots_, numbers);
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }));
@@ -152,7 +176,7 @@ void dictionaries(::snk::random::Random* rng)
               snakehead::Int, snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, ::snk::_zstd::ZstdDict*, snakehead::str, snakehead::bytes,
               ::snk::_zstd::ZstdDict*, snakehead::bytes, snakehead::bytes,
-              ::snk::_zstd::ZstdCompressor*, snakehead::bytes, snakehead::bytes);
+              ::snk::_zstd::ZstdCompressor*, snakehead::bytes, snakehead::bytes, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, rng);
     snakehead::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;
     snakehead::shadow::root<1>(snk_roots_, zstdcompressor_obj);
@@ -447,8 +471,14 @@ void dictionaries(::snk::random::Random* rng)
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::_zstd::ZstdError, snakehead::ValueError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L72: print(turn, type(e).__name__, e)
+                    snakehead::str snk_u_9 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<27>(snk_roots_, snk_u_9);
+                    snakehead::str tmp_6 = snakehead::exception_str(e);
+                    SNK_CHECK(72);
+                    snakehead::print(turn, snk_u_9, tmp_6);
+                    snakehead::shadow::root<27>(snk_roots_, snk_u_9);
+                    snakehead::shadow::unroot<27>(snk_roots_);
                     SNK_CHECK(72);
                 }));
             SNK_PASS
@@ -486,7 +516,7 @@ void main()
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, ::snk::_zstd::Strategy, snakehead::dict<snakehead::Int,
               snakehead::Int>, snakehead::bytes, snakehead::Any, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes);
+              snakehead::bytes, snakehead::str, snakehead::str);
     snakehead::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;
     snakehead::shadow::root<0>(snk_roots_, zstdcompressor_obj);
     snakehead::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj;
@@ -1056,6 +1086,7 @@ void main()
                                 bool snk_h_print_arg1_145_20 = d->needs_input;
                                 bool snk_h_print_arg2_145_20 = d->eof;
                                 snakehead::str snk_h_print_text0_145_20 = snakehead::exception_str(e);
+                                SNK_CHECK(145);
                                 snakehead::print(snk_h_print_text0_145_20, snk_h_print_arg1_145_20,
                                                  snk_h_print_arg2_145_20);
                                 SNK_CHECK(145);
@@ -1135,8 +1166,14 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::_zstd::ZstdError, snakehead::ValueError, snakehead::EOFError, snakehead::TypeError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    // L168: print(turn, type(e).__name__, e)
+                    snakehead::str snk_u_12 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<69>(snk_roots_, snk_u_12);
+                    snakehead::str tmp_6 = snakehead::exception_str(e);
+                    SNK_CHECK(168);
+                    snakehead::print(turn, snk_u_12, tmp_6);
+                    snakehead::shadow::root<69>(snk_roots_, snk_u_12);
+                    snakehead::shadow::unroot<69>(snk_roots_);
                     SNK_CHECK(168);
                 }));
             SNK_PASS
@@ -1154,7 +1191,14 @@ void main()
         },
         snakehead::except<::snk::_zstd::ZstdError>([&](::snk::_zstd::ZstdError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L172: print(e)
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<70>(snk_roots_, tmp_7);
+            SNK_CHECK(172);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_7);
+            snakehead::shadow::root<70>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<70>(snk_roots_);
             SNK_CHECK(172);
             snakehead::shadow::safe_point();
         }));

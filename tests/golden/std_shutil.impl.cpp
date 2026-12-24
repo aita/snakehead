@@ -185,7 +185,8 @@ void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f)
     static constexpr snakehead::Function fn_{"attempt", "std_shutil.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::try_(
@@ -205,9 +206,19 @@ void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f)
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
             SNK_FRAME(void);
-            snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e).replace("\\\\", "/").replace("\\", "/"));
+            // L35: print(what, type(e).__name__, str(e).replace("\\\\", "/").replace("\\", "/"))
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, snk_u, tmp_1.replace("\\\\", "/").replace("\\", "/"));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
@@ -464,16 +475,28 @@ void lambda_closure_9::operator()(snakehead::fn<void(snakehead::str)> function, 
     static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 127};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(function), decltype(path), decltype(e));
+    // L127: told.append(f"{path} {type(e).__name__} {e}"))
+    SNK_ROOTS(depth_.context(), decltype(function), decltype(path), decltype(e), snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, function);
     snakehead::shadow::root<1>(snk_roots_, path);
     snakehead::shadow::root<2>(snk_roots_, e);
-    told.append(snakehead::format(path, " ", snakehead::type_attr_name(snakehead::type_of(e)), " ",
-                                  snakehead::exception_str(e)));
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::exception_str(e);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::shadow::root<2>(snk_roots_, e);
-    snakehead::shadow::root<1>(snk_roots_, path);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(127);
+    snakehead::shadow::safe_point();
+    told.append(snakehead::format(path, " ", tmp_1, " ", tmp_2));
+    snakehead::shadow::root<1>(snk_roots_, path);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

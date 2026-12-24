@@ -805,7 +805,7 @@ void snk_h_top()
               snakehead::shadow::ErasedWide, std::variant<snakehead::Int, snakehead::str,
               std::monostate>, snakehead::str, snakehead::shadow::ErasedWide, Tag*, Tag*, Tag*,
               Bird*, Tag*, Tag*, Tag*, Tag*, Tag*, Tag*, snakehead::str, Tag*, Tag*, Problem*,
-              Named*, snakehead::shadow::ErasedWide, Problem*, Problem*, Problem*);
+              Named*, snakehead::shadow::ErasedWide, Problem*, Problem*);
     snakehead::shadow::root<0>(snk_roots_, tag_1);
     Text* text_1 = snakehead::init_rooted(snakehead::make<Text>(), "t", nullptr, 5);
     snakehead::shadow::root<1>(snk_roots_, text_1);
@@ -981,12 +981,11 @@ void snk_h_top()
             Problem* p_1 = ::snk::class_make_types::p;
             snakehead::shadow::root<25>(snk_roots_, p_1);
             Problem* of_1 = p_1->of("x");
-            snakehead::shadow::root<26>(snk_roots_, of_1);
             snakehead::shadow::unroot<25>(snk_roots_);
             SNK_CHECK(85);
-            snakehead::print(snakehead::exception_repr(of_1));
-            snakehead::shadow::root<26>(snk_roots_, of_1);
-            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::str tmp_1 = snakehead::exception_repr(of_1);
+            SNK_CHECK(85);
+            snakehead::print(tmp_1);
             SNK_CHECK(85);
         }
     }

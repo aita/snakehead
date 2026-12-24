@@ -358,6 +358,7 @@ void loops(snakehead::str path)
             snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg2_43_8);
             snakehead::str snk_h_print_text1_43_8 = snakehead::exception_str(e);
             snakehead::shadow::root<18>(snk_roots_, snk_h_print_text1_43_8);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
             snakehead::print("raised", snk_h_print_text1_43_8, snk_h_print_arg2_43_8);
             snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg2_43_8);
@@ -1219,6 +1220,7 @@ void statements(snakehead::str path)
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_68_8);
             snakehead::str snk_h_print_text1_68_8 = snakehead::exception_str(e);
             snakehead::shadow::root<25>(snk_roots_, snk_h_print_text1_68_8);
+            SNK_CHECK(68);
             snakehead::shadow::safe_point();
             snakehead::print("argument", snk_h_print_text1_68_8, snk_h_print_arg2_68_8);
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_68_8);
@@ -1265,6 +1267,7 @@ void statements(snakehead::str path)
             snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg2_72_8);
             snakehead::str snk_h_print_text1_72_8 = snakehead::exception_str(e);
             snakehead::shadow::root<28>(snk_roots_, snk_h_print_text1_72_8);
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
             snakehead::print("method", snk_h_print_text1_72_8, snk_h_print_arg2_72_8);
             snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg2_72_8);

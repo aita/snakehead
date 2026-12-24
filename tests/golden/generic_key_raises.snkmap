@@ -42,27 +42,27 @@ f 69 96 32 quiet
 123 45 try:
 127 46 print(quiet(Key(n)))
 l 124 131
-134 48 print("passed on", e)
-l 132 136
-137 45 try:
-140 49 d = {Key(3): 1}
-144 50 s = {Key(1), Key(2)}
-148 51 for n in (1, 3, 4):
-156 52 try:
-160 53 print(holds(d, Key(n)))
-l 157 164
-167 55 print("overflow", e)
-l 165 169
-172 57 print("key", e)
-l 170 174
-175 52 try:
-176 58 try:
-180 59 print(member(s, Key(n)))
-l 177 184
-187 61 print("key", e)
-l 185 189
-192 63 print("overflow", e)
-l 190 194
-195 58 try:
-201 64 print(holds({"a": 1}, "a"))
-f 100 206 43 main
+135 48 print("passed on", e)
+l 132 139
+140 45 try:
+143 49 d = {Key(3): 1}
+147 50 s = {Key(1), Key(2)}
+151 51 for n in (1, 3, 4):
+159 52 try:
+163 53 print(holds(d, Key(n)))
+l 160 167
+171 55 print("overflow", e)
+l 168 175
+179 57 print("key", e)
+l 176 183
+184 52 try:
+185 58 try:
+189 59 print(member(s, Key(n)))
+l 186 193
+197 61 print("key", e)
+l 194 201
+205 63 print("overflow", e)
+l 202 209
+210 58 try:
+216 64 print(holds({"a": 1}, "a"))
+f 100 221 43 main

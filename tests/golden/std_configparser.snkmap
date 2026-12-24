@@ -5927,107 +5927,107 @@ file std_configparser.impl.cpp std_configparser.py
 l 439 473
 476 62 print(e)
 l 474 478
-481 64 print("KeyError", e)
-l 479 483
-484 52 try:
-f 50 487 34 basics
-490 67 def edit() -> None:
-501 68 c = ConfigParser()
-515 69 c["a"] = {"x": "1", "Y": "two"}
-518 70 c["DEFAULT"] = {"d": "0"}
-520 71 c.add_section("b")
-522 72 c.set("b", "k", "v%%")
-526 73 c["b"]["z"] = "%(k)s!"
-534 74 print(c.sections(), c.items("b"), c["b"]["z"])
-556 75 del c["b"]["z"]
-563 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
-575 77 c.write(sys.stdout)
-580 78 c.write(sys.stdout, space_around_delimiters=False)
-584 79 del c["b"]
-587 80 print(c.sections(), c.popitem(), c.sections())
-599 81 for k in range(4):
-605 82 try:
-608 83 if k == 0:
-609 84 c.add_section("DEFAULT")
-611 85 elif k == 1:
-612 86 c.add_section("q")
-614 87 c.add_section("q")
-616 88 elif k == 2:
-617 89 c.set("q", "bad", "100%")
-623 91 c.set("nosection", "a", "b")
-l 606 629
-633 93 print(type(e).__name__, e)
-l 630 653
-654 82 try:
-f 491 657 67 edit
-660 96 def errors() -> None:
-667 97 for text in ["x = 1\n", "[a]\nnovalue\nother\n", "[a]\n[a]\n", "[a]\nx=1\nX=2\n", "[a]\n= 3\n",
-687 99 c = ConfigParser()
-700 100 try:
-703 101 c.read_string(text)
-706 102 print(c["a"]["x"])
-l 701 714
-717 104 print(type(e).__name__, e)
-l 715 719
-720 100 try:
-f 661 723 96 errors
-726 112 def options() -> None:
-746 113 e = ConfigParser(interpolation=ExtendedInterpolation())
-760 114 e.read_string("[a]\nx = 1\ny = ${x}2\nz = ${b:w}-$$-${y}\n[b]\nw = ${a:x}${v}\nv = 9\nbad = ${c:d}\n")
-764 115 print(e["a"]["y"], e["a"]["z"], e["b"]["w"])
-788 116 try:
-792 117 e["b"]["bad"]
-l 789 798
-801 119 print(err)
-l 799 804
-805 116 try:
-806 120 r = RawConfigParser(allow_no_value=True, delimiters=("=",), inline_comment_prefixes=("#",), strict=False,
-820 122 r.read_string("[a]\nflag\nk: v = 1 # note\nx=%(k)s\nx=2\n\n  not a continuation\n")
-825 123 print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"), "flag" in r["a"])
-862 124 r.write(sys.stdout)
-867 125 n = ConfigParser(interpolation=None, default_section="common")
-879 126 n.read_string("[common]\nq = 1\n[s]\nr = %(q)s\n")
-896 127 print(n["s"]["r"], n["s"]["q"], list(n))
-936 128 k = KeepCase()
-947 129 k.read_string("[S]\nKey = V\n")
-950 130 print(k.options("S"), k["S"]["Key"], k.has_option("S", "key"))
-970 131 d = ConfigParser(defaults={"A": "1"}, comment_prefixes=("//",))
-984 132 d.read_string("// c\n[s]\n# not = comment\n")
-987 133 print(d.items("s"), d.items("DEFAULT"))
-f 727 1003 112 options
-1006 136 def files() -> None:
-1022 137 with open(INI, "w") as f:
-1048 138 f.write("[f]\nk = v\n")
-l 1044 1050
-1051 137 with open(INI, "w") as f:
-1052 139 c = configparser.ConfigParser()
-1067 140 print(c.read(["std_configparser.missing", INI]), c["f"]["k"])
-1084 141 d = ConfigParser()
-1100 142 with open(INI) as f:
-1122 143 d.read_file(f)
-l 1118 1126
-1127 142 with open(INI) as f:
-1128 144 print(d.sections())
-1133 145 with open(OUT, "w") as f:
-1155 146 d.write(f)
-l 1151 1157
-1158 145 with open(OUT, "w") as f:
-1161 147 with open(OUT) as f:
-1184 148 print(repr(f.read()))
-l 1179 1193
-1194 147 with open(OUT) as f:
-f 1007 1195 136 files
-1198 2 import configparser
-1207 3 import os
-1209 8 TEXT = """
-1211 30 INI = "build/std_configparser.ini"
-1212 31 OUT = "build/std_configparser.out.ini"
-1213 151 basics()
-1215 152 edit()
-1217 153 errors()
-1219 154 options()
-1221 155 files()
-1223 156 os.remove(INI)
-1226 157 os.remove(OUT)
-f 1199 1229 1 <module>
-1232 2 import configparser
+482 64 print("KeyError", e)
+l 479 486
+487 52 try:
+f 50 490 34 basics
+493 67 def edit() -> None:
+504 68 c = ConfigParser()
+518 69 c["a"] = {"x": "1", "Y": "two"}
+521 70 c["DEFAULT"] = {"d": "0"}
+523 71 c.add_section("b")
+525 72 c.set("b", "k", "v%%")
+529 73 c["b"]["z"] = "%(k)s!"
+537 74 print(c.sections(), c.items("b"), c["b"]["z"])
+559 75 del c["b"]["z"]
+566 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
+578 77 c.write(sys.stdout)
+583 78 c.write(sys.stdout, space_around_delimiters=False)
+587 79 del c["b"]
+590 80 print(c.sections(), c.popitem(), c.sections())
+602 81 for k in range(4):
+608 82 try:
+611 83 if k == 0:
+612 84 c.add_section("DEFAULT")
+614 85 elif k == 1:
+615 86 c.add_section("q")
+617 87 c.add_section("q")
+619 88 elif k == 2:
+620 89 c.set("q", "bad", "100%")
+626 91 c.set("nosection", "a", "b")
+l 609 632
+636 93 print(type(e).__name__, e)
+l 633 657
+658 82 try:
+f 494 661 67 edit
+664 96 def errors() -> None:
+671 97 for text in ["x = 1\n", "[a]\nnovalue\nother\n", "[a]\n[a]\n", "[a]\nx=1\nX=2\n", "[a]\n= 3\n",
+691 99 c = ConfigParser()
+704 100 try:
+707 101 c.read_string(text)
+710 102 print(c["a"]["x"])
+l 705 718
+721 104 print(type(e).__name__, e)
+l 719 723
+724 100 try:
+f 665 727 96 errors
+730 112 def options() -> None:
+750 113 e = ConfigParser(interpolation=ExtendedInterpolation())
+764 114 e.read_string("[a]\nx = 1\ny = ${x}2\nz = ${b:w}-$$-${y}\n[b]\nw = ${a:x}${v}\nv = 9\nbad = ${c:d}\n")
+768 115 print(e["a"]["y"], e["a"]["z"], e["b"]["w"])
+792 116 try:
+796 117 e["b"]["bad"]
+l 793 802
+805 119 print(err)
+l 803 808
+809 116 try:
+810 120 r = RawConfigParser(allow_no_value=True, delimiters=("=",), inline_comment_prefixes=("#",), strict=False,
+824 122 r.read_string("[a]\nflag\nk: v = 1 # note\nx=%(k)s\nx=2\n\n  not a continuation\n")
+829 123 print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"), "flag" in r["a"])
+866 124 r.write(sys.stdout)
+871 125 n = ConfigParser(interpolation=None, default_section="common")
+883 126 n.read_string("[common]\nq = 1\n[s]\nr = %(q)s\n")
+900 127 print(n["s"]["r"], n["s"]["q"], list(n))
+940 128 k = KeepCase()
+951 129 k.read_string("[S]\nKey = V\n")
+954 130 print(k.options("S"), k["S"]["Key"], k.has_option("S", "key"))
+974 131 d = ConfigParser(defaults={"A": "1"}, comment_prefixes=("//",))
+988 132 d.read_string("// c\n[s]\n# not = comment\n")
+991 133 print(d.items("s"), d.items("DEFAULT"))
+f 731 1007 112 options
+1010 136 def files() -> None:
+1026 137 with open(INI, "w") as f:
+1052 138 f.write("[f]\nk = v\n")
+l 1048 1054
+1055 137 with open(INI, "w") as f:
+1056 139 c = configparser.ConfigParser()
+1071 140 print(c.read(["std_configparser.missing", INI]), c["f"]["k"])
+1088 141 d = ConfigParser()
+1104 142 with open(INI) as f:
+1126 143 d.read_file(f)
+l 1122 1130
+1131 142 with open(INI) as f:
+1132 144 print(d.sections())
+1137 145 with open(OUT, "w") as f:
+1159 146 d.write(f)
+l 1155 1161
+1162 145 with open(OUT, "w") as f:
+1165 147 with open(OUT) as f:
+1188 148 print(repr(f.read()))
+l 1183 1197
+1198 147 with open(OUT) as f:
+f 1011 1199 136 files
+1202 2 import configparser
+1211 3 import os
+1213 8 TEXT = """
+1215 30 INI = "build/std_configparser.ini"
+1216 31 OUT = "build/std_configparser.out.ini"
+1217 151 basics()
+1219 152 edit()
+1221 153 errors()
+1223 154 options()
+1225 155 files()
+1227 156 os.remove(INI)
+1230 157 os.remove(OUT)
+f 1203 1233 1 <module>
+1236 2 import configparser

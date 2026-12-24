@@ -272,77 +272,77 @@ f 48 60 18 __eq__
 g 76
 g 82
 97 36 def attempt(k: int, key: Key) -> str:
-110 37 try:
-113 38 if k == 0:
-115 39 return str(D[key])
-129 40 if k == 1:
-130 41 D[key] = 1
-132 42 elif k == 2:
-134 43 return str(D.get(key))
-146 44 elif k == 3:
-148 45 return str(key in D)
-155 46 elif k == 4:
-157 47 return str(D.pop(key, -1))
-170 48 elif k == 5:
-171 49 del D[key]
-175 50 elif k == 6:
-177 51 return str(D.setdefault(key, 5))
-190 52 elif k == 7:
-192 53 D[key] += 1
-198 54 elif k == 8:
-200 55 D.update({key: 3})
-206 56 elif k == 9:
-208 57 return str(D.pop(key, None))
-221 58 return "done"
-l 111 222
-224 60 return f"{type(e).__name__} {e}"
-l 223 227
-228 37 try:
-f 98 230 36 attempt
-233 63 def fail(start: Event, out: list[str]) -> None:
-242 64 start.wait()
-246 65 seen: dict[str, int] = {}
-248 66 for _ in range(60):
-254 67 for k in range(10):
-260 68 for bad in ("hash", "eq"):
-268 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
-277 70 seen[r] = seen.get(r, 0) + 1
-284 71 out.extend(sorted(seen))
-f 234 288 63 fail
-291 74 def work(start: Event, first: int, out: list[str]) -> None:
-302 75 start.wait()
-306 76 wrong = 0
-307 77 for i in range(1500):
-313 78 k = Key(first + i % 40 * 8 + 1)
-317 79 D[k] = i
-319 80 T[Pair(k.n, 2)] = str(i)
-324 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
-339 82 wrong += 1
-341 83 if i % 3 == 0:
-344 84 if D.pop(Key(k.n), -1) != i:
-348 85 wrong += 1
-350 86 del T[Pair(k.n, 2)]
-358 87 out.append(str(wrong))
-f 293 361 74 work
-364 90 def main() -> None:
-369 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
-372 92 T[0] = "zero"
-384 93 start = Event()
-387 94 outs: list[list[str]] = [[] for _ in range(4)]
-399 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
-438 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
-480 97 for t in ts:
-485 98 t.start()
-488 99 start.set()
-491 100 for t in ts:
-496 101 t.join()
-501 102 for line in outs[0]:
-511 103 print(line)
-517 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
-f 365 542 90 main
-545 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
-552 32 D: dict[Key, int] = {}
-556 33 T: dict[int | Pair, str] = {}
-561 107 main()
-f 546 563 1 <module>
-566 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+111 37 try:
+114 38 if k == 0:
+116 39 return str(D[key])
+130 40 if k == 1:
+131 41 D[key] = 1
+133 42 elif k == 2:
+135 43 return str(D.get(key))
+147 44 elif k == 3:
+149 45 return str(key in D)
+156 46 elif k == 4:
+158 47 return str(D.pop(key, -1))
+171 48 elif k == 5:
+172 49 del D[key]
+176 50 elif k == 6:
+178 51 return str(D.setdefault(key, 5))
+191 52 elif k == 7:
+193 53 D[key] += 1
+199 54 elif k == 8:
+201 55 D.update({key: 3})
+207 56 elif k == 9:
+209 57 return str(D.pop(key, None))
+222 58 return "done"
+l 112 223
+227 60 return f"{type(e).__name__} {e}"
+l 224 240
+241 37 try:
+f 98 243 36 attempt
+246 63 def fail(start: Event, out: list[str]) -> None:
+255 64 start.wait()
+259 65 seen: dict[str, int] = {}
+261 66 for _ in range(60):
+267 67 for k in range(10):
+273 68 for bad in ("hash", "eq"):
+281 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
+290 70 seen[r] = seen.get(r, 0) + 1
+297 71 out.extend(sorted(seen))
+f 247 301 63 fail
+304 74 def work(start: Event, first: int, out: list[str]) -> None:
+315 75 start.wait()
+319 76 wrong = 0
+320 77 for i in range(1500):
+326 78 k = Key(first + i % 40 * 8 + 1)
+330 79 D[k] = i
+332 80 T[Pair(k.n, 2)] = str(i)
+337 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
+352 82 wrong += 1
+354 83 if i % 3 == 0:
+357 84 if D.pop(Key(k.n), -1) != i:
+361 85 wrong += 1
+363 86 del T[Pair(k.n, 2)]
+371 87 out.append(str(wrong))
+f 306 374 74 work
+377 90 def main() -> None:
+382 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
+385 92 T[0] = "zero"
+397 93 start = Event()
+400 94 outs: list[list[str]] = [[] for _ in range(4)]
+412 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+451 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+493 97 for t in ts:
+498 98 t.start()
+501 99 start.set()
+504 100 for t in ts:
+509 101 t.join()
+514 102 for line in outs[0]:
+524 103 print(line)
+530 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+f 378 555 90 main
+558 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+565 32 D: dict[Key, int] = {}
+569 33 T: dict[int | Pair, str] = {}
+574 107 main()
+f 559 576 1 <module>
+579 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the

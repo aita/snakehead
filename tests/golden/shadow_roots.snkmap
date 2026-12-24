@@ -134,191 +134,191 @@ l 737 748
 759 110 raise ValueError("v" + str(i))
 l 756 761
 765 112 total += churn(2) + len(str(v))
-l 762 770
-774 114 total += churn(1)
-l 771 777
-778 109 try:
-779 115 total += len(e.tag)
-l 749 780
-781 105 try:
-784 116 return total
-f 723 785 102 excepts
-788 119 def calls() -> int:
-793 120 total = 0
-797 121 for i in range(300):
-804 122 total += both([i, i, i], made(i))
-812 123 total += both(made(i), made(i + 1))
-822 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
-832 125 return total
-f 789 833 119 calls
-836 128 def big(i: int) -> int:
-843 129 churn(1)
-846 130 return 3 ** 70 + i
-f 837 849 128 big
-852 133 def bigints() -> int:
-857 134 total = 0
-859 135 for i in range(200):
-865 136 x = 2 ** 100 + i
-870 137 y = big(i)
-873 138 churn(2)
-876 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
-887 140 return total
-f 853 888 133 bigints
-891 143 def dead(n: int, first: Resource) -> int:
-896 145 total = len(first.name)
-903 146 before = made(n)
-907 147 total += len(before)
-919 148 for i in range(n):
-943 149 a = made(i)
-946 150 if i % 3 == 0:
-947 151 total += len(a)
-948 152 continue
-950 153 b = a
-952 154 a = made(i + 1)
-955 155 total += both(a, b)
-958 156 churn(1)
-960 157 c = b if i % 2 == 0 else a
-965 158 total += churn(1) + len(c)
-974 148 for i in range(n):
-978 149 a = made(i)
-981 150 if i % 3 == 0:
-982 151 total += len(a)
-983 152 continue
-985 153 b = a
-987 154 a = made(i + 1)
-991 155 total += both(a, b)
-994 156 churn(1)
-996 157 c = b if i % 2 == 0 else a
-1001 158 total += churn(1) + len(c)
-1008 159 before = made(2)
-1010 160 churn(3)
-1012 161 return total + len(before)
-f 892 1013 143 dead
-1016 189 def nested(q: Quiet, m: Mgr, flag: bool) -> str:
-1022 190 t = 0
-1027 191 if flag:
-1028 192 with q:
-1029 193 t = 1
-l 1028 1030
-1031 192 with q:
-1034 194 with m as r:
-1037 195 churn(20 + t)
-1040 196 return r.name
-l 1034 1041
-1042 194 with m as r:
-f 1017 1044 189 nested
-1047 211 def text_first(q: Quiet, m: Mgr, flag: bool) -> str:
-1053 212 out = ""
-1060 213 if flag:
-1061 214 with q as x:
-1063 215 out = x
-l 1061 1064
-1065 214 with q as x:
-1068 216 with m as r:
-1071 217 churn(20)
-1074 218 return out + r.name
-l 1068 1076
-1077 216 with m as r:
-f 1048 1079 211 text_first
-1082 221 def replaced() -> str:
-1093 222 m = Named("first" + str(1))
-1098 223 with m as n:
-1104 224 m = Named("second")
-1107 225 churn(20)
-1109 226 out = n
-l 1101 1110
-1112 223 with m as n:
-1113 227 return out + m.name
-f 1083 1114 221 replaced
-1117 241 def fresh(k: int) -> list[str]:
-1122 242 return ["item" + str(k + i) for i in range(6)]
-f 1118 1134 241 fresh
-1137 245 def local() -> str:
-1145 246 q = fresh(0)
-1149 247 out = ""
-1152 248 for e in q:
-1159 249 q = ["other"]
-1160 250 churn(3)
-1162 251 out += e
-1169 252 return out + q[0]
-f 1138 1173 245 local
-1175 258 def swap() -> None:
-1180 260 q = ["other"]
-f 1176 1182 258 swap
-1190 255 def closure() -> str:
-1202 256 q = fresh(10)
-1209 258 def swap() -> None:
-1211 262 out = ""
-1214 263 for e in q:
-1221 264 swap()
-1223 265 churn(3)
-1225 266 out += e
-1233 267 return out + q[0]
-f 1191 1237 255 closure
-1240 270 def swap_global() -> None:
-1245 272 GLOBAL = ["other"]
-f 1241 1246 270 swap_global
-1249 275 def module_var() -> str:
-1258 277 GLOBAL = fresh(20)
-1265 278 out = ""
-1268 279 for e in GLOBAL:
-1275 280 swap_global()
-1277 281 churn(3)
-1279 282 out += e
-1285 283 return out
-f 1250 1286 275 module_var
-1289 286 def swap_field(b: Box) -> None:
-1294 287 b.items = ["other"]
-f 1290 1296 286 swap_field
-1299 290 def field(b: Box) -> str:
-1309 291 b.items = fresh(30)
-1315 292 out = ""
-1318 293 for e in b.items:
-1325 294 swap_field(b)
-1327 295 churn(3)
-1329 296 out += e
-1335 297 return out
-f 1300 1336 290 field
-1339 300 def mapping() -> int:
-1344 301 d = {"a" + str(i): fresh(i) for i in range(4)}
-1368 302 n = 0
-1370 303 for k, v in d.items():
-1379 304 d = {"z": ["y"]}
-1381 305 churn(3)
-1384 306 n += len(k) + len(v[0])
-1391 303 for k, v in d.items():
-1392 307 return n
-f 1340 1393 300 mapping
-1396 310 def text() -> str:
-1404 311 s = "abc" + str(123456)
-1407 312 out = ""
-1410 313 for c in s:
-1418 314 s = "x"
-1419 315 churn(3)
-1421 316 out += c
-1427 317 return out
-f 1397 1428 310 text
-1431 320 def numbered() -> str:
-1439 321 q = fresh(40)
-1443 322 out = ""
-1446 323 for i, e in enumerate(q):
-1459 324 q = ["other"]
-1460 325 churn(3)
-1463 326 out += e + str(i)
-1470 327 return out
-f 1432 1471 320 numbered
-1474 8 import textwrap
-1495 238 GLOBAL: list[str] = []
-1498 330 print(dead(100, Resource("first")))
-1508 331 print(generators())
-1514 332 print(withs())
-1520 333 print(excepts())
-1526 334 print(calls())
-1532 335 print(bigints())
-1538 336 print(nested(Quiet(), Mgr(), True))
-1548 337 print(text_first(Quiet(), Mgr(), True))
-1559 338 print(replaced())
-1565 339 print(local(), closure(), module_var(), field(Box()))
-1591 340 print(mapping(), text(), numbered())
-f 1475 1605 1 <module>
-1608 8 import textwrap
+l 762 772
+776 114 total += churn(1)
+l 773 779
+780 109 try:
+781 115 total += len(e.tag)
+l 749 782
+783 105 try:
+786 116 return total
+f 723 787 102 excepts
+790 119 def calls() -> int:
+795 120 total = 0
+799 121 for i in range(300):
+806 122 total += both([i, i, i], made(i))
+814 123 total += both(made(i), made(i + 1))
+824 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
+834 125 return total
+f 791 835 119 calls
+838 128 def big(i: int) -> int:
+845 129 churn(1)
+848 130 return 3 ** 70 + i
+f 839 851 128 big
+854 133 def bigints() -> int:
+859 134 total = 0
+861 135 for i in range(200):
+867 136 x = 2 ** 100 + i
+872 137 y = big(i)
+875 138 churn(2)
+878 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
+889 140 return total
+f 855 890 133 bigints
+893 143 def dead(n: int, first: Resource) -> int:
+898 145 total = len(first.name)
+905 146 before = made(n)
+909 147 total += len(before)
+921 148 for i in range(n):
+945 149 a = made(i)
+948 150 if i % 3 == 0:
+949 151 total += len(a)
+950 152 continue
+952 153 b = a
+954 154 a = made(i + 1)
+957 155 total += both(a, b)
+960 156 churn(1)
+962 157 c = b if i % 2 == 0 else a
+967 158 total += churn(1) + len(c)
+976 148 for i in range(n):
+980 149 a = made(i)
+983 150 if i % 3 == 0:
+984 151 total += len(a)
+985 152 continue
+987 153 b = a
+989 154 a = made(i + 1)
+993 155 total += both(a, b)
+996 156 churn(1)
+998 157 c = b if i % 2 == 0 else a
+1003 158 total += churn(1) + len(c)
+1010 159 before = made(2)
+1012 160 churn(3)
+1014 161 return total + len(before)
+f 894 1015 143 dead
+1018 189 def nested(q: Quiet, m: Mgr, flag: bool) -> str:
+1024 190 t = 0
+1029 191 if flag:
+1030 192 with q:
+1031 193 t = 1
+l 1030 1032
+1033 192 with q:
+1036 194 with m as r:
+1039 195 churn(20 + t)
+1042 196 return r.name
+l 1036 1043
+1044 194 with m as r:
+f 1019 1046 189 nested
+1049 211 def text_first(q: Quiet, m: Mgr, flag: bool) -> str:
+1055 212 out = ""
+1062 213 if flag:
+1063 214 with q as x:
+1065 215 out = x
+l 1063 1066
+1067 214 with q as x:
+1070 216 with m as r:
+1073 217 churn(20)
+1076 218 return out + r.name
+l 1070 1078
+1079 216 with m as r:
+f 1050 1081 211 text_first
+1084 221 def replaced() -> str:
+1095 222 m = Named("first" + str(1))
+1100 223 with m as n:
+1106 224 m = Named("second")
+1109 225 churn(20)
+1111 226 out = n
+l 1103 1112
+1114 223 with m as n:
+1115 227 return out + m.name
+f 1085 1116 221 replaced
+1119 241 def fresh(k: int) -> list[str]:
+1124 242 return ["item" + str(k + i) for i in range(6)]
+f 1120 1136 241 fresh
+1139 245 def local() -> str:
+1147 246 q = fresh(0)
+1151 247 out = ""
+1154 248 for e in q:
+1161 249 q = ["other"]
+1162 250 churn(3)
+1164 251 out += e
+1171 252 return out + q[0]
+f 1140 1175 245 local
+1177 258 def swap() -> None:
+1182 260 q = ["other"]
+f 1178 1184 258 swap
+1192 255 def closure() -> str:
+1204 256 q = fresh(10)
+1211 258 def swap() -> None:
+1213 262 out = ""
+1216 263 for e in q:
+1223 264 swap()
+1225 265 churn(3)
+1227 266 out += e
+1235 267 return out + q[0]
+f 1193 1239 255 closure
+1242 270 def swap_global() -> None:
+1247 272 GLOBAL = ["other"]
+f 1243 1248 270 swap_global
+1251 275 def module_var() -> str:
+1260 277 GLOBAL = fresh(20)
+1267 278 out = ""
+1270 279 for e in GLOBAL:
+1277 280 swap_global()
+1279 281 churn(3)
+1281 282 out += e
+1287 283 return out
+f 1252 1288 275 module_var
+1291 286 def swap_field(b: Box) -> None:
+1296 287 b.items = ["other"]
+f 1292 1298 286 swap_field
+1301 290 def field(b: Box) -> str:
+1311 291 b.items = fresh(30)
+1317 292 out = ""
+1320 293 for e in b.items:
+1327 294 swap_field(b)
+1329 295 churn(3)
+1331 296 out += e
+1337 297 return out
+f 1302 1338 290 field
+1341 300 def mapping() -> int:
+1346 301 d = {"a" + str(i): fresh(i) for i in range(4)}
+1370 302 n = 0
+1372 303 for k, v in d.items():
+1381 304 d = {"z": ["y"]}
+1383 305 churn(3)
+1386 306 n += len(k) + len(v[0])
+1393 303 for k, v in d.items():
+1394 307 return n
+f 1342 1395 300 mapping
+1398 310 def text() -> str:
+1406 311 s = "abc" + str(123456)
+1409 312 out = ""
+1412 313 for c in s:
+1420 314 s = "x"
+1421 315 churn(3)
+1423 316 out += c
+1429 317 return out
+f 1399 1430 310 text
+1433 320 def numbered() -> str:
+1441 321 q = fresh(40)
+1445 322 out = ""
+1448 323 for i, e in enumerate(q):
+1461 324 q = ["other"]
+1462 325 churn(3)
+1465 326 out += e + str(i)
+1472 327 return out
+f 1434 1473 320 numbered
+1476 8 import textwrap
+1497 238 GLOBAL: list[str] = []
+1500 330 print(dead(100, Resource("first")))
+1510 331 print(generators())
+1516 332 print(withs())
+1522 333 print(excepts())
+1528 334 print(calls())
+1534 335 print(bigints())
+1540 336 print(nested(Quiet(), Mgr(), True))
+1550 337 print(text_first(Quiet(), Mgr(), True))
+1561 338 print(replaced())
+1567 339 print(local(), closure(), module_var(), field(Box()))
+1593 340 print(mapping(), text(), numbered())
+f 1477 1607 1 <module>
+1610 8 import textwrap

@@ -35,7 +35,7 @@ void lines(snakehead::Int size)
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
               ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::str,
-              ::snk::io::TextIOWrapper_ZuZuiter_Zu*);
+              ::snk::io::TextIOWrapper_ZuZuiter_Zu*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, size);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -87,9 +87,16 @@ void lines(snakehead::Int size)
         },
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             SNK_FRAME(void);
-            snakehead::print(size, n, snakehead::exception_str(e));
+            // L18: print(size, n, e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(18);
+            snakehead::shadow::safe_point();
+            snakehead::print(size, n, tmp_2);
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<0>(snk_roots_, size);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));

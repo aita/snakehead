@@ -282,92 +282,92 @@ l 147 149
 156 19 out[1000] = "x"
 l 154 157
 161 21 out.append(f"{total} {e}")
-l 158 172
-173 18 try:
-f 126 174 11 divide
-177 24 def deep(n: int) -> int:
-183 25 return 0 if n == 0 else 1 + deep(n - 1)
-f 178 197 24 deep
-200 28 def endless(n: int) -> int:
-208 29 return endless(n + 1) + 1
-f 201 214 28 endless
-217 32 def recurse(out: list[str], gate: Event) -> None:
-225 33 gate.wait()
-230 34 out.append(str(deep(800)))
-238 35 try:
-241 36 endless(0)
-l 239 243
-245 38 out.append("recursion")
-l 244 246
-247 35 try:
-f 218 248 32 recurse
-251 41 def leave(done: Event) -> None:
-258 42 try:
-262 43 sys.exit(3)
-l 259 263
-266 45 done.set()
-l 264 269
-270 42 try:
-f 252 271 41 leave
-274 59 def chain(lock: Lock) -> None:
-281 60 with lock:
-283 61 try:
-287 62 raise Oops("first")
-l 284 289
-293 64 raise ValueError("second") from e
+l 158 178
+179 18 try:
+f 126 180 11 divide
+183 24 def deep(n: int) -> int:
+189 25 return 0 if n == 0 else 1 + deep(n - 1)
+f 184 203 24 deep
+206 28 def endless(n: int) -> int:
+214 29 return endless(n + 1) + 1
+f 207 220 28 endless
+223 32 def recurse(out: list[str], gate: Event) -> None:
+231 33 gate.wait()
+236 34 out.append(str(deep(800)))
+244 35 try:
+247 36 endless(0)
+l 245 249
+251 38 out.append("recursion")
+l 250 252
+253 35 try:
+f 224 254 32 recurse
+257 41 def leave(done: Event) -> None:
+264 42 try:
+268 43 sys.exit(3)
+l 265 269
+272 45 done.set()
+l 270 275
+276 42 try:
+f 258 277 41 leave
+280 59 def chain(lock: Lock) -> None:
+287 60 with lock:
+289 61 try:
+293 62 raise Oops("first")
 l 290 295
-296 61 try:
-l 281 297
-298 60 with lock:
-f 275 300 59 chain
-303 67 def main() -> None:
-322 68 out: list[str] = []
-324 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-351 70 for t in ts:
-356 71 t.start()
-359 72 for t in ts:
-364 73 t.join()
-367 74 for line in sorted(out):
-376 75 print(line)
-381 76 out = []
-383 77 gate = Event()
-386 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-412 79 for t in ts:
-417 80 t.start()
-420 81 gate.set()
-423 82 for t in ts:
-428 83 t.join()
-432 84 print(sorted(out))
-437 85 done = Event()
-441 86 t = Thread(target=leave, args=(done,))
-449 87 t.start()
-451 88 t.join()
-453 89 print("left", done.is_set(), t.is_alive())
-456 90 ws = [Worker(n) for n in (10, 100, 1000)]
-475 91 for w in ws:
-480 92 w.start()
-483 93 for w in ws:
-488 94 w.join()
-493 95 print([(w.name, w.result) for w in ws])
-511 96 lock = Lock()
-514 97 t = Thread(target=chain, args=(lock,), name="chained")
-522 98 t.start()
-524 99 t.join()
-526 100 print("after", lock.locked())
-528 101 try:
-531 102 t.start()
-l 529 533
-536 104 print(e)
-l 534 539
-541 101 try:
-542 105 try:
-546 106 Thread(target=chain, args=(lock,)).join()
-l 543 559
-562 108 print(e)
-l 560 565
-566 105 try:
-f 304 567 67 main
-570 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 571 577 1 <module>
-591 67 def main() -> None:
-596 112 main()
+299 64 raise ValueError("second") from e
+l 296 301
+302 61 try:
+l 287 303
+304 60 with lock:
+f 281 306 59 chain
+309 67 def main() -> None:
+328 68 out: list[str] = []
+330 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+357 70 for t in ts:
+362 71 t.start()
+365 72 for t in ts:
+370 73 t.join()
+373 74 for line in sorted(out):
+382 75 print(line)
+387 76 out = []
+389 77 gate = Event()
+392 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+418 79 for t in ts:
+423 80 t.start()
+426 81 gate.set()
+429 82 for t in ts:
+434 83 t.join()
+438 84 print(sorted(out))
+443 85 done = Event()
+447 86 t = Thread(target=leave, args=(done,))
+455 87 t.start()
+457 88 t.join()
+459 89 print("left", done.is_set(), t.is_alive())
+462 90 ws = [Worker(n) for n in (10, 100, 1000)]
+481 91 for w in ws:
+486 92 w.start()
+489 93 for w in ws:
+494 94 w.join()
+499 95 print([(w.name, w.result) for w in ws])
+517 96 lock = Lock()
+520 97 t = Thread(target=chain, args=(lock,), name="chained")
+528 98 t.start()
+530 99 t.join()
+532 100 print("after", lock.locked())
+534 101 try:
+537 102 t.start()
+l 535 539
+543 104 print(e)
+l 540 552
+554 101 try:
+555 105 try:
+559 106 Thread(target=chain, args=(lock,)).join()
+l 556 572
+576 108 print(e)
+l 573 585
+586 105 try:
+f 310 587 67 main
+590 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 591 597 1 <module>
+611 67 def main() -> None:
+616 112 main()

@@ -219,16 +219,16 @@ f 1045 1054 217 cut
 1096 223 print(k, by(k, xs, p, cut), xs)
 l 1093 1101
 1105 225 print(k, e, xs)
-l 1102 1112
-1115 222 try:
-1119 226 for k in range(4):
-1125 227 for n in (1, 5, -3):
-1132 228 try:
-1136 229 print(strs(k, "ab漢def", n))
-l 1133 1141
-1144 231 print(k, n, e)
-l 1142 1147
-1148 228 try:
-f 1063 1153 212 main
-1156 234 main()
-f 1157 1164 1 <module>
+l 1102 1113
+1116 222 try:
+1120 226 for k in range(4):
+1126 227 for n in (1, 5, -3):
+1133 228 try:
+1137 229 print(strs(k, "ab漢def", n))
+l 1134 1142
+1146 231 print(k, n, e)
+l 1143 1151
+1152 228 try:
+f 1063 1157 212 main
+1160 234 main()
+f 1161 1168 1 <module>

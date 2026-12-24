@@ -65,11 +65,11 @@ f 282 293 64 text
 398 95 try:
 402 96 kept.append(Strict(1 - i))
 l 399 406
-409 98 print("ValueError", str(e)[:8])
-l 407 411
-412 95 try:
-416 99 print([(s.k, s.tag) for s in kept])
-f 297 431 81 main
-434 17 quiet = Quiet()
-459 81 def main() -> None:
-463 103 main()
+410 98 print("ValueError", str(e)[:8])
+l 407 416
+417 95 try:
+421 99 print([(s.k, s.tag) for s in kept])
+f 297 436 81 main
+439 17 quiet = Quiet()
+464 81 def main() -> None:
+468 103 main()

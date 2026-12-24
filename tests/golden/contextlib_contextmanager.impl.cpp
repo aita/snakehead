@@ -225,7 +225,16 @@ bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
             snakehead::shadow::safe_point();
-            snakehead::print("swallowed", snakehead::exception_repr(e), kinds);
+            // L28: print("swallowed", repr(e), kinds)
+            tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 28);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("swallowed", tmp_1, kinds);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 28);
@@ -281,6 +290,7 @@ void _contextmanager_swallow::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::NoneType, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->kinds);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -347,7 +357,16 @@ bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
             snakehead::shadow::safe_point();
-            snakehead::print("seen", snakehead::exception_str(e));
+            // L36: print("seen", e)
+            tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 36);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("seen", tmp_1);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 36);
@@ -407,6 +426,7 @@ void _contextmanager_reraise::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -1732,7 +1752,16 @@ bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
             snakehead::shadow::safe_point();
-            snakehead::print(prefix, "caught", snakehead::exception_repr(e));
+            // L122: print(prefix, "caught", repr(e))
+            tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 122);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print(prefix, "caught", tmp_1);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 122);
@@ -1789,6 +1818,7 @@ void _contextmanager_captured_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->prefix);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -2172,15 +2202,18 @@ void show(snakehead::BaseException* e)
     snakehead::str snk_h_print_arg2_162_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_162_4);
     snakehead::shadow::root<0>(snk_roots_, e);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg3_162_4 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
     snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_162_4);
     snakehead::shadow::root<0>(snk_roots_, e);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_162_4 = snakehead::exception_str(e);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_162_4);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_print_arg0_162_4, snk_h_print_text1_162_4, snk_h_print_arg2_162_4,
                      snk_h_print_arg3_162_4);
@@ -2214,7 +2247,7 @@ void main()
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*, snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*, snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*,
-              ::snk::contextlib::GeneratorContextManager_<snakehead::str>*,
+              ::snk::contextlib::GeneratorContextManager_<snakehead::str>*, snakehead::str,
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*,
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*, snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*, snakehead::Int,
@@ -2445,7 +2478,14 @@ void main()
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* e) {
             SNK_FRAME(void);
-            snakehead::print("StopIteration", snakehead::exception_repr(e));
+            // L213: print("StopIteration", repr(e))
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            SNK_CHECK(213);
+            snakehead::shadow::safe_point();
+            snakehead::print("StopIteration", tmp_1);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(213);
             snakehead::shadow::safe_point();
         }));
@@ -2456,7 +2496,7 @@ void main()
             // L215: with late_error():
             //           print("late")
             ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error_1 = ::snk::contextlib_contextmanager::late_error();
-            snakehead::shadow::root<15>(snk_roots_, late_error_1);
+            snakehead::shadow::root<16>(snk_roots_, late_error_1);
             SNK_CHECK(215);
             snakehead::with_(snk_fn_, 215, late_error_1, [&](snakehead::Int) {
                 snakehead::print("late");
@@ -2475,21 +2515,21 @@ void main()
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_1 = ::snk::contextlib_contextmanager::counted(1,
                                                                                                                        1,
                                                                                                                        "n");
-    snakehead::shadow::root<16>(snk_roots_, counted_1);
+    snakehead::shadow::root<17>(snk_roots_, counted_1);
     SNK_CHECK(219);
     snakehead::with_(snk_fn_, 219, counted_1, [&](snakehead::Int c1) {
         SNK_FRAME(void);
-        snakehead::shadow::root<17>(snk_roots_, c1);
+        snakehead::shadow::root<18>(snk_roots_, c1);
         // L219: with counted(1) as c1, counted(2, 3, label="m") as c2:
         //           print(c1, c2)
         ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_2 = ::snk::contextlib_contextmanager::counted(2,
                                                                                                                            3,
                                                                                                                            "m");
-        snakehead::shadow::root<18>(snk_roots_, counted_2);
+        snakehead::shadow::root<19>(snk_roots_, counted_2);
         SNK_CHECK(219);
         snakehead::with_(snk_fn_, 219, counted_2, [&](snakehead::Int c2) {
             SNK_FRAME(void);
-            snakehead::shadow::root<19>(snk_roots_, c2);
+            snakehead::shadow::root<20>(snk_roots_, c2);
             snakehead::print(c1, c2);
             SNK_CHECK(220);
             snakehead::shadow::safe_point();
@@ -2501,11 +2541,11 @@ void main()
     //           print(f)
     ::snk::contextlib::GeneratorContextManager_<snakehead::str>* first_1 = ::snk::contextlib_contextmanager::first<snakehead::str>(snakehead::list<snakehead::str>{"x",
                                                                                                                                                                    "y"});
-    snakehead::shadow::root<20>(snk_roots_, first_1);
+    snakehead::shadow::root<21>(snk_roots_, first_1);
     SNK_CHECK(221);
     snakehead::with_(snk_fn_, 221, first_1, [&](snakehead::str f) {
         SNK_FRAME(void);
-        snakehead::shadow::root<21>(snk_roots_, f);
+        snakehead::shadow::root<22>(snk_roots_, f);
         snakehead::print(f);
         SNK_CHECK(222);
         snakehead::shadow::safe_point();
@@ -2514,7 +2554,7 @@ void main()
     // L223: with first([1.5]) as g:
     //           print(g)
     ::snk::contextlib::GeneratorContextManager_<double>* first_2 = ::snk::contextlib_contextmanager::first<double>(snakehead::list<double>{1.5});
-    snakehead::shadow::root<22>(snk_roots_, first_2);
+    snakehead::shadow::root<23>(snk_roots_, first_2);
     SNK_CHECK(223);
     snakehead::with_(snk_fn_, 223, first_2, [&](double g) {
         snakehead::print(g);
@@ -2524,11 +2564,11 @@ void main()
     // L225: with dotted() as d:
     //           print(d)
     ::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted_1 = ::snk::contextlib_contextmanager::dotted();
-    snakehead::shadow::root<23>(snk_roots_, dotted_1);
+    snakehead::shadow::root<24>(snk_roots_, dotted_1);
     SNK_CHECK(225);
     snakehead::with_(snk_fn_, 225, dotted_1, [&](snakehead::str d) {
         SNK_FRAME(void);
-        snakehead::shadow::root<24>(snk_roots_, d);
+        snakehead::shadow::root<25>(snk_roots_, d);
         snakehead::print(d);
         SNK_CHECK(226);
         snakehead::shadow::safe_point();
@@ -2537,11 +2577,11 @@ void main()
     // L227: with short() as sh:
     //           print(sh, _contextmanager_tag())
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_1 = ::snk::contextlib_contextmanager::short_();
-    snakehead::shadow::root<25>(snk_roots_, short_1);
+    snakehead::shadow::root<26>(snk_roots_, short_1);
     SNK_CHECK(227);
     snakehead::with_(snk_fn_, 227, short_1, [&](snakehead::Int sh) {
         SNK_FRAME(void);
-        snakehead::shadow::root<26>(snk_roots_, sh);
+        snakehead::shadow::root<27>(snk_roots_, sh);
         snakehead::print(sh, ::snk::contextlib_contextmanager::_contextmanager_tag());
         SNK_CHECK(228);
         snakehead::shadow::safe_point();
@@ -2550,15 +2590,15 @@ void main()
     ::snk::contextlib_contextmanager::nested("n");
     SNK_CHECK(229);
     Account* acct = snakehead::init(snakehead::make<Account>(), 100);
-    snakehead::shadow::root<27>(snk_roots_, acct);
+    snakehead::shadow::root<28>(snk_roots_, acct);
     // L231: with acct.transaction(30) as left:
     //           print("left", left)
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_1 = acct->transaction(30);
-    snakehead::shadow::root<28>(snk_roots_, transaction_1);
+    snakehead::shadow::root<29>(snk_roots_, transaction_1);
     SNK_CHECK(231);
     snakehead::with_(snk_fn_, 231, transaction_1, [&](snakehead::Int left) {
         SNK_FRAME(void);
-        snakehead::shadow::root<29>(snk_roots_, left);
+        snakehead::shadow::root<30>(snk_roots_, left);
         snakehead::print("left", left);
         SNK_CHECK(232);
         snakehead::shadow::safe_point();
@@ -2567,7 +2607,7 @@ void main()
     // L233: with acct.transaction(50):
     //           raise ValueError("cancel")
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_2 = acct->transaction(50);
-    snakehead::shadow::root<30>(snk_roots_, transaction_2);
+    snakehead::shadow::root<31>(snk_roots_, transaction_2);
     SNK_CHECK(233);
     snakehead::with_(snk_fn_, 233, transaction_2, [&](snakehead::Int) {
         SNK_FRAME(void);
@@ -2577,25 +2617,25 @@ void main()
     });
     SNK_PASS
     snakehead::print(acct->balance);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(235);
     snakehead::shadow::safe_point();
     // L236: with tag("outer"):
     //           with tag("inner") as i:
     //               print(i)
     ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_3 = ::snk::contextlib_contextmanager::tag("outer");
-    snakehead::shadow::root<31>(snk_roots_, tag_3);
+    snakehead::shadow::root<32>(snk_roots_, tag_3);
     SNK_CHECK(236);
     snakehead::with_(snk_fn_, 236, tag_3, [&](snakehead::str) {
         SNK_FRAME(void);
         // L237: with tag("inner") as i:
         //           print(i)
         ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_4 = ::snk::contextlib_contextmanager::tag("inner");
-        snakehead::shadow::root<32>(snk_roots_, tag_4);
+        snakehead::shadow::root<33>(snk_roots_, tag_4);
         SNK_CHECK(237);
         snakehead::with_(snk_fn_, 237, tag_4, [&](snakehead::str i) {
             SNK_FRAME(void);
-            snakehead::shadow::root<33>(snk_roots_, i);
+            snakehead::shadow::root<34>(snk_roots_, i);
             snakehead::print(i);
             SNK_CHECK(238);
             snakehead::shadow::safe_point();
@@ -2604,30 +2644,30 @@ void main()
     });
     SNK_PASS
     snakehead::str s;
-    snakehead::shadow::root<34>(snk_roots_, s);
+    snakehead::shadow::root<35>(snk_roots_, s);
     ::snk::contextlib_contextmanager::inside* inside_1 = snakehead::make<::snk::contextlib_contextmanager::inside>();
-    snakehead::shadow::root<35>(snk_roots_, inside_1);
+    snakehead::shadow::root<36>(snk_roots_, inside_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (inside_1->snk_h_next(s)) {
-                snakehead::shadow::root<34>(snk_roots_, s);
+                snakehead::shadow::root<35>(snk_roots_, s);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(239);
                 snakehead::print(s);
-                snakehead::shadow::root<34>(snk_roots_, s);
+                snakehead::shadow::root<35>(snk_roots_, s);
                 SNK_CHECK(240);
             }
-            snakehead::shadow::root<34>(snk_roots_, s);
+            snakehead::shadow::root<35>(snk_roots_, s);
             SNK_CHECK(239);
         },
         snakehead::finally([&] {
             snakehead::close_generator(inside_1);
-            snakehead::shadow::root<35>(snk_roots_, inside_1);
+            snakehead::shadow::root<36>(snk_roots_, inside_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_PASS
     // L241: print(returns())
     snakehead::Int returns_1 = ::snk::contextlib_contextmanager::returns();
@@ -2648,7 +2688,7 @@ void main()
         //           print("k", k)
         ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 = ::snk::contextlib_contextmanager::tag(snakehead::format("loop",
                                                                                                                                      k));
-        snakehead::shadow::root<36>(snk_roots_, tag_5);
+        snakehead::shadow::root<37>(snk_roots_, tag_5);
         SNK_CHECK(243);
         if (snakehead::with_(snk_fn_, 243, tag_5, [&](snakehead::str) {
             if (k == 0) {
@@ -2673,7 +2713,7 @@ void main()
     // L249: with tag("last"):
     //           raise ValueError("uncaught")
     ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_6 = ::snk::contextlib_contextmanager::tag("last");
-    snakehead::shadow::root<37>(snk_roots_, tag_6);
+    snakehead::shadow::root<38>(snk_roots_, tag_6);
     SNK_CHECK(249);
     snakehead::with_(snk_fn_, 249, tag_6, [&](snakehead::str) {
         SNK_FRAME(void);

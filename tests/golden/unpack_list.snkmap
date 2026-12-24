@@ -32,20 +32,20 @@ f 64 77 4 pair
 354 32 i, j = text.split(",")
 370 33 print(i, j)
 l 352 374
-377 35 print(e)
-l 375 379
-380 31 try:
-381 36 try:
-385 37 i, j = tuple(text.split(","))
-405 38 print(i, j)
-l 382 409
-412 40 print(e)
-l 410 414
-417 36 try:
-420 41 try:
-424 42 print([m + n for m, n in [[1, 2], [3]]])
-l 421 457
-460 44 print(e)
-l 458 463
-464 41 try:
-f 81 465 13 main
+378 35 print(e)
+l 375 382
+383 31 try:
+384 36 try:
+388 37 i, j = tuple(text.split(","))
+408 38 print(i, j)
+l 385 412
+416 40 print(e)
+l 413 420
+423 36 try:
+426 41 try:
+430 42 print([m + n for m, n in [[1, 2], [3]]])
+l 427 463
+467 44 print(e)
+l 464 476
+477 41 try:
+f 81 478 13 main

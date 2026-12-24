@@ -1105,6 +1105,7 @@ void main()
                     snakehead::list<snakehead::Int> snk_h_print_arg2_225_12 = xs->value;
                     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg2_225_12);
                     snakehead::str snk_h_print_text1_225_12 = snakehead::exception_str(e);
+                    SNK_CHECK(225);
                     snakehead::print(k, snk_h_print_text1_225_12, snk_h_print_arg2_225_12);
                     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg2_225_12);
                     snakehead::shadow::unroot<4>(snk_roots_);
@@ -1141,7 +1142,10 @@ void main()
                         },
                         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                             SNK_FRAME(void);
-                            snakehead::print(k, n, snakehead::exception_str(e));
+                            // L231: print(k, n, e)
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(231);
+                            snakehead::print(k, n, tmp_1);
                             snakehead::shadow::root<6>(snk_roots_, n);
                             SNK_CHECK(231);
                         }));

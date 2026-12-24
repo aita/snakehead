@@ -58,6 +58,7 @@ void inner()
     static constexpr snakehead::Function fn_{"inner", "module_var_augmented_unassigned.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -70,7 +71,14 @@ void inner()
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             SNK_FRAME(void);
-            snakehead::print("inner", snakehead::exception_str(e));
+            // L36: print("inner", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(36);
+            snakehead::shadow::safe_point();
+            snakehead::print("inner", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));
@@ -131,7 +139,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L28: print(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(28);
+                    snakehead::print(tmp_1);
                     SNK_CHECK(28);
                 }));
             SNK_PASS

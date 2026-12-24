@@ -11,7 +11,7 @@ class P: heap dataclass
   dataclass eq repr; init(x: int, y: str)
 def show(what: str, d: deque[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
 def mutate(how: int) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate
-def errors() -> None: may raise ValueError, IndexError, RuntimeError, UnicodeEncodeError, KeyError, KeyboardInterrupt, RecursionError, OverflowError; may allocate
+def errors() -> None: may raise ValueError, IndexError, RuntimeError, UnicodeEncodeError, RecursionError, KeyError, KeyboardInterrupt, OverflowError; may allocate
 def main() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
 def $init() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
 def $start() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate

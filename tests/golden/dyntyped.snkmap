@@ -263,43 +263,43 @@ g 155
 207 73 def swap(self, shape: Shape) -> None:
 209 74 self.shape = shape
 225 77 def main() -> None:
-239 78 loose.use(Guard(1), False)
-243 79 loose.use(Guard(2), True)
-247 80 try:
-250 81 loose.use(Guard(1), True)
-l 248 254
-257 83 print("left", e)
-l 255 260
-261 80 try:
-263 84 loose.show(loose.make(Bag))
-269 85 b = Box()
-274 86 c = copy.deepcopy(b)
-284 87 c.xs.append(5)
-285 88 print(c.xs, c.ys, b.xs, b.ys)
-289 89 s = copy.copy(b)
-299 90 s.xs.append(6)
-300 91 print(b.xs, s.ys)
-303 92 b.xs.pop()
-306 93 loose.reads(b)
-310 94 n = Node("n")
-314 95 m = Node("m")
-318 96 n.peers.append(m)
-319 97 n.peers.append(n)
-320 98 m.other = n.peers
-321 99 m.peers = n.peers
-323 100 k = copy.deepcopy(n)
-334 101 k.peers.append(Node("new"))
-342 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
-367 103 shared = [1, 2]
-369 104 ds = [D(shared, shared), D(shared, [1, 2])]
-374 105 es = copy.deepcopy(ds)
-408 106 es[0].a.append(3)
-411 107 print(es, ds)
-418 108 h = Holder(Square(2.0))
-422 109 h.swap(Square(3.0))
-424 110 print(h.shape.area(), Node("a", n).first is n)
-f 226 435 77 main
-438 6 import copy
-444 113 main()
-f 439 447 1 <module>
-450 6 import copy
+240 78 loose.use(Guard(1), False)
+244 79 loose.use(Guard(2), True)
+248 80 try:
+251 81 loose.use(Guard(1), True)
+l 249 255
+259 83 print("left", e)
+l 256 268
+269 80 try:
+271 84 loose.show(loose.make(Bag))
+277 85 b = Box()
+282 86 c = copy.deepcopy(b)
+292 87 c.xs.append(5)
+293 88 print(c.xs, c.ys, b.xs, b.ys)
+297 89 s = copy.copy(b)
+307 90 s.xs.append(6)
+308 91 print(b.xs, s.ys)
+311 92 b.xs.pop()
+314 93 loose.reads(b)
+318 94 n = Node("n")
+322 95 m = Node("m")
+326 96 n.peers.append(m)
+327 97 n.peers.append(n)
+328 98 m.other = n.peers
+329 99 m.peers = n.peers
+331 100 k = copy.deepcopy(n)
+342 101 k.peers.append(Node("new"))
+350 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
+375 103 shared = [1, 2]
+377 104 ds = [D(shared, shared), D(shared, [1, 2])]
+382 105 es = copy.deepcopy(ds)
+416 106 es[0].a.append(3)
+419 107 print(es, ds)
+426 108 h = Holder(Square(2.0))
+430 109 h.swap(Square(3.0))
+432 110 print(h.shape.area(), Node("a", n).first is n)
+f 226 443 77 main
+446 6 import copy
+452 113 main()
+f 447 455 1 <module>
+458 6 import copy

@@ -15,14 +15,14 @@ def _contextmanager_tag(name: str) -> Generator[str, None, None]: generator; may
 def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
 def risky(n: int) -> int: may raise ValueError, NotFound, RecursionError; noalloc
 def catch(n: int) -> str: may raise ValueError, RecursionError; may allocate
-def chain() -> None: may raise UnicodeEncodeError, RecursionError; may allocate
-def chain_none() -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def chain() -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def chain_none() -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def counter(n: int) -> Generator[int, int, str]: generator; may raise TypeError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def cleanup(n: int) -> Generator[int, None, None]: generator; may raise KeyboardInterrupt, ValueError, RecursionError; noalloc; escapes n
 def inner(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def outer(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def throwing() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, RecursionError; may allocate
+def throwing() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
 def main() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
-cpp-interface c86719d900def2100bfbbd204be94cac
+cpp-interface 79246f6dcf21c8b78a01f1e7083e9fa5

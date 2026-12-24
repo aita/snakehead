@@ -307,7 +307,7 @@ void snk_h_top()
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
               snakehead::fn<snakehead::Int()>, ::snk::collections::defaultdict<snakehead::str,
-              snakehead::Int>*);
+              snakehead::Int>*, snakehead::str);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box<double>> box_obj_1;
@@ -508,7 +508,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L80: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<21>(snk_roots_, tmp_1);
+            SNK_CHECK(80);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<21>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(80);
             snakehead::shadow::safe_point();
         }));

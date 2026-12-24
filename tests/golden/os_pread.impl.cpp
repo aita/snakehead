@@ -34,7 +34,7 @@ void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(name), decltype(call), std::variant<snakehead::bytes,
-              snakehead::Int>, std::variant<snakehead::Int, std::monostate>);
+              snakehead::Int>, std::variant<snakehead::Int, std::monostate>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, call);
     snakehead::try_(
@@ -58,10 +58,15 @@ void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
-            snakehead::print(name, "OSError", ::snk::os_pread::union_text_(tmp_1),
-                             snakehead::exception_str(e));
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::print(name, "OSError", ::snk::os_pread::union_text_(tmp_1), tmp_2);
             snakehead::shadow::root<0>(snk_roots_, name);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
@@ -323,7 +328,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::str);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
     SNK_CHECK(21);
@@ -431,7 +436,14 @@ void main()
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
             SNK_FRAME(void);
-            snakehead::print("a pipe", snakehead::exception_str(e));
+            // L46: print("a pipe", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_2);
+            SNK_CHECK(46);
+            snakehead::shadow::safe_point();
+            snakehead::print("a pipe", tmp_2);
+            snakehead::shadow::root<8>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(46);
             snakehead::shadow::safe_point();
         }));

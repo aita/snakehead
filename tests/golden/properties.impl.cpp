@@ -157,7 +157,7 @@ void snk_h_top()
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
     SNK_ROOTS(depth_.context(), Rect*, snakehead::shadow::ErasedWide, Rect*, Rect*, snakehead::str,
               Rect*, Counter*, snakehead::Int, snakehead::Int, std::variant<snakehead::Int,
-              std::monostate>, snakehead::Int, Counter*);
+              std::monostate>, snakehead::Int, Counter*, snakehead::str);
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
     snakehead::shadow::root<0>(snk_roots_, rect_1);
     snakehead::shadow::safe_point();
@@ -251,7 +251,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             SNK_FRAME(void);
-            snakehead::print("IndexError", snakehead::exception_str(e));
+            // L59: print("IndexError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<12>(snk_roots_, tmp_1);
+            SNK_CHECK(59);
+            snakehead::shadow::safe_point();
+            snakehead::print("IndexError", tmp_1);
+            snakehead::shadow::root<12>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(59);
             snakehead::shadow::safe_point();
         }));

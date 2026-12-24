@@ -24,13 +24,13 @@ f 88 96 29 show
 118 32 try:
 122 33 print(show())
 l 119 130
-133 35 print(e)
-l 131 136
-137 32 try:
-138 36 value: int = 3
-141 37 print((value := 4), show())
-f 106 155 28 late
-158 40 print(low(6), low(3), sm(1.5), Later().run())
-187 41 late()
-f 159 189 1 <module>
-192 40 print(low(6), low(3), sm(1.5), Later().run())
+134 35 print(e)
+l 131 143
+144 32 try:
+145 36 value: int = 3
+148 37 print((value := 4), show())
+f 106 162 28 late
+165 40 print(low(6), low(3), sm(1.5), Later().run())
+194 41 late()
+f 166 196 1 <module>
+199 40 print(low(6), low(3), sm(1.5), Later().run())

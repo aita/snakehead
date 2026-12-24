@@ -709,8 +709,8 @@ void snk_h_top()
               snakehead::str, std::variant<bool, std::monostate>, snakehead::str, Text*,
               std::variant<bool, std::monostate>, Text*, std::variant<bool, std::monostate>, Num*,
               Never*, std::variant<bool, std::monostate>, Raises*, std::variant<bool,
-              std::monostate>, Counts*, Plain*, std::variant<bool, std::monostate>, Plain*, Counts*,
-              std::variant<bool, std::monostate>);
+              std::monostate>, snakehead::str, Counts*, Plain*, std::variant<bool, std::monostate>,
+              Plain*, Counts*, std::variant<bool, std::monostate>);
     snakehead::stack<Num> num_obj;
     snakehead::shadow::root<0>(snk_roots_, num_obj);
     snakehead::stack<Below> below_obj;
@@ -1460,7 +1460,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L107: print(e)
+            snakehead::str tmp_5 = snakehead::exception_str(e);
+            snakehead::shadow::root<93>(snk_roots_, tmp_5);
+            SNK_CHECK(107);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_5);
+            snakehead::shadow::root<93>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<93>(snk_roots_);
             SNK_CHECK(107);
             snakehead::shadow::safe_point();
         }));
@@ -1475,42 +1482,42 @@ void snk_h_top()
     ::snk::eq_asked_more::c = snakehead::stored_global<Counts*>(snakehead::init(snakehead::make<Counts>()));
     // L136: print(c == Plain(), Plain() != c, c.asked)
     Counts* snk_h_part_compared_136_6 = ::snk::eq_asked_more::c;
-    snakehead::shadow::root<93>(snk_roots_, snk_h_part_compared_136_6);
+    snakehead::shadow::root<94>(snk_roots_, snk_h_part_compared_136_6);
     // L136: c == Plain(), Plain() != c, c.asked)
     Plain* snk_h_part_compared_with_136_6 = plain_obj.make();
-    snakehead::shadow::root<94>(snk_roots_, snk_h_part_compared_with_136_6);
+    snakehead::shadow::root<95>(snk_roots_, snk_h_part_compared_with_136_6);
     snakehead::shadow::safe_point();
     // L136: c == Plain(), Plain() != c, c.asked)
     std::variant<bool, std::monostate> snk_h_part_asked_136_6 = snk_h_part_compared_136_6->snk_h_eq_object(snakehead::box(snk_h_part_compared_with_136_6));
-    snakehead::shadow::root<95>(snk_roots_, snk_h_part_asked_136_6);
-    snakehead::shadow::root<94>(snk_roots_, snk_h_part_compared_with_136_6);
-    snakehead::shadow::unroot<93>(snk_roots_);
+    snakehead::shadow::root<96>(snk_roots_, snk_h_part_asked_136_6);
+    snakehead::shadow::root<95>(snk_roots_, snk_h_part_compared_with_136_6);
     snakehead::shadow::unroot<94>(snk_roots_);
+    snakehead::shadow::unroot<95>(snk_roots_);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     bool snk_h_part_asked_result_136_6 = snk_h_part_asked_136_6.index() == 1 ? false : *std::get_if<0>(&snk_h_part_asked_136_6);
-    snakehead::shadow::root<95>(snk_roots_, snk_h_part_asked_136_6);
-    snakehead::shadow::unroot<95>(snk_roots_);
+    snakehead::shadow::root<96>(snk_roots_, snk_h_part_asked_136_6);
+    snakehead::shadow::unroot<96>(snk_roots_);
     snakehead::shadow::safe_point();
     bool snk_h_part_compared_with_result_136_6 = snk_h_part_asked_result_136_6;
     bool snk_h_part_compared_result_136_6 = snk_h_part_compared_with_result_136_6;
     Plain* snk_h_part_compared_136_20 = plain_obj_1.make();
-    snakehead::shadow::root<96>(snk_roots_, snk_h_part_compared_136_20);
+    snakehead::shadow::root<97>(snk_roots_, snk_h_part_compared_136_20);
     snakehead::shadow::safe_point();
     // L136: Plain() != c, c.asked)
     Counts* snk_h_part_compared_with_136_20 = ::snk::eq_asked_more::c;
-    snakehead::shadow::root<97>(snk_roots_, snk_h_part_compared_with_136_20);
+    snakehead::shadow::root<98>(snk_roots_, snk_h_part_compared_with_136_20);
     // L136: Plain() != c, c.asked)
     std::variant<bool, std::monostate> snk_h_part_asked_136_20 = snk_h_part_compared_with_136_20->snk_h_eq_object(snakehead::box(snk_h_part_compared_136_20));
-    snakehead::shadow::root<98>(snk_roots_, snk_h_part_asked_136_20);
-    snakehead::shadow::root<96>(snk_roots_, snk_h_part_compared_136_20);
-    snakehead::shadow::unroot<96>(snk_roots_);
+    snakehead::shadow::root<99>(snk_roots_, snk_h_part_asked_136_20);
+    snakehead::shadow::root<97>(snk_roots_, snk_h_part_compared_136_20);
     snakehead::shadow::unroot<97>(snk_roots_);
+    snakehead::shadow::unroot<98>(snk_roots_);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     bool snk_h_part_asked_result_136_20 = snk_h_part_asked_136_20.index() == 1 ? false : *std::get_if<0>(&snk_h_part_asked_136_20);
-    snakehead::shadow::root<98>(snk_roots_, snk_h_part_asked_136_20);
-    snakehead::shadow::unroot<98>(snk_roots_);
+    snakehead::shadow::root<99>(snk_roots_, snk_h_part_asked_136_20);
+    snakehead::shadow::unroot<99>(snk_roots_);
     snakehead::shadow::safe_point();
     bool snk_h_part_compared_with_result_136_20 = !snk_h_part_asked_result_136_20;
     bool snk_h_part_compared_result_136_20 = snk_h_part_compared_with_result_136_20;

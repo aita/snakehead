@@ -731,7 +731,10 @@ void snk_h_top()
                         },
                         snakehead::except<::snk::ipaddress::AddressValueError>([&](::snk::ipaddress::AddressValueError* e) {
                             SNK_FRAME(void);
-                            snakehead::print(snakehead::exception_str(e));
+                            // L37: print(e)
+                            snakehead::str tmp_5 = snakehead::exception_str(e);
+                            SNK_CHECK(37);
+                            snakehead::print(tmp_5);
                             SNK_CHECK(37);
                         }));
                     SNK_PASS
@@ -755,7 +758,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L41: print(e)
+                    snakehead::str tmp_6 = snakehead::exception_str(e);
+                    SNK_CHECK(41);
+                    snakehead::print(tmp_6);
                     SNK_CHECK(41);
                 }));
             SNK_PASS
@@ -791,7 +797,10 @@ void snk_h_top()
                 },
                 snakehead::except<::snk::ipaddress::AddressValueError>([&](::snk::ipaddress::AddressValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L46: print(e)
+                    snakehead::str tmp_7 = snakehead::exception_str(e);
+                    SNK_CHECK(46);
+                    snakehead::print(tmp_7);
                     SNK_CHECK(46);
                 }));
             SNK_PASS

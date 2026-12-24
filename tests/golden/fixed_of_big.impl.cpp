@@ -39,6 +39,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "fixed_of_big.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::print(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()),
                      static_cast<std::uint64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())),
                      static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())))),
@@ -114,7 +115,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L29: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(29);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(29);
             snakehead::shadow::safe_point();
         }));

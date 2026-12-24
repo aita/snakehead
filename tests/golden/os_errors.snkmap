@@ -41,50 +41,50 @@ f 38 51 11 __init__
 108 21 return "none" if x is None else "?"
 f 71 109 16 name
 112 24 def show(e: OSError) -> None:
-120 25 print(type(e).__name__, str(e), repr(e), len(e.args))
-126 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
-f 113 157 24 show
-160 29 def main() -> None:
-169 30 show(OSError())
-172 31 show(OSError("only a text"))
-175 32 show(OSError(2))
-178 33 show(OSError(2, "No such file or directory"))
-182 34 show(OSError(2, "No such file or directory", "a.txt"))
-187 35 show(OSError(2, "No such file or directory", None))
-192 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
-193 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
-201 38 show(OSError(13, "Permission denied", 3))
-206 39 show(OSError(1, "Operation not permitted", "x"))
-211 40 show(OSError(9999, "unknown"))
-215 41 show(OSError(0, "zero"))
-219 42 show(OSError(2, ""))
-223 43 show(FileNotFoundError(17, "not mapped", "x"))
-228 44 show(DeviceError(2, "stays itself", "dev"))
-234 45 show(NamedError("n.txt"))
-241 46 for code in [2, 17, 13, 1, 21, 20,
-263 48 print(type(OSError(code, "x")).__name__)
-269 49 try:
-273 50 raise OSError(2, "No such file or directory", "missing")
-l 270 275
-280 52 print("caught", e, e.errno == 2)
-l 276 295
-296 49 try:
-297 53 try:
-301 54 raise OSError(17, "File exists")
-l 298 303
-307 56 print("caught", type(e).__name__, name(e.filename))
-l 304 321
-322 53 try:
-323 57 try:
-327 58 raise NamedError("deep")
-l 324 333
-336 60 number = e.errno
-340 61 if number is not None:
-342 62 print(number + 1, e.strerror)
-l 334 353
-354 57 try:
-f 161 355 29 main
-358 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
-365 65 main()
-f 359 367 1 <module>
-370 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+122 25 print(type(e).__name__, str(e), repr(e), len(e.args))
+146 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
+f 113 177 24 show
+180 29 def main() -> None:
+189 30 show(OSError())
+192 31 show(OSError("only a text"))
+195 32 show(OSError(2))
+198 33 show(OSError(2, "No such file or directory"))
+202 34 show(OSError(2, "No such file or directory", "a.txt"))
+207 35 show(OSError(2, "No such file or directory", None))
+212 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
+213 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
+221 38 show(OSError(13, "Permission denied", 3))
+226 39 show(OSError(1, "Operation not permitted", "x"))
+231 40 show(OSError(9999, "unknown"))
+235 41 show(OSError(0, "zero"))
+239 42 show(OSError(2, ""))
+243 43 show(FileNotFoundError(17, "not mapped", "x"))
+248 44 show(DeviceError(2, "stays itself", "dev"))
+254 45 show(NamedError("n.txt"))
+261 46 for code in [2, 17, 13, 1, 21, 20,
+283 48 print(type(OSError(code, "x")).__name__)
+289 49 try:
+293 50 raise OSError(2, "No such file or directory", "missing")
+l 290 295
+300 52 print("caught", e, e.errno == 2)
+l 296 316
+317 49 try:
+318 53 try:
+322 54 raise OSError(17, "File exists")
+l 319 324
+328 56 print("caught", type(e).__name__, name(e.filename))
+l 325 342
+343 53 try:
+344 57 try:
+348 58 raise NamedError("deep")
+l 345 354
+357 60 number = e.errno
+361 61 if number is not None:
+363 62 print(number + 1, e.strerror)
+l 355 374
+375 57 try:
+f 181 376 29 main
+379 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+386 65 main()
+f 380 388 1 <module>
+391 1 """OSError made from an errno: the subclass it is, its attributes and its text."""

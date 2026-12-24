@@ -658,6 +658,7 @@ void raises()
                     SNK_CHECK(107);
                     std::int64_t snk_h_print_arg3_107_12 = tmp_13.value();
                     snakehead::str snk_h_print_text2_107_12 = snakehead::exception_str(e);
+                    SNK_CHECK(107);
                     snakehead::print(i, snk_h_print_arg1_107_12, snk_h_print_text2_107_12,
                                      snk_h_print_arg3_107_12);
                     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg1_107_12);

@@ -209,7 +209,7 @@ void show(A* b)
     static constexpr snakehead::Function fn_{"show", "default_text_raises.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::try_(
         [&] {
@@ -236,7 +236,14 @@ void show(A* b)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("error", snakehead::exception_str(e));
+            // L45: print("error", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(45);
+            snakehead::shadow::safe_point();
+            snakehead::print("error", tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(45);
             snakehead::shadow::safe_point();
         }));

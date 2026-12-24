@@ -353,10 +353,10 @@ file std_struct.impl.cpp std_struct.py
 211 16 try:
 215 17 print(struct.calcsize(f))
 l 212 223
-226 19 print(e)
-l 224 228
-229 16 try:
-233 21 s = struct.Struct("<IHH")
-242 22 print(s.size, s.format)
-f 20 245 1 <module>
-248 2 import struct
+227 19 print(e)
+l 224 231
+232 16 try:
+236 21 s = struct.Struct("<IHH")
+245 22 print(s.size, s.format)
+f 20 248 1 <module>
+251 2 import struct

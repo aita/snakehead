@@ -151,43 +151,43 @@ f 1482 1670 161 equality
 1741 180 try:
 1745 181 print((Cell(1, 1) + -1).col)
 l 1742 1761
-1764 183 print("ValueError:", e)
-l 1762 1767
-1768 180 try:
-f 1674 1769 178 numbers
-1772 186 def unpacking() -> None:
-1794 187 x, y = Vec(1.5, 2.5)
-1831 188 print(x, y)
-1833 189 body = Body(Vec(3.0, 4.0))
-1839 190 bx, by = body.pos * 2.0
-1884 191 print(bx, by)
-1886 192 x, y = Vec(y, x)
-1923 193 print(x, y)
-1927 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1975 195 print(px * py, end=" ")
-1979 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-2038 197 row = Row()
-2040 198 a, b, c = row
-2090 199 print(a.row, b.row, c.row)
-2093 200 first, *rest = row
-2179 201 print(first.col, len(rest))
-2188 202 for n in (2, 5):
-2195 203 row.resize(n)
-2200 204 try:
-2203 205 a, b, c = row
-l 2201 2248
-2251 207 print("ValueError:", e)
-l 2249 2253
-2254 204 try:
-2258 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 1773 2448 186 unpacking
-2451 211 def main() -> None:
-2456 212 arithmetic()
-2459 213 in_place()
-2461 214 equality()
-2463 215 numbers()
-2465 216 unpacking()
-2467 217 tracks()
-2469 218 heading()
-2471 219 mixed()
-f 2452 2473 211 main
+1765 183 print("ValueError:", e)
+l 1762 1774
+1775 180 try:
+f 1674 1776 178 numbers
+1779 186 def unpacking() -> None:
+1801 187 x, y = Vec(1.5, 2.5)
+1838 188 print(x, y)
+1840 189 body = Body(Vec(3.0, 4.0))
+1846 190 bx, by = body.pos * 2.0
+1891 191 print(bx, by)
+1893 192 x, y = Vec(y, x)
+1930 193 print(x, y)
+1934 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1982 195 print(px * py, end=" ")
+1986 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+2045 197 row = Row()
+2047 198 a, b, c = row
+2097 199 print(a.row, b.row, c.row)
+2100 200 first, *rest = row
+2186 201 print(first.col, len(rest))
+2195 202 for n in (2, 5):
+2202 203 row.resize(n)
+2207 204 try:
+2210 205 a, b, c = row
+l 2208 2255
+2259 207 print("ValueError:", e)
+l 2256 2263
+2264 204 try:
+2268 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 1780 2458 186 unpacking
+2461 211 def main() -> None:
+2466 212 arithmetic()
+2469 213 in_place()
+2471 214 equality()
+2473 215 numbers()
+2475 216 unpacking()
+2477 217 tracks()
+2479 218 heading()
+2481 219 mixed()
+f 2462 2483 211 main

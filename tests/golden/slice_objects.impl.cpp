@@ -822,7 +822,7 @@ void main()
               snakehead::list<snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int,
               snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
-              ::snk::snakehead_slice::slice*);
+              ::snk::snakehead_slice::slice*, snakehead::str);
     snakehead::stack<Row> row_obj;
     snakehead::shadow::root<0>(snk_roots_, row_obj);
     snakehead::stack<Text> text_obj;
@@ -1249,7 +1249,10 @@ void main()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError", snakehead::exception_str(e));
+                    // L100: print("ValueError", e)
+                    snakehead::str tmp_7 = snakehead::exception_str(e);
+                    SNK_CHECK(100);
+                    snakehead::print("ValueError", tmp_7);
                     SNK_CHECK(100);
                 }));
             SNK_PASS
@@ -1277,7 +1280,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L104: print("ValueError", e)
+            snakehead::str tmp_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<51>(snk_roots_, tmp_8);
+            SNK_CHECK(104);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_8);
+            snakehead::shadow::root<51>(snk_roots_, tmp_8);
+            snakehead::shadow::unroot<51>(snk_roots_);
             SNK_CHECK(104);
             snakehead::shadow::safe_point();
         }));

@@ -129,7 +129,7 @@ void divide(snakehead::list<snakehead::str> out_, snakehead::Int n)
     SNK_ENTER();
     snakehead::Int total = 0;
     SNK_ROOTS(depth_.context(), decltype(out_), decltype(n), snakehead::Int, snakehead::Int,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, total);
@@ -163,9 +163,15 @@ void divide(snakehead::list<snakehead::str> out_, snakehead::Int n)
             snakehead::shadow::root<2>(snk_roots_, total);
             SNK_CHECK(21);
             snakehead::shadow::safe_point();
-            snakehead::str value_1 = snakehead::format(tmp_1, " ", snakehead::exception_str(e));
-            snakehead::shadow::root<4>(snk_roots_, value_1);
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(21);
+            snakehead::shadow::safe_point();
+            snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, value_1);
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(21);
             snakehead::shadow::safe_point();
             out_.append(value_1);
@@ -315,8 +321,8 @@ void main()
               snakehead::fn<void()>, snakehead::list<Worker*>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::list<Worker*>, Worker*, Worker*, Worker*,
               snakehead::list<std::pair<snakehead::str, snakehead::Int>>, Worker*,
-              ::snk::threading::Lock*, snakehead::fn<void()>, snakehead::fn<void()>,
-              ::snk::threading::Thread*);
+              ::snk::threading::Lock*, snakehead::fn<void()>, snakehead::str, snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::str);
     snakehead::stack<::snk::threading::Thread> thread_obj;
     snakehead::shadow::root<0>(snk_roots_, thread_obj);
     snakehead::list<snakehead::str> out_;
@@ -533,7 +539,14 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L104: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<28>(snk_roots_, tmp_1);
+            SNK_CHECK(104);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<28>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<28>(snk_roots_);
             SNK_CHECK(104);
             snakehead::shadow::safe_point();
         }));
@@ -545,13 +558,13 @@ void main()
             // L106: Thread(target=chain, args=(lock,)).join()
             snakehead::fn<void()> _call1_3 = ::snk::threading::_call1<::snk::threading::Lock*>(::snk::threads_errors::chain,
                                                                                                lock);
-            snakehead::shadow::root<28>(snk_roots_, _call1_3);
+            snakehead::shadow::root<29>(snk_roots_, _call1_3);
             ::snk::threading::Thread* thread_3 = snakehead::init_rooted(thread_obj.make(), _call1_3,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "chain");
-            snakehead::shadow::root<29>(snk_roots_, thread_3);
-            snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::root<30>(snk_roots_, thread_3);
+            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(106);
             snakehead::shadow::safe_point();
             thread_3->join(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -559,7 +572,14 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L108: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<31>(snk_roots_, tmp_2);
+            SNK_CHECK(108);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<31>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<31>(snk_roots_);
             SNK_CHECK(108);
             snakehead::shadow::safe_point();
         }));

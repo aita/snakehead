@@ -160,6 +160,7 @@ void show(snakehead::str path, snakehead::bytes data, snakehead::list<snakehead:
                     SNK_CHECK(18);
                     std::int64_t snk_h_print_arg2_18_16 = snakehead::len(tmp_3).value();
                     snakehead::str snk_h_print_text1_18_16 = snakehead::exception_str(e);
+                    SNK_CHECK(18);
                     snakehead::print(" ", snk_h_print_text1_18_16, snk_h_print_arg2_18_16);
                     SNK_CHECK(18);
                 }));

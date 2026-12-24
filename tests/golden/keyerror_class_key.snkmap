@@ -27,18 +27,18 @@ g 55
 132 35 s.remove(A(5))
 l 97 135
 139 37 print(e, repr(e), len(e.args))
-l 136 148
-149 25 try:
-f 74 152 19 classes
-155 40 def fixed(m: u64, k: dict[int, int]) -> None:
-162 41 try:
-166 42 print(k[m])
-l 163 171
-175 44 print(e, repr(e), len(e.args))
-l 172 190
-191 41 try:
-f 156 192 40 fixed
-195 47 def main() -> None:
-200 48 classes()
-203 49 fixed(u64(12), {})
-f 196 207 47 main
+l 136 150
+151 25 try:
+f 74 154 19 classes
+157 40 def fixed(m: u64, k: dict[int, int]) -> None:
+164 41 try:
+168 42 print(k[m])
+l 165 173
+177 44 print(e, repr(e), len(e.args))
+l 174 194
+195 41 try:
+f 158 196 40 fixed
+199 47 def main() -> None:
+204 48 classes()
+207 49 fixed(u64(12), {})
+f 200 211 47 main

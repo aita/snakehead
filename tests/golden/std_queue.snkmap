@@ -774,114 +774,114 @@ file queue.impl.cpp ../../stdlib/queue.py
 file std_queue.cppm std_queue.py
 file std_queue.impl.cpp std_queue.py
 22 7 def alone() -> None:
-33 8 q: Queue[int] = Queue(2)
-37 9 q.put(1)
-39 10 q.put_nowait(2)
-42 11 print(q.qsize(), q.empty(), q.full(), q.maxsize)
-55 12 for attempt in [0, 1]:
-63 13 try:
-66 14 if attempt == 0:
-67 15 q.put(3, False)
-71 17 q.put(3, timeout=0.01)
-l 64 75
-77 19 print("full")
-l 76 78
-79 13 try:
-83 20 print(q.get(), q.get_nowait(), q.empty())
-97 21 for attempt in [0, 1]:
-105 22 try:
-109 23 print(q.get_nowait() if attempt == 0 else q.get(timeout=0.01))
-l 106 124
-126 25 print("empty")
-l 125 127
-128 22 try:
-131 26 try:
-134 27 q.get(timeout=-1.0)
-l 132 136
-139 29 print(e)
-l 137 142
-143 26 try:
-144 30 q.task_done()
-146 31 q.task_done()
-148 32 q.join()
-150 33 try:
-153 34 q.task_done()
-l 151 155
-158 36 print(e)
-l 156 161
-162 33 try:
-f 23 163 7 alone
-166 39 def orders() -> None:
-181 40 lifo: LifoQueue[str] = LifoQueue()
-184 41 simple: queue.SimpleQueue[float] = queue.SimpleQueue()
-188 42 for i, word in enumerate(["c", "a", "b"]):
-201 43 lifo.put(word)
-204 44 simple.put(i / 2)
-212 45 print([lifo.get() for _ in range(3)])
-235 46 print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-256 47 try:
-259 48 simple.get_nowait()
-l 257 261
-263 50 print("empty")
-l 262 265
-266 47 try:
-267 51 for block in [False, True]:
-273 52 try:
-276 53 simple.get(block, -1.0)
-l 274 279
-281 55 print("empty")
-l 280 282
-285 57 print(e)
-l 283 287
+34 8 q: Queue[int] = Queue(2)
+38 9 q.put(1)
+40 10 q.put_nowait(2)
+43 11 print(q.qsize(), q.empty(), q.full(), q.maxsize)
+56 12 for attempt in [0, 1]:
+64 13 try:
+67 14 if attempt == 0:
+68 15 q.put(3, False)
+72 17 q.put(3, timeout=0.01)
+l 65 76
+78 19 print("full")
+l 77 79
+80 13 try:
+84 20 print(q.get(), q.get_nowait(), q.empty())
+98 21 for attempt in [0, 1]:
+106 22 try:
+110 23 print(q.get_nowait() if attempt == 0 else q.get(timeout=0.01))
+l 107 125
+127 25 print("empty")
+l 126 128
+129 22 try:
+132 26 try:
+135 27 q.get(timeout=-1.0)
+l 133 137
+141 29 print(e)
+l 138 150
+151 26 try:
+152 30 q.task_done()
+154 31 q.task_done()
+156 32 q.join()
+158 33 try:
+161 34 q.task_done()
+l 159 163
+167 36 print(e)
+l 164 176
+177 33 try:
+f 23 178 7 alone
+181 39 def orders() -> None:
+196 40 lifo: LifoQueue[str] = LifoQueue()
+199 41 simple: queue.SimpleQueue[float] = queue.SimpleQueue()
+203 42 for i, word in enumerate(["c", "a", "b"]):
+216 43 lifo.put(word)
+219 44 simple.put(i / 2)
+227 45 print([lifo.get() for _ in range(3)])
+250 46 print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
+271 47 try:
+274 48 simple.get_nowait()
+l 272 276
+278 50 print("empty")
+l 277 280
+281 47 try:
+282 51 for block in [False, True]:
 288 52 try:
-f 167 291 39 orders
-294 60 def shut() -> None:
-303 61 q: Queue[int] = Queue()
-307 62 q.put(1)
-309 63 q.shutdown()
-311 64 try:
-314 65 q.put(2)
-l 312 316
-318 67 print("shut")
-l 317 320
-321 64 try:
-323 68 print(q.get())
-329 69 try:
-332 70 q.get()
+291 53 simple.get(block, -1.0)
+l 289 294
+296 55 print("empty")
+l 295 297
+301 57 print(e)
+l 298 305
+306 52 try:
+f 182 309 39 orders
+312 60 def shut() -> None:
+321 61 q: Queue[int] = Queue()
+325 62 q.put(1)
+327 63 q.shutdown()
+329 64 try:
+332 65 q.put(2)
 l 330 334
-336 72 print("shut")
+336 67 print("shut")
 l 335 338
-339 69 try:
-f 295 340 60 shut
-343 79 def worker() -> None:
-350 80 while True:
-355 81 try:
-359 82 item = work.get()
-l 356 364
-366 84 return
-l 365 367
-368 81 try:
-371 85 results.put(item * item)
-375 86 work.task_done()
-f 344 378 79 worker
-381 89 def threads() -> None:
-386 90 workers = [Thread(target=worker) for _ in range(4)]
-416 91 for t in workers:
-421 92 t.start()
-424 93 for i in range(200):
-430 94 work.put(i)
-436 95 work.join()
-439 96 work.shutdown()
-441 97 for t in workers:
-446 98 t.join()
-452 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
-f 382 477 89 threads
-480 2 import queue
-491 75 work: Queue[int] = Queue(3)
-501 76 results: Queue[int] = Queue()
-510 102 alone()
-512 103 orders()
-514 104 shut()
-516 105 threads()
-f 481 518 1 <module>
-521 2 import queue
+339 64 try:
+341 68 print(q.get())
+347 69 try:
+350 70 q.get()
+l 348 352
+354 72 print("shut")
+l 353 356
+357 69 try:
+f 313 358 60 shut
+361 79 def worker() -> None:
+368 80 while True:
+373 81 try:
+377 82 item = work.get()
+l 374 382
+384 84 return
+l 383 385
+386 81 try:
+389 85 results.put(item * item)
+393 86 work.task_done()
+f 362 396 79 worker
+399 89 def threads() -> None:
+404 90 workers = [Thread(target=worker) for _ in range(4)]
+434 91 for t in workers:
+439 92 t.start()
+442 93 for i in range(200):
+448 94 work.put(i)
+454 95 work.join()
+457 96 work.shutdown()
+459 97 for t in workers:
+464 98 t.join()
+470 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
+f 400 495 89 threads
+498 2 import queue
+509 75 work: Queue[int] = Queue(3)
+519 76 results: Queue[int] = Queue()
+528 102 alone()
+530 103 orders()
+532 104 shut()
+534 105 threads()
+f 499 536 1 <module>
+539 2 import queue

@@ -803,7 +803,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_huge_positions.py", 143};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::str);
     {
         auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, -1};
         snakehead::shadow::root<0>(snk_roots_, snk_held_5);
@@ -834,10 +835,15 @@ void main()
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::IndexError, snakehead::OverflowError, snakehead::MemoryError>([&](snakehead::Exception* e) {
                             SNK_FRAME(void);
-                            snakehead::print(k, sign,
-                                             snakehead::type_attr_name(snakehead::type_of(e)),
-                                             snakehead::exception_str(e));
+                            // L150: print(k, sign, type(e).__name__, e)
+                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                            snakehead::shadow::root<3>(snk_roots_, snk_u);
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(150);
+                            snakehead::print(k, sign, snk_u, tmp_1);
                             snakehead::shadow::root<1>(snk_roots_, sign);
+                            snakehead::shadow::root<3>(snk_roots_, snk_u);
+                            snakehead::shadow::unroot<3>(snk_roots_);
                             SNK_CHECK(150);
                         }));
                     SNK_PASS
@@ -899,7 +905,10 @@ void empty_pops()
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                 SNK_FRAME(void);
-                snakehead::print(k, snakehead::exception_str(e));
+                // L178: print(k, e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                SNK_CHECK(178);
+                snakehead::print(k, tmp_1);
                 SNK_CHECK(178);
             }));
         SNK_PASS

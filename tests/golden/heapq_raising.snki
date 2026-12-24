@@ -13,8 +13,8 @@ class Grows: heap
   def __lt__(other: Grows) -> bool: may raise KeyboardInterrupt, RecursionError; may allocate; escapes self, other
 def names(heap: list[Job]) -> list[str]: may raise KeyboardInterrupt, RecursionError; may allocate
 def jobs() -> list[Job]: may raise RecursionError; may allocate
-def tried(what: str) -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def grown(how: str, n: int) -> None: may raise KeyboardInterrupt, ValueError, UnicodeEncodeError, IndexError, TypeError, RecursionError; may allocate; escapes how, n
+def tried(what: str) -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def grown(how: str, n: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError, UnicodeEncodeError, IndexError, TypeError; may allocate; escapes how, n
 def main() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate

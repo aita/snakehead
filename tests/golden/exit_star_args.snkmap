@@ -16,58 +16,58 @@ f 27 34 11 __enter__
 f 38 45 15 __exit__
 60 20 def __exit__(self, *exc: object) -> None:
 68 21 exc_type_ = exc_value_ = "a local"  # (no name of the three arguments)
-73 22 print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
-81 23 super().__exit__(*exc)
-f 63 84 20 __exit__
-100 27 def __enter__(self) -> None:
-103 30 def __exit__(self, *args: Any) -> bool:
-105 31 return isinstance(args[1], ValueError)
-119 35 def __enter__(self) -> None:
-122 38 def done(self, e: BaseException | None) -> bool:
-129 39 print("done", repr(e))
-133 40 return e is None
-f 123 134 38 done
-137 42 def __exit__(self, *exc: Any) -> None:
-144 43 print(self.done(exc[1]))
-f 138 150 42 __exit__
-162 46 def main() -> None:
-177 47 with Quiet("a"):
-181 48 print("body")
-l 180 183
-185 47 with Quiet("a"):
-186 49 with Told("b"):
-l 189 190
-193 51 try:
-196 52 with Told("c"):
-202 53 raise KeyError("k")
-l 199 204
-206 52 with Told("c"):
-l 194 207
-210 55 print("left", e)
-l 208 213
-214 51 try:
-215 56 with Swallows():
-222 57 raise ValueError("gone")
-l 219 224
-226 56 with Swallows():
-227 58 try:
-230 59 with Swallows():
-237 60 raise OSError("stays")
-l 234 239
-241 59 with Swallows():
-l 228 242
-245 62 print(e)
-l 243 248
+74 22 print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
+88 23 super().__exit__(*exc)
+f 63 91 20 __exit__
+107 27 def __enter__(self) -> None:
+110 30 def __exit__(self, *args: Any) -> bool:
+112 31 return isinstance(args[1], ValueError)
+126 35 def __enter__(self) -> None:
+129 38 def done(self, e: BaseException | None) -> bool:
+137 39 print("done", repr(e))
+147 40 return e is None
+f 130 148 38 done
+151 42 def __exit__(self, *exc: Any) -> None:
+158 43 print(self.done(exc[1]))
+f 152 164 42 __exit__
+176 46 def main() -> None:
+192 47 with Quiet("a"):
+196 48 print("body")
+l 195 198
+200 47 with Quiet("a"):
+201 49 with Told("b"):
+l 204 205
+208 51 try:
+211 52 with Told("c"):
+217 53 raise KeyError("k")
+l 214 219
+221 52 with Told("c"):
+l 209 222
+226 55 print("left", e)
+l 223 235
+236 51 try:
+237 56 with Swallows():
+244 57 raise ValueError("gone")
+l 241 246
+248 56 with Swallows():
 249 58 try:
-250 63 try:
-253 64 with Outer():
-260 65 raise ValueError("v")
-l 257 262
-264 64 with Outer():
-l 251 265
-268 67 print(repr(e))
-l 266 271
-272 63 try:
-f 163 273 46 main
-276 70 main()
-f 277 284 1 <module>
+252 59 with Swallows():
+259 60 raise OSError("stays")
+l 256 261
+263 59 with Swallows():
+l 250 264
+268 62 print(e)
+l 265 277
+278 58 try:
+279 63 try:
+282 64 with Outer():
+289 65 raise ValueError("v")
+l 286 291
+293 64 with Outer():
+l 280 294
+298 67 print(repr(e))
+l 295 307
+308 63 try:
+f 177 309 46 main
+312 70 main()
+f 313 320 1 <module>

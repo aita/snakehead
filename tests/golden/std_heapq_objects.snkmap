@@ -272,27 +272,27 @@ f 427 432 74 <lambda>
 585 56 heapq.heappush(jobs, Job(-1, "bad"))
 l 582 589
 593 58 print(e, len(jobs))
-l 590 602
-603 55 try:
-605 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
-627 60 j = Job(3, "new")
-635 62 bisect(xs, j),
-643 63 bisect_left(xs, j),
-651 64 bisect_right(xs, j, 0, 2),
-659 65 bisect_left(xs, j, lo=2),
-667 61 print(
-668 62 bisect(xs, j),
-669 63 bisect_left(xs, j),
-670 64 bisect_right(xs, j, 0, 2),
-671 65 bisect_left(xs, j, lo=2),
-672 61 print(
-674 67 insort(xs, j)
-681 68 insort_left(xs, Job(3, "first"))
-687 69 print(xs)
-690 70 tasks: list[Task] = []
-692 71 for t in [Task(3, "c"), Task(1, "b"), Task(1, "a")]:
-705 72 heapq.heappush(tasks, t)
-711 73 while tasks:
-715 74 print(heapq.heappop(tasks))
-f 438 723 1 <module>
-726 5 import heapq
+l 590 603
+604 55 try:
+606 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
+628 60 j = Job(3, "new")
+636 62 bisect(xs, j),
+644 63 bisect_left(xs, j),
+652 64 bisect_right(xs, j, 0, 2),
+660 65 bisect_left(xs, j, lo=2),
+668 61 print(
+669 62 bisect(xs, j),
+670 63 bisect_left(xs, j),
+671 64 bisect_right(xs, j, 0, 2),
+672 65 bisect_left(xs, j, lo=2),
+673 61 print(
+675 67 insort(xs, j)
+682 68 insort_left(xs, Job(3, "first"))
+688 69 print(xs)
+691 70 tasks: list[Task] = []
+693 71 for t in [Task(3, "c"), Task(1, "b"), Task(1, "a")]:
+706 72 heapq.heappush(tasks, t)
+712 73 while tasks:
+716 74 print(heapq.heappop(tasks))
+f 438 724 1 <module>
+727 5 import heapq

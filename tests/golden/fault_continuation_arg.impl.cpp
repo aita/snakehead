@@ -52,7 +52,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "fault_continuation_arg.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -68,7 +68,14 @@ void main()
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_str(e));
+            // L25: print("caught", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(25);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(25);
             snakehead::shadow::safe_point();
         }));
@@ -77,12 +84,12 @@ void main()
     //                 1))
     snakehead::str pick_1 = ::snk::fault_continuation_arg::pick(snakehead::list<snakehead::str>{"a", "b"},
                                                                 1);
-    snakehead::shadow::root<1>(snk_roots_, pick_1);
+    snakehead::shadow::root<2>(snk_roots_, pick_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::print(pick_1);
-    snakehead::shadow::root<1>(snk_roots_, pick_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, pick_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L28: print(pick(["a", "b"], 7))

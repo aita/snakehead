@@ -65,7 +65,7 @@ void snk_h_top()
                                                                                                                     snakehead::Int,
                                                                                                                     snakehead::str>{std::in_place_index<0>, 2.0});
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::print(snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>, 2}),
                      snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<0>, 1.0}),
                      snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>, "3"}),
@@ -144,7 +144,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L26: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));
@@ -175,10 +182,10 @@ void snk_h_top()
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     // L34: nan = float("nan")
-    double tmp_1 = snakehead::parse_float("nan");
+    double tmp_2 = snakehead::parse_float("nan");
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    ::snk::union_equal_numbers::nan = tmp_1;
+    ::snk::union_equal_numbers::nan = tmp_2;
     SNK_CHECK(34);
     ::snk::union_equal_numbers::ns = snakehead::stored_global<snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>>(snakehead::list<std::variant<double,
                                                                                                                                      snakehead::Int,

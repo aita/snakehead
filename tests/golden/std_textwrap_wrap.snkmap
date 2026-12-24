@@ -183,22 +183,22 @@ file std_textwrap_wrap.impl.cpp std_textwrap_wrap.py
 95 13 try:
 99 14 print(wrap(TEXT, width, max_lines=lines))
 l 96 117
-120 16 print(e)
-l 118 122
-123 13 try:
-129 17 print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
-142 18 print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
-161 19 w = TextWrapper(width=20, placeholder=" (more)", max_lines=3)
-181 20 print(w.wrap(TEXT))
-186 21 w.max_lines = None
-189 22 w.width = 25
-191 23 print(w.fill(TEXT))
-197 24 print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
-231 25 try:
-234 26 wrap(TEXT, 0)
-l 232 238
-241 28 print(e)
-l 239 244
-245 25 try:
-f 20 246 1 <module>
-249 2 import textwrap
+121 16 print(e)
+l 118 125
+126 13 try:
+132 17 print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
+145 18 print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
+164 19 w = TextWrapper(width=20, placeholder=" (more)", max_lines=3)
+184 20 print(w.wrap(TEXT))
+189 21 w.max_lines = None
+192 22 w.width = 25
+194 23 print(w.fill(TEXT))
+200 24 print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
+234 25 try:
+237 26 wrap(TEXT, 0)
+l 235 241
+245 28 print(e)
+l 242 254
+255 25 try:
+f 20 256 1 <module>
+259 2 import textwrap

@@ -105,7 +105,10 @@ void nested()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("caught", snakehead::exception_str(e));
+                    // L34: print("caught", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(34);
+                    snakehead::print("caught", tmp_1);
                     SNK_CHECK(34);
                 }),
                 snakehead::finally([&] {

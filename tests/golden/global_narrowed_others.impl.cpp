@@ -174,6 +174,7 @@ snakehead::str go(snakehead::Int k)
         snakehead::str snk_h_print_text1_46_8 = snakehead::exception_str(snk_h_print_arg1_46_8);
         snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_46_8);
         snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_46_8);
+        SNK_CHECK(46);
         snakehead::shadow::safe_point();
         snakehead::print(snk_h_print_arg0_46_8, snk_h_print_text1_46_8, snk_h_print_arg2_46_8,
                          snk_h_print_arg3_46_8, snk_h_print_arg4_46_8);

@@ -106,7 +106,7 @@ f 218 250 30 use
 291 41 use(db, None)
 l 289 295
 299 43 print(e, db.log)
-l 296 311
-312 40 try:
-f 254 313 1 <module>
-316 1 from collections.abc import Iterator
+l 296 312
+313 40 try:
+f 254 314 1 <module>
+317 1 from collections.abc import Iterator

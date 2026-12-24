@@ -31,7 +31,7 @@ void show()
               snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
               ::snk::http::HTTPStatus, snakehead::str, snakehead::str,
               snakehead::dict<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     {
         auto&& snk_held_1 = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -320,7 +320,10 @@ void show()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print(snakehead::exception_str(e));
+                    // L28: print(e)
+                    snakehead::str tmp_2 = snakehead::exception_str(e);
+                    SNK_CHECK(28);
+                    snakehead::print(tmp_2);
                     SNK_CHECK(28);
                 }));
             SNK_PASS
@@ -343,7 +346,14 @@ void show()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L32: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<23>(snk_roots_, tmp_3);
+            SNK_CHECK(32);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<23>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));

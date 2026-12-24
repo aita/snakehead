@@ -645,7 +645,16 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 }
             },
             snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-                if (i < 60 && snakehead::len(snakehead::exception_str(e)) == 0) {
+                SNK_FRAME(void);
+                // L128: if i < 60 and len(str(e)) == 0:
+                //           bad.append("key")
+                bool and_1 = i < 60;
+                if (and_1) {
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(128);
+                    and_1 = snakehead::len(tmp_1) == 0;
+                }
+                if (and_1) {
                     bad.append("key");
                 }
             }));

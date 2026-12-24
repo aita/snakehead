@@ -608,74 +608,74 @@ f 60 524 16 shared
 610 48 try:
 613 49 random.binomialvariate(-1)
 l 611 615
-618 51 print(e)
-l 616 621
-622 48 try:
-f 528 623 43 binomial
-626 54 def own(seed: int) -> None:
-637 55 r = Random(seed)
-643 56 s = Random(seed + 1)
-651 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
-680 58 r.randrange(1, 100, 2))
-684 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
-685 58 r.randrange(1, 100, 2))
-690 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
-692 59 xs = [1, 2, 3, 4, 5, 6, 7]
-694 60 r.shuffle(xs)
-697 61 print(xs, r.choice(xs), r.sample(range(50), 6), r.choices(xs, k=4), r.randbytes(5))
-730 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
-740 63 r.betavariate(1, 1), r.triangular(1, 2)]))
-742 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
-746 63 r.betavariate(1, 1), r.triangular(1, 2)]))
-747 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
-751 64 total = 0.0
-752 65 for _ in range(3000):   # past several turns of the generator's state
-759 66 total += r.random()
-765 67 print(repr(total), r.getrandbits(32))
-775 68 r.seed(seed)
-779 69 print(repr(r.random()))
-f 627 784 54 own
-787 72 def errors() -> None:
-793 73 random.seed(1)
-795 74 for case in range(8):
-801 75 try:
-804 76 if case == 0:
-805 77 random.randrange(0)
-808 78 elif case == 1:
-809 79 random.randrange(5, 5)
-812 80 elif case == 2:
-813 81 random.randrange(1, 10, 0)
-816 82 elif case == 3:
-817 83 randint(3, 2)
-819 84 elif case == 4:
-821 85 random.sample(range(3), 4)
-832 86 elif case == 5:
-833 87 random.choices([1, 2], [1], k=1)
-837 88 elif case == 6:
-838 89 random.choices([1, 2], [0, 0], k=1)
-843 91 random.getrandbits(-1)
-l 802 846
-849 93 print(e)
-l 847 851
-852 75 try:
-855 94 try:
-858 95 empty = [1]
-860 96 empty.pop()
-862 97 choice(empty)
-l 856 864
-867 99 print(e)
-l 865 870
-871 94 try:
-f 788 872 72 errors
-875 3 import random
-885 102 for seed in [0, 1, 42, -42, 2**32 - 1, 2**32, 2**63, 2**64 + 5, 10**40]:
-899 103 shared(seed)
-903 104 own(seed)
-907 105 binomial(seed)
-912 106 errors()
-914 107 random.seed()
-915 108 a = random.random()
-917 109 random.seed()
-919 110 print(a != random.random(), Random().random() != Random().random())
-f 876 941 1 <module>
-944 3 import random
+619 51 print(e)
+l 616 628
+629 48 try:
+f 528 630 43 binomial
+633 54 def own(seed: int) -> None:
+644 55 r = Random(seed)
+650 56 s = Random(seed + 1)
+658 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
+687 58 r.randrange(1, 100, 2))
+691 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
+692 58 r.randrange(1, 100, 2))
+697 57 print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0, 99),
+699 59 xs = [1, 2, 3, 4, 5, 6, 7]
+701 60 r.shuffle(xs)
+704 61 print(xs, r.choice(xs), r.sample(range(50), 6), r.choices(xs, k=4), r.randbytes(5))
+737 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
+747 63 r.betavariate(1, 1), r.triangular(1, 2)]))
+749 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
+753 63 r.betavariate(1, 1), r.triangular(1, 2)]))
+754 62 print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
+758 64 total = 0.0
+759 65 for _ in range(3000):   # past several turns of the generator's state
+766 66 total += r.random()
+772 67 print(repr(total), r.getrandbits(32))
+782 68 r.seed(seed)
+786 69 print(repr(r.random()))
+f 634 791 54 own
+794 72 def errors() -> None:
+801 73 random.seed(1)
+803 74 for case in range(8):
+809 75 try:
+812 76 if case == 0:
+813 77 random.randrange(0)
+816 78 elif case == 1:
+817 79 random.randrange(5, 5)
+820 80 elif case == 2:
+821 81 random.randrange(1, 10, 0)
+824 82 elif case == 3:
+825 83 randint(3, 2)
+827 84 elif case == 4:
+829 85 random.sample(range(3), 4)
+840 86 elif case == 5:
+841 87 random.choices([1, 2], [1], k=1)
+845 88 elif case == 6:
+846 89 random.choices([1, 2], [0, 0], k=1)
+851 91 random.getrandbits(-1)
+l 810 854
+858 93 print(e)
+l 855 862
+863 75 try:
+866 94 try:
+869 95 empty = [1]
+871 96 empty.pop()
+873 97 choice(empty)
+l 867 875
+879 99 print(e)
+l 876 888
+889 94 try:
+f 795 890 72 errors
+893 3 import random
+903 102 for seed in [0, 1, 42, -42, 2**32 - 1, 2**32, 2**63, 2**64 + 5, 10**40]:
+917 103 shared(seed)
+921 104 own(seed)
+925 105 binomial(seed)
+930 106 errors()
+932 107 random.seed()
+933 108 a = random.random()
+935 109 random.seed()
+937 110 print(a != random.random(), Random().random() != Random().random())
+f 894 959 1 <module>
+962 3 import random

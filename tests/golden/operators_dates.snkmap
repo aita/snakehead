@@ -76,8 +76,8 @@ f 335 356 92 __sub__
 534 104 try:
 538 105 print(2.5 * t, (t + t) * 2)
 l 535 558
-561 107 print(e)
-l 559 564
-565 104 try:
-f 372 566 1 <module>
-569 100 t = timedelta(1, 30)
+562 107 print(e)
+l 559 571
+572 104 try:
+f 372 573 1 <module>
+576 100 t = timedelta(1, 30)

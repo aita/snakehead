@@ -50,21 +50,21 @@ f 226 267 39 old
 339 72 try:
 343 73 print(positive(x))
 l 340 347
-350 75 print("ValueError", e)
-l 348 352
-353 72 try:
-356 76 try:
-359 77 Parser("x").number()
-l 357 362
-365 79 print("SyntaxError", e)
-l 363 368
-369 76 try:
-371 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-398 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-408 82 n = assert_type(len("abc"), int)
-410 83 print(n, list(numbers()))
-430 84 row: Row = {"a": 1, "b": "x"}
-433 85 print(row["a"])
-f 298 437 69 main
-440 88 main()
-f 441 448 1 <module>
+351 75 print("ValueError", e)
+l 348 355
+356 72 try:
+359 76 try:
+362 77 Parser("x").number()
+l 360 365
+369 79 print("SyntaxError", e)
+l 366 378
+379 76 try:
+381 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+408 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+418 82 n = assert_type(len("abc"), int)
+420 83 print(n, list(numbers()))
+440 84 row: Row = {"a": 1, "b": "x"}
+443 85 print(row["a"])
+f 298 447 69 main
+450 88 main()
+f 451 458 1 <module>

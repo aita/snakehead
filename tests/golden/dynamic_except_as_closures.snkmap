@@ -15,64 +15,64 @@ f 18 26 5 rd
 l 56 61
 64 10 except ValueError as s:
 71 11 print(s, rd())
-l 65 88
-93 10 except ValueError as s:
-l 89 101
-l 62 103
-106 8 try:
-107 12 try:
-111 13 print(rd())
-l 108 120
-123 15 print(e)
-l 121 126
-127 12 try:
-f 35 128 2 f
-130 21 def up():
-135 23 s = 7
-f 131 136 21 up
-144 18 def k():
-154 19 s = 1
-162 21 def up():
-164 25 try:
-168 26 raise ValueError("s")
-l 165 170
-173 27 except ValueError as s:
-178 28 up()
-181 29 print(s)
-l 174 184
-190 27 except ValueError as s:
-l 185 198
-l 171 200
-201 25 try:
-202 30 try:
-206 31 print(s)
-l 203 216
-219 33 print(x)
-l 217 222
-223 30 try:
-f 145 224 18 k
-226 43 def rd():
-233 44 return repr(s)
-f 227 245 43 rd
-253 40 def m():
-263 41 s = 0
-275 43 def rd():
-277 46 for i in range(2):
-285 47 s = 10 + i
-292 48 print(rd())
-298 49 try:
-302 50 raise ValueError(i)
-l 299 303
-306 51 except ValueError as s:
-312 52 print(rd())
-l 307 316
+l 65 89
+94 10 except ValueError as s:
+l 90 102
+l 62 104
+107 8 try:
+108 12 try:
+112 13 print(rd())
+l 109 121
+125 15 print(e)
+l 122 134
+135 12 try:
+f 35 136 2 f
+138 21 def up():
+143 23 s = 7
+f 139 144 21 up
+152 18 def k():
+162 19 s = 1
+170 21 def up():
+172 25 try:
+176 26 raise ValueError("s")
+l 173 178
+181 27 except ValueError as s:
+186 28 up()
+189 29 print(s)
+l 182 192
+198 27 except ValueError as s:
+l 193 206
+l 179 208
+209 25 try:
+210 30 try:
+214 31 print(s)
+l 211 224
+228 33 print(x)
+l 225 237
+238 30 try:
+f 153 239 18 k
+241 43 def rd():
+248 44 return repr(s)
+f 242 260 43 rd
+268 40 def m():
+278 41 s = 0
+290 43 def rd():
+292 46 for i in range(2):
+300 47 s = 10 + i
+307 48 print(rd())
+313 49 try:
+317 50 raise ValueError(i)
+l 314 318
 321 51 except ValueError as s:
-l 317 326
-l 304 328
-331 49 try:
-f 254 334 40 m
-337 36 f()
-345 37 k()
-347 55 m()
-f 338 349 1 <module>
+327 52 print(rd())
+l 322 331
+336 51 except ValueError as s:
+l 332 341
+l 319 343
+346 49 try:
+f 269 349 40 m
 352 36 f()
+360 37 k()
+362 55 m()
+f 353 364 1 <module>
+367 36 f()

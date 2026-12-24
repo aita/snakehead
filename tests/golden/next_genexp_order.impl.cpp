@@ -387,7 +387,7 @@ void main()
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::Int, ::snk::next_genexp_order::fail_gen*, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::list<double>, snakehead::shadow::ErasedWide);
     snakehead::stack<T> t_obj;
     snakehead::shadow::root<0>(snk_roots_, t_obj);
@@ -777,6 +777,7 @@ void main()
                     snakehead::str snk_h_print_arg3_101_12 = snakehead::type_attr_name(snakehead::type_of(snakehead::exception_context(e)));
                     snakehead::shadow::root<56>(snk_roots_, snk_h_print_arg3_101_12);
                     snakehead::str snk_h_print_text1_101_12 = snakehead::exception_str(e);
+                    SNK_CHECK(101);
                     snakehead::print("runtime", snk_h_print_text1_101_12, snk_h_print_arg2_101_12,
                                      snk_h_print_arg3_101_12);
                     snakehead::shadow::root<55>(snk_roots_, snk_h_print_arg2_101_12);
@@ -850,7 +851,10 @@ void main()
                 }),
                 snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("runtime", snakehead::exception_str(e));
+                    // L110: print("runtime", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(110);
+                    snakehead::print("runtime", tmp_1);
                     SNK_CHECK(110);
                 }));
             SNK_PASS
@@ -956,7 +960,14 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            snakehead::print("runtime", snakehead::exception_str(e));
+            // L115: print("runtime", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<73>(snk_roots_, tmp_2);
+            SNK_CHECK(115);
+            snakehead::shadow::safe_point();
+            snakehead::print("runtime", tmp_2);
+            snakehead::shadow::root<73>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<73>(snk_roots_);
             SNK_CHECK(115);
             snakehead::shadow::safe_point();
         }));
@@ -964,10 +975,10 @@ void main()
     double f = 0.5;
     // L117: g: float = next((x for x in [f] if x > 1), 0.0)
     snakehead::list<double> snk_h_comp_117_15;
-    snakehead::shadow::root<73>(snk_roots_, snk_h_comp_117_15);
+    snakehead::shadow::root<74>(snk_roots_, snk_h_comp_117_15);
     {
         auto&& snk_held_11 = snakehead::list<double>{f};
-        snakehead::shadow::root<74>(snk_roots_, snk_held_11);
+        snakehead::shadow::root<75>(snk_roots_, snk_held_11);
         for (double snk_h_v_x_117_15 : snk_held_11) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(117);
@@ -982,7 +993,7 @@ void main()
         SNK_SAFEPOINT(117);
         snk_h_part_next_117_15 = snk_h_part_found_117_15;
     }
-    snakehead::shadow::unroot<73>(snk_roots_);
+    snakehead::shadow::unroot<74>(snk_roots_);
     double g = snk_h_part_next_117_15;
     snakehead::print(g);
     snakehead::shadow::safe_point();

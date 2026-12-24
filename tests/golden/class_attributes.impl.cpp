@@ -169,7 +169,7 @@ snakehead::str kept()
     ::snk::class_attributes::snk_h_class_CounterZd_last = snakehead::stored_global<Counter*>(counter_1);
     SNK_CHECK(83);
     snakehead::str text = "none";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     if (::snk::class_attributes::snk_h_class_CounterZd_last != nullptr) {
         ::snk::class_attributes::clear();
@@ -186,8 +186,13 @@ snakehead::str kept()
                 snakehead::shadow::root<0>(snk_roots_, text = tmp_1);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                snakehead::shadow::root<0>(snk_roots_, text = snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L90: text = str(e)
+                snakehead::str tmp_2 = snakehead::exception_str(e);
+                snakehead::shadow::root<2>(snk_roots_, tmp_2);
+                SNK_CHECK(90);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<0>(snk_roots_, text = tmp_2);
             }));
         SNK_PASS
     }

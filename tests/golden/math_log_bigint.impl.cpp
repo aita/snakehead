@@ -55,7 +55,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::fn<double(double)>, snakehead::fn<double(double)>,
-              snakehead::fn<double(double)>, snakehead::fn<double(double)>);
+              snakehead::fn<double(double)>, snakehead::fn<double(double)>, snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 7, std::int64_t{9007199254740993},
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<35> k{&snakehead::bigint::Big::gc_type, 35, 35, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 560574720u, 244193188u, 517425327u, 426495741u, 625669270u, 966213252u, 822405752u, 222914642u, 947609192u, 912606532u, 237731005u, 406856258u, 209092801u, 761801351u, 918484736u, 924129847u, 17939623u, 565819251u, 281465528u, 560301933u, 712943460u, 365150842u, 507838351u, 966684861u, 8u}}; return snakehead::bigint::constant_int(k); }()),
@@ -140,7 +140,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("log", snakehead::exception_str(e));
+                    // L14: print("log", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(14);
+                    snakehead::print("log", tmp_1);
                     SNK_CHECK(14);
                 }));
             SNK_PASS
@@ -156,7 +159,10 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("log2", snakehead::exception_str(e));
+                    // L18: print("log2", e)
+                    snakehead::str tmp_2 = snakehead::exception_str(e);
+                    SNK_CHECK(18);
+                    snakehead::print("log2", tmp_2);
                     SNK_CHECK(18);
                 }));
             SNK_PASS
@@ -172,17 +178,20 @@ void snk_h_top()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("log10", snakehead::exception_str(e));
+                    // L22: print("log10", e)
+                    snakehead::str tmp_3 = snakehead::exception_str(e);
+                    SNK_CHECK(22);
+                    snakehead::print("log10", tmp_3);
                     SNK_CHECK(22);
                 }));
             SNK_PASS
         }
     }
     // L23: logs: list[Callable[[float], float]] = [math.log2, log10]
-    snakehead::fn<double(double)> tmp_1 = lambda_closure_0{};
-    snakehead::fn<double(double)> tmp_2 = lambda_closure_1{};
-    ::snk::math_log_bigint::logs = snakehead::stored_global<snakehead::list<snakehead::fn<double(double)>>>(snakehead::list<snakehead::fn<double(double)>>{tmp_1,
-                                                                                                                                                           tmp_2});
+    snakehead::fn<double(double)> tmp_4 = lambda_closure_0{};
+    snakehead::fn<double(double)> tmp_5 = lambda_closure_1{};
+    ::snk::math_log_bigint::logs = snakehead::stored_global<snakehead::list<snakehead::fn<double(double)>>>(snakehead::list<snakehead::fn<double(double)>>{tmp_4,
+                                                                                                                                                           tmp_5});
     {
         auto&& snk_held_3 = ::snk::math_log_bigint::logs;
         snakehead::shadow::root<4>(snk_roots_, snk_held_3);
@@ -222,7 +231,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L29: print(e)
+            snakehead::str tmp_6 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            SNK_CHECK(29);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_6);
+            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(29);
             snakehead::shadow::safe_point();
         }));

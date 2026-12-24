@@ -3786,80 +3786,80 @@ f 23 32 6 __init__
 324 31 try:
 328 32 print(list(csv.reader(bad, strict=True)))
 l 325 370
-373 34 print(e)
-l 371 375
-376 31 try:
-f 55 379 18 read
-382 37 def write() -> None:
-392 38 out = Out()
-396 39 w = csv.writer(out)
-419 40 w.writerow(["a", "b,c", 'd"e', "f\ng", ""])
-426 41 w.writerow(["x", 1, 2.5, None, True])
-433 42 w.writerow(("t", 2))
-436 43 mixed: list[object] = ["Alice", 30]
-440 44 w.writerow(mixed)
-444 45 w.writerow([""])
-447 46 w.writerow([])
-450 47 table: list[list[str]] = [["1", "2"], ["3", " 4 "]]
-452 48 w.writerows(table)
-454 49 for quoting in (csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_STRINGS, csv.QUOTE_NOTNULL):
-465 50 csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
-496 51 csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
-525 52 csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
-554 53 csv.writer(out, "unix").writerow(["a", "b"])
-583 54 csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
-610 55 for part in out.parts:
-617 56 print(repr(part))
-622 57 try:
-626 58 csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
-l 623 653
-656 60 print(e)
-l 654 659
-660 57 try:
-f 383 661 37 write
-664 63 def dicts() -> None:
-678 64 reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
-706 65 print(next(reader))
-713 66 for row in reader:
-720 67 print(row["name"], row["age"], repr(row["city"]))
-741 66 for row in reader:
-742 68 out = Out()
-746 69 w = csv.DictWriter(out, ["name", "age"])
-771 70 w.writeheader()
-773 71 w.writerow({"name": "ann", "age": "31"})
-776 72 w.writerows([{"name": "b,c"}, {"age": "2", "name": "d"}])
-779 73 try:
-782 74 w.writerow({"nom": "x"})
-l 780 785
-788 76 print(e)
-l 786 791
-792 73 try:
-793 77 n = csv.DictWriter(out, ["k", "v"], restval="-", extrasaction="ignore", quoting=csv.QUOTE_NONNUMERIC)
-818 78 n.writerow({"k": 1, "v": 2, "w": 3})
-821 79 print(out.parts)
-f 665 825 63 dicts
-828 2 import csv
-840 14 LINES = ["a,b,c", 'x,"y,z","q""r"', "", "1,,3\r\n", ' sp, "quoted"', 'open,"multi', 'line",end', "a\\,b,c",
-856 82 read()
-858 83 write()
-860 84 dicts()
-862 85 csv.register_dialect("pipes", delimiter="|", quoting=csv.QUOTE_ALL)
-879 86 print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
-930 87 csv.unregister_dialect("pipes")
-932 88 for name in ["pipes", "nope"]:
-941 89 try:
-945 90 csv.reader([], name)
-l 942 965
-968 92 print(e)
-l 966 970
-971 89 try:
-974 93 for n in [0, 1]:
-983 94 try:
-987 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-l 984 1037
-1040 97 print(type(e).__name__, e)
-l 1038 1043
-1044 94 try:
-1048 98 print(csv.field_size_limit())
-f 829 1054 1 <module>
-1057 2 import csv
+374 34 print(e)
+l 371 378
+379 31 try:
+f 55 382 18 read
+385 37 def write() -> None:
+396 38 out = Out()
+400 39 w = csv.writer(out)
+423 40 w.writerow(["a", "b,c", 'd"e', "f\ng", ""])
+430 41 w.writerow(["x", 1, 2.5, None, True])
+437 42 w.writerow(("t", 2))
+440 43 mixed: list[object] = ["Alice", 30]
+444 44 w.writerow(mixed)
+448 45 w.writerow([""])
+451 46 w.writerow([])
+454 47 table: list[list[str]] = [["1", "2"], ["3", " 4 "]]
+456 48 w.writerows(table)
+458 49 for quoting in (csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_STRINGS, csv.QUOTE_NOTNULL):
+469 50 csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
+500 51 csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
+529 52 csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
+558 53 csv.writer(out, "unix").writerow(["a", "b"])
+587 54 csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
+614 55 for part in out.parts:
+621 56 print(repr(part))
+626 57 try:
+630 58 csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
+l 627 657
+661 60 print(e)
+l 658 670
+671 57 try:
+f 386 672 37 write
+675 63 def dicts() -> None:
+689 64 reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
+717 65 print(next(reader))
+724 66 for row in reader:
+731 67 print(row["name"], row["age"], repr(row["city"]))
+752 66 for row in reader:
+753 68 out = Out()
+757 69 w = csv.DictWriter(out, ["name", "age"])
+782 70 w.writeheader()
+784 71 w.writerow({"name": "ann", "age": "31"})
+787 72 w.writerows([{"name": "b,c"}, {"age": "2", "name": "d"}])
+790 73 try:
+793 74 w.writerow({"nom": "x"})
+l 791 796
+800 76 print(e)
+l 797 809
+810 73 try:
+811 77 n = csv.DictWriter(out, ["k", "v"], restval="-", extrasaction="ignore", quoting=csv.QUOTE_NONNUMERIC)
+836 78 n.writerow({"k": 1, "v": 2, "w": 3})
+839 79 print(out.parts)
+f 676 843 63 dicts
+846 2 import csv
+858 14 LINES = ["a,b,c", 'x,"y,z","q""r"', "", "1,,3\r\n", ' sp, "quoted"', 'open,"multi', 'line",end', "a\\,b,c",
+874 82 read()
+876 83 write()
+878 84 dicts()
+880 85 csv.register_dialect("pipes", delimiter="|", quoting=csv.QUOTE_ALL)
+897 86 print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
+948 87 csv.unregister_dialect("pipes")
+950 88 for name in ["pipes", "nope"]:
+959 89 try:
+963 90 csv.reader([], name)
+l 960 983
+987 92 print(e)
+l 984 991
+992 89 try:
+995 93 for n in [0, 1]:
+1004 94 try:
+1008 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
+l 1005 1058
+1062 97 print(type(e).__name__, e)
+l 1059 1070
+1071 94 try:
+1075 98 print(csv.field_size_limit())
+f 847 1081 1 <module>
+1084 2 import csv

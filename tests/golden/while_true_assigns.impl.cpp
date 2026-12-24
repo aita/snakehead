@@ -168,7 +168,10 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
             snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
                 SNK_FRAME(void);
                 breaking = false;
-                snakehead::print(snakehead::exception_str(e));
+                // L50: print(e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                SNK_CHECK(50);
+                snakehead::print(tmp_1);
                 SNK_CHECK(50);
                 snakehead::shadow::root<1>(snk_roots_, i += 1);
             }),

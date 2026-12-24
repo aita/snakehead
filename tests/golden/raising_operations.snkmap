@@ -306,24 +306,24 @@ l 796 799
 804 106 return t
 f 681 805 85 direct
 808 109 def main() -> None:
-815 110 for k in range(60):
-821 111 try:
-825 112 print(k, mid(k, BIG)[:60])
-l 822 832
-835 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
-l 833 838
-839 111 try:
-842 116 for k in range(12):
-848 117 for n in (4, BIG):
-856 118 try:
-860 119 print(k, direct(k, n, 0))
-l 857 864
-867 121 print(k, e)
-l 865 869
-870 118 try:
-f 809 875 109 main
-878 4 import math
-885 6 BIG = 10**400
-889 124 main()
-f 879 892 1 <module>
-895 4 import math
+816 110 for k in range(60):
+822 111 try:
+826 112 print(k, mid(k, BIG)[:60])
+l 823 833
+837 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
+l 834 856
+857 111 try:
+860 116 for k in range(12):
+866 117 for n in (4, BIG):
+874 118 try:
+878 119 print(k, direct(k, n, 0))
+l 875 882
+886 121 print(k, e)
+l 883 890
+891 118 try:
+f 809 896 109 main
+899 4 import math
+906 6 BIG = 10**400
+910 124 main()
+f 900 913 1 <module>
+916 4 import math

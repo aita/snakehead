@@ -22,7 +22,7 @@ void attempt(snakehead::bytes table, snakehead::bytes data)
     static constexpr snakehead::Function fn_{"attempt", "bytes_translate.py", 2};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(table), decltype(data), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(table), decltype(data), snakehead::bytes, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, table);
     snakehead::shadow::root<1>(snk_roots_, data);
     snakehead::try_(
@@ -41,7 +41,14 @@ void attempt(snakehead::bytes table, snakehead::bytes data)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L6: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(6);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(6);
             snakehead::shadow::safe_point();
         }));
@@ -54,7 +61,7 @@ void pair(snakehead::bytes a, snakehead::bytearray b)
     static constexpr snakehead::Function fn_{"pair", "bytes_translate.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::bytes, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::try_(
@@ -73,7 +80,14 @@ void pair(snakehead::bytes a, snakehead::bytearray b)
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            // L11: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(11);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));

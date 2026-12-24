@@ -3317,127 +3317,127 @@ l 276 280
 288 18 print(re.escape("a+b=c (d)\n"), re.escape(b"1.5\xff"), re.escape(""))
 f 62 334 11 functions
 337 21 def the_match() -> None:
-348 22 m = re.search(r"(?P<year>\d{4})-(?P<month>\d\d)(-(?P<day>\d\d))?", "on 2024-05, or so")
-354 23 assert m is not None
-360 24 print(m, m.start(), m.end(), m.span("month"), m.span("day"), m.start(3), m.pos, m.endpos)
-385 25 print(m.groups(), m.groups("?"), m.groupdict(), m.groupdict("-"))
-410 26 print(m.re.pattern, m.re.groups, m.re.groupindex, m.string, m.regs)
-431 27 print(m.expand(r"\g<month>/\1[\4]"), m.lastindex, m.lastgroup)
-440 28 for bad in (5, -1):
-447 29 try:
-450 30 m.start(bad)
-l 448 453
-456 32 print(e)
-l 454 458
-459 29 try:
-462 33 try:
-465 34 m.end("hour")
-l 463 467
-470 36 print(e)
-l 468 473
-474 33 try:
-f 338 475 21 the_match
-477 40 def double(m: re.Match[str]) -> str:
-483 41 return m.re.pattern + str(m.end())
-f 478 493 40 double
-497 43 print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n), "a1b22c333"))
-f 498 513 43 <lambda>
-521 39 def callbacks() -> None:
-526 40 def double(m: re.Match[str]) -> str:
-527 42 n = 3
-532 43 print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n), "a1b22c333"))
-553 44 print(re.sub("", "-", "abc"), re.sub("b*", "x", "abc"), re.sub("$", "!", "a\n"))
-f 522 580 39 callbacks
-583 47 def wide() -> None:
-588 48 text = "naïve café – 日本語 テキスト 😀 end"
-590 49 print([m.span() for m in re.finditer(r"\w+", text)])
-l 617 630
-l 631 635
-642 50 print([m.group() for m in re.finditer(r"é|語|😀", text)], shown(re.search("(?<=日本)語", text)))
-l 655 664
-l 665 669
-686 51 print(shown(re.search("(?i)CAFÉ", text)), re.sub("[^\x00-\x7f]", "?", text), re.split("[é–]", text))
-729 52 p = re.compile("本.")
-735 53 print(shown(p.search(text, 14)), shown(p.search(text, 15)), shown(p.search(text, 0, 15)), shown(p.match(text, 14)))
-769 54 print(shown(re.search("^b", "ab")), shown(re.compile("^b").search("ab", 1)), shown(re.compile("a$").search("aab", 0, 2)))
-805 55 long = "あ" * 1000 + "x" + "い" * 1000
-810 56 print(shown(re.search("x", long)), shown(re.search("い{3}$", long)))
-f 584 829 47 wide
-831 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
-f 832 845 65 <lambda>
-850 59 def of_bytes() -> None:
-866 60 p = re.compile(rb"(\w+)=(\d*)")
-873 61 print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-l 893 906
-l 907 911
-924 62 m = p.search(b"  key=7")
-929 63 if m is not None:
-931 64 print(m, m.span(1), m.string, m.re is p, m.lastindex)
-958 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
-f 851 1003 59 of_bytes
-1006 68 def patterns() -> None:
-1019 69 p = re.compile("a b # c", re.X | re.I)
-1025 70 q = re.compile("a b # c", re.X | re.I)
-1032 71 print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
-1064 72 print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII), re.compile(b"x"), re.compile("(?m)x").flags)
-1112 73 d = {p: 1}
-1115 74 d[q] = 2
-1117 75 print(len(d), d[p])
-1128 76 re.purge()
-1130 77 print(re.compile("a b # c", re.X | re.I) == p)
-1155 78 try:
-1158 79 re.compile(p, re.I)
-l 1156 1163
-1166 81 print(e)
-l 1164 1169
-1170 78 try:
-f 1007 1171 68 patterns
-1174 84 def errors() -> None:
-1186 85 for bad in ("(", "a**", "[z-a]", "(?P<1>a)", r"\1", "(?<=a+)b", "a{3,2}", "x\n(y", "*"):
-1206 86 try:
-1209 87 re.compile(bad)
-l 1207 1213
-1217 89 print(repr(bad), e, "|", e.msg, e.pos, e.lineno, e.colno, e.pattern == bad)
-l 1214 1250
-1251 86 try:
-1254 90 try:
-1257 91 re.compile(b"a\n\xff(")
-l 1255 1262
-1266 93 print(e, e.pattern, e.lineno, e.colno)
-l 1263 1286
-1287 90 try:
-1288 94 try:
-1291 95 re.sub(b"a", b"\\q", b"a")
-l 1289 1298
-1302 97 print(e, e.pattern)
-l 1299 1314
-1315 94 try:
-1316 98 try:
-1319 99 re.sub("a", r"\2", "a")
-l 1317 1326
-1329 101 print(e)
-l 1327 1332
-1333 98 try:
-1334 102 try:
-1337 103 re.sub("a", r"\g<x>", "a")
-l 1335 1344
-1347 105 print(e)
-l 1345 1350
-1351 102 try:
-1352 106 try:
-1355 107 re.compile("a", re.L)
-l 1353 1360
-1363 109 print(e)
-l 1361 1366
-1367 106 try:
-f 1175 1368 84 errors
-1371 2 import re
-1378 112 functions()
-1380 113 the_match()
-1382 114 callbacks()
-1384 115 wide()
-1386 116 of_bytes()
-1388 117 patterns()
-1390 118 errors()
-f 1372 1392 1 <module>
-1395 2 import re
+349 22 m = re.search(r"(?P<year>\d{4})-(?P<month>\d\d)(-(?P<day>\d\d))?", "on 2024-05, or so")
+355 23 assert m is not None
+361 24 print(m, m.start(), m.end(), m.span("month"), m.span("day"), m.start(3), m.pos, m.endpos)
+386 25 print(m.groups(), m.groups("?"), m.groupdict(), m.groupdict("-"))
+411 26 print(m.re.pattern, m.re.groups, m.re.groupindex, m.string, m.regs)
+432 27 print(m.expand(r"\g<month>/\1[\4]"), m.lastindex, m.lastgroup)
+441 28 for bad in (5, -1):
+448 29 try:
+451 30 m.start(bad)
+l 449 454
+458 32 print(e)
+l 455 462
+463 29 try:
+466 33 try:
+469 34 m.end("hour")
+l 467 471
+475 36 print(e)
+l 472 484
+485 33 try:
+f 338 486 21 the_match
+488 40 def double(m: re.Match[str]) -> str:
+494 41 return m.re.pattern + str(m.end())
+f 489 504 40 double
+508 43 print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n), "a1b22c333"))
+f 509 524 43 <lambda>
+532 39 def callbacks() -> None:
+537 40 def double(m: re.Match[str]) -> str:
+538 42 n = 3
+543 43 print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n), "a1b22c333"))
+564 44 print(re.sub("", "-", "abc"), re.sub("b*", "x", "abc"), re.sub("$", "!", "a\n"))
+f 533 591 39 callbacks
+594 47 def wide() -> None:
+599 48 text = "naïve café – 日本語 テキスト 😀 end"
+601 49 print([m.span() for m in re.finditer(r"\w+", text)])
+l 628 641
+l 642 646
+653 50 print([m.group() for m in re.finditer(r"é|語|😀", text)], shown(re.search("(?<=日本)語", text)))
+l 666 675
+l 676 680
+697 51 print(shown(re.search("(?i)CAFÉ", text)), re.sub("[^\x00-\x7f]", "?", text), re.split("[é–]", text))
+740 52 p = re.compile("本.")
+746 53 print(shown(p.search(text, 14)), shown(p.search(text, 15)), shown(p.search(text, 0, 15)), shown(p.match(text, 14)))
+780 54 print(shown(re.search("^b", "ab")), shown(re.compile("^b").search("ab", 1)), shown(re.compile("a$").search("aab", 0, 2)))
+816 55 long = "あ" * 1000 + "x" + "い" * 1000
+821 56 print(shown(re.search("x", long)), shown(re.search("い{3}$", long)))
+f 595 840 47 wide
+842 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
+f 843 856 65 <lambda>
+861 59 def of_bytes() -> None:
+877 60 p = re.compile(rb"(\w+)=(\d*)")
+884 61 print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
+l 904 917
+l 918 922
+935 62 m = p.search(b"  key=7")
+940 63 if m is not None:
+942 64 print(m, m.span(1), m.string, m.re is p, m.lastindex)
+969 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
+f 862 1014 59 of_bytes
+1017 68 def patterns() -> None:
+1031 69 p = re.compile("a b # c", re.X | re.I)
+1037 70 q = re.compile("a b # c", re.X | re.I)
+1044 71 print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
+1076 72 print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII), re.compile(b"x"), re.compile("(?m)x").flags)
+1124 73 d = {p: 1}
+1127 74 d[q] = 2
+1129 75 print(len(d), d[p])
+1140 76 re.purge()
+1142 77 print(re.compile("a b # c", re.X | re.I) == p)
+1167 78 try:
+1170 79 re.compile(p, re.I)
+l 1168 1175
+1179 81 print(e)
+l 1176 1188
+1189 78 try:
+f 1018 1190 68 patterns
+1193 84 def errors() -> None:
+1206 85 for bad in ("(", "a**", "[z-a]", "(?P<1>a)", r"\1", "(?<=a+)b", "a{3,2}", "x\n(y", "*"):
+1226 86 try:
+1229 87 re.compile(bad)
+l 1227 1233
+1237 89 print(repr(bad), e, "|", e.msg, e.pos, e.lineno, e.colno, e.pattern == bad)
+l 1234 1271
+1272 86 try:
+1275 90 try:
+1278 91 re.compile(b"a\n\xff(")
+l 1276 1283
+1287 93 print(e, e.pattern, e.lineno, e.colno)
+l 1284 1308
+1309 90 try:
+1310 94 try:
+1313 95 re.sub(b"a", b"\\q", b"a")
+l 1311 1320
+1324 97 print(e, e.pattern)
+l 1321 1337
+1338 94 try:
+1339 98 try:
+1342 99 re.sub("a", r"\2", "a")
+l 1340 1349
+1353 101 print(e)
+l 1350 1362
+1363 98 try:
+1364 102 try:
+1367 103 re.sub("a", r"\g<x>", "a")
+l 1365 1374
+1378 105 print(e)
+l 1375 1387
+1388 102 try:
+1389 106 try:
+1392 107 re.compile("a", re.L)
+l 1390 1397
+1401 109 print(e)
+l 1398 1410
+1411 106 try:
+f 1194 1412 84 errors
+1415 2 import re
+1422 112 functions()
+1424 113 the_match()
+1426 114 callbacks()
+1428 115 wide()
+1430 116 of_bytes()
+1432 117 patterns()
+1434 118 errors()
+f 1416 1436 1 <module>
+1439 2 import re

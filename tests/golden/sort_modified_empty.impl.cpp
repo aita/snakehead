@@ -124,8 +124,10 @@ void main()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
-                    snakehead::print("ValueError:", snakehead::exception_str(e),
-                                     ::snk::sort_modified_empty::xs);
+                    // L49: print("ValueError:", e, xs)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(49);
+                    snakehead::print("ValueError:", tmp_1, ::snk::sort_modified_empty::xs);
                     SNK_CHECK(49);
                 }));
             SNK_PASS

@@ -28,6 +28,7 @@ void show()
     static constexpr snakehead::Function fn_{"show", "dynamic_except_as_global.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -41,7 +42,14 @@ void show()
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* n) {
             SNK_FRAME(void);
-            snakehead::print("gone", snakehead::exception_str(n));
+            // L26: print("gone", n)
+            snakehead::str tmp_1 = snakehead::exception_str(n);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print("gone", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));

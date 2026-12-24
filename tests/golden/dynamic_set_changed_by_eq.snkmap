@@ -81,15 +81,15 @@ g 504
 848 61 r = s <= t
 856 63 r = s == t
 l 524 874
-877 65 print(e)
-l 875 879
-880 37 try:
-881 66 ACT[:] = []
-893 67 print(op, act, s, t, r)
-903 29 for op in ops:
-f 252 904 23 main
-907 0 
-914 20 ACT = []
-916 70 main()
-f 908 918 1 <module>
-921 0 
+878 65 print(e)
+l 875 882
+883 37 try:
+884 66 ACT[:] = []
+896 67 print(op, act, s, t, r)
+906 29 for op in ops:
+f 252 907 23 main
+910 0 
+917 20 ACT = []
+919 70 main()
+f 911 921 1 <module>
+924 0 

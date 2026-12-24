@@ -505,11 +505,11 @@ and runtime_raises_ (call : bcpp) =
   | _ when suffix "_u64" -> [ value_error; key_error ]
   | _ -> [ exc ]
 
-(* Whether the text of a value of type [t] may hold an int past 4300 digits, whose text is CPython's ValueError. *)
-let int_in_text (t : ty) =
+(* Whether the text of a value of type [t] may hold one of a type that [found] says. *)
+let in_text found (t : ty) =
   let seen = ref [] in
   let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
-    | TInt | TVar _ -> true
+    | t when found t -> true
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k || go v
     | TTuple xs | TUnion xs -> List.exists go xs
@@ -522,6 +522,17 @@ let int_in_text (t : ty) =
       || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
     | _ -> false in
   go ~printed:true t
+
+(* Whether it may hold an int past 4300 digits, whose text is CPython's ValueError. *)
+let int_in_text = in_text (function TInt | TVar _ -> true | _ -> false)
+
+(* The text of an exception shows its args, which may hold such an int, or one another too deep (RecursionError);
+   check_noraise_texts does not look at it. *)
+let args_text = [ too_long; Exceptions.recursion_error ]
+let exception_in_text = in_text (function TClass c -> subclass c Exceptions.base_exc | _ -> false)
+let is_exception_text = function
+  | CFunc ("snakehead::exception_str" | "snakehead::exception_repr" | "snakehead::exception_str_or_none" | "snakehead::exception_repr_or_none") -> true
+  | _ -> false
 
 (* Whether the method [name] a dataclass generates, [c]'s or a subclass's, reads a field that may be unset
    (Lower.Decls.require_set: AttributeError) *)
@@ -537,6 +548,7 @@ let generated_text_raises (c : cls) =
   (if generated_reads_unset c "__repr__" then [ Exceptions.attribute_error ] else [])
   @ (if List.exists (fun k -> generates k "__repr__" && is_recursive_generated k "__repr__") (classes_in (TClass c)) then [ Exceptions.recursion_error ] else [])
   @ (if !Syntax.Int_mode.bigint && int_in_text (TClass c) then [ too_long ] else [])
+  @ (if exception_in_text (TClass c) then args_text else [])
 
 (* What a built-in's own error raises (its facts' bfails): CPython's class (runtime_raises for
    the runtime's functions); Exception, which only `except Exception` (or BaseException, or a
@@ -927,6 +939,11 @@ let argument_raises (e : expr) (b : builtin) (xs : expr list) =
     | _ -> [] in
   let logged = Builtin_facts.logs b && List.exists (fun (x : expr) -> holds_any x.ty)
                                          (match b.info.bcall with CFunc "snakehead::log::emit_bound" -> List.tl xs | _ -> xs) in   (* (a Logger's own values are converted ones) *)
+  let shown = is_exception_text b.info.bcall
+              || (match (b.bk, b.info.bcall) with
+                  | (Print _ | StrOf | ReprOf), _ -> List.exists (fun (x : expr) -> exception_in_text x.ty) xs
+                  | _ -> false) in
+  union (if shown then args_text else []) @@
   union (if text then [ too_long ] else if unprinted then [ unwritten ] else if logged then [ unordered ] else [])
     (union formatted
        (union (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else [])
@@ -1008,8 +1025,10 @@ let op_raises (e : expr) =
   (* (a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a literal, a constructor,
      taken of any built-in on such a receiver or making such a result) *)
   | Call (Builtin b, xs, _) -> argument_raises e b xs
-  | Format ps when !Syntax.Int_mode.bigint
-                   && List.exists (function FValue y -> int_in_text y.ty && not (is_int_result y.ty && short_text y) | FLit _ | FFixed _ -> false) ps -> [ too_long ]
+  | Format ps ->
+    let shows found = List.exists (function FValue y -> found y | FLit _ | FFixed _ -> false) ps in
+    union (if shows (fun y -> exception_in_text y.ty) then args_text else [])
+      (if !Syntax.Int_mode.bigint && shows (fun y -> int_in_text y.ty && not (is_int_result y.ty && short_text y)) then [ too_long ] else [])
   | _ -> []
 
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and

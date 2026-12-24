@@ -365,19 +365,19 @@ file std_struct_array.impl.cpp std_struct_array.py
 550 34 struct.pack_into("<H", a, 0, 70000)
 575 36 print(struct.unpack("<3h", h))
 l 456 606
-609 38 print(e)
-l 607 611
-612 24 try:
-619 39 pixels = array("I", [0]) * 4
-631 40 for i in range(4):
-638 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-688 42 print(pixels, struct.unpack("<16B", pixels))
-802 43 b = bytearray(6)
-807 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-834 45 print(b)
-f 24 838 9 main
-841 3 import struct
-849 6 HEADER = struct.Struct("<4sHI")
-858 48 main()
-f 842 860 1 <module>
-863 3 import struct
+610 38 print(e)
+l 607 614
+615 24 try:
+622 39 pixels = array("I", [0]) * 4
+634 40 for i in range(4):
+641 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
+691 42 print(pixels, struct.unpack("<16B", pixels))
+805 43 b = bytearray(6)
+810 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
+837 45 print(b)
+f 24 841 9 main
+844 3 import struct
+852 6 HEADER = struct.Struct("<4sHI")
+861 48 main()
+f 845 863 1 <module>
+866 3 import struct

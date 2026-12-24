@@ -108,18 +108,20 @@ void main()
               ::snk::concurrent::futures::_base::Future<snakehead::Int>*,
               snakehead::list<snakehead::str>,
               ::snk::concurrent::futures::_base::Future<snakehead::Int>*,
+              ::snk::concurrent::futures::_base::Future<snakehead::Int>*, snakehead::str,
+              snakehead::str, snakehead::str,
               ::snk::concurrent::futures::_base::Future<snakehead::Int>*,
-              ::snk::concurrent::futures::_base::Future<snakehead::Int>*,
-              ::snk::concurrent::futures::_base::as_completed<snakehead::Int>*, snakehead::Int,
-              snakehead::BaseException*,
+              ::snk::concurrent::futures::_base::as_completed<snakehead::Int>*, snakehead::str,
+              snakehead::Int, snakehead::str,
               ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<snakehead::Int>*,
               snakehead::shadow::ErasedWide,
-              ::snk::concurrent::futures::_base::Future<snakehead::Int>*, snakehead::BaseException*,
+              ::snk::concurrent::futures::_base::Future<snakehead::Int>*, snakehead::str,
               ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<snakehead::Int>*,
               snakehead::shadow::ErasedWide,
               ::snk::concurrent::futures::thread::ThreadPoolExecutor*,
-              ::snk::concurrent::futures::_base::Future<snakehead::Any>*,
-              ::snk::concurrent::futures::_base::Future<snakehead::Int>*);
+              ::snk::concurrent::futures::_base::Future<snakehead::Any>*, snakehead::str,
+              ::snk::concurrent::futures::_base::Future<snakehead::Int>*, snakehead::str,
+              snakehead::str);
     snakehead::stack<::snk::concurrent::futures::thread::ThreadPoolExecutor> threadpoolexecutor_obj;
     snakehead::shadow::root<0>(snk_roots_, threadpoolexecutor_obj);
     ::snk::threading::Event* ev = snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
@@ -193,7 +195,14 @@ void main()
         },
         snakehead::except<::snk::concurrent::futures::_base::CancelledError>([&](::snk::concurrent::futures::_base::CancelledError* e) {
             SNK_FRAME(void);
-            snakehead::print("cancelled", snakehead::exception_repr(e));
+            // L32: print("cancelled", repr(e))
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(32);
+            snakehead::shadow::safe_point();
+            snakehead::print("cancelled", tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
@@ -206,8 +215,19 @@ void main()
         },
         snakehead::except<snakehead::TimeoutError>([&](snakehead::TimeoutError* e) {
             SNK_FRAME(void);
-            snakehead::print("timeout", snakehead::exception_repr(e),
-                             snakehead::exception_str(e) == "");
+            // L36: print("timeout", repr(e), str(e) == "")
+            snakehead::str tmp_2 = snakehead::exception_repr(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_2);
+            SNK_CHECK(36);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_3);
+            SNK_CHECK(36);
+            snakehead::shadow::safe_point();
+            snakehead::print("timeout", tmp_2, tmp_3 == "");
+            snakehead::shadow::root<9>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));
@@ -219,31 +239,38 @@ void main()
             ::snk::concurrent::futures::_base::as_completed<snakehead::Int>* as_completed_1 = snakehead::make<::snk::concurrent::futures::_base::as_completed<snakehead::Int>>(snakehead::iter_list(snakehead::list<::snk::concurrent::futures::_base::Future<snakehead::Int>*>{a, b, a}),
                                                                                                                                                                                std::variant<double,
                                                                                                                                                                                std::monostate>{std::in_place_index<0>, 0.05});
-            snakehead::shadow::root<9>(snk_roots_, as_completed_1);
+            snakehead::shadow::root<12>(snk_roots_, as_completed_1);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     while (as_completed_1->snk_h_next(f)) {
-                        snakehead::shadow::root<8>(snk_roots_, f);
+                        snakehead::shadow::root<11>(snk_roots_, f);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(38);
                         snakehead::print("one", snakehead::same_object(f, b));
                     }
-                    snakehead::shadow::root<8>(snk_roots_, f);
+                    snakehead::shadow::root<11>(snk_roots_, f);
                     SNK_CHECK(38);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(as_completed_1);
-                    snakehead::shadow::root<9>(snk_roots_, as_completed_1);
+                    snakehead::shadow::root<12>(snk_roots_, as_completed_1);
                     snakehead::shadow::safe_point();
                 }));
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::TimeoutError>([&](snakehead::TimeoutError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L41: print(e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_4);
+            SNK_CHECK(41);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_4);
+            snakehead::shadow::root<13>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));
@@ -254,18 +281,21 @@ void main()
     // L43: print(a.result(), a.cancel(), a.exception())
     snakehead::Int result_1 = a->result(std::variant<double,
                                         std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<10>(snk_roots_, result_1);
+    snakehead::shadow::root<14>(snk_roots_, result_1);
     SNK_CHECK(43);
     bool cancel_3 = a->cancel();
     SNK_CHECK(43);
     snakehead::BaseException* exception_1 = a->exception(std::variant<double,
                                                          std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<11>(snk_roots_, exception_1);
     SNK_CHECK(43);
-    snakehead::print(result_1, cancel_3, snakehead::exception_str_or_none(exception_1));
-    snakehead::shadow::root<11>(snk_roots_, exception_1);
-    snakehead::shadow::root<10>(snk_roots_, result_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::str tmp_5 = snakehead::exception_str_or_none(exception_1);
+    snakehead::shadow::root<15>(snk_roots_, tmp_5);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
+    snakehead::print(result_1, cancel_3, tmp_5);
+    snakehead::shadow::root<14>(snk_roots_, result_1);
+    snakehead::shadow::root<15>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: done, rest = wait([a, b], return_when=ALL_COMPLETED)
@@ -273,12 +303,12 @@ void main()
                                                                                                                                                std::variant<double,
                                                                                                                                                std::monostate>{std::in_place_index<1>},
                                                                                                                                                "ALL_COMPLETED");
-    snakehead::shadow::root<12>(snk_roots_, wait_1);
+    snakehead::shadow::root<16>(snk_roots_, wait_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     auto snk_held_56 = wait_1->_pair();
-    snakehead::shadow::root<13>(snk_roots_, snk_held_56);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, snk_held_56);
+    snakehead::shadow::unroot<16>(snk_roots_);
     auto& [done, rest] = snk_held_56;
     snakehead::print(snakehead::len(done.items()), snakehead::len(rest.items()));
     snakehead::shadow::safe_point();
@@ -288,15 +318,18 @@ void main()
                                                                                                                                                           ::snk::thread_pool::boom);
     SNK_CHECK(46);
     ::snk::concurrent::futures::_base::Future<snakehead::Int>* c = snk_h_part_pool_result_46_8;
-    snakehead::shadow::root<14>(snk_roots_, c);
+    snakehead::shadow::root<18>(snk_roots_, c);
     // L47: print(repr(c.exception()))
     snakehead::BaseException* exception_2 = c->exception(std::variant<double,
                                                          std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<15>(snk_roots_, exception_2);
     SNK_CHECK(47);
-    snakehead::print(snakehead::exception_repr_or_none(exception_2));
-    snakehead::shadow::root<15>(snk_roots_, exception_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::str tmp_6 = snakehead::exception_repr_or_none(exception_2);
+    snakehead::shadow::root<19>(snk_roots_, tmp_6);
+    SNK_CHECK(47);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_6);
+    snakehead::shadow::root<19>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     // L48: d, r = wait([c, a], return_when=FIRST_EXCEPTION)
@@ -304,12 +337,12 @@ void main()
                                                                                                                                                std::variant<double,
                                                                                                                                                std::monostate>{std::in_place_index<1>},
                                                                                                                                                "FIRST_EXCEPTION");
-    snakehead::shadow::root<16>(snk_roots_, wait_2);
+    snakehead::shadow::root<20>(snk_roots_, wait_2);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     auto snk_held_57 = wait_2->_pair();
-    snakehead::shadow::root<17>(snk_roots_, snk_held_57);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<21>(snk_roots_, snk_held_57);
+    snakehead::shadow::unroot<20>(snk_roots_);
     auto& [d, r] = snk_held_57;
     snakehead::print(snakehead::len(d.items()) >= 1,
                      snakehead::len(d.items()).value() + snakehead::len(r.items()).value());
@@ -319,7 +352,7 @@ void main()
             SNK_FRAME(void);
             // L51: wait([ex.submit(time.sleep, 0.05)], return_when="X")
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* snk_h_part_pool_51_14 = ex;
-            snakehead::shadow::root<18>(snk_roots_, snk_h_part_pool_51_14);
+            snakehead::shadow::root<22>(snk_roots_, snk_h_part_pool_51_14);
             // L51: ex.submit(time.sleep, 0.05)], return_when="X")
             snakehead::fn<snakehead::Any(std::variant<double,
                                          snakehead::Int>)> _none1_3 = ::snk::concurrent::futures::thread::_none1<std::variant<double, snakehead::Int>>(::snk::time::sleep);
@@ -327,26 +360,33 @@ void main()
                                                                                                                                                                                                          _none1_3,
                                                                                                                                                                                                          std::variant<double,
                                                                                                                                                                                                          snakehead::Int>{std::in_place_index<0>, 0.05});
-            snakehead::shadow::root<19>(snk_roots_, snk_h_part_pool_result_51_14);
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_part_pool_result_51_14);
+            snakehead::shadow::unroot<22>(snk_roots_);
             SNK_CHECK(51);
             ::snk::concurrent::futures::_base::wait<snakehead::Any>(snakehead::iter_list(snakehead::list<::snk::concurrent::futures::_base::Future<snakehead::Any>*>{snk_h_part_pool_result_51_14}),
                                                                     std::variant<double,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     "X");
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(51);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L53: print(e)
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<24>(snk_roots_, tmp_7);
+            SNK_CHECK(53);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_7);
+            snakehead::shadow::root<24>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<24>(snk_roots_);
             SNK_CHECK(53);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     ::snk::concurrent::futures::_base::Future<snakehead::Int>* g = snakehead::init_rooted(snakehead::make<::snk::concurrent::futures::_base::Future<snakehead::Int>>());
-    snakehead::shadow::root<20>(snk_roots_, g);
+    snakehead::shadow::root<25>(snk_roots_, g);
     snakehead::shadow::safe_point();
     g->set_result(3);
     SNK_CHECK(55);
@@ -358,7 +398,13 @@ void main()
         },
         snakehead::except<::snk::concurrent::futures::_base::InvalidStateError>([&](::snk::concurrent::futures::_base::InvalidStateError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e).slice(0, 20));
+            // L59: print(str(e)[:20])
+            snakehead::str tmp_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<26>(snk_roots_, tmp_8);
+            SNK_CHECK(59);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_8.slice(0, 20));
+            snakehead::shadow::unroot<26>(snk_roots_);
             SNK_CHECK(59);
             snakehead::shadow::safe_point();
         }));
@@ -378,7 +424,14 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            snakehead::print(snakehead::exception_str(e));
+            // L64: print(e)
+            snakehead::str tmp_9 = snakehead::exception_str(e);
+            snakehead::shadow::root<27>(snk_roots_, tmp_9);
+            SNK_CHECK(64);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_9);
+            snakehead::shadow::root<27>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<27>(snk_roots_);
             SNK_CHECK(64);
             snakehead::shadow::safe_point();
         }));

@@ -52,27 +52,27 @@ f 166 171 41 __radd__
 194 46 try:
 198 47 print(what, f())
 l 195 208
-211 49 print(what, "TypeError", e)
-l 209 215
-216 46 try:
-f 187 217 45 tried
-219 57 tried(names + " +", lambda: a + b)
-f 220 231 57 <lambda>
-239 58 tried(names + " -", lambda: a - b)
-f 240 251 58 <lambda>
-260 52 def main():
-275 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-307 54 for a in vs:
-326 55 for b in vs:
-339 56 names = type(a).__name__ + " " + type(b).__name__
-354 57 tried(names + " +", lambda: a + b)
-g 360
+212 49 print(what, "TypeError", e)
+l 209 222
+223 46 try:
+f 187 224 45 tried
+226 57 tried(names + " +", lambda: a + b)
+f 227 238 57 <lambda>
+246 58 tried(names + " -", lambda: a - b)
+f 247 258 58 <lambda>
+267 52 def main():
+282 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+314 54 for a in vs:
+333 55 for b in vs:
+346 56 names = type(a).__name__ + " " + type(b).__name__
 361 57 tried(names + " +", lambda: a + b)
-366 58 tried(names + " -", lambda: a - b)
-g 372
+g 367
+368 57 tried(names + " +", lambda: a + b)
 373 58 tried(names + " -", lambda: a - b)
-386 55 for b in vs:
-389 54 for a in vs:
-f 261 390 52 main
-393 61 main()
-f 394 401 1 <module>
+g 379
+380 58 tried(names + " -", lambda: a - b)
+393 55 for b in vs:
+396 54 for a in vs:
+f 268 397 52 main
+400 61 main()
+f 401 408 1 <module>

@@ -2831,38 +2831,38 @@ f 525 717 49 moved
 743 71 try:
 746 72 log.File(path)
 l 744 748
-751 74 print(type(e).__name__, str(e).replace(d, "D"))
-l 749 755
-756 71 try:
-759 75 try:
-762 76 log.File(os.path.join(d, "x"), keep=0)
-l 760 765
-768 78 print(e)
-l 766 771
-772 75 try:
-774 79 print(os.path.exists(os.path.join(d, "x")))
-780 81 path = os.path.join(d, "s.log")
-782 82 os.makedirs(os.path.join(path + ".1", "full"))
-788 83 log.configure(sink=log.File(path, max_bytes=1, keep=1))
-801 84 log.info("a")
-821 85 log.info("b")
-841 86 shown(path)
-f 721 843 69 fails
-846 89 def main() -> None:
-861 90 with tempfile.TemporaryDirectory() as d:
-876 91 kinds(d)
-878 92 sizes(d)
-880 93 moved(d)
-882 94 fails(d)
-885 95 log.configure(sink=log.stderr())
-l 873 896
-897 90 with tempfile.TemporaryDirectory() as d:
-f 847 898 89 main
-901 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-907 3 import os
-910 4 import tempfile
-912 6 from snakehead import log
-f 902 914 1 <module>
-917 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-931 89 def main() -> None:
-936 99 main()
+752 74 print(type(e).__name__, str(e).replace(d, "D"))
+l 749 763
+764 71 try:
+767 75 try:
+770 76 log.File(os.path.join(d, "x"), keep=0)
+l 768 773
+777 78 print(e)
+l 774 786
+787 75 try:
+789 79 print(os.path.exists(os.path.join(d, "x")))
+795 81 path = os.path.join(d, "s.log")
+797 82 os.makedirs(os.path.join(path + ".1", "full"))
+803 83 log.configure(sink=log.File(path, max_bytes=1, keep=1))
+816 84 log.info("a")
+836 85 log.info("b")
+856 86 shown(path)
+f 721 858 69 fails
+861 89 def main() -> None:
+876 90 with tempfile.TemporaryDirectory() as d:
+891 91 kinds(d)
+893 92 sizes(d)
+895 93 moved(d)
+897 94 fails(d)
+900 95 log.configure(sink=log.stderr())
+l 888 911
+912 90 with tempfile.TemporaryDirectory() as d:
+f 862 913 89 main
+916 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+922 3 import os
+925 4 import tempfile
+927 6 from snakehead import log
+f 917 929 1 <module>
+932 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+946 89 def main() -> None:
+951 99 main()

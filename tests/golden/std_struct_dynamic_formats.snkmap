@@ -382,12 +382,12 @@ g 332
 348 18 print(repr(f), repr(g(f)))
 l 345 366
 370 20 print(repr(f), type(e).__name__, e)
-l 367 381
-385 22 print(repr(f), "TypeError")
-l 382 391
-392 17 try:
-f 256 397 13 main
-400 4 import struct
-406 25 main()
-f 401 409 1 <module>
-412 4 import struct
+l 367 385
+389 22 print(repr(f), "TypeError")
+l 386 395
+396 17 try:
+f 256 401 13 main
+404 4 import struct
+410 25 main()
+f 405 413 1 <module>
+416 4 import struct

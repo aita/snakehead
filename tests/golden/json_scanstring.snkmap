@@ -981,31 +981,31 @@ file json_scanstring.cppm json_scanstring.py
 file json_scanstring.impl.cpp json_scanstring.py
 0 29 main()
 23 8 def at(s, n):
-31 9 try:
-39 10 r = scanstring(s, n)
-46 11 print(n, r)
-l 36 51
-54 13 print(n, type(e).__name__, e)
-l 52 59
-60 9 try:
-f 24 61 8 at
-64 16 def main():
-73 17 for n in list(range(-9, 9)) + [10 ** 20]:
-114 18 at('ab"cd"', n)
-116 19 at('é"日本"', n)
-118 20 at("", n)
-124 17 for n in list(range(-9, 9)) + [10 ** 20]:
-125 21 for n in range(-3, 9):
-132 22 try:
-136 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-l 133 159
-162 25 print(n, type(e).__name__, e)
-l 160 166
-167 22 try:
-f 65 170 16 main
-173 4 from json import JSONDecoder, JSONDecodeError
-181 5 from json.decoder import scanstring
-f 174 183 1 <module>
-186 4 from json import JSONDecoder, JSONDecodeError
-200 16 def main():
-205 29 main()
+32 9 try:
+40 10 r = scanstring(s, n)
+47 11 print(n, r)
+l 37 52
+56 13 print(n, type(e).__name__, e)
+l 53 71
+72 9 try:
+f 24 73 8 at
+76 16 def main():
+85 17 for n in list(range(-9, 9)) + [10 ** 20]:
+126 18 at('ab"cd"', n)
+128 19 at('é"日本"', n)
+130 20 at("", n)
+136 17 for n in list(range(-9, 9)) + [10 ** 20]:
+137 21 for n in range(-3, 9):
+144 22 try:
+148 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
+l 145 171
+175 25 print(n, type(e).__name__, e)
+l 172 184
+185 22 try:
+f 77 188 16 main
+191 4 from json import JSONDecoder, JSONDecodeError
+199 5 from json.decoder import scanstring
+f 192 201 1 <module>
+204 4 from json import JSONDecoder, JSONDecodeError
+218 16 def main():
+223 29 main()

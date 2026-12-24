@@ -80,7 +80,7 @@ void snk_h_top()
                                                                                                                          2,
                                                                                                                          3,
                                                                                                                          4});
-    SNK_ROOTS(depth_.context(), C*);
+    SNK_ROOTS(depth_.context(), C*, snakehead::str);
     ::snk::del_module_top::a.erase_slice(1, nullptr);
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
@@ -142,7 +142,14 @@ void snk_h_top()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print("KeyError", snakehead::exception_str(e));
+            // L24: print("KeyError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            snakehead::print("KeyError", tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }));

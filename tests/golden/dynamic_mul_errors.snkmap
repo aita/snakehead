@@ -35,10 +35,10 @@ g 229
 240 30 try:
 244 31 print(f())
 l 241 249
-252 33 print(e)
-l 250 254
-255 30 try:
-263 28 for s in seqs:
-f 140 266 25 main
-269 36 main()
-f 270 277 1 <module>
+253 33 print(e)
+l 250 257
+258 30 try:
+266 28 for s in seqs:
+f 140 269 25 main
+272 36 main()
+f 273 280 1 <module>

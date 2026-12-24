@@ -249,7 +249,10 @@ void main()
                             },
                             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                                 SNK_FRAME(void);
-                                snakehead::print(snakehead::exception_str(e));
+                                // L33: print(e)
+                                snakehead::str tmp_7 = snakehead::exception_str(e);
+                                SNK_CHECK(33);
+                                snakehead::print(tmp_7);
                                 SNK_CHECK(33);
                             }));
                         SNK_PASS

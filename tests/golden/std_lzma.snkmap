@@ -2630,113 +2630,113 @@ file std_lzma.impl.cpp std_lzma.py
 37 9 try:
 41 10 return f"{len(lzma.decompress(data, format, memlimit))} bytes"
 l 38 51
-53 12 return f"{type(e).__name__} {e}"
-l 52 56
-57 9 try:
-f 26 59 8 tried
-62 15 def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-78 16 try:
-81 17 c = lzma.LZMACompressor(format, filters=filters)
-90 18 packed = c.compress(b"0123456789" * 90) + c.flush()
-104 19 if format == lzma.FORMAT_RAW:
-106 20 back = lzma.decompress(packed, format, filters=filters)
-114 22 back = lzma.decompress(packed)
-124 23 return f"{len(back)} {back[-11:]!r}"
-l 79 128
-130 25 return f"{type(e).__name__} {e}"
-l 129 133
-134 16 try:
-f 64 136 15 chain
-139 28 def main() -> None:
-179 29 rng = random.Random(12)
-185 30 text = b"some text, some more text\n" * 400
-189 31 noise = bytes([rng.randrange(256) for _ in range(6000)])
-220 32 for data in (b"", b"a", text, noise, b"\0" * 100000):
-231 33 for format, check in ((lzma.FORMAT_XZ, -1), (lzma.FORMAT_XZ, lzma.CHECK_NONE), (lzma.FORMAT_XZ, lzma.CHECK_CRC32),
-248 35 c = lzma.LZMACompressor(format, check, 0)
-252 36 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
-318 37 d = lzma.LZMADecompressor()
-321 38 first = d.check
-323 39 got = b""
-324 40 for at in range(0, len(packed), 401):
-336 41 got += d.decompress(packed[at:at + 401])
-342 42 print(len(data), format, check, got == data, first, d.check, d.eof, d.needs_input, d.unused_data)
-346 43 if format == lzma.FORMAT_XZ:
-347 44 print(packed[:6], packed[-2:])
-352 45 for preset in (1, 4, 6 | lzma.PRESET_EXTREME):
-361 46 print(preset, lzma.decompress(lzma.compress(data, preset=preset)) == data)
-385 47 packed = lzma.compress(text)
-388 48 d = lzma.LZMADecompressor()
-392 49 steps: list[str] = []
-394 50 got = d.decompress(packed + b"after", 1000)
-398 51 while not d.eof:
-401 52 steps.append(f"{len(got)} {d.needs_input}")
-403 53 got += d.decompress(b"", 3000)
-407 54 print(steps, got == text, d.unused_data, d.needs_input)
-413 55 d = lzma.LZMADecompressor()
-418 56 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
-441 57 print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream at all") == text)
-469 58 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:30]), tried(b"\xfd7zXZ"), sep="\n")
-517 59 print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000), tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
-536 60 tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
+55 12 return f"{type(e).__name__} {e}"
+l 52 68
+69 9 try:
+f 26 71 8 tried
+74 15 def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
+90 16 try:
+93 17 c = lzma.LZMACompressor(format, filters=filters)
+102 18 packed = c.compress(b"0123456789" * 90) + c.flush()
+116 19 if format == lzma.FORMAT_RAW:
+118 20 back = lzma.decompress(packed, format, filters=filters)
+126 22 back = lzma.decompress(packed)
+136 23 return f"{len(back)} {back[-11:]!r}"
+l 91 140
+144 25 return f"{type(e).__name__} {e}"
+l 141 157
+158 16 try:
+f 76 160 15 chain
+163 28 def main() -> None:
+203 29 rng = random.Random(12)
+209 30 text = b"some text, some more text\n" * 400
+213 31 noise = bytes([rng.randrange(256) for _ in range(6000)])
+244 32 for data in (b"", b"a", text, noise, b"\0" * 100000):
+255 33 for format, check in ((lzma.FORMAT_XZ, -1), (lzma.FORMAT_XZ, lzma.CHECK_NONE), (lzma.FORMAT_XZ, lzma.CHECK_CRC32),
+272 35 c = lzma.LZMACompressor(format, check, 0)
+276 36 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
+342 37 d = lzma.LZMADecompressor()
+345 38 first = d.check
+347 39 got = b""
+348 40 for at in range(0, len(packed), 401):
+360 41 got += d.decompress(packed[at:at + 401])
+366 42 print(len(data), format, check, got == data, first, d.check, d.eof, d.needs_input, d.unused_data)
+370 43 if format == lzma.FORMAT_XZ:
+371 44 print(packed[:6], packed[-2:])
+376 45 for preset in (1, 4, 6 | lzma.PRESET_EXTREME):
+385 46 print(preset, lzma.decompress(lzma.compress(data, preset=preset)) == data)
+409 47 packed = lzma.compress(text)
+412 48 d = lzma.LZMADecompressor()
+416 49 steps: list[str] = []
+418 50 got = d.decompress(packed + b"after", 1000)
+422 51 while not d.eof:
+425 52 steps.append(f"{len(got)} {d.needs_input}")
+427 53 got += d.decompress(b"", 3000)
+431 54 print(steps, got == text, d.unused_data, d.needs_input)
+437 55 d = lzma.LZMADecompressor()
+442 56 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
+465 57 print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream at all") == text)
+493 58 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:30]), tried(b"\xfd7zXZ"), sep="\n")
 541 59 print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000), tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
-546 60 tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
-556 59 print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000), tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
-558 61 for at in (0, 3, 6, 12, 40, len(packed) - 1):
-568 62 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-590 64 print(lzma.decompress(bytes.fromhex(HELLO_XZ)), lzma.decompress(bytes.fromhex(HELLO_ALONE)))
-619 66 lzma2: dict[str, Any] = {"id": lzma.FILTER_LZMA2, "preset": 1}
-623 67 specs: list[list[Any]] = [
-664 77 print(chain(None), chain(None, lzma.FORMAT_XZ))
-678 78 for spec in specs:
-683 79 print(chain(spec), "|", chain(spec, lzma.FORMAT_XZ), "|", chain(spec, lzma.FORMAT_ALONE))
-705 80 print([check for check in range(17) if lzma.is_check_supported(check)])
-727 82 for turn in range(12):
-733 83 c = lzma.LZMACompressor(preset=0)
-736 84 d = lzma.LZMADecompressor()
-739 85 try:
-742 86 if turn == 0:
-743 87 lzma.compress(b"", preset=10)
-750 88 elif turn == 1:
-751 89 lzma.compress(b"", lzma.FORMAT_ALONE, preset=10)
-758 90 elif turn == 2:
-759 91 c.flush()
-761 92 c.flush()
-763 93 elif turn == 3:
-764 94 c.flush()
-766 95 c.compress(b"x")
-768 96 elif turn == 4:
-769 97 d.decompress(packed)
-771 98 d.decompress(b"")
-773 99 elif turn == 5:
-774 100 try:
-777 101 d.decompress(b"no stream at all")
-l 775 779
-783 103 print(e, d.needs_input, d.eof, d.check)
-l 780 792
-793 100 try:
-794 104 d.decompress(packed)
-796 105 elif turn == 6:
-797 106 lzma.compress(b"", lzma.FORMAT_ALONE, lzma.CHECK_CRC32)
-805 107 elif turn == 7:
-806 108 lzma.compress(b"", lzma.FORMAT_AUTO)
-813 109 elif turn == 8:
-814 110 lzma.compress(b"", preset=1, filters=[lzma2])
-822 111 elif turn == 9:
-823 112 lzma.compress(b"", check=99)
-830 113 elif turn == 10:
-831 114 lzma.decompress(b"", lzma.FORMAT_XZ, filters=[lzma2])
-840 116 lzma.compress(b"", 2**40)
-848 117 print("no error")
-l 740 849
-852 119 print(turn, type(e).__name__, e)
-l 850 855
-856 85 try:
-f 140 859 28 main
-862 3 import lzma
-869 4 import random
-871 122 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"
-872 123 HELLO_ALONE = "5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000"
-873 125 main()
-f 863 875 1 <module>
-878 3 import lzma
+560 60 tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
+565 59 print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000), tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
+570 60 tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
+580 59 print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000), tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
+582 61 for at in (0, 3, 6, 12, 40, len(packed) - 1):
+592 62 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
+614 64 print(lzma.decompress(bytes.fromhex(HELLO_XZ)), lzma.decompress(bytes.fromhex(HELLO_ALONE)))
+643 66 lzma2: dict[str, Any] = {"id": lzma.FILTER_LZMA2, "preset": 1}
+647 67 specs: list[list[Any]] = [
+688 77 print(chain(None), chain(None, lzma.FORMAT_XZ))
+702 78 for spec in specs:
+707 79 print(chain(spec), "|", chain(spec, lzma.FORMAT_XZ), "|", chain(spec, lzma.FORMAT_ALONE))
+729 80 print([check for check in range(17) if lzma.is_check_supported(check)])
+751 82 for turn in range(12):
+757 83 c = lzma.LZMACompressor(preset=0)
+760 84 d = lzma.LZMADecompressor()
+763 85 try:
+766 86 if turn == 0:
+767 87 lzma.compress(b"", preset=10)
+774 88 elif turn == 1:
+775 89 lzma.compress(b"", lzma.FORMAT_ALONE, preset=10)
+782 90 elif turn == 2:
+783 91 c.flush()
+785 92 c.flush()
+787 93 elif turn == 3:
+788 94 c.flush()
+790 95 c.compress(b"x")
+792 96 elif turn == 4:
+793 97 d.decompress(packed)
+795 98 d.decompress(b"")
+797 99 elif turn == 5:
+798 100 try:
+801 101 d.decompress(b"no stream at all")
+l 799 803
+807 103 print(e, d.needs_input, d.eof, d.check)
+l 804 817
+818 100 try:
+819 104 d.decompress(packed)
+821 105 elif turn == 6:
+822 106 lzma.compress(b"", lzma.FORMAT_ALONE, lzma.CHECK_CRC32)
+830 107 elif turn == 7:
+831 108 lzma.compress(b"", lzma.FORMAT_AUTO)
+838 109 elif turn == 8:
+839 110 lzma.compress(b"", preset=1, filters=[lzma2])
+847 111 elif turn == 9:
+848 112 lzma.compress(b"", check=99)
+855 113 elif turn == 10:
+856 114 lzma.decompress(b"", lzma.FORMAT_XZ, filters=[lzma2])
+865 116 lzma.compress(b"", 2**40)
+873 117 print("no error")
+l 764 874
+878 119 print(turn, type(e).__name__, e)
+l 875 886
+887 85 try:
+f 164 890 28 main
+893 3 import lzma
+900 4 import random
+902 122 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"
+903 123 HELLO_ALONE = "5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000"
+904 125 main()
+f 894 906 1 <module>
+909 3 import lzma

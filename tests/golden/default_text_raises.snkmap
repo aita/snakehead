@@ -35,51 +35,51 @@ f 178 192 32 __str__
 228 42 t = str(b)
 231 43 print("made", t)
 l 215 236
-239 45 print("error", e)
-l 237 242
-243 39 try:
-f 208 244 38 show
-247 48 def showp(b: P) -> None:
-256 49 try:
-260 50 t = f"{b}"
-264 51 print("made", t)
-l 257 268
-271 53 print("error", type(e).__name__)
-l 269 274
-275 49 try:
-276 54 try:
-280 55 t = str(b)
-286 56 print("made", t)
-l 277 290
-293 58 print("error", type(e).__name__)
-l 291 296
-297 54 try:
-298 59 try:
-302 60 t = repr(b)
-309 61 print("made", t)
-l 299 313
-316 63 print("error", type(e).__name__)
-l 314 319
-320 59 try:
-f 248 321 48 showp
-324 66 show(A(1))
-353 67 show(A(3))
-356 68 show(B(1))
-359 69 show(B(3))
-362 70 showp(P(1))
-365 71 showp(P(10**5000))
-370 72 showp(P(1, P(10**5000)))
-374 73 showp(Q(1))
-377 74 showp(Q(10**5000))
-382 75 deep = P(0)
-386 76 for i in range(100000):
-395 77 deep = P(i, deep)
-402 78 try:
-406 79 s = f"{deep}"
-414 80 print("made")
-l 403 416
-418 82 print("deep")
-l 417 420
-421 78 try:
-f 325 422 1 <module>
-425 66 show(A(1))
+240 45 print("error", e)
+l 237 249
+250 39 try:
+f 208 251 38 show
+254 48 def showp(b: P) -> None:
+263 49 try:
+267 50 t = f"{b}"
+271 51 print("made", t)
+l 264 275
+278 53 print("error", type(e).__name__)
+l 276 281
+282 49 try:
+283 54 try:
+287 55 t = str(b)
+293 56 print("made", t)
+l 284 297
+300 58 print("error", type(e).__name__)
+l 298 303
+304 54 try:
+305 59 try:
+309 60 t = repr(b)
+316 61 print("made", t)
+l 306 320
+323 63 print("error", type(e).__name__)
+l 321 326
+327 59 try:
+f 255 328 48 showp
+331 66 show(A(1))
+360 67 show(A(3))
+363 68 show(B(1))
+366 69 show(B(3))
+369 70 showp(P(1))
+372 71 showp(P(10**5000))
+377 72 showp(P(1, P(10**5000)))
+381 73 showp(Q(1))
+384 74 showp(Q(10**5000))
+389 75 deep = P(0)
+393 76 for i in range(100000):
+402 77 deep = P(i, deep)
+409 78 try:
+413 79 s = f"{deep}"
+421 80 print("made")
+l 410 423
+425 82 print("deep")
+l 424 427
+428 78 try:
+f 332 429 1 <module>
+432 66 show(A(1))

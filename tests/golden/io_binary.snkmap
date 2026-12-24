@@ -2143,295 +2143,295 @@ l 1431 1449
 file io_binary.cppm io_binary.py
 file io_binary.impl.cpp io_binary.py
 24 7 def fails(what: str, e: BaseException) -> None:
-32 8 print(what, type(e).__name__, e)
-f 25 40 7 fails
-43 11 def writing(path: str) -> None:
-71 12 with open(path, "wb") as f:
-100 13 print(f, f.mode, f.name, f.closed, f.readable(), f.writable(), f.seekable(), f.isatty())
-119 14 print(f.write(b"hello\nworld\n"), f.tell(), f.write(b""), f.write(b"x" * 10))
-141 15 f.writelines([b"one\n", b"two\n"])
-146 16 print(f.seek(2), f.write(b"LL"), f.tell(), f.seek(0, 2), f.seek(-3, 2), f.tell())
-173 17 print(f.truncate(), f.tell(), f.truncate(8), f.tell())
-192 18 try:
-195 19 f.read()
-l 193 197
-200 21 fails("read", e)
-l 198 202
+33 8 print(what, type(e).__name__, e)
+f 25 51 7 fails
+54 11 def writing(path: str) -> None:
+82 12 with open(path, "wb") as f:
+111 13 print(f, f.mode, f.name, f.closed, f.readable(), f.writable(), f.seekable(), f.isatty())
+130 14 print(f.write(b"hello\nworld\n"), f.tell(), f.write(b""), f.write(b"x" * 10))
+152 15 f.writelines([b"one\n", b"two\n"])
+157 16 print(f.seek(2), f.write(b"LL"), f.tell(), f.seek(0, 2), f.seek(-3, 2), f.tell())
+184 17 print(f.truncate(), f.tell(), f.truncate(8), f.tell())
 203 18 try:
-204 22 try:
-207 23 f.readline()
-l 205 210
-213 25 fails("readline", e)
-l 211 215
-216 22 try:
-l 95 217
-218 12 with open(path, "wb") as f:
-219 26 print(f.closed)
-221 27 f.close()
-223 28 try:
-226 29 f.write(b"x")
-l 224 229
-232 31 fails("write", e)
-l 230 234
-235 28 try:
-236 32 try:
-239 33 f.flush()
-l 237 241
-244 35 fails("flush", e)
-l 242 246
+206 19 f.read()
+l 204 208
+211 21 fails("read", e)
+l 209 213
+214 18 try:
+215 22 try:
+218 23 f.readline()
+l 216 221
+224 25 fails("readline", e)
+l 222 226
+227 22 try:
+l 106 228
+229 12 with open(path, "wb") as f:
+230 26 print(f.closed)
+232 27 f.close()
+234 28 try:
+237 29 f.write(b"x")
+l 235 240
+243 31 fails("write", e)
+l 241 245
+246 28 try:
 247 32 try:
-248 36 try:
-251 37 f.tell()
-l 249 253
-256 39 fails("tell", e)
-l 254 258
+250 33 f.flush()
+l 248 252
+255 35 fails("flush", e)
+l 253 257
+258 32 try:
 259 36 try:
-260 40 try:
-263 41 with f:
-264 42 print("not here")
-l 263 266
-267 41 with f:
-l 261 268
-271 44 fails("with", e)
-l 269 273
-274 40 try:
-f 44 275 11 writing
-278 47 def reading(path: str) -> None:
-327 48 with open(path, "rb") as f:
-356 49 print(f, f.mode, f.readable(), f.writable(), f.fileno() > 2)
-371 50 print(f.read(3), f.tell(), f.peek()[:2], f.tell(), f.readline(), f.readline(2), f.read1(), f.read(), f.read(5), f.readline())
-432 51 print(f.seek(0), f.readlines(), f.seek(1), f.readlines(1), f.seek(-2, 2), f.read(), f.seek(3), f.seek(1, 1), f.read(1))
-477 52 b = bytearray(4)
-482 53 print(f.seek(0), f.readinto(b), b, f.readinto1(b), b)
-497 54 try:
-500 55 f.write(b"x")
-l 498 503
-506 57 fails("write", e)
-l 504 508
-509 54 try:
-510 58 try:
-513 59 f.truncate(1)
-l 511 516
-519 61 fails("truncate", e)
-l 517 521
-522 58 try:
-523 62 try:
-526 63 f.seek(-1)
-l 524 528
-531 65 fails("seek", e)
-l 529 533
+262 37 f.tell()
+l 260 264
+267 39 fails("tell", e)
+l 265 269
+270 36 try:
+271 40 try:
+274 41 with f:
+275 42 print("not here")
+l 274 277
+278 41 with f:
+l 272 279
+282 44 fails("with", e)
+l 280 284
+285 40 try:
+f 55 286 11 writing
+289 47 def reading(path: str) -> None:
+338 48 with open(path, "rb") as f:
+367 49 print(f, f.mode, f.readable(), f.writable(), f.fileno() > 2)
+382 50 print(f.read(3), f.tell(), f.peek()[:2], f.tell(), f.readline(), f.readline(2), f.read1(), f.read(), f.read(5), f.readline())
+443 51 print(f.seek(0), f.readlines(), f.seek(1), f.readlines(1), f.seek(-2, 2), f.read(), f.seek(3), f.seek(1, 1), f.read(1))
+488 52 b = bytearray(4)
+493 53 print(f.seek(0), f.readinto(b), b, f.readinto1(b), b)
+508 54 try:
+511 55 f.write(b"x")
+l 509 514
+517 57 fails("write", e)
+l 515 519
+520 54 try:
+521 58 try:
+524 59 f.truncate(1)
+l 522 527
+530 61 fails("truncate", e)
+l 528 532
+533 58 try:
 534 62 try:
-535 66 try:
-538 67 f.seek(0, 7)
-l 536 540
-543 69 fails("whence", e)
-l 541 545
+537 63 f.seek(-1)
+l 535 539
+542 65 fails("seek", e)
+l 540 544
+545 62 try:
 546 66 try:
-547 70 try:
-550 71 f.read(-5)
-l 548 552
-555 73 fails("read -5", e)
-l 553 557
+549 67 f.seek(0, 7)
+l 547 551
+554 69 fails("whence", e)
+l 552 556
+557 66 try:
 558 70 try:
-559 74 f.seek(0)
-562 75 print(next(f), next(f, b"none"), next(f, b"none"), [line for line in f])
-l 351 610
-611 48 with open(path, "rb") as f:
-612 76 for what in ("read", "readline", "seek", "peek", "iterate", "fileno"):
-620 77 try:
-623 78 if what == "read":
-624 79 f.read()
-627 80 elif what == "readline":
-628 81 f.readline()
-631 82 elif what == "seek":
-632 83 f.seek(0)
-634 84 elif what == "peek":
-635 85 f.peek()
-637 86 elif what == "fileno":
-638 87 f.fileno()
-643 89 for line in f:
-649 90 print(line)
-655 89 for line in f:
-l 621 657
-660 92 fails(what, e)
-l 658 662
-663 77 try:
-f 279 666 47 reading
-669 95 def updating(path: str) -> None:
-691 96 with open(path, "wb+") as f:
-719 97 print(f, f.mode, f.write(b"0123456789"), f.seek(2), f.read(3), f.tell(), f.write(b"ab"), f.tell(), f.read(1), f.seek(0), f.read())
-l 714 772
-773 96 with open(path, "wb+") as f:
-778 98 with open(path, "rb+") as f:
-802 99 print(f.mode, f.readline(), f.write(b"END"), f.seek(0), f.read(2), f.write(b"--"), f.seek(0), f.read(), f.truncate(4), f.tell())
-853 100 f.seek(0)
-856 101 print(f.read())
-l 797 861
-862 98 with open(path, "rb+") as f:
-865 102 with open(path, "ab+") as f:
-889 103 print(f.mode, f.tell(), f.write(b"more"), f.tell(), f.seek(0), f.read())
-l 884 916
-917 102 with open(path, "ab+") as f:
-920 104 with open(path, "ab") as g:
-943 105 print(g.mode, g.tell(), g.write(b"!"), g.tell())
-l 939 961
-962 104 with open(path, "ab") as g:
-965 106 with open(path, "rb") as h:
-989 107 print(h.read())
-l 985 994
-995 106 with open(path, "rb") as h:
-f 670 996 95 updating
-999 110 def raw(path: str) -> None:
-1019 111 with open(path, "wb", buffering=0) as f:
-1046 112 print(f.mode, f.write(b"raw bytes"), f.tell(), f.readable(), f.closefd)
-1062 113 try:
-1065 114 f.read()
-l 1063 1067
-1070 116 fails("raw read", e)
-l 1068 1072
+561 71 f.read(-5)
+l 559 563
+566 73 fails("read -5", e)
+l 564 568
+569 70 try:
+570 74 f.seek(0)
+573 75 print(next(f), next(f, b"none"), next(f, b"none"), [line for line in f])
+l 362 621
+622 48 with open(path, "rb") as f:
+623 76 for what in ("read", "readline", "seek", "peek", "iterate", "fileno"):
+631 77 try:
+634 78 if what == "read":
+635 79 f.read()
+638 80 elif what == "readline":
+639 81 f.readline()
+642 82 elif what == "seek":
+643 83 f.seek(0)
+645 84 elif what == "peek":
+646 85 f.peek()
+648 86 elif what == "fileno":
+649 87 f.fileno()
+654 89 for line in f:
+660 90 print(line)
+666 89 for line in f:
+l 632 668
+671 92 fails(what, e)
+l 669 673
+674 77 try:
+f 290 677 47 reading
+680 95 def updating(path: str) -> None:
+702 96 with open(path, "wb+") as f:
+730 97 print(f, f.mode, f.write(b"0123456789"), f.seek(2), f.read(3), f.tell(), f.write(b"ab"), f.tell(), f.read(1), f.seek(0), f.read())
+l 725 783
+784 96 with open(path, "wb+") as f:
+789 98 with open(path, "rb+") as f:
+813 99 print(f.mode, f.readline(), f.write(b"END"), f.seek(0), f.read(2), f.write(b"--"), f.seek(0), f.read(), f.truncate(4), f.tell())
+864 100 f.seek(0)
+867 101 print(f.read())
+l 808 872
+873 98 with open(path, "rb+") as f:
+876 102 with open(path, "ab+") as f:
+900 103 print(f.mode, f.tell(), f.write(b"more"), f.tell(), f.seek(0), f.read())
+l 895 927
+928 102 with open(path, "ab+") as f:
+931 104 with open(path, "ab") as g:
+954 105 print(g.mode, g.tell(), g.write(b"!"), g.tell())
+l 950 972
+973 104 with open(path, "ab") as g:
+976 106 with open(path, "rb") as h:
+1000 107 print(h.read())
+l 996 1005
+1006 106 with open(path, "rb") as h:
+f 681 1007 95 updating
+1010 110 def raw(path: str) -> None:
+1030 111 with open(path, "wb", buffering=0) as f:
+1057 112 print(f.mode, f.write(b"raw bytes"), f.tell(), f.readable(), f.closefd)
 1073 113 try:
-l 1041 1074
-1075 111 with open(path, "wb", buffering=0) as f:
-1077 117 print(f)
-1089 118 with io.FileIO(path) as r:
-1102 119 print(r.mode, r.read(3), r.readall(), r.read(4), r.seek(4), r.readline(), r.readable(), r.writable())
-1138 120 try:
-1141 121 r.write(b"x")
-l 1139 1144
-1147 123 fails("raw write", e)
-l 1145 1149
-1150 120 try:
-l 1097 1151
-1152 118 with io.FileIO(path) as r:
-1153 124 try:
-1156 125 r.read()
-l 1154 1158
-1161 127 fails("raw closed", e)
-l 1159 1163
+1076 114 f.read()
+l 1074 1078
+1081 116 fails("raw read", e)
+l 1079 1083
+1084 113 try:
+l 1052 1085
+1086 111 with open(path, "wb", buffering=0) as f:
+1088 117 print(f)
+1100 118 with io.FileIO(path) as r:
+1113 119 print(r.mode, r.read(3), r.readall(), r.read(4), r.seek(4), r.readline(), r.readable(), r.writable())
+1149 120 try:
+1152 121 r.write(b"x")
+l 1150 1155
+1158 123 fails("raw write", e)
+l 1156 1160
+1161 120 try:
+l 1108 1162
+1163 118 with io.FileIO(path) as r:
 1164 124 try:
-1165 128 for mode in ("", "rw", "r++", "q", "b"):
-1172 129 try:
-1175 130 io.FileIO(path, mode)
-l 1173 1181
-1184 132 fails(repr(mode), e)
-l 1182 1187
-1188 129 try:
-f 1000 1191 110 raw
-1194 135 def opening(path: str) -> None:
-1221 136 try:
-1225 137 open(path + ".missing", "rb")
-l 1222 1251
-1254 139 fails("missing", e)
-l 1252 1257
-1258 136 try:
-1259 140 try:
-1263 141 open(path, "xb")
-l 1260 1289
-1292 143 fails("exists", e)
-l 1290 1295
-1296 140 try:
-1297 144 try:
-1301 145 open("a\0b", "rb")
-l 1298 1327
-1330 147 fails("nul", e)
-l 1328 1333
-1334 144 try:
-1335 148 try:
-1339 149 open(987, "rb")
-l 1336 1365
-1368 151 print("descriptor", type(e).__name__, e.filename is None)   # (its text on Windows is CPython's own: WinError 6)
-l 1366 1372
-1373 148 try:
-1374 152 try:
-1378 153 open(-1, "rb")
-l 1375 1404
-1407 155 fails("negative", e)
-l 1405 1410
-1411 152 try:
-1412 156 try:
-1416 157 open(path, "rb", -7).close()
-l 1413 1442
-1445 159 fails("buffering", e)
-l 1443 1448
-1449 156 try:
-1454 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
-1511 161 print(f.read(1), g.read(2), f.read())
-l 1506 1528
-1529 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
-l 1478 1530
-1532 162 print(g.closed, f.closed)
-f 1195 1534 135 opening
-1537 165 def memory() -> None:
-1548 166 b = io.BytesIO(b"line 1\nline 2\nrest")
-1553 167 print(b.read(3), b.tell(), b.readline(), b.readlines(), b.read(), b.seek(2), b.write(b"XY"), b.getvalue(), b.tell())
-1599 168 print(b.seek(25), b.write(b"far"), b.getvalue(), b.truncate(5), b.tell(), b.getvalue(), b.seek(-2, 2), b.read(), b.seek(-99, 1))
-1641 169 print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
-l 1650 1659
-l 1660 1664
-1683 170 try:
-1686 171 b.seek(-1)
-l 1684 1688
-1691 173 fails("seek", e)
-l 1689 1693
+1167 125 r.read()
+l 1165 1169
+1172 127 fails("raw closed", e)
+l 1170 1174
+1175 124 try:
+1176 128 for mode in ("", "rw", "r++", "q", "b"):
+1183 129 try:
+1186 130 io.FileIO(path, mode)
+l 1184 1192
+1195 132 fails(repr(mode), e)
+l 1193 1198
+1199 129 try:
+f 1011 1202 110 raw
+1205 135 def opening(path: str) -> None:
+1232 136 try:
+1236 137 open(path + ".missing", "rb")
+l 1233 1262
+1265 139 fails("missing", e)
+l 1263 1268
+1269 136 try:
+1270 140 try:
+1274 141 open(path, "xb")
+l 1271 1300
+1303 143 fails("exists", e)
+l 1301 1306
+1307 140 try:
+1308 144 try:
+1312 145 open("a\0b", "rb")
+l 1309 1338
+1341 147 fails("nul", e)
+l 1339 1344
+1345 144 try:
+1346 148 try:
+1350 149 open(987, "rb")
+l 1347 1376
+1379 151 print("descriptor", type(e).__name__, e.filename is None)   # (its text on Windows is CPython's own: WinError 6)
+l 1377 1383
+1384 148 try:
+1385 152 try:
+1389 153 open(-1, "rb")
+l 1386 1415
+1418 155 fails("negative", e)
+l 1416 1421
+1422 152 try:
+1423 156 try:
+1427 157 open(path, "rb", -7).close()
+l 1424 1453
+1456 159 fails("buffering", e)
+l 1454 1459
+1460 156 try:
+1465 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
+1522 161 print(f.read(1), g.read(2), f.read())
+l 1517 1539
+1540 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
+l 1489 1541
+1543 162 print(g.closed, f.closed)
+f 1206 1545 135 opening
+1548 165 def memory() -> None:
+1559 166 b = io.BytesIO(b"line 1\nline 2\nrest")
+1564 167 print(b.read(3), b.tell(), b.readline(), b.readlines(), b.read(), b.seek(2), b.write(b"XY"), b.getvalue(), b.tell())
+1610 168 print(b.seek(25), b.write(b"far"), b.getvalue(), b.truncate(5), b.tell(), b.getvalue(), b.seek(-2, 2), b.read(), b.seek(-99, 1))
+1652 169 print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
+l 1661 1670
+l 1671 1675
 1694 170 try:
-1695 174 try:
-1698 175 b.fileno()
-l 1696 1700
-1703 177 fails("fileno", e)
-l 1701 1705
+1697 171 b.seek(-1)
+l 1695 1699
+1702 173 fails("seek", e)
+l 1700 1704
+1705 170 try:
 1706 174 try:
-1708 178 with io.BytesIO() as c:
-1717 179 c.writelines([b"a", b"b"])
-1722 180 print(c.getvalue())
-l 1713 1726
-1729 178 with io.BytesIO() as c:
-1730 181 try:
-1733 182 c.getvalue()
-l 1731 1735
-1738 184 fails("closed", e)
-l 1736 1740
+1709 175 b.fileno()
+l 1707 1711
+1714 177 fails("fileno", e)
+l 1712 1716
+1717 174 try:
+1719 178 with io.BytesIO() as c:
+1728 179 c.writelines([b"a", b"b"])
+1733 180 print(c.getvalue())
+l 1724 1737
+1740 178 with io.BytesIO() as c:
 1741 181 try:
-f 1538 1742 165 memory
-1745 187 def total(f: io.BufferedIOBase) -> int:
-1750 188 n = 0
-1759 189 for line in f:
-1772 190 n += len(line)
-l 1766 1776
-l 1777 1781
-1782 189 for line in f:
-1783 191 return n
-f 1746 1784 187 total
-1787 194 def main() -> None:
-1799 195 os.makedirs("build", exist_ok=True)
-1803 196 path = "build/io_binary.tmp"
-1805 197 writing(path)
-1807 198 reading(path)
-1809 199 updating(path)
-1811 200 raw(path)
-1813 201 opening(path)
-1815 202 memory()
-1819 203 with open(path, "wb") as w:
-1841 204 w.write(b"x" * 400000 + b"\nrest" + b"y" * 300000)
-l 1838 1844
-1845 203 with open(path, "wb") as w:
-1849 205 with open(path, "rb") as r:
-1873 206 print(len(r.readline(200000)), len(r.readline(200001)), r.readline(3), len(r.readline()), r.readline())
-l 1868 1902
-1903 205 with open(path, "rb") as r:
-1906 207 with open(path, "rb") as r:
-1930 208 print([len(line) for line in r])
-l 1925 1951
-1952 207 with open(path, "rb") as r:
-1954 209 print(total(io.BytesIO(b"a\nbc\n")))
-1965 210 with open(path, "rb") as f:
-1988 211 print(total(f))
-l 1984 1993
-1994 210 with open(path, "rb") as f:
-1995 212 os.remove(path)
-1999 213 print(issubclass(io.UnsupportedOperation, OSError), io.DEFAULT_BUFFER_SIZE, io.SEEK_END)
-f 1788 2001 194 main
-2004 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
-2010 4 import os
-2013 216 main()
-f 2005 2015 1 <module>
-2018 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
+1744 182 c.getvalue()
+l 1742 1746
+1749 184 fails("closed", e)
+l 1747 1751
+1752 181 try:
+f 1549 1753 165 memory
+1756 187 def total(f: io.BufferedIOBase) -> int:
+1761 188 n = 0
+1770 189 for line in f:
+1783 190 n += len(line)
+l 1777 1787
+l 1788 1792
+1793 189 for line in f:
+1794 191 return n
+f 1757 1795 187 total
+1798 194 def main() -> None:
+1810 195 os.makedirs("build", exist_ok=True)
+1814 196 path = "build/io_binary.tmp"
+1816 197 writing(path)
+1818 198 reading(path)
+1820 199 updating(path)
+1822 200 raw(path)
+1824 201 opening(path)
+1826 202 memory()
+1830 203 with open(path, "wb") as w:
+1852 204 w.write(b"x" * 400000 + b"\nrest" + b"y" * 300000)
+l 1849 1855
+1856 203 with open(path, "wb") as w:
+1860 205 with open(path, "rb") as r:
+1884 206 print(len(r.readline(200000)), len(r.readline(200001)), r.readline(3), len(r.readline()), r.readline())
+l 1879 1913
+1914 205 with open(path, "rb") as r:
+1917 207 with open(path, "rb") as r:
+1941 208 print([len(line) for line in r])
+l 1936 1962
+1963 207 with open(path, "rb") as r:
+1965 209 print(total(io.BytesIO(b"a\nbc\n")))
+1976 210 with open(path, "rb") as f:
+1999 211 print(total(f))
+l 1995 2004
+2005 210 with open(path, "rb") as f:
+2006 212 os.remove(path)
+2010 213 print(issubclass(io.UnsupportedOperation, OSError), io.DEFAULT_BUFFER_SIZE, io.SEEK_END)
+f 1799 2012 194 main
+2015 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
+2021 4 import os
+2024 216 main()
+f 2016 2026 1 <module>
+2029 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""

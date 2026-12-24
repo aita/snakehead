@@ -30,12 +30,12 @@ file exception_args_kinds.impl.cpp exception_args_kinds.py
 100 33 raise KeyError("")
 f 33 103 10 fail
 106 36 def main() -> None:
-111 37 for k in range(11):
-117 38 try:
-120 39 fail(k)
-l 118 122
-125 41 print(k, str(e), repr(e))
-l 123 127
-128 38 try:
-132 42 raise KeyError("last", 1)
-f 107 134 36 main
+112 37 for k in range(11):
+118 38 try:
+121 39 fail(k)
+l 119 123
+127 41 print(k, str(e), repr(e))
+l 124 136
+137 38 try:
+141 42 raise KeyError("last", 1)
+f 107 143 36 main

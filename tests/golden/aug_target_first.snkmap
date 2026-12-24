@@ -22,10 +22,10 @@ f 19 27 2 none
 85 21 ys[i] += ys[7]
 98 23 xs[i] //= int("x") % 7
 l 59 108
-111 25 print(n, type(e).__name__, e)
-l 109 114
-116 13 try:
-119 26 print(xs, ds, ys)
-f 31 128 6 main
-131 29 main()
-f 132 139 1 <module>
+112 25 print(n, type(e).__name__, e)
+l 109 120
+122 13 try:
+125 26 print(xs, ds, ys)
+f 31 134 6 main
+137 29 main()
+f 138 145 1 <module>

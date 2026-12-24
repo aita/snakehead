@@ -43,9 +43,9 @@ f 54 59 27 <lambda>
 149 27 print(min(t, key=lambda x: x[0]))
 157 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
 l 90 172
-175 31 print(k, e)
-l 173 177
-178 9 try:
-f 72 180 3 main
-183 34 main()
-f 184 191 1 <module>
+176 31 print(k, e)
+l 173 180
+181 9 try:
+f 72 183 3 main
+186 34 main()
+f 187 194 1 <module>

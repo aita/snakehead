@@ -286,7 +286,10 @@ void main()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
                     SNK_FRAME(void);
-                    snakehead::print(i, snakehead::exception_str(err));
+                    // L67: print(i, err)
+                    snakehead::str tmp_11 = snakehead::exception_str(err);
+                    SNK_CHECK(67);
+                    snakehead::print(i, tmp_11);
                     SNK_CHECK(67);
                 }));
             SNK_PASS
@@ -295,8 +298,8 @@ void main()
     ::snk::dict_key_hashes::LOG->fail_at = snakehead::stored<snakehead::Int>(::snk::dict_key_hashes::LOG,
                                                                              -1);
     // L69: print(len(f), [q.n for q in f])
-    snakehead::Int tmp_11 = snakehead::len(f);
-    snakehead::shadow::root<20>(snk_roots_, tmp_11);
+    snakehead::Int tmp_12 = snakehead::len(f);
+    snakehead::shadow::root<20>(snk_roots_, tmp_12);
     SNK_CHECK(69);
     snakehead::list<snakehead::Int> snk_h_comp_69_18;
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_69_18);
@@ -307,9 +310,9 @@ void main()
         snk_h_comp_69_18.append(snk_h_v_q_69_18->n);
     }
     snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::print(tmp_11, snk_h_comp_69_18);
+    snakehead::print(tmp_12, snk_h_comp_69_18);
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_69_18);
-    snakehead::shadow::root<20>(snk_roots_, tmp_11);
+    snakehead::shadow::root<20>(snk_roots_, tmp_12);
     snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();

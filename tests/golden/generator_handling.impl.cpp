@@ -87,8 +87,16 @@ bool handler::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::print("after a yield:",
-                             snakehead::exception_repr_or_none(snakehead::handling()));
+            // L19: print("after a yield:", repr(sys.exception()))
+            tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 19);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("after a yield:", tmp_1);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 19);
@@ -158,6 +166,7 @@ void handler::snk_h_release()
 void handler::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -225,11 +234,16 @@ bool named::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L29: print("named, after a yield:", repr(sys.exception()), e is sys.exception())
-            snk_u = snakehead::exception_repr_or_none(snakehead::handling());
+            tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
             snakehead::shadow::safe_point();
-            snk_u_1 = snakehead::same_object(e, snakehead::handling());
-            snakehead::shadow::safe_point();
-            snakehead::print("named, after a yield:", snk_u, snk_u_1);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 29);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("named, after a yield:", tmp_1,
+                             snakehead::same_object(e, snakehead::handling()));
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 29);
@@ -291,8 +305,7 @@ void named::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->e);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->snk_u_1);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -387,8 +400,16 @@ bool nested::snk_h_step(snakehead::Int& out)
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::print("inner clause:",
-                                 snakehead::exception_repr_or_none(snakehead::handling()));
+                // L41: print("inner clause:", repr(sys.exception()))
+                tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+                snakehead::shadow::safe_point();
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 41);
+                    snakehead::shadow::safe_point();
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                snakehead::print("inner clause:", tmp_1);
                 snakehead::shadow::safe_point();
                 if (snakehead::raised()) {
                     snakehead::tb_here(&fn_, 41);
@@ -413,8 +434,16 @@ bool nested::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::print("outer clause again:",
-                             snakehead::exception_repr_or_none(snakehead::handling()));
+            // L43: print("outer clause again:", repr(sys.exception()))
+            tmp_2 = snakehead::exception_repr_or_none(snakehead::handling());
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 43);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("outer clause again:", tmp_2);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 43);
@@ -439,7 +468,16 @@ bool nested::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::print("no clause:", snakehead::exception_repr_or_none(snakehead::handling()));
+        // L45: print("no clause:", repr(sys.exception()))
+        tmp_3 = snakehead::exception_repr_or_none(snakehead::handling());
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 45);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("no clause:", tmp_3);
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 45);
@@ -489,6 +527,9 @@ void nested::snk_h_release()
 void nested::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -530,7 +571,16 @@ bool shows_through::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::print("the caller's:", snakehead::exception_repr_or_none(snakehead::handling()));
+        // L50: print("the caller's:", repr(sys.exception()))
+        tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 50);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("the caller's:", tmp_1);
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 50);
@@ -581,6 +631,7 @@ bool shows_through::next(snakehead::Int& out)
 void shows_through::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->tmp_1);
 }
 
 const snakehead::GcType shows_through::gc_type{sizeof(shows_through),
@@ -619,7 +670,14 @@ bool in_finally::body_1(snakehead::Int& out)
             tstate_1 = 0;
             return false;
         }
-        snakehead::print("finally:", snakehead::exception_repr_or_none(snakehead::handling()));
+        // L61: print("finally:", repr(sys.exception()))
+        tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 61);
+            tstate_1 = 0;
+            return false;
+        }
+        snakehead::print("finally:", tmp_1);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 61);
             tstate_1 = 0;
@@ -693,7 +751,16 @@ bool in_finally::snk_h_step(snakehead::Int& out)
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
             snakehead::shadow::safe_point();
-            snakehead::print("bare raise in a finally gave", snakehead::exception_repr(e));
+            // L64: print("bare raise in a finally gave", repr(e))
+            tmp_2 = snakehead::exception_repr(e);
+            snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 64);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::print("bare raise in a finally gave", tmp_2);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 64);
@@ -762,6 +829,8 @@ void in_finally::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -843,8 +912,16 @@ bool breaks::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::print("after the loop:",
-                         snakehead::exception_repr_or_none(snakehead::handling()));
+        // L76: print("after the loop:", repr(sys.exception()))
+        tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 76);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("after the loop:", tmp_1);
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 76);
@@ -904,6 +981,7 @@ void breaks::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -922,10 +1000,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int v;
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_handling::handler*,
-              ::snk::generator_handling::named*, ::snk::generator_handling::nested*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::Int,
-              ::snk::generator_handling::in_finally*, ::snk::generator_handling::breaks*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_handling::handler*, snakehead::str,
+              ::snk::generator_handling::named*, snakehead::str, snakehead::str,
+              ::snk::generator_handling::nested*, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Int, snakehead::Int, ::snk::generator_handling::in_finally*,
+              ::snk::generator_handling::breaks*);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::try_(
         [&] {
@@ -936,8 +1015,10 @@ void main()
                 snakehead::shadow::root<0>(snk_roots_, v);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(82);
-                snakehead::print("got", v,
-                                 snakehead::exception_repr_or_none(snakehead::handling()));
+                // L83: print("got", v, repr(sys.exception()))
+                snakehead::str tmp_1 = snakehead::exception_repr_or_none(snakehead::handling());
+                SNK_CHECK(83);
+                snakehead::print("got", v, tmp_1);
                 snakehead::shadow::root<0>(snk_roots_, v);
                 SNK_CHECK(83);
             }
@@ -948,7 +1029,14 @@ void main()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_repr(e));
+            // L85: print("caught", repr(e))
+            snakehead::str tmp_2 = snakehead::exception_repr(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(85);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(85);
             snakehead::shadow::safe_point();
         }));
@@ -957,7 +1045,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             ::snk::generator_handling::named* named_1 = snakehead::make<::snk::generator_handling::named>();
-            snakehead::shadow::root<2>(snk_roots_, named_1);
+            snakehead::shadow::root<3>(snk_roots_, named_1);
             while (named_1->snk_h_next(v)) {
                 snakehead::shadow::root<0>(snk_roots_, v);
                 snakehead::shadow::safe_point();
@@ -967,20 +1055,32 @@ void main()
                 SNK_CHECK(89);
             }
             snakehead::shadow::root<0>(snk_roots_, v);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(88);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Oops>([&](Oops* e) {
             SNK_FRAME(void);
-            snakehead::print("caught", snakehead::exception_repr(e), "context",
-                             snakehead::exception_repr_or_none(snakehead::exception_context(e)));
+            // L91: print("caught", repr(e), "context", repr(e.__context__))
+            snakehead::str tmp_3 = snakehead::exception_repr(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            SNK_CHECK(91);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            SNK_CHECK(91);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_3, "context", tmp_4);
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(91);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     ::snk::generator_handling::nested* nested_1 = snakehead::make<::snk::generator_handling::nested>();
-    snakehead::shadow::root<3>(snk_roots_, nested_1);
+    snakehead::shadow::root<6>(snk_roots_, nested_1);
     while (nested_1->snk_h_next(v)) {
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
@@ -990,19 +1090,19 @@ void main()
         SNK_CHECK(94);
     }
     snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_handling::shows_through>();
-    snakehead::shadow::root<4>(snk_roots_, g);
+    snakehead::shadow::root<7>(snk_roots_, g);
     // L97: print(next(g))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(g);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, g);
+    snakehead::Int tmp_5 = snakehead::next_or_stop(g);
+    snakehead::shadow::root<8>(snk_roots_, tmp_5);
+    snakehead::shadow::root<7>(snk_roots_, g);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::print(tmp_5);
+    snakehead::shadow::root<8>(snk_roots_, tmp_5);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -1015,13 +1115,13 @@ void main()
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             SNK_FRAME(void);
             // L101: print(next(g))
-            snakehead::Int tmp_2 = snakehead::next_or_stop(g);
-            snakehead::shadow::root<6>(snk_roots_, tmp_2);
-            snakehead::shadow::root<4>(snk_roots_, g);
+            snakehead::Int tmp_6 = snakehead::next_or_stop(g);
+            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            snakehead::shadow::root<7>(snk_roots_, g);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_2);
-            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::print(tmp_6);
+            snakehead::shadow::root<9>(snk_roots_, tmp_6);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
         }));
@@ -1030,7 +1130,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             snakehead::next_or_stop(g);
-            snakehead::shadow::root<4>(snk_roots_, g);
+            snakehead::shadow::root<7>(snk_roots_, g);
             SNK_CHECK(103);
             snakehead::shadow::safe_point();
         },
@@ -1038,10 +1138,10 @@ void main()
             snakehead::print("done");
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     ::snk::generator_handling::in_finally* in_finally_1 = snakehead::make<::snk::generator_handling::in_finally>();
-    snakehead::shadow::root<7>(snk_roots_, in_finally_1);
+    snakehead::shadow::root<10>(snk_roots_, in_finally_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1058,13 +1158,13 @@ void main()
         },
         snakehead::finally([&] {
             snakehead::close_generator(in_finally_1);
-            snakehead::shadow::root<7>(snk_roots_, in_finally_1);
+            snakehead::shadow::root<10>(snk_roots_, in_finally_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_PASS
     ::snk::generator_handling::breaks* breaks_1 = snakehead::make<::snk::generator_handling::breaks>();
-    snakehead::shadow::root<8>(snk_roots_, breaks_1);
+    snakehead::shadow::root<11>(snk_roots_, breaks_1);
     while (breaks_1->snk_h_next(v)) {
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();

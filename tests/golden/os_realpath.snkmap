@@ -2362,22 +2362,22 @@ l 89 94
 161 32 print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
 l 158 171
 175 34 print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-l 172 198
-199 31 try:
-200 35 try:
-204 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
-l 201 214
-218 38 print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-l 215 241
-242 35 try:
-246 39 shutil.rmtree(ROOT)
-f 40 250 18 main
-253 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
-261 3 import os
-263 4 import shutil
-265 7 ROOT = "build/os_realpath.tmp"
-266 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
-282 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
-308 42 main()
-f 254 310 1 <module>
-313 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+l 172 199
+200 31 try:
+201 35 try:
+205 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
+l 202 215
+219 38 print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+l 216 243
+244 35 try:
+248 39 shutil.rmtree(ROOT)
+f 40 252 18 main
+255 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+263 3 import os
+265 4 import shutil
+267 7 ROOT = "build/os_realpath.tmp"
+268 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
+284 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
+310 42 main()
+f 256 312 1 <module>
+315 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""

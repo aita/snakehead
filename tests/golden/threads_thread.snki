@@ -7,7 +7,7 @@ class Selfish(threading.Thread): heap
   def run() -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def nothing() -> None: noalloc
 def one(x: str) -> None: noalloc
-def said(e: BaseException) -> str: may raise RecursionError; may allocate
+def said(e: BaseException) -> str: may raise ValueError, RecursionError; may allocate
 def main() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, IndexError, TypeError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, IndexError, TypeError, KeyError; may allocate

@@ -440,34 +440,34 @@ file std_urllib_parse.impl.cpp std_urllib_parse.py
 295 14 try:
 299 15 print(parse.parse_qsl(bad, strict_parsing=True))
 l 296 311
-314 17 print(e)
-l 312 316
-317 14 try:
-320 18 try:
-323 19 parse.parse_qsl("a&b&c", max_num_fields=2)
-l 321 327
-330 21 print(e)
-l 328 333
-334 18 try:
-335 23 URL = "https://user:pw@Example.COM:8443/a/b;p?x=1&y=2#frag"
-337 24 r = urlparse(URL)
-342 25 print(r)
-345 26 print(r.scheme, r.netloc, r.path, r.params, r.query, r.fragment)
-351 27 print(r.username, r.password, r.hostname, r.port, r.geturl(), r[0], len(r))
-375 28 split = urlsplit(URL)
-380 29 print(split, split.geturl(), parse.urlunsplit(split), parse.urlunparse(r))
-385 30 print(parse.urlunsplit(("http", "h", "p", "q", "")), parse.urlunparse(("file", "", "/x", "", "", "f")))
-390 31 print(parse.urldefrag(URL), parse.urldefrag("a/b").geturl())
-402 32 for ref in ["g", "./g", "g/", "/g", "//g", "?y", "g?y", "#s", "g#s", ";x", "", ".", "./", "..", "../g", "../../../g",
-435 34 print(repr(ref), urljoin("http://a/b/c/d;p?q", ref))
-448 35 for bad in ["http://[::1", "http://[1.2.3.4]/", "http://[zz]/", "http://a\uff03b/", "http://[v1.x]/", "http://[::1]:x/"]:
-459 36 try:
-463 37 parts = urlsplit(bad)
-472 38 print(parts.hostname)
-482 39 print(parts.port)
-l 460 491
-494 41 print(e)
-l 492 496
-497 36 try:
-f 25 500 1 <module>
-503 2 from urllib import parse
+315 17 print(e)
+l 312 319
+320 14 try:
+323 18 try:
+326 19 parse.parse_qsl("a&b&c", max_num_fields=2)
+l 324 330
+334 21 print(e)
+l 331 343
+344 18 try:
+345 23 URL = "https://user:pw@Example.COM:8443/a/b;p?x=1&y=2#frag"
+347 24 r = urlparse(URL)
+352 25 print(r)
+355 26 print(r.scheme, r.netloc, r.path, r.params, r.query, r.fragment)
+361 27 print(r.username, r.password, r.hostname, r.port, r.geturl(), r[0], len(r))
+385 28 split = urlsplit(URL)
+390 29 print(split, split.geturl(), parse.urlunsplit(split), parse.urlunparse(r))
+395 30 print(parse.urlunsplit(("http", "h", "p", "q", "")), parse.urlunparse(("file", "", "/x", "", "", "f")))
+400 31 print(parse.urldefrag(URL), parse.urldefrag("a/b").geturl())
+412 32 for ref in ["g", "./g", "g/", "/g", "//g", "?y", "g?y", "#s", "g#s", ";x", "", ".", "./", "..", "../g", "../../../g",
+445 34 print(repr(ref), urljoin("http://a/b/c/d;p?q", ref))
+458 35 for bad in ["http://[::1", "http://[1.2.3.4]/", "http://[zz]/", "http://a\uff03b/", "http://[v1.x]/", "http://[::1]:x/"]:
+469 36 try:
+473 37 parts = urlsplit(bad)
+482 38 print(parts.hostname)
+492 39 print(parts.port)
+l 470 501
+505 41 print(e)
+l 502 509
+510 36 try:
+f 25 513 1 <module>
+516 2 from urllib import parse

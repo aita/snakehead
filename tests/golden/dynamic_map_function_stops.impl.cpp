@@ -241,7 +241,10 @@ void drain(snakehead::Any it)
             },
             snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* e) {
                 SNK_FRAME(void);
-                snakehead::print_with(" ", " ", snakehead::exception_repr(e));
+                // L28: print(repr(e), end=" ")
+                snakehead::str tmp_2 = snakehead::exception_repr(e);
+                SNK_CHECK(28);
+                snakehead::print_with(" ", " ", tmp_2);
                 SNK_CHECK(28);
             }));
         SNK_PASS
