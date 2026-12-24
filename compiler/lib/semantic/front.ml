@@ -146,7 +146,7 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "_snakehead_rational" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "snakehead_rational" ]
 
 (* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)

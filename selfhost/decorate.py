@@ -71,7 +71,9 @@ CHECKED = "$decorated"  # the statement `$decorated(d(f))`: an application check
 ANY = "$any"  # the annotation of a variable of dynamic code
 CLASS = "$decorated_class"  # `$decorated_class(d(C), d)`: d called with the class, which it must give back
 
-KNOWN_MODULES = ["snakehead", "typing", "abc", "dataclasses", "contextlib", "functools", "enum", "warnings"]
+KNOWN_MODULES = [
+    "snakehead", "snakehead.pragma", "snakehead.types", "snakehead.runtime", "typing", "abc", "dataclasses", "contextlib", "functools", "enum", "warnings",
+]
 # those modules' decorators, which stay known where the module does not import them (the checker asks for the import)
 KNOWN_NAMES = [
     "noalloc",
