@@ -488,9 +488,13 @@ std::string spec_problem(char kind, std::string_view spec);
 }
 SNAKEHEAD_INLINE void check_spec(char kind, const str& spec)
 {
-    const std::string why = detail::spec_problem(kind, spec.view());
-    if (!why.empty()) [[unlikely]]
-        fault_message(FaultKind::ValueError, why.data(), why.size());
+    {   // the message, destroyed before the fault's longjmp (4.3)
+        const std::string why = detail::spec_problem(kind, spec.view());
+        if (why.empty()) [[likely]]
+            return;
+        fault_stage(why.data(), why.size());
+    }
+    fault_staged(FaultKind::ValueError);
 }
 SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
