@@ -7,6 +7,9 @@ What may allocate is in allocations.py, the claims @noalloc and @noraise in clai
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import replace
+
 from callgraph import (
     Graph,
     NFunc,
@@ -133,7 +136,7 @@ from hir import (
     ordered_classes,
 )
 from range_walk import Analysis
-from ranges import Ranges
+from ranges import WORD, Ranges
 from texts import Texts
 from unset import ProtocolReads
 
@@ -181,7 +184,7 @@ TEXT_DUNDERS = ["__str__", "__repr__", "__format__"]
 KEY_DUNDERS = ["__eq__", "__hash__"]
 
 SHORT_RANGE_STEPS = 4096
-FOLDING = Folding(Ints())  # (hir_json.py refuses a program built with --no-bigint)
+FOLDING = Folding(Ints())  # with the int of the program that Effects is made for
 
 RESUMED_BY_CALL = 0
 RESUMED_BY_LOOP = 1
@@ -240,8 +243,9 @@ def nonzero(x: Expr) -> bool:
             return n != 0
         case ConstRef(k):
             return nonzero(k.value)
-        case Neg() | Arith() if FOLDING.folds(x):   # 2**64
-            return FOLDING.const_big(x) != 0
+        case Neg() | Arith() if FOLDING.folds(x):   # 2**64, which is 0 where an int has 64 bits
+            v = FOLDING.const_big(x) if FOLDING.ints.big else FOLDING.const_value(x)
+            return v is not None and v != 0
         case Neg(y) | ToFloat(y) | Widen(y):
             return nonzero(y)
         case _:
@@ -453,6 +457,7 @@ class Sites:
 class Effects:
     def __init__(self, p: Program) -> None:
         self.program = p
+        FOLDING.ints = Ints(p.int_bits, p.int_big)
         self.builtin: dict[str, Cls] = {}
         for c in p.classes:
             if c.builtin and c.name not in self.builtin:
@@ -487,7 +492,12 @@ class Effects:
         self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
         self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
-        self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
+        self.by_form = False  # once find() is done: float_overflows as the passes after this one and the lowering ask
+        # While the raise sets are found the OverflowError of an int given to a host's method claimed @noraise is a class
+        # of its own below OverflowError, by which the check of a claim knows it (Claims.body); settle() ends that.
+        overflow = self.builtin["OverflowError"]
+        self.converted: Cls = replace(overflow, base=overflow)
+        self.converting = False
         self.looked = ""
         self.params: list[Param] = []
         self.body: list[Stmt] = []
@@ -824,7 +834,9 @@ class Effects:
         """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
         if m.host and not m.noraise:
             return union(m.raises, self.host_raised())
-        return union(m.raises, self.err("OverflowError")) if self.claimed_overflow(m) else m.raises
+        if not self.claimed_overflow(m):
+            return m.raises
+        return union(m.raises, [self.converted] if self.converting else self.err("OverflowError"))
 
     def claimed_overflow(self, m: Meth) -> bool:
         """Whether a call of m, a host's claimed @noraise, converts an int, which may be past 64 bits."""
@@ -836,12 +848,12 @@ class Effects:
         """A call whose arguments show that what the callee may raise it does not."""
         match c:
             case CMethod(m) | CSuper(m) if m.host:
-                return self.claimed_overflow(m) and len(m.raises) == 0 and all(fits_host(x) for x in xs[1:])
+                return self.claimed_overflow(m) and len(m.raises) == 0 and all(fits_host(x, not_known) for x in xs[1:])
             case CCtor(k):
                 made = ctor_meth(k)
                 if made is None or not made.host:
                     return False
-                return self.claimed_overflow(made) and len(made.raises) == 0 and all(fits_host(x) for x in xs)
+                return self.claimed_overflow(made) and len(made.raises) == 0 and all(fits_host(x, not_known) for x in xs)
             case _:
                 return cannot_raise(c, xs)
 
@@ -958,12 +970,25 @@ class Effects:
         """float(n) and n / m of an int that may be past a float's range. The raise sets are found with the ranges of the
         function's ints; what is asked later, by the int's form alone."""
         n = int_bits(x)
+        if not FOLDING.ints.big:
+            return False
         if not isinstance(x.ty, (TInt, TVar)) or (n is not None and n <= 1000):
             return False
-        if self.by_form or x.ty != TInt():
-            return True
+        return x.ty != TInt() or not self.in_ranges(x)
+
+    def in_ranges(self, x: Expr) -> bool:
+        """Whether the ranges of the function being looked at bound an int on both sides."""
+        if self.by_form:
+            return False
         found = self.ranges().walk.exprs.get(id(x))
-        return found is None or not found.info.range.full()
+        return found is not None and found.info.range.full()
+
+    def fits_word(self, x: Expr) -> bool:
+        if self.by_form or x.ty != TInt():
+            return False
+        a = self.ranges()
+        found = a.walk.exprs.get(id(x))
+        return found is not None and a.ranges.held(found.info.range) == WORD
 
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
@@ -1636,6 +1661,29 @@ class Effects:
         return out
 
     def run(self) -> None:
+        self.find()
+        self.settle()
+
+    def settled(self, rs: list[Cls]) -> list[Cls]:
+        overflow = self.builtin["OverflowError"]
+        if any(c is overflow for c in rs):
+            return [c for c in rs if c is not self.converted]
+        return [overflow if c is self.converted else c for c in rs]
+
+    def settle(self) -> None:
+        """OverflowError itself from here on, once the claims are checked."""
+        for f in self.funcs:
+            f.raises = self.settled(f.raises)
+        for m in self.meths:
+            m.raises = self.settled(m.raises)
+        self.generator_raises = self.settled(self.generator_raises)
+        self.job_raises = self.settled(self.job_raises)
+        self.fn_raises = [(t, self.settled(rs)) for t, rs in self.fn_raises]
+        self.converting = False
+
+    def find(self) -> None:
+        """The raise sets and fail flags."""
+        self.converting = True
         roots: list[Node] = []
         for f in self.funcs:
             roots.append(NFunc(f))
@@ -1828,31 +1876,35 @@ def converts_int(t: Ty) -> bool:
             return False
 
 
-def fits_host(x: Expr) -> bool:
-    """Whether the form alone of a host call's argument shows that its ints fit 64 bits."""
+def not_known(x: Expr) -> bool:
+    return False
+
+
+def fits_host(x: Expr, known: Callable[[Expr], bool]) -> bool:
+    """Whether the ints of a host call's argument fit 64 bits, by its form, or by `known` of an int in it."""
     if not converts_int(x.ty):
         return True
     match x.e:
-        case IntLit(n):
-            return FOLDING.ints.fits(n)
+        case IntLit(n) if FOLDING.ints.fits(n):
+            return True
         case Call(CBuiltin(Builtin("len" | "ord")), _):
             return True
-        case Local(v):
-            return v.raw
-        case ConstRef(k):
-            return fits_host(k.value)
-        case Neg(Expr(e=IntLit(n))):
-            return FOLDING.ints.fits(n) and n != -(2**63)
-        case Widen(Expr(ty=TFixed(name))):
-            return name != "u64"
+        case Local(v) if v.raw:
+            return True
+        case ConstRef(k) if fits_host(k.value, known):
+            return True
+        case Neg(Expr(e=IntLit(n))) if FOLDING.ints.fits(n) and n != -(2**63):
+            return True
+        case Widen(Expr(ty=TFixed(name))) if name != "u64":
+            return True
         case Test("to_union", y):
-            return fits_host(y)
+            return fits_host(y, known)
         case Items(xs, True, spread):
-            return not any(spread) and all(fits_host(y) for y in xs)
+            return not any(spread) and all(fits_host(y, known) for y in xs)
         case ListLit(xs):
-            return all(fits_host(y) for y in xs)
+            return all(fits_host(y, known) for y in xs)
         case _:
-            return False
+            return known(x)
 
 
 def cannot_raise(c: Callee, xs: list[Expr]) -> bool:
