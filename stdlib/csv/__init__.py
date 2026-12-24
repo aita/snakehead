@@ -3,13 +3,13 @@
 
 Snakehead: a dialect is named (register_dialect() takes the settings by name; there are no
 Dialect classes to derive from, and no Sniffer). reader() is a generator, with no line_num and no
-dialect attribute, and gives lists of strs: a field that
-QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL would give as a float or None is not
-converted. writer()'s writerows() takes a list of lists of strs (write other rows with
-writerow()). DictReader() is a function that gives a generator (no fieldnames, line_num or other
-attribute), whose missing fields are restval, "" by default, not None, and a row's
-extra fields are dropped (no restkey). DictWriter takes dicts whose values are all of one of
-str, int, float and bool.
+dialect attribute, and gives lists of strs: reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or
+QUOTE_NOTNULL, under which CPython gives floats or None, is a csv.Error. writer()'s writerows()
+takes a list of lists of strs (write other rows with writerow()). DictReader() is a function that
+gives a generator (no fieldnames, line_num or other attribute); a row with fewer fields than
+there are names is a csv.Error unless restval is given (CPython gives None), and so is a row with
+more (CPython keeps them under the key None). DictWriter takes dicts whose values are all of one
+of str, int, float and bool.
 
 The behaviour and the messages are CPython 3.14's Modules/_csv.c and Lib/csv.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -176,11 +176,16 @@ def reader(csvfile: Iterable[str], dialect: str = "excel", *, delimiter: str | N
            skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None,
            strict: bool | None = None) -> Iterator[list[str]]:
     """Return an iterator of the rows of the lines of the given iterable."""
-    return _rows(csvfile, _Parser(make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
-                                               skipinitialspace, lineterminator, quoting, strict)))
+    made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+                        quoting, strict)
+    how = made.quoting
+    if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+        # CPython gives a float or None for some fields under these
+        raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+    return _rows(csvfile, _Parser(made))
 
 
-def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str = "",
+def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
                dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
                escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None,
                lineterminator: str | None = None, quoting: int | None = None,
@@ -192,15 +197,27 @@ def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: s
     return _dict_rows(rows, [] if fieldnames is None else list(fieldnames), fieldnames is not None, restval)
 
 
-def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool, restval: str) -> Iterator[dict[str, str]]:
+def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
+               restval: str | None) -> Iterator[dict[str, str]]:
+    number = 0
     for row in rows:
+        number += 1
         if not named:
             names = row
             named = True
         elif row:  # unlike the basic reader, we prefer not to return blanks
+            if len(row) > len(names):
+                # CPython keeps the rest as a list under the key None
+                raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: a dict of strs keeps no more")
+            if len(row) < len(names) and restval is None:
+                # CPython gives None for the missing ones
+                raise Error(f"row {number} has {len(row)} fields, {len(names)} expected: pass restval")
             d: dict[str, str] = {}
             for i in range(len(names)):
-                d[names[i]] = row[i] if i < len(row) else restval
+                if i < len(row):
+                    d[names[i]] = row[i]
+                elif restval is not None:
+                    d[names[i]] = restval
             yield d
 
 

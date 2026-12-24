@@ -61,7 +61,7 @@ def write() -> None:
 
 
 def dicts() -> None:
-    reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y,extra"], restval="?")
+    reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
     print(next(reader))
     for row in reader:
         print(row["name"], row["age"], repr(row["city"]))

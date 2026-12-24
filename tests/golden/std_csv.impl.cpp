@@ -723,10 +723,11 @@ void dicts()
     snakehead::shadow::root<0>(snk_roots_, dictwriter_obj);
     snakehead::stack<::snk::csv::DictWriter> dictwriter_obj_1;
     snakehead::shadow::root<1>(snk_roots_, dictwriter_obj_1);
-    snakehead::Iterator<snakehead::dict<snakehead::str, snakehead::str>>* reader = ::snk::csv::DictReader(snakehead::iter_list(snakehead::list<snakehead::str>{"name,age,city", "ann,31,x", "", "bob,7", "cid,1,y,extra"}),
+    snakehead::Iterator<snakehead::dict<snakehead::str, snakehead::str>>* reader = ::snk::csv::DictReader(snakehead::iter_list(snakehead::list<snakehead::str>{"name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"}),
                                                                                                           std::variant<snakehead::list<snakehead::str>,
                                                                                                           std::monostate>{std::in_place_index<1>},
-                                                                                                          "?",
+                                                                                                          std::variant<snakehead::str,
+                                                                                                          std::monostate>{std::in_place_index<0>, "?"},
                                                                                                           "excel",
                                                                                                           std::variant<snakehead::str,
                                                                                                           std::monostate>{std::in_place_index<1>},

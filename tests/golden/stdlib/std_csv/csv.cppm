@@ -8,13 +8,13 @@
 //
 // Snakehead: a dialect is named (register_dialect() takes the settings by name; there are no
 // Dialect classes to derive from, and no Sniffer). reader() is a generator, with no line_num and no
-// dialect attribute, and gives lists of strs: a field that
-// QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL would give as a float or None is not
-// converted. writer()'s writerows() takes a list of lists of strs (write other rows with
-// writerow()). DictReader() is a function that gives a generator (no fieldnames, line_num or other
-// attribute), whose missing fields are restval, "" by default, not None, and a row's
-// extra fields are dropped (no restkey). DictWriter takes dicts whose values are all of one of
-// str, int, float and bool.
+// dialect attribute, and gives lists of strs: reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or
+// QUOTE_NOTNULL, under which CPython gives floats or None, is a csv.Error. writer()'s writerows()
+// takes a list of lists of strs (write other rows with writerow()). DictReader() is a function that
+// gives a generator (no fieldnames, line_num or other attribute); a row with fewer fields than
+// there are names is a csv.Error unless restval is given (CPython gives None), and so is a row with
+// more (CPython keeps them under the key None). DictWriter takes dicts whose values are all of one
+// of str, int, float and bool.
 //
 // The behaviour and the messages are CPython 3.14's Modules/_csv.c and Lib/csv.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -147,7 +147,7 @@ struct Parser_ : snakehead::Object {
 
 export namespace snk::csv {
 
-// L211: class DictWriter:
+// L228: class DictWriter:
 // Writes dicts as CSV rows, in the order of fieldnames.
 struct DictWriter : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -158,7 +158,7 @@ struct DictWriter : snakehead::Object {
     snakehead::member<SupportsWrite> _file{};
     snakehead::member<::snk::csv::_core::Dialect> _dialect{};
 
-    // L214: def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise", dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> None:
+    // L231: def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise", dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> None:
     void init_(SupportsWrite* f, snakehead::list<snakehead::str> fieldnames,
                snakehead::str restval = "", snakehead::str extrasaction = "raise",
                snakehead::str dialect = "excel", std::variant<snakehead::str,
@@ -178,12 +178,12 @@ struct DictWriter : snakehead::Object {
                std::monostate>{std::in_place_index<1>}, std::variant<bool,
                std::monostate> strict = std::variant<bool, std::monostate>{std::in_place_index<1>});
 
-    // L229: def writeheader(self) -> int:
+    // L246: def writeheader(self) -> int:
     snakehead::Int writeheader();
 
     template <class V> snakehead::Int writerow(snakehead::dict<snakehead::str, V> rowdict);
 
-    // L262: def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
+    // L279: def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
     template <class V> void writerows(snakehead::list<snakehead::dict<snakehead::str, V>> rowdicts)
     {
         SNK_LIB_FRAME(void);
@@ -192,7 +192,7 @@ struct DictWriter : snakehead::Object {
         for (snakehead::dict<snakehead::str, V> d : rowdicts) {
             snakehead::shadow::root<1>(snk_roots_, d);
             writerow<V>(d);
-            SNK_CHECK(264);
+            SNK_CHECK(281);
         }
     }
 
@@ -213,7 +213,7 @@ inline snakehead::Int AFTER_ESCAPED_CRNL_{};
 
 export namespace snk::csv {
 
-// L235: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+// L252: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead::dict<snakehead::str,
                                                                        snakehead::str> rowdict)
 {
@@ -224,25 +224,25 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
               snakehead::str, SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
-        snakehead::list<snakehead::str> snk_h_comp_237_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_237_20);
-        for (snakehead::str snk_h_v_k_237_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-            if (!fieldnames.contains(snk_h_v_k_237_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-                snk_h_comp_237_20.append(snakehead::repr(snk_h_v_k_237_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+        snakehead::list<snakehead::str> snk_h_comp_254_20;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_254_20);
+        for (snakehead::str snk_h_v_k_254_20 : rowdict) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+            if (!fieldnames.contains(snk_h_v_k_254_20)) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+                snk_h_comp_254_20.append(snakehead::repr(snk_h_v_k_254_20));
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             }
         }
-        snakehead::list<snakehead::str> wrong = snk_h_comp_237_20;
+        snakehead::list<snakehead::str> wrong = snk_h_comp_254_20;
         snakehead::shadow::root<3>(snk_roots_, wrong);
         snakehead::shadow::unroot<1>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
-            // L239: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+            // L256: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
-                      239);
+                      256);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
     }
@@ -285,19 +285,19 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
         nulls.append(false);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L260: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+    // L277: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
     snakehead::shadow::root<11>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     return write_1;
 }
-// L235: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+// L252: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead::dict<snakehead::str,
                                                                        snakehead::Int> rowdict)
 {
@@ -308,25 +308,25 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
               snakehead::Int, SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
-        snakehead::list<snakehead::str> snk_h_comp_237_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_237_20);
-        for (snakehead::str snk_h_v_k_237_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-            if (!fieldnames.contains(snk_h_v_k_237_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-                snk_h_comp_237_20.append(snakehead::repr(snk_h_v_k_237_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+        snakehead::list<snakehead::str> snk_h_comp_254_20;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_254_20);
+        for (snakehead::str snk_h_v_k_254_20 : rowdict) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+            if (!fieldnames.contains(snk_h_v_k_254_20)) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+                snk_h_comp_254_20.append(snakehead::repr(snk_h_v_k_254_20));
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             }
         }
-        snakehead::list<snakehead::str> wrong = snk_h_comp_237_20;
+        snakehead::list<snakehead::str> wrong = snk_h_comp_254_20;
         snakehead::shadow::root<3>(snk_roots_, wrong);
         snakehead::shadow::unroot<1>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
-            // L239: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+            // L256: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
-                      239);
+                      256);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
     }
@@ -369,19 +369,19 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
         nulls.append(false);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L260: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+    // L277: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
     snakehead::shadow::root<11>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     return write_1;
 }
-// L235: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+// L252: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<snakehead::str,
                                                                double> rowdict)
 {
@@ -392,25 +392,25 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
               SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
-        snakehead::list<snakehead::str> snk_h_comp_237_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_237_20);
-        for (snakehead::str snk_h_v_k_237_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-            if (!fieldnames.contains(snk_h_v_k_237_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-                snk_h_comp_237_20.append(snakehead::repr(snk_h_v_k_237_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+        snakehead::list<snakehead::str> snk_h_comp_254_20;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_254_20);
+        for (snakehead::str snk_h_v_k_254_20 : rowdict) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+            if (!fieldnames.contains(snk_h_v_k_254_20)) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+                snk_h_comp_254_20.append(snakehead::repr(snk_h_v_k_254_20));
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             }
         }
-        snakehead::list<snakehead::str> wrong = snk_h_comp_237_20;
+        snakehead::list<snakehead::str> wrong = snk_h_comp_254_20;
         snakehead::shadow::root<3>(snk_roots_, wrong);
         snakehead::shadow::unroot<1>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
-            // L239: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+            // L256: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
-                      239);
+                      256);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
     }
@@ -450,19 +450,19 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
         nulls.append(false);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L260: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+    // L277: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
     snakehead::shadow::root<10>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     return write_1;
 }
-// L235: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+// L252: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
 template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<snakehead::str,
                                                              bool> rowdict)
 {
@@ -473,25 +473,25 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
               SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
-        snakehead::list<snakehead::str> snk_h_comp_237_20;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_237_20);
-        for (snakehead::str snk_h_v_k_237_20 : rowdict) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-            if (!fieldnames.contains(snk_h_v_k_237_20)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
-                snk_h_comp_237_20.append(snakehead::repr(snk_h_v_k_237_20));
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+        snakehead::list<snakehead::str> snk_h_comp_254_20;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_254_20);
+        for (snakehead::str snk_h_v_k_254_20 : rowdict) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+            if (!fieldnames.contains(snk_h_v_k_254_20)) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
+                snk_h_comp_254_20.append(snakehead::repr(snk_h_v_k_254_20));
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             } else {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_237_20);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_254_20);
             }
         }
-        snakehead::list<snakehead::str> wrong = snk_h_comp_237_20;
+        snakehead::list<snakehead::str> wrong = snk_h_comp_254_20;
         snakehead::shadow::root<3>(snk_roots_, wrong);
         snakehead::shadow::unroot<1>(snk_roots_);
         if (snakehead::len(wrong) != 0) {
-            // L239: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+            // L256: raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("dict contains fields not in fieldnames: " + snakehead::str(", ").join(wrong))),
-                      239);
+                      256);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
     }
@@ -531,16 +531,16 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
         nulls.append(false);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L260: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+    // L277: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
     snakehead::shadow::root<10>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     snakehead::Int write_1 = self_1->write(join_row_1);
-    SNK_CHECK(260);
+    SNK_CHECK(277);
     return write_1;
 }
 
@@ -586,7 +586,7 @@ struct _rows final : snakehead::Generator<snakehead::list<snakehead::str>, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L195: def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool, restval: str) -> Iterator[dict[str, str]]:
+// L200: def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool, restval: str | None) -> Iterator[dict[str, str]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _dict_rows final : snakehead::Generator<snakehead::dict<snakehead::str, snakehead::str>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -597,7 +597,8 @@ struct _dict_rows final : snakehead::Generator<snakehead::dict<snakehead::str, s
     snakehead::Iterator<snakehead::list<snakehead::str>>* rows = nullptr;
     snakehead::list<snakehead::str> names;
     bool named;
-    snakehead::str restval;
+    std::variant<snakehead::str, std::monostate> restval;
+    snakehead::Int number;
     snakehead::list<snakehead::str> row;
     snakehead::dict<snakehead::str, snakehead::str> d;
     std::int64_t i = 0;
@@ -611,9 +612,10 @@ struct _dict_rows final : snakehead::Generator<snakehead::dict<snakehead::str, s
     snakehead::BaseException* hexc_1 = nullptr;
 
     _dict_rows(snakehead::Iterator<snakehead::list<snakehead::str>>* rows,
-               snakehead::list<snakehead::str> names, bool named, snakehead::str restval);
+               snakehead::list<snakehead::str> names, bool named, std::variant<snakehead::str,
+               std::monostate> restval);
 
-    // L196: for: the body, to its next yield (false when it ends)
+    // L203: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::dict<snakehead::str, snakehead::str>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -637,71 +639,73 @@ export namespace snk::csv {
 
 // L174: def reader(csvfile: Iterable[str], dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Iterator[list[str]]:
 // Return an iterator of the rows of the lines of the given iterable.
-SNK_SMALL snakehead::Iterator<snakehead::list<snakehead::str>>* reader(snakehead::Iterator<snakehead::str>* csvfile,
-                                                                       snakehead::str dialect = "excel",
-                                                                       std::variant<snakehead::str,
-                                                                       std::monostate> delimiter = std::variant<snakehead::str,
-                                                                       std::monostate>{std::in_place_index<1>},
-                                                                       std::variant<snakehead::str,
-                                                                       std::monostate> quotechar = std::variant<snakehead::str,
-                                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                                       std::variant<snakehead::str,
-                                                                       std::monostate> escapechar = std::variant<snakehead::str,
-                                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                                       std::variant<bool,
-                                                                       std::monostate> doublequote = std::variant<bool,
-                                                                       std::monostate>{std::in_place_index<1>},
-                                                                       std::variant<bool,
-                                                                       std::monostate> skipinitialspace = std::variant<bool,
-                                                                       std::monostate>{std::in_place_index<1>},
-                                                                       std::variant<snakehead::str,
-                                                                       std::monostate> lineterminator = std::variant<snakehead::str,
-                                                                       std::monostate>{std::in_place_index<1>},
-                                                                       std::variant<snakehead::Int,
-                                                                       std::monostate> quoting = std::variant<snakehead::Int,
-                                                                       std::monostate>{std::in_place_index<1>},
-                                                                       std::variant<bool,
-                                                                       std::monostate> strict = std::variant<bool,
-                                                                       std::monostate>{std::in_place_index<1>});
+snakehead::Iterator<snakehead::list<snakehead::str>>* reader(snakehead::Iterator<snakehead::str>* csvfile,
+                                                             snakehead::str dialect = "excel",
+                                                             std::variant<snakehead::str,
+                                                             std::monostate> delimiter = std::variant<snakehead::str,
+                                                             std::monostate>{std::in_place_index<1>},
+                                                             std::variant<snakehead::str,
+                                                             std::monostate> quotechar = std::variant<snakehead::str,
+                                                             std::monostate>{std::in_place_index<0>, ""},
+                                                             std::variant<snakehead::str,
+                                                             std::monostate> escapechar = std::variant<snakehead::str,
+                                                             std::monostate>{std::in_place_index<0>, ""},
+                                                             std::variant<bool,
+                                                             std::monostate> doublequote = std::variant<bool,
+                                                             std::monostate>{std::in_place_index<1>},
+                                                             std::variant<bool,
+                                                             std::monostate> skipinitialspace = std::variant<bool,
+                                                             std::monostate>{std::in_place_index<1>},
+                                                             std::variant<snakehead::str,
+                                                             std::monostate> lineterminator = std::variant<snakehead::str,
+                                                             std::monostate>{std::in_place_index<1>},
+                                                             std::variant<snakehead::Int,
+                                                             std::monostate> quoting = std::variant<snakehead::Int,
+                                                             std::monostate>{std::in_place_index<1>},
+                                                             std::variant<bool,
+                                                             std::monostate> strict = std::variant<bool,
+                                                             std::monostate>{std::in_place_index<1>});
 
-// L183: def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str = "", dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Iterator[dict[str, str]]:
+// L188: def DictReader(f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Iterator[dict[str, str]]:
 // An iterator of the rows as dicts, keyed by fieldnames or by the first row.
-snakehead::Iterator<snakehead::dict<snakehead::str, snakehead::str>>* DictReader(snakehead::Iterator<snakehead::str>* f,
-                                                                                 std::variant<snakehead::list<snakehead::str>,
-                                                                                 std::monostate> fieldnames = std::variant<snakehead::list<snakehead::str>,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 snakehead::str restval = "",
-                                                                                 snakehead::str dialect = "excel",
-                                                                                 std::variant<snakehead::str,
-                                                                                 std::monostate> delimiter = std::variant<snakehead::str,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 std::variant<snakehead::str,
-                                                                                 std::monostate> quotechar = std::variant<snakehead::str,
-                                                                                 std::monostate>{std::in_place_index<0>, ""},
-                                                                                 std::variant<snakehead::str,
-                                                                                 std::monostate> escapechar = std::variant<snakehead::str,
-                                                                                 std::monostate>{std::in_place_index<0>, ""},
-                                                                                 std::variant<bool,
-                                                                                 std::monostate> doublequote = std::variant<bool,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 std::variant<bool,
-                                                                                 std::monostate> skipinitialspace = std::variant<bool,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 std::variant<snakehead::str,
-                                                                                 std::monostate> lineterminator = std::variant<snakehead::str,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate> quoting = std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<1>},
-                                                                                 std::variant<bool,
-                                                                                 std::monostate> strict = std::variant<bool,
-                                                                                 std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Iterator<snakehead::dict<snakehead::str, snakehead::str>>* DictReader(snakehead::Iterator<snakehead::str>* f,
+                                                                                           std::variant<snakehead::list<snakehead::str>,
+                                                                                           std::monostate> fieldnames = std::variant<snakehead::list<snakehead::str>,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate> restval = std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           snakehead::str dialect = "excel",
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate> delimiter = std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate> quotechar = std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, ""},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate> escapechar = std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, ""},
+                                                                                           std::variant<bool,
+                                                                                           std::monostate> doublequote = std::variant<bool,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<bool,
+                                                                                           std::monostate> skipinitialspace = std::variant<bool,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate> lineterminator = std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::Int,
+                                                                                           std::monostate> quoting = std::variant<snakehead::Int,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<bool,
+                                                                                           std::monostate> strict = std::variant<bool,
+                                                                                           std::monostate>{std::in_place_index<1>});
 
 }  // namespace snk::csv
 
 namespace snk::csv {
 
-// L207: def _is_str(value: object) -> bool:
+// L224: def _is_str(value: object) -> bool:
 SNK_SMALL bool _is_str(snakehead::Any value);
 
 }  // namespace snk::csv

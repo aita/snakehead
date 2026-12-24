@@ -25,13 +25,13 @@ _Parser.save: noraise; may allocate: line 66 allocates a str
 _Parser.process: may raise IndexError, Error; may allocate: line 85 calls _Parser.save, which allocates a str (line 66)
 _rows: may raise ValueError, Error, IndexError; may allocate: line 159 is a generator, whose call allocates its frame
 reader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 179 calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
-DictReader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 189 calls reader, which calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
-_dict_rows: may raise ValueError, Error, IndexError; may allocate: line 195 is a generator, whose call allocates its frame
+DictReader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 194 calls reader, which calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
+_dict_rows: may raise ValueError, Error, IndexError; may allocate: line 200 is a generator, whose call allocates its frame
 _is_str: noraise; noalloc
-DictWriter.__init__: may raise ValueError, Error, KeyError, TypeError; may allocate: line 219 allocates a list
-DictWriter.writeheader: may raise ValueError, KeyError, IndexError, Error; may allocate: line 230 allocates a dict
-DictWriter.writerow: may raise ValueError, KeyError, IndexError, Error; may allocate: line 237 allocates a list
-DictWriter.writerows: may raise ValueError, KeyError, IndexError, Error; may allocate: line 264 calls DictWriter.writerow, which allocates a list (line 237)
+DictWriter.__init__: may raise ValueError, Error, KeyError, TypeError; may allocate: line 236 allocates a list
+DictWriter.writeheader: may raise ValueError, KeyError, IndexError, Error; may allocate: line 247 allocates a dict
+DictWriter.writerow: may raise ValueError, KeyError, IndexError, Error; may allocate: line 254 allocates a list
+DictWriter.writerows: may raise ValueError, KeyError, IndexError, Error; may allocate: line 281 calls DictWriter.writerow, which allocates a list (line 254)
 $init: noraise; may allocate: line 23 calls $init, which allocates a Dialect object (its field quotechar is a str | None) (line 43)
 [std_csv.py]
 Out.__init__: noraise; may allocate: line 7 allocates a list
