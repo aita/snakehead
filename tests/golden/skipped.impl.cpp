@@ -46,9 +46,8 @@ SNK_SMALL snakehead::str Maybe::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "maybe " + snakehead::to_str(snakehead::get_field(this, &::snk::parts::Part::n,
-                                                             &::snk::parts::Part::fields_set_, 0,
-                                                             "n"));
+    return snakehead::format("maybe ",
+                             snakehead::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
 }
 
 void Maybe::trace_fields(snakehead::Tracer& t) const

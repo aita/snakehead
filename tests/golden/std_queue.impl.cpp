@@ -374,8 +374,7 @@ void threads()
     snakehead::list<::snk::threading::Thread*> snk_h_comp_90_14;
     SNK_ROOTS(depth_.context(), snakehead::list<::snk::threading::Thread*>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, snakehead::Int,
-              snakehead::list<snakehead::Int>);
+              ::snk::threading::Thread*, ::snk::threading::Thread*, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_90_14);
     for (std::int64_t snk_h_v_ZuZu90_14 = 0; snk_h_v_ZuZu90_14 < 4; ) {
         snakehead::shadow::safe_point();
@@ -437,8 +436,8 @@ void threads()
     snakehead::Int qsize_1 = snakehead::load_global(::snk::std_queue::results)->qsize();
     snakehead::shadow::root<5>(snk_roots_, qsize_1);
     SNK_CHECK(99);
-    snakehead::list<snakehead::Int> snk_h_comp_99_31;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_99_31);
+    snakehead::Int snk_h_sum_of_comp_99_31 = 0;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_99_31);
     for (std::int64_t snk_h_v_ZuZu99_31 = 0; snk_h_v_ZuZu99_31 < 200; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(99);
@@ -446,18 +445,17 @@ void threads()
                                                                                 200, 1);
         for (; snk_h_v_ZuZu99_31 < snk_h_v_ZuZu99_31_end_1; snk_h_v_ZuZu99_31++) {
             snakehead::shadow::safe_point();
-            // L99: [results.get() for _ in range(200)]))
+            // L99: results.get() for _ in range(200)]))
             snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::results)->get(true,
                                                                                           std::variant<double,
                                                                                           std::monostate>{std::in_place_index<1>});
             SNK_CHECK(99);
-            snk_h_comp_99_31.append(get_1);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_99_31 += get_1);
         }
     }
-    snakehead::print(qsize_1, snakehead::list_sum(snk_h_comp_99_31));
+    snakehead::print(qsize_1, snk_h_sum_of_comp_99_31);
     snakehead::shadow::root<5>(snk_roots_, qsize_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_99_31);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_99_31);
     snakehead::shadow::safe_point();
 }
 

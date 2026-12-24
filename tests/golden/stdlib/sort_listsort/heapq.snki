@@ -7,4 +7,4 @@ def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse
 def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; noalloc
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
-cpp-interface accf8868dda0b39902d4935a71c29f5f
+cpp-interface c5060fceb9ad05e7828975b88ed8888b

@@ -20,12 +20,12 @@ file list_of_containers_search.impl.cpp list_of_containers_search.py
 138 20 print([[1]] in n, n.index([[2]]))
 152 21 b = [bytearray(b"a"), bytearray(b"b")]
 157 22 print(bytearray(b"b") in b, b.index(bytearray(b"b")), b.count(bytearray(b"a")))
-170 23 try:
-173 24 a.remove([7])
-l 171 177
-179 26 print(e)
-l 178 181
-183 23 try:
-f 21 185 4 main
-188 29 main()
-f 189 196 1 <module>
+168 23 try:
+171 24 a.remove([7])
+l 169 175
+177 26 print(e)
+l 176 179
+181 23 try:
+f 21 183 4 main
+186 29 main()
+f 187 194 1 <module>

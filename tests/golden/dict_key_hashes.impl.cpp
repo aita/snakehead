@@ -71,7 +71,7 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     ::snk::dict_key_hashes::LOG->eqs += 1;
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L23: def __hash__(self) -> int:

@@ -98,7 +98,7 @@ bool K::eq_(K* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     ::snk::dataclass_key_object_field::LOG.append(snakehead::format("eq", n));
     snakehead::shadow::safe_point();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L17: def __hash__(self) -> int:

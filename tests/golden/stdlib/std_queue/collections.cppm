@@ -429,13 +429,15 @@ template <class T> void deque<T>::init_(snakehead::Iterator<T>* iterable,
     } else {
         snakehead::shadow::root<2>(snk_roots_, maxlen);
     }
-    snakehead::store(_left, snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
-    snakehead::store(_right, snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
-    snakehead::store(_limit,
+    snakehead::store(this, _left,
+                     snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
+    snakehead::store(this, _right,
+                     snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>()));
+    snakehead::store(this, _limit,
                      snakehead::stored<snakehead::Int>(this, maxlen.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&maxlen)));
     snakehead::shadow::root<2>(snk_roots_, maxlen);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::store(_state, 0);
+    snakehead::store(this, _state, 0);
     snakehead::store(_in_repr, false);
     if (iterable != nullptr) {
         extend(iterable);
@@ -483,7 +485,8 @@ template <class T> void deque<T>::append(T x)
 {
     SNK_LIB_FRAME(void);
     snakehead::load(_right).append(x);
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
     if (snakehead::load(_limit) >= 0 && snk_u_ZuZulen_Zu() > snakehead::load(_limit)) {
         popleft();
         SNK_CHECK(104);
@@ -496,7 +499,8 @@ template <class T> void deque<T>::appendleft(T x)
 {
     SNK_LIB_FRAME(void);
     snakehead::load(_left).append(x);
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
     if (snakehead::load(_limit) >= 0 && snk_u_ZuZulen_Zu() > snakehead::load(_limit)) {
         pop();
         SNK_CHECK(111);
@@ -519,7 +523,8 @@ template <class T> T deque<T>::pop()
         _fill_right();
         SNK_CHECK(118);
     }
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
     // L120: return self._right.pop()
     T tmp_1 = snakehead::load(_right).pop();
     SNK_CHECK(120);
@@ -542,7 +547,8 @@ template <class T> T deque<T>::popleft()
         _fill_left();
         SNK_CHECK(127);
     }
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
     // L129: return self._left.pop()
     T tmp_1 = snakehead::load(_left).pop();
     SNK_CHECK(129);
@@ -701,7 +707,8 @@ template <class T> void deque<T>::snk_u_ZuZudelitem_Zu(snakehead::Int i)
         snakehead::load(_right).erase(i.value() - n);
         SNK_CHECK(191);
     }
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
 }
 
 // L194: def __contains__(self, x: T, /) -> bool:
@@ -827,7 +834,8 @@ template <class T> void deque<T>::clear()
     }
     snakehead::load(_left).clear();
     snakehead::load(_right).clear();
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
 }
 
 // L224: def copy(self) -> "deque[T]":
@@ -863,8 +871,10 @@ template <class T> void deque<T>::reverse()
 {
     auto [snk_h_unpacked234_8_0, snk_h_unpacked234_20_1] = std::pair<snakehead::list<T>, snakehead::list<T>>{snakehead::load(_right),
                                                                                                              snakehead::load(_left)};
-    snakehead::store(_left, snakehead::stored<snakehead::list<T>>(this, snk_h_unpacked234_8_0));
-    snakehead::store(_right, snakehead::stored<snakehead::list<T>>(this, snk_h_unpacked234_20_1));
+    snakehead::store(this, _left,
+                     snakehead::stored<snakehead::list<T>>(this, snk_h_unpacked234_8_0));
+    snakehead::store(this, _right,
+                     snakehead::stored<snakehead::list<T>>(this, snk_h_unpacked234_20_1));
 }
 
 // L236: def rotate(self, n: int = 1, /) -> None:
@@ -910,7 +920,8 @@ template <class T> void deque<T>::rotate(snakehead::Int n)
         }
         snakehead::shadow::root<1>(snk_roots_, n -= k);
     }
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
 }
 
 // L259: def insert(self, i: int, x: T, /) -> None:
@@ -942,7 +953,8 @@ template <class T> void deque<T>::insert(snakehead::Int i, T x)
         snakehead::load(_right).insert(i - snakehead::small(n), x);
         snakehead::shadow::root<2>(snk_roots_, x);
     }
-    snakehead::store(_state, snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
+    snakehead::store(this, _state,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
 }
 
 // L275: def count(self, x: T, /) -> int:
@@ -1286,9 +1298,6 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     // L349: return self._items() == other._items()
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, other);

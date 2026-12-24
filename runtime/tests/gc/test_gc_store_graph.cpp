@@ -56,10 +56,10 @@ TEST(promote_graph_publishes_what_the_value_reaches)
         CHECK(!gc::shared_at(nullptr) && !gc::shared_at(&before));
         CHECK(gc::promote_graph(p) == Access::ok);  /* again: nothing to do */
         CHECK(gc::promote_graph(nullptr) == Access::ok);
+        CHECK_EQ(gc::shared_stats().promoted_at_store - before.promoted_at_store, 4);  /* (its own counts included) */
         a->locals = {q};
         return 0;
     });
-    CHECK_EQ(gc::shared_stats().promoted_at_store - before.promoted_at_store, 4);
     /* published, a raw store into a module slot needs nothing more */
     gc::detail::write_slot(&globals.slot[0], p, std::memory_order_release);
     b->in([&] {

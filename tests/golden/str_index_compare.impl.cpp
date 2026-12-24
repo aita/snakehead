@@ -594,7 +594,9 @@ void main()
                     SNK_CHECK(120);
                     bool or_1 = !same_1;
                     if (!or_1) {
-                        bool same_2 = ::snk::str_index_compare::same(snakehead::str("a") * (n % 70) + s + "z");
+                        bool same_2 = ::snk::str_index_compare::same(snakehead::format(snakehead::str("a") * (n % 70),
+                                                                                       s, "z"));
+                        snakehead::shadow::root<12>(snk_roots_, s);
                         SNK_CHECK(120);
                         or_1 = !same_2;
                     }

@@ -67,9 +67,9 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
     snakehead::Int snk_h_v_y_30_17;
-    snakehead::list<snakehead::Int> snk_h_comp_30_17;
     snakehead::Int snk_h_v_y_31_18;
-    snakehead::list<P*> snk_h_comp_31_18;
+    snakehead::Int snk_h_sum_of_comp_30_17;
+    snakehead::Int snk_h_len_of_comp_31_18;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     snakehead::list<snakehead::Int> snk_h_v_y_30_17_seq_1;

@@ -37,38 +37,37 @@ void snk_h_top()
     //         b"", b"hello", b"a=b", b"trailing space \nand tab\t\n", b".\n..a\n", b"x" * 200, b"word " * 40, b"\x00\xff\x80~\x7f",
     //         b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
     //     ]
-    snakehead::bytes tmp_1 = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = snakehead::bytes(std::string_view("hello", 5));
+    snakehead::bytes tmp_2 = snakehead::bytes_literal<"hello">();
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = snakehead::bytes(std::string_view("a=b", 3));
+    snakehead::bytes tmp_3 = snakehead::bytes_literal<"a=b">();
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_4 = snakehead::bytes(std::string_view("trailing space \012and tab\011\012",
-                                                               25));
+    snakehead::bytes tmp_4 = snakehead::bytes_literal<"trailing space \012and tab\011\012">();
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes(std::string_view(".\012..a\012", 6));
+    snakehead::bytes tmp_5 = snakehead::bytes_literal<".\012..a\012">();
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_6 = snakehead::bytes(std::string_view("x", 1)) * 200;
+    snakehead::bytes tmp_6 = snakehead::bytes_literal<"x">() * 200;
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_7 = snakehead::bytes(std::string_view("word ", 5)) * 40;
+    snakehead::bytes tmp_7 = snakehead::bytes_literal<"word ">() * 40;
     snakehead::shadow::root<6>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_8 = snakehead::bytes(std::string_view("\000\377\200~\177", 5));
+    snakehead::bytes tmp_8 = snakehead::bytes_literal<"\000\377\200~\177">();
     snakehead::shadow::root<7>(snk_roots_, tmp_8);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_9 = snakehead::bytes(std::string_view("crlf\015\012lines \015\012", 14));
+    snakehead::bytes tmp_9 = snakehead::bytes_literal<"crlf\015\012lines \015\012">();
     snakehead::shadow::root<8>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_10 = snakehead::bytes(std::string_view("_under_score", 12));
+    snakehead::bytes tmp_10 = snakehead::bytes_literal<"_under_score">();
     snakehead::shadow::root<9>(snk_roots_, tmp_10);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_11 = snakehead::bytes(std::string_view("mixed\015cr\012lf", 11));
+    snakehead::bytes tmp_11 = snakehead::bytes_literal<"mixed\015cr\012lf">();
     snakehead::shadow::root<10>(snk_roots_, tmp_11);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_12 = snakehead::encode_utf8("héllo wörld");
@@ -131,15 +130,15 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("=", 1)),
-                                                              snakehead::bytes(std::string_view("=\012", 2)),
-                                                              snakehead::bytes(std::string_view("=3", 2)),
-                                                              snakehead::bytes(std::string_view("=41=62", 6)),
-                                                              snakehead::bytes(std::string_view("a=\015\012b", 5)),
-                                                              snakehead::bytes(std::string_view("==41", 4)),
-                                                              snakehead::bytes(std::string_view("=zz", 3)),
-                                                              snakehead::bytes(std::string_view("a_b", 3)),
-                                                              snakehead::bytes(std::string_view("=\015xyz\012rest", 10))};
+        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"=">(),
+                                                              snakehead::bytes_literal<"=\012">(),
+                                                              snakehead::bytes_literal<"=3">(),
+                                                              snakehead::bytes_literal<"=41=62">(),
+                                                              snakehead::bytes_literal<"a=\015\012b">(),
+                                                              snakehead::bytes_literal<"==41">(),
+                                                              snakehead::bytes_literal<"=zz">(),
+                                                              snakehead::bytes_literal<"a_b">(),
+                                                              snakehead::bytes_literal<"=\015xyz\012rest">()};
         snakehead::shadow::root<16>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_1 : snk_held_2) {

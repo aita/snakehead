@@ -110,9 +110,9 @@ SNK_SMALL snakehead::str dice(snakehead::Int d)
     SNK_ROOTS(depth_.context(), decltype(d));
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d == 1 || d == 2 || d == 3) {
-        return "low " + snakehead::to_str(d);
+        return snakehead::format("low ", d);
     }
-    return "high " + snakehead::to_str(snakehead::Int(d.value() + 0));
+    return snakehead::format("high ", d.value() + 0);
 }
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:

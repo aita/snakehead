@@ -99,11 +99,11 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 289 299 at += 1
 293 300 return bytes(out)
 297 29 _HEX = b"0123456789abcdef"
-302 30 _HEX_UPPER = b"0123456789ABCDEF"
-304 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-307 42 _BASE64_VALUES = _values(_BASE64)
-311 183 _CRC = _crc_table()
-315 29 _HEX = b"0123456789abcdef"
+301 30 _HEX_UPPER = b"0123456789ABCDEF"
+302 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+304 42 _BASE64_VALUES = _values(_BASE64)
+308 183 _CRC = _crc_table()
+312 29 _HEX = b"0123456789abcdef"
 file quopri.cppm ../../stdlib/quopri.py
 file quopri.impl.cpp ../../stdlib/quopri.py
 29 18 def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:
@@ -116,15 +116,15 @@ file std_quopri.impl.cpp std_quopri.py
 20 2 import binascii
 34 3 import quopri
 40 5 SAMPLES: list[bytes] = [
-74 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
-78 5 SAMPLES: list[bytes] = [
-79 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
-92 9 for data in SAMPLES:
-102 10 coded = quopri.encodestring(data)
-109 11 print(coded, quopri.decodestring(coded) == data)
-116 12 print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
-127 13 print(binascii.b2a_qp(data, istext=False))
-133 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
-152 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
-f 21 169 1 <module>
-172 2 import binascii
+73 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
+77 5 SAMPLES: list[bytes] = [
+78 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
+91 9 for data in SAMPLES:
+101 10 coded = quopri.encodestring(data)
+108 11 print(coded, quopri.decodestring(coded) == data)
+115 12 print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
+126 13 print(binascii.b2a_qp(data, istext=False))
+132 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
+151 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
+f 21 168 1 <module>
+171 2 import binascii

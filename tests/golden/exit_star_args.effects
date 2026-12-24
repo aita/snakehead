@@ -1,0 +1,12 @@
+Quiet.__init__: noraise; noalloc
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Told.__exit__: noraise; may allocate: line 22 allocates a str
+Swallows.__enter__: noraise; noalloc
+Swallows.__exit__: noraise; noalloc
+Outer.__enter__: noraise; noalloc
+Outer.done: noraise; may allocate: line 39 allocates a str
+Outer.__exit__: noraise; may allocate: line 43 calls Outer.done, which allocates a str (line 39)
+main: may raise ValueError; may allocate: line 47 allocates a Quiet object (it escapes: kept by its __enter__ or __exit__ at line 47)
+$init: may raise ValueError; may allocate: line 70 calls main, which allocates a Quiet object (it escapes: kept by its __enter__ or __exit__ at line 47) (line 47)
+$start: may raise ValueError; may allocate: line 70 calls $init, which calls main, which allocates a Quiet object (it escapes: kept by its __enter__ or __exit__ at line 47) (line 47)

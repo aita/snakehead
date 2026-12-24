@@ -1199,6 +1199,7 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
   and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  `__put__(y, f, x)` is `setattr` for the copy being made, whose class may be frozen.
   A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
   operations already read lists of every storage. Writing needs the type of the element, which a
   list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
@@ -1607,6 +1608,9 @@ which `==` and the text of the union read by the type of the member the value is
 member read out of the union checks the dict's storage (its keys strs, or ints), and `isinstance`
 of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
 (type tag 19).
+
+A bytes literal is a constant of the image (constant tag 3, image version 26): its object is made
+when the image is loaded, as a str's.
 
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
 traceback module read the shared runtime's entries of the exception (natives over

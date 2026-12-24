@@ -1,4 +1,4 @@
-# error: 14:12: == on C | None is not supported yet: a class derived from C has an __eq__ of its own
+# error: 14:12: == with a value that may be None asks S.__eq__, which is not known to answer NotImplemented or False for None: not supported yet
 # SPDX-License-Identifier: MIT
 class C:
     pass

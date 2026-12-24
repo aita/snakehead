@@ -94,7 +94,7 @@
   "error": "",
   "line": 0,
   "status": 0,
-  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n"
+  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n0.125 0.3333333432674408 b'q' 2\nb'tiny' b'two' True\nTrue\n"
  },
  "crt": {
   "error": "",
@@ -107,6 +107,18 @@
   "line": 0,
   "status": 0,
   "stdout": "3 ['visit 0', 'visit 1', 'visit 2']\nb'HELLO'\nb'HI'\n[11, 2, 3] 1\n[12, 2, 3] [100, 200]\n6 50\n[12, 2, 3]\n2 8 8 24 24\n18446744073709551615 9223372036854775808 9223372036854775807\n<cdata 'uint64_t' 10000000000000000000> 10000000000000000000\n<cdata 'int64_t' -8446744073709551616>\n<cdata 'int' -1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+19>\n<cdata 'uint64_t' 8446744073709551616> 8446744073709551616\n<cdata 'int64_t' 8446744073709551616>\n<cdata 'int' 1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' -1e+19>\n<cdata 'uint64_t' 5076964154930102272> 5076964154930102272\n<cdata 'int64_t' 5076964154930102272>\n<cdata 'int' 0>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+30>\n<cdata 'uint64_t' 18446744073709551615> 18446744073709551615\n<cdata 'int64_t' -1>\n<cdata 'int' -1>\n<cdata 'char' b'\\xff'>\n<cdata '_Bool' True>\n<cdata 'double' -1.5>\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\n<cdata '_Bool' True>\n<cdata 'double' inf>\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\n<cdata '_Bool' True>\n<cdata 'double' nan>\n<cdata 'double' 1.1805916207174113e+21>\n<cdata 'float' 1.1805916207174113e+21>\n<cdata 'int' 3>\n<cdata 'double' -1.1805916207174113e+21>\n<cdata 'float' -1.1805916207174113e+21>\n<cdata 'int' 0>\n<cdata 'double' 1.0715086071862673e+301>\n<cdata 'float' inf>\n<cdata 'int' 0>\nOverflowError int too large to convert to float\nOverflowError int too large to convert to float\n<cdata 'int' 0>\n<cdata 'enum edge_color' 0: EDGE_RED> <cdata 'edge_dir' 0: EDGE_UP>\n<cdata 'enum edge_color' 5: EDGE_GREEN> <cdata 'edge_dir' 5>\n<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' 4294967293>\n<cdata 'enum edge_color' 9: EDGE_HEADER> <cdata 'edge_dir' 9>\n<cdata 'enum edge_color' 7> <cdata 'edge_dir' 7>\n<cdata 'enum shade' 0: SHADE_DARK> <cdata 'enum shade_names' 1: SHADE_NAMED> <cdata 'enum shade_N' 1: SHADE_N>\n<cdata 'ui_mode' 0: UA>\n<cdata 'ui_mode' -2: UB>\n<cdata 'ui_mode' 3>\n<cdata 'uintptr_t' 18446744073709551615> <cdata 'size_t' 18446744073709551615> <cdata 'intptr_t' -1> <cdata 'unsigned char' 200>\nb'world\\x00' b'wo' b''\nb'WORLD'\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 255, expected 0 or 1\nValueError negative array length\nValueError negative array length\nValueError negative array length\nOverflowError array size would overflow a Py_ssize_t\nOverflowError array size would overflow a Py_ssize_t\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\n"
+ },
+ "handles": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "16 3 False\nFalse True True\n3 3\nTrue True\nvisited text 0\nNULL cannot use from_handle() on NULL pointer\n44850\n"
+ },
+ "handles_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1800, 1800, 1800, 1800] 3600\n"
  },
  "helper": {
   "error": "",
@@ -132,6 +144,12 @@
   "status": 0,
   "stdout": "[1, 1, 1, 1] [1] [400, 400, 400, 400] 1024 True\nExisting exports of data: object cannot be re-sized\n9\n0 0\n"
  },
+ "macros": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42 -5\n42\n8 7\ncan't convert negative number to unsigned\n"
+ },
  "pointer_errors": {
   "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
   "line": 136,
@@ -149,6 +167,12 @@
   "line": 0,
   "status": 0,
   "stdout": "0 0\n"
+ },
+ "slices": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'int[]' sliced length 3> 3 [2, 3, 4] 4 12 True\n<cdata 'int[]' sliced length 1> 3 <cdata 'int[]' sliced length 0> b'\\x02\\x00\\x00\\x00'\n[1, 20, 3, 4, 5] 24\n<cdata 'int[]' sliced length 3> [20, 3, 4]\n[1, 7, 8] 8\nb'el' <cdata 'char[]' sliced length 5>\n<cdata 'int[]' sliced length 1> 0\npast IndexError index too large (expected 6 <= 5)\nbackwards IndexError slice start > stop\nnegative IndexError negative index\nitem IndexError index too large for cdata 'int[]' (expected 2 < 2)\nhuge OverflowError Python int too large to convert to C ssize_t\nrelease ValueError only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()\n[1, 8, 9, 6, 7]\n[8, 9, 6, 6, 7]\na[1:3] ValueError need 2 values to unpack, got 1\n[8, 5, 6, 6, 7]\na[1:3] ValueError got more than 2 values to unpack\n[8, 4, 5, 6, 7]\na[0:9] IndexError index too large (expected 9 <= 5)\n[8, 4, 5, 6, 7]\na[2:2] ValueError got more than 0 values to unpack\n[8, 4, 5, 6, 7]\na[0:2] OverflowError integer 1099511627776 does not fit 'int'\n[7, 4, 5, 6, 7]\ntwo ok\nthree ValueError got more than 2 values to unpack\nb'xyzw!'\nthree chars ValueError need a string of length 2, got 3\nthree octets ValueError got more than 2 values to unpack\none octet ValueError need 2 values to unpack, got 1\n[122, 98, 97, 0]\nsmall OverflowError integer 255 does not fit 'signed char'\n[97, 0, 0]\n[1, 2, 3] [4, 5] []\nb'a\\x00b' [97, 98]\n[0.5, 1.5] [<cdata 'int *' NULL>]\nnull RuntimeError cannot use unpack() on <cdata 'int *' NULL>\nnegative ValueError 'length' cannot be negative\n<cdata 'char[]' buffer len 15 from 'bytes' object> 15 b'b' True b'bca'\n<cdata 'unsigned char[]' buffer len 15 from 'bytes' object> True <cdata 'unsigned char[]' sliced length 3>\n<cdata 'int[]' buffer len 3 from 'bytes' object> <cdata 'char *' buffer from 'bytes' object> <cdata 'char[]' buffer len 0 from 'bytes' object>\ntoo small ValueError buffer is too small (15 bytes) for 'char[16]' (16 bytes)\n<cdata 'char[]' buffer RELEASED> 97\n1225\n"
  },
  "structs": {
   "error": "",

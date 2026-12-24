@@ -63,13 +63,15 @@ NULL = "$NullContext"
 
 @dataclass(eq=False)
 class Facts:
-    """What later passes ask of the rewrite, by place: the generators made (closed by their __exit__, so never dropped
-    unfinished once entered); the decorated functions through whose yield every exception passes on; and by a
-    generator's name and line the decorated function's own name, which a traceback shows."""
+    """What later passes ask of the rewrites (decorate.py's too), by place: the generators made (closed by their
+    __exit__, so never dropped unfinished once entered); the decorated functions through whose yield every exception
+    passes on; by a made function's name and line the name a traceback shows; and the ParamSpec decorators left out of the
+    modules, for the error of a module that imports one."""
 
     generated: list[Loc] = field(default_factory=list)
     passes_on: list[Loc] = field(default_factory=list)
-    source_names: list[tuple[str, int, str]] = field(default_factory=list)
+    source_names: dict[tuple[str, int], str] = field(default_factory=dict)
+    left_out: dict[str, bool] = field(default_factory=dict)
 
 
 @dataclass(eq=False)
@@ -330,7 +332,7 @@ def split(s: Stmt, f: FunctionDef, in_class: bool, made_name: str, facts: Facts)
     facts.generated.append(at)
     if raises_through(f.body):
         facts.passes_on.append(loc)
-    facts.source_names.append((made_name, at.line, f.name))
+    facts.source_names[(made_name, at.line)] = f.name
     return [Stmt(generator, at), Stmt(wrapper, loc)]
 
 

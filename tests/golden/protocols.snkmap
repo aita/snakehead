@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file protocols.cppm protocols.py
 0 122 main()
-126 23 class Square:
-146 36 class Circle:
-165 47 class Ring(Square):
-176 52 class TooBig(Exception):
-184 56 class Fragile:
-202 67 class Scene:
-218 76 def describe(s: Shape) -> str:
-226 77 return s.name + " " + str(s.area())
-f 219 236 76 describe
+134 23 class Square:
+154 36 class Circle:
+173 47 class Ring(Square):
+184 52 class TooBig(Exception):
+192 56 class Fragile:
+210 67 class Scene:
+226 76 def describe(s: Shape) -> str:
+232 77 return s.name + " " + str(s.area())
+f 227 236 76 describe
 239 80 def label(n: Named) -> str:
 246 81 return "<" + n.name + ">"
 f 240 247 80 label

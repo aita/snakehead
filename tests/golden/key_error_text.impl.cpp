@@ -70,7 +70,7 @@ SNK_SMALL bool Named::eq_(Named* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && name == other->name;
+    return name == other->name;
 }
 
 // L30: def __hash__(self) -> int:
@@ -320,13 +320,13 @@ void bytes_and_enum_tuples()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::bytes, snakehead::Int>,
               snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>);
-    snakehead::dict<snakehead::bytes, snakehead::Int> b = snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes(std::string_view("a", 1)),
+    snakehead::dict<snakehead::bytes, snakehead::Int> b = snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes_literal<"a">(),
                                                                                                              1}};
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(b[snakehead::bytes(std::string_view("\377", 1))]);
+            snakehead::print(b[snakehead::bytes_literal<"\377">()]);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {

@@ -5,27 +5,27 @@ file step_without_alloc.cppm step_without_alloc.py
 37 26 class Op:
 91 69 class SubOp(Op):
 102 74 class Enters:
-162 94 class Inner:
-175 100 class Factory:
-188 105 class Post:
-203 112 class Failed(Exception):
-215 119 class Base:
-228 125 class Derived(Base):
-239 130 class Between(Base):
-247 134 class Below(Between):
-258 142 class PostBelow(Post):
-269 147 class Operators:
-281 162 class Calls:
-293 172 class Withs:
-305 179 class Runtime:
-318 186 class Makes:
-330 197 class Control:
-347 86 def by_type[T: Op](o: T) -> int:
-355 87 return o.go()
-f 348 361 86 by_type
-364 90 def by_protocol[T: Goes](o: T) -> int:
-372 91 return o.go()
-f 365 378 90 by_protocol
+166 94 class Inner:
+179 100 class Factory:
+192 105 class Post:
+207 112 class Failed(Exception):
+219 119 class Base:
+232 125 class Derived(Base):
+243 130 class Between(Base):
+251 134 class Below(Between):
+262 142 class PostBelow(Post):
+273 147 class Operators:
+285 162 class Calls:
+297 172 class Withs:
+309 179 class Runtime:
+322 186 class Makes:
+334 197 class Control:
+351 86 def by_type[T: Op](o: T) -> int:
+359 87 return o.go()
+f 352 365 86 by_type
+368 90 def by_protocol[T: Goes](o: T) -> int:
+376 91 return o.go()
+f 369 382 90 by_protocol
 file step_without_alloc.impl.cpp step_without_alloc.py
 0 236 main()
 19 9 def __enter__(self) -> None:

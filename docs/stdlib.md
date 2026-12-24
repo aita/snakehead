@@ -144,10 +144,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   files (a host's own). `from snakehead import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
-  the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
-  by the repository's `tools/notices.py` from one manifest, `licenses/notices.toml`, which
-  names every adapted piece with its source and changes; `tests/licenses/test_notices.py`
-  checks that they are current and that every file bearing a notice is listed. Whoever ships
+  the copy in the `snakehead` package). `runtime/THIRD-PARTY-NOTICES.txt` is
+  edited by hand and names every adapted piece with its source and changes; `tools/notices.py` puts it
+  into `runtime/src/notices.cpp` and the package. `tests/notices_test.py` checks that they are current,
+  `tests/spdx_test.py` that the files named and the files' own licence lines agree. Whoever ships
   a program keeps the file with it (the licences ask for the notices in binary
   distributions).
 - **The modules** (`tests/cases/std_*.py` against CPython):
@@ -203,8 +203,6 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - No `sorted()`, `sort()`, `min()` or `max()` of them without a `key=`, and no `abs()` of a
       timedelta.
     - `==` of a `timedelta | None` (what `utcoffset()` gives) and a timedelta: narrow it first.
-    - A tzinfo subclass whose methods raise the program's own exception classes does not
-      compile (datetime's `__eq__` calls them).
     - Dynamic code passing an int to a `int | float` parameter (`timedelta(microseconds=n)`)
       gives it a float: past 2**53 it is rounded.
     - Not yet: `strptime()` (it needs `re`), `timetuple()` and `utctimetuple()` (there is no
@@ -213,14 +211,17 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     strftime() works the same everywhere, glibc's specifiers and flags included (`%-d`, `%e`,
     `%h`, `%D`); CPython on Windows raises ValueError for them, so they are not compared with it
     (`tests/expect/stdlib/datetime_strftime.py`).
-    Tests: `tests/cases/std_datetime.py`; 193 of the 507 tests of `datetimetester.py` that run
+    Tests: `tests/cases/std_datetime.py`; 215 of the 507 tests of `datetimetester.py` that run
     (`tests/cpython_lib_test.py datetime`, the others named with their reasons).
   - `random` (CPython 3.14's `random.py`, typed): the module's functions use the runtime's
     MT19937 (`random()` is the C++ function's call itself, as before), a `Random` of one's own
     keeps its state in the module. `seed(n)` takes an int of any size; without a seed the runtime
     seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
     generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
-    (CPython takes a range as it is, so a huge one costs memory here). Tests:
+    (CPython takes a range as it is, so a huge one costs memory here).
+    Dynamic code finds a `Random`'s generic methods by name too: a generic method of a standard
+    module's class has an instance for Anys in a program with dynamic code
+    (`Decl.dynamic_instances`, `tests/vm/cases/dynamic_generic_methods.py`). Tests:
     `tests/cases/std_random.py`; 18 of the 74 tests of `test_random.py`
     (`tests/cpython_lib_test.py random`, the others named with their reasons).
   - `struct` (the layout, checks and messages of CPython 3.14's `_struct.c`): `calcsize`, `error`
@@ -523,7 +524,7 @@ module was the root.
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
-| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
+| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 215 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
 | `array` | `array` of the typecodes b B h H i I l L q Q (`array[int]`) and f d (`array[float]`): the constructor from an iterable, bytes or another array, items, slices, `+`, `*`, comparisons, `in`, `append`, `extend`, `insert`, `pop`, `remove`, `index`, `count`, `reverse`, `byteswap`, `clear`, `tolist`, `fromlist`, `tobytes`, `frombytes`, `typecode`, `itemsize`; `typecodes` (built in: `Array_check`, `snakehead::array`; design/array.md) | the typecode is a constant, since the type of the items is told by it when compiling | `fromfile`, `tofile`, `buffer_info`; an array as `Any`, or given to a job | `u` and `w` (text: keep a str) |
 | `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
 | `colorsys` | the six conversions | floats | | |

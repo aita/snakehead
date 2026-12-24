@@ -31,18 +31,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("one\012", 4))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("two\012", 4))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("caf\303\251\012", 6))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("\377\000\012", 3))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("same\012", 5)))}));
+    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"one\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"two\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"\377\000\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"same\012">())}));
     snakehead::shadow::safe_point();
-    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("one\012", 4))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("2\012", 2))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("caf\303\251\012", 6))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("\376\000\012", 3))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("same\012", 5))),
-                                                                                                                          snakehead::box(snakehead::bytes(std::string_view("new\012", 4)))}));
+    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"one\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"2\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"\376\000\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"same\012">()),
+                                                                                                                          snakehead::box(snakehead::bytes_literal<"new\012">())}));
     snakehead::shadow::safe_point();
     // L7: for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt", b"then", b"now"):
     //         print(line)
@@ -59,12 +59,12 @@ void snk_h_top()
     ::snk::difflib::diff_bytes* diff_bytes_1 = snakehead::make<::snk::difflib::diff_bytes>(dfunc,
                                                                                            ::snk::std_difflib_bytes::A,
                                                                                            ::snk::std_difflib_bytes::B,
-                                                                                           snakehead::bytes(std::string_view("a.txt", 5)),
-                                                                                           snakehead::bytes(std::string_view("b\377.txt", 6)),
-                                                                                           snakehead::bytes(std::string_view("then", 4)),
-                                                                                           snakehead::bytes(std::string_view("now", 3)),
+                                                                                           snakehead::bytes_literal<"a.txt">(),
+                                                                                           snakehead::bytes_literal<"b\377.txt">(),
+                                                                                           snakehead::bytes_literal<"then">(),
+                                                                                           snakehead::bytes_literal<"now">(),
                                                                                            3,
-                                                                                           snakehead::bytes(std::string_view("\012", 1)));
+                                                                                           snakehead::bytes_literal<"\012">());
     snakehead::shadow::root<1>(snk_roots_, diff_bytes_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -102,12 +102,12 @@ void snk_h_top()
     ::snk::difflib::diff_bytes* diff_bytes_2 = snakehead::make<::snk::difflib::diff_bytes>(dfunc_1,
                                                                                            ::snk::std_difflib_bytes::A,
                                                                                            ::snk::std_difflib_bytes::B,
-                                                                                           snakehead::bytes(std::string_view("", 0)),
-                                                                                           snakehead::bytes(std::string_view("", 0)),
-                                                                                           snakehead::bytes(std::string_view("", 0)),
-                                                                                           snakehead::bytes(std::string_view("", 0)),
+                                                                                           snakehead::bytes_literal<"">(),
+                                                                                           snakehead::bytes_literal<"">(),
+                                                                                           snakehead::bytes_literal<"">(),
+                                                                                           snakehead::bytes_literal<"">(),
                                                                                            3,
-                                                                                           snakehead::bytes(std::string_view("", 0)));
+                                                                                           snakehead::bytes_literal<"">());
     snakehead::shadow::root<3>(snk_roots_, diff_bytes_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();

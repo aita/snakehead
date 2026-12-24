@@ -10,9 +10,10 @@ module C = Cppgen.Cpp
 let internal fmt = Printf.ksprintf (fun msg -> failwith ("internal error: " ^ msg)) fmt
 
 (* The other operand [o] of a call of the eq_ of class [k]'s objects: boxed where its __eq__
-   takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). *)
+   takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). (eq_ is a
+   bridge where there is one: Hir.bridges) *)
 let eq_other (k : cls) o =
-  match find_method k "__eq__" with
+  match plain_method k "__eq__" with
   | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } -> C.Call (C.Id "snakehead::box", [ o ])
   | _ -> o
 
@@ -27,6 +28,10 @@ let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.c
 
 (* == of [c]'s objects: their __eq__ is a class's own (not one @dataclass generates) *)
 let reflects_eq (c : cls) = reflecting c && own_method c "__eq__"
+
+(* == of [c]'s objects may meet a __eq__ that returns NotImplemented for one of them: the other's is
+   asked then (snakehead::asked) *)
+let eq_declines (c : cls) = Semantic.Dunders.eq_may_decline c
 
 (* != of [c]'s objects: a class's own __ne__, the default one a __ne__ below overrides
    (Hir.ne_defaults), or not eq_ of a class's own __eq__ *)
@@ -250,6 +255,13 @@ let desc_owner (c : cls) =
   | None when c.cbuiltin -> "snakehead::" ^ c.cname
   | None -> cls_cpp c
 
+(* [c], a value of type [ty], as the object isinstance() asks and a narrowing casts: of a Protocol's
+   value, the object it wraps *)
+let object_of ty c =
+  match ty with
+  | TClass p | TOptional (TClass p) when is_protocol p -> C.Call (C.Id "snakehead::proto_object", [ c ])
+  | _ -> c
+
 (* A local of type [vty] read as [ty]: the subclass an isinstance() or `type(x) is C` narrowed
    it to, which its C++ reads through a static_cast. *)
 let narrowed_class vty ty =
@@ -284,7 +296,7 @@ let type_desc (t : ty) =
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+  match t with TNone -> "snakehead::NoneType" | TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 (* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
    when it is stored. *)
@@ -365,8 +377,9 @@ let text_with_nul s =
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 
-(* A bytes literal: snakehead::bytes of its bytes with their length (a NUL may be among them),
-   each byte outside printable ASCII an octal escape (no source encoding is assumed). *)
+(* A bytes literal: its one object, in the program's data (snakehead::bytes_literal; a NUL may be among
+   its bytes), each byte outside printable ASCII an octal escape (no source encoding is assumed). The
+   header is for MSVC's module form, which finds std::string_view's operators only where it is. *)
 let bytes_literal s =
   need "string_view";
   let b = Buffer.create (String.length s + 2) in
@@ -379,7 +392,7 @@ let bytes_literal s =
       | c when Char.code c < 0x20 || Char.code c >= 0x7F -> Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
       | c -> Buffer.add_char b c) s;
   Buffer.add_char b '"';
-  C.Call (C.Id "snakehead::bytes", [ C.Call (C.Id "std::string_view", [ C.Id (Buffer.contents b); C.Id (string_of_int (String.length s)) ]) ])
+  C.Call (C.Id (Printf.sprintf "snakehead::bytes_literal<%s>" (Buffer.contents b)), [])
 
 let int_literal n =
   if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n

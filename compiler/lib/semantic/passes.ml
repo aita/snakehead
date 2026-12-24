@@ -360,7 +360,7 @@ let cpython_diffs (p : program) =
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
   let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
-    if recursive && not (Names.is_hidden name) && not (Hashtbl.mem recursion_warned loc) then begin
+    if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned loc) then begin
       Hashtbl.replace recursion_warned loc ();
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
@@ -397,7 +397,11 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
+(* The program the analyses began on last: of one they reject, all a test has of it. *)
+let given : program option ref = ref None
+
 let analyse (p : program) =
+  given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   hashed_type_args p;
   check_hashed p;
@@ -418,3 +422,15 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+
+(* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
+   back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
+   allocate...), and the tables the lowering reads. Effects computes both from what a function
+   had, which is nothing after the checker: what it has is forgotten first, or a function that
+   changed would keep facts of its old body. No warnings: they were given when the program was
+   checked. *)
+let analyse_again (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  analyse p;
+  Syntax.Diag.reset_warnings ()

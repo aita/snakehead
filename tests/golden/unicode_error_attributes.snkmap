@@ -36,16 +36,16 @@ l 204 244
 245 23 try:
 246 29 try:
 250 30 print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-l 247 262
-266 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
-l 263 295
-296 29 try:
-297 33 try:
-301 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
-l 298 303
-307 36 print(e.encoding, e.start, e.end, e.reason, e.object)
-l 304 337
-338 33 try:
-f 23 339 6 main
-342 39 main()
-f 343 350 1 <module>
+l 247 264
+268 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
+l 265 297
+298 29 try:
+299 33 try:
+303 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
+l 300 305
+309 36 print(e.encoding, e.start, e.end, e.reason, e.object)
+l 306 339
+340 33 try:
+f 23 341 6 main
+344 39 main()
+f 345 352 1 <module>

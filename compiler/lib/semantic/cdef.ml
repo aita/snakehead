@@ -200,8 +200,9 @@ type tdef = { tname : string; base : ctype; tloc : A.loc }
 
 (* An integer constant, which lib.NAME reads: a #define's, an enumerator, a `static const int`.
    [value]: what the cdef says, which the C translation unit checks; None: what the header says
-   (`...`), read when the program runs. *)
-type const = { cname : string; value : int64 option; cloc : A.loc }
+   (`...`), read when the program runs. [ctype]: of one that is no integer (`static const double PI;`,
+   `static char *const NAME;`), which the header gives. *)
+type const = { cname : string; value : int64 option; ctype : ctype option; cloc : A.loc }
 
 (* An enum of the cdef: its name in C, whether one of its values is negative (as far as the cdef
    says, which the C translation unit checks) *)
@@ -237,7 +238,12 @@ let declare env n l =
 let add_const env cname value cloc =
   declare env cname cloc;
   Hashtbl.replace env.values cname value;
-  env.found_consts <- { cname; value; cloc } :: env.found_consts
+  env.found_consts <- { cname; value; ctype = None; cloc } :: env.found_consts
+
+(* a constant that is no integer *)
+let add_value env cname t cloc =
+  declare env cname cloc;
+  env.found_consts <- { cname; value = None; ctype = Some { t with const = false }; cloc } :: env.found_consts
 
 let new_env () =
   let typedefs = Hashtbl.create 8 in
@@ -675,6 +681,9 @@ let parse ?env (src : source) : decls =
       decls ()
     (* static const int NAME; *)
     | (Id "static", _) :: ((Id "const", _) :: _ as rest) -> st.toks <- rest; decls ()
+    (* static char *const NAME; *)
+    | (Id "static", _) :: rest when (match List.find_opt (fun (t, _) -> t = Punct "(" || t = Punct ";") rest with Some (Punct ";", _) -> true | _ -> false) ->
+      st.toks <- rest; decls ()
     | (Id ("static" | "extern" | "inline"), l) :: _ -> error l "cdef: storage classes are not read in a cdef (declare the function as the header does, without them)"
     | (Punct "...", l) :: _ -> error l "cdef: ... is not read here"
     | _ -> one ?python (); decls ()
@@ -702,7 +711,8 @@ let parse ?env (src : source) : decls =
               | Some exported -> callbacks := { cfn = f; exported } :: !callbacks
               | None -> fns := f :: !fns)
            | _ when python <> None -> error nl "cdef: extern \"Python\" declares functions, not %s" (show t)
-           | Scalar (_, _, KInt) when t.const && (match st.toks with (Punct (";" | ","), _) :: _ -> true | _ -> false) -> add_const env n None nl
+           | Scalar (_, _, (KInt | KBool)) when t.const && (match st.toks with (Punct (";" | ","), _) :: _ -> true | _ -> false) -> add_const env n None nl
+           | (Scalar _ | Ptr _) when t.const && (match st.toks with (Punct (";" | ","), _) :: _ -> true | _ -> false) -> add_value env n t nl
            | _ -> (match st.toks with
                | (Punct (";" | "=" | ","), _) :: _ | [] -> error nl "cdef: global variables are not supported yet"
                | (t, l) :: _ -> error l "cdef: expected ( after %s, not %s" n (show_tok t)));

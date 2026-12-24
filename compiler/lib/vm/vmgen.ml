@@ -55,7 +55,7 @@ let intern t key item =
 
 let items t = List.rev t.items
 
-type const = KInt of int64 | KFloat of float | KStr of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
+type const = KInt of int64 | KFloat of float | KStr of string | KBytes of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
@@ -93,6 +93,7 @@ let const_index k =
     | KInt n -> "i" ^ Int64.to_string n
     | KFloat f -> "f" ^ Int64.to_string (Int64.bits_of_float f)
     | KStr s -> "s" ^ s
+    | KBytes s -> "b" ^ s
     | KRaw n -> "r" ^ Int64.to_string n in
   intern !img.consts key (fun () -> k)
 
@@ -146,12 +147,13 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "flush"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form"; "random.word"; "random.entropy"; "struct.read_uint"; "struct.read_int"; "struct.read_bool"; "struct.read_float"; "struct.read_bytes"; "struct.read_pascal"; "struct.write_int"; "struct.write_float"; "struct.write_bytes"; "struct.write_pascal"; "struct.native_long"; "struct.native_pointer"; "time.local_offset"; "time.local_name"; "math.hypot2"; "math.hypot3";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "flush"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form"; "random.word"; "random.entropy"; "struct.read_uint"; "struct.read_int"; "struct.read_bool"; "struct.read_float"; "struct.read_bytes"; "struct.read_pascal"; "struct.write_int"; "struct.write_float"; "struct.write_bytes"; "struct.write_pascal"; "struct.native_long"; "struct.native_pointer"; "time.local_offset"; "time.local_name"; "math.hypot2"; "math.hypot3";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "arr.new"; "arr.of_list"; "arr.of_bytes"; "arr.of_array"; "arr.len"; "arr.get"; "arr.set"; "arr.append"; "arr.extend"; "arr.extend_array"; "arr.extend_ints"; "arr.insert"; "arr.pop"; "arr.remove"; "arr.index"; "arr.count"; "arr.contains"; "arr.reverse"; "arr.clear"; "arr.byteswap"; "arr.tolist"; "arr.tobytes"; "arr.frombytes"; "arr.typecode"; "arr.itemsize"; "arr.slice"; "arr.set_slice"; "arr.erase"; "arr.erase_slice"; "arr.add"; "arr.mul"; "arr.iadd"; "arr.imul"; "arr.eq"; "arr.ne"; "arr.lt"; "arr.le"; "arr.gt"; "arr.ge";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "math.ceil"; "math.trunc";
     "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
+    "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "list.sort_less"; "sorted_less"; "min_less"; "max_less";
     "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
     "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
   ]
@@ -904,6 +906,13 @@ let family_tracked (c : cls) =
   let g = generic_of c in
   List.exists (fun ((k : cls), _) -> tracked k && List.memq g (Semantic.Unset.chain k)) !class_files
 
+(* Whether an expression's own operation, no call, may raise: a traceback names its line *)
+let may_fail (x : expr) =
+  match x.e with
+  | Index _ | NotNone _ | ToFloat _ | Arith ((Div | FloorDiv | Mod | Pow | LShift | RShift), _, _) -> true
+  | Field (_, c, _) -> family_tracked c
+  | _ -> false
+
 let setf_op (c : cls) = if family_tracked c then "SETFS" else "SETF"
 
 (* The type here of [o], which the checker types as a type parameter's bound where it is a name of
@@ -1086,6 +1095,10 @@ and into fc (x : expr) d =
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
+  (* an operation that may fail on a later line of its statement: on its own line, as a call is (below) *)
+  let line = fc.line in
+  let later = loc.line > line && line > 0 && may_fail x in
+  if later then at_line fc loc;
   (match x.e with
    | Int n when Int64.compare n 0L < 0 && (match x.ty with TFixed U64 | TLiteral (TFixed U64, _) -> true | _ -> false) ->
      (* a u64 above 2**63 - 1 (its bits as an int64 here): the int it is, parsed from its text *)
@@ -1102,13 +1115,7 @@ and into fc (x : expr) d =
    | Bool b -> abc fc "LOADB" d (if b then 1 else 0) 0
    | Str s -> abx fc "LOADK" d (const_index (KStr s))
    | Bytes s ->
-     (* a bytes literal: its bytes as hex digits, a str constant (bytes.lit) *)
-     let hex = String.concat "" (List.init (String.length s) (fun i -> Printf.sprintf "%02x" (Char.code s.[i]))) in
-     let base = temp loc fc in
-     abx fc "LOADK" base (const_index (KStr hex));
-     abx fc "CALLN" base 1;
-     word fc (native "bytes.lit");
-     if base <> d then abc fc "MOV" d base 0
+     abx fc "LOADK" d (const_index (KBytes s))   (* made once, as the image is loaded *)
    | None_ -> abc fc "LOADNIL" d 0 0
    | Local v when unbound_check x v <> None -> into fc (Option.get (unbound_check x v)) d
    | Local v when v.vglobal = None && v.boxed -> abc fc "GETF" d (reg_of loc fc v) 0   (* its cell *)
@@ -1370,6 +1377,7 @@ and into fc (x : expr) d =
       | TOptional (TClass _) -> type_of_obj fc loc a d
       | t -> type_ref fc loc t d)   (* (known when compiling: the checker reads no effect away) *)
    | e -> unsupported loc "%s in the VM" (edesc_name e));
+  if later then at_line fc { loc with line };
   fc.top <- saved
 
 (* s op= t of sets: in place (set.inplace), s still the same set *)
@@ -1736,9 +1744,16 @@ and bytes_native fc loc name (args : expr list) order d =
   if base <> d then abc fc "MOV" d base 0
 
 and to_str fc (e : expr) d =
+  (* (an int whose text is tested in its place: made here, on its own line, as a call's) *)
+  let line = fc.line in
+  let later = match e.e with
+    | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, _, _) -> e.loc.line > line && line > 0
+    | _ -> false in
+  if later then at_line fc e.loc;
   let r = expr fc e in
   if base_ty e.ty = TStr then (if r <> d then abc fc "MOV" d r 0)
-  else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty))
+  else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty));
+  if later then at_line fc { e.loc with line }
 
 and index fc loc (a : expr) (i : expr) d =
   if (match base_ty a.ty with TBytes | TByteArray | TArray _ -> true | _ -> false) then
@@ -2287,6 +2302,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     word fc (native "job.fail");
     patch fc over (here fc);
     if fut <> d then abc fc "MOV" d fut 0
+  | Runtime when (match b.info.bcall with CMethod "add_or" -> true | _ -> false) ->
+    (* (Opt's probe: one lookup in C++; here the store it stands for, of a dict of any kind) *)
+    let v = (arg 2).ty in
+    let got = Semantic.Builtins.(call_rt (method_fact ~allocates:None ~writes:false ~fails:false "get") v loc [ arg 0; arg 1; arg 2 ]) in
+    into fc (Semantic.Builtins.call DictSet TNone loc [ arg 0; arg 1; mk (Arith (Syntax.Ast.Add, got, arg 3)) v loc ]) d
   | Runtime when (match b.info.bcall with CMethod _ -> is_set (arg 0).ty || is_adict (arg 0).ty | _ -> false) -> (
     let name = match b.info.bcall with CMethod n -> n | _ -> assert false in
     let name = match name with "get_or_none" -> "get" | n -> n in
@@ -2516,6 +2536,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_by" -> "min_by"
         | CFunc "snakehead::list_max_by" -> "max_by"
         | _ -> "list.sort_by") ^ key_suffix)
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::sorted_less" | "snakehead::list_min_less" | "snakehead::list_max_less") | CMethod "sort_less" -> true | _ -> false) ->
+    native_call (match b.info.bcall with
+        | CFunc "snakehead::sorted_less" -> "sorted_less"
+        | CFunc "snakehead::list_min_less" -> "min_less"
+        | CFunc "snakehead::list_max_less" -> "max_less"
+        | _ -> "list.sort_less")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
@@ -2755,6 +2781,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
+    | CFunc "snakehead::reflected_first" -> native_call "reflected_first"
+    | CFunc "snakehead::decline" -> native_call "decline"
+    | CFunc "snakehead::undeclined" -> native_call "undeclined"
+    | CFunc "snakehead::put_aside" -> native_call "put_aside"
+    | CFunc "snakehead::put_back" -> native_call "put_back"
     | CFunc "snakehead::len_result" -> native_call "len_result"   (* a __len__'s, not negative *)
     | CFunc "snakehead::hash_result" -> native_call "hash_result"   (* a __hash__'s -1 made -2 *)
     (* a u64 in a container's operations: an int, compared by its value *)
@@ -3862,7 +3893,7 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
 let qualnames : (func * string) list ref = ref []
 
 (* (no file: a method the compiler made, whose frame no traceback shows) *)
-let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then "" else file
+let meth_file (m : meth) file = if Semantic.Decl.hidden_frame m then "" else file
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
@@ -4445,7 +4476,7 @@ let emit_class (c : cls) =
   List.iter (fun (i, k) -> u32 b i; u32 b k) defaults;
   let names = vtable_names c in
   u32 b (List.length names);
-  List.iter (fun n -> match find_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
+  List.iter (fun n -> match plain_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
   str b (match find_method c "__repr__" with Some m -> mlink c m | None -> "");
   str b (match find_method c "__str__" with Some m -> mlink c m | None -> "");
   !img.classes <- (class_link c, base_link, b) :: !img.classes;
@@ -4457,7 +4488,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 25;
+  u16 b 26;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4465,7 +4496,8 @@ let write_image ~entry =
       | KInt n -> Buffer.add_uint8 b 0; Buffer.add_int64_le b n
       | KFloat f -> Buffer.add_uint8 b 1; Buffer.add_int64_le b (Int64.bits_of_float f)
       | KRaw n -> Buffer.add_uint8 b 1; Buffer.add_int64_le b n
-      | KStr s -> Buffer.add_uint8 b 2; str b s) consts;
+      | KStr s -> Buffer.add_uint8 b 2; str b s
+      | KBytes s -> Buffer.add_uint8 b 3; str b s) consts;
   let types = items im.types in
   u32 b (List.length types);
   List.iter (fun d ->

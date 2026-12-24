@@ -90,7 +90,7 @@ SNK_SMALL snakehead::str HTTPMethod_description(HTTPMethod self)
 // L275: def __repr__(self) -> str:
 SNK_SMALL snakehead::str HTTPMethod_repr_(HTTPMethod self)
 {
-    return "<HTTPMethod." + snakehead::str(enum_name_(self)) + ">";
+    return snakehead::format("<HTTPMethod.", snakehead::str(enum_name_(self)), ">");
 }
 
 // ../../stdlib/http/__init__.py's top, which the initialisation runs.

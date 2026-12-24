@@ -235,7 +235,7 @@ inline const snakehead::dyn::DataField snk_dyn_Frozen_data_[] = {
     {"size", 7},
     {"names", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Frozen>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_list_str(a[1])))); }, 7, snk_dyn_Frozen_data_, 2, &snakehead::dyn::clone_object<Frozen>};
+inline const snakehead::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Frozen>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_list_str(a[1])))); }, 39, snk_dyn_Frozen_data_, 2, &snakehead::dyn::clone_object<Frozen>};
 inline const bool snk_dyn_Frozen_registered_ = snakehead::dyn::register_class(&snk_dyn_Frozen_);
 
 }  // namespace snk::std_copy

@@ -212,7 +212,7 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::bytearray, snakehead::Int,
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::Int first = data.find(snakehead::bytes(std::string_view("\012", 1)));
+    snakehead::Int first = data.find(snakehead::bytes_literal<"\012">());
     bool crlf = first > 0 && data[first - 1] == 13;
     snakehead::bytearray out_ = snakehead::bytearray();
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -297,12 +297,9 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789abcdef",
-                                                                                                         16)));
-    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789ABCDEF",
-                                                                                                               16)));
-    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
-                                                                                                            64)));
+    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
+    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
+    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
     // L42: _BASE64_VALUES = _values(_BASE64)
     snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
     SNK_CHECK(42);

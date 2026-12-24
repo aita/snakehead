@@ -41,7 +41,7 @@ SNK_SMALL bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L12: def __repr__(self) -> str:
