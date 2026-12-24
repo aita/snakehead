@@ -170,13 +170,16 @@ def of_str(text: str) -> str:
 
 def of_floats(text: str) -> str:
     """test_statistics' classes of the functions that are there, which need no Fraction and no
-    Decimal; the file's other classes test private helpers, number types or NormalDist."""
+    Decimal, and NormalDist's; the file's other classes test private helpers or number types."""
     tree = ast.parse(text)
     kept = {"TestFMean", "TestGeometricMean", "TestQuantiles", "TestCorrelationAndCovariance", "TestLinearRegression"}
     head = [ast.parse(line).body[0] for line in ("import math", "import random", "import unittest", "import statistics")]
     body = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in kept]
+    # NormalDist's tests are a mixin for the Python and the C module: one class of them, of ours
+    normal = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "TestNormalDist")
+    normal.bases = [ast.parse("unittest.TestCase").body[0].value]
     main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
-    return ast.unparse(ast.Module([*head, *body, *main], []))
+    return ast.unparse(ast.Module([*head, *body, normal, *main], [])).replace("self.module.", "statistics.")
 
 
 def inlined(text: str) -> str:
@@ -342,7 +345,15 @@ SUITES: dict[str, Suite] = {
         **{f"TestQuantiles.test_{name}": "uses random in the file's way" for name in (
             "specific_cases", "specific_cases_inclusive", "equal_sized_groups")},
         **{f"TestCorrelationAndCovariance.test_sqrtprod_helper_function_{name}": "a private function" for name in (
-            "fundamentals", "improved_accuracy")}}),
+            "fundamentals", "improved_accuracy")},
+        "TestNormalDist.test_slots": "vars() of an object",
+        "TestNormalDist.test_alternative_constructor": "a class made in a method",
+        "TestNormalDist.test_sample_generation": "a str as a seed",
+        "TestNormalDist.test_overlap": "a list passed to a typed Iterable[float] parameter (math.fsum)",
+        "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
+        "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
+        "TestNormalDist.test_copy": "copy of a typed object",
+        "TestNormalDist.test_pickle": "no pickle"}),
     "textwrap": Suite(["test_textwrap.py"], not_run={
         "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
         "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",

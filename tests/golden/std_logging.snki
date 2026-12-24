@@ -1,0 +1,15 @@
+snakehead-interface 1
+module std_logging (std_logging.py)
+imports logging
+class Out: heap
+  def write(s: str) -> int: may raise RecursionError; noalloc
+  def flush() -> None: may raise RecursionError; noalloc
+class Point: heap
+  field x: int
+  def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
+  def __str__() -> str: may raise RecursionError; may allocate
+def use(n: int, name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes n, name
+def through(one: Logger) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes one
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
+cpp-interface 096fb554002b5546972cefa5ca8b6b23
