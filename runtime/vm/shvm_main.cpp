@@ -2,10 +2,13 @@
 // shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
 // (its sys.argv the image's path and the arguments);
 // `shvm --repl [ARG...]` is the REPL's device side on stdin and stdout (snakehead repl starts it),
-// its sys.argv the arguments.
+// its sys.argv the arguments. An executable with an image attached (attached.hpp: snakehead build
+// --kind=bundle) runs that, and all its arguments are the program's.
 #include <csignal>
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #if defined(_WIN32)
@@ -13,6 +16,10 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 #include "vm.hpp"
@@ -23,8 +30,25 @@ import snakehead;
 #else
 #include "snakehead/snakehead.hpp"
 #endif
+#include "vm_host.hpp"
+#include "attached.hpp"
 
 namespace {
+// The file whose name is argument k: as sys.argv has it, on Windows (main's own argv is in the
+// system's code page, which has not every character).
+std::FILE* open_argument(char** argv, int k)
+{
+#if defined(_WIN32)
+    const std::string name(snakehead::sys::argv[snakehead::Int(k)].view());
+    const int n = MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, nullptr, 0);
+    std::vector<wchar_t> wide(static_cast<std::size_t>(n > 0 ? n : 1));
+    MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, wide.data(), n);
+    return _wfopen(wide.data(), L"rb");
+#else
+    return std::fopen(argv[k], "rb");
+#endif
+}
+
 // Ctrl-C at the prompt is the host's, which has the terminal: this process, in the same group,
 // gets the signal too, and takes it only while a chunk runs.
 // (A program's second Ctrl-C ends it where the first still waits for a safe point: here it would end
@@ -60,31 +84,90 @@ int g_argc;
 char** g_argv;
 void body();
 
-// build(runner=...): the host's function, which the glue defines, runs the body (it makes what
-// the program reads of the host first, as the C++ path's generated main hands it the entry)
-[[gnu::weak]] int snakehead_vm_runner(void (*body)(), int argc, char** argv);
-
 int main(int argc, char** argv)
 {
     g_argc = argc;
     g_argv = argv;
-    if (snakehead_vm_runner != nullptr) {
-        const int r = snakehead_vm_runner(body, argc, argv);
+    if (snakehead::vm::linked.runner != nullptr) {
+        const int r = snakehead::vm::linked.runner(body, argc, argv);
         return status != 0 ? status : r;
     }
+    snakehead::detail::stand_alone = true;
     snakehead::run_host(body, argc, argv);
     return status;
 }
+
+namespace {
+// The directory of the image's file, absolute, with a separator at its end: its program's files are there
+std::string directory_of(std::string_view name)
+{
+#if defined(_WIN32)
+    const std::size_t slash = name.find_last_of("\\/");
+#else
+    const std::size_t slash = name.find_last_of('/');
+#endif
+    std::string dir(name.substr(0, slash == std::string_view::npos ? 0 : slash + 1));
+#if defined(_WIN32)
+    const std::string given = dir.empty() ? "." : dir;
+    wchar_t wide[4096];
+    wchar_t full[4096];
+    if (MultiByteToWideChar(CP_UTF8, 0, given.c_str(), -1, wide, 4096) == 0)
+        return dir;
+    const DWORD n = GetFullPathNameW(wide, 4096, full, nullptr);
+    char out[3 * 4096];
+    if (n == 0 || n >= 4096 || WideCharToMultiByte(CP_UTF8, 0, full, -1, out, sizeof out, nullptr, nullptr) == 0)
+        return dir;
+    dir = out;
+    if (!dir.ends_with('\\') && !dir.ends_with('/'))
+        dir += '\\';
+    return dir;
+#else
+    if (dir.starts_with('/'))
+        return dir;
+    while (dir.starts_with("./"))
+        dir.erase(0, 2);
+    char here[4096];
+    return getcwd(here, sizeof here) != nullptr ? std::string(here) + "/" + dir : dir;
+#endif
+}
+
+// The image run, or why it is refused, after WHO
+void run_image(const char* who, const std::vector<std::uint32_t>& words, std::size_t size)
+{
+    snakehead::vm::Image* im = nullptr;
+    if (const char* err = snakehead::vm::load(reinterpret_cast<const std::uint8_t*>(words.data()), size, &im)) {
+        std::fprintf(stderr, "%s: %s\n", who, err);
+        status = 2;
+        return;
+    }
+    status = snakehead::vm::run(im);
+}
+}  // namespace
 
 void body()
 {
     const int argc = g_argc;
     char** argv = g_argv;
+    if (const snakehead::vm::Attached a = snakehead::vm::attached_image(); a.any) {
+        const char* const who = argc > 0 ? argv[0] : "shvm";
+        if (!a.error.empty()) {
+            std::fprintf(stderr, "%s: %s\n", who, a.error.c_str());
+            status = 2;
+            return;
+        }
+        run_image(who, a.words, a.size);
+        return;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
+        std::printf("shvm: images of version %u\n", static_cast<unsigned>(snakehead::vm::image_version));
+        return;
+    }
     if (argc >= 2 && std::strcmp(argv[1], "--repl") == 0) {
+#if defined(_WIN32)
+        _setmode(_fileno(stdin), _O_BINARY);   // (images come on it)
+#endif
         // (sys.argv: what comes after, the file the host runs first and its arguments; else [''], as CPython's)
-        snakehead::list<snakehead::str> args;
-        for (int i = 2; i < argc; i++)
-            args.append(snakehead::str(argv[i]));
+        snakehead::list<snakehead::str> args = snakehead::sys::argv.slice(snakehead::Int(2), snakehead::Int(argc));
         if (argc == 2)
             args.append(snakehead::str(""));
         snakehead::sys::argv = args;
@@ -92,11 +175,11 @@ void body()
         return;
     }
     if (argc < 2) {
-        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...]\n", stderr);
+        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...] | shvm --version\n", stderr);
         status = 2;
         return;
     }
-    std::FILE* f = std::fopen(argv[1], "rb");
+    std::FILE* f = open_argument(argv, 1);
     if (f == nullptr) {
         std::perror(argv[1]);
         status = 2;
@@ -111,15 +194,7 @@ void body()
     std::fclose(f);
     buf.resize((bytes.size() + 3) / 4);
     std::memcpy(buf.data(), bytes.data(), bytes.size());
-    snakehead::vm::Image* im = nullptr;
-    if (const char* err = snakehead::vm::load(reinterpret_cast<const std::uint8_t*>(buf.data()), bytes.size(), &im)) {
-        std::fprintf(stderr, "shvm: %s\n", err);
-        status = 2;
-        return;
-    }
-    snakehead::list<snakehead::str> args;
-    for (int i = 1; i < argc; i++)
-        args.append(snakehead::str(argv[i]));
-    snakehead::sys::argv = args;
-    status = snakehead::vm::run(im);
+    snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc));
+    snakehead::set_program_place(directory_of(snakehead::sys::argv[snakehead::Int(0)].view()).c_str());
+    run_image("shvm", buf, bytes.size());
 }

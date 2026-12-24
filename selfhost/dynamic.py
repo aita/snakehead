@@ -582,6 +582,46 @@ def base_init(base: str, ss: list[Stmt]) -> list[Stmt]:
     return out
 
 
+def base_inits(ss: list[Stmt]) -> list[Stmt]:
+    """Every class's Base.__init__(self, ...), before BuiltIns, which gives a super() call with *args or **kw what binds
+    them."""
+    out: list[Stmt] = []
+    for s in ss:
+        match s.s:
+            case FunctionDef(name, args, inside, decorators, returns, type_params, is_async):
+                f = FunctionDef(name, args, base_inits(inside), decorators, returns, type_params, is_async)
+                out.append(Stmt(f, s.loc))
+            case ClassDef() as c:
+                base = only_base(c)
+                body = base_inits(c.body)
+                if base != "":
+                    body = [above_init(base, t) for t in body]
+                out.append(Stmt(ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params), s.loc))
+            case _:
+                out.append(map_blocks(base_inits, s))
+    return out
+
+
+def only_base(c: ClassDef) -> str:
+    # class C(object): object is every class's base
+    bases = [b for b in c.bases if not named(b, "object")]
+    if len(bases) == 1:
+        match bases[0].e:
+            case Name(n):
+                return n
+            case _:
+                pass
+    return ""
+
+
+def above_init(base: str, s: Stmt) -> Stmt:
+    match s.s:
+        case FunctionDef("__init__" as name, args, inside, decorators, returns, type_params, is_async):
+            return Stmt(FunctionDef(name, args, base_init(base, inside), decorators, returns, type_params, is_async), s.loc)
+        case _:
+            return s
+
+
 def class_def(c: ClassDef) -> ClassDef:
     # class C(object): object is every class's base
     bases = [b for b in c.bases if not named(b, "object")]
@@ -593,19 +633,10 @@ def class_def(c: ClassDef) -> ClassDef:
             case _:
                 pass
     may_lack = not any(is_exception(b) for b in bases)
-    base = ""
-    if len(bases) == 1:
-        match bases[0].e:
-            case Name(n):
-                base = n
-            case _:
-                pass
     body: list[Stmt] = []
     for s in c.body:
         match s.s:
             case FunctionDef(name, args, inside, decorators, returns, type_params, is_async):
-                if name == "__init__" and base != "":
-                    inside = base_init(base, inside)
                 static = any(named(d, "staticmethod") for d in decorators)
                 f = FunctionDef(name, args, inside, decorators, returns, type_params, is_async)
                 body.append(Stmt(Function(f, not static, may_lack, annotated).rewritten(), s.loc))
@@ -642,17 +673,6 @@ class Attributes:
                 return n == self.cname and n not in self.seen
             case _:
                 return any(self.own(y) for y in children(x))
-
-
-def binds(name: str, s: Stmt) -> bool:
-    """Whether a def, a class or an import binds the name."""
-    match s.s:
-        case FunctionDef(n) | ClassDef(n):
-            return n == name
-        case Import(names) | ImportFrom(_, names):
-            return any(a.name == "*" or (a.name if a.asname is None else a.asname) == name for a in names)
-        case _:
-            return any(binds(name, t) for b in blocks(s) for t in b)
 
 
 def is_none(x: Expr) -> bool:
@@ -777,7 +797,7 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     """`known`: the variables a REPL's program has beside those it assigns."""
     given, tuples = named_tuples(ss)
     built_ins = BuiltIns(known)
-    body = built_ins.module(Enums().module(given))
+    body = built_ins.module(base_inits(Enums().module(given)))
     defaults = Defaults()
     whole = class_attrs(defaults.block([], body, False))
     declared = known + [n for n in to_declare([], whole) if n not in known]

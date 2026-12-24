@@ -1,5 +1,5 @@
 # error: 22:12: among is claimed @noalloc (line 20), but this calls has, which calls Tag.__eq__, which allocates a str (line 10)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Tag:

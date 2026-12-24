@@ -22,4 +22,4 @@ def list_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionEr
 def main() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
-cpp-interface 993990ab4c4467162a436b546039832e
+cpp-interface 26f7f20f2a4c9f5aa5732327a4318016

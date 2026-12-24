@@ -115,7 +115,7 @@ def cpp(name: str) -> str:
         return name if len(name) == 1 else escape(name)
     before = len(name) - len(name.lstrip("_"))
     after = len(name) - len(name.rstrip("_"))
-    if before >= 2 or after >= 2 or "__" in stem or name.startswith("snk_"):
+    if before >= 2 or after >= 2 or "__" in stem or "$" in name or name.startswith("snk_"):
         return escape(name)
     if reserved(name):
         return escape(name) if after > 0 or keyword_name(stem) else stem + "_"

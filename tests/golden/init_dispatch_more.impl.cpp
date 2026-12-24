@@ -292,8 +292,7 @@ void EqA::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->same);
 }
 
-const snakehead::GcType EqA::gc_type{sizeof(EqA), &snakehead::trace_object<EqA>, nullptr, false, 0,
-                                     &EqA::descriptor};
+const snakehead::GcType EqA::gc_type{sizeof(EqA), nullptr, nullptr, false, 0, &EqA::descriptor};
 const snakehead::Descriptor EqA::descriptor{"EqA", nullptr, &EqA::gc_type, "__main__",
                                             snakehead::type_id("__main__", "EqA"),
                                             snakehead::Kind::Class, 0,
@@ -310,8 +309,8 @@ void EqB::trace_fields(snakehead::Tracer& t) const
     EqA::trace_fields(t);
 }
 
-const snakehead::GcType EqB::gc_type{sizeof(EqB), &snakehead::trace_object<EqB>,
-                                     EqA::gc_type.finalize, false, 0, &EqB::descriptor};
+const snakehead::GcType EqB::gc_type{sizeof(EqB), nullptr, EqA::gc_type.finalize, false, 0,
+                                     &EqB::descriptor};
 const snakehead::Descriptor EqB::descriptor{"EqB", &EqA::descriptor, &EqB::gc_type, "__main__",
                                             snakehead::type_id("__main__", "EqB"),
                                             snakehead::Kind::Class, 0,

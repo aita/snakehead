@@ -28,8 +28,8 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -50,8 +50,7 @@ SNK_SMALL bool Loud::exit_(snakehead::BaseException*)
 
 void Loud::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>, nullptr, false,
-                                      0, &Loud::descriptor};
+const snakehead::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
 const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Loud"),
                                              snakehead::Kind::Class, 0,

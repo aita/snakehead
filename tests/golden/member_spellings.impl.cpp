@@ -110,8 +110,8 @@ SNK_SMALL snakehead::str NoInit::snk_u_init_()
 
 void NoInit::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType NoInit::gc_type{sizeof(NoInit), &snakehead::trace_object<NoInit>, nullptr,
-                                        false, 0, &NoInit::descriptor};
+const snakehead::GcType NoInit::gc_type{sizeof(NoInit), nullptr, nullptr, false, 0,
+                                        &NoInit::descriptor};
 const snakehead::Descriptor NoInit::descriptor{"NoInit", nullptr, &NoInit::gc_type, "__main__",
                                                snakehead::type_id("__main__", "NoInit"),
                                                snakehead::Kind::Class, 0,

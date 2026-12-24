@@ -603,6 +603,10 @@ let int_of loc (x : expr) =
          that neither expect_ty (which wants int(x) here) nor unwiden (fixed arithmetic) sees
          the u8 *)
       mk (Widen x) TInt loc
+    (* an Any narrowed to int, which may hold a bool: the int of it, not the box read again
+       (to_any gives that back: int(True) would stay True) *)
+    | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) when dynamic_now () -> call_builtin (Dyn "int") TInt loc [ y ]
+    | Call (Builtin { bk = AnyGet _; _ }, _, _) -> mk (Arith (A.Add, x, mk (Int 0L) TInt loc)) TInt loc
     | _ -> x)
   | _ -> error loc "int() of a %s is not supported yet" (ty_name x.ty)
 

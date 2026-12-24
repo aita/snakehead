@@ -1,6 +1,6 @@
 """The tables test's host API under CPython: what tables.pyi describes (tables.cppm is the
 compiled host)."""
-from snakehead import i32
+from snakehead.types import i32
 
 
 def tally(words: list[str]) -> dict[str, int]:

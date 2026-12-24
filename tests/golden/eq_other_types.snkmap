@@ -19,13 +19,13 @@ file eq_other_types.impl.cpp eq_other_types.py
 53 23 return isinstance(other, B) and self.n == other.n
 69 27 def __eq__(self, other: object) -> bool:
 71 29 return True
-102 43 a = A(1)
-128 44 b = B(1)
-130 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
-135 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
-148 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
-167 48 print(say("left", a) == say("right", 3))
-177 49 print(say("left", 3) != say("right", b))
-186 51 print("different")
-f 103 188 1 <module>
-191 43 a = A(1)
+101 43 a = A(1)
+127 44 b = B(1)
+129 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
+134 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
+147 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
+166 48 print(say("left", a) == say("right", 3))
+176 49 print(say("left", 3) != say("right", b))
+185 51 print("different")
+f 102 187 1 <module>
+190 43 a = A(1)

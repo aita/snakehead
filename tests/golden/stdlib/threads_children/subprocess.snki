@@ -1,0 +1,107 @@
+snakehead-interface 1
+module subprocess (../../stdlib/subprocess.py)
+imports io os time snakehead_files os.path
+const PIPE: int = -1
+const STDOUT: int = -2
+const DEVNULL: int = -3
+const _RUNS: int = -1000000
+const _CLOSE: int = 1
+const _SIGNALS: int = 2
+const _SESSION: int = 4
+const _CWD: int = 8
+const _ENV: int = 16
+def _snk_on_this_system() -> None: may raise Exception, ImportError; may allocate
+class SubprocessError(Exception): heap
+class TimeoutExpired(SubprocessError): heap
+  field cmd: list[str] | str
+  field timeout: float
+  field output: bytes | str | None
+  field stderr: bytes | str | None
+  def __init__(cmd: list[str] | str, timeout: float, output: bytes | str | None, stderr: bytes | str | None) -> None: may raise ValueError, OverflowError; may allocate; escapes cmd, timeout, output, stderr
+  def __str__() -> str: may raise ValueError, OverflowError; may allocate
+  def stdout() -> bytes | str | None: noalloc
+def _argument(cmd: list[str] | str) -> Any: may allocate; escapes cmd
+def _shown(cmd: list[str] | str) -> str: may allocate; escapes cmd
+class _Pipes: heap
+  field p2cread: int
+  field p2cwrite: int
+  field c2pread: int
+  field c2pwrite: int
+  field errread: int
+  field errwrite: int
+  field devnull: int
+  field pipes: list[int]
+  def __init__() -> None: may allocate
+  def take_input() -> FileIO: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def take_output() -> FileIO: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def take_errors() -> FileIO: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def null() -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def open(stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes stdin, stdout, stderr
+  def close_childs() -> None: may raise Exception; may allocate
+  def close() -> None: may raise Exception; may allocate
+def _close(fd: int) -> None: may raise Exception; may allocate; escapes fd
+def _part(fd: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
+def _joined(texts: list[bytes]) -> bytes: may raise ValueError; may allocate; escapes texts
+def _exec_path(env: dict[str, str] | None) -> list[str]: may raise ValueError; may allocate
+class Popen: heap
+  field args: list[str] | str
+  field pid: int
+  field returncode: int | None
+  field encoding: str
+  field errors: str
+  field _sigint_wait_secs: float
+  field _record: cdata_struct_Ssys_file_P_Msnakehead_system
+  field _in: IOBase | None
+  field _out: IOBase | None
+  field _err: IOBase | None
+  field _communication_started: bool
+  field _input: bytes
+  field _input_offset: int
+  field _outs: list[bytes]
+  field _errs: list[bytes]
+  def __init__(args: list[str] | str, encoding: str, errors: str) -> None: may raise Exception; may allocate; escapes args, encoding, errors
+  def _execute(args: list[str] | str, executable: PathLike | str | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int, pipes: _Pipes) -> None: may raise IndexError, RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, MemoryError, OverflowError, TypeError, UnicodeDecodeError, OSError; may allocate; escapes args, executable, cwd, pass_fds, umask, process_group
+  def _failed(pipes: _Pipes) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate
+  def __repr__() -> str: may allocate
+  def poll() -> int | None: may raise Exception; may allocate
+  def _wait(timeout: float | None) -> int: may raise Exception, ValueError, OverflowError, subprocess.TimeoutExpired; may allocate; escapes timeout
+  def _wait_politely(timeout: float | None) -> None: may raise Exception, ValueError, OverflowError; may allocate; escapes timeout
+  def wait(timeout: float | None) -> int: may raise Exception, ValueError, OverflowError, subprocess.TimeoutExpired, BaseException; may allocate; escapes timeout
+  def send_signal(sig: int) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes sig
+  def terminate() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def kill() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _leave(interrupted: bool) -> None: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, subprocess.TimeoutExpired; may allocate
+  def _simple(input_given: bool, timeout: float | None) -> bool: may raise ValueError; noalloc
+  def _close_in() -> None: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+  def _exchange(data: bytes, timeout: float | None) -> None: may raise AttributeError, RecursionError, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, io.UnsupportedOperation, subprocess.TimeoutExpired, BaseException; may allocate; escapes data, timeout
+  def _all_at_once(data: bytes, timeout: float | None, endtime: float) -> None: may raise AttributeError, RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, io.UnsupportedOperation, subprocess.TimeoutExpired; may allocate; escapes data, timeout
+  def _expired(timeout: float) -> TimeoutExpired: may raise ValueError, OverflowError; may allocate; escapes timeout
+def _checked(stdout: IOBase | int | None, startupinfo: int | None, creationflags: int) -> None: may raise ValueError; noalloc
+def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool: may raise subprocess.SubprocessError; noalloc; escapes text, universal_newlines
+class _snk_class_Popen_bytes(Popen): heap
+  field stdin: _BinaryBase | None
+  field stdout: _BinaryBase | None
+  field stderr: _BinaryBase | None
+  def __init__(args: PathLike | list[str] | str, bufsize: int, executable: PathLike | str | None, stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None) -> None: may raise TypeError, Exception, ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate; escapes args, bufsize, executable, stdin, stdout, stderr, cwd, pass_fds, umask, process_group
+  def text_mode() -> bool: noalloc
+  def universal_newlines() -> bool: noalloc
+  def __enter__() -> Popen[bytes]: noalloc; escapes self
+  def __exit__(exc_type: type[BaseException] | None, value: BaseException | None, traceback: Any) -> None: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, subprocess.TimeoutExpired; may allocate
+  def communicate(input: bytes | None, timeout: float | None) -> tuple[bytes, bytes]: may raise ValueError, AttributeError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, subprocess.TimeoutExpired, BaseException; may allocate; escapes input, timeout
+class _snk_class_Popen_str(Popen): heap
+  field stdin: TextIOBase | None
+  field stdout: TextIOBase | None
+  field stderr: TextIOBase | None
+  def __init__(args: PathLike | list[str] | str, bufsize: int, executable: PathLike | str | None, stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None, encoding: str | None, errors: str | None) -> None: may raise TypeError, Exception, ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate; escapes args, bufsize, executable, stdin, stdout, stderr, cwd, pass_fds, umask, process_group, encoding, errors
+  def _reader(raw: FileIO, bufsize: int) -> TextIOWrapper: may raise ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes raw, bufsize
+  def text_mode() -> bool: noalloc
+  def universal_newlines() -> bool: noalloc
+  def __enter__() -> Popen[str]: noalloc; escapes self
+  def __exit__(exc_type: type[BaseException] | None, value: BaseException | None, traceback: Any) -> None: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, subprocess.TimeoutExpired; may allocate
+  def _text(parts: list[bytes]) -> str: may raise ValueError, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, ZeroDivisionError; may allocate; escapes parts
+  def communicate(input: str | None, timeout: float | None) -> tuple[str, str]: may raise ValueError, AttributeError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, ZeroDivisionError, subprocess.TimeoutExpired; may allocate; escapes input, timeout
+def _command(args: PathLike | list[str] | str, shell: bool) -> list[str] | str: may raise TypeError; noalloc; escapes args
+def _snk_new_Popen(args: PathLike | list[str] | str, bufsize: int, executable: PathLike | str | None, stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None, preexec_fn: int | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, universal_newlines: bool | None, startupinfo: int | None, creationflags: int, restore_signals: bool, start_new_session: bool, pass_fds: list[int] | None, text: bool | None, encoding: str | None, errors: str | None, user: int | None, group: int | None, extra_groups: int | None, umask: int, pipesize: int, process_group: int | None) -> Popen[bytes] | Popen[str]: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate; escapes args, bufsize, executable, stdin, stdout, stderr, cwd, universal_newlines, pass_fds, text, encoding, errors, umask, process_group
+def call(args: PathLike | list[str] | str, bufsize: int, executable: PathLike | str | None, stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None, preexec_fn: int | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, universal_newlines: bool | None, startupinfo: int | None, creationflags: int, restore_signals: bool, start_new_session: bool, pass_fds: list[int] | None, timeout: float | None, text: bool | None, encoding: str | None, errors: str | None, user: int | None, group: int | None, extra_groups: int | None, umask: int, pipesize: int, process_group: int | None) -> int: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, BaseException, AttributeError, OverflowError, subprocess.TimeoutExpired, IndexError, RuntimeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes args, bufsize, executable, stdin, stdout, stderr, cwd, universal_newlines, pass_fds, timeout, text, umask, process_group
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 7f39857f96887ed3bb167412d6aadbfe

@@ -29,8 +29,7 @@ void Flag::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->on);
 }
 
-const snakehead::GcType Flag::gc_type{sizeof(Flag), &snakehead::trace_object<Flag>, nullptr, false,
-                                      0, &Flag::descriptor};
+const snakehead::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
 const snakehead::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Flag"),
                                              snakehead::Kind::Class, 0,

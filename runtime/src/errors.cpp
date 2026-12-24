@@ -23,7 +23,6 @@
 #include <climits>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -293,18 +292,15 @@ void report_fatal(Fatal kind, const char* text, const char* more)
 {
     ctx().stopped = kind;
     snakehead::gc::set_constructing(nullptr);
-    std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::fatal_event(fatal_kind_name(kind), text);
 #endif
-    std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
-    if (more != nullptr)
-        std::fputs(more, stderr);
-    else
-        std::fputs(fatal_frames().c_str(), stderr);
-    std::fflush(stderr);
+    // (piece by piece, as there may be no memory to put them together)
+    for (const char* part : {"Fatal error: ", fatal_kind_name(kind), "\n", text, "\n"})
+        detail::write_report(part, true);
+    detail::write_report(more != nullptr ? std::string_view(more) : std::string_view(fatal_frames()), true);
 }
 
 // The generators and coroutines a jump to r leaves (their next() under way): finished, as an
@@ -375,8 +371,7 @@ void detail::stop_again(Fatal kind)
 
 void fatal_exit(Fatal kind)
 {
-    std::fflush(stdout);
-    std::fflush(stderr);
+    detail::flush_last();
     (void)kind;   // every kind ends with status 1, as an uncaught exception
     std::_Exit(1);
 }
@@ -647,7 +642,11 @@ BaseException* fault_exception() { return ctx().fault_object; }
 std::string any_repr_text(const Any& a);
 static std::atomic<DynamicReprFn> dyn_repr_hook{nullptr};
 static thread_local bool without_dynamic_repr = false;
-void set_dynamic_repr(DynamicReprFn f) { dyn_repr_hook.store(f, std::memory_order_relaxed); }
+void set_dynamic_repr(DynamicReprFn f)
+{
+    link_argument_texts();
+    dyn_repr_hook.store(f, std::memory_order_relaxed);
+}
 std::string any_repr_alone(const Any& a)
 {
     without_dynamic_repr = true;
@@ -656,6 +655,7 @@ std::string any_repr_alone(const Any& a)
     return text;
 }
 std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
+std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -970,6 +970,7 @@ const ListObject<Any>* os_error_values(const BaseException* e) { return static_c
 
 void os_error_of_args(BaseException* e, const tuple_of<Any>& args)
 {
+    link_argument_texts();
     const std::size_t n = static_cast<std::size_t>(args.size().value());
     Any code = args.unchecked(0);
     const bool named = n > 2 && !args.unchecked(2).is_none();
@@ -1074,7 +1075,50 @@ Int os_error_winerror(const BaseException* e)
 namespace {
 
 // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
+#if defined(SNAKEHEAD_MCU)
+bool any_str_into(std::string& out, const BaseException* e);
+bool key_str_into(std::string& out, const BaseException* e)
+{
+    out += repr(unbox_str(arg_at(e, 0))).view();
+    return true;
+}
+bool (*argument_text)(std::string& out, const BaseException* e) = nullptr;
+bool (*key_text)(std::string& out, const BaseException* e) = nullptr;
+
+// (any.hpp, link_argument_texts) A str, nothing, and the key of a dict's KeyError, whose text was
+// made with it, by themselves; the rest where the program has it
 bool exception_str_into(std::string& out, const BaseException* e)
+{
+    if (argument_text != nullptr)
+        return argument_text(out, e);
+    const std::size_t n = args_size(e);
+    if (n == 0)
+        return true;
+    const bool text = n == 1 && any_is_str(arg_at(e, 0));
+    if (!is_instance(e, &KeyError::descriptor)) {
+        if (text) {
+            out += unbox_str(arg_at(e, 0)).view();
+            return true;
+        }
+    } else if (const auto* kept = static_cast<const StrObject*>(e->fault_text_); kept != nullptr && e->fault_kind_ == FaultKind::KeyError) {
+        if (unmade_text(kept)) {   // (only a key with an int of too many digits has no text here)
+            char why[160];
+            const std::size_t size = detail::message(why, "Exceeds the limit (", snk_int_max_str_digits,
+                                                     " digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit");
+            fault_message(FaultKind::ValueError, why, size);   // (a jump, as to_text(Int)'s)
+        }
+        out.append(kept->data(), static_cast<std::size_t>(kept->size));
+        return true;
+    } else if (text && key_text != nullptr) {
+        return key_text(out, e);
+    }
+    fatal(Fatal::host_contract, "an exception's args are of a kind the runtime was not told of (link_argument_texts)");
+}
+
+bool any_str_into(std::string& out, const BaseException* e)
+#else
+bool exception_str_into(std::string& out, const BaseException* e)
+#endif
 {
     // OSError.__str__: its file names are not in its args
     if (e->os_error_ != nullptr) {
@@ -1123,6 +1167,17 @@ bool exception_str_into(std::string& out, const BaseException* e)
 }
 
 }  // namespace
+
+#if defined(SNAKEHEAD_MCU)
+std::string whole_exception_text(const BaseException* e, Fatal* stopped);   // report.cpp
+std::string (*whole_text_hook)(const BaseException* e, Fatal* stopped) = nullptr;
+void link_argument_texts()
+{
+    argument_text = any_str_into;
+    whole_text_hook = whole_exception_text;
+}
+void link_key_text() { key_text = key_str_into; }
+#endif
 
 str exception_str(const BaseException* e)
 {
@@ -1195,9 +1250,7 @@ int system_exit_status(const BaseException* e)
     // str(code): str(e) from args, which is str(arg) for one and str(args) for several (a class's
     // own __str__ is not CPython's choice here either)
     const str text = exception_str(e);
-    const std::string_view v = text.view();
-    std::fwrite(v.data(), 1, v.size(), stderr);
-    std::fputc('\n', stderr);
+    detail::write_report(text.text() + "\n");
     return 1;
 }
 
@@ -1219,6 +1272,15 @@ void detail::narrow_any_failed(const char* expected, const Any& a)
     }
     narrow_failed(expected, got);
 }
+
+#if defined(SNAKEHEAD_MCU)
+BaseException* detail::make_plain_exception(const GcType* type)
+{
+    BaseException* e = make<BaseException>();
+    e->type = type;
+    return e;
+}
+#endif
 
 BaseException* no_active_exception()
 {
@@ -1304,13 +1366,19 @@ void detail::stop_iteration_left(bool coroutine)
     c.handling = outer;
 }
 
-void raise_key_error(const Any& key)
+static void raise_key(const Any& key)
 {
     KeyError* e = make<KeyError>();
     tuple_of<Any> args;
     args.append(key);
     e->args_ = stored(e, static_cast<Object*>(args.object()));
     raise(e);
+}
+
+void raise_key_error(const Any& key)
+{
+    link_argument_texts();
+    raise_key(key);
 }
 
 const char* kind_name(FaultKind kind)
@@ -1693,7 +1761,7 @@ void fault_stage(const char* text, std::size_t size)
     staged_text.assign(text, size);
 }
 
-void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out)
+void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out, BaseException** left)
 {
 #if defined(__EMSCRIPTEN__)
     HolderFrame snk_holder_frame_;   // (the macro's: as a module, the runtime's sources have none)
@@ -1706,6 +1774,13 @@ void report_text(void (*make)(const void* from, std::string& out), const void* f
         pop_recovery(&r);
     } else if (!detail::fault_to_pending()) {
         refault();
+    }
+    if (left != nullptr) {
+        *left = ctx().raised;
+        if (*left != nullptr && !is_instance(*left, &Exception::descriptor))
+            onward_if_raised();
+        ctx().raised = nullptr;
+        return;
     }
     if (raised()) {
         ctx().raised = nullptr;
@@ -1725,7 +1800,10 @@ void fault_staged_args(FaultKind kind, Object* args)
 
 void raise_missing_key(const char* key)
 {
-    raise_key_error(box(str{std::string_view(key)}));
+#if defined(SNAKEHEAD_MCU)
+    link_key_text();
+#endif
+    raise_key(box(str{std::string_view(key)}));
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
@@ -2027,7 +2105,11 @@ thread_local StackBounds stack_bounds;
 void list_thread() {}
 void reach_threads() {}
 #else
+#if defined(__MINGW32__)   // (its library's mutex has no constexpr constructor)
+snakehead::os::mutex listed_lock;
+#else
 constinit snakehead::os::mutex listed_lock;
+#endif
 constinit struct Listed* listed = nullptr;
 struct Listed {
     Context* context = nullptr;   // null: not in the list
@@ -2303,6 +2385,14 @@ std::string any_repr_text(const Any& a)
     return out;
 }
 
+std::string any_object_str(const Any& a)
+{
+    std::string out;
+    if (object_text_into(out, a, true) == 0)
+        any_repr_into(out, a);
+    return out;
+}
+
 }  // namespace snakehead
 
 // The host's C API (snakehead/host.h).
@@ -2344,42 +2434,52 @@ constexpr NamedClass named_classes[] = {
 };
 #undef SNAKEHEAD_NAMED
 
-}  // namespace
-
-extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
+void host_fault_of(snakehead::BaseException* (*make)(), const char* text, std::size_t size)
 {
     snakehead::Context& c = snakehead::ctx();
+#if defined(SNAKEHEAD_MCU)
+    snakehead::link_key_text();   // (it may name KeyError)
+#endif
     snakehead::expect_no_host_fault(c);
-    c.host_fault_make = &make_named<snakehead::RuntimeError>;
-    for (const NamedClass& n : named_classes)
-        if (std::strcmp(n.name, kind) == 0)
-            c.host_fault_make = n.make;
+    c.host_fault_make = make;
     snakehead::host_text.assign(text, size);
     c.host_raised = nullptr;
     c.host_fault = true;
 }
 
+}  // namespace
+
+extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
+{
+    snakehead::BaseException* (*make)() = &make_named<snakehead::RuntimeError>;
+    for (const NamedClass& n : named_classes)
+        if (std::strcmp(n.name, kind) == 0)
+            make = n.make;
+    host_fault_of(make, text, size);
+}
+
 namespace snakehead::detail {
 
+// (each with its own class, not by its name: the table of names links every exception class, 13 KB)
 void host_arg_too_big()
 {
     static const char text[] = "int too big to convert";
     if (!ctx().host_fault)   // the first argument that does not convert
-        snakehead_host_fault("OverflowError", text, sizeof text - 1);
+        host_fault_of(&make_named<OverflowError>, text, sizeof text - 1);
 }
 
 void host_index_too_big()
 {
     static const char text[] = "cannot fit 'int' into an index-sized integer";
     if (!ctx().host_fault)
-        snakehead_host_fault("IndexError", text, sizeof text - 1);
+        host_fault_of(&make_named<IndexError>, text, sizeof text - 1);
 }
 
 void host_index_out_of_range()
 {
     static const char text[] = "list index out of range";
     if (!ctx().host_fault)   // (the container's len() may have raised)
-        snakehead_host_fault("IndexError", text, sizeof text - 1);
+        host_fault_of(&make_named<IndexError>, text, sizeof text - 1);
 }
 
 }  // namespace snakehead::detail

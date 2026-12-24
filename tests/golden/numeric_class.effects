@@ -1,0 +1,17 @@
+Vec.__init__: noraise; noalloc
+Vec.__add__: noraise; may allocate: line 14 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.__sub__: noraise; may allocate: line 17 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.__neg__: noraise; may allocate: line 20 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.scale: noraise; may allocate: line 23 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.dot: noraise; may allocate: line 26 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.twice: noraise; may allocate: line 29 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.move: noraise; may allocate: line 32 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.longer: noraise; may allocate: line 36 calls Vec.dot, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 26)
+Vec.__eq__: noraise; noalloc
+Vec.__repr__: noraise; may allocate: line 42 allocates a str
+Body.step: noraise; may allocate: line 52 calls Vec.move, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 32)
+Body.push: noraise; may allocate: line 55 calls Vec.scale, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 23)
+Grid.__init__: noraise; may allocate: line 60 allocates a Vec object (it escapes: stored in a literal at line 60)
+total: noraise; may allocate: line 66 calls Vec.__add__, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 14)
+$init: may raise IndexError; may allocate: line 70 allocates a Vec object (it escapes: stored in a literal at line 70)
+$start: may raise IndexError; may allocate: line 70 calls $init, which allocates a Vec object (it escapes: stored in a literal at line 70) (line 70)

@@ -40,7 +40,7 @@ import sys
 from collections.abc import Iterator
 from typing import Any, Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["Struct", "calcsize", "error", "pack", "pack_into", "unpack", "unpack_from", "iter_unpack",
            "_exact", "_start", "_snapshot", "_into_start", "_multiple", "_count",

@@ -1,6 +1,6 @@
 # An operation that may leave 64 bits wraps: its result has no range, nor one bound of one (docs/design/integers.md 2.3).
 
-from snakehead import u64
+from snakehead.types import u64
 
 
 def one_bound(x: int) -> int:

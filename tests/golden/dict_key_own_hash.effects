@@ -1,0 +1,5 @@
+P.__hash__: noraise; noalloc
+V.__hash__: noraise; noalloc
+M.__hash__: noraise; noalloc
+$init: may raise KeyError; may allocate: line 32 allocates a P object (it escapes: passed to a built-in at line 32)
+$start: may raise KeyError; may allocate: line 32 calls $init, which allocates a P object (it escapes: passed to a built-in at line 32) (line 32)

@@ -34,9 +34,8 @@ from cpp_place import (
     unique_generator_locals,
 )
 from cpp_shape import Shape
-from effects import Effects
+from effects import FOLDING, Effects
 from escape import Escape
-from folding import Folding, Ints
 from hashed_keys import HashedClasses, HashedTypes
 from hidden import hidden, holds_operand, is_hidden, is_made
 from hir import Cls, Const, Expr, Func, Meth, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
@@ -121,7 +120,7 @@ class CppPrinter:
         self.out.append(f"locals of {key}")
         self.out.append(f"  mentions {ids(every)}")
         self.out.append(f"  given {ids(given)}")
-        place = Place(Ranges(Ints()), self.p.enums, given, generator, body)
+        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body)
         place.run()
         for i in sorted(place.decisions):
             kind, at = place.decisions[i]
@@ -301,7 +300,7 @@ class Asked:
         self.fields()
         for m in self.p.modules:
             self.module(m)
-        for w in MayDiffer(self.r.effects, Folding(Ints()), {}).run():
+        for w in MayDiffer(self.r.effects, FOLDING, {}).run():
             place = f"{w.file.split('/')[-1]}:{w.line}:{w.col}"
             self.out.append(f"warning {place} [{w.once}] {w.what}; {w.hint}: fine\n")
         self.hashed()
@@ -342,7 +341,7 @@ class Claimed:
     def __init__(self, p: Program) -> None:
         Unset(p).run()
         effects = Effects(p)
-        effects.run()
+        effects.find()
         escape = Escape(effects)
         escape.run()
         # (the document has no ends of the places: no text of the source is quoted)

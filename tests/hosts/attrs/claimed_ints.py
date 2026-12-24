@@ -3,7 +3,7 @@ the OverflowError of the call, tested for on its line. A @noraise function of th
 gives it only ints that fit: constants, those its ranges show to, or in a try."""
 from shapes import Counter, counter
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

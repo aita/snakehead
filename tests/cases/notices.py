@@ -5,7 +5,7 @@ program; under CPython, the copy beside the snakehead package. A program without
 the same text both ways.
 """
 
-from snakehead import third_party_notices
+from snakehead.runtime import third_party_notices
 
 
 def main() -> None:

@@ -3,7 +3,7 @@ by review), each a small function; the comments name what went wrong."""
 from collections.abc import Callable, Iterator
 from types import TracebackType
 
-from snakehead import f32
+from snakehead.types import f32
 
 
 class Stop(Exception):

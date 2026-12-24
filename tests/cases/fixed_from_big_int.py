@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # u64(n), i32(n) and the others of an int past 64 bits: its low bits; and what they compute.
-from snakehead import i8, i16, i32, i64, u8, u16, u32, u64
+from snakehead.types import i8, i16, i32, i64, u8, u16, u32, u64
 
 
 def f(k: int, v: int) -> str:

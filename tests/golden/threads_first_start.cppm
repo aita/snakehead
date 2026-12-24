@@ -114,10 +114,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, EITHER);
     snakehead::trace(snk_h_tracer, TABLE);
     snakehead::trace(snk_h_tracer, ADD);
-    snakehead::trace(snk_h_tracer, COUNT);
-    snakehead::trace(snk_h_tracer, TEXT_);
     snakehead::trace(snk_h_tracer, BIG);
     snakehead::trace(snk_h_tracer, LATER);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, COUNT);
+    snakehead::trace(snk_h_tracer, TEXT_);
 }
 
 // threads_first_start.py's top, which the initialisation runs.

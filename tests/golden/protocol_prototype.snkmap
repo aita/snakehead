@@ -19,7 +19,7 @@ f 21 37 23 __init__
 55 30 return n * 2
 59 32 def label(self) -> str:
 61 33 return "car"
-74 36 def main() -> None:
-87 37 t = Trip(Car(), Car())
-92 38 print(t.length, t.text)
-f 75 95 36 main
+73 36 def main() -> None:
+86 37 t = Trip(Car(), Car())
+91 38 print(t.length, t.text)
+f 74 94 36 main

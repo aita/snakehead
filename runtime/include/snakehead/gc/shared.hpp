@@ -154,8 +154,11 @@ SNAKEHEAD_GC_INLINE bool nothing_shared(std::uint16_t entry) noexcept
  * fast path is the store entry's: a page of the current heap with no promoted
  * object in it. Memory outside every heap (null, a stack, a static) is not
  * shared. */
-SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
+SNAKEHEAD_GC_INLINE bool shared_at([[maybe_unused]] const void *p) noexcept
 {
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;  /* (a program of one thread, which shares nothing: detail::start() is a fatal error) */
+#endif
     const std::uint16_t e = detail::entry_of(p);
     if (detail::nothing_shared(e)) [[likely]]
         return false;
@@ -163,11 +166,15 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
 }
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 /* The same of an object by its address (not null): its header's bit answers. True also of one that was shared
- * and is its region's again: lock_byte() then gives none, and to publish what it is given does no harm. */
+ * and is its region's again: the lock that lock_byte() then gives is one that nobody else takes, and to publish what
+ * is stored there does no harm. */
 template <class T>
     requires std::is_base_of_v<Object, T>
-SNAKEHEAD_GC_INLINE bool shared_at(const T *o) noexcept
+SNAKEHEAD_GC_INLINE bool shared_at([[maybe_unused]] const T *o) noexcept
 {
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;
+#endif
     return static_cast<const Object *>(o)->type.may_be_shared();
 }
 #endif
@@ -537,7 +544,8 @@ struct Region {
  * The trace of a shared object holds its lock byte (below), as an operation on it
  * does, so it sees no change half made. A byte that is held is not waited for: the
  * object is tried again. A long array (Type::trace_range) is traced in
- * pieces, the byte let go between them: a change in between shades the rest first. */
+ * pieces, the byte let go between them: a change in between that moves elements, or takes
+ * some out, asks how far the trace is (shared_mark_reached()). */
 void shared_mark_begin(Region *regions) noexcept;
 /* Up to `objects` objects traced, `marks` references marked. True when nothing is
  * left to trace for now. */
@@ -554,17 +562,32 @@ bool region_owes_mark(const Heap &heap) noexcept;
  * program's but its constants): no cycle waits for it. */
 inline void set_apart(Heap &heap) noexcept { heap.state.apart = true; }
 
-inline bool shared_mark_under_way() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
+inline bool shared_mark_under_way() noexcept
+{
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;
+#else
+    return detail::shared_marking.load(std::memory_order_relaxed);
+#endif
+}
 
 /* The barriers of changes to a shared object while shared_mark_under_way() (a flag that
  * changes only while every thread is stopped). before_change(p): the object p
  * points into, whose lock byte the caller holds, is about to change otherwise than
  * by a store of one word. shade_overwritten(o): o was overwritten in a field. */
 void before_change(const void *p) noexcept;
-/* Of a change that only adds, or that replaces or removes values it shades itself
- * (shade_overwritten()): nothing, unless it moves an array's elements. Then this, called before
- * they move: an array whose trace is partway is traced to its end first. */
-void before_shift(const void *p) noexcept;
+/* A change that only adds, or that replaces or removes values it shades itself (shade_overwritten()), needs
+ * nothing of this unless it moves an array's elements, and then less than all of it (as for the heap's own
+ * mark: mark_goes_on_from(), mark_again()). shared_mark_reached(p): how far the cycle's trace of the object is, whose lock is held: the
+ * elements before that place were shaded (0: none yet, trace_done: all). Elements that move down over it, and
+ * the ones after it that go out, are the caller's to shade. shared_mark_again(p): before the
+ * elements change places, with none added or taken out. */
+std::size_t shared_mark_reached(const void *p) noexcept;
+void shared_mark_again(const void *p) noexcept;
+/* o, an object of the current heap that no other thread has and that refers to nothing but shared objects,
+ * is shared from here on, with no look at what it refers to: many values taken out of a shared
+ * object go into one that is made for them, which the cycle under way then traces in pieces. */
+void publish_whole(const Object *o) noexcept;
 void shade_overwritten(const Object *o, void *data = nullptr) noexcept;  /* (a Tracer::VisitFn) */
 
 /* Whether a shared cycle is due: as much was promoted since the last one as was
@@ -631,6 +654,12 @@ using LockWakeFn = void (*)(std::atomic<LockWord> &byte) noexcept;
 void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;
 
 namespace detail {
+/* The lock of an object whose type has it in the object itself. */
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> *own_lock(const Object *o) noexcept
+{
+    static_assert(sizeof(Object) % alignof(std::atomic<LockWord>) == 0);
+    return reinterpret_cast<std::atomic<LockWord> *>(reinterpret_cast<std::uintptr_t>(o) + sizeof(Object));
+}
 std::atomic<LockWord> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
 }  // namespace detail
 
@@ -648,6 +677,8 @@ SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const T *o) noexcept
 {
     if (!shared_at(o)) [[likely]]
         return nullptr;
+    if constexpr (requires { o->lock_word; })
+        return &o->lock_word;  /* (Type::own_lock) */
     /* (the lock of its cell, from its page's Bits, whose first member the locks are: shared.inc) */
     const std::uintptr_t a = reinterpret_cast<std::uintptr_t>(static_cast<const Object *>(o));
     const auto *pg = reinterpret_cast<const detail::PageHeader *>(a & ~std::uintptr_t{page_size - 1});

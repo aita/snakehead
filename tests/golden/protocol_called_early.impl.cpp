@@ -27,8 +27,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 
 void Before::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Before::gc_type{sizeof(Before), &snakehead::trace_object<Before>, nullptr,
-                                        false, 0, &Before::descriptor};
+const snakehead::GcType Before::gc_type{sizeof(Before), nullptr, nullptr, false, 0,
+                                        &Before::descriptor};
 const snakehead::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Before"),
                                                snakehead::Kind::Class, 0,
@@ -74,8 +74,8 @@ snakehead::Int After::held()
 
 void After::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType After::gc_type{sizeof(After), &snakehead::trace_object<After>, nullptr,
-                                       false, 0, &After::descriptor};
+const snakehead::GcType After::gc_type{sizeof(After), nullptr, nullptr, false, 0,
+                                       &After::descriptor};
 const snakehead::Descriptor After::descriptor{"After", nullptr, &After::gc_type, "__main__",
                                               snakehead::type_id("__main__", "After"),
                                               snakehead::Kind::Class, 0,

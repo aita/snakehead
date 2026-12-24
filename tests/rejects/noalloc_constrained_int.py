@@ -1,5 +1,5 @@
 # error: 7:5: total is claimed @noalloc (line 5), but this makes an int that has no range where T is int, which may be a big int, which allocates
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

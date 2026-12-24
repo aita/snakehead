@@ -371,8 +371,8 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "_
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -389,8 +389,8 @@ void Sq::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Sq::gc_type{sizeof(Sq), &snakehead::trace_object<Sq>,
-                                    Shape::gc_type.finalize, false, 0, &Sq::descriptor};
+const snakehead::GcType Sq::gc_type{sizeof(Sq), nullptr, Shape::gc_type.finalize, false, 0,
+                                    &Sq::descriptor};
 const snakehead::Descriptor Sq::descriptor{"Sq", &Shape::descriptor, &Sq::gc_type, "__main__",
                                            snakehead::type_id("__main__", "Sq"),
                                            snakehead::Kind::Class, 0,

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # mypy: disable-error-code="empty-body"
-"""The heap and its collector, as a program sees them: `from snakehead import heap_info, collect_for`
+"""The heap and its collector, as a program sees them: `from snakehead.runtime import heap_info, collect_for`
 (the compiler reads that import as one of this module; cpython-compat has the CPython side)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["HeapInfo", "collect_for", "heap_info"]
 

@@ -1292,7 +1292,7 @@ void snk_h_top()
                             snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray()));
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_twice::LOCK,
-                            snakehead::stored_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
+                            snakehead::stored_own_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
     snakehead::store_global(::snk::threads_twice::SHARES,
                             snakehead::stored_global<snakehead::list<snakehead::dict<Key*,
                             Value*>>>(snakehead::list<snakehead::dict<Key*, Value*>>()));
@@ -1314,6 +1314,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

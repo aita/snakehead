@@ -88,8 +88,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 
 void Broken::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Broken::gc_type{sizeof(Broken), &snakehead::trace_object<Broken>, nullptr,
-                                        false, 0, &Broken::descriptor};
+const snakehead::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0,
+                                        &Broken::descriptor};
 const snakehead::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Broken"),
                                                snakehead::Kind::Class, 0,

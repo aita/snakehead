@@ -8,6 +8,27 @@ file dynamic_exit.cppm dynamic_exit.py
 94 108 class Nones:
 109 128 class Keep:
 135 59 def gen(m: W):
+g 201
+202 59 def gen(m: W):
+g 213
+g 214
+g 215
+216 59 def gen(m: W):
+g 224
+225 59 def gen(m: W):
+g 233
+g 234
+235 59 def gen(m: W):
+g 242
+g 243
+244 59 def gen(m: W):
+g 251
+g 252
+253 59 def gen(m: W):
+g 263
+g 264
+g 265
+266 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 22 5 def __bool__(self):
 27 6 print("asked")

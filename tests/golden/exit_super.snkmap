@@ -15,84 +15,84 @@ file exit_super.impl.cpp exit_super.py
 32 12 print("A", a is None, isinstance(b, ValueError), c is None)
 34 13 return isinstance(b, KeyError)
 f 25 35 11 __exit__
-47 17 def __exit__(self, a: object, b: object, c: object) -> bool:
-56 18 print("B", b is None)
-58 19 return super().__exit__(a, b, c)
-f 49 61 17 __exit__
-76 23 def __enter__(self) -> None:
-79 26 def __exit__(
-85 32 print("C", b)
-87 33 return isinstance(b, KeyError)
-f 80 88 26 __exit__
-100 37 def __exit__(
-107 43 super().__exit__(None, None, None)
-110 44 print("F", a is None, c is None)
-113 45 return super().__exit__(a, b, c)
-f 102 116 37 __exit__
-131 49 def __exit__(self, a: object, b: object, c: object) -> bool:
-146 50 if isinstance(b, ValueError):
-149 51 print("D", b)
-158 52 super().__exit__(a, b, c)
-165 53 r = super().__exit__(a, KeyError(1), c)
-170 54 with A():
-177 55 r = super().__exit__(None, None, c) or r
-l 174 180
-182 54 with A():
-183 56 return r
-f 133 184 49 __exit__
-199 60 def __exit__(self, a: object, b: object, c: object) -> bool:
-205 61 print("E")
-206 62 return True
-f 201 207 60 __exit__
-222 66 def __enter__(self) -> None:
-225 69 def __exit__(
-231 75 print("Typed", b)
-f 226 234 69 __exit__
-246 86 def close(self) -> None:
-252 87 super().__exit__(None, None, None)
-256 88 super().__exit__(ValueError, ValueError(5), made("tb"))
-f 247 265 86 close
-282 92 def close(self) -> bool:
-287 93 super().__exit__(None, None, None)
-291 94 return super().__exit__(KeyError, KeyError(6), None)
-f 283 297 92 close
-316 78 def made(text: str) -> TracebackType | None:
-321 79 print("made", text)
-322 80 return None
-f 317 323 78 made
-326 97 def f(m: A, e: Exception | None) -> None:
-334 98 try:
-337 99 with m:
-339 100 if e is not None:
-341 101 raise e
-l 337 343
-344 99 with m:
-l 335 345
-347 103 print("out", x)
-l 346 349
-350 98 try:
-f 327 351 97 f
-354 106 def g(m: C) -> None:
-361 107 try:
-364 108 with m:
-367 109 raise ValueError(3)
-l 364 369
-370 108 with m:
-l 362 371
-373 111 print("out", x)
-l 372 375
-376 107 try:
-f 355 377 106 g
-380 114 g(C())
-401 115 g(F())
-404 116 ms: list[A] = [A(), B(), D(), E()]
-408 117 for m in ms:
-417 118 f(m, None)
-419 119 f(m, ValueError(1))
-422 120 f(m, KeyError(2))
-427 121 Closing().close()
-431 122 print(ClosingObjects().close())
-436 123 with Closing():
-l 440 441
-f 381 444 1 <module>
-447 114 g(C())
+46 17 def __exit__(self, a: object, b: object, c: object) -> bool:
+55 18 print("B", b is None)
+57 19 return super().__exit__(a, b, c)
+f 48 60 17 __exit__
+75 23 def __enter__(self) -> None:
+78 26 def __exit__(
+84 32 print("C", b)
+86 33 return isinstance(b, KeyError)
+f 79 87 26 __exit__
+98 37 def __exit__(
+105 43 super().__exit__(None, None, None)
+108 44 print("F", a is None, c is None)
+111 45 return super().__exit__(a, b, c)
+f 100 114 37 __exit__
+129 49 def __exit__(self, a: object, b: object, c: object) -> bool:
+144 50 if isinstance(b, ValueError):
+147 51 print("D", b)
+156 52 super().__exit__(a, b, c)
+163 53 r = super().__exit__(a, KeyError(1), c)
+168 54 with A():
+175 55 r = super().__exit__(None, None, c) or r
+l 172 178
+180 54 with A():
+181 56 return r
+f 131 182 49 __exit__
+197 60 def __exit__(self, a: object, b: object, c: object) -> bool:
+203 61 print("E")
+204 62 return True
+f 199 205 60 __exit__
+220 66 def __enter__(self) -> None:
+223 69 def __exit__(
+229 75 print("Typed", b)
+f 224 232 69 __exit__
+244 86 def close(self) -> None:
+250 87 super().__exit__(None, None, None)
+254 88 super().__exit__(ValueError, ValueError(5), made("tb"))
+f 245 263 86 close
+280 92 def close(self) -> bool:
+285 93 super().__exit__(None, None, None)
+289 94 return super().__exit__(KeyError, KeyError(6), None)
+f 281 295 92 close
+313 78 def made(text: str) -> TracebackType | None:
+318 79 print("made", text)
+319 80 return None
+f 314 320 78 made
+323 97 def f(m: A, e: Exception | None) -> None:
+331 98 try:
+334 99 with m:
+336 100 if e is not None:
+338 101 raise e
+l 334 340
+341 99 with m:
+l 332 342
+344 103 print("out", x)
+l 343 346
+347 98 try:
+f 324 348 97 f
+351 106 def g(m: C) -> None:
+358 107 try:
+361 108 with m:
+364 109 raise ValueError(3)
+l 361 366
+367 108 with m:
+l 359 368
+370 111 print("out", x)
+l 369 372
+373 107 try:
+f 352 374 106 g
+377 114 g(C())
+398 115 g(F())
+401 116 ms: list[A] = [A(), B(), D(), E()]
+405 117 for m in ms:
+414 118 f(m, None)
+416 119 f(m, ValueError(1))
+419 120 f(m, KeyError(2))
+424 121 Closing().close()
+428 122 print(ClosingObjects().close())
+433 123 with Closing():
+l 437 438
+f 378 441 1 <module>
+444 114 g(C())

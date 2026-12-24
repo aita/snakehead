@@ -19,8 +19,8 @@ namespace snk::decorators_exit {
 
 void Plain::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
+const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
+                                       &Plain::descriptor};
 const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Plain"),
                                               snakehead::Kind::Class, 0,
@@ -44,8 +44,7 @@ SNK_SMALL bool One::exit_(snakehead::BaseException* exc_given)
 
 void One::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType One::gc_type{sizeof(One), &snakehead::trace_object<One>, nullptr, false, 0,
-                                     &One::descriptor};
+const snakehead::GcType One::gc_type{sizeof(One), nullptr, nullptr, false, 0, &One::descriptor};
 const snakehead::Descriptor One::descriptor{"One", nullptr, &One::gc_type, "__main__",
                                             snakehead::type_id("__main__", "One"),
                                             snakehead::Kind::Class, 0,
@@ -102,8 +101,8 @@ SNK_SMALL bool Logged::exit_(const snakehead::Descriptor* a_given,
 
 void Logged::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Logged::gc_type{sizeof(Logged), &snakehead::trace_object<Logged>, nullptr,
-                                        false, 0, &Logged::descriptor};
+const snakehead::GcType Logged::gc_type{sizeof(Logged), nullptr, nullptr, false, 0,
+                                        &Logged::descriptor};
 const snakehead::Descriptor Logged::descriptor{"Logged", nullptr, &Logged::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Logged"),
                                                snakehead::Kind::Class, 0,
@@ -170,8 +169,8 @@ SNK_SMALL bool Typed::exit_(const snakehead::Descriptor* a, snakehead::BaseExcep
 
 void Typed::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Typed::gc_type{sizeof(Typed), &snakehead::trace_object<Typed>, nullptr,
-                                       false, 0, &Typed::descriptor};
+const snakehead::GcType Typed::gc_type{sizeof(Typed), nullptr, nullptr, false, 0,
+                                       &Typed::descriptor};
 const snakehead::Descriptor Typed::descriptor{"Typed", nullptr, &Typed::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Typed"),
                                               snakehead::Kind::Class, 0,

@@ -1,4 +1,4 @@
-# error: 6:11: a slice of a Pads is not supported yet
+# error: 6:16: a slice of a Pads: its __getitem__ takes no slice
 from pads import Pads
 
 

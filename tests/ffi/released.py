@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 from _tiny_structs import ffi, lib
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

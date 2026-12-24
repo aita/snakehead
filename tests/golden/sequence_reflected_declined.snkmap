@@ -9,46 +9,46 @@ file sequence_reflected_declined.impl.cpp sequence_reflected_declined.py
 26 7 return NotImplemented
 35 8 return other + "m"
 f 18 36 5 __radd__
-48 19 def __radd__(self, other: list[int]) -> int:
-56 20 if len(other) == 1:
-57 21 return NotImplemented
-66 22 return 5
-f 49 67 19 __radd__
-79 33 def __radd__(self, other: int) -> int:
-87 34 if other == 1:
-88 35 return NotImplemented
-97 36 return 5
-f 80 98 33 __radd__
-101 38 def __rmul__(self, other: str) -> int:
-109 39 if other == "x":
-110 40 return NotImplemented
-118 41 return 6
-f 102 119 38 __rmul__
-131 11 print("a" + M())
-160 12 try:
-164 13 print("s" + M())
-l 161 172
-174 15 print(e)
-l 173 176
-177 12 try:
-179 25 print([1, 2] + Tail())
-187 26 try:
-191 27 print([1] + Tail())
-l 188 198
-200 29 print(e)
-l 199 202
-203 26 try:
-204 44 try:
-208 45 print(1 + Num())
-l 205 215
-217 47 print(e)
-l 216 219
-220 44 try:
-221 48 try:
-225 49 print("x" * Num())
-l 222 232
-234 51 print(e)
-l 233 236
-237 48 try:
-f 132 238 1 <module>
-241 11 print("a" + M())
+47 19 def __radd__(self, other: list[int]) -> int:
+55 20 if len(other) == 1:
+56 21 return NotImplemented
+65 22 return 5
+f 48 66 19 __radd__
+77 33 def __radd__(self, other: int) -> int:
+85 34 if other == 1:
+86 35 return NotImplemented
+95 36 return 5
+f 78 96 33 __radd__
+99 38 def __rmul__(self, other: str) -> int:
+107 39 if other == "x":
+108 40 return NotImplemented
+116 41 return 6
+f 100 117 38 __rmul__
+128 11 print("a" + M())
+157 12 try:
+161 13 print("s" + M())
+l 158 169
+171 15 print(e)
+l 170 173
+174 12 try:
+176 25 print([1, 2] + Tail())
+184 26 try:
+188 27 print([1] + Tail())
+l 185 195
+197 29 print(e)
+l 196 199
+200 26 try:
+201 44 try:
+205 45 print(1 + Num())
+l 202 212
+214 47 print(e)
+l 213 216
+217 44 try:
+218 48 try:
+222 49 print("x" * Num())
+l 219 229
+231 51 print(e)
+l 230 233
+234 48 try:
+f 129 235 1 <module>
+238 11 print("a" + M())

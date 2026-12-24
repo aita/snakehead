@@ -4,25 +4,25 @@ file class_constants_unpacked.cppm class_constants_unpacked.py
 104 24 class E(C):
 file class_constants_unpacked.impl.cpp class_constants_unpacked.py
 22 14 class C:
-43 27 def both(self) -> int:
-48 28 return self.A * 10 + self.B
-f 44 49 27 both
-52 24 class E(C):
-76 6 def made() -> list[int]:
-81 7 print("made")
-83 8 return [1]
-f 77 84 6 made
-87 11 W = 4
-102 16 X = Y = 7
-103 19 [S, T] = [W, W + 1]
-106 20 L = M = made()
-114 21 U = V = N + X
-117 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
-129 37 print(E.A, E().B, E.X, E().both())
-143 38 C.L.append(2)
-144 39 print(C.M, E.L)
-147 40 C.X = 1
-148 41 print(C.X, C.Y, E.X)
-152 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-f 88 169 1 <module>
-172 11 W = 4
+42 27 def both(self) -> int:
+47 28 return self.A * 10 + self.B
+f 43 48 27 both
+51 24 class E(C):
+75 6 def made() -> list[int]:
+80 7 print("made")
+82 8 return [1]
+f 76 83 6 made
+86 11 W = 4
+101 16 X = Y = 7
+102 19 [S, T] = [W, W + 1]
+105 20 L = M = made()
+113 21 U = V = N + X
+116 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
+128 37 print(E.A, E().B, E.X, E().both())
+142 38 C.L.append(2)
+143 39 print(C.M, E.L)
+146 40 C.X = 1
+147 41 print(C.X, C.Y, E.X)
+151 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
+f 87 168 1 <module>
+171 11 W = 4

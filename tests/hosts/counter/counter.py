@@ -1,5 +1,5 @@
 """The counter host under CPython: the same API as counter.hpp."""
-from snakehead import f32
+from snakehead.types import f32
 
 _total = 0
 

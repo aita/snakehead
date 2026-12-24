@@ -165,7 +165,7 @@ void main()
                                                                                           {"kind", snakehead::type_form("type[__main__.Shape]")},
                                                                                           {"mode", snakehead::type_form("typing.Literal['a', 'b']")},
                                                                                           {"pair", snakehead::type_form("tuple[int, str]")},
-                                                                                          {"small", snakehead::type_form("<class 'snakehead.i32'>")},
+                                                                                          {"small", snakehead::type_form("<class 'snakehead.types.i32'>")},
                                                                                           {"note", &snakehead::int_type},
                                                                                           {"opt", snakehead::type_form("int | None")},
                                                                                           {"either", snakehead::type_form("int | str")},

@@ -110,8 +110,7 @@ snakehead::Int Base::size()
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"bases.Base", nullptr, &Base::gc_type, "bases",
                                              snakehead::type_id("bases", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -149,8 +148,7 @@ snakehead::list<snakehead::str> T::names()
 
 void T::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType T::gc_type{sizeof(T), &snakehead::trace_object<T>, nullptr, false, 0,
-                                   &T::descriptor};
+const snakehead::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
 const snakehead::Descriptor T::descriptor{"bases.T", nullptr, &T::gc_type, "bases",
                                           snakehead::type_id("bases", "T"), snakehead::Kind::Class,
                                           0, snakehead::object_offset_of<T>};
@@ -231,8 +229,8 @@ void U::trace_fields(snakehead::Tracer& t) const
     T::trace_fields(t);
 }
 
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, T::gc_type.finalize,
-                                   false, 0, &U::descriptor};
+const snakehead::GcType U::gc_type{sizeof(U), nullptr, T::gc_type.finalize, false, 0,
+                                   &U::descriptor};
 const snakehead::Descriptor U::descriptor{"bases.U", &T::descriptor, &U::gc_type, "bases",
                                           snakehead::type_id("bases", "U"), snakehead::Kind::Class,
                                           0, snakehead::object_offset_of<U>, 1,

@@ -19,19 +19,19 @@ g 21
 66 29 self.pos += self.vel * 2.0
 69 30 self.vel *= 0.5
 f 62 72 28 step
-88 33 def main() -> None:
-96 34 a = Vec(1.0, 2.0)
-98 35 same = a
-100 36 a += Vec(3.0, 4.0)
-102 37 a -= Vec(0.5, 0.5)
-104 38 a *= 2.0
-106 39 print(a, same)
-112 40 b = Body()
-115 41 for _ in range(3):
-119 42 b.step()
-123 43 print(b.pos, b.vel)
-126 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-128 45 vs[1] += vs[0]
-135 46 print(vs)
-139 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 89 144 33 main
+87 33 def main() -> None:
+95 34 a = Vec(1.0, 2.0)
+97 35 same = a
+99 36 a += Vec(3.0, 4.0)
+101 37 a -= Vec(0.5, 0.5)
+103 38 a *= 2.0
+105 39 print(a, same)
+111 40 b = Body()
+114 41 for _ in range(3):
+118 42 b.step()
+122 43 print(b.pos, b.vel)
+125 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+127 45 vs[1] += vs[0]
+134 46 print(vs)
+138 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 88 143 33 main

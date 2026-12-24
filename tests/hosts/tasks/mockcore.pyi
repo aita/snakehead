@@ -2,7 +2,7 @@
 from collections.abc import Coroutine, Generator
 from typing import Final
 
-from snakehead import allocates, cpp, reenters, virtual
+from snakehead.pragma import allocates, cpp, reenters, virtual
 
 __cpp_module__: Final = "mockcore"
 

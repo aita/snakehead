@@ -5,7 +5,7 @@
 objects; a field of type Any; snakehead.narrow()'s TypeError."""
 from typing import Any
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Point:

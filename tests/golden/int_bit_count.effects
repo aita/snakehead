@@ -1,0 +1,3 @@
+main: noraise; may allocate: line 7 may make an int outside the small range ([-37037036703703703670369, 37037036703703703670369]), a big int, which allocates
+$init: noraise; may allocate: line 9 calls main, which may make an int outside the small range ([-37037036703703703670369, 37037036703703703670369]), a big int, which allocates (line 7)
+$start: noraise; may allocate: line 9 calls $init, which calls main, which may make an int outside the small range ([-37037036703703703670369, 37037036703703703670369]), a big int, which allocates (line 7)

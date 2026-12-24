@@ -111,8 +111,8 @@ SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
 
 void Guard::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Guard::gc_type{sizeof(Guard), &snakehead::trace_object<Guard>, nullptr,
-                                       false, 0, &Guard::descriptor};
+const snakehead::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0,
+                                       &Guard::descriptor};
 const snakehead::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Guard"),
                                               snakehead::Kind::Class, 0,

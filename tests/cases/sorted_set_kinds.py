@@ -1,7 +1,7 @@
 # sorted() of a set, of each kind of element that has an order here.
 from typing import Literal
 
-from snakehead import u8
+from snakehead.types import u8
 
 
 def main() -> None:

@@ -32,7 +32,8 @@ SNK_SMALL void Shape::init_(snakehead::Int side)
 // L22: @cache def area(self, times: int) -> int:
 SNK_SMALL snakehead::Int Shape::_cached_threads_cache_5_Shape_area(snakehead::Int times)
 {
-    return snakehead::own::mul<1>(snakehead::load(side) * snakehead::load(side), times);
+    snakehead::kept_t<decltype(side)> snk_kept_1 = snakehead::load(side);
+    return snakehead::own::mul<1>(snk_kept_1 * snk_kept_1, times);
 }
 
 // L22: cache def area(self, times: int) -> int:
@@ -392,7 +393,8 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
             snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::threads_cache::snk_h_cached_ShapeZd_area(3,
                                                                                                          s,
                                                                                                          snakehead::small(n));
-            if (snk_h_cached_ShapeZd_area_1 != snakehead::own::mul<1>(snakehead::load(s->side) * snakehead::load(s->side),
+            snakehead::kept_t<decltype(s->side)> snk_kept_1 = snakehead::load(s->side);
+            if (snk_h_cached_ShapeZd_area_1 != snakehead::own::mul<1>(snk_kept_1 * snk_kept_1,
                                                                       snakehead::small(n))) {
                 bad.append("area");
             }

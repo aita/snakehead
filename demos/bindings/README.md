@@ -19,7 +19,9 @@ python sqlite_build.py && python database.py   # under CPython, with cffi and a 
 python zlib_build.py && python squeeze.py
 ```
 
-## Written otherwise than a cffi user might
+## What ends C's objects
 
-`ffi.gc(db, lib.sqlite3_close)` is not supported yet ([docs/hosts.md](../../docs/hosts.md)): a
-connection is closed by the program (`with`), a statement in a `finally`.
+`ffi.gc(db, lib.sqlite3_close)`, `ffi.gc(statement, lib.sqlite3_finalize)` and `ffi.gc(stream,
+lib.deflateEnd)` name the function that ends each. A `with` calls it at its end; a connection that the
+program drops is closed by a later collection, or when the program ends
+([docs/hosts.md](../../docs/hosts.md)).

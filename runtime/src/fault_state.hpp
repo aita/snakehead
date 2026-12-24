@@ -35,6 +35,10 @@ std::string format_exception_text(const BaseException* e);
 // str(e) as the report writes it: the class's own __str__, or "<exception str() failed>"; [stopped]
 // gets the fatal error that stopped that __str__ (Fatal::none: none)
 std::string exception_text(const BaseException* e, Fatal* stopped = nullptr);
+#if defined(SNAKEHEAD_MCU)
+// What exception_text does where an exception may hold more than a str (link_argument_texts, any.hpp)
+extern std::string (*whole_text_hook)(const BaseException* e, Fatal* stopped);
+#endif
 // unwind(): the frames a jump to the record at stop leaves, recorded in front of e's traceback.
 void native_leg(BaseException* e, const void* stop);
 // Set while a jump leaves a method whose entry refused the call (raise_refused): the innermost

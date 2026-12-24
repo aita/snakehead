@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pads import Axes, NamedPads, Names, Odd, Pad, Pads, Plain, Seats, Slots
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 def index(pads: Pads, i: int) -> str:

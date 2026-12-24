@@ -1,6 +1,24 @@
 # An owner for shared objects
 
-Status: **proposed, not built.** For review before any of it is written. Terms as in `threads-gc.md`: a region is a
+Status: **not pursued.** Written as a proposal, reviewed, and set aside before anything was built. A lock word in the
+container and reads in place (`threads-gc.md`, section 9) come as near, without a third state of every container:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| this proposal's bound (safe or not, and with no disowning counted) | 1.55 | 1.55 | 1.72 | 3.46 | 2.21 |
+| the word in the container, built | 1.79 | 1.54 | 1.76 | 3.44 | 2.20 |
+
+What the review found, and an attempt at it again would have to answer:
+
+1. An operation that holds one lock and needs another object's (`index`, `count` and `remove` on a list of lists compare the inner
+   ones under the outer one's lock) would disown the inner one with a lock held, against section 5's rule: a deadlock.
+2. A tracer that marks an owned object without its lock (for a blocked owner) runs against a thread that disowns the object,
+   takes the lock and has the container grow.
+3. A request put on a region's list just as the region gives up owning, or its thread ends, is served by nobody.
+4. A host that was given a container's storage holds it with no lock and no word of whose it is.
+5. The wait for the owner's next safe point is as long as the owner's longest call into C.
+
+Kept for the reasons, should the figures change. Terms as in `threads-gc.md`: a region is a
 thread's heap; an object is shared once it was promoted; T7 is SPEC.md 5.3's guarantee (each operation of a
 container is atomic, and a race never corrupts memory).
 

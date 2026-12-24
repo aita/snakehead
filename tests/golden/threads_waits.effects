@@ -42,18 +42,18 @@ Event.is_set: noraise; noalloc
 Event.set: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 371 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 Event.clear: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 381 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 Event.wait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 393 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
-_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
-Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
-Thread.start: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 443 makes a function value, which allocates
-Thread.run: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 454 calls a function value, which may do anything
-Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_newname: may raise RuntimeError; may allocate: line 570 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 595 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 570)
+Thread.start: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 606 makes a function value, which allocates
+Thread.run: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 617 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 628 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
-_call0: noraise; may allocate: line 489 makes a function value, which allocates
-_call1: noraise; may allocate: line 495 makes a function value, which allocates
+_call0: noraise; may allocate: line 652 makes a function value, which allocates
+_call1: noraise; may allocate: line 658 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 489): may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 490 calls a function value, which may do anything
-run (line 495): may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 496 calls a function value, which may do anything
+run (line 652): may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 653 calls a function value, which may do anything
+run (line 658): may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 659 calls a function value, which may do anything
 [../../stdlib/time.py]
 sleep: may raise ValueError, OverflowError; noalloc
 [threads_waits.py]
@@ -66,7 +66,7 @@ on_with: may raise RuntimeError; may allocate: line 55 appends to a list, which 
 on_rlock: may raise ValueError, OverflowError; may allocate: line 59 calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 on_condition: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 63 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 on_event: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 70 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
-on_join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 74 calls Thread.join, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 465)
+on_join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 74 calls Thread.join, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 628)
 on_result: may raise ValueError, OverflowError, RuntimeError; may allocate: line 79 waits for a job and takes in its heap
 begin: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 83 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 during: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, IndexError; may allocate: line 88 calls Event.clear, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)

@@ -3,11 +3,11 @@ file optional_subclass.cppm optional_subclass.py
 19 4 class Base:
 27 8 class Sub(Base):
 file optional_subclass.impl.cpp optional_subclass.py
-41 12 def to_base(s: Sub | None) -> Base | None:
-43 13 return s
-47 16 def main() -> None:
-52 17 b = to_base(Sub())
-55 18 print(b is not None, to_base(None) is None)
-f 48 58 16 main
-61 21 main()
-f 62 69 1 <module>
+40 12 def to_base(s: Sub | None) -> Base | None:
+42 13 return s
+46 16 def main() -> None:
+51 17 b = to_base(Sub())
+54 18 print(b is not None, to_base(None) is None)
+f 47 57 16 main
+60 21 main()
+f 61 68 1 <module>

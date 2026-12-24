@@ -104,8 +104,8 @@ SNK_SMALL bool Swallows::exit_(snakehead::BaseException* snk_h_args_value)
 
 void Swallows::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Swallows::gc_type{sizeof(Swallows), &snakehead::trace_object<Swallows>,
-                                          nullptr, false, 0, &Swallows::descriptor};
+const snakehead::GcType Swallows::gc_type{sizeof(Swallows), nullptr, nullptr, false, 0,
+                                          &Swallows::descriptor};
 const snakehead::Descriptor Swallows::descriptor{"Swallows", nullptr, &Swallows::gc_type,
                                                  "__main__",
                                                  snakehead::type_id("__main__", "Swallows"),
@@ -147,8 +147,8 @@ SNK_SMALL bool Outer::exit_(snakehead::BaseException* snk_h_exc_value)
 
 void Outer::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Outer::gc_type{sizeof(Outer), &snakehead::trace_object<Outer>, nullptr,
-                                       false, 0, &Outer::descriptor};
+const snakehead::GcType Outer::gc_type{sizeof(Outer), nullptr, nullptr, false, 0,
+                                       &Outer::descriptor};
 const snakehead::Descriptor Outer::descriptor{"Outer", nullptr, &Outer::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Outer"),
                                               snakehead::Kind::Class, 0,

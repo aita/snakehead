@@ -8,6 +8,13 @@ file dynamic_special_results.cppm dynamic_special_results.py
 84 44 attempt(lambda: bool(C(-1)))
 91 45 attempt(lambda: bool(C(0)))
 98 46 attempt(lambda: "yes" if C(-2) else "no")
+g 123
+g 124
+g 125
+126 46 attempt(lambda: "yes" if C(-2) else "no")
+g 137
+g 138
+139 46 attempt(lambda: "yes" if C(-2) else "no")
 file dynamic_special_results.impl.cpp dynamic_special_results.py
 17 13 def __init__(self, n):
 22 14 self.n = n
@@ -49,11 +56,18 @@ f 238 250 46 <lambda>
 255 39 def main() -> None:
 262 40 a: Any = A(-1)
 270 41 attempt(lambda: len(a))
+g 272
 275 42 attempt(lambda: len(A(True)))
+g 277
 280 43 attempt(lambda: float(a))
+g 282
 285 44 attempt(lambda: bool(C(-1)))
+g 287
 290 45 attempt(lambda: bool(C(0)))
+g 292
 295 46 attempt(lambda: "yes" if C(-2) else "no")
+g 297
+298 46 attempt(lambda: "yes" if C(-2) else "no")
 f 256 302 39 main
 305 49 main()
 f 306 313 1 <module>

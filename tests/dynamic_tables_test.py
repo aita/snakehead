@@ -28,7 +28,9 @@ FLAGS = ["-std=c++20", "-DSNAKEHEAD_NO_MODULES", "-fbracket-depth=4096", "-Wno-e
 THREADS = ["-DSNAKEHEAD_THREADS"]   # a program that imports threading (Toolchain)
 PROBE = "dynamic_probe"   # the module added
 # programs a dynamic module in them changes for a reason of its own: file -> why
-NOT_RUN: dict[str, str] = {}
+NOT_RUN: dict[str, str] = {
+    "match_object_sequences.py": "a sequence pattern on an object is refused beside a dynamic module of the program's own",
+}
 
 
 def programs() -> list[Path]:

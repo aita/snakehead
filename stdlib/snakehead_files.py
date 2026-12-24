@@ -11,7 +11,7 @@ LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: a Protocol of strs
 from typing import Final, Protocol, TypeAlias
 
 from snakehead_system import ffi, lib
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["EINTR", "PathLike", "StrPath", "check_signals", "decode_name", "encode_path", "fspath", "os_error", "path_error",
            "taken", "two_path_error"]

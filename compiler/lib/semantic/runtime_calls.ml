@@ -25,6 +25,13 @@ let classes_in (t : ty) =
   go t;
   List.rev !seen
 
+(* The classes whose methods [names] an operation on a value of type [t] may run: of a type parameter's order,
+   those that Ordered admits *)
+let classes_for names (t : ty) =
+  match t with
+  | TVar _ when List.mem "__lt__" names -> List.map generic_of (Types.ordered_classes ())
+  | _ -> classes_in t
+
 (* What the runtime runs for the method [name] of an object of class [c] (str(), print and
    f-strings call __str__, __repr__ and __format__; ==, dict keys and set elements __eq__ and
    __hash__): the method [c] has, its own or inherited, as a virtual call; where it has none,

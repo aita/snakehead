@@ -41,15 +41,15 @@ f 133 142 23 last_of
 153 33 return x * 2
 file generic_constrained_methods.impl.cpp generic_constrained_methods.py
 0 48 main()
-31 28 def __init__(self, n: int) -> None:
-33 29 self.n = n
-49 36 def main() -> None:
-60 37 c = Calc()
-63 38 print(c.twice(21), c.twice(1.25))
-66 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
-75 40 print(c.label("hi"), c.label(3))
-85 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
-94 42 print(c.last_of([1.5, 2.5]))
-99 43 k = Counter(0)
-103 44 print(k.add(3), k.add(2.5), k.n)
-f 50 108 36 main
+30 28 def __init__(self, n: int) -> None:
+32 29 self.n = n
+48 36 def main() -> None:
+59 37 c = Calc()
+62 38 print(c.twice(21), c.twice(1.25))
+65 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
+74 40 print(c.label("hi"), c.label(3))
+84 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
+93 42 print(c.last_of([1.5, 2.5]))
+98 43 k = Counter(0)
+102 44 print(k.add(3), k.add(2.5), k.n)
+f 49 107 36 main

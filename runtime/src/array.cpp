@@ -332,7 +332,7 @@ void array_byteswap(ArrayObject* o)
 // array('I', [1, 2]), as CPython writes it
 std::string array_text(const ArrayObject* shared)
 {
-    const ArrayObject* o = atomic_operations && shared_now(shared) ? array_copy(shared) : shared;
+    const ArrayObject* o = atomic_operations && shared_for_read(shared) ? array_copy(shared) : shared;
     std::string out = std::string("array('") + o->code + "'";
     const std::int64_t n = o->count();
     for (std::int64_t i = 0; i < n; ++i) {

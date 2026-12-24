@@ -1,0 +1,16 @@
+snakehead-interface 1
+module _gzip (../../stdlib/_gzip.py)
+imports struct_ time zlib
+const FHCRC: int = 2
+const FEXTRA: int = 4
+const FNAME: int = 8
+const FCOMMENT: int = 16
+class BadGzipFile(OSError): heap
+def _past(data: bytes, start: int, n: int) -> int: may raise EOFError; may allocate
+def _number(data: bytes, at: int) -> int: may raise IndexError; noalloc
+def _past_text(data: bytes, start: int) -> int: may allocate; escapes start
+def _header_end(data: bytes) -> int: may raise _gzip.BadGzipFile, EOFError, IndexError; may allocate; escapes data
+def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime
+def decompress(data: bytes) -> bytes: may raise _gzip.BadGzipFile, EOFError, IndexError, OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes data
+def $init() -> None: may allocate
+cpp-interface 8ae5dc63703af59683d46ebe01c2ba0b

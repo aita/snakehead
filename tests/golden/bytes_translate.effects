@@ -1,0 +1,5 @@
+attempt: noraise; may allocate: line 4 allocates a bytes
+pair: noraise; may allocate: line 9 allocates a bytes
+main: may raise ValueError; may allocate: line 13 allocates a bytes
+$init: may raise ValueError; may allocate: line 23 calls main, which allocates a bytes (line 13)
+$start: may raise ValueError; may allocate: line 23 calls $init, which calls main, which allocates a bytes (line 13)
