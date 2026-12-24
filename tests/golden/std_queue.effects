@@ -1,0 +1,134 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_lock_restore: noraise; noalloc
+_thread_start: may raise ValueError, OverflowError, AssertionError, RuntimeError, Empty, TypeError, KeyError, IndexError, ShutDown, Full; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+RLock.__init__: noraise; may allocate: line 136 allocates a Lock object (it escapes: stored in a field at line 136)
+RLock.acquire: may raise ValueError, OverflowError; may allocate: line 143 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+RLock.release: may raise RuntimeError; may allocate: line 155 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+RLock.locked: noraise; noalloc
+RLock.__enter__: may raise ValueError, OverflowError; may allocate: line 167 calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+RLock.__exit__: may raise RuntimeError; may allocate: line 170 calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+RLock._acquire_restore: noraise; noalloc
+RLock._release_save: may raise RuntimeError; noalloc
+RLock._is_owned: noraise; may allocate: line 189 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Condition.__init__: noraise; may allocate: line 208 allocates a RLock object (it escapes: stored in a field at line 208)
+Condition.acquire: may raise ValueError, OverflowError, AssertionError; may allocate: line 222 calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Condition.release: may raise RuntimeError, AssertionError; may allocate: line 232 calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+Condition.locked: may raise AssertionError; noalloc
+Condition.__enter__: may raise ValueError, OverflowError, AssertionError; may allocate: line 244 calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Condition.__exit__: may raise RuntimeError, AssertionError; may allocate: line 247 calls Condition.release, which calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+Condition._is_owned: may raise ValueError, OverflowError, RuntimeError, AssertionError; may allocate: line 259 calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.wait: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate: line 272 calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.wait_for: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate: line 309 calls a function value, which may do anything
+Condition.notify: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 328 calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.notify_all: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 342 calls Condition.notify, which calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+_time: noraise; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise ValueError, OverflowError, AssertionError, RuntimeError, Empty, TypeError, KeyError, IndexError, ShutDown, Full; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise ValueError, OverflowError, AssertionError, RuntimeError, Empty, TypeError, KeyError, IndexError, ShutDown, Full; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call0: noraise; may allocate: line 489 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 489): may raise ValueError, OverflowError, AssertionError, RuntimeError, Empty, TypeError, KeyError, IndexError, ShutDown, Full; may allocate: line 490 calls a function value, which may do anything
+[../../stdlib/time.py]
+monotonic: noraise; noalloc
+[../../stdlib/collections.py]
+_deque_items: may raise RuntimeError, IndexError; may allocate: line 32 is a generator, whose call allocates its frame
+_deque_items_reversed: may raise RuntimeError, IndexError; may allocate: line 43 is a generator, whose call allocates its frame
+_move: may raise IndexError, KeyError, ValueError; may allocate: line 57 appends to a list, which can allocate
+deque.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 72 allocates a list
+deque.maxlen: noraise; noalloc
+deque._fill_left: may raise IndexError, ValueError; may allocate: line 89 appends to a list, which can allocate
+deque._fill_right: may raise IndexError, ValueError; may allocate: line 96 appends to a list, which can allocate
+deque.append: may raise IndexError, ValueError, KeyError; may allocate: line 101 appends to a list, which can allocate
+deque.appendleft: may raise IndexError, ValueError, KeyError; may allocate: line 108 appends to a list, which can allocate
+deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 118 calls deque._fill_right, which appends to a list, which can allocate (line 96)
+deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 127 calls deque._fill_left, which appends to a list, which can allocate (line 89)
+deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 133 resumes a generator, which may do anything
+deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 138 resumes a generator, which may do anything
+deque._items: may raise ValueError; may allocate: line 142 allocates a list
+deque.__len__: noraise; noalloc
+deque.__iter__: noraise; may allocate: line 150 creates a generator, which allocates its frame
+deque._iter_of: may raise ValueError; may allocate: line 155 calls deque._items, which allocates a list (line 142)
+deque.__reversed__: noraise; may allocate: line 159 creates a generator, which allocates its frame
+deque.__getitem__: may raise IndexError; may allocate: line 164 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__setitem__: may raise IndexError; may allocate: line 174 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__delitem__: may raise IndexError, KeyError, ValueError; may allocate: line 185 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__contains__: may raise IndexError, RuntimeError; may allocate: line 197 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
+deque.__repr__: may raise ValueError; may allocate: line 211 calls deque._items, which allocates a list (line 142)
+deque.clear: noraise; may allocate: line 222 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+deque.copy: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 226 calls deque._items, which allocates a list (line 142)
+deque.__copy__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 230 calls deque.copy, which calls deque._items, which allocates a list (line 142)
+deque.reverse: noraise; noalloc
+deque.rotate: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 241 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
+deque.insert: may raise IndexError; may allocate: line 266 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.count: may raise IndexError, RuntimeError; may allocate: line 280 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
+deque.index: may raise IndexError, RuntimeError, ValueError; may allocate: line 294 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 312 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
+deque.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 322 calls deque.extend, which resumes a generator, which may do anything (line 133)
+deque.__add__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 326 calls deque.copy, which calls deque._items, which allocates a list (line 142)
+deque.__mul__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 332 calls deque.copy, which calls deque._items, which allocates a list (line 142)
+deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 338 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 222)
+deque.__eq__: may raise ValueError; may allocate: line 349 calls deque._items, which allocates a list (line 142)
+[../../stdlib/queue.py]
+Queue.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 43 allocates a deque object (it escapes: stored in a field at line 43)
+Queue._qsize: noraise; noalloc
+Queue._put: may raise IndexError, ValueError, KeyError; may allocate: line 55 calls deque.append, which appends to a list, which can allocate (line 101)
+Queue._get: may raise IndexError, ValueError, KeyError; may allocate: line 58 calls deque.popleft, which calls deque._fill_left, which appends to a list, which can allocate (line 89)
+Queue.task_done: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 70 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.join: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 80 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.qsize: may raise RuntimeError; noalloc
+Queue.empty: may raise RuntimeError; noalloc
+Queue.full: may raise RuntimeError; noalloc
+Queue.put: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError; may allocate: line 112 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.get: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Empty, TypeError, KeyError, IndexError; may allocate: line 153 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.put_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError; may allocate: line 181 calls Queue.put, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.get_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Empty, TypeError, KeyError, IndexError; may allocate: line 185 calls Queue.get, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Queue.shutdown: may raise RuntimeError, IndexError, ValueError, KeyError, OverflowError, AssertionError; may allocate: line 199 calls Queue._get, which calls deque.popleft, which calls deque._fill_left, which appends to a list, which can allocate (line 89)
+LifoQueue.__init__: noraise; may allocate: line 212 allocates a list
+LifoQueue._qsize: noraise; noalloc
+LifoQueue._put: noraise; may allocate: line 224 appends to a list, which can allocate
+LifoQueue._get: may raise IndexError, KeyError, ValueError; noalloc
+LifoQueue.task_done: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 239 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.join: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 249 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.qsize: may raise RuntimeError; noalloc
+LifoQueue.empty: may raise RuntimeError; noalloc
+LifoQueue.full: may raise RuntimeError; noalloc
+LifoQueue.put: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError; may allocate: line 281 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.get: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Empty, TypeError, KeyError, IndexError; may allocate: line 322 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.put_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError; may allocate: line 350 calls LifoQueue.put, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.get_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Empty, TypeError, KeyError, IndexError; may allocate: line 354 calls LifoQueue.get, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+LifoQueue.shutdown: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError; may allocate: line 370 makes an int that has no range (`self.unfinished_tasks` is a field of plain int), which may be a big int, which allocates
+SimpleQueue.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 380 allocates a deque object (it escapes: stored in a field at line 380)
+SimpleQueue.put: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 389 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+SimpleQueue.get: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, Empty, IndexError; may allocate: line 406 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+SimpleQueue.put_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 424 calls SimpleQueue.put, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+SimpleQueue.get_nowait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, Empty, IndexError; may allocate: line 428 calls SimpleQueue.get, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+SimpleQueue.empty: noraise; noalloc
+SimpleQueue.qsize: noraise; noalloc
+$init: noraise; may allocate: line 15 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+[std_queue.py]
+alone: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 8 calls Queue.__init__, which allocates a deque object (it escapes: stored in a field at line 43) (line 43)
+orders: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 40 calls LifoQueue.__init__, which allocates a list (line 212)
+shut: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 54 calls Queue.__init__, which allocates a deque object (it escapes: stored in a field at line 43) (line 43)
+worker: may raise ValueError, OverflowError, AssertionError, RuntimeError, Empty, TypeError, KeyError, IndexError, ShutDown, Full; may allocate: line 75 calls Queue.get, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+threads: may raise RuntimeError, ValueError, OverflowError, AssertionError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 83 allocates a list
+$init: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise ValueError, OverflowError, AssertionError, RuntimeError, ShutDown, Full, TypeError, KeyError, IndexError, Empty; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
