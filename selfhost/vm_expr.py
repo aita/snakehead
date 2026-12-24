@@ -578,13 +578,18 @@ def func_link(g: Gen, f: Func) -> str:
 
 
 def not_none(g: Gen, code: Code, x: Expr, a: Expr, use: str, name: str, d: int) -> None:
-    at = d if keeps(g, code, d, [x]) else code.temp(x.line)
+    # (a union's word in a register of its own: d is of the member's kind)
+    union = union_ok(g, base_ty(a.ty))
+    at = d if keeps(g, code, d, [x]) and not union else code.temp(x.line)
     into(g, code, a, at)
-    kind = 1 if use == "attr" else 2 if use == "attr_store" else 0
+    kind = {"attr": 1, "attr_store": 2, "raises": 3, "key": 4}.get(use, 0)
     text = name if kind != 0 else f"{read_place(a)}|{py_name(g, x.ty)}"
     code.abc(NOTNONE, at, kind, 0)
     code.word(g.image.str_const(text.encode("utf-8")))
-    code.move(d, at)
+    if union:
+        member_of_reg(g, code, x.line, at, x.ty, d)
+    else:
+        code.move(d, at)
 
 
 def read_place(a: Expr) -> str:
@@ -900,13 +905,20 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
             into(g, code, a, d)  # a member that is a union itself: the same Any
         case TClass(c) if generic_of(g.program.classes[c]).kind == "protocol":
             into(g, code, a, d)  # the object itself, of any class that conforms
+        case _:
+            member_of_reg(g, code, line, expr(g, code, a), m, d)
+
+
+def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
+    """The member m of a union in register r into d."""
+    match base_ty(m):
+        case TUnion() | TOptional():
+            code.move(d, r)
         case TClass(c) if not g.program.classes[c].builtin:
-            r = expr(g, code, a)
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
             code.word(0)
         case _:
-            r = expr(g, code, a)
             code.abc(UNBOX, d, r, 2)
             code.word(type_index(g, m, line))
             code.word(0)

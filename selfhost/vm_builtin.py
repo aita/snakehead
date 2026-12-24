@@ -560,7 +560,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TTupleOf() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)
@@ -1219,6 +1219,8 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
         case _:
             if name.startswith("snakehead::math::") and math_native(name[17:], args):
                 native_call(g, code, line, "math." + name[17:], args, order, d)
+            elif name.startswith("snakehead::re::"):
+                native_call(g, code, line, "re." + name[15:], args, order, d)
             elif name.startswith("snakehead::min_of<"):
                 ordered_call(g, code, line, "min2", x.ty, args, order, d)
             elif name.startswith("snakehead::max_of<"):

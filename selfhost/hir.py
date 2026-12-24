@@ -77,6 +77,7 @@ class TFrozenSet:
 @dataclass(frozen=True)
 class TOptional:
     item: "Ty"
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,7 @@ class TTuple:
 @dataclass(frozen=True)
 class TUnion:
     members: tuple["Ty", ...]
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
