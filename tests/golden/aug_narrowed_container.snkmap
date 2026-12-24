@@ -1,0 +1,95 @@
+snakehead-sourcemap 1
+file aug_narrowed_container.cppm aug_narrowed_container.py
+49 6 class H:
+file aug_narrowed_container.impl.cpp aug_narrowed_container.py
+21 7 def __init__(self, b: bytearray | None, s: set[int] | None, d: dict[str, int] | None, u: bytearray | int) -> None:
+29 8 self.b = b
+30 9 self.s = s
+32 10 self.d = d
+34 11 self.u = u
+f 25 35 7 __init__
+53 14 def opt(y: bytearray | None) -> None:
+60 15 if y is not None:
+61 16 y += b"n"
+71 17 y *= 2
+80 18 print(y)
+f 54 84 14 opt
+87 21 def uni(y: bytearray | int) -> None:
+94 22 if isinstance(y, bytearray):
+95 23 y += b"n"
+105 24 y *= 2
+114 25 print(y)
+118 27 y += 1
+122 28 print(y)
+f 88 126 21 uni
+129 31 def oset(y: set[int] | None) -> None:
+138 32 if y is not None:
+139 33 y |= {5}
+149 34 y -= {1}
+159 35 y ^= {9}
+169 36 y &= {5, 9, 2}
+179 37 print(sorted(y))
+f 130 183 31 oset
+186 40 def odict(y: dict[str, int] | None) -> None:
+194 41 if y is not None:
+195 42 y |= {"z": 5}
+207 43 print(y)
+f 188 211 40 odict
+214 46 def field(h: H) -> None:
+223 47 if h.b is not None:
+225 48 h.b += b"f"
+238 49 h.b *= 2
+250 50 if h.s is not None:
+252 51 h.s |= {7}
+265 52 if h.d is not None:
+267 53 h.d |= {"q": 1}
+282 54 if isinstance(h.u, bytearray):
+284 55 h.u += b"u"
+f 215 296 46 field
+299 58 def olist(y: list[int] | None) -> None:
+307 59 if y is not None:
+308 60 y += [7]
+318 61 y *= 2
+f 300 327 58 olist
+330 64 def anys(x: Any) -> None:
+339 65 if isinstance(x, list):
+341 66 x += [1]
+355 67 elif isinstance(x, dict):
+357 68 more: dict[str, Any] = {"n": 2}
+361 69 x |= more
+f 331 381 64 anys
+384 72 def rebound(y: bytearray | None) -> bytearray | None:
+392 73 if y is not None:
+393 74 y += b"1"
+403 75 y = y + b"2"
+407 76 y += b"3"
+417 77 return y
+f 386 418 72 rebound
+421 80 def main() -> None:
+430 81 x = bytearray(b"m")
+434 82 opt(x)
+437 83 print(x)
+440 84 uni(x)
+443 85 uni(3)
+446 86 print(x)
+449 87 s = {1, 2}
+451 88 oset(s)
+454 89 print(sorted(s))
+456 90 d = {"a": 1}
+459 91 odict(d)
+463 92 print(d)
+466 93 h = H(x, s, d, x)
+475 94 field(h)
+477 95 xs = [1]
+479 96 olist(xs)
+482 97 ys: list[Any] = [xs[0]]
+485 98 anys(ys)
+489 99 ds: dict[str, Any] = {}
+491 100 anys(ds)
+495 101 print(xs, len(ys), len(ds))
+501 102 b = bytearray(b"0")
+506 103 print(rebound(b), b)
+515 104 print(x, sorted(s), d)
+f 422 522 80 main
+525 107 main()
+f 526 533 1 <module>
