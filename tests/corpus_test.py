@@ -73,7 +73,8 @@ program runs a whole shared cycle at its end, a fatal error if a store passed th
 With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
 every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unless the environment
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
-(SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
+(SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Locals
+declared without a value are filled with a pattern (-ftrivial-auto-var-init), which a slot refuses. Built without the cache,
 in their own directories.
 
 With --assert-ranges every operation the compiler computes as a machine integer because the range
@@ -894,7 +895,7 @@ def main() -> int:
             + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
-               + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
                + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))

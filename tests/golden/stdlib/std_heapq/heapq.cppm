@@ -93,7 +93,7 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Int s;
     snakehead::list<T> got;
     snakehead::Int last;
-    T x;
+    T x{};
     snakehead::list<snakehead::Iterator<T>*> iterable_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> iterable_it_1;
     snakehead::list<T> _take_1;

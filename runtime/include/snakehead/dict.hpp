@@ -2013,7 +2013,7 @@ public:
 
     template <class Project>
     struct view {
-        DictObject<K, V>* o;
+        DictObject<K, V>* o = nullptr;  // (a generator's field, traced before it is set)
         void trace_fields(Tracer& t) const { t.edge(o); }
         iterator<Project> begin() const { return {o}; }
         iterator<Project> end() const { return {o}; }

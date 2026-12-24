@@ -311,6 +311,22 @@ void shadow::NoStep::collected_under(const char* name) noexcept
     fatal(Fatal::host_contract, text);
 }
 
+#if defined(SNAKEHEAD_GC_STRESS)
+void detail::unset_member(const char* type) noexcept
+{
+    static char text[512];
+    std::snprintf(text, sizeof text, "a member of a new object has no value after its constructor: %s", type);
+    fatal(Fatal::host_contract, text);
+}
+
+void shadow::unset_local(const char* function, int line) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a slot of the shadow stack takes a local of %s that has no value yet (line %d of the C++)", function, line);
+    fatal(Fatal::host_contract, text);
+}
+#endif
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle

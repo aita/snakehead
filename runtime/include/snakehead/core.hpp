@@ -295,6 +295,39 @@ constexpr Descriptor runtime_descriptor(const char* name, Kind kind = Kind::Clas
     return Descriptor{name, nullptr, &T::gc_type, nullptr, 0, kind, 0, object_offset_of<T>};
 }
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// The stress mode's programs are compiled with -ftrivial-auto-var-init=pattern, which fills a local
+// declared without a value with one byte (clang 0xAA, GCC 0xFE), and an object's storage is filled with
+// it here: a reference made of it was never given a value, which the collector must not follow. (An
+// object's part may lie a few words into the object, hence the range.)
+#if defined(__clang__)
+inline constexpr unsigned char unset_byte = 0xAA;
+#else
+inline constexpr unsigned char unset_byte = 0xFE;
+#endif
+inline bool is_unset(const void* p) noexcept
+{
+    return reinterpret_cast<std::uintptr_t>(p) - ~std::uintptr_t{0} / 0xFF * unset_byte < 4096;
+}
+inline void fill_unset(void* p, std::size_t bytes) noexcept
+{
+    std::memset(p, unset_byte, bytes);
+    asm volatile("" : : "r"(p) : "memory");   // (GCC drops it otherwise: stack<T>::make)
+}
+[[noreturn]] void unset_member(const char* type) noexcept;   // core.cpp
+// The fields of an object just constructed: a member that is a reference must have a value by now.
+inline void refuse_unset_members(const Object* o, const snakehead::gc::Type& type, const char* name) noexcept
+{
+    if (type.trace == nullptr)
+        return;
+    Tracer t(+[](const gc::Object* x, void* data) noexcept {
+        if (is_unset(x))
+            unset_member(static_cast<const char*>(data));
+    }, const_cast<char*>(name));
+    type.trace(const_cast<Object*>(o), t);
+}
+#endif
+
 // A zeroed cell for a T with its type written in, before any constructor runs (5.2 A1): the
 // Object part T's construction will make.
 template <class T>
@@ -314,7 +347,7 @@ SNAKEHEAD_INLINE T* construct_typed(snakehead::gc::Heap& heap, void* p, Args&&..
 {
     const snakehead::gc::Type* outer = snakehead::gc::constructing(heap);
     snakehead::gc::set_constructing(heap, &T::gc_type);
-#if defined(SNAKEHEAD_POISON_FRAMES)
+#if defined(SNAKEHEAD_POISON_FRAMES) || defined(SNAKEHEAD_GC_STRESS)
     // (tests only, see stack<T>::make) default-initialised, not value-initialised, which would
     // zero what the frame's ones are there to show: GCC (-flifetime-dse) keeps no zeroing past
     // the constructor of a base class
@@ -409,9 +442,15 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     void* p = allocate(heap, sizeof(T));
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::fill_unset(p, sizeof(T));
+#endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
     T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
+#endif
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     if constexpr (detail::has_init<T>)

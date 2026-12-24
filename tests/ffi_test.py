@@ -118,7 +118,7 @@ FAILING = ("pointer_errors",)
 STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
             "destructors", "destructor_calls", "destructors_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
-STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
+STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
 # What differs where an enum without a negative value is an int (MSVC's target) and not an
 # unsigned int: the line's index in stdout, the lines there with an unsigned int (which

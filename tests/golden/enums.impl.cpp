@@ -162,7 +162,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, unit_obj);
     snakehead::stack<Order> order_obj;
     snakehead::shadow::root<1>(snk_roots_, order_obj);
-    State s;
+    State s{};
     snakehead::shadow::root<2>(snk_roots_, s);
     {
         auto&& snk_held_1 = enum_members_(State{});

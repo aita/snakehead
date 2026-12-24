@@ -316,7 +316,7 @@ struct _deque_items final : snakehead::Generator<T, snakehead::NoneType, snakehe
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1;
+    T _getitem_1{};
 
     _deque_items(deque<T>* d, snakehead::Int state_);
 
@@ -435,7 +435,7 @@ struct _deque_items_reversed final : snakehead::Generator<T, snakehead::NoneType
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1;
+    T _getitem_1{};
 
     _deque_items_reversed(deque<T>* d, snakehead::Int state_);
 
@@ -1674,7 +1674,7 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
                                            std::monostate> _mapping)
 {
     SNK_LIB_FRAME(void);
-    K elem;
+    K elem{};
     SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(_mapping), K, snakehead::Iterator<K>*,
               snakehead::shadow::ErasedWide, std::pair<K, snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, iterable);
@@ -1725,7 +1725,7 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
                                              std::monostate> _mapping)
 {
     SNK_LIB_FRAME(void);
-    K elem;
+    K elem{};
     SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(_mapping), K, snakehead::Iterator<K>*,
               snakehead::shadow::ErasedWide, std::pair<K, snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, iterable);
