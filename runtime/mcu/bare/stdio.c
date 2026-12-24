@@ -23,7 +23,7 @@
 #undef putchar
 #undef fflush
 
-const _Alignas(8) char __sf[3 * sizeof(FILE)] = {0};
+const char __sf[3 * sizeof(FILE)] __attribute__((aligned(8))) = {0};
 
 /* what newlib's exit() calls to flush: nothing is held back */
 void (*__stdio_exit_handler)(void) = NULL;
@@ -34,7 +34,7 @@ size_t fwrite(const void *p, size_t size, size_t n, FILE *f)
 {
     (void)f;
     if (size != 0 && n != 0)
-        snakehead_board_write(p, size * n);
+        snakehead_board_write((const char *)p, size * n);
     return size != 0 ? n : 0;
 }
 
@@ -187,6 +187,10 @@ static int format(struct target *o, const char *f, va_list *a)
             char *p = end;
             for (; v != 0 || (p == end && precision != 0); v /= base)
                 *--p = (kind == 'X' ? "0123456789ABCDEF" : "0123456789abcdef")[v % base];
+            if (kind == 'p') {
+                *--p = 'x';
+                *--p = '0';
+            }
             text = p;
             n = (size_t)(end - p);
             /* the zeros before the digits: up to the precision, or to the width */

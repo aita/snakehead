@@ -61,6 +61,8 @@ def main() -> int:
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
     ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
                     "the glue then links the program's image in")
+    ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead vm --uses` "
+                    "writes), as a board's firmware for a program is built: a check of it on this machine, shvm-one")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
     vm_options = profiles.options(a)
@@ -156,8 +158,12 @@ def main() -> int:
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         # (vm.cpp first: the longest; with the JIT, built again when its stencils or jit.inc change)
         jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if a.jit else []
-        vm = ex.submit(compile_one, HERE / "vm.cpp", own + ([f"-I{objdir}"] if a.jit else []),
-                       max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]))
+        uses = pathlib.Path(a.uses).resolve() if a.uses else None
+        vm_dir = objdir / ("one-" + hashlib.sha1(uses.read_bytes()).hexdigest()[:10]) if uses else objdir
+        vm_dir.mkdir(exist_ok=True)
+        vm = ex.submit(compile_one, HERE / "vm.cpp",
+                       own + ([f"-I{objdir}"] if a.jit else []) + ([f'-DSNAKEHEAD_VM_USES="{uses}"'] if uses else []),
+                       max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]), vm_dir)
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results.append(vm.result())
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
@@ -171,7 +177,7 @@ def main() -> int:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
-    exe = out / "shvm"
+    exe = out / ("shvm-one" if a.uses else "shvm")
     r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
     if r.returncode != 0:
         return 1

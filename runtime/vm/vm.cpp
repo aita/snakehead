@@ -4585,6 +4585,15 @@ RegKind result_kind(Op op) noexcept
 }
 
 // nullptr, or what is wrong with f's code against its registers' types
+const char* op_name(Op op) noexcept
+{
+    static const char* const names[] = {
+#define OP(name) #name,
+#include "opcodes.def"
+#undef OP
+    };
+    return names[op];
+}
 const char* verify_registers(const Func* f, const Image* im)
 {
     std::vector<RegKind> kinds(f->nregs, RK_UNKNOWN);
@@ -4597,8 +4606,11 @@ const char* verify_registers(const Func* f, const Image* im)
             return "an unknown opcode";
         if (op == QDYN)
             return "an instruction only the VM writes (QDYN)";
-        if (!op_linked(op))
-            return "an instruction this firmware was built without: it was built for another program's image";
+        if (!op_linked(op)) {
+            static std::string text;   // (as below)
+            text = std::string("the instruction ") + op_name(op) + ", which this VM was built without (it was built for another program's image)";
+            return text.c_str();
+        }
         pc += 1 + words_after(op);
         if (pc > f->ncode)
             return "an instruction cut off at the end of its function";
@@ -4614,12 +4626,7 @@ const char* verify_registers(const Func* f, const Image* im)
         // (a reference is an Any as it is: an object's Any is its address, None's is 0)
         if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
             static std::string text;   // (the loader's error: read before the next load)
-            static const char* const names[] = {
-#define OP(name) #name,
-#include "opcodes.def"
-#undef OP
-            };
-            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + names[op]
+            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + op_name(op)
                    + ") writes a value of another kind than its register's type";
             return text.c_str();
         }

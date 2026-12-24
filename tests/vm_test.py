@@ -163,6 +163,36 @@ print(mix(0.5, 0.25))
 """
 
 
+def one_program_check(snakehead: Path, out: Path) -> int:
+    """A VM with the instructions and natives of one program's image (runtime/vm/build.py --uses, as a
+    board's firmware for a program is built) runs that image, and refuses at load, by its name, an
+    instruction or a native of another's."""
+    programs = {"one": "import math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
+                "native": "import math\nx = 2.25\nprint(math.cos(x))\n"}
+    uses = out / "one_uses.hpp"
+    for name, text in programs.items():
+        (out / f"one_{name}.py").write_text(text)
+        cmd = [str(snakehead), "vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
+        r = subprocess.run(cmd + (["--uses", str(uses)] if name == "one" else []), capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"FAIL one program: {name} does not compile\n{r.stderr}")
+            return 1
+    r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / "vm"), "--uses", str(uses)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"FAIL one program: its VM does not build\n{r.stderr[-3000:]}")
+        return 1
+    shvm = r.stdout.strip().splitlines()[-1]
+    for name, status, said in (("one", 0, "4.5\n1.5\n"), ("op", 3, "the instruction DIVF, which this VM was built without"),
+                               ("native", 3, "unknown native")):
+        vm = subprocess.run([shvm, str(out / f"one_{name}.shbc")], capture_output=True, text=True, timeout=60)
+        if (vm.returncode == 0) != (status == 0) or said not in (vm.stdout if status == 0 else vm.stderr):
+            print(f"FAIL one program: {name}: exit {vm.returncode}, {vm.stdout!r} {vm.stderr[-500:]!r}")
+            return 1
+    print("ok   one program's VM (runs its image, refuses another's instruction and native by name)")
+    return 0
+
+
 def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     """The loader's check of the registers' types (vm.cpp, verify_registers): an image whose
     ADDF into a float variable is turned into an ADDI (an int into a float register) is refused
@@ -359,6 +389,8 @@ def main() -> int:
         failures += corpus(args.snakehead, shvm, out)
 
     failures += verify_check(args.snakehead, shvm, out, defs)
+    if not args.device:
+        failures += one_program_check(args.snakehead.resolve(), out)
     failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
     # the tethered REPL
