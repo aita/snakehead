@@ -556,6 +556,34 @@ void detail::hand_over_cleanups() noexcept
         }
 }
 
+namespace {
+std::atomic<bool> program_holds{false};   // gc.disable(), of all the program's threads
+thread_local bool in_job = false;
+void tell_allocator() noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    snakehead::gc::detail::grow_first = heap::held();
+#endif
+}
+}
+void heap::hold(bool held) noexcept
+{
+    program_holds.store(held, std::memory_order_relaxed);
+    tell_allocator();
+}
+bool heap::held() noexcept { return !in_job && program_holds.load(std::memory_order_relaxed); }
+
+detail::JobCollections::JobCollections() noexcept : was_in_job_(in_job)
+{
+    in_job = true;
+    tell_allocator();
+}
+detail::JobCollections::~JobCollections()
+{
+    in_job = was_in_job_;
+    tell_allocator();
+}
+
 static void collector_step();
 
 void shadow::step()
@@ -583,6 +611,10 @@ static void collector_step()
             snakehead::gc::postpone_step();
         else
             snakehead::gc::decline_step();
+        return;
+    }
+    if (heap::held() && !whole_collection_asked) [[unlikely]] {
+        snakehead::gc::postpone_step();
         return;
     }
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -698,6 +730,34 @@ bool collect_for(Int us)
     if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)
         return false;
     return !detail::collecting();
+}
+
+void heap::collect()
+{
+    expect_clear();
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth) {
+        request_collection();
+        return;
+    }
+    {
+#if defined(SNAKEHEAD_THREADS)
+        // the shared heap first, its sweep too, which the steps would do: the thread's own collection then
+        // frees the objects of its pages that were shared and are dead
+        if (threading::current() != nullptr) {
+            const detail::PauseTimer pause;
+            if (threading::collect_shared())
+                while (!snakehead::gc::shared_sweep(64) && !threading::stop_wanted()) {
+                }
+        }
+#endif
+        snakehead::gc::set_unrooted_frames(0);
+        (void)host_step([] { return snakehead::gc::collect(); });
+        snakehead::gc::set_unrooted_frames(depth);
+    }
+    if (detail::cleanups_wait(false))
+        detail::run_cleanups(false);   // (the files let go of, closed)
+    static_cast<void>(safepoint());   // (it may take a while: KeyboardInterrupt, as a sleep's)
 }
 
 bool collect()

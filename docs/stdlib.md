@@ -137,6 +137,23 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     the rest.
   - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
     `collect_for` returns True.
+- **`gc`** (`stdlib/gc.py`; `snakehead::heap::hold`, `held` and `collect` in `runtime/src/core.cpp`): `collect`, `enable`,
+  `disable` and `isenabled`.
+  - `gc.disable()` holds the automatic collections off, in all the program's threads: no safe point takes a step of the
+    collector's until `enable()`. What is asked for still collects: `gc.collect()`, `collect_for()` and a host's own calls.
+    CPython goes on freeing what no reference is left to, and holds only the search for cycles; here **everything** the
+    program lets go of stays, so a call is a `cpython-may-diff` warning. With the mini collector (a board, the VM) an
+    allocation that finds no room takes more memory first, and collects only where there is none to take: the program would
+    end otherwise.
+  - `gc.collect(generation=2)` is a whole collection whichever generation is named (`ValueError` for one that CPython does not
+    have). It is a statement of its own: CPython returns how many objects its reference counts left over, a number Snakehead
+    does not have, and a use of the value, or of the function as one, is a compile error. The REPL shows no number after it.
+    Under a host that drives the program, where a reference may be in no root, it is made at the next safe point where none may.
+    A generator it finds dropped is closed as after any collection (SPEC.md 5.2 A8), not before `collect()` returns.
+  - A job (`InterpreterPoolExecutor`) may not use the module, as `random`: its heap is its own, and collects while the
+    program's is held.
+  - Refused, each with its reason: `freeze`, `unfreeze`, `get_count`, `get_stats`, the thresholds, `get_objects`, `callbacks`,
+    `garbage` and the rest, which say how CPython's own collector works.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

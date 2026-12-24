@@ -414,7 +414,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -2285,7 +2285,7 @@ and callee_steps (c : callee) =
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
   (* the collector's work itself *)
-  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
+  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect"); _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)

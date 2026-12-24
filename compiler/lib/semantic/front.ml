@@ -141,12 +141,12 @@ let candidates st pyname = candidates_in (search_path st) pyname
 (* The modules a file of the program's (or of the user's paths) cannot shadow:
    exactly CPython 3.14's built-in and frozen modules that Snakehead provides. Its
    import machinery finds those before sys.path (BuiltinImporter, FrozenImporter, or sys.modules
-   from startup): sys (built in, in sys.modules from startup), math, time and itertools (built
+   from startup): sys (built in, in sys.modules from startup), math, time, itertools and gc (built
    in), abc (frozen). A sibling math.py or sys.py never stands for `import math` or `import sys`,
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap" ]
 
 (* The names of the snakehead module that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
@@ -165,7 +165,7 @@ let rec heap_imports (body : A.stmt list) =
 (* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
    is never the program's gc.py there, so importing one here is an error (require). *)
 let cpythons_own =
-  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "gc"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
+  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
     "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
     "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
     "_typing"; "_warnings"; "_weakref" ]
@@ -390,9 +390,20 @@ let no_name loc m x =
       ("local", "keep what is a thread's own in an object made by its function");
       ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
       ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
-      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("excepthook", "catch the exception in the thread's function");
       ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
+  (* gc's, which say how CPython's own collector works *)
+  let gc =
+    [ ("freeze", "there is no permanent generation"); ("unfreeze", "there is no permanent generation");
+      ("get_freeze_count", "there is no permanent generation");
+      ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_stats", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_threshold", "there are no generations, and the collector paces itself");
+      ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
+  | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
+    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x

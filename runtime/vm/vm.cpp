@@ -2313,7 +2313,16 @@ constexpr NativeEntry native_table[] = {
     {"heap.shared_collections", NV(x) *r = wI(snakehead::heap::shared_collections()); NE},
     {"heap.last_pause", NV(x) *r = wf(snakehead::heap::last_pause()); NE},
     {"heap.longest_pause", NV(x) *r = wf(snakehead::heap::longest_pause()); NE},
+    {"heap.hold", NV(x) snakehead::heap::hold(a[0].u != 0); *r = wp(nullptr); NE},
+    {"heap.held", NV(x) *r = wi(snakehead::heap::held() ? 1 : 0); NE},
     // (what the VM holds is in its registers, which are roots)
+    {"heap.collect", NV(x)
+        {
+            const snakehead::detail::PauseTimer pause;
+            (void)snakehead::gc::collect();
+        }
+        snakehead::detail::run_cleanups(false);
+        *r = wp(nullptr); NE},
     {"heap.collect_for", NV(x)
         const Int us = iv(a[0]);
         if (us > Int(0)) {
@@ -6706,7 +6715,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 // collection once a quarter of the arena was allocated (with room left to
                 // close what it hands over), and the dropped generators handed over closed here
                 if ((++return_count & 63) == 0) [[unlikely]] {
-                    (void)snakehead::gc::collect_step();
+                    if (!snakehead::heap::held())
+                        (void)snakehead::gc::collect_step();
                     if (snakehead::gc::kept_count() != 0) {
                         fr->ip = ip;
                         close_dropped_now();

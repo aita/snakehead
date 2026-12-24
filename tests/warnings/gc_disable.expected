@@ -1,0 +1,2 @@
+tests/warnings/gc_disable.py:4:1: warning: may differ from CPython: after gc.disable() nothing the program lets go of is freed, where CPython still frees what no reference is left to [cpython-may-diff]
+  hint: call gc.enable() again soon, or gc.collect() now and then

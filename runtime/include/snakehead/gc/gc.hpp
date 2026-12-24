@@ -1162,6 +1162,11 @@ inline void decline_step() noexcept
  * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation (but
  * in test mode, where every safe point steps). */
 void postpone_step() noexcept;
+#if defined(SNAKEHEAD_GC_MINI)
+/* Collections are held off by the program: an allocation that finds no room takes more memory, where
+ * there is some, before it collects. */
+namespace detail { inline bool grow_first = false; }
+#endif
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No

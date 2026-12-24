@@ -257,7 +257,7 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   the host's values (`sys.argv`, a host module variable; Finals and ClassVars of a number, a str,
   an Enum, or a tuple or frozenset of them are fine), touches no host API (a host function called
   or named as a value, a host class made, its methods, operators or context manager, any value of
-  a host class), uses no `random`, and makes no executor and submits no job. The runtime calls some methods itself,
+  a host class), uses no `random` and no `gc`, and makes no executor and submits no job. The runtime calls some methods itself,
   with no call in the HIR (`__eq__` and `__hash__` for `in`, dicts and sets; `__repr__`,
   `__str__` and `__format__` for printing, through containers too), so every dunder method of
   every class whose values the job may hold (the types of its parameters, locals, results and

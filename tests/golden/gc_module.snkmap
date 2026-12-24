@@ -1,0 +1,95 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+25 19 def _collect() -> None: ...
+33 23 def _hold(held: bool, /) -> None: ...
+39 27 def _held() -> bool: ...
+50 30 def enable() -> None:
+52 32 _hold(False)
+57 35 def disable() -> None:
+59 37 _hold(True)
+64 40 def isenabled() -> bool:
+66 42 return not _held()
+71 45 def collect(generation: int = 2) -> None:
+76 47 if generation < 0 or generation > 2:
+78 48 raise ValueError("invalid generation")
+82 49 _collect()
+file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
+23 15 class HeapInfo:
+file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
+39 29 def _live_bytes() -> int: ...
+45 33 def _used_bytes() -> int: ...
+51 37 def _collections() -> int: ...
+57 41 def _shared_bytes() -> int: ...
+63 45 def _shared_collections() -> int: ...
+69 49 def _last_pause() -> float: ...
+75 53 def _longest_pause() -> float: ...
+86 56 def heap_info() -> HeapInfo:
+90 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
+file gc_module.cppm gc_module.py
+0 74 main()
+19 11 class Node:
+file gc_module.impl.cpp gc_module.py
+0 74 main()
+22 12 def __init__(self, n: int) -> None:
+27 13 self.n = n
+28 14 self.me: Node | None = self  # (a cycle: CPython's collector's work too)
+f 23 29 12 __init__
+45 17 def churn(rounds: int) -> int:
+50 18 total = 0
+55 19 for i in range(rounds):
+79 20 node = Node(i)
+82 21 assert node.me is not None
+87 22 total += node.me.n
+96 19 for i in range(rounds):
+100 20 node = Node(i)
+103 21 assert node.me is not None
+108 22 total += node.me.n
+115 23 return total
+f 46 116 17 churn
+120 26 def held(rounds: int) -> int:
+126 28 gc.disable()
+130 29 try:
+134 30 return churn(rounds)
+l 131 139
+141 32 gc.enable()
+l 140 142
+143 29 try:
+f 121 145 26 held
+149 35 def figures() -> None:
+154 37 gc.disable()
+155 38 before = heap_info().collections
+158 39 churn(100000)
+161 40 print("held:", heap_info().collections == before)
+163 41 gc.collect()
+165 42 asked = heap_info().collections
+167 43 print("asked for:", asked > before)
+169 44 gc.enable()
+170 45 for _ in range(100):
+173 46 churn(20000)
+175 47 if heap_info().collections > asked:
+176 48 break
+179 49 print("on again:", heap_info().collections > asked)
+f 150 181 35 figures
+184 52 def main() -> None:
+190 53 print(gc.isenabled(), isenabled())
+196 54 keep = [Node(i) for i in range(100)]
+216 55 print(held(50000), gc.isenabled())
+222 56 gc.disable()
+223 57 gc.disable()
+224 58 print(isenabled())
+226 59 gc.collect()  # (one asked for is made all the same)
+228 60 collect(0)
+230 61 collect(generation=1)
+233 62 print(isenabled(), sum(node.n for node in keep))
+247 63 gc.enable()
+249 64 print(isenabled(), churn(50000))
+254 65 for generation in (-1, 3):
+261 66 try:
+264 67 gc.collect(generation)
+l 262 266
+268 69 print("ValueError:", e)
+l 267 269
+270 66 try:
+273 70 figures()
+f 185 275 52 main

@@ -349,9 +349,21 @@ let settling uses f =
   settles := uses @ saved;
   Fun.protect ~finally:(fun () -> settles := saved) f
 
+(* gc's, of stdlib/gc.py *)
+let gc_function name (f : func) = f.fmod = "gc" && f.name = name && Stdmods.is_std_module "gc" && !cur_mod <> "gc"
+let collected_count loc =
+  error loc "gc.collect() can only be a statement of its own: the number CPython returns is of the objects its reference counts left over, which Snakehead does not have"
+
+let collections_held loc =
+  Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"call gc.enable() again soon, or gc.collect() now and then"
+    "after gc.disable() nothing the program lets go of is freed, where CPython still frees what no reference is left to"
+
 (* (Crossing.ask: where the parts of this knot ask one another) *)
 let rec check_expr fs ?expected (e : A.expr) : expr =
-  Crossing.ask fs (Expr (e, expected)) (fun () -> none_of_call ?expected (checked fs ?expected e))
+  Crossing.ask fs (Expr (e, expected)) (fun () ->
+      let x = checked fs ?expected e in
+      (match x.e with Call (Func f, _, _) when gc_function "collect" f -> collected_count x.loc | _ -> ());
+      none_of_call ?expected x)
 
 (* an expression that is a statement: a call of it may return nothing *)
 and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> checked fs ?expected e)
@@ -1756,6 +1768,7 @@ and check_name fs loc n =
           template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
             ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
         mk (FuncRef f) (function_value (f.fmod ^ "." ^ f.name) f.name call) loc
+      | Some (GFunc f) when gc_function "collect" f -> collected_count loc
       | Some (GFunc f) when dynamic_now () && Stdmods.is_std_module f.fmod && f.fmod <> !cur_mod && called_as_value fs loc n f <> None ->
         let w = Option.get (called_as_value fs loc n f) in
         mk (FuncRef w) (TFunc (List.map (fun p -> p.pty) w.fsig.params, w.fsig.ret)) loc
@@ -1773,6 +1786,7 @@ and check_name fs loc n =
         host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
           (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
       | Some (GFunc f) when (f.generator = None || dynamic_now ()) && f.extern = None ->
+        if gc_function "disable" f then collections_held loc;
         plain_params loc n f.fsig.params;
         let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
@@ -6495,6 +6509,7 @@ and call_global fs ?expected loc n args kws =
       error loc "time.%s() passes 32 bits within seconds, and int has 32 bits (--int 32): use time.%s()" fn.name
         (String.sub fn.name 0 (String.length fn.name - 3));
     traceback_call loc fn args kws;
+    if gc_function "disable" fn then collections_held loc;
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)

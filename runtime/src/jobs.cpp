@@ -104,6 +104,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
     RunEnd end;
     {
         snakehead::gc::Heap::Scope in_job(s->heap);
+        const JobCollections collections;
         s->shadow_base = ctx().shadow_frames;
         if (snakehead::gc::add_root_tracer(&trace_job_roots, s) != snakehead::gc::Status::ok) [[unlikely]] {
             detail::fatal_report(Fatal::memory, "no memory for a job heap's root record");
