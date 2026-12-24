@@ -12,8 +12,8 @@ def total[T: Numeric](xs: list[T], start: T) -> T:
     return start
 
 
-def half[T: Numeric](x: T, y: float) -> float:
-    return x * y
+def twice[T: Numeric](x: T, n: int) -> T:
+    return 2 * x - n
 
 
 class Vec[T: Numeric]:
