@@ -17,7 +17,7 @@ from snakehead import cpp
 
 __all__ = ["CRITICAL", "Capture", "DEBUG", "ERROR", "INFO", "Json", "Logger", "Record", "Sink", "SupportsWrite", "Text",
            "WARNING", "bind", "capture", "configure", "debug", "enabled", "error", "info", "log", "logger", "pipe", "stderr",
-           "tee", "to", "warning", "_Capturing", "_Std", "_To", "_deliver", "_logger", "_std"]
+           "tee", "to", "warning", "_Capturing", "_Std", "_To", "_deliver", "_logger"]
 
 DEBUG: Final = 10
 INFO: Final = 20
@@ -222,10 +222,6 @@ class _Std:
 
     def write(self, s: str, /) -> int:
         return 0
-
-
-def _std(number: int) -> _Std:
-    return _Std(number)
 
 
 def stderr() -> Sink:

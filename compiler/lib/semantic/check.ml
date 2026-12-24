@@ -426,7 +426,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       | TList t | TSet t | TFrozenSet t | TDict (_, t) -> takes t
       | _ -> false in
     let slots = match expected with
-      | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if takes t || dynamic_now () then Some t else None) ts
+      | Some (TTuple ts) when List.length ts = List.length elts ->
+        (* (a lambda's parameters have the types expected of it) *)
+        let lambda t (x : A.expr) = match t, x.desc with TFunc _, A.Lambda _ -> true | _ -> false in
+        List.map2 (fun t x -> if takes t || lambda t x || dynamic_now () then Some t else None) ts elts
       (* a display of dynamic code with nothing expected: a tuple of Anys *)
       | (None | Some TAny) when dynamic_now () -> List.map (fun _ -> Some TAny) elts
       | _ -> List.map (fun _ -> None) elts in
@@ -1302,8 +1305,8 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     (* a result type a generic call has yet to infer: the body's type *)
     let x = if open_ r then check_expr inner body else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
     let r = if open_ r then x.ty else r in
-    let s = mk_stmt (if r = TNone then ExprStmt x else Return (Some x)) body.loc in
-    mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) (TFunc (pts, r)) loc
+    let b = if r = TNone then expr_stmt x body.loc else [ mk_stmt (Return (Some x)) body.loc ] in
+    mk (Closure (make_closure fs inner "lambda" loc params r b)) (TFunc (pts, r)) loc
   (* a lambda of dynamic code: its parameters and result are Anys *)
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
@@ -1318,6 +1321,12 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     mk None_ (function_value key "lambda" call) loc
   | _ ->
     error loc "a lambda needs a known type: assign it to an annotated variable (f: Callable[[int], int] = lambda x: ...) or pass it as an argument"
+
+(* The statement that evaluates [x]: a log call's test and call are statements of their own (log_call) *)
+and expr_stmt (x : expr) loc =
+  match x.e with
+  | Comp (_ :: written, v) when Log_calls.is_mark v.vname -> written
+  | _ -> [ mk_stmt (ExprStmt x) loc ]
 
 (* A condition: any value Python takes as true or false. *)
 and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
@@ -2047,19 +2056,7 @@ and field_access fs loc (b : expr) attr =
         if generic_of c != generic_of m.mcls && signature_names_self m.msig then
           error loc "%s.%s, whose signature names Self, as a value of an object of its subclass %s is not supported yet: write a lambda" m.mcls.cname attr (generic_of c).cname;
         let pts = List.map (fun p -> member_ty c p.pty) m.msig.params and r = member_ty c m.msig.ret in
-        if m.mcls.chost <> None && m.mhost <> None then begin
-          (* a host class's method as a value: a lambda calling it on the object, which is read
-             now (the outer lambda's argument), as a host function's (check_name) *)
-          let recv = "__snakehead_self" in
-          let outer = check_lambda fs ~expected:(TFunc ([ b.ty ], TFunc (pts, r))) loc
-              { A.posonlyargs = []; args = [ { A.name = recv; annotation = None; aloc = loc } ]; vararg = None;
-                kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
-              (* (the inner lambda one column on: a closure is named by its place, and no
-                 lambda of the source starts inside the receiver's expression) *)
-              (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args ->
-                   A.mk (A.Call (A.mk (A.Attribute (A.mk (A.Name recv) loc, attr)) loc, args, [])) loc)) in
-          mk (CallValue (outer, [ b ], [ 0 ])) (TFunc (pts, r)) loc
-        end
+        if m.mcls.chost <> None && m.mhost <> None then method_lambda fs loc b attr pts r   (* a host class's *)
         else mk (BoundMethod (b, m)) (TFunc (pts, r)) loc
       | None -> (
         match Reflect_types.later_attribute c attr with
@@ -2108,7 +2105,21 @@ and field_access fs loc (b : expr) attr =
   | (TFunc _ | TStr | TInt | TFloat | TBool | TList TAny | TTupleOf TAny | TTuple _ | TDict (TStr, TAny)) when dyn_boxable [ b ] ->
     dyn ("getattr:" ^ attr) TAny loc [ b ]
   | TUnion ts -> union_field fs loc given b ts attr
+  | TList t when attr = "append" && not (dynamic_now ()) -> method_lambda fs loc b attr [ t ] TNone   (* xs.append as a value *)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
+
+(* A method the runtime or a host has, as a value: a lambda calling it on the object, which is read
+   now (the outer lambda's argument), as a host function's (check_name) *)
+and method_lambda fs loc (b : expr) attr pts r =
+  let recv = "__snakehead_self" in
+  let outer = check_lambda fs ~expected:(TFunc ([ b.ty ], TFunc (pts, r))) loc
+      { A.posonlyargs = []; args = [ { A.name = recv; annotation = None; aloc = loc } ]; vararg = None;
+        kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
+      (* (the inner lambda one column on: a closure is named by its place, and no
+         lambda of the source starts inside the receiver's expression) *)
+      (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args ->
+           A.mk (A.Call (A.mk (A.Attribute (A.mk (A.Name recv) loc, attr)) loc, args, [])) loc)) in
+  mk (CallValue (outer, [ b ], [ 0 ])) (TFunc (pts, r)) loc
 
 (* r.line of a union whose members (those left by the narrowing) all have the attribute: read of
    the member it holds, as mypy types it (the union of the types, where they differ). *)
@@ -6257,7 +6268,7 @@ and log_std fs (args : A.expr list) =
   | ({ desc = A.Attribute ({ desc = A.Name m; _ }, ("stdout" | "stderr" as s)); _ } as a) :: rest
     when lookup_local fs m = None && global_of fs m = Some (GModule MSys) ->
     let std = Names.hidden "log_std" in
-    Option.iter (Hashtbl.replace fs.menv.globals std) (Hashtbl.find_opt (module_menv fs Log_calls.log_module).globals "_std");
+    Option.iter (Hashtbl.replace fs.menv.globals std) (Hashtbl.find_opt (module_menv fs Log_calls.log_module).globals "_Std");
     Some ({ a with desc = A.Call (A.mk (A.Name std) a.loc, [ A.mk (A.Constant (A.Int (if s = "stdout" then "1" else "2"))) a.loc ], []) } :: rest)
   | _ -> None
 
@@ -6271,6 +6282,8 @@ and log_std fs (args : A.expr list) =
 and log_call fs loc (f : A.expr) what recv args kws =
   let shown = match recv with Some (_, c) when c.cname = "Record" -> what | _ -> what in
   let keyed = Log_calls.keywords shown kws in
+  (* what tells its locals from another call's: where it ends (a call on what a call gives begins where that does) *)
+  let at = { loc with line = loc.end_line; col = loc.end_col } in
   let rec plain (x : expr) = match x.e with
     | Local v -> (not v.boxed) && v.vglobal = None && not (module_var fs v)
     | Self | Int _ | Float _ | Bool _ | Str _ | None_ | EnumMember _ -> true
@@ -6280,8 +6293,8 @@ and log_call fs loc (f : A.expr) what recv args kws =
   let hold k (x : expr) =
     if plain x then x
     else begin
-      let v, s = hold_hidden fs loc ("log_" ^ k) loc x in
-      v.cname_ <- Log_calls.held_cpp k loc;
+      let v, s = hold_hidden fs loc ("log_" ^ k) at x in
+      v.cname_ <- Log_calls.held_cpp k at;
       held := s :: !held;
       mk (Local v) x.ty x.loc
     end in
@@ -6323,7 +6336,7 @@ and log_call fs loc (f : A.expr) what recv args kws =
   let result (x : expr) =
     if !held = [] then x
     else begin
-      let v, s = hold_hidden fs loc "log_made" loc x in
+      let v, s = hold_hidden fs loc "log_made" at x in
       mk (Comp (List.rev (s :: !held), v)) x.ty loc
     end in
   let name = str_ (Log_calls.logger_of !cur_mod) in
@@ -6360,15 +6373,15 @@ and log_call fs loc (f : A.expr) what recv args kws =
     let emitted = match recv with
       | None -> rt ~allocates "emit" made_ty ([ name; level; msg; keys ] @ place @ xs)
       | Some (b, c) -> rt ~allocates "emit_bound" made_ty ([ field b c "_values"; name; level; msg; keys ] @ place @ xs) in
-    let made, s = hold_hidden fs loc "log_values" loc emitted in
-    made.cname_ <- Log_calls.made_cpp loc;
+    let made, s = hold_hidden fs loc "log_values" at emitted in
+    made.cname_ <- Log_calls.made_cpp at;
     let k = match made_ty with TUnion ts -> Option.get (List.find_index (fun t -> t <> TNone) ts) | _ -> 0 in
     let local = mk (Local made) made_ty loc in
     let handed = match made_ty with TUnion _ -> mk (UnionGet (local, k)) any_dict loc | _ -> mk (NotNone (local, Passed)) any_dict loc in
     let deliver = mk_stmt (ExprStmt (call_own "_deliver" ([ handed; name; level; msg ] @ place))) loc in
     let written = mk_stmt (If (test name, [ s; mk_stmt (If (mk (IsNone (local, false)) TBool loc, [ deliver ], [])) loc ], [])) loc in
     (* (as a lambda's body it is an expression, which gives None: a local that is never read stands for it) *)
-    let v, mark = hold_hidden fs loc Log_calls.mark loc (mk (Bool false) TBool loc) in
+    let v, mark = hold_hidden fs loc Log_calls.mark at (mk (Bool false) TBool loc) in
     mk (Comp (mark :: List.rev !held @ [ written ], v)) TNone loc
 
 (* The call of the method itself, [found] by the name [attr], where no overload of it is a def of its own *)
@@ -8943,10 +8956,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call (({ desc = A.Name "print"; _ } as f), args, kws); loc = ploc }
     when builtin_name fs "print" && List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
     flushed_print fs loc f ploc args kws
-  | A.Expr e -> (
-    match check_expr fs e with
-    | { e = Comp (_ :: written, v); _ } when Log_calls.is_mark v.vname -> written   (* a log call's test and call (log_call) *)
-    | x -> one (ExprStmt x))
+  | A.Expr e -> expr_stmt (check_expr fs e) loc
   | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
     let v = Hidden.stored value.loc in
