@@ -1,0 +1,10 @@
+A.__format__: noraise; may allocate: line 9 allocates a str
+A.__str__: noraise; noalloc
+A.__repr__: noraise; noalloc
+C.__repr__: noraise; noalloc
+C.__format__: noraise; noalloc
+D.__format__: noraise; may allocate: line 35 allocates a str
+E.__str__: noraise; noalloc
+E.__format__: noraise; noalloc
+g: noraise; may allocate: line 55 allocates a str
+main: may raise ValueError; may allocate: line 59 allocates a A object (it escapes: stored in a literal at line 59)
