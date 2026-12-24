@@ -1234,6 +1234,28 @@ void request_collection() noexcept;
 // chooses. After a fatal error none is closed (4.4).
 std::size_t close_dropped_generators();
 
+// Work a finalizer leaves for after the collection: a destructor of ffi.gc's (ffi.cpp), which may wait
+// and, where C calls the program back, allocate and run script code. A finalizer puts it on its
+// thread's list, and the list is run, the last one put there first, outside the collector: what runs
+// no script code after the step of compiled code's safe point that found it; what may, where script code
+// may run: with the dropped generators above, and before a call of a C function in a program that has
+// functions C calls. A thread that ends runs what it has.
+struct Cleanup {
+    Cleanup* next = nullptr;
+    void (*run)(Cleanup* c) = nullptr;   // does the work, and frees c
+    bool calls_script = false;
+};
+namespace detail {
+void defer_cleanup(Cleanup* c) noexcept;       // from a finalizer: no allocation, no lock
+void note_cleanup() noexcept;                  // this thread makes an object that will leave one
+bool cleanups_wait(bool script) noexcept;
+void run_cleanups(bool script);                // those that run no script code, or those that may
+void run_all_cleanups();                       // both, at script depth 0
+void finish_cleanups();                        // a thread's or a job's end: what a collection finds, too
+void hand_over_cleanups() noexcept;            // what is left when a thread is gone: any thread's
+extern void (*end_cleanups)();                 // the program's end: those of objects still reached
+}  // namespace detail
+
 // The close of a generator of another kind than the runtime's (the register VM's, whose
 // objects are no IteratorBase): for objects of `type`, close_dropped_generators and
 // close_suspended_generators call `close(o, run)`, which closes it (run: its cleanups run) or

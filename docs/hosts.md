@@ -1065,11 +1065,31 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
-  - *A destructor*: `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer `p`, whose finalizer
-    calls the C function when the collector finds the cdata unreachable, where CPython calls it at the
-    last reference; not at the program's end. `f` takes one pointer and returns nothing or a number.
-    Not supported: `ffi.gc(p, None)`, `size=`, and a function of a module with `extern "Python"`
-    functions (a finalizer cannot run the program's code).
+  - *A destructor*. `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer or array `p`; the C
+    function `f`, which takes one pointer (what it returns is dropped), is called on it once: by `ffi.release(q)` or at the end of `with q:`, or
+    after the cdata was let go of. `ffi.gc(q, None)` takes it away. What `p` was made from (`ffi.new`'s
+    memory) lives until `f` returned. `size=` counts in the collector's pace as `ffi.new`'s memory does.
+    A program that needs the end at a certain place uses `with` or `ffi.release`; for the rest:
+    - *When*. CPython calls it at the last reference, Snakehead after a collection found the cdata
+      unreachable: never inside the collection. The finalizer puts the destructor on a list of its
+      thread's (`snakehead::Cleanup`), so `f` may wait, and no pause contains it. The list is run, the
+      last made of one collection first: at the safe point that took the collector's step; under a host, in
+      `collect_step()`, `collect_within()`, `collect()` and `close_dropped_generators()`; at the end of a thread.
+      In a program with `extern "Python"` functions any C function may call the program, whose code a
+      safe point does not run: there the list is run before the next call of a C function, which the
+      compiler takes to run the program's code anyway, or at the end.
+    - *At the program's end* those left are called, after the generators are closed, the last made first, whether or not
+      something still reaches the cdata: what was made with the help of another object goes before it. (CPython calls
+      them mostly in the order the module's names were bound, and a `def_extern` function no more: it prints that there is none.) None
+      after a fatal error. `snakehead::close_suspended_generators()` does it for a host.
+    - *On which thread*. The one whose heap held the cdata; of one that threads share, the one that
+      sweeps it; of what a thread left when it ended, any. A library that wants an object ended by the thread that made
+      it needs `with` or `ffi.release` there.
+    - *An exception* of a function of the program's that the destructor calls is printed, as any
+      callback's, and goes no further.
+    - *Not collected*: a cdata that what it was made from reaches (`self.p = ffi.gc(ffi.new_handle(self),
+      lib.f)`), as that lives until the destructor was called: at the program's end.
+    - *Not supported*: a function of the program's as the destructor; `ffi.gc` in a job.
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
