@@ -437,6 +437,8 @@ let no_name loc m x =
        | "getLogger" -> ": a call logs under its module's name; log.logger(name) is for another"
        | "File" | "on_error" | "span" | "traced" | "current_span" | "adopt_logging" -> " yet"
        | _ -> "")
+  | _ when m = "contextlib" && (x = "AbstractContextManager" || x = "AbstractAsyncContextManager") ->
+    error loc "from contextlib import %s is not supported yet: name the class of the objects, with its __enter__ and __exit__" x
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -806,6 +808,7 @@ and load_unit ?(again = false) st (u : unit_) =
       if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path);
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
+      let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       let twin m = match Syntax.Twins.of_std m with Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else

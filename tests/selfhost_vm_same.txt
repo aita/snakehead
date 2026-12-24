@@ -328,6 +328,8 @@ exception_objects
 exception_reraise
 exception_text_deep
 excshown
+exhausted_bools
+exhausted_cases
 exit_arguments
 exit_literal
 exit_object_parameters
@@ -507,6 +509,7 @@ init_names_later
 init_raises_midway
 init_self_link
 initorder
+innerclasses
 inplace_stores_back
 int_base
 int_big
@@ -652,10 +655,14 @@ narrowed_none_attribute
 narrowing_after_calls
 ne_default_virtual
 neg_of_big_part
+nested_classes
 nested_element_search
+new_types
+new_types_dynamic
 next_default_order
 next_genexp
 next_genexp_order
+noalloc_generic_local
 nofiles
 nofiles_compressed
 none_again_attribute
@@ -978,6 +985,7 @@ toplevel
 total_ordering
 totalmain
 trace_pair_value_structs
+traceback_field
 tracebacks
 tryimport
 tuple_concat
@@ -992,12 +1000,18 @@ type_as_function
 type_checking_annotations
 type_checking_reads
 type_name_union
+type_statement
+type_statement_dynamic
 type_values
 typechecking
 typed_dicts
 types_closable
 types_closable_files
+typestmt
+typevar_generics
 typing_cast
+typing_forms
+typing_names
 typing_self
 typing_self_more
 uncaught
@@ -1102,6 +1116,7 @@ vm_dynamic_methods
 vm_dynamic_named_tuples
 vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
+vm_dynamic_nested_classes
 vm_dynamic_numbers
 vm_dynamic_objects
 vm_dynamic_order

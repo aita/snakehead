@@ -1948,6 +1948,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typevar_generics.py::twice": DECORATORS,
     "tests/cases/typevar_generics.py::twice.inner": DECORATORS,
     "tests/cases/typevar_generics.py::show": DECORATORS,
+    "tests/cases/typing_forms.py::item": OLD_NAMES,
+    "tests/cases/typing_forms.py::size": OLD_NAMES,
+    "tests/cases/typing_forms.py::show": PLACEHOLDER_USE,
+    "tests/cases/exhausted_bools.py::none_first": NARROWED_UNIONS,
+    "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
+    "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

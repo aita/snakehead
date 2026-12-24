@@ -542,7 +542,7 @@ let is_array_type menv (e : A.expr) = match e.desc with
 
 (* typing's names of the built-in types, from before `list[int]`; a LiteralString is a str (which one, a type checker says) *)
 let typing_names =
-  [ ("List", "list"); ("Dict", "dict"); ("Set", "set"); ("FrozenSet", "frozenset"); ("Tuple", "tuple"); ("Type", "type"); ("Text", "str"); ("LiteralString", "str") ]
+  [ ("List", "list"); ("Dict", "dict"); ("Set", "set"); ("FrozenSet", "frozenset"); ("Tuple", "tuple"); ("Type", "type"); ("Text", "str"); ("LiteralString", "str"); ("SupportsIndex", "int") ]
 
 (* A result of Never or NoReturn: the function does not come back (Decl.never_returns) *)
 let is_never menv (e : A.expr) = match e.desc with
@@ -559,6 +559,14 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name n when is_never menv e -> error e.loc "%s is supported as a function's result alone yet" n
   (* (a type checker refuses the writes) *)
   | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, t) when of_typing "ReadOnly" -> ann_ty menv t
+  (* (abs() of a number is of its own type) *)
+  | A.Subscript ({ desc = A.Name "SupportsAbs"; _ }, t) when of_typing "SupportsAbs" ->
+    (match ann_ty menv t with
+     | (TInt | TFloat | TFixed _) as t -> t
+     | t -> error e.loc "SupportsAbs[%s] is not supported yet (SupportsAbs[int] and SupportsAbs[float] are)" (ty_name t))
+  (* (a parameter's: Syntax.Typing_forms) *)
+  | A.Name (("SupportsInt" | "SupportsFloat") as n) when of_typing n && not (List.mem n fctx.type_vars) ->
+    error e.loc "%s is supported only as the whole type of a parameter of a module's function or a method (not __init__), in typed code: write int, float or int | float" n
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
   | A.Name n when n = Syntax.Decorate.any_name -> TAny
@@ -657,6 +665,9 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name "tuple"; _ }, args)
+    when List.exists (fun (t : A.expr) -> match t.desc with A.Starred _ -> true | _ -> false) (match args.desc with A.Tuple ts -> ts | _ -> [ args ]) ->
+    error e.loc "a tuple type with items unpacked in it (*tuple[T, ...]) is not supported yet: write tuple[A, B] of a fixed length, or tuple[T, ...]"
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
