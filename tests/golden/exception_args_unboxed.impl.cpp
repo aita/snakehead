@@ -100,8 +100,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "exception_args_unboxed.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), KindError*, Kind, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), KindError*, Kind, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -145,9 +144,6 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_39_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_39_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_39_8);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

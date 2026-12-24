@@ -36,7 +36,6 @@ SNK_SMALL void Item::init_(snakehead::str name, snakehead::list<Group*> groups)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->groups = snakehead::stored<snakehead::list<Group*>>(this, groups);
 }
@@ -59,7 +58,6 @@ void Group::init_(snakehead::str name, snakehead::list<Item*> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->items = snakehead::stored<snakehead::list<Item*>>(this, items);
 }
@@ -525,8 +523,8 @@ void main()
     SNK_ENTER();
     snakehead::Int x;
     ::snk::generators_mutual::ping* ping_1 = snakehead::make<::snk::generators_mutual::ping>(3);
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generators_mutual::ping*, Item*, Item*,
-              Item*, Item*, Group*, snakehead::str, ::snk::generators_mutual::walk_group*,
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generators_mutual::ping*, Group*, Group*,
+              snakehead::str, ::snk::generators_mutual::walk_group*,
               ::snk::generators_mutual::walk_group*);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, ping_1);
@@ -541,80 +539,61 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    // L49: leaf = Group("leaf", [Item("a", []), Item("b", [])])
-    Item* item_1 = snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>());
-    snakehead::shadow::root<2>(snk_roots_, item_1);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    Item* item_2 = snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>());
-    snakehead::shadow::root<3>(snk_roots_, item_2);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
     Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
-                                  snakehead::list<Item*>{item_1, item_2});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(49);
-    // L50: root = Group("root", [Item("c", [leaf]), Item("d", [])])
-    Item* item_3 = snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf});
-    snakehead::shadow::root<4>(snk_roots_, item_3);
-    SNK_CHECK(50);
-    Item* item_4 = snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>());
-    snakehead::shadow::root<5>(snk_roots_, item_4);
-    SNK_CHECK(50);
+                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
+    snakehead::shadow::root<2>(snk_roots_, leaf);
     snakehead::shadow::safe_point();
     Group* root = snakehead::init(snakehead::make<Group>(), "root",
-                                  snakehead::list<Item*>{item_3, item_4});
-    snakehead::shadow::root<6>(snk_roots_, root);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(50);
+                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf}), snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>())});
+    snakehead::shadow::root<3>(snk_roots_, root);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::str line;
-    snakehead::shadow::root<7>(snk_roots_, line);
+    snakehead::shadow::root<4>(snk_roots_, line);
     ::snk::generators_mutual::walk_group* walk_group_1 = snakehead::make<::snk::generators_mutual::walk_group>(root,
                                                                                                                0);
-    snakehead::shadow::root<8>(snk_roots_, walk_group_1);
+    snakehead::shadow::root<5>(snk_roots_, walk_group_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (walk_group_1->snk_h_next(line)) {
-                snakehead::shadow::root<7>(snk_roots_, line);
+                snakehead::shadow::root<4>(snk_roots_, line);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(51);
                 snakehead::print(line);
-                snakehead::shadow::root<7>(snk_roots_, line);
+                snakehead::shadow::root<4>(snk_roots_, line);
             }
-            snakehead::shadow::root<7>(snk_roots_, line);
+            snakehead::shadow::root<4>(snk_roots_, line);
             SNK_CHECK(51);
         },
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_1);
-            snakehead::shadow::root<8>(snk_roots_, walk_group_1);
+            snakehead::shadow::root<5>(snk_roots_, walk_group_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_PASS
     ::snk::generators_mutual::walk_group* walk_group_2 = snakehead::make<::snk::generators_mutual::walk_group>(root,
                                                                                                                0);
-    snakehead::shadow::root<9>(snk_roots_, walk_group_2);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, walk_group_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (walk_group_2->snk_h_next(line)) {
-                snakehead::shadow::root<7>(snk_roots_, line);
+                snakehead::shadow::root<4>(snk_roots_, line);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(53);
                 snakehead::print("first only:", line);
-                snakehead::shadow::root<7>(snk_roots_, line);
+                snakehead::shadow::root<4>(snk_roots_, line);
                 break;
             }
-            snakehead::shadow::root<7>(snk_roots_, line);
+            snakehead::shadow::root<4>(snk_roots_, line);
             SNK_CHECK(53);
         },
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_2);
-            snakehead::shadow::root<9>(snk_roots_, walk_group_2);
+            snakehead::shadow::root<6>(snk_roots_, walk_group_2);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

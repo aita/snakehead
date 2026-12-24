@@ -23,7 +23,6 @@ snakehead::str Base::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 8};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "base";
 }
 
@@ -41,7 +40,6 @@ SNK_SMALL snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "a";
 }
 
@@ -62,7 +60,6 @@ SNK_SMALL snakehead::str B::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "b";
 }
 
@@ -95,13 +92,10 @@ SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x)
 {
     static constexpr snakehead::Function fn_{"pick_a", "narrow_unions.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L27: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member<0>(x);
     SNK_CHECK(27);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(27);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L30: def pick_a3(x: A | int | None) -> str:
@@ -109,13 +103,10 @@ SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate
 {
     static constexpr snakehead::Function fn_{"pick_a3", "narrow_unions.py", 30};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L31: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member<0>(x);
     SNK_CHECK(31);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(31);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L34: def up(x: C) -> str:
@@ -123,11 +114,7 @@ SNK_SMALL snakehead::str up(C* x)
 {
     static constexpr snakehead::Function fn_{"up", "narrow_unions.py", 34};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L35: return narrow(A, x).name()
-    snakehead::str name_1 = x->name();
-    SNK_CHECK(35);
-    return name_1;
+    return x->name();
 }
 
 // L38: def to_base(x: A | None) -> str:
@@ -135,13 +122,10 @@ SNK_SMALL snakehead::str to_base(A* x)
 {
     static constexpr snakehead::Function fn_{"to_base", "narrow_unions.py", 38};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L39: return narrow(Base, x).name()
     Base* tmp_1 = snakehead::narrow_object<Base, A>(x);
     SNK_CHECK(39);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(39);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L42: def down(x: Base | int) -> str:
@@ -149,13 +133,10 @@ SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"down", "narrow_unions.py", 42};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L43: return narrow(A, x).name()
     A* tmp_1 = snakehead::narrow_member_object<0, A>(x);
     SNK_CHECK(43);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(43);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L46: def widen(x: A | int) -> str:
@@ -163,13 +144,10 @@ SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"widen", "narrow_unions.py", 46};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L47: return narrow(Base, x).name()
     Base* tmp_1 = snakehead::narrow_member_object<0, Base>(x);
     SNK_CHECK(47);
-    snakehead::str name_1 = tmp_1->name();
-    SNK_CHECK(47);
-    return name_1;
+    return tmp_1->name();
 }
 
 // L50: def report(f: str) -> None:
@@ -177,7 +155,6 @@ SNK_SMALL void report(snakehead::str f)
 {
     static constexpr snakehead::Function fn_{"report", "narrow_unions.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::print("TypeError:", f);
 }
 
@@ -186,15 +163,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "narrow_unions.py", 54};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<B>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<B>,
               snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<A>, snakehead::stack<C>,
               snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<A>, snakehead::str,
               snakehead::str, snakehead::str, snakehead::list<std::variant<A*, snakehead::Int,
               std::monostate>>, std::variant<A*, snakehead::Int, std::monostate>, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<std::variant<Base*, snakehead::Int>>, std::variant<Base*,
-              snakehead::Int>, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::list<std::variant<Base*,
+              snakehead::Int>>, std::variant<Base*, snakehead::Int>, snakehead::str);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<C> c_obj;
@@ -229,8 +204,6 @@ void main()
     snakehead::print(pick_a_1, pick_a_2);
     snakehead::shadow::root<10>(snk_roots_, pick_a_1);
     snakehead::shadow::root<11>(snk_roots_, pick_a_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -241,12 +214,11 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
-            SNK_CHECK(59);
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     // L60: print(pick_a3(A()))
     snakehead::str pick_a3_1 = ::snk::narrow_unions::pick_a3(std::variant<A*, snakehead::Int,
                                                              std::monostate>{std::in_place_index<0>, a_obj_1.make()});
@@ -255,7 +227,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(pick_a3_1);
     snakehead::shadow::root<12>(snk_roots_, pick_a3_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<A*, snakehead::Int, std::monostate>> vs{std::variant<A*,
                                                                          snakehead::Int,
@@ -275,36 +246,24 @@ void main()
                 SNK_CHECK(64);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                SNK_FRAME(void);
                 ::snk::narrow_unions::report(snakehead::exception_str(e));
-                SNK_CHECK(66);
             }));
-        SNK_PASS
+        snakehead::onward_if_raised();
     }
-    snakehead::shadow::unroot<13>(snk_roots_);
-    // L67: print(up(C()))
-    snakehead::str up_1 = ::snk::narrow_unions::up(c_obj_1.make());
-    snakehead::shadow::root<15>(snk_roots_, up_1);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::print(up_1);
-    snakehead::shadow::root<15>(snk_roots_, up_1);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::print(::snk::narrow_unions::up(c_obj_1.make()));
     snakehead::shadow::safe_point();
     // L68: print(to_base(A()), to_base(C()))
     snakehead::str to_base_1 = ::snk::narrow_unions::to_base(a_obj_2.make());
-    snakehead::shadow::root<16>(snk_roots_, to_base_1);
+    snakehead::shadow::root<15>(snk_roots_, to_base_1);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::str to_base_2 = ::snk::narrow_unions::to_base(c_obj_2.make());
-    snakehead::shadow::root<17>(snk_roots_, to_base_2);
+    snakehead::shadow::root<16>(snk_roots_, to_base_2);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::print(to_base_1, to_base_2);
-    snakehead::shadow::root<16>(snk_roots_, to_base_1);
-    snakehead::shadow::root<17>(snk_roots_, to_base_2);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, to_base_1);
+    snakehead::shadow::root<16>(snk_roots_, to_base_2);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -313,36 +272,33 @@ void main()
             SNK_CHECK(70);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
-            SNK_CHECK(72);
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     // L73: print(down(A()), down(C()))
     snakehead::str down_1 = ::snk::narrow_unions::down(std::variant<Base*,
                                                        snakehead::Int>{std::in_place_index<0>, a_obj_3.make()});
-    snakehead::shadow::root<18>(snk_roots_, down_1);
+    snakehead::shadow::root<17>(snk_roots_, down_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::str down_2 = ::snk::narrow_unions::down(std::variant<Base*,
                                                        snakehead::Int>{std::in_place_index<0>, c_obj_3.make()});
-    snakehead::shadow::root<19>(snk_roots_, down_2);
+    snakehead::shadow::root<18>(snk_roots_, down_2);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::print(down_1, down_2);
-    snakehead::shadow::root<18>(snk_roots_, down_1);
-    snakehead::shadow::root<19>(snk_roots_, down_2);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, down_1);
+    snakehead::shadow::root<18>(snk_roots_, down_2);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<Base*, snakehead::Int>> ws{std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<0>, snakehead::make<B>()},
                                                             std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<1>, 5}};
-    snakehead::shadow::root<20>(snk_roots_, ws);
+    snakehead::shadow::root<19>(snk_roots_, ws);
     for (std::variant<Base*, snakehead::Int> w : ws) {
-        snakehead::shadow::root<21>(snk_roots_, w);
+        snakehead::shadow::root<20>(snk_roots_, w);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
         snakehead::try_(
@@ -352,22 +308,18 @@ void main()
                 SNK_CHECK(77);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                SNK_FRAME(void);
                 ::snk::narrow_unions::report(snakehead::exception_str(e));
-                SNK_CHECK(79);
             }));
-        SNK_PASS
+        snakehead::onward_if_raised();
     }
-    snakehead::shadow::unroot<20>(snk_roots_);
     // L80: print(widen(A()))
     snakehead::str widen_1 = ::snk::narrow_unions::widen(std::variant<A*,
                                                          snakehead::Int>{std::in_place_index<0>, a_obj_4.make()});
-    snakehead::shadow::root<22>(snk_roots_, widen_1);
+    snakehead::shadow::root<21>(snk_roots_, widen_1);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::print(widen_1);
-    snakehead::shadow::root<22>(snk_roots_, widen_1);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::root<21>(snk_roots_, widen_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -377,12 +329,11 @@ void main()
             SNK_CHECK(82);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
-            SNK_CHECK(84);
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     bool flag = true;
     snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)).value() + 1);
     snakehead::shadow::safe_point();

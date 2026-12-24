@@ -21,19 +21,15 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "claims_generic.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L31: print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
-    bool smaller_1 = ::snk::claims_generic::smaller<snakehead::str>("a", "b");
-    SNK_CHECK(31);
-    bool smaller_2 = ::snk::claims_generic::smaller<snakehead::Int>(2, 1);
-    SNK_CHECK(31);
-    double squared_1 = ::snk::claims_generic::squared<double>(1.5);
-    SNK_CHECK(31);
+    bool snk_u = ::snk::claims_generic::smaller<snakehead::str>("a", "b");
+    bool snk_u_1 = ::snk::claims_generic::smaller<snakehead::Int>(2, 1);
+    double snk_u_2 = ::snk::claims_generic::squared<double>(1.5);
     double halved_1 = ::snk::claims_generic::halved<snakehead::Int>(3);
     SNK_CHECK(31);
     double halved_2 = ::snk::claims_generic::halved<double>(2.5);
     SNK_CHECK(31);
-    snakehead::print(smaller_1, smaller_2, squared_1, halved_1, halved_2);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, halved_1, halved_2);
     snakehead::shadow::safe_point();
     // L32: print(largest([1, 3, 2]), largest(["b", "a"]), largest([0.5, 0.25]))
     snakehead::Int largest_1 = ::snk::claims_generic::largest<snakehead::Int>(snakehead::list<snakehead::Int>{1,

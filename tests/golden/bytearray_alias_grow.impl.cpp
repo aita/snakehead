@@ -24,7 +24,6 @@ snakehead::Int grow(snakehead::bytearray ba)
 {
     static constexpr snakehead::Function fn_{"grow", "bytearray_alias_grow.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::bytearray other = ba;
     snakehead::Int n = 0;
     // L11: for i in range(len(ba)):
@@ -36,7 +35,7 @@ snakehead::Int grow(snakehead::bytearray ba)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(ba), snakehead::bytearray, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(ba), snakehead::bytearray, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::root<1>(snk_roots_, other);
@@ -82,8 +81,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytearray_alias_grow.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::Int, snakehead::bytearray,
+    SNK_ROOTS(snakehead::ctx(), snakehead::bytearray, snakehead::Int, snakehead::bytearray,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::Int);
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
@@ -144,10 +142,8 @@ void main()
             }
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(ba);
     snakehead::shadow::root<0>(snk_roots_, ba);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
     snakehead::shadow::safe_point();

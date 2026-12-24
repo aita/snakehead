@@ -20,7 +20,6 @@ void rethrow()
 {
     static constexpr snakehead::Function fn_{"rethrow", "reraise_nothing.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::print("rethrowing");
     // L6: raise
     SNK_REQUIRE(snakehead::reraise(), 6);
@@ -32,7 +31,6 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "reraise_nothing.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

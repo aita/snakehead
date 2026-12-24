@@ -78,7 +78,6 @@ template <class T> void Bag<T>::init_(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base_operators.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
     ::snk::generic_base_operators::snk_h_class_Bag_made += 1;
     ::snk::generic_base_operators::snk_h_class_Bag_made = snakehead::stored_global<snakehead::Int>(::snk::generic_base_operators::snk_h_class_Bag_made);
@@ -125,18 +124,10 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
 {
     static constexpr snakehead::Function fn_{"__add__", "generic_base_operators.py", 27};
     SNK_FRAME(Bag<T>*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    // L28: return Bag(self.xs + o.xs)
-    SNK_ROOTS(depth_.context(), decltype(o), Bag<T>*);
+    SNK_ROOTS(snakehead::ctx(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
-    Bag<T>* bag_1 = snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
-    snakehead::shadow::root<1>(snk_roots_, bag_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    return bag_1;
+    return snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
 }
 
 // L30: def __iadd__(self, o: "Bag[T]") -> Self:

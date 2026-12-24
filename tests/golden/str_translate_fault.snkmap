@@ -4,9 +4,9 @@ file str_translate_fault.cppm str_translate_fault.py
 file str_translate_fault.impl.cpp str_translate_fault.py
 0 15 main()
 20 5 def table(n: int) -> dict[int, int]:
-26 6 return {ord("a"): ord("b"), ord("z"): n}
-f 21 33 5 table
-36 9 def main() -> None:
-44 10 print("abc".translate(table(0x110000)))
-59 11 print("xyz".translate(table(0x110000)))
-f 37 69 9 main
+25 6 return {ord("a"): ord("b"), ord("z"): n}
+f 21 32 5 table
+35 9 def main() -> None:
+42 10 print("abc".translate(table(0x110000)))
+55 11 print("xyz".translate(table(0x110000)))
+f 36 64 9 main

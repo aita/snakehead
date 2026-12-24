@@ -4,21 +4,21 @@ file generic_constrained_collected.cppm generic_constrained_collected.py
 24 5 class Node:
 37 18 class Joiner[T: (str, int)]:
 55 19 def __init__(self, sep: T) -> None:
-60 20 self.sep: T = sep
-f 56 61 19 __init__
-64 22 def parts(self, x: T, k: int) -> tuple[list[T], Node]:
-69 23 out: list[T] = []
-70 24 chain = Node("first", None)
-76 25 for i in range(k):
-102 26 chain = Node("link" + str(i), chain)
-106 27 out.append(x + self.sep)
-107 28 churn(20)
-114 25 for i in range(k):
-118 26 chain = Node("link" + str(i), chain)
-121 27 out.append(x + self.sep)
-122 28 churn(20)
-127 29 return out, chain
-f 65 128 22 parts
+59 20 self.sep: T = sep
+f 56 60 19 __init__
+63 22 def parts(self, x: T, k: int) -> tuple[list[T], Node]:
+68 23 out: list[T] = []
+69 24 chain = Node("first", None)
+75 25 for i in range(k):
+101 26 chain = Node("link" + str(i), chain)
+105 27 out.append(x + self.sep)
+106 28 churn(20)
+113 25 for i in range(k):
+117 26 chain = Node("link" + str(i), chain)
+120 27 out.append(x + self.sep)
+121 28 churn(20)
+126 29 return out, chain
+f 64 127 22 parts
 file generic_constrained_collected.impl.cpp generic_constrained_collected.py
 0 48 main()
 22 6 def __init__(self, text: str, next: "Node | None") -> None:
@@ -54,6 +54,6 @@ f 85 121 31 length
 180 15 return len(kept)
 f 125 181 11 churn
 184 42 def main() -> None:
-197 43 print(Joiner("-").length("abc", 12))
-207 44 print(Joiner(1).length(41, 12))
-f 185 216 42 main
+195 43 print(Joiner("-").length("abc", 12))
+203 44 print(Joiner(1).length(41, 12))
+f 185 210 42 main

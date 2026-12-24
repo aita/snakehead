@@ -4,12 +4,12 @@ file dict_comp_order.cppm dict_comp_order.py
 file dict_comp_order.impl.cpp dict_comp_order.py
 0 18 main()
 20 5 def f(s: str, x: int) -> int:
-25 6 print(s, x)
-26 7 return x
-f 21 27 5 f
-30 10 def main() -> None:
-36 11 print({f("k", i): f("v", i) for i in range(2)})
-58 12 d: dict[int, int] = {}
-60 13 d[f("key", 1)] = f("value", 2)
-65 14 print(d)
-f 31 67 10 main
+24 6 print(s, x)
+25 7 return x
+f 21 26 5 f
+29 10 def main() -> None:
+34 11 print({f("k", i): f("v", i) for i in range(2)})
+55 12 d: dict[int, int] = {}
+57 13 d[f("key", 1)] = f("value", 2)
+60 14 print(d)
+f 30 62 10 main

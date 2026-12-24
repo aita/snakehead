@@ -22,7 +22,6 @@ snakehead::Int check()
 {
     static constexpr snakehead::Function fn_{"check", "flaky.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     ::snk::state_::TRIES.append(1);
     if (snakehead::len(::snk::state_::TRIES) == 1) {
         // L9: raise state.Flaky()

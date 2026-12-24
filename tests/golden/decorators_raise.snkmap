@@ -3,22 +3,22 @@ file decorators_raise.cppm decorators_raise.py
 26 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 file decorators_raise.impl.cpp decorators_raise.py
 18 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-23 8 if k == 2:
-25 9 raise ValueError(k)
-27 10 return f
-f 19 28 7 deco
-36 6 def bad(k: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-41 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-42 12 return deco
-f 37 43 6 bad
-50 15 @bad(1)
-55 19 return x
-f 51 56 15 f
-63 15 @bad(1)
-82 16 @bad(2)
-88 17 @bad(3)
-99 16 @bad(2)
-104 15 @bad(1)
-113 22 print(f(1))
-f 64 117 1 <module>
-120 15 @bad(1)
+22 8 if k == 2:
+24 9 raise ValueError(k)
+26 10 return f
+f 19 27 7 deco
+35 6 def bad(k: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+39 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+40 12 return deco
+f 36 41 6 bad
+48 15 @bad(1)
+52 19 return x
+f 49 53 15 f
+60 15 @bad(1)
+79 16 @bad(2)
+85 17 @bad(3)
+96 16 @bad(2)
+101 15 @bad(1)
+109 22 print(f(1))
+f 61 111 1 <module>
+114 15 @bad(1)

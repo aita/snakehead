@@ -127,8 +127,7 @@ SNK_SMALL snakehead::str _decorated_small(snakehead::Int x, snakehead::str y, do
 {
     static constexpr snakehead::Function fn_{"small", "functools_cache.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y));
+    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(y));
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::print("small", x, y, z);
@@ -215,9 +214,8 @@ SNK_SMALL snakehead::str small(snakehead::Int x, snakehead::str y, double z)
 {
     static constexpr snakehead::Function fn_{"small", "functools_cache.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L12: lru_cache(maxsize=2)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str snk_h_cached_small_1 = ::snk::functools_cache::snk_h_cached_small(4, x, y, z);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_small_1);
     SNK_CHECK(12);
@@ -253,7 +251,6 @@ SNK_SMALL void _decorated_say(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"say", "functools_cache.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::print("say", s);
 }
 
@@ -287,7 +284,6 @@ void snk_h_cached_say(snakehead::Int snk_h_how, snakehead::str s)
     ::snk::functools_cache::snk_h_misses_say = snakehead::stored_global<snakehead::Int>(::snk::functools_cache::snk_h_misses_say);
     ::snk::functools_cache::_decorated_say(s);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
     snk_h_result = true;
     if (!::snk::functools_cache::snk_h_cache_say.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
@@ -313,7 +309,6 @@ SNK_SMALL void say(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"say", "functools_cache.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     ::snk::functools_cache::snk_h_cached_say(2, s);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
@@ -347,7 +342,6 @@ SNK_SMALL snakehead::Int _decorated_zero(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"zero", "functools_cache.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::print("zero");
     return x;
 }
@@ -359,23 +353,15 @@ namespace snk::functools_cache {
 // L23: cache(maxsize=0) def zero(x: int) -> int:
 snakehead::Int snk_h_cached_zero(snakehead::Int snk_h_how, snakehead::Int x)
 {
-    SNK_LIB_FRAME(snakehead::Int);
     ::snk::functools_cache::snk_h_misses_zero += 1;
     ::snk::functools_cache::snk_h_misses_zero = snakehead::stored_global<snakehead::Int>(::snk::functools_cache::snk_h_misses_zero);
-    // L23: lru_cache(maxsize=0)
-    snakehead::Int _decorated_zero_1 = ::snk::functools_cache::_decorated_zero(x);
-    SNK_CHECK(23);
-    return _decorated_zero_1;
+    return ::snk::functools_cache::_decorated_zero(x);
 }
 
 // L23: ache(maxsize=0) def zero(x: int) -> int:
 snakehead::Int snk_h_value_zero(snakehead::Int x)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    // L23: lru_cache(maxsize=0)
-    snakehead::Int snk_h_cached_zero_1 = ::snk::functools_cache::snk_h_cached_zero(2, x);
-    SNK_CHECK(23);
-    return snk_h_cached_zero_1;
+    return ::snk::functools_cache::snk_h_cached_zero(2, x);
 }
 
 // L23: che(maxsize=0) def zero(x: int) -> int:
@@ -383,11 +369,7 @@ SNK_SMALL snakehead::Int zero(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"zero", "functools_cache.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L23: lru_cache(maxsize=0)
-    snakehead::Int snk_h_cached_zero_1 = ::snk::functools_cache::snk_h_cached_zero(2, x);
-    SNK_CHECK(23);
-    return snk_h_cached_zero_1;
+    return ::snk::functools_cache::snk_h_cached_zero(2, x);
 }
 
 // L23: he(maxsize=0) def zero(x: int) -> int:
@@ -418,7 +400,6 @@ double _decorated_bad(double x)
 {
     static constexpr snakehead::Function fn_{"bad", "functools_cache.py", 29};
     SNK_FRAME(double);
-    SNK_ENTER();
     snakehead::print("bad", x);
     if (x < 0) {
         // L33: raise ValueError(x)
@@ -477,7 +458,6 @@ SNK_SMALL double bad(double x)
 {
     static constexpr snakehead::Function fn_{"bad", "functools_cache.py", 29};
     SNK_FRAME(double);
-    SNK_ENTER();
     // L29: cache
     double snk_h_cached_bad_1 = ::snk::functools_cache::snk_h_cached_bad(2, x);
     SNK_CHECK(29);
@@ -630,9 +610,7 @@ void snk_h_top()
     snakehead::print(::snk::functools_cache::snk_h_info_say());
     snakehead::shadow::safe_point();
     ::snk::functools_cache::snk_h_cached_zero(2, 1);
-    SNK_CHECK(57);
     ::snk::functools_cache::snk_h_cached_zero(2, 1);
-    SNK_CHECK(58);
     snakehead::print(::snk::functools_cache::snk_h_info_zero());
     snakehead::shadow::safe_point();
     {

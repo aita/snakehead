@@ -73,8 +73,7 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "list_display_add.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     xs = snakehead::stored<snakehead::list<std::variant<A, B*>>>(this,
                                                                  snakehead::list<std::variant<A,
@@ -99,8 +98,7 @@ SNK_SMALL snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A,
 {
     static constexpr snakehead::Function fn_{"f", "list_display_add.py", 17};
     SNK_FRAME(snakehead::list<std::variant<A, B*>>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
+    SNK_ROOTS(snakehead::ctx(), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, xs);
     return xs + snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                      B*>{std::in_place_index<0>, A{1}}};
@@ -111,8 +109,7 @@ SNK_SMALL snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A,
 {
     static constexpr snakehead::Function fn_{"g", "list_display_add.py", 21};
     SNK_FRAME(snakehead::list<std::variant<A, B*>>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
+    SNK_ROOTS(snakehead::ctx(), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, xs);
     return snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                 B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "0")}} + xs + snakehead::list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}}, std::variant<A, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "2")}};

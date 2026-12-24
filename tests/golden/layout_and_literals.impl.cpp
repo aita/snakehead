@@ -22,7 +22,6 @@ SNK_SMALL void tabs(bool x)
 {
     static constexpr snakehead::Function fn_{"tabs", "layout_and_literals.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
     if (x) {
         snakehead::print("tab");
     }
@@ -38,7 +37,6 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::layout_and_literals::tabs(true);
-    SNK_CHECK(12);
     ::snk::layout_and_literals::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                               snakehead::Int>{{"}", 1}, {"#", 2}, {"a", 3}});
     // L14: print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")

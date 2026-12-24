@@ -39,12 +39,12 @@ c 309 327 29 stack
 345 30 try:
 c 331 367 29 stack
 435 42 def main() -> None:
-440 43 xs = [10]
-441 44 k = 0
-443 45 for s in stack():
-457 46 print("got", s, xs[k])
-459 47 k += 1
-l 451 464
-l 465 469
-470 45 for s in stack():
-f 436 471 42 main
+439 43 xs = [10]
+440 44 k = 0
+442 45 for s in stack():
+456 46 print("got", s, xs[k])
+458 47 k += 1
+l 450 463
+l 464 468
+469 45 for s in stack():
+f 436 470 42 main

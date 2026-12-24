@@ -21,7 +21,6 @@ snakehead::Int first_closure_0::operator()(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"first", "finally_inner_loop.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(20);
         return x;
@@ -36,9 +35,8 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"cleanup", "finally_inner_loop.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), decltype(items), snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(items), snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, items);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -73,7 +71,6 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
             snakehead::Int result_1 = first(items);
             snakehead::shadow::root<4>(snk_roots_, result_1);
             snakehead::shadow::root<0>(snk_roots_, items);
-            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, total += result_1);
@@ -87,7 +84,6 @@ void nested()
 {
     static constexpr snakehead::Function fn_{"nested", "finally_inner_loop.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
     for (std::int64_t round = 0; round < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);

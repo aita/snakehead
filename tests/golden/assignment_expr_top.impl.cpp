@@ -21,7 +21,6 @@ snakehead::Int use()
 {
     static constexpr snakehead::Function fn_{"use", "assignment_expr_top.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L17: return (total := total + 1) + total
     ::snk::assignment_expr_top::total = snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_top::total + 1);
     snakehead::Int snk_h_bound_value17_12_1 = ::snk::assignment_expr_top::total;

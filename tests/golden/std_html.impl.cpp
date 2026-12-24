@@ -23,8 +23,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_html.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     snakehead::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));
     snakehead::shadow::safe_point();
     snakehead::print(::snk::html::escape("<a href='x'>", false));
@@ -48,7 +47,6 @@ void main()
             SNK_CHECK(19);
             snakehead::print(snakehead::repr(unescape_1));
             snakehead::shadow::root<2>(snk_roots_, unescape_1);
-            snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
     snakehead::print(snakehead::len(::snk::html::entities::html5),

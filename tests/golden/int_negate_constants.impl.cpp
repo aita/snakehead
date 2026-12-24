@@ -19,7 +19,6 @@ SNK_SMALL snakehead::Int f(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"f", "int_negate_constants.py", 3};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int x = 9 + b;
     if (x <= snakehead::small((b % 5).value() + 10)) {
         snakehead::replace(x,
@@ -33,10 +32,9 @@ snakehead::list<snakehead::Int> g(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"g", "int_negate_constants.py", 10};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     // L11: return [-(2**70 + n), -(n * (3 * 2**62)), -(-(2**63) - n), -((2**64 - 1) & n), -(2**40 * 2**40 // (n + 8)), --(2**64 + n)]
     snakehead::Int floordiv_1{};
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::own::floordiv<2>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()), n + 8, floordiv_1),
@@ -68,13 +66,8 @@ void snk_h_top()
             ::snk::int_negate_constants::a = a_item_1;
             SNK_SAFEPOINT(14);
             ::snk::int_negate_constants::snk_h_set_a = true;
-            // L15: print(f(a, 2), f(a, 100))
-            snakehead::Int f_1 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2);
-            SNK_CHECK(15);
-            snakehead::Int f_2 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a,
-                                                                100);
-            SNK_CHECK(15);
-            snakehead::print(f_1, f_2);
+            snakehead::print(::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2),
+                             ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 100));
         }
     }
     {

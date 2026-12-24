@@ -23,7 +23,6 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -32,7 +31,6 @@ snakehead::str Animal::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "creatures.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "...";
 }
 
@@ -54,9 +52,7 @@ SNK_SMALL void Dog::init_(snakehead::str name, snakehead::Int tricks)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
     Animal::init_(name);
-    SNK_CHECK(17);
     this->tricks = snakehead::stored<snakehead::Int>(this, tricks);
 }
 
@@ -65,7 +61,6 @@ SNK_SMALL snakehead::str Dog::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "creatures.py", 20};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "woof";
 }
 
@@ -88,9 +83,7 @@ SNK_SMALL void Puppy::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
     Dog::init_(name, 0);
-    SNK_CHECK(26);
     age_weeks = 8;
 }
 
@@ -201,7 +194,6 @@ SNK_SMALL snakehead::Int tricks_of(Animal* a)
 {
     static constexpr snakehead::Function fn_{"tricks_of", "creatures.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (snakehead::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;
     }
@@ -213,8 +205,7 @@ SNK_SMALL snakehead::str kind(Animal* a)
 {
     static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a));
+    SNK_ROOTS(snakehead::ctx(), decltype(a));
     snakehead::shadow::root<0>(snk_roots_, a);
     return snakehead::type_attr_module(snakehead::type_of(a)) + "." +
            snakehead::type_attr_name(snakehead::type_of(a));

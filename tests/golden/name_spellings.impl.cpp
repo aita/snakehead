@@ -168,7 +168,6 @@ snakehead::Iterator<snakehead::Int>* Shape_::_corners()
 {
     static constexpr snakehead::Function fn_{"_corners", "name_spellings.py", 90};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
     return snakehead::make<::snk::name_spellings::Shape_ZuZucorners>(this);
 }
 
@@ -181,7 +180,6 @@ void pairs()
 {
     static constexpr snakehead::Function fn_{"pairs", "name_spellings.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     std::int64_t snk_u_ZuZux = 1;
     std::int64_t snk_u_x_Zu = 2;
     std::int64_t X_ = 3;
@@ -212,7 +210,6 @@ snakehead::Int inner_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"inner", "name_spellings.py", 49};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::own::add<1>(snk_u_ZuZun * 10, snk_u_n_Zu);
 }
 
@@ -227,20 +224,12 @@ void nested()
 {
     static constexpr snakehead::Function fn_{"nested", "name_spellings.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
     std::int64_t snk_u_ZuZun = 1;
     std::int64_t snk_u_n_Zu = 2;
     snakehead::fn<snakehead::Int()> inner = inner_closure_0{snk_u_n_Zu, snk_u_ZuZun};
-    // L52: print(inner())
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, inner);
-    snakehead::Int result_1 = inner();
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_1);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::print(inner());
     snakehead::shadow::safe_point();
 }
 
@@ -249,7 +238,6 @@ SNK_SMALL snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u
 {
     static constexpr snakehead::Function fn_{"params", "name_spellings.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::own::add<1>(snk_u_ZuZua * 100, snk_u_a_Zu);
 }
 
@@ -262,7 +250,6 @@ SNK_SMALL snakehead::Int Foo_()
 {
     static constexpr snakehead::Function fn_{"_Foo", "name_spellings.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return 1;
 }
 
@@ -275,7 +262,6 @@ SNK_SMALL snakehead::Int snk_u_Foo_()
 {
     static constexpr snakehead::Function fn_{"Foo_", "name_spellings.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return 2;
 }
 
@@ -284,7 +270,6 @@ SNK_SMALL void escapes()
 {
     static constexpr snakehead::Function fn_{"escapes", "name_spellings.py", 67};
     SNK_FRAME(void);
-    SNK_ENTER();
     std::int64_t snk_u_ZuZux = 1;
     std::int64_t snk_u_snk_u_ZZuZZux = 2;
     std::int64_t snk_u_a_Zub = 3;
@@ -304,8 +289,7 @@ void classes()
 {
     static constexpr snakehead::Function fn_{"classes", "name_spellings.py", 100};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Shape_*, snakehead::Int, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), Shape_*, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, ::snk::name_spellings::Shape_ZuZucorners*,
               snakehead::list<snakehead::Int>, snakehead::str, Color_,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, Color_);
@@ -330,23 +314,18 @@ void classes()
         snk_h_comp_102_24.append(snk_h_v_k_102_24);
     }
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_102_24);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(102);
     snakehead::list<snakehead::Int> snk_h_print_arg2_102_4 = snk_h_comp_102_24;
     snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg2_102_4);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::str snk_h_print_arg3_102_4 = snakehead::type_attr_name(snakehead::type_of(s));
     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_102_4 = s->str_();
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4, snk_h_print_arg2_102_4,
                      snk_h_print_arg3_102_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_102_4);
     snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg2_102_4);
     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_4);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L103: print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;
@@ -376,8 +355,6 @@ void classes()
     snakehead::print(snk_u, snk_u_1, snk_h_comp_103_51);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_103_51);
     snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -386,23 +363,14 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "name_spellings.py", 106};
     SNK_FRAME(void);
-    SNK_ENTER();
     ::snk::name_spellings::pairs();
-    SNK_CHECK(107);
     ::snk::name_spellings::nested();
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    // L109: print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-    snakehead::Int params_1 = ::snk::name_spellings::params(1, 2);
-    SNK_CHECK(109);
-    snakehead::Int Foo_1 = ::snk::name_spellings::Foo_();
-    SNK_CHECK(109);
-    snakehead::Int Foo_2 = ::snk::name_spellings::snk_u_Foo_();
-    SNK_CHECK(109);
-    snakehead::print(params_1, OFFSET_, snk_u_OFFSET_, Foo_1, Foo_2);
+    snakehead::print(::snk::name_spellings::params(1, 2), OFFSET_, snk_u_OFFSET_,
+                     ::snk::name_spellings::Foo_(), ::snk::name_spellings::snk_u_Foo_());
     snakehead::shadow::safe_point();
     ::snk::name_spellings::escapes();
-    SNK_CHECK(110);
     ::snk::name_spellings::classes();
     SNK_CHECK(111);
 }

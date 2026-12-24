@@ -263,7 +263,6 @@ void C::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "list_of_generator_method.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     n = 3;
 }
 
@@ -272,7 +271,6 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 {
     static constexpr snakehead::Function fn_{"gen", "list_of_generator_method.py", 10};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
-    SNK_ENTER();
     return snakehead::make<::snk::list_of_generator_method::C_gen>(this);
 }
 
@@ -281,7 +279,6 @@ snakehead::Iterator<snakehead::str>* C::it()
 {
     static constexpr snakehead::Function fn_{"it", "list_of_generator_method.py", 14};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
-    SNK_ENTER();
     return snakehead::make<::snk::list_of_generator_method::C_it>(this);
 }
 
@@ -290,12 +287,11 @@ snakehead::list<snakehead::Int> C::both()
 {
     static constexpr snakehead::Function fn_{"both", "list_of_generator_method.py", 18};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     // L19: return list(self.gen()) + [len(set(self.it()))]
     snakehead::list<snakehead::Int> snk_h_comp_19_20;
     snakehead::Int snk_h_elt_19_20;
     ::snk::list_of_generator_method::C_gen* C_gen_1 = snakehead::make<::snk::list_of_generator_method::C_gen>(this);
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Int>, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::list_of_generator_method::C_gen*, snakehead::set<snakehead::str>,
               snakehead::str, ::snk::list_of_generator_method::C_it*);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -309,7 +305,6 @@ snakehead::list<snakehead::Int> C::both()
         snk_h_comp_19_20.append(snk_h_elt_19_20);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_19_20);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::str> snk_h_comp_19_39;
@@ -326,8 +321,6 @@ snakehead::list<snakehead::Int> C::both()
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_19_39);
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_elt_19_39);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(19);
     return snk_h_comp_19_20 + snakehead::list<snakehead::Int>{snakehead::len(snk_h_comp_19_39)};
 }
@@ -337,14 +330,12 @@ snakehead::list<snakehead::str> local()
 {
     static constexpr snakehead::Function fn_{"local", "list_of_generator_method.py", 26};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
     C* c = snakehead::init(snakehead::make<C>());
-    SNK_CHECK(27);
     // L28: return list(c.it())
     snakehead::list<snakehead::str> snk_h_comp_28_16;
     snakehead::str snk_h_elt_28_16;
     ::snk::list_of_generator_method::C_it* C_it_1 = snakehead::make<::snk::list_of_generator_method::C_it>(c);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::str,
               ::snk::list_of_generator_method::C_it*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_28_16);
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_28_16);
@@ -356,8 +347,6 @@ snakehead::list<snakehead::str> local()
         snk_h_comp_28_16.append(snk_h_elt_28_16);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_28_16);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return snk_h_comp_28_16;
@@ -369,11 +358,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "list_of_generator_method.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L31: obj = C()
-    C* c_1 = snakehead::init(snakehead::make<C>());
-    SNK_CHECK(31);
-    ::snk::list_of_generator_method::obj = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(31);
+    ::snk::list_of_generator_method::obj = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>()));
     // L32: print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
     snakehead::list<snakehead::Int> snk_h_comp_32_11;
     snakehead::Int snk_h_elt_32_11;

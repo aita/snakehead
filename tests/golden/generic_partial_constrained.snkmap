@@ -60,19 +60,19 @@ f 206 211 39 append_twice
 218 40 out.append(x * 2)
 f 214 219 39 append_twice
 225 44 f: Callable[[T], T] = lambda v: v * 3
-f 233 238 44 <lambda>
-f 251 256 44 <lambda>
-262 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
-268 44 f: Callable[[T], T] = lambda v: v * 3
-269 45 return [f(x) for x in xs]
-f 264 286 43 closed
-288 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
-293 44 f: Callable[[T], T] = lambda v: v * 3
-294 45 return [f(x) for x in xs]
-f 289 309 43 closed
-315 48 def keep[T: (int, float), U](x: T, y: U) -> U:
-320 49 return y
-f 316 321 48 keep
+f 233 237 44 <lambda>
+f 250 254 44 <lambda>
+260 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
+266 44 f: Callable[[T], T] = lambda v: v * 3
+267 45 return [f(x) for x in xs]
+f 262 281 43 closed
+283 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
+288 44 f: Callable[[T], T] = lambda v: v * 3
+289 45 return [f(x) for x in xs]
+f 284 301 43 closed
+307 48 def keep[T: (int, float), U](x: T, y: U) -> U:
+311 49 return y
+f 308 312 48 keep
 file generic_partial_constrained.impl.cpp generic_partial_constrained.py
 0 74 main()
 25 52 def main() -> None:
@@ -89,9 +89,9 @@ file generic_partial_constrained.impl.cpp generic_partial_constrained.py
 103 63 append_twice(0.5, 9, out2)
 105 64 print(out2)
 110 65 print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
-122 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
-130 67 g: Callable[[int, str], int] = countdown
-134 68 print(g(2, "b"))
-142 69 h: Callable[[int, str], int] = twice
-146 70 print(h(5, "c"))
-f 26 154 52 main
+121 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
+126 67 g: Callable[[int, str], int] = countdown
+130 68 print(g(2, "b"))
+138 69 h: Callable[[int, str], int] = twice
+142 70 print(h(5, "c"))
+f 26 150 52 main

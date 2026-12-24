@@ -22,7 +22,6 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_sys_maxsize.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::print(std::int64_t{9223372036854775807});
     snakehead::shadow::safe_point();
     snakehead::print(std::int64_t{9223372036854775807} == std::int64_t{9223372036854775807},

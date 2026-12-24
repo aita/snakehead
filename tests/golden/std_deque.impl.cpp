@@ -25,7 +25,6 @@ SNK_SMALL void E::init_(::snk::collections::deque<E*>* d)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_deque.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->d = d;
 }
 
@@ -374,14 +373,10 @@ void errors()
     snakehead::shadow::root<7>(snk_roots_, q);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    // L101: q.append(E(q))
-    E* e_1 = snakehead::init(snakehead::make<E>(), q);
-    SNK_CHECK(101);
-    q->append(e_1);
+    q->append(snakehead::init(snakehead::make<E>(), q));
     SNK_CHECK(101);
     E* other = snakehead::init(snakehead::make<E>(), q);
     snakehead::shadow::root<8>(snk_roots_, other);
-    SNK_CHECK(102);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

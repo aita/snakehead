@@ -4,34 +4,34 @@ file generic_protocol_bound.cppm generic_protocol_bound.py
 71 14 class _Resource:
 91 27 class closing[T: _SupportsClose]:
 110 28 def __init__(self, thing: T) -> None:
-115 29 self.thing = thing
-f 111 116 28 __init__
-119 31 def __enter__(self) -> T:
-124 32 return self.thing
-f 120 125 31 __enter__
-128 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-133 36 self.thing.close()
-f 129 136 34 __exit__
-155 23 def keep[T: _SupportsClose](x: T) -> T:
-160 24 return x
-f 156 161 23 keep
+114 29 self.thing = thing
+f 111 115 28 __init__
+118 31 def __enter__(self) -> T:
+123 32 return self.thing
+f 119 124 31 __enter__
+127 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+132 36 self.thing.close()
+f 128 135 34 __exit__
+154 23 def keep[T: _SupportsClose](x: T) -> T:
+158 24 return x
+f 155 159 23 keep
 file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 0 50 main()
 22 15 def __init__(self, name: str) -> None:
-27 16 self.name = name
-28 17 self.closed = False
-f 23 29 15 __init__
-32 19 def close(self) -> None:
-37 20 self.closed = True
-f 33 38 19 close
-59 39 def main() -> None:
-68 40 r = _Resource("a")
-73 41 with closing(r) as same:
-79 42 print(same.name, same is r)
-l 77 81
-82 41 with closing(r) as same:
-83 43 print(r.closed)
-87 44 k = keep(_Resource("b"))
-92 45 k.close()
-94 46 print(k.name, k.closed)
-f 60 97 39 main
+26 16 self.name = name
+27 17 self.closed = False
+f 23 28 15 __init__
+31 19 def close(self) -> None:
+36 20 self.closed = True
+f 32 37 19 close
+58 39 def main() -> None:
+66 40 r = _Resource("a")
+68 41 with closing(r) as same:
+74 42 print(same.name, same is r)
+l 72 76
+78 41 with closing(r) as same:
+79 43 print(r.closed)
+81 44 k = keep(_Resource("b"))
+84 45 k.close()
+86 46 print(k.name, k.closed)
+f 59 88 39 main

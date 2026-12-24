@@ -83,7 +83,6 @@ template <class T> const snakehead::Descriptor* register_(const snakehead::Descr
 {
     static constexpr snakehead::Function fn_{"register", "decorators_classes.py", 17};
     SNK_FRAME(const snakehead::Descriptor*);
-    SNK_ENTER();
     ::snk::decorators_classes::registry.set(snakehead::type_attr_name(cls), cls);
     snakehead::shadow::safe_point();
     return cls;
@@ -108,7 +107,6 @@ template <class T> const snakehead::Descriptor* named(const snakehead::Descripto
 {
     static constexpr snakehead::Function fn_{"named", "decorators_classes.py", 49};
     SNK_FRAME(const snakehead::Descriptor*);
-    SNK_ENTER();
     ::snk::decorators_classes::order.append(snakehead::type_attr_name(cls));
     snakehead::shadow::safe_point();
     return cls;

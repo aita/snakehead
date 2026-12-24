@@ -120,8 +120,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_repr_own_str.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<C>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<C>,
               snakehead::stack<C>, snakehead::str, snakehead::str);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
@@ -148,8 +147,6 @@ void main()
     snakehead::print(snk_u, _str_1);
     snakehead::shadow::root<5>(snk_roots_, _str_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

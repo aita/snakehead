@@ -57,7 +57,6 @@ SNK_SMALL double Player::update(double dt)
 {
     static constexpr snakehead::Function fn_{"update", "super_calls.py", 50};
     SNK_FRAME(double);
-    SNK_ENTER();
     double r = Mover::update(dt);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
@@ -70,9 +69,8 @@ SNK_SMALL snakehead::str Player::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_calls.py", 55};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L57: return "player, " + super().describe()
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str describe_1 = Entity::describe();
     snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(57);
@@ -325,9 +323,8 @@ void Entity::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     log = snakehead::stored<snakehead::list<snakehead::str>>(this,
                                                              snakehead::list<snakehead::str>());
@@ -339,7 +336,6 @@ double Entity::update(double dt)
 {
     static constexpr snakehead::Function fn_{"update", "super_calls.py", 13};
     SNK_FRAME(double);
-    SNK_ENTER();
     log.append(snakehead::format("Entity.update ", dt));
     snakehead::shadow::safe_point();
     return dt;
@@ -350,7 +346,6 @@ snakehead::str Entity::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_calls.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return snakehead::format("entity ", name);
 }
 
@@ -359,7 +354,6 @@ void Entity::tick()
 {
     static constexpr snakehead::Function fn_{"tick", "super_calls.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
     update(0.5);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -390,8 +384,7 @@ void Mover::init_(snakehead::str name, double speed)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     Entity::init_(name);
     SNK_CHECK(33);
@@ -404,7 +397,6 @@ double Mover::update(double dt)
 {
     static constexpr snakehead::Function fn_{"update", "super_calls.py", 36};
     SNK_FRAME(double);
-    SNK_ENTER();
     double moved = Entity::update(dt * speed);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();

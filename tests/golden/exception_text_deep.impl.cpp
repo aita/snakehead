@@ -23,8 +23,7 @@ snakehead::ValueError* nest(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"nest", "exception_text_deep.py", 7};
     SNK_FRAME(snakehead::ValueError*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::ValueError*, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::ValueError*, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("x")));
@@ -36,7 +35,6 @@ snakehead::ValueError* nest(snakehead::Int k)
     snakehead::shadow::root<2>(snk_roots_, _from_1);
     snakehead::Int _to_1 = k;
     snakehead::shadow::root<3>(snk_roots_, _to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -82,8 +80,7 @@ snakehead::ValueError* nd(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"nd", "exception_text_deep.py", 14};
     SNK_FRAME(snakehead::ValueError*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::ValueError*, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::ValueError*, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::dict<snakehead::str,
               snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -97,7 +94,6 @@ snakehead::ValueError* nd(snakehead::Int k)
     snakehead::shadow::root<2>(snk_roots_, _from_1);
     snakehead::Int _to_1 = k;
     snakehead::shadow::root<3>(snk_roots_, _to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -124,7 +120,6 @@ snakehead::ValueError* nd(snakehead::Int k)
             snakehead::shadow::root<1>(snk_roots_,
                                        e = snakehead::exception_with<snakehead::ValueError>(snakehead::box(d), snakehead::box(snakehead::Int(2))));
             snakehead::shadow::root<6>(snk_roots_, d);
-            snakehead::shadow::unroot<6>(snk_roots_);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -141,7 +136,6 @@ snakehead::ValueError* nd(snakehead::Int k)
                 snakehead::shadow::root<1>(snk_roots_,
                                            e = snakehead::exception_with<snakehead::ValueError>(snakehead::box(d), snakehead::box(snakehead::Int(2))));
                 snakehead::shadow::root<6>(snk_roots_, d);
-                snakehead::shadow::unroot<6>(snk_roots_);
             }
         }
     }

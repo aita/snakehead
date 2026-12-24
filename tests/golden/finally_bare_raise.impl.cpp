@@ -21,7 +21,6 @@ void in_flight()
 {
     static constexpr snakehead::Function fn_{"in_flight", "finally_bare_raise.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -57,7 +56,6 @@ void nothing_in_flight()
 {
     static constexpr snakehead::Function fn_{"nothing_in_flight", "finally_bare_raise.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -91,7 +89,6 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "finally_bare_raise.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

@@ -21,9 +21,7 @@ SNK_SMALL void B::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "tcheck_b.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     ::snk::tcheck_shapes::Shape::init_(n);
-    SNK_CHECK(10);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -32,9 +30,8 @@ SNK_SMALL snakehead::str B::text()
 {
     static constexpr snakehead::Function fn_{"text", "tcheck_b.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L14: return tcheck_a.describe(self) + " " + str(self.n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str describe_1 = ::snk::tcheck_a::describe(this);
     snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(14);

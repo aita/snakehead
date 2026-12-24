@@ -10,44 +10,44 @@ file member_spellings.impl.cpp member_spellings.py
 0 64 run()
 g 23
 29 11 def __init__(self) -> None:
-34 12 self.gc_type = 4
-35 13 self.trace_fields = 5
-36 14 self.init_ = 6
-37 15 self.descriptor = 7
-f 30 38 11 __init__
-41 17 def __repr__(self) -> str:
-47 18 return "W()"
-f 42 48 17 __repr__
-51 20 def repr_(self) -> str:
-56 21 return "own repr_"
-f 52 57 20 repr_
-60 23 def str_(self) -> str:
-65 24 return "own str_"
-f 61 66 23 str_
-90 28 def __init__(self) -> None:
-95 29 self.n = 3
-f 91 96 28 __init__
-99 31 def make(self) -> Callable[[], int]:
-104 32 self_ = 10
-105 34 def f() -> int:
-106 36 return f
-f 100 107 31 make
-122 40 def init_(self) -> str:
-127 41 return "own init_"
-f 123 128 40 init_
-g 148
-g 155
-163 50 def format_(self) -> str:
-168 51 return "own format_"
-f 164 169 50 format_
-186 34 def f() -> int:
-191 35 return self.n + self_
-f 187 192 34 f
-195 54 def run() -> None:
-211 55 w = W()
-215 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-218 57 print(repr(w), str(w), w.repr_(), w.str_())
-234 58 print(NoInit().init_(), K().make()())
-255 59 p = P(1, 2)
-259 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 196 269 54 run
+33 12 self.gc_type = 4
+34 13 self.trace_fields = 5
+35 14 self.init_ = 6
+36 15 self.descriptor = 7
+f 30 37 11 __init__
+40 17 def __repr__(self) -> str:
+46 18 return "W()"
+f 41 47 17 __repr__
+50 20 def repr_(self) -> str:
+54 21 return "own repr_"
+f 51 55 20 repr_
+58 23 def str_(self) -> str:
+62 24 return "own str_"
+f 59 63 23 str_
+87 28 def __init__(self) -> None:
+91 29 self.n = 3
+f 88 92 28 __init__
+95 31 def make(self) -> Callable[[], int]:
+99 32 self_ = 10
+100 34 def f() -> int:
+101 36 return f
+f 96 102 31 make
+117 40 def init_(self) -> str:
+121 41 return "own init_"
+f 118 122 40 init_
+g 142
+g 149
+157 50 def format_(self) -> str:
+161 51 return "own format_"
+f 158 162 50 format_
+179 34 def f() -> int:
+183 35 return self.n + self_
+f 180 184 34 f
+187 54 def run() -> None:
+202 55 w = W()
+205 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
+208 57 print(repr(w), str(w), w.repr_(), w.str_())
+220 58 print(NoInit().init_(), K().make()())
+233 59 p = P(1, 2)
+236 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 188 240 54 run

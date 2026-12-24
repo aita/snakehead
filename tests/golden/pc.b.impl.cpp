@@ -21,7 +21,6 @@ snakehead::Int load()
 {
     static constexpr snakehead::Function fn_{"load", "pc/b.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     ::snk::pc::a::snk_h_init();
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
@@ -46,7 +45,6 @@ snakehead::Int read()
 {
     static constexpr snakehead::Function fn_{"read", "pc/b.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L13: return a.LIMIT
     if (::snk::pc::a::snk_h_at <= 4) {
         // L13: a.LIMIT

@@ -42,7 +42,6 @@ snakehead::list<snakehead::Int> A::snk_h_get0_c()
 {
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 4};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     return ::snk::class_constants_body::snk_h_class_A_c;
 }
 
@@ -51,7 +50,6 @@ bool A::snk_h_get0_t()
 {
     static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 4};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return A::t;
 }
 
@@ -60,7 +58,6 @@ snakehead::list<snakehead::Int> B::snk_h_get0_c()
 {
     static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 18};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     return ::snk::class_constants_body::snk_h_class_B_c;
 }
 
@@ -69,7 +66,6 @@ bool B::snk_h_get0_t()
 {
     static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return B::t;
 }
 
@@ -118,15 +114,12 @@ void snk_h_top()
             SNK_SAFEPOINT(23);
             ::snk::class_constants_body::snk_h_set_o = true;
             // L24: print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-            snakehead::list<snakehead::Int> snk_h_get0_c_1 = ::snk::class_constants_body::o->snk_h_get0_c();
-            SNK_CHECK(24);
-            bool snk_h_get0_t_1 = ::snk::class_constants_body::o->snk_h_get0_t();
-            SNK_CHECK(24);
-            snakehead::print(A::a, A::b, snk_h_get0_c_1,
-                             ::snk::class_constants_body::snk_h_class_A_d,
+            snakehead::list<snakehead::Int> snk_u = ::snk::class_constants_body::o->snk_h_get0_c();
+            bool snk_u_1 = ::snk::class_constants_body::o->snk_h_get0_t();
+            snakehead::print(A::a, A::b, snk_u, ::snk::class_constants_body::snk_h_class_A_d,
                              ::snk::class_constants_body::snk_h_class_A_e,
                              ::snk::class_constants_body::snk_h_class_A_f,
-                             ::snk::class_constants_body::snk_h_class_A_h, snk_h_get0_t_1, "xy",
+                             ::snk::class_constants_body::snk_h_class_A_h, snk_u_1, "xy",
                              ::snk::class_constants_body::snk_h_class_A_u,
                              ::snk::class_constants_body::snk_h_class_A_v);
         }

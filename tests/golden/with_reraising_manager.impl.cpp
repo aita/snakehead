@@ -198,7 +198,6 @@ snakehead::Int boom(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"boom", "with_reraising_manager.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (n > 1) {
         // L7: raise ValueError("boom")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("boom"))),
@@ -212,8 +211,7 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"a", "with_reraising_manager.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(n),
+    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(n),
               snakehead::stack<::snk::contextlib::suppress>, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, n);
@@ -238,7 +236,6 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
         SNK_PASS
         return x.index() == 1 ? "?" : snakehead::to_str(*std::get_if<0>(&x) + 1);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     return *std::get_if<1>(&x);
 }
 
@@ -247,8 +244,7 @@ snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"b", "with_reraising_manager.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(n),
+    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(n),
               snakehead::stack<::snk::contextlib::suppress>, snakehead::shadow::ErasedWide,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -290,7 +286,6 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(sn
 {
     static constexpr snakehead::Function fn_{"logged", "with_reraising_manager.py", 33};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
-    SNK_ENTER();
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
                            snakehead::make<::snk::with_reraising_manager::_contextmanager_logged>(name));
 }
@@ -300,12 +295,11 @@ snakehead::Int c(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"c", "with_reraising_manager.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
     // L46: with logged("c"):
     //          return boom(n) + 10
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
@@ -323,7 +317,6 @@ snakehead::Int c(snakehead::Int n)
     })) {
         returning = false;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     if (returning)
         return result;
@@ -336,12 +329,11 @@ snakehead::Int d(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"d", "with_reraising_manager.py", 50};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::str s;
     snakehead::Int k;
     // L51: with logged("d") as s:
     //          k = boom(n)
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str, snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<snakehead::str>*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, s);

@@ -3,7 +3,7 @@ module addons (addons.py)
 imports 
 class Plugin: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def run() -> str: virtual; may raise RecursionError; may allocate; overridden in addons.Upper
 class Upper(Plugin): heap
   def run() -> str: may raise RecursionError; may allocate

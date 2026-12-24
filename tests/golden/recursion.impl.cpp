@@ -167,7 +167,6 @@ SNK_SMALL snakehead::Int square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"square", "recursion.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return n * n;
 }
 
@@ -187,9 +186,7 @@ SNK_SMALL void main()
     SNK_CHECK(53);
     bool is_odd_1 = ::snk::recursion::is_odd(7);
     SNK_CHECK(53);
-    snakehead::Int square_1 = ::snk::recursion::square(9);
-    SNK_CHECK(53);
-    snakehead::print(fib_1, is_even_1, is_odd_1, square_1);
+    snakehead::print(fib_1, is_even_1, is_odd_1, ::snk::recursion::square(9));
     snakehead::shadow::root<0>(snk_roots_, fib_1);
     snakehead::shadow::safe_point();
     // L54: print(build(6).size())

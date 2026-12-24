@@ -18,14 +18,12 @@ SNK_SMALL snakehead::str show(double x, snakehead::str spec)
 {
     static constexpr snakehead::Function fn_{"show", "format_fraction_separators.py", 3};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L4: return f"{x:{spec}}"
-    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(spec), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::str tmp_1 = snakehead::format_float(x, snakehead::format(spec));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, spec);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
     return snakehead::format(tmp_1);
@@ -36,9 +34,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "format_fraction_separators.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     double x = 1234567.891234567;
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::str);
     snakehead::print(snakehead::format(snakehead::format_float(x, ",.6_f"), " ",
                                        snakehead::format_float(x, ".4,e"), " ",
@@ -76,8 +73,6 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, show_1);
             snakehead::shadow::root<3>(snk_roots_, show_2);
             snakehead::shadow::root<1>(snk_roots_, spec);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
 }

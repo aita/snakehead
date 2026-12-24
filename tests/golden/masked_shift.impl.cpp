@@ -24,7 +24,6 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "masked_shift.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
     state_ = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -33,7 +32,6 @@ SNK_SMALL snakehead::Int Rng::next()
 {
     static constexpr snakehead::Function fn_{"next", "masked_shift.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int x = state_;
     x = x ^ snakehead::Int(static_cast<std::int64_t>(x.low_bits() << 13 & 4294967295ULL));
     x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
@@ -59,7 +57,6 @@ SNK_SMALL snakehead::list<snakehead::Int> masked(snakehead::Int x, snakehead::In
 {
     static constexpr snakehead::Function fn_{"masked", "masked_shift.py", 28};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     // L29: return [(x << n) & M32, M32 & (x << n), (x << n) & 0xFF, (x << n) & M63, (x << n) & 0, (x << 1) & 1]
     snakehead::Int lshift_masked_1{};
     SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 29);
@@ -82,7 +79,6 @@ SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::I
 {
     static constexpr snakehead::Function fn_{"calls", "masked_shift.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     log.append(v);
     return v;
 }
@@ -92,7 +88,6 @@ SNK_SMALL snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"mods", "masked_shift.py", 37};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     // L38: return [a % b, -a % b, a % -b, -a % -b]
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 38);
@@ -111,7 +106,6 @@ SNK_SMALL snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::In
 {
     static constexpr snakehead::Function fn_{"lowest", "masked_shift.py", 41};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     // L43: return [a % b, 0 % b, 5 % b, -5 % b]
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 43);
@@ -129,8 +123,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "masked_shift.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Rng>, snakehead::stack<Rng>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Rng>, snakehead::stack<Rng>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::Int, Rng*, snakehead::list<snakehead::Int>,
@@ -195,7 +188,6 @@ void main()
     snakehead::print(lshift_masked_1, lshift_masked_2, log);
     snakehead::shadow::root<6>(snk_roots_, log);
     snakehead::shadow::root<8>(snk_roots_, lshift_masked_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
     snakehead::shadow::safe_point();
@@ -204,7 +196,6 @@ void main()
     snakehead::shadow::safe_point();
     Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});
     snakehead::shadow::root<10>(snk_roots_, rng);
-    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: print([rng.next() for _ in range(8)], rng.state)
     snakehead::list<snakehead::Int> snk_h_comp_61_10;
@@ -216,18 +207,13 @@ void main()
                                                                                 8, 1);
         for (; snk_h_v_ZuZu61_10 < snk_h_v_ZuZu61_10_end_1; snk_h_v_ZuZu61_10++) {
             snakehead::shadow::safe_point();
-            // L61: [rng.next() for _ in range(8)], rng.state)
-            snakehead::Int next_1 = rng->next();
-            SNK_CHECK(61);
-            snk_h_comp_61_10.append(next_1);
+            snk_h_comp_61_10.append(rng->next());
         }
     }
     snakehead::print(snk_h_comp_61_10, rng->state_);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_61_10);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<10>(snk_roots_, rng = snakehead::init(rng_obj_1.make(), BIG));
-    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print([rng.next() for _ in range(4)])
     snakehead::list<snakehead::Int> snk_h_comp_63_10;
@@ -239,16 +225,11 @@ void main()
                                                                                 4, 1);
         for (; snk_h_v_ZuZu63_10 < snk_h_v_ZuZu63_10_end_1; snk_h_v_ZuZu63_10++) {
             snakehead::shadow::safe_point();
-            // L63: [rng.next() for _ in range(4)])
-            snakehead::Int next_2 = rng->next();
-            SNK_CHECK(63);
-            snk_h_comp_63_10.append(next_2);
+            snk_h_comp_63_10.append(rng->next());
         }
     }
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print(snk_h_comp_63_10);
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_63_10);
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int b;
     snakehead::shadow::root<13>(snk_roots_, b);
@@ -294,7 +275,6 @@ void main()
             snakehead::print(b, lowest_1, lowest_2);
             snakehead::shadow::root<13>(snk_roots_, b);
             snakehead::shadow::root<20>(snk_roots_, lowest_1);
-            snakehead::shadow::unroot<20>(snk_roots_);
         }
     }
 }

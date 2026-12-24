@@ -81,7 +81,6 @@ SNK_SMALL bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int
 {
     static constexpr snakehead::Function fn_{"dicts", "union_containers_equal.py", 17};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(n, m);
 }
 
@@ -93,7 +92,6 @@ SNK_SMALL bool several(std::variant<snakehead::dict<snakehead::str, snakehead::I
 {
     static constexpr snakehead::Function fn_{"several", "union_containers_equal.py", 21};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(n, m);
 }
 
@@ -103,7 +101,6 @@ SNK_SMALL bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n,
 {
     static constexpr snakehead::Function fn_{"of_class", "union_containers_equal.py", 27};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(n, m);
 }
 
@@ -113,7 +110,6 @@ SNK_SMALL bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, sna
 {
     static constexpr snakehead::Function fn_{"tuples", "union_containers_equal.py", 31};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(n, m);
 }
 
@@ -125,7 +121,6 @@ SNK_SMALL bool nested(std::variant<snakehead::list<std::pair<snakehead::Int,
 {
     static constexpr snakehead::Function fn_{"nested", "union_containers_equal.py", 35};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(n, m);
 }
 
@@ -134,7 +129,6 @@ SNK_SMALL bool partial(std::variant<A*, B*> a, A* b)
 {
     static constexpr snakehead::Function fn_{"partial", "union_containers_equal.py", 42};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(std::visit([](const auto& x) { return std::variant<A*, B*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a),
                             b == nullptr ? std::variant<A*, B*,
                             std::monostate>{std::in_place_index<2>} : std::variant<A*, B*,
@@ -146,7 +140,6 @@ SNK_SMALL bool differ(A* a, std::variant<A*, B*> b)
 {
     static constexpr snakehead::Function fn_{"differ", "union_containers_equal.py", 46};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return !snakehead::py_eq(a == nullptr ? std::variant<A*, B*,
                              std::monostate>{std::in_place_index<2>} : std::variant<A*, B*,
                              std::monostate>{std::in_place_index<0>, a},
@@ -159,7 +152,6 @@ SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a, std::variant<A*, s
 {
     static constexpr snakehead::Function fn_{"one_shared", "union_containers_equal.py", 50};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return snakehead::py_eq(std::visit([](const auto& x) { return std::variant<A*, snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a),
                             std::visit([](const auto& x) { return std::variant<A*, snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, b));
 }
@@ -169,8 +161,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "union_containers_equal.py", 54};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<A>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<A>,
               snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<A>, snakehead::stack<A>,
               snakehead::stack<B>, snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<A>,
               snakehead::stack<A>, std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -208,140 +199,24 @@ void main()
                                                                                                                                                                     snakehead::dict<snakehead::str,
                                                                                                                                                                     snakehead::Int>{{"a", 1}}};
     snakehead::shadow::root<12>(snk_roots_, d);
-    // L56: print(
-    //          dicts({"a": 1}, {"a": 1}),
-    //          dicts({"a": 1}, {"a": 2}),
-    //          dicts({"a": 1}, None),
-    //          dicts(None, None),
-    //      )
-    bool dicts_1 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-                                                        std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
-    SNK_CHECK(57);
-    bool dicts_2 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-                                                        std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}}});
-    SNK_CHECK(58);
-    bool dicts_3 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-                                                        std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(59);
-    bool dicts_4 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<1>},
-                                                        std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(60);
-    snakehead::print(
-            snakehead::line_arg(dicts_1),
-            snakehead::line_arg(dicts_2),
-            snakehead::line_arg(dicts_3),
-            snakehead::line_arg(dicts_4));
+    snakehead::print(::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
+                     ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}}}),
+                     ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<1>}),
+                     ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<1>}));
     snakehead::shadow::safe_point();
-    // L62: print(dicts({"a": 1, "b": 2}, {"b": 2, "a": 1}), d == {"a": 1}, d != {"b": 1})
-    bool dicts_5 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}}},
-                                                        std::variant<snakehead::dict<snakehead::str,
-                                                        snakehead::Int>,
-                                                        std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}, {"a", 1}}});
-    SNK_CHECK(62);
-    snakehead::print(dicts_5,
+    snakehead::print(::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}, {"a", 1}}}),
                      snakehead::py_eq(d, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
                      !snakehead::py_eq(d, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}}));
     snakehead::shadow::root<12>(snk_roots_, d);
     snakehead::shadow::safe_point();
-    // L63: print(
-    //          several([1], [1]),
-    //          several({"a": 1}, {"a": 1}),
-    //          several([1], {"a": 1}),
-    //          several({"a": 1}, {"b": 1}),
-    //      )
-    bool several_1 = ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}},
-                                                            std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}});
-    SNK_CHECK(64);
-    bool several_2 = ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-                                                            std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
-    SNK_CHECK(65);
-    bool several_3 = ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}},
-                                                            std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
-    SNK_CHECK(66);
-    bool several_4 = ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-                                                            std::variant<snakehead::dict<snakehead::str,
-                                                            snakehead::Int>,
-                                                            snakehead::list<snakehead::Int>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}});
-    SNK_CHECK(67);
-    snakehead::print(
-            snakehead::line_arg(several_1),
-            snakehead::line_arg(several_2),
-            snakehead::line_arg(several_3),
-            snakehead::line_arg(several_4));
+    snakehead::print(::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}}),
+                     ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
+                     ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
+                     ::snk::union_containers_equal::several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}}));
     snakehead::shadow::safe_point();
-    // L69: print(
-    //          of_class({"a": A(1)}, {"a": A(1)}),
-    //          of_class(A(1), A(1)),
-    //          of_class({"a": A(1)}, {"a": A(2)}),
-    //      )
-    bool of_class_1 = ::snk::union_containers_equal::of_class(std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}},
-                                                              std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}});
-    SNK_CHECK(70);
-    snakehead::shadow::safe_point();
-    bool of_class_2 = ::snk::union_containers_equal::of_class(std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 1)},
-                                                              std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<0>, snakehead::init_rooted(a_obj_1.make(), 1)});
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    bool of_class_3 = ::snk::union_containers_equal::of_class(std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}},
-                                                              std::variant<A*,
-                                                              snakehead::dict<snakehead::str,
-                                                              A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 2)}}});
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    snakehead::print(
-            snakehead::line_arg(of_class_1),
-            snakehead::line_arg(of_class_2),
-            snakehead::line_arg(of_class_3));
+    snakehead::print(::snk::union_containers_equal::of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}}, std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}}),
+                     ::snk::union_containers_equal::of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 1)}, std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<0>, snakehead::init_rooted(a_obj_1.make(), 1)}),
+                     ::snk::union_containers_equal::of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}}, std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>, snakehead::dict<snakehead::str, A*>{{"a", snakehead::init_rooted(snakehead::make<A>(), 2)}}}));
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>> xs{std::variant<A*,
                                                                                           snakehead::dict<snakehead::str,
@@ -364,50 +239,12 @@ void main()
                      snakehead::py_contains(xs, std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 2)}));
     snakehead::shadow::root<13>(snk_roots_, xs);
     snakehead::shadow::root<14>(snk_roots_, ys);
-    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L77: print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
-    bool tuples_1 = ::snk::union_containers_equal::tuples(std::variant<snakehead::Int,
-                                                          std::pair<snakehead::Int,
-                                                          snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}},
-                                                          std::variant<snakehead::Int,
-                                                          std::pair<snakehead::Int,
-                                                          snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}});
-    SNK_CHECK(77);
-    bool tuples_2 = ::snk::union_containers_equal::tuples(std::variant<snakehead::Int,
-                                                          std::pair<snakehead::Int,
-                                                          snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}},
-                                                          std::variant<snakehead::Int,
-                                                          std::pair<snakehead::Int,
-                                                          snakehead::str>>{std::in_place_index<0>, 1});
-    SNK_CHECK(77);
-    snakehead::print(tuples_1, tuples_2);
+    snakehead::print(::snk::union_containers_equal::tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}}, std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}}),
+                     ::snk::union_containers_equal::tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}}, std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{std::in_place_index<0>, 1}));
     snakehead::shadow::safe_point();
-    // L78: print(
-    //          nested([(1, {2: "x"})], [(1, {2: "x"})]),
-    //          nested([(1, {2: "x"})], [(1, {2: "y"})]),
-    //      )
-    bool nested_1 = ::snk::union_containers_equal::nested(std::variant<snakehead::list<std::pair<snakehead::Int,
-                                                          snakehead::dict<snakehead::Int,
-                                                          snakehead::str>>>,
-                                                          std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}},
-                                                          std::variant<snakehead::list<std::pair<snakehead::Int,
-                                                          snakehead::dict<snakehead::Int,
-                                                          snakehead::str>>>,
-                                                          std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}});
-    SNK_CHECK(79);
-    bool nested_2 = ::snk::union_containers_equal::nested(std::variant<snakehead::list<std::pair<snakehead::Int,
-                                                          snakehead::dict<snakehead::Int,
-                                                          snakehead::str>>>,
-                                                          std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}},
-                                                          std::variant<snakehead::list<std::pair<snakehead::Int,
-                                                          snakehead::dict<snakehead::Int,
-                                                          snakehead::str>>>,
-                                                          std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "y"}}}}});
-    SNK_CHECK(80);
-    snakehead::print(
-            snakehead::line_arg(nested_1),
-            snakehead::line_arg(nested_2));
+    snakehead::print(::snk::union_containers_equal::nested(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}}, std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}}),
+                     ::snk::union_containers_equal::nested(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}}, std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate>{std::in_place_index<0>, snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>>{std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1, snakehead::dict<snakehead::Int, snakehead::str>{{2, "y"}}}}}));
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::dict<snakehead::Int, snakehead::str>, std::pair<snakehead::Int, snakehead::Int>>> zs{std::variant<snakehead::dict<snakehead::Int,
                                                                                                                                  snakehead::str>,
@@ -428,60 +265,15 @@ void main()
                      ::snk::union_containers_equal::union_text_(nn));
     snakehead::shadow::root<13>(snk_roots_, xs);
     snakehead::shadow::root<15>(snk_roots_, zs);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
-    bool partial_1 = ::snk::union_containers_equal::partial(std::variant<A*,
-                                                            B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_2.make(), 1)},
-                                                            snakehead::init_rooted(a_obj_3.make(), 1));
-    SNK_CHECK(85);
+    snakehead::print(::snk::union_containers_equal::partial(std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_2.make(), 1)}, snakehead::init_rooted(a_obj_3.make(), 1)),
+                     ::snk::union_containers_equal::partial(std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 1)}, snakehead::init_rooted(a_obj_4.make(), 1)),
+                     ::snk::union_containers_equal::partial(std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_5.make(), 1)}, nullptr));
     snakehead::shadow::safe_point();
-    bool partial_2 = ::snk::union_containers_equal::partial(std::variant<A*,
-                                                            B*>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 1)},
-                                                            snakehead::init_rooted(a_obj_4.make(), 1));
-    SNK_CHECK(85);
-    snakehead::shadow::safe_point();
-    bool partial_3 = ::snk::union_containers_equal::partial(std::variant<A*,
-                                                            B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_5.make(), 1)},
-                                                            nullptr);
-    SNK_CHECK(85);
-    snakehead::shadow::safe_point();
-    snakehead::print(partial_1, partial_2, partial_3);
-    snakehead::shadow::safe_point();
-    // L86: print(
-    //          differ(None, B(1)),
-    //          differ(A(2), A(2)),
-    //          one_shared(1, "a"),
-    //          one_shared(A(1), A(1)),
-    //      )
-    bool differ_1 = ::snk::union_containers_equal::differ(nullptr, std::variant<A*,
-                                                          B*>{std::in_place_index<1>, snakehead::init_rooted(b_obj_1.make(), 1)});
-    SNK_CHECK(87);
-    snakehead::shadow::safe_point();
-    bool differ_2 = ::snk::union_containers_equal::differ(snakehead::init_rooted(a_obj_6.make(), 2),
-                                                          std::variant<A*,
-                                                          B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_7.make(), 2)});
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
-    bool one_shared_1 = ::snk::union_containers_equal::one_shared(std::variant<A*,
-                                                                  snakehead::Int>{std::in_place_index<1>, 1},
-                                                                  std::variant<A*, snakehead::str,
-                                                                  std::monostate>{std::in_place_index<1>, "a"});
-    SNK_CHECK(89);
-    bool one_shared_2 = ::snk::union_containers_equal::one_shared(std::variant<A*,
-                                                                  snakehead::Int>{std::in_place_index<0>, snakehead::init_rooted(a_obj_8.make(), 1)},
-                                                                  std::variant<A*, snakehead::str,
-                                                                  std::monostate>{std::in_place_index<0>, snakehead::init_rooted(a_obj_9.make(), 1)});
-    SNK_CHECK(90);
-    snakehead::shadow::safe_point();
-    snakehead::print(
-            snakehead::line_arg(differ_1),
-            snakehead::line_arg(differ_2),
-            snakehead::line_arg(one_shared_1),
-            snakehead::line_arg(one_shared_2));
+    snakehead::print(::snk::union_containers_equal::differ(nullptr, std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(b_obj_1.make(), 1)}),
+                     ::snk::union_containers_equal::differ(snakehead::init_rooted(a_obj_6.make(), 2), std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_7.make(), 2)}),
+                     ::snk::union_containers_equal::one_shared(std::variant<A*, snakehead::Int>{std::in_place_index<1>, 1}, std::variant<A*, snakehead::str, std::monostate>{std::in_place_index<1>, "a"}),
+                     ::snk::union_containers_equal::one_shared(std::variant<A*, snakehead::Int>{std::in_place_index<0>, snakehead::init_rooted(a_obj_8.make(), 1)}, std::variant<A*, snakehead::str, std::monostate>{std::in_place_index<0>, snakehead::init_rooted(a_obj_9.make(), 1)}));
     snakehead::shadow::safe_point();
 }
 

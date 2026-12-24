@@ -145,7 +145,6 @@ template <Goes_protocol Goes_o> snakehead::Int distance(Goes_o o)
 {
     static constexpr snakehead::Function fn_{"distance", "protocol_prototype.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L15: return o.go(3)
     snakehead::Int go_1 = o->go(3);
     SNK_CHECK(15);
@@ -157,13 +156,12 @@ template <Goes_protocol Goes_o, Named_protocol Named_n> snakehead::str both(Goes
 {
     static constexpr snakehead::Function fn_{"both", "protocol_prototype.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L19: return n.label() + str(distance(o))
     snakehead::str label_1 = n->label();
     SNK_CHECK(19);
     snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes_o>(o);
     SNK_CHECK(19);
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, label_1);
     return label_1 + snakehead::to_str(distance_1);
 }

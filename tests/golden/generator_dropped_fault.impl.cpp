@@ -400,10 +400,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_dropped_fault.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* a = snakehead::make<::snk::generator_dropped_fault::calm>("first");
     // L36: print(next(a))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::Int tmp_1 = snakehead::next_or_stop(a);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(36);

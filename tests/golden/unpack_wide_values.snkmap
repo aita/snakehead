@@ -6,43 +6,43 @@ file unpack_wide_values.cppm unpack_wide_values.py
 60 34 class Node:
 file unpack_wide_values.impl.cpp unpack_wide_values.py
 58 35 def __init__(self, n: int) -> None:
-63 36 self.n = n
-f 59 64 35 __init__
-79 43 def make(n: int) -> tuple[Node, Nine]:
-85 44 return Node(n), NINE
-f 80 88 43 make
-91 47 def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
-97 48 return Node(n), (Node(n + 1), Pair(NINE, FOUR))
-f 92 103 47 nested
-106 51 def main() -> None:
-138 52 node = Node(1)
-140 53 a, b = node, NINE
-144 54 c = Node(2)
-148 55 print(a.n, b.i, c.n)
-150 56 d, e = make(3)
-154 57 f = [Node(i) for i in range(3)]
-172 58 print(d.n, e.h, len(f))
-175 59 g, (h, i) = nested(4)
-184 60 j = Node(6)
-188 61 print(g.n, h.n, i.p.c, i.q.d, j.n)
-193 62 pairs = [(Node(7), NINE), (Node(8), NINE)]
-201 63 for k, (m, n) in enumerate(pairs):
-216 64 o = Node(k)
-219 65 print(k, m.n, n.a, o.n)
-224 66 q = {1: (Node(9), Pair(NINE, FOUR))}
-230 67 for r, (s, t) in q.items():
-244 68 u = Node(r)
-247 69 print(r, s.n, t.p.b, u.n)
-253 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
-265 71 z = Node(2)
-269 72 print(v.n, w.a, x.b, y, z.n)
-273 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
-294 74 whole = (Node(3), NINE)
-298 75 held = Node(4)
-302 76 print(whole[0].n, whole[1].b, held.n)
-f 107 307 51 main
-310 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
-316 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
-317 79 main()
-f 311 320 1 <module>
-323 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+62 36 self.n = n
+f 59 63 35 __init__
+78 43 def make(n: int) -> tuple[Node, Nine]:
+82 44 return Node(n), NINE
+f 79 83 43 make
+86 47 def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
+90 48 return Node(n), (Node(n + 1), Pair(NINE, FOUR))
+f 87 92 47 nested
+95 51 def main() -> None:
+125 52 node = Node(1)
+126 53 a, b = node, NINE
+130 54 c = Node(2)
+133 55 print(a.n, b.i, c.n)
+135 56 d, e = make(3)
+139 57 f = [Node(i) for i in range(3)]
+153 58 print(d.n, e.h, len(f))
+155 59 g, (h, i) = nested(4)
+164 60 j = Node(6)
+167 61 print(g.n, h.n, i.p.c, i.q.d, j.n)
+169 62 pairs = [(Node(7), NINE), (Node(8), NINE)]
+174 63 for k, (m, n) in enumerate(pairs):
+189 64 o = Node(k)
+191 65 print(k, m.n, n.a, o.n)
+194 66 q = {1: (Node(9), Pair(NINE, FOUR))}
+198 67 for r, (s, t) in q.items():
+212 68 u = Node(r)
+214 69 print(r, s.n, t.p.b, u.n)
+218 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
+225 71 z = Node(2)
+228 72 print(v.n, w.a, x.b, y, z.n)
+231 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
+244 74 whole = (Node(3), NINE)
+247 75 held = Node(4)
+250 76 print(whole[0].n, whole[1].b, held.n)
+f 96 253 51 main
+256 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+262 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
+263 79 main()
+f 257 266 1 <module>
+269 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)

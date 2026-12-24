@@ -19,7 +19,6 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_bound_method.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -49,19 +48,14 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "protocol_bound_method.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
-    // L18: one: Shape = Sq(3)
-    Sq* sq_1 = snakehead::init(snakehead::make<Sq>(), 3);
-    SNK_CHECK(18);
-    Shape* one = snakehead::make<Shape_of<Sq*>>(sq_1);
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    Shape* one = snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 3));
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::fn<snakehead::Int()> g = snakehead::bind_method(one, &Shape::area);
     snakehead::shadow::root<0>(snk_roots_, g);
     snakehead::shadow::safe_point();
     // L20: print(g())
     snakehead::Int result_1 = g();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
@@ -75,29 +69,22 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "protocol_bound_method.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Sq*, snakehead::Int, Sq*);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::protocol_bound_method::main();
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L29: print(area_of(Sq(4)))
-    Sq* sq_1 = snakehead::init(snakehead::make<Sq>(), 4);
-    snakehead::shadow::root<0>(snk_roots_, sq_1);
-    SNK_CHECK(29);
-    snakehead::Int area_of_1 = ::snk::protocol_bound_method::area_of<Sq*>(sq_1);
-    snakehead::shadow::root<1>(snk_roots_, area_of_1);
+    snakehead::Int area_of_1 = ::snk::protocol_bound_method::area_of<Sq*>(snakehead::init(snakehead::make<Sq>(),
+                                                                                          4));
+    snakehead::shadow::root<0>(snk_roots_, area_of_1);
     SNK_CHECK(29);
     snakehead::print(area_of_1);
-    snakehead::shadow::root<1>(snk_roots_, area_of_1);
+    snakehead::shadow::root<0>(snk_roots_, area_of_1);
     snakehead::shadow::safe_point();
-    // L30: one: Shape = Sq(5)
-    Sq* sq_2 = snakehead::init(snakehead::make<Sq>(), 5);
-    snakehead::shadow::root<2>(snk_roots_, sq_2);
-    SNK_CHECK(30);
-    ::snk::protocol_bound_method::one = snakehead::stored_global<Shape*>(snakehead::make<Shape_of<Sq*>>(sq_2));
+    ::snk::protocol_bound_method::one = snakehead::stored_global<Shape*>(snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(),
+                                                                                                                        5)));
     ::snk::protocol_bound_method::g = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(snakehead::bind_method(::snk::protocol_bound_method::one,
                                                                                                                        &Shape::area));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L32: print(g())
     snakehead::Int result_1 = ::snk::protocol_bound_method::g();

@@ -21,7 +21,6 @@ snakehead::Int f_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "nonlocal_narrowed_lazily.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -38,7 +37,6 @@ snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
 {
     static constexpr snakehead::Function fn_{"outer", "nonlocal_narrowed_lazily.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
     x->value = snakehead::shaded(x_arg);
     snakehead::fn<snakehead::Int()> f = f_closure_0{x};
@@ -49,17 +47,15 @@ snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
     }
     // L13: y = x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int tmp_1 = *std::get_if<0>(&x->value);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int result_1 = f();
     snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::Int y = tmp_1 + result_1;
@@ -70,7 +66,6 @@ snakehead::Int f_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "nonlocal_narrowed_lazily.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -87,7 +82,6 @@ snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg)
 {
     static constexpr snakehead::Function fn_{"two", "nonlocal_narrowed_lazily.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
     x->value = snakehead::shaded(x_arg);
     snakehead::fn<snakehead::Int()> f = f_closure_1{x};
@@ -96,17 +90,15 @@ snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg)
     }
     // L28: return x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int tmp_1 = *std::get_if<0>(&x->value);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int result_1 = f();
     snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return tmp_1 + result_1;
@@ -116,7 +108,6 @@ void clear_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed_lazily.py", 37};
     SNK_FRAME(void);
-    SNK_ENTER();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -132,7 +123,6 @@ snakehead::Int f()
 {
     static constexpr snakehead::Function fn_{"f", "nonlocal_narrowed_lazily.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
@@ -143,13 +133,11 @@ snakehead::Int f()
                                                                                    std::variant<snakehead::Int,
                                                                                    std::monostate>{std::in_place_index<0>, 3});
     }
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, clear);
     clear();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
@@ -166,7 +154,6 @@ void clear_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed_lazily.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -182,7 +169,6 @@ snakehead::Int g()
 {
     static constexpr snakehead::Function fn_{"g", "nonlocal_narrowed_lazily.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
@@ -195,7 +181,7 @@ snakehead::Int g()
     }
     // L57: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, clear);
@@ -204,8 +190,6 @@ snakehead::Int g()
                                                                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x->value) + 1});
     snakehead::shadow::safe_point();
     clear();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: return x + 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 59);

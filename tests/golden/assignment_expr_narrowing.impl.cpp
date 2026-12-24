@@ -24,7 +24,6 @@ SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     next = nxt;
 }
@@ -47,7 +46,6 @@ SNK_SMALL void Bag::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -78,24 +76,13 @@ SNK_SMALL Node* find(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"find", "assignment_expr_narrowing.py", 22};
     SNK_FRAME(Node*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::print("find", k);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::safe_point();
-    // L24: return Node(k, Node(k + 1)) if k > 0 else None
-    Node* value_1;
-    if (k > 0) {
-        Node* node_1 = snakehead::init(snakehead::make<Node>(), k + 1, nullptr);
-        SNK_CHECK(24);
-        Node* node_2 = snakehead::init(snakehead::make<Node>(), k, node_1);
-        SNK_CHECK(24);
-        value_1 = node_2;
-    } else {
-        value_1 = nullptr;
-    }
-    return value_1;
+    return k > 0 ? snakehead::init(snakehead::make<Node>(), k,
+                                   snakehead::init(snakehead::make<Node>(), k + 1, nullptr)) : nullptr;
 }
 
 // L27: def bag(k: int) -> Bag | None:
@@ -103,22 +90,12 @@ SNK_SMALL Bag* bag(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"bag", "assignment_expr_narrowing.py", 27};
     SNK_FRAME(Bag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::print("bag", k);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::safe_point();
-    // L29: return Bag(k) if k >= 0 else None
-    Bag* value_1;
-    if (k >= 0) {
-        Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), k);
-        SNK_CHECK(29);
-        value_1 = bag_1;
-    } else {
-        value_1 = nullptr;
-    }
-    return value_1;
+    return k >= 0 ? snakehead::init(snakehead::make<Bag>(), k) : nullptr;
 }
 
 // L32: def val(k: int) -> int | str | None:
@@ -126,8 +103,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> val(snake
 {
     static constexpr snakehead::Function fn_{"val", "assignment_expr_narrowing.py", 32};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k == 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>} : k > 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                                                                                                 k} : std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, snakehead::str("s") * -k};
@@ -138,7 +114,6 @@ snakehead::Int walk(Node* node)
 {
     static constexpr snakehead::Function fn_{"walk", "assignment_expr_narrowing.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int total = 0;
     if (node == nullptr) {
         return -1;
@@ -146,7 +121,7 @@ snakehead::Int walk(Node* node)
     total = snakehead::own::add<1>(total, node->v);
     // L41: while (node := node.next) is not None:
     //          total += node.v
-    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(node), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, total);
     while (true) {
@@ -165,13 +140,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "assignment_expr_narrowing.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, Node*, Node*, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Node>, Node*, Node*, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int, Bag*, snakehead::shadow::ErasedWide,
               snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>,
               std::variant<snakehead::Int, snakehead::str, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>, Node*, Node*,
-              snakehead::Int, snakehead::Int, Node*, std::variant<snakehead::Int, std::monostate>);
+              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::Int,
+              snakehead::Int, Node*, std::variant<snakehead::Int, std::monostate>);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     Node* m;
@@ -217,7 +191,6 @@ void main()
         snakehead::print(m->v, n->v);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L55: if (m := find(1)) is None or m.v == 1:
     //          print("or")
     snakehead::shadow::root<1>(snk_roots_, m = ::snk::assignment_expr_narrowing::find(1));
@@ -230,7 +203,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, m = ::snk::assignment_expr_narrowing::find(4));
     SNK_CHECK(57);
     snakehead::print(m != nullptr ? m->v : snakehead::Int(0));
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int k;
     snakehead::shadow::root<3>(snk_roots_, k);
@@ -260,7 +232,6 @@ void main()
             } else {
                 snakehead::print("false");
             }
-            snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
     {
@@ -286,7 +257,6 @@ void main()
                 snakehead::print("str", *std::get_if<1>(&x) + "!");
                 snakehead::shadow::root<9>(snk_roots_, x);
             }
-            snakehead::shadow::unroot<9>(snk_roots_);
             std::variant<snakehead::Int, snakehead::str, std::monostate> y;
             snakehead::shadow::root<10>(snk_roots_, y);
             // L68: if isinstance((y := val(k)), (int, str)):
@@ -296,7 +266,6 @@ void main()
             if (y.index() == 0 || y.index() == 1) {
                 snakehead::print(::snk::assignment_expr_narrowing::union_text_(y));
             }
-            snakehead::shadow::unroot<10>(snk_roots_);
             // L70: if (z := val(k)) is None:
             //          print("None")
             std::variant<snakehead::Int, snakehead::str, std::monostate> z = ::snk::assignment_expr_narrowing::val(k);
@@ -305,31 +274,22 @@ void main()
             if (z.index() == 2) {
                 snakehead::print("None");
             }
-            snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
     // L72: print(walk(Node(1, Node(2, Node(3)))), walk(None))
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 3, nullptr);
-    SNK_CHECK(72);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 2, node_1);
-    snakehead::shadow::root<12>(snk_roots_, node_2);
-    SNK_CHECK(72);
-    Node* node_3 = snakehead::init(node_obj.make(), 1, node_2);
-    snakehead::shadow::root<13>(snk_roots_, node_3);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::Int walk_1 = ::snk::assignment_expr_narrowing::walk(snakehead::init(node_obj.make(),
+                                                                                   1,
+                                                                                   snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, nullptr))));
+    snakehead::shadow::root<12>(snk_roots_, walk_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
-    snakehead::Int walk_1 = ::snk::assignment_expr_narrowing::walk(node_3);
-    snakehead::shadow::root<14>(snk_roots_, walk_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(72);
     snakehead::Int walk_2 = ::snk::assignment_expr_narrowing::walk(nullptr);
     SNK_CHECK(72);
     snakehead::print(walk_1, walk_2);
-    snakehead::shadow::root<14>(snk_roots_, walk_1);
+    snakehead::shadow::root<12>(snk_roots_, walk_1);
     snakehead::shadow::safe_point();
     snakehead::Int q = 4;
-    snakehead::shadow::root<15>(snk_roots_, q);
+    snakehead::shadow::root<13>(snk_roots_, q);
     std::int64_t r;
     // L74: while (r := q % 3) != 0:
     //          print(q, r)
@@ -341,11 +301,11 @@ void main()
             break;
         SNK_SAFEPOINT(74);
         snakehead::print(q, r);
-        snakehead::shadow::root<15>(snk_roots_, q);
-        snakehead::shadow::root<15>(snk_roots_, q += 1);
+        snakehead::shadow::root<13>(snk_roots_, q);
+        snakehead::shadow::root<13>(snk_roots_, q += 1);
     }
     snakehead::print(q, r);
-    snakehead::shadow::root<15>(snk_roots_, q);
+    snakehead::shadow::root<13>(snk_roots_, q);
     snakehead::shadow::safe_point();
     Node* node;
     // L78: while (node := find(q)) is not None:
@@ -354,19 +314,18 @@ void main()
     //              break
     while (true) {
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<16>(snk_roots_, node = ::snk::assignment_expr_narrowing::find(q));
+        snakehead::shadow::root<14>(snk_roots_, node = ::snk::assignment_expr_narrowing::find(q));
         SNK_CHECK(78);
         if (!(node != nullptr))
             break;
         SNK_SAFEPOINT(78);
-        snakehead::shadow::root<15>(snk_roots_, q -= 3);
+        snakehead::shadow::root<13>(snk_roots_, q -= 3);
         if (node->v == 0) {
             break;
         }
     }
     snakehead::print(q, node == nullptr);
-    snakehead::shadow::root<15>(snk_roots_, q);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, q);
     snakehead::shadow::safe_point();
     std::int64_t c;
     // L83: if (c := len("abc")) in (1, 3):
@@ -377,17 +336,17 @@ void main()
         snakehead::shadow::safe_point();
     }
     std::variant<snakehead::Int, std::monostate> w = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-    snakehead::shadow::root<17>(snk_roots_, w);
+    snakehead::shadow::root<15>(snk_roots_, w);
     // L86: print((w := 5) + 1, w)
     std::int64_t snk_h_walrus86_11 = 5;
-    snakehead::shadow::root<17>(snk_roots_, w = std::variant<snakehead::Int,
+    snakehead::shadow::root<15>(snk_roots_, w = std::variant<snakehead::Int,
                                 std::monostate>{std::in_place_index<0>, snk_h_walrus86_11});
     snakehead::print(snakehead::Int(snk_h_walrus86_11) + 1,
                      ::snk::assignment_expr_narrowing::union_text_(w));
     snakehead::shadow::safe_point();
     if (w.index() != 1) {
         // L88: print((w := None) is None, w is None)
-        snakehead::shadow::root<17>(snk_roots_, w = std::variant<snakehead::Int,
+        snakehead::shadow::root<15>(snk_roots_, w = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
         snakehead::print(w.index() == 1, w.index() == 1);
         snakehead::shadow::safe_point();

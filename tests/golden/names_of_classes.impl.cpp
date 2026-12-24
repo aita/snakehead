@@ -24,7 +24,6 @@ SNK_SMALL void snk_h_type_B::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
     v = 1;
 }
 
@@ -49,16 +48,12 @@ SNK_SMALL void snk_h_type_A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
     B = 5;
     helper = 6;
     LIMIT = 7;
     Color = snk_h_type_Color::RED;
     print = 8;
-    // L33: self.b = B()
-    snk_h_type_B* b_1 = snakehead::init(snakehead::make<snk_h_type_B>());
-    SNK_CHECK(33);
-    b = b_1;
+    b = snakehead::init(snakehead::make<snk_h_type_B>());
     snakehead_ = 9;
     std_ = 10;
 }
@@ -68,15 +63,13 @@ snakehead::Int snk_h_type_A::go()
 {
     static constexpr snakehead::Function fn_{"go", "names_of_classes.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::stack<snk_h_type_B>, snk_h_type_B*,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::stack<snk_h_type_B>, snk_h_type_B*,
               snk_h_type_B*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::stack<snk_h_type_B> b_obj;
     snakehead::shadow::root<1>(snk_roots_, b_obj);
     snk_h_type_B* b = snakehead::init(b_obj.make());
     snakehead::shadow::root<2>(snk_roots_, b);
-    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::print(print, snakehead::len("abc"), snakehead::format(std_));
     snakehead::shadow::safe_point();
@@ -88,11 +81,7 @@ snakehead::Int snk_h_type_A::go()
         snakehead::shadow::safe_point();
     }
     if (Color == snk_h_type_Color::RED) {
-        // L43: return b.v + self.B + helper(1) + self.helper + LIMIT + self.LIMIT + self.snakehead + c.v
-        snakehead::Int tmp_1 = b->v + B;
-        snakehead::Int helper_1 = ::snk::names_of_classes::helper(1);
-        SNK_CHECK(43);
-        return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, helper_1), helper), snakehead::Int(::snk::names_of_classes::LIMIT)), LIMIT), snakehead_),
+        return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(b->v + B, ::snk::names_of_classes::helper(1)), helper), snakehead::Int(::snk::names_of_classes::LIMIT)), LIMIT), snakehead_),
                                       c->v);
     }
     return 0;
@@ -103,9 +92,8 @@ SNK_SMALL snk_h_type_A* snk_h_type_A::make()
 {
     static constexpr snakehead::Function fn_{"make", "names_of_classes.py", 46};
     SNK_FRAME(snk_h_type_A*);
-    SNK_ENTER();
     // L47: return A()
-    SNK_ROOTS(depth_.context(), snk_h_type_A*);
+    SNK_ROOTS(snakehead::ctx(), snk_h_type_A*);
     snk_h_type_A* a_1 = snakehead::init_rooted(snakehead::make<snk_h_type_A>());
     snakehead::shadow::root<0>(snk_roots_, a_1);
     SNK_CHECK(47);
@@ -118,11 +106,7 @@ SNK_SMALL snakehead::list<snk_h_type_B*> snk_h_type_A::snk_u_B_()
 {
     static constexpr snakehead::Function fn_{"B_", "names_of_classes.py", 49};
     SNK_FRAME(snakehead::list<snk_h_type_B*>);
-    SNK_ENTER();
-    // L50: return [B()]
-    snk_h_type_B* b_1 = snakehead::init(snakehead::make<snk_h_type_B>());
-    SNK_CHECK(50);
-    return snakehead::list<snk_h_type_B*>{b_1};
+    return snakehead::list<snk_h_type_B*>{snakehead::init(snakehead::make<snk_h_type_B>())};
 }
 
 // L52: def cb(self) -> Callable[[], B]:
@@ -130,7 +114,6 @@ snakehead::fn<snk_h_type_B*()> snk_h_type_A::cb()
 {
     static constexpr snakehead::Function fn_{"cb", "names_of_classes.py", 52};
     SNK_FRAME(snakehead::fn<snk_h_type_B*()>);
-    SNK_ENTER();
     return lambda_closure_0{};
 }
 
@@ -180,7 +163,6 @@ SNK_SMALL void snk_h_type_Fib::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 89};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -189,7 +171,6 @@ SNK_SMALL snakehead::Int snk_h_type_Fib::Fib()
 {
     static constexpr snakehead::Function fn_{"Fib", "names_of_classes.py", 92};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return n;
 }
 
@@ -198,7 +179,6 @@ SNK_SMALL snakehead::str snk_h_type_Fib::int_()
 {
     static constexpr snakehead::Function fn_{"int", "names_of_classes.py", 95};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "int";
 }
 
@@ -221,7 +201,6 @@ SNK_SMALL void snk_h_type_S::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
     S = 1;
 }
 
@@ -230,12 +209,8 @@ SNK_SMALL snakehead::Int snk_h_type_S::again()
 {
     static constexpr snakehead::Function fn_{"again", "names_of_classes.py", 106};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::stack<snk_h_type_S> s_obj;
-    // L107: return S().S + self.S
-    snk_h_type_S* s_1 = snakehead::init(s_obj.make());
-    SNK_CHECK(107);
-    return s_1->S + S;
+    return snakehead::init(s_obj.make())->S + S;
 }
 
 void snk_h_type_S::trace_fields(snakehead::Tracer& t) const
@@ -257,11 +232,7 @@ snk_h_type_B* lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "names_of_classes.py", 53};
     SNK_FRAME(snk_h_type_B*);
-    SNK_ENTER();
-    // L53: B()
-    snk_h_type_B* b_1 = snakehead::init(snakehead::make<snk_h_type_B>());
-    SNK_CHECK(53);
-    return b_1;
+    return snakehead::init(snakehead::make<snk_h_type_B>());
 }
 
 // L19: def helper(n: int) -> int:
@@ -269,7 +240,6 @@ SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"helper", "names_of_classes.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return n + 1;
 }
 
@@ -278,11 +248,7 @@ SNK_SMALL snk_h_type_B* make()
 {
     static constexpr snakehead::Function fn_{"make", "names_of_classes.py", 69};
     SNK_FRAME(snk_h_type_B*);
-    SNK_ENTER();
-    // L70: return B()
-    snk_h_type_B* b_1 = snakehead::init(snakehead::make<snk_h_type_B>());
-    SNK_CHECK(70);
-    return b_1;
+    return snakehead::init(snakehead::make<snk_h_type_B>());
 }
 
 // L73: def f(B: int) -> int:
@@ -290,8 +256,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int B)
 {
     static constexpr snakehead::Function fn_{"f", "names_of_classes.py", 73};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(B), snk_h_type_B*);
+    SNK_ROOTS(snakehead::ctx(), decltype(B), snk_h_type_B*);
     snakehead::shadow::root<0>(snk_roots_, B);
     snk_h_type_B* x = ::snk::names_of_classes::make();
     snakehead::shadow::root<1>(snk_roots_, x);
@@ -305,10 +270,9 @@ SNK_SMALL snakehead::Int g()
 {
     static constexpr snakehead::Function fn_{"g", "names_of_classes.py", 78};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     std::int64_t B = 3;
     // L80: xs = [make()]
-    SNK_ROOTS(depth_.context(), snk_h_type_B*);
+    SNK_ROOTS(snakehead::ctx(), snk_h_type_B*);
     snk_h_type_B* make_1 = ::snk::names_of_classes::make();
     snakehead::shadow::root<0>(snk_roots_, make_1);
     SNK_CHECK(80);
@@ -326,8 +290,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<snk_h_type_Fib>, snakehead::stack<snk_h_type_Fib>,
               snakehead::stack<snk_h_type_S>, snk_h_type_A*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::fn<snk_h_type_B*()>, snk_h_type_B*, snakehead::Int,
-              snk_h_type_Fib*, snakehead::Int, snk_h_type_Fib*, snk_h_type_S*);
+              snakehead::Int, snakehead::fn<snk_h_type_B*()>, snk_h_type_B*, snakehead::Int);
     snakehead::stack<snk_h_type_Fib> fib_obj;
     snakehead::shadow::root<0>(snk_roots_, fib_obj);
     snakehead::stack<snk_h_type_Fib> fib_obj_1;
@@ -385,34 +348,10 @@ void snk_h_top()
     snakehead::print(f_1, g_1);
     snakehead::shadow::root<9>(snk_roots_, f_1);
     snakehead::shadow::safe_point();
-    // L99: print(Fib(1).Fib(), Fib(2).int())
-    snk_h_type_Fib* fib_1 = snakehead::init(fib_obj.make(), 1);
-    snakehead::shadow::root<10>(snk_roots_, fib_1);
-    SNK_CHECK(99);
+    snakehead::print(snakehead::init(fib_obj.make(), 1)->Fib(),
+                     snakehead::init(fib_obj_1.make(), 2)->int_());
     snakehead::shadow::safe_point();
-    snakehead::Int Fib_1 = fib_1->Fib();
-    snakehead::shadow::root<11>(snk_roots_, Fib_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(99);
-    snk_h_type_Fib* fib_2 = snakehead::init(fib_obj_1.make(), 2);
-    snakehead::shadow::root<12>(snk_roots_, fib_2);
-    SNK_CHECK(99);
-    snakehead::shadow::safe_point();
-    snakehead::str int_1 = fib_2->int_();
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(99);
-    snakehead::print(Fib_1, int_1);
-    snakehead::shadow::root<11>(snk_roots_, Fib_1);
-    snakehead::shadow::safe_point();
-    // L110: print(S().again())
-    snk_h_type_S* s_1 = snakehead::init(s_obj.make());
-    snakehead::shadow::root<13>(snk_roots_, s_1);
-    SNK_CHECK(110);
-    snakehead::shadow::safe_point();
-    snakehead::Int again_1 = s_1->again();
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(110);
-    snakehead::print(again_1);
+    snakehead::print(snakehead::init(s_obj.make())->again());
     snakehead::shadow::safe_point();
 }
 

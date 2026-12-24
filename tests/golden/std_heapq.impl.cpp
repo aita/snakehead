@@ -106,9 +106,8 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
 {
     static constexpr snakehead::Function fn_{"drain", "std_heapq.py", 8};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
-    SNK_ROOTS(depth_.context(), decltype(h), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(h), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, out_);
     while (snakehead::len(h) != 0) {

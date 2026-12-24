@@ -6,12 +6,12 @@ class DiskError(AppError): heap
 class Resource: heap
   field name: str
   field closed: bool
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def close() -> None: may raise RecursionError; noalloc
 class Only: heap
   field kind: type[BaseException]
   field other: type[BaseException]
-  def __init__(kind: type[BaseException], other: type[BaseException]) -> None: may raise RecursionError; noalloc; escapes kind, other
+  def __init__(kind: type[BaseException], other: type[BaseException]) -> None: noalloc; escapes kind, other
   def __enter__() -> Only: may raise RecursionError; noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; may allocate; escapes exc_type
 def lookups() -> Generator[int, None, None]: generator; may raise IndexError, KeyboardInterrupt, RecursionError; may allocate

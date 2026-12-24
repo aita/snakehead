@@ -21,7 +21,6 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     sides = 0;
 }
@@ -44,9 +43,7 @@ SNK_SMALL void Square::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
     Shape::init_("rect");
-    SNK_CHECK(13);
     name = snakehead::stored<snakehead::str>(this, "square");
     sides = 4;
     this->size = snakehead::stored<snakehead::Int>(this, size);
@@ -96,7 +93,6 @@ snakehead::Int inner(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"inner", "uncaught.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (n > 2) {
         // L27: raise Boom(n)
         Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), n);
@@ -111,9 +107,8 @@ snakehead::Int middle(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"middle", "uncaught.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -142,16 +137,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "uncaught.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Square>, Square*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Square>, Square*);
     snakehead::stack<Square> square_obj;
     snakehead::shadow::root<0>(snk_roots_, square_obj);
     Square* s = snakehead::init(square_obj.make(), 3);
     snakehead::shadow::root<1>(snk_roots_, s);
-    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::print(s->name, s->sides, s->size);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

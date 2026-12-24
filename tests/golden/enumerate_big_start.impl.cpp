@@ -23,7 +23,6 @@ snakehead::Int churn(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"churn", "enumerate_big_start.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int total = 0;
     // L7: for i in range(n):
     //         total += len([str(i), str(i + 1)])
@@ -34,7 +33,7 @@ snakehead::Int churn(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -82,8 +81,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "enumerate_big_start.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>*,
               snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>* it = snakehead::enumerate_iter(snakehead::iter_list(snakehead::list<snakehead::str>{"a", "b", "c", "d"}),
                                                                                                    ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
@@ -109,7 +107,6 @@ void main()
             snakehead::print(n, x);
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(total > 0);
     snakehead::shadow::safe_point();
 }

@@ -61,7 +61,6 @@ SNK_SMALL void Scope::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "errors.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     depth = 0;
 }
@@ -105,7 +104,6 @@ snakehead::Int check(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"check", "errors.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (n % 3 == 0) {
         // L33: raise Oops(n)
         Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), n);
@@ -126,7 +124,6 @@ snakehead::Int total(snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"total", "errors.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int s = 0;
     // L41: for i in range(limit):
     //          try:
@@ -148,7 +145,7 @@ snakehead::Int total(snakehead::Int limit)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -247,36 +244,32 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
 {
     static constexpr snakehead::Function fn_{"first_big", "errors.py", 58};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
-    // L59: with Scope("search") as sc:
-    //          for x in xs:
-    //              if x > bound:
-    //                  return x * sc.depth
-    Scope* scope_1 = snakehead::init(snakehead::make<Scope>(), "search");
-    SNK_CHECK(59);
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(bound), snakehead::Int, Scope*, Scope*,
-              snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(bound), snakehead::Int,
+              snakehead::shadow::ErasedWide, Scope*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, bound);
     snakehead::shadow::root<2>(snk_roots_, result);
-    snakehead::shadow::root<3>(snk_roots_, scope_1);
-    snakehead::with_(snk_fn_, 59, scope_1, [&](Scope* sc) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<4>(snk_roots_, sc);
-        for (snakehead::Int x : xs) {
-            snakehead::shadow::root<5>(snk_roots_, x);
-            SNK_SAFEPOINT(60);
-            if (x > bound) {
-                snakehead::shadow::root<2>(snk_roots_, result = x * sc->depth);
-                snakehead::shadow::safe_point_big(result);
-                snakehead::shadow::root<2>(snk_roots_, result);
-                returning = true;
-                return;
+    {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Scope>(), "search");
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 59, snk_held_1, [&](Scope* sc) {
+            SNK_FRAME(void);
+            snakehead::shadow::root<4>(snk_roots_, sc);
+            for (snakehead::Int x : xs) {
+                snakehead::shadow::root<5>(snk_roots_, x);
+                SNK_SAFEPOINT(60);
+                if (x > bound) {
+                    snakehead::shadow::root<2>(snk_roots_, result = x * sc->depth);
+                    snakehead::shadow::safe_point_big(result);
+                    snakehead::shadow::root<2>(snk_roots_, result);
+                    returning = true;
+                    return;
+                }
             }
-        }
-    });
+        });
+    }
     SNK_PASS
     if (returning)
         return result;
@@ -288,9 +281,8 @@ snakehead::Int relay(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"relay", "errors.py", 66};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -321,9 +313,8 @@ snakehead::Int outer(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"outer", "errors.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -351,9 +342,8 @@ snakehead::Int count_down(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"count_down", "errors.py", 83};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int steps = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, steps);
     while (n > 0) {
@@ -383,10 +373,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "errors.py", 94};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L95: print("total", total(20))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              Scope*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::shadow::ErasedWide);
     snakehead::Int total_1 = ::snk::errors::total(20);
     snakehead::shadow::root<0>(snk_roots_, total_1);
     SNK_CHECK(95);
@@ -406,9 +395,9 @@ void main()
     snakehead::print("first_big", first_big_2);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 4, 6, 9};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int n : snk_held_1) {
+        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 2, 4, 6, 9};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        for (snakehead::Int n : snk_held_2) {
             snakehead::shadow::root<2>(snk_roots_, n);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(98);
@@ -427,19 +416,17 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L102: with Scope("fails"):
-            //           check(3)
-            //           print("not reached")
-            Scope* scope_1 = snakehead::init(snakehead::make<Scope>(), "fails");
-            snakehead::shadow::root<3>(snk_roots_, scope_1);
-            SNK_CHECK(102);
-            snakehead::with_(snk_fn_, 102, scope_1, [&](Scope*) {
-                SNK_FRAME(void);
-                ::snk::errors::check(3);
-                SNK_CHECK(103);
-                snakehead::print("not reached");
-                snakehead::shadow::safe_point();
-            });
+            {
+                auto&& snk_held_3 = snakehead::init(snakehead::make<Scope>(), "fails");
+                snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+                snakehead::with_(snk_fn_, 102, snk_held_3, [&](Scope*) {
+                    SNK_FRAME(void);
+                    ::snk::errors::check(3);
+                    SNK_CHECK(103);
+                    snakehead::print("not reached");
+                    snakehead::shadow::safe_point();
+                });
+            }
             SNK_PASS
         },
         snakehead::except<Oops>([&](Oops* e) {

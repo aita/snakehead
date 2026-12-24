@@ -3,46 +3,46 @@ file finally_inner_loop.cppm finally_inner_loop.py
 20 19 def first(xs: list[int]) -> int:
 file finally_inner_loop.impl.cpp finally_inner_loop.py
 20 19 def first(xs: list[int]) -> int:
-25 20 for x in xs:
-27 21 return x
-29 22 return -1
-f 21 30 19 first
-35 5 def cleanup(items: list[int]) -> int:
-40 6 total = 0
-45 7 try:
-47 8 total = sum(items)
-l 46 50
-53 10 for i in items:
-56 11 if i < 0:
-57 12 continue
-59 13 if i > 10:
-60 14 break
-62 15 total += i
-66 16 while True:
-68 17 break
-70 19 def first(xs: list[int]) -> int:
-73 24 total += first(items)
-l 51 80
-81 7 try:
-82 25 return total
-f 36 83 5 cleanup
-86 28 def nested() -> None:
-91 29 for round in range(2):
-97 30 try:
-100 31 if round == 1:
-102 32 raise ValueError("boom")
-l 98 105
-107 34 print("caught", e)
-l 106 108
-110 36 for j in range(5):
-112 37 if j == 2:
-113 38 break
-115 39 print(round, j)
-l 109 117
-118 30 try:
-f 87 121 28 nested
-124 42 print(cleanup([1, -2, 3, 20, 4]))
-143 43 print(cleanup([]))
-150 44 nested()
-f 125 152 1 <module>
-155 42 print(cleanup([1, -2, 3, 20, 4]))
+24 20 for x in xs:
+26 21 return x
+28 22 return -1
+f 21 29 19 first
+34 5 def cleanup(items: list[int]) -> int:
+38 6 total = 0
+43 7 try:
+45 8 total = sum(items)
+l 44 48
+51 10 for i in items:
+54 11 if i < 0:
+55 12 continue
+57 13 if i > 10:
+58 14 break
+60 15 total += i
+64 16 while True:
+66 17 break
+68 19 def first(xs: list[int]) -> int:
+71 24 total += first(items)
+l 49 77
+78 7 try:
+79 25 return total
+f 35 80 5 cleanup
+83 28 def nested() -> None:
+87 29 for round in range(2):
+93 30 try:
+96 31 if round == 1:
+98 32 raise ValueError("boom")
+l 94 101
+103 34 print("caught", e)
+l 102 104
+106 36 for j in range(5):
+108 37 if j == 2:
+109 38 break
+111 39 print(round, j)
+l 105 113
+114 30 try:
+f 84 117 28 nested
+120 42 print(cleanup([1, -2, 3, 20, 4]))
+139 43 print(cleanup([]))
+146 44 nested()
+f 121 148 1 <module>
+151 42 print(cleanup([1, -2, 3, 20, 4]))

@@ -24,15 +24,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "plain.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L8: print(shapes_a.describe(shapes_a.make_square(3)))
-    SNK_ROOTS(depth_.context(), ::snk::shapes_b::Square*);
+    SNK_ROOTS(snakehead::ctx(), ::snk::shapes_b::Square*);
     ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);
     snakehead::shadow::root<0>(snk_roots_, make_square_1);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::str describe_1 = ::snk::shapes_a::describe(make_square_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(8);
     snakehead::print(describe_1);
     snakehead::shadow::safe_point();

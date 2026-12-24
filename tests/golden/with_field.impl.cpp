@@ -20,7 +20,6 @@ SNK_SMALL void Gate::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     n = 0;
 }
 
@@ -61,7 +60,6 @@ SNK_SMALL void Holder::init_(Gate* g)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->g = g;
 }
 
@@ -70,19 +68,14 @@ snakehead::Int Holder::use()
 {
     static constexpr snakehead::Function fn_{"use", "with_field.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int first;
     Gate* old;
     {
         auto&& snk_held_1 = g;
         snakehead::with_(snk_fn_, 22, snk_held_1, [&](bool) {
-            SNK_FRAME(void);
             first = g->n;
             old = g;
-            // L25: self.g = Gate()
-            Gate* gate_1 = snakehead::init(snakehead::make<Gate>());
-            SNK_CHECK(25);
-            g = gate_1;
+            g = snakehead::init(snakehead::make<Gate>());
         });
     }
     SNK_PASS
@@ -106,23 +99,19 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "with_field.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Gate*, Holder*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Holder>, Gate*, Holder*,
               snakehead::shadow::ErasedWide);
     snakehead::stack<Holder> holder_obj;
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Gate* g = snakehead::init(snakehead::make<Gate>());
     snakehead::shadow::root<1>(snk_roots_, g);
-    SNK_CHECK(30);
     Holder* h = snakehead::init(holder_obj.make(), g);
     snakehead::shadow::root<2>(snk_roots_, h);
-    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(h.use(), g.n)
     snakehead::Int use_1 = h->use();
     SNK_CHECK(32);
     snakehead::print(use_1, g->n);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = h->g;

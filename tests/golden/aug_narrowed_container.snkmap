@@ -3,77 +3,77 @@ file aug_narrowed_container.cppm aug_narrowed_container.py
 18 6 class H:
 file aug_narrowed_container.impl.cpp aug_narrowed_container.py
 18 7 def __init__(self, s: set[int] | None, d: dict[str, int] | None, u: list[int] | int) -> None:
-26 8 self.s = s
-28 9 self.d = d
-30 10 self.u = u
-f 22 32 7 __init__
-49 13 def oset(y: set[int] | None) -> None:
-58 14 if y is not None:
-59 15 y |= {5}
-69 16 y -= {1}
-79 17 y ^= {9}
-89 18 y &= {5, 9, 2}
-99 19 print(sorted(y))
-f 50 103 13 oset
-106 22 def odict(y: dict[str, int] | None) -> None:
-114 23 if y is not None:
-115 24 y |= {"z": 5}
-127 25 print(y)
-f 108 131 22 odict
-134 28 def olist(y: list[int] | None) -> None:
-142 29 if y is not None:
-143 30 y += [7]
-153 31 y *= 2
-f 135 162 28 olist
-165 34 def uni(y: list[int] | int) -> None:
-172 35 if isinstance(y, list):
-173 36 y += [8]
-183 38 y += 1
-187 39 print(y)
-f 166 191 34 uni
-194 42 def field(h: H) -> None:
-202 43 if h.s is not None:
-204 44 h.s |= {7}
-217 45 if h.d is not None:
-219 46 h.d |= {"q": 1}
-234 47 if isinstance(h.u, list):
-236 48 h.u += [4]
-f 195 247 42 field
-250 51 def anys(x: Any) -> None:
-259 52 if isinstance(x, list):
-261 53 x += [1]
-275 54 elif isinstance(x, dict):
-277 55 more: dict[str, Any] = {"n": 2}
-281 56 x |= more
-f 251 301 51 anys
-304 59 def rebound(y: set[int] | None) -> set[int] | None:
-313 60 if y is not None:
-314 61 y |= {1}
-324 62 y = y | {2}
-328 63 y |= {3}
-338 64 return y
-f 306 339 59 rebound
-342 67 def main() -> None:
-347 68 s = {1, 2}
-353 69 oset(s)
-357 70 print(sorted(s))
-359 71 d = {"a": 1}
-362 72 odict(d)
-366 73 print(d)
-369 74 xs = [1]
-371 75 olist(xs)
-374 76 uni(xs)
-377 77 uni(3)
-380 78 h = H(s, d, xs)
-386 79 field(h)
-388 80 ys: list[Any] = [xs[0]]
-391 81 anys(ys)
-395 82 ds: dict[str, Any] = {}
-397 83 anys(ds)
-401 84 print(xs, len(ys), len(ds), sorted(s), d)
-410 85 b = {0}
-412 86 c = rebound(b)
-416 87 print(0 if c is None else len(c), sorted(b))
-f 343 422 67 main
-425 90 main()
-f 426 433 1 <module>
+25 8 self.s = s
+27 9 self.d = d
+29 10 self.u = u
+f 22 31 7 __init__
+48 13 def oset(y: set[int] | None) -> None:
+56 14 if y is not None:
+57 15 y |= {5}
+66 16 y -= {1}
+75 17 y ^= {9}
+84 18 y &= {5, 9, 2}
+93 19 print(sorted(y))
+f 49 97 13 oset
+100 22 def odict(y: dict[str, int] | None) -> None:
+107 23 if y is not None:
+108 24 y |= {"z": 5}
+119 25 print(y)
+f 102 123 22 odict
+126 28 def olist(y: list[int] | None) -> None:
+133 29 if y is not None:
+134 30 y += [7]
+143 31 y *= 2
+f 127 152 28 olist
+155 34 def uni(y: list[int] | int) -> None:
+161 35 if isinstance(y, list):
+162 36 y += [8]
+172 38 y += 1
+176 39 print(y)
+f 156 180 34 uni
+183 42 def field(h: H) -> None:
+190 43 if h.s is not None:
+192 44 h.s |= {7}
+204 45 if h.d is not None:
+206 46 h.d |= {"q": 1}
+220 47 if isinstance(h.u, list):
+222 48 h.u += [4]
+f 184 233 42 field
+236 51 def anys(x: Any) -> None:
+244 52 if isinstance(x, list):
+246 53 x += [1]
+259 54 elif isinstance(x, dict):
+261 55 more: dict[str, Any] = {"n": 2}
+265 56 x |= more
+f 237 282 51 anys
+285 59 def rebound(y: set[int] | None) -> set[int] | None:
+293 60 if y is not None:
+294 61 y |= {1}
+303 62 y = y | {2}
+307 63 y |= {3}
+317 64 return y
+f 287 318 59 rebound
+321 67 def main() -> None:
+325 68 s = {1, 2}
+331 69 oset(s)
+335 70 print(sorted(s))
+337 71 d = {"a": 1}
+340 72 odict(d)
+344 73 print(d)
+347 74 xs = [1]
+349 75 olist(xs)
+352 76 uni(xs)
+355 77 uni(3)
+358 78 h = H(s, d, xs)
+363 79 field(h)
+365 80 ys: list[Any] = [xs[0]]
+368 81 anys(ys)
+372 82 ds: dict[str, Any] = {}
+374 83 anys(ds)
+378 84 print(xs, len(ys), len(ds), sorted(s), d)
+382 85 b = {0}
+384 86 c = rebound(b)
+388 87 print(0 if c is None else len(c), sorted(b))
+f 322 392 67 main
+395 90 main()
+f 396 403 1 <module>

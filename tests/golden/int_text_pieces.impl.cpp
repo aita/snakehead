@@ -68,7 +68,6 @@ snakehead::Int boom()
 {
     static constexpr snakehead::Function fn_{"boom", "int_text_pieces.py", 9};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L10: raise KeyError("boom")
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("boom"))),
               10);
@@ -80,8 +79,7 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
 {
     static constexpr snakehead::Function fn_{"g", "int_text_pieces.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o), decltype(u), decltype(m), snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(o), decltype(u), decltype(m), snakehead::str,
               snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::str);
@@ -107,7 +105,6 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::print(snakehead::format(tmp_1, " ", boom_1));
                         snakehead::shadow::root<4>(snk_roots_, boom_1);
                         snakehead::shadow::root<3>(snk_roots_, tmp_1);
-                        snakehead::shadow::unroot<3>(snk_roots_);
                     } else if (k == 1) {
                         // L19: print(f"{u} {boom()}")
                         snakehead::str tmp_2 = snakehead::str(::snk::int_text_pieces::union_text_(u));
@@ -118,7 +115,6 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::print(snakehead::format(tmp_2, " ", boom_2));
                         snakehead::shadow::root<6>(snk_roots_, boom_2);
                         snakehead::shadow::root<5>(snk_roots_, tmp_2);
-                        snakehead::shadow::unroot<5>(snk_roots_);
                     } else if (k == 2) {
                         // L21: print(f"{m} {boom()}")
                         snakehead::str tmp_3 = snakehead::str(::snk::int_text_pieces::union_text_(m));
@@ -129,7 +125,6 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::print(snakehead::format(tmp_3, " ", boom_3));
                         snakehead::shadow::root<8>(snk_roots_, boom_3);
                         snakehead::shadow::root<7>(snk_roots_, tmp_3);
-                        snakehead::shadow::unroot<7>(snk_roots_);
                     } else if (k == 3) {
                         // L23: print(f"{o!r}{u!s}{boom()}")
                         snakehead::str tmp_4 = snakehead::str(::snk::int_text_pieces::union_repr_(o));
@@ -143,8 +138,6 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::shadow::root<11>(snk_roots_, boom_4);
                         snakehead::shadow::root<9>(snk_roots_, tmp_4);
                         snakehead::shadow::root<10>(snk_roots_, tmp_5);
-                        snakehead::shadow::unroot<9>(snk_roots_);
-                        snakehead::shadow::unroot<10>(snk_roots_);
                     } else if (k == 4) {
                         // L25: print(f"{[o]} {boom()}")
                         snakehead::str tmp_6 = snakehead::str(repr_text(snakehead::list<std::variant<snakehead::Int,
@@ -156,7 +149,6 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::print(snakehead::format(tmp_6, " ", boom_5));
                         snakehead::shadow::root<13>(snk_roots_, boom_5);
                         snakehead::shadow::root<12>(snk_roots_, tmp_6);
-                        snakehead::shadow::unroot<12>(snk_roots_);
                     } else {
                         // L27: print(f"a{o}b{u}", str(o) + str(boom()), sep="")
                         snakehead::str snk_u = snakehead::format("a",
@@ -172,15 +164,12 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
                         snakehead::shadow::root<16>(snk_roots_, tmp_8);
                         snakehead::print_with("", "\n", snk_u, tmp_7 + tmp_8);
                         snakehead::shadow::root<14>(snk_roots_, snk_u);
-                        snakehead::shadow::unroot<14>(snk_roots_);
-                        snakehead::shadow::unroot<15>(snk_roots_);
-                        snakehead::shadow::unroot<16>(snk_roots_);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception* e) {
                     snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)));
                 }));
-            SNK_PASS
+            snakehead::onward_if_raised();
         }
     }
 }
@@ -192,9 +181,8 @@ SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
 {
     static constexpr snakehead::Function fn_{"loc", "int_text_pieces.py", 37};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L38: return f"{a} {b} {xs.pop()} {a} {len(xs)} {b}"
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(xs), snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), decltype(xs), snakehead::str,
               snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);

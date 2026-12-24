@@ -2,23 +2,23 @@ snakehead-sourcemap 1
 file dict_eval_order.cppm dict_eval_order.py
 file dict_eval_order.impl.cpp dict_eval_order.py
 19 3 def k(n: int) -> int:
-24 4 print("k", n)
-25 5 return n
-f 20 26 3 k
-29 6 def v(n: int) -> int:
-34 7 print("v", n)
-35 8 return n
-f 30 36 6 v
-39 9 d = {k(i): v(i + 10) for i in range(2)}
-66 10 print(d)
-69 11 e = {k(1): v(2), k(3): v(4)}
-80 12 e[k(5)] = v(6)
-85 13 xs = [0, 0]
-88 14 xs[k(1)] = v(7)
-94 15 xs[k(0)] += v(8)
-102 16 e[k(1)] += v(1)
-110 17 print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
-141 18 f: dict[int, list[int]] = {k(i): [v(i)] for i in range(2) if v(i) >= 0}
-167 19 print(f, {str(k(i)): v(i) for i in range(2)})
-f 40 188 1 <module>
-191 9 d = {k(i): v(i + 10) for i in range(2)}
+23 4 print("k", n)
+24 5 return n
+f 20 25 3 k
+28 6 def v(n: int) -> int:
+32 7 print("v", n)
+33 8 return n
+f 29 34 6 v
+37 9 d = {k(i): v(i + 10) for i in range(2)}
+61 10 print(d)
+64 11 e = {k(1): v(2), k(3): v(4)}
+71 12 e[k(5)] = v(6)
+74 13 xs = [0, 0]
+77 14 xs[k(1)] = v(7)
+81 15 xs[k(0)] += v(8)
+85 16 e[k(1)] += v(1)
+89 17 print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
+110 18 f: dict[int, list[int]] = {k(i): [v(i)] for i in range(2) if v(i) >= 0}
+130 19 print(f, {str(k(i)): v(i) for i in range(2)})
+f 38 148 1 <module>
+151 9 d = {k(i): v(i + 10) for i in range(2)}

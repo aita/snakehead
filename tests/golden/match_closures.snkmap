@@ -6,19 +6,19 @@ file match_closures.cppm match_closures.py
 file match_closures.impl.cpp match_closures.py
 0 23 main()
 20 11 fs.append(lambda: f"int {n}")
-f 21 26 11 <lambda>
-33 13 fs.append(lambda: "str " + s)
-f 34 39 13 <lambda>
-47 6 def describe_all(xs: list[int | str]) -> None:
-54 7 fs: list[Callable[[], str]] = []
-62 8 for x in xs:
-65 10 case int(n):
-69 11 fs.append(lambda: f"int {n}")
-72 12 case str(s):
-74 13 fs.append(lambda: "str " + s)
-80 14 for g in fs:
-85 15 print(g())
-f 48 89 6 describe_all
-92 18 def main() -> None:
-97 19 describe_all([1, "a", 2, "b"])
-f 93 101 18 main
+f 21 25 11 <lambda>
+32 13 fs.append(lambda: "str " + s)
+f 33 37 13 <lambda>
+45 6 def describe_all(xs: list[int | str]) -> None:
+51 7 fs: list[Callable[[], str]] = []
+59 8 for x in xs:
+62 10 case int(n):
+66 11 fs.append(lambda: f"int {n}")
+69 12 case str(s):
+71 13 fs.append(lambda: "str " + s)
+74 14 for g in fs:
+79 15 print(g())
+f 46 83 6 describe_all
+86 18 def main() -> None:
+90 19 describe_all([1, "a", 2, "b"])
+f 87 94 18 main

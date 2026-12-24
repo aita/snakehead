@@ -4,93 +4,93 @@ file list_of_containers.cppm list_of_containers.py
 43 50 class N:
 file list_of_containers.impl.cpp list_of_containers.py
 23 4 def __init__(self, v: int) -> None:
-28 5 self.v = v
-f 24 29 4 __init__
-32 7 def __eq__(self, o: object) -> bool:
-38 8 return isinstance(o, K) and o.v == self.v
-f 33 39 7 __eq__
-42 10 def __hash__(self) -> int:
-48 11 return self.v
-f 43 49 10 __hash__
-64 51 def __init__(self, v: int) -> None:
-69 52 self.v = v
-f 65 70 51 __init__
-73 54 def __eq__(self, o: object) -> bool:
-79 55 print("eq", self.v)
-80 56 return isinstance(o, N) and o.v == self.v
-f 74 81 54 __eq__
-96 46 def among(*xs: list[int]) -> bool:
-101 47 return [1] in xs
-f 97 102 46 among
-105 14 a = [[1], [2, 3], [1]]
-121 15 print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
-139 16 a.remove([1])
-142 17 print(a)
-144 18 d = [{"a": 1}, {"b": 2}]
-147 19 print({"b": 2} in d, d.index({"b": 2}), d.count({}))
-161 20 d.remove({"a": 1})
-165 21 print(d)
-167 22 s = [{1, 2}, {3}]
-170 23 print({3} in s, s.index({3}), s.count({2, 1}))
-182 24 s.remove({3})
-185 25 print(len(s))
-187 26 t = [(1, "a"), (2, "b")]
-190 27 print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
-202 28 t.remove((1, "a"))
-205 29 print(t)
-207 30 o: list[list[int] | None] = [None, [1], None]
-210 31 print(None in o, [1] in o, o.index([1]), o.count(None))
-228 32 o.remove(None)
-232 33 print(o)
-234 34 n = [[[1]], [[2], []]]
-238 35 print([[2], []] in n, n.index([[1]]))
-250 36 k = [[K(1)], [K(2)]]
-258 37 print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
-285 38 f = [[1.5], [2.5]]
-287 39 print([1.5] in f)
-290 40 tt = ([1], [2])
-292 41 print([2] in tt)
-295 42 dd = {"x": [1]}
-298 43 print([1] in dd.values(), ("x", [1]) in dd.items())
-307 59 tl = [(1, [2]), (3, [4])]
-310 60 print((3, [4]) in tl, tl.index((3, [4])))
-323 61 print(among([2], [1]), among())
-332 62 kk = [[N(1), N(2)], [N(3)]]
-342 63 print([N(3)] in kk, kk.count([N(1), N(2)]))
-363 64 b = [[True], [False]]
-365 65 print([False] in b)
-368 66 u: list[list[int] | str] = ["a", [1]]
-370 67 print(len(u))
-373 68 fz = [frozenset({1}), frozenset({2, 3})]
-387 69 print(frozenset({3, 2}) in fz)
-396 70 x = [[1, 2]]
-399 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
-425 72 try:
-428 73 x.remove([5])
-l 426 431
-433 75 print(e)
-l 432 435
-436 72 try:
-438 76 try:
-441 77 x.index([5])
-l 439 444
-446 79 print(e)
-l 445 448
-449 76 try:
-451 83 uv: list[int | list[int]] = [1, [2]]
-454 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
-466 85 ux: int | list[int] = [2]
-468 86 print(ux in uv)
-471 87 ux = 5
-473 88 print(ux in uv, ux not in uv)
-476 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
-481 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
-493 91 uv.remove(uv[1])
-496 92 print(len(uv))
-499 93 one = K(1)
-504 94 uk: list[K | int] = [one, 3, K(1)]
-509 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-525 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
-529 97 print(ut[1] in ut, ut.index(ut[1]))
-f 106 540 1 <module>
-543 14 a = [[1], [2, 3], [1]]
+27 5 self.v = v
+f 24 28 4 __init__
+31 7 def __eq__(self, o: object) -> bool:
+37 8 return isinstance(o, K) and o.v == self.v
+f 32 38 7 __eq__
+41 10 def __hash__(self) -> int:
+47 11 return self.v
+f 42 48 10 __hash__
+63 51 def __init__(self, v: int) -> None:
+67 52 self.v = v
+f 64 68 51 __init__
+71 54 def __eq__(self, o: object) -> bool:
+77 55 print("eq", self.v)
+78 56 return isinstance(o, N) and o.v == self.v
+f 72 79 54 __eq__
+94 46 def among(*xs: list[int]) -> bool:
+98 47 return [1] in xs
+f 95 99 46 among
+102 14 a = [[1], [2, 3], [1]]
+118 15 print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
+136 16 a.remove([1])
+139 17 print(a)
+141 18 d = [{"a": 1}, {"b": 2}]
+144 19 print({"b": 2} in d, d.index({"b": 2}), d.count({}))
+158 20 d.remove({"a": 1})
+162 21 print(d)
+164 22 s = [{1, 2}, {3}]
+167 23 print({3} in s, s.index({3}), s.count({2, 1}))
+179 24 s.remove({3})
+182 25 print(len(s))
+184 26 t = [(1, "a"), (2, "b")]
+187 27 print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
+199 28 t.remove((1, "a"))
+202 29 print(t)
+204 30 o: list[list[int] | None] = [None, [1], None]
+207 31 print(None in o, [1] in o, o.index([1]), o.count(None))
+225 32 o.remove(None)
+229 33 print(o)
+231 34 n = [[[1]], [[2], []]]
+235 35 print([[2], []] in n, n.index([[1]]))
+246 36 k = [[K(1)], [K(2)]]
+249 37 print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
+265 38 f = [[1.5], [2.5]]
+267 39 print([1.5] in f)
+270 40 tt = ([1], [2])
+272 41 print([2] in tt)
+275 42 dd = {"x": [1]}
+278 43 print([1] in dd.values(), ("x", [1]) in dd.items())
+287 59 tl = [(1, [2]), (3, [4])]
+290 60 print((3, [4]) in tl, tl.index((3, [4])))
+303 61 print(among([2], [1]), among())
+311 62 kk = [[N(1), N(2)], [N(3)]]
+314 63 print([N(3)] in kk, kk.count([N(1), N(2)]))
+324 64 b = [[True], [False]]
+326 65 print([False] in b)
+329 66 u: list[list[int] | str] = ["a", [1]]
+331 67 print(len(u))
+334 68 fz = [frozenset({1}), frozenset({2, 3})]
+348 69 print(frozenset({3, 2}) in fz)
+357 70 x = [[1, 2]]
+360 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
+386 72 try:
+389 73 x.remove([5])
+l 387 392
+394 75 print(e)
+l 393 396
+397 72 try:
+399 76 try:
+402 77 x.index([5])
+l 400 405
+407 79 print(e)
+l 406 409
+410 76 try:
+412 83 uv: list[int | list[int]] = [1, [2]]
+415 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+427 85 ux: int | list[int] = [2]
+429 86 print(ux in uv)
+432 87 ux = 5
+434 88 print(ux in uv, ux not in uv)
+437 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+442 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+454 91 uv.remove(uv[1])
+457 92 print(len(uv))
+459 93 one = K(1)
+461 94 uk: list[K | int] = [one, 3, K(1)]
+464 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+480 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+484 97 print(ut[1] in ut, ut.index(ut[1]))
+f 103 495 1 <module>
+498 14 a = [[1], [2, 3], [1]]

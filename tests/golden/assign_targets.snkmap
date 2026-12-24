@@ -5,61 +5,61 @@ file assign_targets.cppm assign_targets.py
 file assign_targets.impl.cpp assign_targets.py
 0 76 main()
 23 7 def __init__(self, x: float, y: float) -> None:
-28 8 self.x, self.y = x, y
-31 9 self.vx = self.vy = 0.0
-33 10 self.hits = 0
-f 24 34 7 __init__
-37 12 def push(self, d: tuple[float, float]) -> None:
-42 13 self.vx, self.vy = d
-45 14 self.x, self.y = self.x + self.vx, self.y + self.vy
-f 38 48 12 push
-67 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
-72 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
-f 68 78 17 pairs
-81 21 def noted(calls: list[str], s: str, v: int) -> int:
-87 22 calls.append(s)
-88 23 return v
-f 83 89 21 noted
-92 26 def scoped() -> None:
-97 28 n = 100
-98 29 out = [n * f for n, (s, f) in pairs()]
-124 30 print("outer", out, n)
-126 31 label = "outer"
-129 32 print([s for label, (s, _) in pairs()], label)
-f 93 153 26 scoped
-156 35 def main() -> None:
-178 36 b = Body(1.0, 2.0)
-182 37 b.push((0.5, -0.5))
-184 38 print(b.x, b.y, b.vx, b.vy)
-186 40 xs = [3, 1, 2]
-188 41 i, j = 0, 2
-191 42 xs[i], xs[j] = xs[j], xs[i]
-196 43 print(xs)
-199 45 xs[xs[0] - 1], xs[0] = 9, 1
-204 46 print(xs)
-207 47 a, (s, f) = 1, ("s", 2.5)
-217 48 print(a, s, f)
-220 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
-237 50 print(a, b.hits, xs, f)
-241 51 [u, v] = 4, 5
-244 52 print(u, v)
-246 53 d = {"k": 0}
-248 54 d["k"], u = u, d["k"]
-254 55 print(d, u)
-260 56 for n, (s, f) in pairs():
-275 57 print(n, s, f)
-281 58 for [n, (s, f)] in pairs():
-296 59 print(n + 1, s)
-300 60 print([n * f for n, (s, f) in pairs()])
-323 61 print({s: n for n, (s, _) in pairs()})
-345 63 calls: list[str] = []
-347 64 q = r = "same"
-349 65 print(q, r)
-351 66 m = k = noted(calls, "once", len(xs))
-356 67 print(m, k, calls)
-359 68 b.hits = xs[1] = noted(calls, "again", 7)
-363 69 print(b.hits, xs, calls)
-370 70 t1 = t2 = (1, 2)
-374 71 print(t1, t2)
-376 72 scoped()
-f 157 378 35 main
+27 8 self.x, self.y = x, y
+30 9 self.vx = self.vy = 0.0
+32 10 self.hits = 0
+f 24 33 7 __init__
+36 12 def push(self, d: tuple[float, float]) -> None:
+40 13 self.vx, self.vy = d
+43 14 self.x, self.y = self.x + self.vx, self.y + self.vy
+f 37 46 12 push
+65 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
+69 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
+f 66 75 17 pairs
+78 21 def noted(calls: list[str], s: str, v: int) -> int:
+83 22 calls.append(s)
+84 23 return v
+f 80 85 21 noted
+88 26 def scoped() -> None:
+92 28 n = 100
+93 29 out = [n * f for n, (s, f) in pairs()]
+117 30 print("outer", out, n)
+119 31 label = "outer"
+122 32 print([s for label, (s, _) in pairs()], label)
+f 89 143 26 scoped
+146 35 def main() -> None:
+167 36 b = Body(1.0, 2.0)
+170 37 b.push((0.5, -0.5))
+171 38 print(b.x, b.y, b.vx, b.vy)
+173 40 xs = [3, 1, 2]
+175 41 i, j = 0, 2
+178 42 xs[i], xs[j] = xs[j], xs[i]
+183 43 print(xs)
+186 45 xs[xs[0] - 1], xs[0] = 9, 1
+191 46 print(xs)
+194 47 a, (s, f) = 1, ("s", 2.5)
+204 48 print(a, s, f)
+207 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
+224 50 print(a, b.hits, xs, f)
+228 51 [u, v] = 4, 5
+231 52 print(u, v)
+233 53 d = {"k": 0}
+235 54 d["k"], u = u, d["k"]
+241 55 print(d, u)
+247 56 for n, (s, f) in pairs():
+262 57 print(n, s, f)
+267 58 for [n, (s, f)] in pairs():
+282 59 print(n + 1, s)
+285 60 print([n * f for n, (s, f) in pairs()])
+306 61 print({s: n for n, (s, _) in pairs()})
+326 63 calls: list[str] = []
+328 64 q = r = "same"
+330 65 print(q, r)
+332 66 m = k = noted(calls, "once", len(xs))
+337 67 print(m, k, calls)
+340 68 b.hits = xs[1] = noted(calls, "again", 7)
+344 69 print(b.hits, xs, calls)
+348 70 t1 = t2 = (1, 2)
+352 71 print(t1, t2)
+354 72 scoped()
+f 147 356 35 main

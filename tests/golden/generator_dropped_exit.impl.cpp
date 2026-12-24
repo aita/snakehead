@@ -280,10 +280,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_dropped_exit.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped_exit::scoped>();
     // L37: print(next(s))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
     snakehead::Int tmp_1 = snakehead::next_or_stop(s);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(37);

@@ -42,7 +42,6 @@ template <class T> bool holds(snakehead::dict<T, snakehead::Int> d, T k)
 {
     static constexpr snakehead::Function fn_{"holds", "generic_key_raises.py", 20};
     SNK_FRAME(bool);
-    SNK_ENTER();
     bool found = d.contains(k);
     snakehead::print("looked");
     return found;
@@ -53,7 +52,6 @@ template <class T> bool member(snakehead::set<T> s, T k)
 {
     static constexpr snakehead::Function fn_{"member", "generic_key_raises.py", 26};
     SNK_FRAME(bool);
-    SNK_ENTER();
     bool found = s.contains(k);
     snakehead::print("searched");
     return found;

@@ -49,7 +49,6 @@ template <class T> void Box<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "isinstance_generic.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
 }
 
@@ -58,7 +57,6 @@ template <class T> snakehead::str Box<T>::name()
 {
     static constexpr snakehead::Function fn_{"name", "isinstance_generic.py", 16};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "Box";
 }
 
@@ -100,7 +98,6 @@ template <class T> void Num<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "isinstance_generic.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
 }
 
@@ -158,7 +155,6 @@ template <class K, class V> void Pair<K, V>::init_(K k, V v)
 {
     static constexpr snakehead::Function fn_{"__init__", "isinstance_generic.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->k = snakehead::stored<K>(this, k);
     this->v = snakehead::stored<V>(this, v);
 }

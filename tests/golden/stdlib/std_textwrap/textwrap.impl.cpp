@@ -122,7 +122,6 @@ snakehead::str dedent(snakehead::str text)
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate)
 {
-    SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
     SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
@@ -135,19 +134,11 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         for (snakehead::str line : snk_held_1) {
             snakehead::shadow::root<5>(snk_roots_, line);
-            // L65: if (not line.isspace()) if predicate is None else predicate(line):
-            //          prefixed_lines.append(prefix)
-            bool value_1;
-            if (predicate == nullptr) {
-                value_1 = !line.isspace_();
-            } else {
-                bool result_1 = predicate(line);
+            if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
                 snakehead::shadow::root<5>(snk_roots_, line);
-                SNK_CHECK(65);
-                value_1 = result_1;
-            }
-            if (value_1) {
                 prefixed_lines.append(prefix);
+            } else {
+                snakehead::shadow::root<5>(snk_roots_, line);
             }
             prefixed_lines.append(line);
         }

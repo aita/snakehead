@@ -71,8 +71,7 @@ void Meter::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), BadValue*);
+    SNK_ROOTS(snakehead::ctx(), BadValue*);
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
         BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
@@ -152,7 +151,6 @@ SNK_SMALL void Dial::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
     history.append(snakehead::to_float(ticks));
 }
 
@@ -175,15 +173,13 @@ SNK_SMALL void Panel::init_(snakehead::str name, double value)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_phases.py", 41};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(name));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, name);
     label = snakehead::stored<snakehead::str>(this, name.upper());
     snakehead::shadow::safe_point();
     Gauge::init_(name, value, "A");
     snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -250,8 +246,7 @@ void make(snakehead::str name, double value)
 {
     static constexpr snakehead::Function fn_{"make", "dataclass_phases.py", 61};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), snakehead::stack<Gauge>, Gauge*);
+    SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::stack<Gauge>, Gauge*);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::stack<Gauge> gauge_obj;
     snakehead::shadow::root<1>(snk_roots_, gauge_obj);
@@ -265,7 +260,6 @@ void make(snakehead::str name, double value)
             // L64: print(g, g.history)
             snakehead::list<double> snk_h_print_arg1_64_8 = g->history;
             snakehead::str snk_h_print_text0_64_8 = g->str_();
-            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::print(snk_h_print_text0_64_8, snk_h_print_arg1_64_8);
             snakehead::shadow::safe_point();
         },
@@ -281,8 +275,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_phases.py", 69};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Dial>, snakehead::stack<Panel>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Dial>, snakehead::stack<Panel>,
               snakehead::stack<Panel>, Dial*, Panel*, Box, Spot);
     snakehead::stack<Dial> dial_obj;
     snakehead::shadow::root<0>(snk_roots_, dial_obj);
@@ -302,7 +295,6 @@ void main()
     // L73: print(d, d.history)
     snakehead::list<double> snk_h_print_arg1_73_4 = d->history;
     snakehead::str snk_h_print_text0_73_4 = d->str_();
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_print_text0_73_4, snk_h_print_arg1_73_4);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -316,7 +308,6 @@ void main()
             snakehead::str snk_h_print_arg1_76_8 = p->label;
             snakehead::list<double> snk_h_print_arg2_76_8 = p->history;
             snakehead::str snk_h_print_text0_76_8 = p->str_();
-            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::print(snk_h_print_text0_76_8, snk_h_print_arg1_76_8, snk_h_print_arg2_76_8);
             snakehead::shadow::safe_point();
             snakehead::init_rooted(panel_obj_1.make(), "q", -2.0);
@@ -332,13 +323,11 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, b);
     snakehead::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));
     snakehead::shadow::root<5>(snk_roots_, b);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     Spot s{.x = 1, .y = 2};
     snakehead::shadow::root<6>(snk_roots_, s);
     snakehead::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));
     snakehead::shadow::root<6>(snk_roots_, s);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

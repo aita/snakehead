@@ -28,7 +28,6 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_in_method.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -37,12 +36,11 @@ snakehead::list<snakehead::Int> Box::items()
 {
     static constexpr snakehead::Function fn_{"items", "generator_in_method.py", 10};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     snakehead::fn<snakehead::Iterator<snakehead::Int>*()> g = g_closure_0{};
     snakehead::list<snakehead::Int> snk_h_comp_13_15;
     snakehead::Int snk_h_v_x_13_15;
     // L13: [x for x in g()]
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Iterator<snakehead::Int>*()>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Iterator<snakehead::Int>*()>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, g);
@@ -50,12 +48,10 @@ snakehead::list<snakehead::Int> Box::items()
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_13_15);
     snakehead::Iterator<snakehead::Int>* result_1 = g();
     snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -81,14 +77,13 @@ snakehead::list<snakehead::Int> Box::below()
 {
     static constexpr snakehead::Function fn_{"below", "generator_in_method.py", 15};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     Box* _gen_self = this;
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> g = g_closure_1{_gen_self};
     // L20: return [x for x in g(0)] + [x for x in g(1)]
     snakehead::list<snakehead::Int> snk_h_comp_20_15;
     snakehead::Int snk_h_v_x_20_15;
     // L20: [x for x in g(0)] + [x for x in g(1)]
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
@@ -101,7 +96,6 @@ snakehead::list<snakehead::Int> Box::below()
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -118,7 +112,6 @@ snakehead::list<snakehead::Int> Box::below()
             snakehead::shadow::root<4>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(20);
     snakehead::list<snakehead::Int> snk_h_comp_20_35;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_20_35);
@@ -127,12 +120,10 @@ snakehead::list<snakehead::Int> Box::below()
     // L20: [x for x in g(1)]
     snakehead::Iterator<snakehead::Int>* result_2 = g(snakehead::Int(1));
     snakehead::shadow::root<7>(snk_roots_, result_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_2 = result_2;
     snakehead::shadow::root<8>(snk_roots_, generator_2);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -149,7 +140,6 @@ snakehead::list<snakehead::Int> Box::below()
             snakehead::shadow::root<8>(snk_roots_, generator_2);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(20);
     return snk_h_comp_20_15 + snk_h_comp_20_35;
 }
@@ -171,7 +161,6 @@ snakehead::Iterator<snakehead::Int>* g_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"g", "generator_in_method.py", 11};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
     return snakehead::make<::snk::generator_in_method::g_gen>();
 }
 
@@ -180,7 +169,6 @@ snakehead::Iterator<snakehead::Int>* g_closure_1::operator()(snakehead::Int star
 {
     static constexpr snakehead::Function fn_{"g", "generator_in_method.py", 16};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
     return snakehead::make<::snk::generator_in_method::g_gen2>(_gen_self, start);
 }
 
@@ -349,11 +337,9 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_in_method.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
     Box* b = snakehead::init(snakehead::make<Box>(), 5);
-    SNK_CHECK(24);
     // L25: print(b.items(), b.below(), b.n)
-    SNK_ROOTS(depth_.context(), Box*, snakehead::list<snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), Box*, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::list<snakehead::Int> items_1 = b->items();
     snakehead::shadow::root<1>(snk_roots_, items_1);
@@ -363,8 +349,6 @@ SNK_SMALL void main()
     SNK_CHECK(25);
     snakehead::print(items_1, below_1, b->n);
     snakehead::shadow::root<1>(snk_roots_, items_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

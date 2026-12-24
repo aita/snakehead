@@ -42,7 +42,6 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "match_classes.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
     Shape::init_("circle");
     this->r = r;
 }
@@ -89,7 +88,6 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "match_classes.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
     Rect::init_("square", side, side);
 }
 
@@ -131,10 +129,9 @@ SNK_SMALL snakehead::str pair_text(Pair* p)
 {
     static constexpr snakehead::Function fn_{"pair_text", "match_classes.py", 35};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     bool snk_h_matched_36_4 = false;
     snakehead::str r;
-    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, r);
     if (p->left == 0) {
@@ -154,8 +151,6 @@ SNK_SMALL snakehead::str pair_text(Pair* p)
             return "other " + r;
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::unreachable();
     snakehead::shadow::safe_point();
 }
@@ -165,7 +160,6 @@ double area(Shape* s)
 {
     static constexpr snakehead::Function fn_{"area", "match_classes.py", 45};
     SNK_FRAME(double);
-    SNK_ENTER();
     bool snk_h_matched_46_4 = false;
     if (snakehead::is<Circle>(s)) {
         double r = static_cast<Circle*>(s)->r;
@@ -208,9 +202,8 @@ snakehead::str describe(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"describe", "match_classes.py", 62};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     bool snk_h_matched_63_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Int, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str, snakehead::Any>,
               Circle*, Shape*);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -318,7 +311,6 @@ snakehead::str describe(snakehead::Any x)
                                             SNK_CHECK(82);
                                             snakehead::shadow::safe_point();
                                             double r = tmp_2->r;
-                                            snakehead::shadow::unroot<5>(snk_roots_);
                                             return snakehead::format("circle ", r);
                                         } else {
                                             snakehead::shadow::root<0>(snk_roots_, x);
@@ -332,7 +324,6 @@ snakehead::str describe(snakehead::Any x)
                                                 SNK_CHECK(84);
                                                 snakehead::shadow::safe_point();
                                                 snakehead::str nm = tmp_3->name;
-                                                snakehead::shadow::unroot<6>(snk_roots_);
                                                 return snakehead::format("shape ", nm);
                                             } else {
                                                 snakehead::shadow::root<0>(snk_roots_, x);
@@ -349,7 +340,6 @@ snakehead::str describe(snakehead::Any x)
             snakehead::shadow::safe_point();
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::unreachable();
     snakehead::shadow::safe_point();
@@ -360,11 +350,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "match_classes.py", 90};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
-    SNK_CHECK(91);
-    SNK_ROOTS(depth_.context(), Circle*, Rect*, Square*, snakehead::list<Shape*>, Shape*,
+    SNK_ROOTS(snakehead::ctx(), Circle*, Rect*, Square*, snakehead::list<Shape*>, Shape*,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,
@@ -375,26 +363,17 @@ void main()
     snakehead::shadow::safe_point();
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
     snakehead::shadow::root<2>(snk_roots_, square_1);
-    SNK_CHECK(91);
     snakehead::list<Shape*> shapes{circle_1, rect_1, square_1,
                                    snakehead::init_rooted(snakehead::make<Rect>(), "wide", 200.0, 1.0),
                                    snakehead::init_rooted(snakehead::make<Shape>(), "blob")};
     snakehead::shadow::root<3>(snk_roots_, shapes);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     for (Shape* s : shapes) {
         snakehead::shadow::root<4>(snk_roots_, s);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(92);
-        // L93: print(s.name, area(s))
-        snakehead::str snk_u = s->name;
-        double area_1 = ::snk::match_classes::area(s);
-        SNK_CHECK(93);
-        snakehead::print(snk_u, area_1);
+        snakehead::print(s->name, ::snk::match_classes::area(s));
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
     // L94: values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
     snakehead::Any tmp_1 = snakehead::Any();
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
@@ -425,31 +404,16 @@ void main()
                                           snakehead::Any>{{"k", snakehead::box(snakehead::Int(2))}});
     snakehead::shadow::root<13>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
-    Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.0);
-    SNK_CHECK(94);
-    snakehead::Any tmp_10 = snakehead::box(circle_2);
+    snakehead::Any tmp_10 = snakehead::box(snakehead::init(snakehead::make<Circle>(), 2.0));
     snakehead::shadow::root<14>(snk_roots_, tmp_10);
     snakehead::shadow::safe_point();
-    Square* square_2 = snakehead::init(snakehead::make<Square>(), 1.0);
-    SNK_CHECK(94);
-    snakehead::Any tmp_11 = snakehead::box(square_2);
+    snakehead::Any tmp_11 = snakehead::box(snakehead::init(snakehead::make<Square>(), 1.0));
     snakehead::shadow::root<15>(snk_roots_, tmp_11);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
                                            tmp_9, tmp_10, tmp_11,
                                            snakehead::box(snakehead::init_rooted(snakehead::make<Shape>(), "x"))};
     snakehead::shadow::root<16>(snk_roots_, values);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     for (snakehead::Any v : values) {
         snakehead::shadow::root<17>(snk_roots_, v);
@@ -460,7 +424,6 @@ void main()
         SNK_CHECK(96);
         snakehead::print(describe_1);
     }
-    snakehead::shadow::unroot<16>(snk_roots_);
     {
         auto&& snk_held_1 = snakehead::list<Pair*>{snakehead::init_rooted(snakehead::make<Pair>(), 0, "a"),
                                                    snakehead::init_rooted(snakehead::make<Pair>(), 9, "x"),

@@ -25,131 +25,131 @@ f 39 44 35 <lambda>
 63 36 return inner(x) + g(0)
 f 52 74 31 w
 82 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-87 31 def w(x: int) -> int:
-88 38 return w
-f 83 89 30 deco
-97 29 def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-102 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-103 40 return deco
-f 98 104 29 scaled
-106 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 107 118 45 <lambda>
-125 44 def w(x: int) -> int:
-131 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-144 46 return f(x)
-f 126 151 44 w
-159 43 def ordered(f: Callable[[int], int]) -> Callable[[int], int]:
-164 44 def w(x: int) -> int:
-165 48 return w
-f 160 166 43 ordered
-173 51 @wrap
-178 53 return x
-f 174 179 51 one
-185 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 186 194 8 <lambda>
-202 51 @wrap
-207 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-211 9 return g()
-f 203 217 51 w
-224 56 @wrap
-232 58 return s * k
-f 225 233 56 two
-239 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 240 251 8 <lambda>
-260 56 @wrap
-265 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-269 9 return g()
-f 261 275 56 w
-282 61 @wrap
-287 63 if x > 1:
-289 64 raise ValueError(x)
-291 65 return x
-f 283 292 61 bad
+86 31 def w(x: int) -> int:
+87 38 return w
+f 83 88 30 deco
+96 29 def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+100 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+101 40 return deco
+f 97 102 29 scaled
+104 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 105 116 45 <lambda>
+123 44 def w(x: int) -> int:
+129 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+142 46 return f(x)
+f 124 149 44 w
+157 43 def ordered(f: Callable[[int], int]) -> Callable[[int], int]:
+161 44 def w(x: int) -> int:
+162 48 return w
+f 158 163 43 ordered
+170 51 @wrap
+174 53 return x
+f 171 175 51 one
+181 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 182 186 8 <lambda>
+194 51 @wrap
+198 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+201 9 return g()
+f 195 202 51 w
+209 56 @wrap
+216 58 return s * k
+f 210 217 56 two
+223 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 224 234 8 <lambda>
+243 56 @wrap
+247 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+251 9 return g()
+f 244 256 56 w
+263 61 @wrap
+267 63 if x > 1:
+269 64 raise ValueError(x)
+271 65 return x
+f 264 272 61 bad
+278 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 279 286 8 <lambda>
+294 61 @wrap
 298 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 299 307 8 <lambda>
-315 61 @wrap
-320 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-324 9 return g()
-f 316 329 61 w
-336 68 @kept
-341 70 return x + 1
-f 337 342 68 three
-348 18 def add() -> None:
-354 19 xs.append(fn(*args, **kwargs))
-f 349 357 18 add
-366 68 @kept
-371 16 xs = []
-372 18 def add() -> None:
-376 21 add()
-379 22 add()
-383 23 print(len(xs), xs[0])
-385 24 return xs[1]
-f 367 386 68 w
-393 73 @kept
-400 75 return s + "!"
-f 394 401 73 four
-407 18 def add() -> None:
-414 19 xs.append(fn(*args, **kwargs))
-f 408 419 18 add
-428 73 @kept
-433 16 xs = []
-434 18 def add() -> None:
-438 21 add()
-441 22 add()
-445 23 print(len(xs), xs[0])
-447 24 return xs[1]
-f 429 448 73 w
-455 78 @scaled(1)
-460 80 return x
-f 456 461 78 a
-467 32 def inner(y: int) -> int:
-473 33 return f(y) * n
-f 468 476 32 inner
-480 35 g: Callable[[int], int] = lambda q: q + n
-f 481 486 35 <lambda>
-491 78 @scaled(1)
+302 9 return g()
+f 295 306 61 w
+313 68 @kept
+317 70 return x + 1
+f 314 318 68 three
+324 18 def add() -> None:
+328 19 xs.append(fn(*args, **kwargs))
+f 325 329 18 add
+338 68 @kept
+342 16 xs = []
+343 18 def add() -> None:
+347 21 add()
+350 22 add()
+353 23 print(len(xs), xs[0])
+355 24 return xs[1]
+f 339 356 68 w
+363 73 @kept
+369 75 return s + "!"
+f 364 370 73 four
+376 18 def add() -> None:
+382 19 xs.append(fn(*args, **kwargs))
+f 377 387 18 add
+396 73 @kept
+400 16 xs = []
+401 18 def add() -> None:
+405 21 add()
+408 22 add()
+411 23 print(len(xs), xs[0])
+413 24 return xs[1]
+f 397 414 73 w
+421 78 @scaled(1)
+426 80 return x
+f 422 427 78 a
+433 32 def inner(y: int) -> int:
+439 33 return f(y) * n
+f 434 442 32 inner
+446 35 g: Callable[[int], int] = lambda q: q + n
+f 447 452 35 <lambda>
+457 78 @scaled(1)
+461 32 def inner(y: int) -> int:
+462 35 g: Callable[[int], int] = lambda q: q + n
+468 36 return inner(x) + g(0)
+f 458 477 78 w
+484 83 @scaled(100)
+489 85 return x
+f 485 490 83 b
 496 32 def inner(y: int) -> int:
-497 35 g: Callable[[int], int] = lambda q: q + n
-503 36 return inner(x) + g(0)
-f 492 514 78 w
-521 83 @scaled(100)
-526 85 return x
-f 522 527 83 b
-533 32 def inner(y: int) -> int:
-539 33 return f(y) * n
-f 534 542 32 inner
-546 35 g: Callable[[int], int] = lambda q: q + n
-f 547 552 35 <lambda>
-557 83 @scaled(100)
-562 32 def inner(y: int) -> int:
-563 35 g: Callable[[int], int] = lambda q: q + n
-569 36 return inner(x) + g(0)
-f 558 580 83 w
-587 88 @ordered
-592 90 return x
-f 588 593 88 up
-599 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 600 608 45 <lambda>
-613 88 @ordered
-619 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-632 46 return f(x)
-f 614 635 88 w
-642 93 @ordered
-647 95 return -x
-f 643 648 93 down
-654 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 655 663 45 <lambda>
-668 93 @ordered
-674 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-687 46 return f(x)
-f 669 690 93 w
-693 78 @scaled(1)
-699 83 @scaled(100)
-703 98 print(one(5), two("ab"), one(6))
-718 99 print(three(1), four("a"))
-727 100 print(a(1), b(1))
-736 101 print(up(5), down(5))
-744 102 bad(0.5)
-746 103 bad(2.0)
-f 694 748 1 <module>
-751 78 @scaled(1)
+502 33 return f(y) * n
+f 497 505 32 inner
+509 35 g: Callable[[int], int] = lambda q: q + n
+f 510 515 35 <lambda>
+520 83 @scaled(100)
+524 32 def inner(y: int) -> int:
+525 35 g: Callable[[int], int] = lambda q: q + n
+531 36 return inner(x) + g(0)
+f 521 540 83 w
+547 88 @ordered
+552 90 return x
+f 548 553 88 up
+559 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 560 568 45 <lambda>
+573 88 @ordered
+579 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+592 46 return f(x)
+f 574 595 88 w
+602 93 @ordered
+607 95 return -x
+f 603 608 93 down
+614 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 615 623 45 <lambda>
+628 93 @ordered
+634 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+647 46 return f(x)
+f 629 650 93 w
+653 78 @scaled(1)
+659 83 @scaled(100)
+663 98 print(one(5), two("ab"), one(6))
+678 99 print(three(1), four("a"))
+687 100 print(a(1), b(1))
+696 101 print(up(5), down(5))
+704 102 bad(0.5)
+706 103 bad(2.0)
+f 654 708 1 <module>
+711 78 @scaled(1)

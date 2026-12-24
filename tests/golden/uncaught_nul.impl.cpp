@@ -19,7 +19,6 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "uncaught_nul.py", 2};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

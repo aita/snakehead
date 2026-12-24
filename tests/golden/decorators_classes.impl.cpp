@@ -21,7 +21,6 @@ snakehead::str Base::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "base";
 }
 
@@ -39,7 +38,6 @@ SNK_SMALL snakehead::str A::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 40};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "a";
 }
 
@@ -113,7 +111,6 @@ const snakehead::Descriptor* deco_closure_0::operator()(const snakehead::Descrip
 {
     static constexpr snakehead::Function fn_{"deco", "decorators_classes.py", 25};
     SNK_FRAME(const snakehead::Descriptor*);
-    SNK_ENTER();
     ::snk::decorators_classes::order.append(tag + " " + snakehead::type_attr_name(cls));
     snakehead::shadow::safe_point();
     return cls;
@@ -129,8 +126,7 @@ snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged
 {
     static constexpr snakehead::Function fn_{"tagged", "decorators_classes.py", 22};
     SNK_FRAME(snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tag));
+    SNK_ROOTS(snakehead::ctx(), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, tag);
     ::snk::decorators_classes::order.append("make " + tag);
     snakehead::shadow::safe_point();
@@ -143,7 +139,6 @@ SNK_SMALL const snakehead::Descriptor* plain(const snakehead::Descriptor* cls)
 {
     static constexpr snakehead::Function fn_{"plain", "decorators_classes.py", 32};
     SNK_FRAME(const snakehead::Descriptor*);
-    SNK_ENTER();
     ::snk::decorators_classes::order.append("plain " + snakehead::type_attr_name(cls));
     snakehead::shadow::safe_point();
     return cls;
@@ -239,10 +234,8 @@ void snk_h_top()
                           66);
             }
             snakehead::shadow::unroot<14>(snk_roots_);
-            snakehead::str hi_1 = snk_h_tcall_value_66_25->hi();
+            snk_h_comp_66_24.append(snk_h_tcall_value_66_25->hi());
             snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(66);
-            snk_h_comp_66_24.append(hi_1);
         }
     }
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -256,7 +249,6 @@ void snk_h_top()
     // L67: print(A().hi(), P(2), P().x)
     snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
     snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_67_0);
-    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     P* snk_h_print_arg1_67_0 = snakehead::init_rooted(p_obj.make(), 2);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_67_0);

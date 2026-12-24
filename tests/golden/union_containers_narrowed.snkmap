@@ -9,112 +9,112 @@ g 29
 g 35
 g 41
 77 17 def ints(d: dict[int, int] | None) -> int:
-85 18 if d is not None:
-86 19 d[5] = 6
-89 20 return d[1] + len(d)
-91 21 return -1
-f 79 92 17 ints
-95 24 def strs(d: dict[str, int] | int) -> int:
-103 25 if isinstance(d, dict):
-104 26 return d["a"] + sum(d.values())
-107 27 return d
-f 97 108 24 strs
-111 30 def objects(d: dict[str, A] | A | None) -> int:
-117 32 case A(x=x):
-119 33 return x
-120 34 case dict():
-121 35 return d["a"].x
-123 37 return 0
-f 113 125 30 objects
-128 40 def first(d: dict[int, A] | None) -> A:
-135 41 if d is None:
-136 42 return A(0)
-138 43 for k, v in d.items():
-145 44 if k > 1:
-146 45 return v
-150 46 return d[1]
-f 129 151 40 first
-154 49 def by_class(d: dict[A, int] | B | int) -> int:
-162 50 if isinstance(d, dict):
-163 51 return d[A(1)]
-165 52 if isinstance(d, B):
-166 53 return -d.x
-168 54 return d
-f 156 169 49 by_class
-172 57 def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
-178 58 if d is None:
-179 59 return False
-184 60 return d[True] == 1 and e == {A(1): 2}
-f 174 187 57 two
-190 63 def grown(s: set[int] | None) -> int:
-197 64 if s is not None:
-198 65 s.add(7)
-201 66 return len(s) + (1 if 7 in s else 0)
-203 67 return -1
-f 191 204 63 grown
-207 70 def set_or_int(s: set[int] | int) -> int:
-212 71 if isinstance(s, set):
-213 72 return len(s)
-215 73 return s
-f 208 216 70 set_or_int
-219 76 def frozen(s: frozenset[str] | None) -> bool:
-224 77 return s is not None and "a" in s
-f 220 225 76 frozen
-228 80 def frozen_or_str(s: frozenset[str] | str | None) -> int:
-234 81 if isinstance(s, frozenset):
-235 82 return len(s)
-237 83 return 0 if s is None else -1
-f 230 238 80 frozen_or_str
-241 86 def either_set(s: frozenset[str] | set[int] | None) -> int:
-247 88 case frozenset():
-248 89 return len(s)
-249 90 case set():
-250 91 return -len(s)
-252 93 return 0
-f 243 254 86 either_set
-257 96 def same(s: set[int] | int, t: set[int] | int) -> bool:
-263 97 return s == t
-f 259 264 96 same
-267 100 def pair(t: tuple[dict[str, int], int] | None) -> int:
-273 101 if t is None:
-274 102 return 0
-276 103 d, n = t
-277 104 return d["a"] + n
-f 269 278 100 pair
-281 107 def pair_or_str(t: tuple[dict[int, int] | None, int] | str) -> int:
-288 108 if isinstance(t, tuple):
-289 109 d, n = t
-290 110 return n if d is None else d[1] + n
-292 111 return -1
-f 284 293 107 pair_or_str
-296 114 def of_dicts(t: list[dict[int, int]] | int) -> int:
-303 115 if isinstance(t, list):
-304 116 return t[0][1]
-306 117 return t
-f 299 307 114 of_dicts
-310 120 def main() -> None:
-323 121 shared = {1: 2}
-327 122 print(ints(shared), ints({1: 3}), ints(None), shared)
-349 123 print(strs({"a": 1, "b": 2}), strs(5))
-362 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
-386 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
-410 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
-434 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
-460 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-477 129 print(frozen(frozenset(["a"])), frozen(None))
-491 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
-511 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-532 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
-556 134 pair(({"a": 1}, 2)),
-561 135 pair(None),
-566 136 pair_or_str(({1: 5}, 2)),
-573 137 pair_or_str((None, 3)),
-580 138 pair_or_str("x"),
-587 133 print(
-588 134 pair(({"a": 1}, 2)),
-589 135 pair(None),
-590 136 pair_or_str(({1: 5}, 2)),
-591 137 pair_or_str((None, 3)),
-592 138 pair_or_str("x"),
-595 140 print(of_dicts([{1: 8}]), of_dicts(3))
-f 311 605 120 main
+84 18 if d is not None:
+85 19 d[5] = 6
+88 20 return d[1] + len(d)
+90 21 return -1
+f 79 91 17 ints
+94 24 def strs(d: dict[str, int] | int) -> int:
+101 25 if isinstance(d, dict):
+102 26 return d["a"] + sum(d.values())
+105 27 return d
+f 96 106 24 strs
+109 30 def objects(d: dict[str, A] | A | None) -> int:
+114 32 case A(x=x):
+116 33 return x
+117 34 case dict():
+118 35 return d["a"].x
+120 37 return 0
+f 111 122 30 objects
+125 40 def first(d: dict[int, A] | None) -> A:
+131 41 if d is None:
+132 42 return A(0)
+134 43 for k, v in d.items():
+141 44 if k > 1:
+142 45 return v
+146 46 return d[1]
+f 126 147 40 first
+150 49 def by_class(d: dict[A, int] | B | int) -> int:
+157 50 if isinstance(d, dict):
+158 51 return d[A(1)]
+160 52 if isinstance(d, B):
+161 53 return -d.x
+163 54 return d
+f 152 164 49 by_class
+167 57 def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
+172 58 if d is None:
+173 59 return False
+178 60 return d[True] == 1 and e == {A(1): 2}
+f 169 181 57 two
+184 63 def grown(s: set[int] | None) -> int:
+190 64 if s is not None:
+191 65 s.add(7)
+194 66 return len(s) + (1 if 7 in s else 0)
+196 67 return -1
+f 185 197 63 grown
+200 70 def set_or_int(s: set[int] | int) -> int:
+204 71 if isinstance(s, set):
+205 72 return len(s)
+207 73 return s
+f 201 208 70 set_or_int
+211 76 def frozen(s: frozenset[str] | None) -> bool:
+215 77 return s is not None and "a" in s
+f 212 216 76 frozen
+219 80 def frozen_or_str(s: frozenset[str] | str | None) -> int:
+224 81 if isinstance(s, frozenset):
+225 82 return len(s)
+227 83 return 0 if s is None else -1
+f 221 228 80 frozen_or_str
+231 86 def either_set(s: frozenset[str] | set[int] | None) -> int:
+236 88 case frozenset():
+237 89 return len(s)
+238 90 case set():
+239 91 return -len(s)
+241 93 return 0
+f 233 243 86 either_set
+246 96 def same(s: set[int] | int, t: set[int] | int) -> bool:
+251 97 return s == t
+f 248 252 96 same
+255 100 def pair(t: tuple[dict[str, int], int] | None) -> int:
+260 101 if t is None:
+261 102 return 0
+263 103 d, n = t
+264 104 return d["a"] + n
+f 257 265 100 pair
+268 107 def pair_or_str(t: tuple[dict[int, int] | None, int] | str) -> int:
+274 108 if isinstance(t, tuple):
+275 109 d, n = t
+276 110 return n if d is None else d[1] + n
+278 111 return -1
+f 271 279 107 pair_or_str
+282 114 def of_dicts(t: list[dict[int, int]] | int) -> int:
+288 115 if isinstance(t, list):
+289 116 return t[0][1]
+291 117 return t
+f 285 292 114 of_dicts
+295 120 def main() -> None:
+307 121 shared = {1: 2}
+311 122 print(ints(shared), ints({1: 3}), ints(None), shared)
+332 123 print(strs({"a": 1, "b": 2}), strs(5))
+345 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
+369 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
+391 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
+415 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
+441 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
+456 129 print(frozen(frozenset(["a"])), frozen(None))
+464 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
+473 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
+482 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
+493 134 pair(({"a": 1}, 2)),
+498 135 pair(None),
+503 136 pair_or_str(({1: 5}, 2)),
+510 137 pair_or_str((None, 3)),
+517 138 pair_or_str("x"),
+524 133 print(
+525 134 pair(({"a": 1}, 2)),
+526 135 pair(None),
+527 136 pair_or_str(({1: 5}, 2)),
+528 137 pair_or_str((None, 3)),
+529 138 pair_or_str("x"),
+532 140 print(of_dicts([{1: 8}]), of_dicts(3))
+f 296 542 120 main

@@ -106,17 +106,17 @@ file type_checking_annotations.cppm type_checking_annotations.py
 file type_checking_annotations.impl.cpp type_checking_annotations.py
 0 42 main()
 46 27 def shifted(math: int) -> int:
-51 28 return math + 1
-f 47 52 27 shifted
-55 31 def squares() -> list[int]:
-60 32 return [math * math for math in range(4)]
-f 56 68 31 squares
-71 35 def main() -> None:
-79 36 page = Page(None, [])
-83 37 print(page.title is None, len(page.parts), shown is None)
-88 38 print(shifted(2), squares())
-f 72 96 35 main
-99 13 shown: Template | None = None
-f 100 105 1 <module>
-127 35 def main() -> None:
-132 42 main()
+50 28 return math + 1
+f 47 51 27 shifted
+54 31 def squares() -> list[int]:
+58 32 return [math * math for math in range(4)]
+f 55 66 31 squares
+69 35 def main() -> None:
+76 36 page = Page(None, [])
+80 37 print(page.title is None, len(page.parts), shown is None)
+84 38 print(shifted(2), squares())
+f 70 91 35 main
+94 13 shown: Template | None = None
+f 95 100 1 <module>
+122 35 def main() -> None:
+127 42 main()

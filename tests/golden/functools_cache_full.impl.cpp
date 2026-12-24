@@ -24,7 +24,6 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x;
 }
 
@@ -62,7 +61,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x)
     snakehead::shadow::root<2>(snk_roots_,
                                snk_h_result = ::snk::functools_cache_full::_decorated_f(x));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(6);
     if (!::snk::functools_cache_full::snk_h_cache_f.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::functools_cache_full::snk_h_cache_f) >= 10000) {
@@ -90,9 +88,8 @@ SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L6: lru_cache(maxsize=10000)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int snk_h_cached_f_1 = ::snk::functools_cache_full::snk_h_cached_f(2, x);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_f_1);
     SNK_CHECK(6);
@@ -124,9 +121,8 @@ void queue()
 {
     static constexpr snakehead::Function fn_{"queue", "functools_cache_full.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_18_8;
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_18_8);
     for (std::int64_t snk_h_v_i_18_8 = 0; snk_h_v_i_18_8 < 50000; ) {
@@ -141,7 +137,6 @@ void queue()
     }
     snakehead::dict<snakehead::Int, snakehead::Int> d = snk_h_comp_18_8;
     snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int k = -1;
     snakehead::shadow::root<2>(snk_roots_, k);
     while (snakehead::len(d) > 10) {
@@ -183,7 +178,6 @@ void queue()
     d.set(1, 2);
     snakehead::print(d);
     snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

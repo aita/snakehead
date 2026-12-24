@@ -21,7 +21,6 @@ SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -51,7 +50,6 @@ SNK_SMALL void M::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -72,7 +70,6 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 53};
     SNK_FRAME(void);
-    SNK_ENTER();
     c = nullptr;
 }
 
@@ -81,12 +78,8 @@ SNK_SMALL snakehead::Int H::f()
 {
     static constexpr snakehead::Function fn_{"f", "narrowed_lazily.py", 56};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (c == nullptr) {
-        // L58: self.c = M(3)
-        M* m_1 = snakehead::init(snakehead::make<M>(), 3);
-        SNK_CHECK(58);
-        c = m_1;
+        c = snakehead::init(snakehead::make<M>(), 3);
     }
     // L59: return self.c.k
     SNK_REQUIRE(snakehead::not_none_attr_ok(c, "k"), 59);
@@ -110,13 +103,9 @@ SNK_SMALL snakehead::Int lazy()
 {
     static constexpr snakehead::Function fn_{"lazy", "narrowed_lazily.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (::snk::narrowed_lazily::snk_h_class_C_cur == nullptr) {
-        // L19: C.cur = N(4)
-        N* n_1 = snakehead::init(snakehead::make<N>(), 4);
-        SNK_CHECK(19);
-        ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(n_1);
-        SNK_CHECK(19);
+        ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                                 4));
     }
     // L20: return C.cur.k
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::snk_h_class_C_cur, "k"), 20);
@@ -128,13 +117,9 @@ SNK_SMALL snakehead::Int lazy_g()
 {
     static constexpr snakehead::Function fn_{"lazy_g", "narrowed_lazily.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (::snk::narrowed_lazily::g == nullptr) {
-        // L26: g = N(6)
-        N* n_1 = snakehead::init(snakehead::make<N>(), 6);
-        SNK_CHECK(26);
-        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(n_1);
-        SNK_CHECK(26);
+        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                 6));
     }
     // L27: return g.k
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::g, "k"), 27);
@@ -146,11 +131,9 @@ SNK_SMALL snakehead::Int loc(M* x)
 {
     static constexpr snakehead::Function fn_{"loc", "narrowed_lazily.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::stack<M> m_obj;
     if (x == nullptr) {
         x = snakehead::init(m_obj.make(), 4);
-        SNK_CHECK(48);
     }
     return x->k;
 }
@@ -162,7 +145,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<H>, snakehead::Int, snakehead::Int, snakehead::Int,
-              H*);
+              snakehead::Int);
     snakehead::stack<H> h_obj;
     snakehead::shadow::root<0>(snk_roots_, h_obj);
     ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(nullptr);
@@ -182,11 +165,8 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, lazy_2);
     snakehead::shadow::safe_point();
     if (::snk::narrowed_lazily::g == nullptr) {
-        // L32: g = N(8)
-        N* n_1 = snakehead::init(snakehead::make<N>(), 8);
-        SNK_CHECK(32);
-        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(n_1);
-        SNK_CHECK(32);
+        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                 8));
     }
     if (::snk::narrowed_lazily::g != nullptr) {
         snakehead::print(::snk::narrowed_lazily::g->k);
@@ -194,29 +174,23 @@ void snk_h_top()
     }
     ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(nullptr);
     if (::snk::narrowed_lazily::snk_h_class_C_cur == nullptr) {
-        // L37: C.cur = N(9)
-        N* n_2 = snakehead::init(snakehead::make<N>(), 9);
-        SNK_CHECK(37);
-        ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(n_2);
-        SNK_CHECK(37);
+        ::snk::narrowed_lazily::snk_h_class_C_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                                 9));
     }
     // L38: print(C.cur.k)
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::snk_h_class_C_cur, "k"), 38);
     snakehead::print(snakehead::not_none(::snk::narrowed_lazily::snk_h_class_C_cur)->k);
     snakehead::shadow::safe_point();
     // L62: print(loc(None), H().f())
-    snakehead::Int loc_1 = ::snk::narrowed_lazily::loc(nullptr);
-    snakehead::shadow::root<3>(snk_roots_, loc_1);
-    SNK_CHECK(62);
-    H* h_1 = snakehead::init(h_obj.make());
-    snakehead::shadow::root<4>(snk_roots_, h_1);
+    snakehead::Int snk_u = ::snk::narrowed_lazily::loc(nullptr);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::Int f_1 = snakehead::init(h_obj.make())->f();
+    snakehead::shadow::root<4>(snk_roots_, f_1);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::Int f_1 = h_1->f();
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::print(loc_1, f_1);
-    snakehead::shadow::root<3>(snk_roots_, loc_1);
+    snakehead::print(snk_u, f_1);
+    snakehead::shadow::root<4>(snk_roots_, f_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
 }
 

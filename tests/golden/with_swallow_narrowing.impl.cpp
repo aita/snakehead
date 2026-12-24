@@ -24,7 +24,6 @@ SNK_SMALL void Guard::init_(bool quiet)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_swallow_narrowing.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->quiet = quiet;
 }
 
@@ -63,7 +62,6 @@ SNK_SMALL void Node::init_(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_swallow_narrowing.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 
@@ -84,27 +82,23 @@ void raised(std::variant<snakehead::Int, std::monostate> v)
 {
     static constexpr snakehead::Function fn_{"raised", "with_swallow_narrowing.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
-    // L23: with Guard(True):
-    //          if v is None:
-    //              raise ValueError("none")
-    //          print("in", v + 1)
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
-    SNK_CHECK(23);
-    SNK_ROOTS(depth_.context(), decltype(v), Guard*);
+    SNK_ROOTS(snakehead::ctx(), decltype(v), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::root<1>(snk_roots_, guard_1);
-    snakehead::with_(snk_fn_, 23, guard_1, [&](Guard*) {
-        SNK_FRAME(void);
-        if (v.index() == 1) {
-            // L25: raise ValueError("none")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("none"))),
-                      25);
-        }
-        snakehead::print("in", *std::get_if<0>(&v) + 1);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        snakehead::shadow::safe_point();
-    });
+    {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Guard>(), true);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 23, snk_held_1, [&](Guard*) {
+            SNK_FRAME(void);
+            if (v.index() == 1) {
+                // L25: raise ValueError("none")
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("none"))),
+                          25);
+            }
+            snakehead::print("in", *std::get_if<0>(&v) + 1);
+            snakehead::shadow::root<0>(snk_roots_, v);
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
     if (v.index() == 0) {
         snakehead::print("int", *std::get_if<0>(&v));
@@ -121,31 +115,29 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
 {
     static constexpr snakehead::Function fn_{"asserted", "with_swallow_narrowing.py", 33};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L34: with Guard(True), Guard(False):
-    //          assert v is not None
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
-    SNK_CHECK(34);
-    SNK_ROOTS(depth_.context(), decltype(v), Guard*, Guard*);
+    SNK_ROOTS(snakehead::ctx(), decltype(v), snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::root<1>(snk_roots_, guard_1);
-    snakehead::with_(snk_fn_, 34, guard_1, [&](Guard*) {
-        SNK_FRAME(void);
-        // L34: with Guard(True), Guard(False):
-        //          assert v is not None
-        Guard* guard_2 = snakehead::init(snakehead::make<Guard>(), false);
-        snakehead::shadow::root<2>(snk_roots_, guard_2);
-        SNK_CHECK(34);
-        snakehead::with_(snk_fn_, 34, guard_2, [&](Guard*) {
+    {
+        auto&& snk_held_2 = snakehead::init(snakehead::make<Guard>(), true);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 34, snk_held_2, [&](Guard*) {
             SNK_FRAME(void);
-            if (!(v.index() != 1)) {
-                snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-                SNK_CHECK(35);
-                snakehead::shadow::safe_point();
+            {
+                auto&& snk_held_3 = snakehead::init(snakehead::make<Guard>(), false);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+                snakehead::with_(snk_fn_, 34, snk_held_3, [&](Guard*) {
+                    SNK_FRAME(void);
+                    if (!(v.index() != 1)) {
+                        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
+                        SNK_CHECK(35);
+                        snakehead::shadow::safe_point();
+                    }
+                });
             }
+            SNK_PASS
         });
-        SNK_PASS
-    });
+    }
     SNK_PASS
     return v.index() == 1 ? "none" : snakehead::to_str(*std::get_if<0>(&v));
 }
@@ -155,23 +147,20 @@ snakehead::str field(Node* x)
 {
     static constexpr snakehead::Function fn_{"field", "with_swallow_narrowing.py", 39};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L40: with Guard(True):
-    //          if x.n is None:
-    //              raise ValueError("field")
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
-    SNK_CHECK(40);
-    SNK_ROOTS(depth_.context(), decltype(x), Guard*, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, guard_1);
-    snakehead::with_(snk_fn_, 40, guard_1, [&](Guard*) {
-        SNK_FRAME(void);
-        if (x->n.index() == 1) {
-            // L42: raise ValueError("field")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("field"))),
-                      42);
-        }
-    });
+    {
+        auto&& snk_held_4 = snakehead::init(snakehead::make<Guard>(), true);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_4);
+        snakehead::with_(snk_fn_, 40, snk_held_4, [&](Guard*) {
+            SNK_FRAME(void);
+            if (x->n.index() == 1) {
+                // L42: raise ValueError("field")
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("field"))),
+                          42);
+            }
+        });
+    }
     SNK_PASS
     // L43: return "none" if x.n is None else str(x.n)
     snakehead::str value_1;
@@ -210,16 +199,14 @@ void snk_h_top()
                                                                         std::monostate>{std::in_place_index<0>, 4});
     snakehead::shadow::root<1>(snk_roots_, asserted_2);
     SNK_CHECK(48);
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), std::variant<snakehead::Int,
-                                   std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(48);
-    snakehead::str field_1 = ::snk::with_swallow_narrowing::field(node_1);
+    snakehead::str field_1 = ::snk::with_swallow_narrowing::field(snakehead::init(snakehead::make<Node>(),
+                                                                                  std::variant<snakehead::Int,
+                                                                                  std::monostate>{std::in_place_index<1>}));
     snakehead::shadow::root<2>(snk_roots_, field_1);
     SNK_CHECK(48);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), std::variant<snakehead::Int,
-                                   std::monostate>{std::in_place_index<0>, 5});
-    SNK_CHECK(48);
-    snakehead::str field_2 = ::snk::with_swallow_narrowing::field(node_2);
+    snakehead::str field_2 = ::snk::with_swallow_narrowing::field(snakehead::init(snakehead::make<Node>(),
+                                                                                  std::variant<snakehead::Int,
+                                                                                  std::monostate>{std::in_place_index<0>, 5}));
     SNK_CHECK(48);
     snakehead::print(asserted_1, asserted_2, field_1, field_2);
     snakehead::shadow::root<0>(snk_roots_, asserted_1);

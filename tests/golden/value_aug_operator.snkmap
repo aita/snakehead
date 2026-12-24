@@ -7,35 +7,35 @@ file value_aug_operator.impl.cpp value_aug_operator.py
 0 51 main()
 g 21
 27 13 def __add__(self, o: "Vec") -> "Vec":
-33 14 return Vec(self.x + o.x, self.y + o.y)
-f 28 34 13 __add__
-37 16 def __sub__(self, o: "Vec") -> "Vec":
-43 17 return Vec(self.x - o.x, self.y - o.y)
-f 38 44 16 __sub__
-47 19 def __mul__(self, k: float) -> "Vec":
-53 20 return Vec(self.x * k, self.y * k)
-f 48 54 19 __mul__
-66 24 def __init__(self) -> None:
-71 25 self.pos = Vec(0.0, 1.0)
-72 26 self.vel = Vec(0.5, -0.25)
-f 67 73 24 __init__
-76 28 def step(self) -> None:
-81 29 self.pos += self.vel * 2.0
-84 30 self.vel *= 0.5
-f 77 87 28 step
-103 33 def main() -> None:
-111 34 a = Vec(1.0, 2.0)
-113 35 same = a
-115 36 a += Vec(3.0, 4.0)
-117 37 a -= Vec(0.5, 0.5)
-119 38 a *= 2.0
-121 39 print(a, same)
-127 40 b = Body()
-131 41 for _ in range(3):
-135 42 b.step()
-139 43 print(b.pos, b.vel)
-142 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-144 45 vs[1] += vs[0]
-150 46 print(vs)
-154 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 104 159 33 main
+31 14 return Vec(self.x + o.x, self.y + o.y)
+f 28 32 13 __add__
+35 16 def __sub__(self, o: "Vec") -> "Vec":
+39 17 return Vec(self.x - o.x, self.y - o.y)
+f 36 40 16 __sub__
+43 19 def __mul__(self, k: float) -> "Vec":
+47 20 return Vec(self.x * k, self.y * k)
+f 44 48 19 __mul__
+60 24 def __init__(self) -> None:
+64 25 self.pos = Vec(0.0, 1.0)
+65 26 self.vel = Vec(0.5, -0.25)
+f 61 66 24 __init__
+69 28 def step(self) -> None:
+73 29 self.pos += self.vel * 2.0
+76 30 self.vel *= 0.5
+f 70 79 28 step
+95 33 def main() -> None:
+102 34 a = Vec(1.0, 2.0)
+104 35 same = a
+106 36 a += Vec(3.0, 4.0)
+108 37 a -= Vec(0.5, 0.5)
+110 38 a *= 2.0
+112 39 print(a, same)
+116 40 b = Body()
+119 41 for _ in range(3):
+123 42 b.step()
+126 43 print(b.pos, b.vel)
+128 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+130 45 vs[1] += vs[0]
+135 46 print(vs)
+138 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 96 143 33 main

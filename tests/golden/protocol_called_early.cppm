@@ -169,7 +169,6 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(Sized2_extra extr
 {
     static constexpr snakehead::Function fn_{"measure", "protocol_called_early.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L49: return extra.size()
     snakehead::Int size_1 = extra->size();
     SNK_CHECK(49);
@@ -182,7 +181,6 @@ template <Named_protocol Named_a, Sized2_protocol Sized2_b> snakehead::str both(
 {
     static constexpr snakehead::Function fn_{"both", "protocol_called_early.py", 52};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L53: return f"{a.name()} {b.size()}"
     snakehead::str name_1 = a->name();
     SNK_CHECK(53);

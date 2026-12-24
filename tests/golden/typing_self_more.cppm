@@ -91,7 +91,6 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_self_more.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
     n = 0;
 }
@@ -101,7 +100,6 @@ template <class T> Box<T>* Box<T>::put(T x)
 {
     static constexpr snakehead::Function fn_{"put", "typing_self_more.py", 33};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
     n += 1;
     return this;
@@ -112,7 +110,6 @@ template <class T> snakehead::list<Box<T>*> Box<T>::both(Box<T>* other)
 {
     static constexpr snakehead::Function fn_{"both", "typing_self_more.py", 38};
     SNK_FRAME(snakehead::list<Box<T>*>);
-    SNK_ENTER();
     return snakehead::list<Box<T>*>{this, other};
 }
 

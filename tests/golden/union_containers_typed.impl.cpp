@@ -28,7 +28,6 @@ SNK_SMALL std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>
     static constexpr snakehead::Function fn_{"a", "union_containers_typed.py", 22};
     SNK_FRAME(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
               std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate>{std::in_place_index<0>,
                                                                                                              snakehead::list<std::pair<snakehead::Int,
                                                                                                              snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{n, "a"}}} : std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate>{std::in_place_index<1>};
@@ -39,7 +38,6 @@ SNK_SMALL std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"b", "union_containers_typed.py", 26};
     SNK_FRAME(std::variant<snakehead::list<E>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<E>, std::monostate>{std::in_place_index<0>,
                                                                      snakehead::list<E>{E::B}} : std::variant<snakehead::list<E>, std::monostate>{std::in_place_index<1>};
 }
@@ -49,7 +47,6 @@ SNK_SMALL std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(sna
 {
     static constexpr snakehead::Function fn_{"c", "union_containers_typed.py", 30};
     SNK_FRAME(std::variant<snakehead::dict<snakehead::str, E>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::dict<snakehead::str, E>, std::monostate>{std::in_place_index<0>,
                                                                                      snakehead::dict<snakehead::str,
                                                                                      E>{{"k", E::B}}} : std::variant<snakehead::dict<snakehead::str, E>, std::monostate>{std::in_place_index<1>};
@@ -60,7 +57,6 @@ SNK_SMALL std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(sna
 {
     static constexpr snakehead::Function fn_{"d", "union_containers_typed.py", 34};
     SNK_FRAME(std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>{std::in_place_index<0>,
                                                                                      snakehead::dict<E,
                                                                                      snakehead::Int>{{E::B, 3}}} : std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>{std::in_place_index<1>, 4};
@@ -72,7 +68,6 @@ SNK_SMALL std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int,
     static constexpr snakehead::Function fn_{"e", "union_containers_typed.py", 38};
     SNK_FRAME(std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
               std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate>{std::in_place_index<0>,
                                                                                                                      snakehead::dict<snakehead::str,
                                                                                                                      std::pair<snakehead::Int,
@@ -85,7 +80,6 @@ SNK_SMALL std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::I
     static constexpr snakehead::Function fn_{"g", "union_containers_typed.py", 42};
     SNK_FRAME(std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
               snakehead::str>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str>{std::in_place_index<0>,
                                                                                                                  snakehead::list<snakehead::list<std::pair<E,
                                                                                                                  snakehead::Int>>>{snakehead::list<std::pair<E, snakehead::Int>>{std::pair<E, snakehead::Int>{E::A, 1}}}} : std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str>{std::in_place_index<1>, "s"};
@@ -96,7 +90,6 @@ SNK_SMALL std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"h", "union_containers_typed.py", 46};
     SNK_FRAME(std::variant<snakehead::list<I>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<I>, std::monostate>{std::in_place_index<0>,
                                                                      snakehead::list<I>{I::Y}} : std::variant<snakehead::list<I>, std::monostate>{std::in_place_index<1>};
 }
@@ -106,7 +99,6 @@ SNK_SMALL std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"i", "union_containers_typed.py", 50};
     SNK_FRAME(std::variant<snakehead::list<S>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<S>, std::monostate>{std::in_place_index<0>,
                                                                      snakehead::list<S>{S::Q}} : std::variant<snakehead::list<S>, std::monostate>{std::in_place_index<1>};
 }
@@ -116,7 +108,6 @@ SNK_SMALL std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"j", "union_containers_typed.py", 54};
     SNK_FRAME(std::variant<snakehead::set<E>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::set<E>, std::monostate>{std::in_place_index<0>,
                                                                     snakehead::set<E>{E::A}} : std::variant<snakehead::set<E>, std::monostate>{std::in_place_index<1>};
 }
@@ -126,7 +117,6 @@ SNK_SMALL std::variant<snakehead::list<std::variant<E, std::monostate>>, std::mo
 {
     static constexpr snakehead::Function fn_{"k", "union_containers_typed.py", 58};
     SNK_FRAME(std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>{std::in_place_index<0>,
                                                                                                    snakehead::list<std::variant<E,
                                                                                                    std::monostate>>{std::variant<E, std::monostate>{std::in_place_index<0>, E::A}, std::variant<E, std::monostate>{std::in_place_index<1>}}} : std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>{std::in_place_index<1>};
@@ -137,7 +127,6 @@ SNK_SMALL std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n
 {
     static constexpr snakehead::Function fn_{"m", "union_containers_typed.py", 62};
     SNK_FRAME(std::variant<snakehead::list<bool>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<snakehead::list<bool>, std::monostate>{std::in_place_index<0>,
                                                                         snakehead::list<bool>{true}} : std::variant<snakehead::list<bool>, std::monostate>{std::in_place_index<1>};
 }
@@ -147,7 +136,6 @@ SNK_SMALL std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(sn
 {
     static constexpr snakehead::Function fn_{"o", "union_containers_typed.py", 66};
     SNK_FRAME(std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>);
-    SNK_ENTER();
     return n != 0 ? std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>{std::in_place_index<0>,
                                                                                       std::pair<snakehead::list<E>,
                                                                                       bool>{snakehead::list<E>{E::A}, true}} : std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>{std::in_place_index<1>};

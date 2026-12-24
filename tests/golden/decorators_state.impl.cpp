@@ -20,8 +20,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(snakehe
 {
     static constexpr snakehead::Function fn_{"deco", "decorators_state.py", 12};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f));
+    SNK_ROOTS(snakehead::ctx(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
     ::snk::decorators_state::seen.append("apply " + tag);
     snakehead::shadow::safe_point();
@@ -38,8 +37,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 {
     static constexpr snakehead::Function fn_{"note", "decorators_state.py", 9};
     SNK_FRAME(snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tag));
+    SNK_ROOTS(snakehead::ctx(), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, tag);
     ::snk::decorators_state::seen.append("make " + tag);
     snakehead::shadow::safe_point();
@@ -73,7 +71,6 @@ snakehead::fn<snakehead::Int(snakehead::Int)> counted(snakehead::fn<snakehead::I
 {
     static constexpr snakehead::Function fn_{"counted", "decorators_state.py", 19};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* calls = snakehead::make<snakehead::Cell<snakehead::Int>>();
     calls->value = 0;
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_1{calls, f};
@@ -130,7 +127,6 @@ snakehead::fn<snakehead::Int(snakehead::Int)> scaled_closure_3::operator()(snake
 {
     static constexpr snakehead::Function fn_{"scaled", "decorators_state.py", 42};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_2{k, f};
     return wrapper;
 }

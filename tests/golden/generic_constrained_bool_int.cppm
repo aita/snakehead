@@ -22,7 +22,6 @@ template <class T> bool same(T a, T b)
 {
     static constexpr snakehead::Function fn_{"same", "generic_constrained_bool_int.py", 6};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return a == b;
 }
 
@@ -31,7 +30,6 @@ template <class T> T both(T a, T b)
 {
     static constexpr snakehead::Function fn_{"both", "generic_constrained_bool_int.py", 10};
     SNK_FRAME(T);
-    SNK_ENTER();
     return a + b;
 }
 

@@ -28,7 +28,6 @@ SNK_SMALL void Boom::init_(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->i = snakehead::stored<snakehead::Int>(this, i);
 }
 
@@ -145,10 +144,9 @@ void float_pow()
 {
     static constexpr snakehead::Function fn_{"float_pow", "runtime_hunt.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
     auto snk_held_1 = std::tuple<double, double, double>{10.0, 2.0, 0.5};
     auto& [b, two, half] = snk_held_1;
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, snk_held_1);
     snakehead::try_(
         [&] {
@@ -227,13 +225,12 @@ void dict_iteration()
 {
     static constexpr snakehead::Function fn_{"dict_iteration", "runtime_hunt.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                         {2, 2},
                                                                                                         {3, 3}};
     snakehead::list<snakehead::Int> seen;
     snakehead::Int k;
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int,
@@ -259,7 +256,6 @@ void dict_iteration()
     snakehead::print(seen, d);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, seen);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> e = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                         {2, 2}};
@@ -287,8 +283,6 @@ void dict_iteration()
             snakehead::shadow::root<5>(snk_roots_, got);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_PASS
     snakehead::dict<snakehead::Int, snakehead::Int> f = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                         {2, 2}};
@@ -308,7 +302,6 @@ void dict_iteration()
             snakehead::print("RuntimeError", snakehead::exception_str(err));
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     snakehead::dict<snakehead::str, snakehead::Int> g = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                         {"b", 2},
@@ -332,10 +325,8 @@ void dict_iteration()
             }
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(vals);
     snakehead::shadow::root<10>(snk_roots_, vals);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> h = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                         {2, 2}};
@@ -362,7 +353,6 @@ void dict_iteration()
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     h.set(3, 3);
-    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -406,8 +396,7 @@ void bytearray_slices()
 {
     static constexpr snakehead::Function fn_{"bytearray_slices", "runtime_hunt.py", 85};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::bytearray, snakehead::bytearray,
+    SNK_ROOTS(snakehead::ctx(), snakehead::bytearray, snakehead::bytearray, snakehead::bytearray,
               snakehead::bytearray);
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdef",
                                                                                              6)));
@@ -418,7 +407,6 @@ void bytearray_slices()
     snakehead::shadow::safe_point();
     snakehead::print(b);
     snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytearray c = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdefgh",
                                                                                              8)));
@@ -429,7 +417,6 @@ void bytearray_slices()
     snakehead::shadow::safe_point();
     snakehead::print(c);
     snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytearray d = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                              3)));
@@ -440,7 +427,6 @@ void bytearray_slices()
     snakehead::shadow::safe_point();
     snakehead::print(d);
     snakehead::shadow::root<2>(snk_roots_, d);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytearray e = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                              3)));
@@ -457,7 +443,6 @@ void bytearray_slices()
             snakehead::print("ValueError", snakehead::exception_str(err));
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -495,10 +480,7 @@ void dataclass_repr()
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::shadow::safe_point();
     d->nxt = d;
-    // L139: d.boom = Boom(5)
-    Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), 5);
-    SNK_CHECK(139);
-    d->boom = boom_1;
+    d->boom = snakehead::init(snakehead::make<Boom>(), 5);
     snakehead::try_(
         [&] {
             snakehead::print(d->str_());
@@ -510,10 +492,7 @@ void dataclass_repr()
         }));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
-    // L144: d.boom = Boom(1)
-    Boom* boom_2 = snakehead::init(snakehead::make<Boom>(), 1);
-    SNK_CHECK(144);
-    d->boom = boom_2;
+    d->boom = snakehead::init(snakehead::make<Boom>(), 1);
     snakehead::print(d->str_());
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -531,9 +510,8 @@ void percent_c()
 {
     static constexpr snakehead::Function fn_{"percent_c", "runtime_hunt.py", 151};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L152: print("%c|%3c|%-3c|" % (65, 66, 67))
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
     snakehead::str tmp_1 = snakehead::percent_chr(65);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -546,7 +524,6 @@ void percent_c()
     snakehead::str tmp_3 = snakehead::format_str(tmp_2, ">3");
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str tmp_4 = snakehead::percent_chr(67);
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
@@ -557,9 +534,6 @@ void percent_c()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<snakehead::Int>{1114112, -1};
@@ -578,7 +552,6 @@ void percent_c()
                     SNK_CHECK(155);
                     snakehead::print(snakehead::format(tmp_5));
                     snakehead::shadow::root<6>(snk_roots_, tmp_5);
-                    snakehead::shadow::unroot<6>(snk_roots_);
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
                     snakehead::print("OverflowError", snakehead::exception_str(e));
@@ -606,9 +579,8 @@ void surrogates()
 {
     static constexpr snakehead::Function fn_{"surrogates", "runtime_hunt.py", 164};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::str s = "a\355\240\200b\355\262\2007";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print(snakehead::len(s), snakehead::repr(s),

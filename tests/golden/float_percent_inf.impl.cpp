@@ -18,10 +18,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "float_percent_inf.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L5: for x in [float("inf"), float("-inf"), float("nan"), 1e307, -1e307, 0.5]:
     //         print(f"{x:#%} {x:%} {x:#.0%} {x:#012%} {x:#f} {x:#g} {x:#e}")
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(5);
     snakehead::shadow::safe_point();

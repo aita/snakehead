@@ -22,7 +22,6 @@ template <class T> T dflt(T a, T b = 0)
 {
     static constexpr snakehead::Function fn_{"dflt", "generic_constrained_default.py", 3};
     SNK_FRAME(T);
-    SNK_ENTER();
     return a + b;
 }
 
@@ -32,7 +31,6 @@ template <class T> T second(T a, std::variant<T, std::monostate> b = std::varian
 {
     static constexpr snakehead::Function fn_{"second", "generic_constrained_default.py", 7};
     SNK_FRAME(T);
-    SNK_ENTER();
     return b.index() == 1 ? a : *std::get_if<0>(&b);
 }
 

@@ -815,10 +815,9 @@ snakehead::Int plain()
 {
     static constexpr snakehead::Function fn_{"plain", "jump_cancelled.py", 44};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, result);
     for (std::int64_t i = 0; i < 2; ) {
         snakehead::shadow::safe_point();
@@ -864,7 +863,6 @@ snakehead::Int loop_break()
 {
     static constexpr snakehead::Function fn_{"loop_break", "jump_cancelled.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();
@@ -906,8 +904,7 @@ snakehead::Int with_return()
 {
     static constexpr snakehead::Function fn_{"with_return", "jump_cancelled.py", 82};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Swallow>, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Swallow>, snakehead::Int,
               snakehead::shadow::ErasedWide);
     snakehead::stack<Swallow> swallow_obj;
     snakehead::shadow::root<0>(snk_roots_, swallow_obj);
@@ -960,8 +957,7 @@ snakehead::Int with_break()
 {
     static constexpr snakehead::Function fn_{"with_break", "jump_cancelled.py", 94};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Swallow>, snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Swallow>, snakehead::shadow::ErasedWide);
     snakehead::stack<Swallow> swallow_obj;
     snakehead::shadow::root<0>(snk_roots_, swallow_obj);
     std::int64_t n = 0;
@@ -1006,10 +1002,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "jump_cancelled.py", 131};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int g;
     ::snk::jump_cancelled::gen* gen_1 = snakehead::make<::snk::jump_cancelled::gen>();
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::jump_cancelled::gen*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, ::snk::jump_cancelled::gen*,
               ::snk::jump_cancelled::gen_continue*, snakehead::Int,
               ::snk::jump_cancelled::gen_with*, ::snk::jump_cancelled::gen_with_continue*);
     snakehead::shadow::root<0>(snk_roots_, g);
@@ -1033,7 +1028,6 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, gen_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     ::snk::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::snk::jump_cancelled::gen_continue>();
     snakehead::shadow::root<2>(snk_roots_, gen_continue_1);
@@ -1056,7 +1050,6 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, gen_continue_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     // L136: print("plain", plain())
     snakehead::Int plain_1 = ::snk::jump_cancelled::plain();
@@ -1101,7 +1094,6 @@ void main()
             snakehead::shadow::root<4>(snk_roots_, gen_with_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_PASS
     ::snk::jump_cancelled::gen_with_continue* gen_with_continue_1 = snakehead::make<::snk::jump_cancelled::gen_with_continue>();
     snakehead::shadow::root<5>(snk_roots_, gen_with_continue_1);

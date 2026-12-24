@@ -8,11 +8,11 @@ file factory_inherited.impl.cpp factory_inherited.py
 g 27
 g 33
 64 18 def total(self) -> int:
-69 19 return self.x + sum(self.s)
-f 65 70 18 total
-g 94
-113 27 s = S(2)
-134 28 s.s.append(4)
-136 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
-f 114 166 1 <module>
-169 27 s = S(2)
+68 19 return self.x + sum(self.s)
+f 65 69 18 total
+g 93
+112 27 s = S(2)
+133 28 s.s.append(4)
+135 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
+f 113 164 1 <module>
+167 27 s = S(2)

@@ -60,7 +60,6 @@ snakehead::Int N::p()
 {
     static constexpr snakehead::Function fn_{"p", "global_narrowed_code.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return 1;
 }
@@ -172,13 +171,12 @@ SNK_SMALL snakehead::Int text()
 {
     static constexpr snakehead::Function fn_{"text", "global_narrowed_code.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L38: cur = N(6)
     N* n_1 = snakehead::init(snakehead::make<N>(), 6);
     SNK_CHECK(38);
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(38);
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L40: s = f"{cur}"
         snakehead::str _format_1 = ::snk::global_narrowed_code::cur->format_("");
@@ -198,7 +196,6 @@ SNK_SMALL snakehead::Int prop()
 {
     static constexpr snakehead::Function fn_{"prop", "global_narrowed_code.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L47: cur = N(7)
     N* n_1 = snakehead::init(snakehead::make<N>(), 7);
     SNK_CHECK(47);
@@ -206,7 +203,6 @@ SNK_SMALL snakehead::Int prop()
     SNK_CHECK(47);
     if (::snk::global_narrowed_code::cur != nullptr) {
         snakehead::Int t = ::snk::global_narrowed_code::cur->p();
-        SNK_CHECK(49);
         // L50: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 50);
         return snakehead::not_none(::snk::global_narrowed_code::cur)->k + t;
@@ -219,7 +215,6 @@ SNK_SMALL snakehead::Int same()
 {
     static constexpr snakehead::Function fn_{"same", "global_narrowed_code.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L56: cur = N(8)
     N* n_1 = snakehead::init(snakehead::make<N>(), 8);
     SNK_CHECK(56);
@@ -228,9 +223,9 @@ SNK_SMALL snakehead::Int same()
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L58: return cur.p + cur.k
         snakehead::Int p_1 = ::snk::global_narrowed_code::cur->p();
-        SNK_CHECK(58);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 58);
-        return p_1 + snakehead::not_none(::snk::global_narrowed_code::cur)->k;
+        snakehead::Int tmp_1 = snakehead::not_none(::snk::global_narrowed_code::cur)->k;
+        return p_1 + tmp_1;
     }
     return 0;
 }

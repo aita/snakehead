@@ -106,7 +106,6 @@ template <Named_protocol Named_p> snakehead::str g(Named_p p)
 {
     static constexpr snakehead::Function fn_{"g", "protocol_in_union.py", 34};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L35: return f(p)
     snakehead::str f_1 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*, snakehead::Int,
                                                      std::monostate>{std::in_place_index<0>, snakehead::make<Named_of<Named_p>>(p)});

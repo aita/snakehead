@@ -33,7 +33,6 @@ SNK_SMALL double Holder::get()
 {
     static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
     SNK_FRAME(double);
-    SNK_ENTER();
     return pi;
 }
 
@@ -54,7 +53,6 @@ double root()
 {
     static constexpr snakehead::Function fn_{"root", "type_checking_reads.py", 15};
     SNK_FRAME(double);
-    SNK_ENTER();
     // L16: return math.sqrt(2.0)
     if (true) {
         // L16: math.sqrt(2.0)
@@ -71,7 +69,6 @@ bool is_template(std::variant<::snk::string::Template*, snakehead::Int> o)
 {
     static constexpr snakehead::Function fn_{"is_template", "type_checking_reads.py", 19};
     SNK_FRAME(bool);
-    SNK_ENTER();
     if (true) {
         // L20: Template)
         SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
@@ -85,7 +82,6 @@ double half()
 {
     static constexpr snakehead::Function fn_{"half", "type_checking_reads.py", 23};
     SNK_FRAME(double);
-    SNK_ENTER();
     snakehead::print("before");
     snakehead::shadow::safe_point();
     // L25: return pi / 2.0
@@ -103,9 +99,8 @@ double half()
 {
     static constexpr snakehead::Function fn_{"make", "type_checking_reads.py", 28};
     SNK_FRAME(::snk::string::Template*);
-    SNK_ENTER();
     // L29: return Template(s)
-    SNK_ROOTS(depth_.context(), decltype(s));
+    SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     if (true) {
         // L29: Template(s)
@@ -122,7 +117,6 @@ double cond(bool b)
 {
     static constexpr snakehead::Function fn_{"cond", "type_checking_reads.py", 32};
     SNK_FRAME(double);
-    SNK_ENTER();
     // L33: return 1.0 if b else pi
     double value_1;
     if (b) {
@@ -144,7 +138,6 @@ SNK_SMALL double scale(double pi)
 {
     static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
     SNK_FRAME(double);
-    SNK_ENTER();
     return pi * 2.0;
 }
 
@@ -213,7 +206,8 @@ void snk_h_top()
             snakehead::print("NameError:", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -221,7 +215,6 @@ void snk_h_top()
             ::snk::string::Template* make_1 = ::snk::type_checking_reads::make("a");
             snakehead::shadow::root<1>(snk_roots_, make_1);
             SNK_CHECK(49);
-            snakehead::shadow::safe_point();
             snakehead::print(make_1->template_);
             snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
@@ -234,7 +227,6 @@ void snk_h_top()
     // L52: print(cond(True))
     double cond_1 = ::snk::type_checking_reads::cond(true);
     SNK_CHECK(52);
-    snakehead::shadow::safe_point();
     snakehead::print(cond_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -265,16 +257,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L71: print(Holder().get())
-    double get_1 = snakehead::init_rooted(holder_obj.make(), 2.0)->get();
-    SNK_CHECK(71);
+    snakehead::print(snakehead::init_rooted(holder_obj.make(), 2.0)->get());
     snakehead::shadow::safe_point();
-    snakehead::print(get_1);
-    snakehead::shadow::safe_point();
-    // L78: print(scale(1.5))
-    double scale_1 = ::snk::type_checking_reads::scale(1.5);
-    SNK_CHECK(78);
-    snakehead::print(scale_1);
+    snakehead::print(::snk::type_checking_reads::scale(1.5));
     snakehead::shadow::safe_point();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
     snakehead::list<double> snk_h_comp_79_6;

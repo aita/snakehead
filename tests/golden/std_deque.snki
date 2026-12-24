@@ -3,7 +3,7 @@ module std_deque (std_deque.py)
 imports collections
 class E: heap
   field d: deque[E]
-  def __init__(d: deque[E]) -> None: may raise RecursionError; noalloc; escapes d
+  def __init__(d: deque[E]) -> None: noalloc; escapes d
   def __eq__(o: E) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
 class P: heap dataclass
   field x: int

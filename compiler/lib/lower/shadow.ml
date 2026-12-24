@@ -557,10 +557,11 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
   if m = Off then body
   else if m <> All && not allocates then no_step body
   else begin
-    (* Safe points only where the function counts its depth: every call of such a function may
-       raise RecursionError, so the lowering makes each its own statement, tested after it, and
-       no temporary of the caller's lives only in a C++ expression across it (Lexpr). A function
-       of stdlib/ that counts nothing may be called inside an expression, beside such a
+    (* Safe points only in a function of the program ([enter]: Effects.depth_func, whether or not
+       it counts its depth): every call of one in which a collection may run has RecursionError in
+       its raise set (Effects.drop_recursion_errors), so the lowering makes each its own
+       statement, tested after it, and no temporary of the caller's lives only in a C++
+       expression across it (Lexpr). A function of stdlib/ on no cycle may be called inside an expression, beside such a
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
     let body = if allocates && enter then with_safe_points body else if List.exists stmt_collects body then hoist_all body else body in

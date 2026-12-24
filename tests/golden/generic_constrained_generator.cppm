@@ -385,7 +385,6 @@ template <class T> snakehead::Iterator<T>* Seq::items(T x)
 {
     static constexpr snakehead::Function fn_{"items", "generic_constrained_generator.py", 32};
     SNK_FRAME(snakehead::Iterator<T>*);
-    SNK_ENTER();
     return snakehead::make<::snk::generic_constrained_generator::Seq_items<T>>(this, x);
 }
 

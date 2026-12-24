@@ -47,7 +47,6 @@ void f(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::I
 {
     static constexpr snakehead::Function fn_{"f", "unpack_other_types.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     if (a.index() != 1) {
         // L8: a, b = b, a
         std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int> values_1 = std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int>{b,
@@ -78,8 +77,7 @@ SNK_SMALL A* g(A* p)
 {
     static constexpr snakehead::Function fn_{"g", "unpack_other_types.py", 23};
     SNK_FRAME(A*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), B*);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), B*);
     snakehead::shadow::root<0>(snk_roots_, p);
     if (snakehead::is<B>(p)) {
         // L25: p, q = A(), p
@@ -88,7 +86,6 @@ SNK_SMALL A* g(A* p)
         B* q = values_1.second;
         snakehead::shadow::root<1>(snk_roots_, q);
         snakehead::print(snakehead::type_attr_name(snakehead::type_of(q)));
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
     }
     return p;
@@ -100,7 +97,6 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
 {
     static constexpr snakehead::Function fn_{"h", "unpack_other_types.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int n = 5;
     if (s.index() == 0) {
         // L39: n, s = s, "was int"
@@ -154,17 +150,14 @@ void snk_h_top()
                                  std::monostate>{std::in_place_index<0>, 1},
                                  std::variant<snakehead::Int,
                                  std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(30);
     ::snk::unpack_other_types::f(std::variant<snakehead::Int,
                                  std::monostate>{std::in_place_index<1>},
                                  std::variant<snakehead::Int,
                                  std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(31);
     ::snk::unpack_other_types::f(std::variant<snakehead::Int,
                                  std::monostate>{std::in_place_index<0>, 1},
                                  std::variant<snakehead::Int,
                                  std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(32);
     // L33: print(type(g(A())).__name__, type(g(B())).__name__)
     SNK_ROOTS(depth_.context(), A*, snakehead::str, A*, snakehead::str, std::pair<snakehead::Int,
               std::variant<snakehead::Int, std::monostate>>);

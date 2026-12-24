@@ -6,58 +6,58 @@ file nonlocal_narrowed_lazily.cppm nonlocal_narrowed_lazily.py
 57 51 def clear() -> None:
 file nonlocal_narrowed_lazily.impl.cpp nonlocal_narrowed_lazily.py
 20 6 def f() -> int:
-25 8 x = None
-28 9 return 1
-f 21 29 6 f
-37 5 def outer(x: int | None) -> int:
-44 6 def f() -> int:
-45 11 if x is None:
-46 12 x = 10
-51 13 y = x + f()
-66 14 return y
-f 38 67 5 outer
-69 21 def f() -> int:
-74 23 x = None
-77 24 return 1
-f 70 78 21 f
-86 20 def two(x: int | None) -> int:
-93 21 def f() -> int:
-94 26 if x is None:
-95 27 return 0
-98 28 return x + f()
-f 87 113 20 two
-115 37 def clear() -> None:
-120 39 x = None
-f 116 123 37 clear
-131 34 def f() -> int:
-137 35 x: int | None = None
-140 37 def clear() -> None:
-141 41 if x is None:
-142 42 x = 3
-150 43 clear()
-155 44 x += 1
-161 45 return x
-f 132 163 34 f
-165 51 def clear() -> None:
-170 53 x = None
-f 166 173 51 clear
-181 48 def g() -> int:
-187 49 x: int | None = None
-190 51 def clear() -> None:
-191 55 if x is None:
-192 56 x = 3
-197 57 x += 1
-206 58 clear()
-211 59 return x + 1
-f 182 213 48 g
-216 17 print(outer(None), outer(3))
-236 31 print(two(3))
-241 62 for h in [f, g]:
-251 63 try:
-255 64 print(h())
-l 252 258
-260 66 print("TypeError")
-l 259 261
-262 63 try:
-f 217 265 1 <module>
-268 17 print(outer(None), outer(3))
+24 8 x = None
+27 9 return 1
+f 21 28 6 f
+36 5 def outer(x: int | None) -> int:
+42 6 def f() -> int:
+43 11 if x is None:
+44 12 x = 10
+49 13 y = x + f()
+62 14 return y
+f 37 63 5 outer
+65 21 def f() -> int:
+69 23 x = None
+72 24 return 1
+f 66 73 21 f
+81 20 def two(x: int | None) -> int:
+87 21 def f() -> int:
+88 26 if x is None:
+89 27 return 0
+92 28 return x + f()
+f 82 105 20 two
+107 37 def clear() -> None:
+111 39 x = None
+f 108 114 37 clear
+122 34 def f() -> int:
+127 35 x: int | None = None
+130 37 def clear() -> None:
+131 41 if x is None:
+132 42 x = 3
+140 43 clear()
+143 44 x += 1
+149 45 return x
+f 123 151 34 f
+153 51 def clear() -> None:
+157 53 x = None
+f 154 160 51 clear
+168 48 def g() -> int:
+173 49 x: int | None = None
+176 51 def clear() -> None:
+177 55 if x is None:
+178 56 x = 3
+183 57 x += 1
+192 58 clear()
+195 59 return x + 1
+f 169 197 48 g
+200 17 print(outer(None), outer(3))
+220 31 print(two(3))
+225 62 for h in [f, g]:
+235 63 try:
+239 64 print(h())
+l 236 242
+244 66 print("TypeError")
+l 243 245
+246 63 try:
+f 201 249 1 <module>
+252 17 print(outer(None), outer(3))

@@ -75,8 +75,7 @@ snakehead::Int after()
 {
     static constexpr snakehead::Function fn_{"after", "exit_literal.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Quiet>, snakehead::Int, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::stack<Quiet> quiet_obj;
     snakehead::shadow::root<0>(snk_roots_, quiet_obj);
@@ -114,8 +113,7 @@ snakehead::str narrowed()
 {
     static constexpr snakehead::Function fn_{"narrowed", "exit_literal.py", 31};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, std::variant<snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Quiet>, std::variant<snakehead::Int,
               std::monostate>, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::stack<Quiet> quiet_obj;
     snakehead::shadow::root<0>(snk_roots_, quiet_obj);
@@ -148,8 +146,7 @@ snakehead::Int loud(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"loud", "exit_literal.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::stack<Loud>, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::stack<Loud>, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::stack<Loud> loud_obj;

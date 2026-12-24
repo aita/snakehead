@@ -40,22 +40,37 @@ let is_recursive_meth (m : meth) =
    included (SNK_ENTER, and snakehead::resume() in a generator's next()), and so every call of
    one can raise RecursionError. Library code counts nothing (a module of stdlib/, the host's
    functions and methods, what the compiler makes, such as $start), but for a function of
-   stdlib/ on a cycle of calls, which counts as before rather than run out of native stack. *)
-let counts_func (f : func) =
+   stdlib/ on a cycle of calls, which counts as before rather than run out of native stack.
+   [depth_*]: such an activation, counted or not: what has the safe points and the polling
+   loops. [counts_*]: the generated code counts it; it does not where no chain of calls through
+   the function can reach the limit (uncounted, find_uncounted below). *)
+let depth_func (f : func) =
   let r =
     f.extern = None
     && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
     && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f) in
+  Facts.note "depth" (fact_func_key f) (fun () -> fact_bool r); r
+
+let depth_meth (m : meth) =
+  let r = m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m) in
+  Facts.note "depth" (meth_key m) (fun () -> fact_bool r); r
+
+(* The functions and methods that need not count, by Hir.func_key and Hir.meth_key. Lifetime: one
+   program (raises_and_fails). *)
+let uncounted : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+let counts_func (f : func) =
+  let r = depth_func f && not (Hashtbl.mem uncounted (func_key f)) in
   Facts.note "counts" (fact_func_key f) (fun () -> fact_bool r); r
 
 let counts_meth (m : meth) =
-  let r = m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m) in
+  let r = depth_meth m && not (Hashtbl.mem uncounted (meth_key m)) in
   Facts.note "counts" (meth_key m) (fun () -> fact_bool r); r
 
 (* The loops that poll for an interrupt (SPEC.md 4.6, C8): every loop of a function or
-   method that counts its depth (its back edge is a safe point, as the entry of such a function
-   is), its comprehensions' included, by Hir statement id. Library code that counts nothing
-   polls nowhere. Such a loop may raise KeyboardInterrupt, whatever the kind of build: the
+   method of the program (depth_func; its back edge is a safe point, as the entry of such a
+   function is), its comprehensions' included, by Hir statement id. Library code that counts
+   nothing polls nowhere. Such a loop may raise KeyboardInterrupt, whatever the kind of build: the
    analyses do not depend on it (4.6); a shipping build only compiles the polls away. Filled
    before the raise sets (mark_polling_loops); the lowering reads it (polls). *)
 let polling_loops : (int, unit) Hashtbl.t = Hashtbl.create 64
@@ -1476,6 +1491,141 @@ let reads_of body =
   List.iter st body;
   (!acc, !shared)
 
+(* -- which functions count their depth (SPEC.md 4.3) ------------------------------- *)
+
+(* The uncounted functions in which no collection may run (drop_recursion_errors), and the raise
+   sets' fixed point, to run again. Lifetime: one program. *)
+let quiet : (string, unit) Hashtbl.t = Hashtbl.create 64
+let solve_again : (unit -> unit) ref = ref ignore
+
+(* The longest chain of activations through a function that counts nothing. Below the smallest
+   limit (200, on WebAssembly) by a margin for what the graph has no node for: the runtime's own
+   entry, an import's module top. *)
+let nesting_bound = 150
+
+(* SNAKEHEAD_DEPTH_COUNT=all in the compiler's environment: every function counts, as before
+   (for measuring and for bisecting). *)
+let count_all = lazy (Sys.getenv_opt "SNAKEHEAD_DEPTH_COUNT" = Some "all")
+
+(* Methods whose calls the graph shows: __init__ and __post_init__ (Ctor, BaseInit), and the
+   arithmetic operators (Operator). Any other special method may be called by the runtime at a
+   place the graph has no edge for (a sort's __lt__, a container's __eq__). *)
+let shown_dunders =
+  [ "__init__"; "__post_init__"; "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__floordiv__"; "__mod__";
+    "__radd__"; "__rsub__"; "__rmul__"; "__rtruediv__"; "__neg__" ]
+let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__"
+
+(* Fills [uncounted]: the functions through which every chain of calls is short. The depth a
+   RecursionError is raised at stays what 4.3 says, since a function on a chain that may reach
+   the limit counts, whether the recursion is below it or above it. So a function counts where
+
+   - it is on a cycle of calls, or a call from it may lead to one;
+   - it may be called from anywhere: on, or called from, a cycle; a generator (closed by a
+     collection, wherever that runs); a special method, or one of the name of a Protocol's method or of
+     one called on a value of a type parameter; what map() and filter(), a job, a default or a
+     default_factory runs; or called, at any distance, by one of these;
+   - the longest chain through it is over nesting_bound;
+   - it is the __init__ of an exception class, or generic and checked for each combination of its
+     types (Hir.func.mono).
+
+   Every function counts where code the graph does not show may call the program's: dynamic code and
+   reflection, a host that re-enters script code, a class or method of a host. [calls]: the
+   recursion test's graph; [succ]: its edges, without those to the modules' initialisations. *)
+let find_uncounted ~funcs ~meths ~(calls : Callgraph.t) ~succ ~inits
+    ~(called_by_runtime : Callgraph.node list) ~(jobs : func list) =
+  Hashtbl.reset uncounted;
+  (* a constrained generic's body for each combination of its types *)
+  let monos = List.concat_map (fun (f : func) -> List.map (fun (_, (g : func)) -> g.body) f.mono) funcs
+              @ List.concat_map (fun (m : meth) -> List.map (fun (_, (g : meth)) -> g.mbody) m.mmono) meths in
+  let bodies = List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths @ monos in
+  let unknown = ref (Lazy.force count_all || Callgraph.find calls (S host_reentry) <> []) in
+  let names = Hashtbl.create 16 in   (* of methods called where the graph may not show it *)
+  let on_type_param (m : meth) (xs : expr list) =
+    match xs with { ty = TVar _; _ } :: _ -> Hashtbl.replace names m.mname () | _ -> () in
+  let look (x : expr) =
+    match x.e with
+    | Call (Builtin { bk = Dyn _ | DynTo _ | Reflect _; _ }, _, _) -> unknown := true
+    | Call ((Method { mhost = Some _; _ } | GenericMethod ({ mhost = Some _; _ }, _) | Super { mhost = Some _; _ }), _, _) -> unknown := true
+    | Call ((Method m | GenericMethod (m, _)), xs, _) -> on_type_param m xs
+    | Operator (_, _, m, a, _) -> on_type_param m [ a ]
+    | CallValue ({ ty = TFunc _; _ }, _, _) -> ()
+    | CallValue _ -> unknown := true
+    | _ -> () in
+  List.iter (List.iter (iter_stmt (fun (s : stmt) -> List.iter (iter_expr look) (stmt_exprs s)))) bodies;
+  List.iter (fun (c : cls) ->
+      if c.chost <> None && not c.cbuiltin then unknown := true;
+      if is_protocol c then List.iter (fun (m : meth) -> Hashtbl.replace names m.mname ()) c.methods) !all_classes;
+  if Hashtbl.length Types.dynamic_mods > 0 then unknown := true;
+  if not !unknown then begin
+    let n = Callgraph.size calls in
+    (* a loop over a generator known only by its type resumes any generator, which counts (the
+       recursion test leaves that out, as CPython does) *)
+    let generators = List.concat_map (fun (f : func) -> if f.generator <> None then Callgraph.find calls (F f) else []) funcs in
+    let succ = Array.mapi (fun i s -> match calls.nodes.(i) with
+        | Callgraph.S k when k = resumed_by_loop -> Array.append s (Array.of_list generators) | _ -> s) succ in
+    let pred = Array.map Array.of_list (Callgraph.preds { calls with succ }) in
+    let cyc = Callgraph.on_cycle_of succ in
+    (* the functions that use an executor: a job may run on their thread (result() of a queued one) *)
+    let uses_jobs body =
+      List.exists (exists_stmt (fun (s : stmt) -> List.exists (exists_expr (fun (x : expr) -> match x.e with
+          | Call (Builtin { bk = JobSubmit | JobOp _ | ExecutorNew; _ }, _, _) -> true | _ -> false)) (stmt_exprs s))) body in
+    (* a call made outside the bodies the graph is of: a parameter's default, a field's *)
+    let outside : expr list =
+      List.concat_map (fun (f : func) -> List.filter_map (fun (p : param) -> p.pdefault) f.fsig.params) funcs
+      @ List.concat_map (fun (m : meth) -> List.filter_map (fun (p : param) -> p.pdefault) m.msig.params) meths
+      @ List.concat_map (fun (c : cls) ->
+          List.concat_map (fun (f : field) -> Option.to_list f.fdefault @ Option.to_list f.fopts.ffactory_x) (c.fields @ c.dfields))
+        !all_classes in
+    let run_by (body : stmt list) =
+      List.concat_map (fun (node : Callgraph.node) ->
+          match node with
+          | V m -> List.concat_map (fun o -> Callgraph.find calls (M o)) (m :: all_overrides m)
+          | node -> Callgraph.find calls node)
+        (calls_of ~value:(fun _ -> S resumed_by_loop) body) in
+    let of_expr (x : expr) = run_by [ { s = ExprStmt x; sloc = x.loc; id = -1 } ] in
+    let anywhere (node : Callgraph.node) =
+      match node with
+      | F f -> f.generator <> None || List.memq f jobs
+      | M m | V m -> (is_dunder m.mname && not (List.mem m.mname shown_dunders)) || Hashtbl.mem names m.mname
+      | S _ -> false in
+    let seeds = List.filter (fun i -> cyc.(i) || anywhere calls.nodes.(i)) (List.init n Fun.id)
+                @ List.concat_map (Callgraph.find calls) called_by_runtime
+                @ List.concat_map of_expr outside @ List.concat_map run_by monos in
+    let reach edges seeds =
+      let seen = Array.make n false in
+      let rec go = function
+        | [] -> ()
+        | i :: rest when seen.(i) -> go rest
+        | i :: rest -> seen.(i) <- true; go (List.rev_append (Array.to_list edges.(i)) rest) in
+      go seeds; seen in
+    let below = reach succ seeds in
+    let above = reach pred (List.filter (fun i -> cyc.(i) || (jobs <> [] && uses_jobs (body_of calls.nodes.(i)))) (List.init n Fun.id)) in
+    let weight i = match calls.nodes.(i) with Callgraph.F _ | M _ -> 1 | V _ | S _ -> 0 in
+    (* the longest chain from a node along the edges: over nodes that neither reach nor are
+       reached from a cycle along them, so it ends *)
+    let longest edges =
+      let known = Array.make n (-1) in
+      let rec go i =
+        if known.(i) >= 0 then known.(i)
+        else begin
+          let r = weight i + Array.fold_left (fun m j -> max m (go j)) 0 edges.(i) in
+          known.(i) <- r; r
+        end in
+      go in
+    let down = longest succ and up = longest pred in
+    let tops = List.length inits in   (* the modules' tops may be under way, one importing the next *)
+    for i = 0 to calls.roots - 1 do
+      let free = not below.(i) && not above.(i) && tops + up i + down i - 1 <= nesting_bound in
+      match calls.nodes.(i) with
+      | F f when free && f.mono = [] && not (List.memq f inits) -> Hashtbl.replace uncounted (func_key f) ()
+      (* (the lowering holds an exception's arguments in temporaries, as those of a call that may
+         raise: Lexpr.lcall_k) *)
+      | M m when free && m.mmono = [] && not (m.mname = "__init__" && subclass m.mcls Exceptions.base_exc) ->
+        Hashtbl.replace uncounted (meth_key m) ()
+      | _ -> ()
+    done
+  end
+
 (* What the program's functions and methods may raise (the errors of their operations among
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
@@ -1591,6 +1741,8 @@ let raises_and_fails (p : program) =
   for i = 0 to calls.roots - 1 do
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
+  find_uncounted ~funcs ~meths ~calls ~succ:rsucc ~inits
+    ~called_by_runtime:(List.map value (List.rev !iterator_fns)) ~jobs:!job_fns;
   let update_values () =
     fn_raises := List.fold_left (fun acc (t, rs) ->
         let rs = rs () in
@@ -1611,16 +1763,15 @@ let raises_and_fails (p : program) =
   let nroots = deps.roots in
   let shared_readers = List.filter (fun i -> snd reads.(i)) (List.init nroots Fun.id) in
   Hashtbl.reset polling_loops;
-  List.iter (fun (f : func) -> if counts_func f then mark_polling_loops f.body) funcs;
-  List.iter (fun (me : meth) -> if counts_meth me then mark_polling_loops me.mbody) meths;
-  let rec_ = Array.init nroots (fun i ->
-      match deps.nodes.(i) with F f -> counts_func f | M me -> counts_meth me | V _ | S _ -> false) in
+  List.iter (fun (f : func) -> if depth_func f then mark_polling_loops f.body) funcs;
+  List.iter (fun (me : meth) -> if depth_meth me then mark_polling_loops me.mbody) meths;
+  let rec_ = Array.make nroots false in
   (* the nodes the shared sets are made of: the generators, and the function values' *)
   let feeds = Array.make (Callgraph.size deps) false in
   List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) funcs;
   List.iter (fun n -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps n)) !value_nodes;
   List.iter (fun (f : func) -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) !job_fns;
-  let w = Callgraph.Worklist.create nroots in
+  let w = ref (Callgraph.Worklist.create nroots) in
   let shared_stale = ref true in
   let same_fn_raises a b =
     List.length a = List.length b
@@ -1643,12 +1794,12 @@ let raises_and_fails (p : program) =
       (* the next round's generators' set reads the function values' *)
       if fn_changed then shared_stale := true;
       if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
-        Callgraph.Worklist.again w;
-      if gr_changed || fn_changed then List.iter (Callgraph.Worklist.dirty w) shared_readers
+        Callgraph.Worklist.again !w;
+      if gr_changed || fn_changed then List.iter (Callgraph.Worklist.dirty !w) shared_readers
     end in
   let changed i =
-    readers i (Callgraph.Worklist.dirty w);
-    if feeds.(i) then (shared_stale := true; Callgraph.Worklist.again w) in
+    readers i (Callgraph.Worklist.dirty !w);
+    if feeds.(i) then (shared_stale := true; Callgraph.Worklist.again !w) in
   let eval i =
     match deps.nodes.(i) with
     | F f ->
@@ -1665,11 +1816,35 @@ let raises_and_fails (p : program) =
       let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
     | V _ | S _ -> () in
-  fn_raises := [];
-  any_generator_raises := [];
-  job_raises := [];
-  Bodies.reset ranges_cache;
-  Callgraph.Worklist.run w ~round ~eval
+  let solve () =
+    Array.iteri (fun i _ ->
+        rec_.(i) <- (match deps.nodes.(i) with
+            | F f -> counts_func f || (depth_func f && not (Hashtbl.mem quiet (func_key f)))
+            | M me -> counts_meth me || (depth_meth me && not (Hashtbl.mem quiet (meth_key me)))
+            | V _ | S _ -> false)) rec_;
+    fn_raises := [];
+    any_generator_raises := [];
+    job_raises := [];
+    shared_stale := true;
+    Bodies.reset ranges_cache;
+    Callgraph.Worklist.run (Callgraph.Worklist.create nroots |> fun w' -> w := w'; w') ~round ~eval in
+  Hashtbl.reset quiet;
+  solve ();
+  (* the raise sets again, without the RecursionError of the functions in [quiet] *)
+  solve_again := fun () ->
+    List.iter (fun (f : func) -> if f.extern = None then (f.raises <- []; f.fails <- false)) funcs;
+    List.iter (fun (me : meth) -> me.mraises <- []; me.mfails <- false) meths;
+    solve ()
+
+(* After claims_and_rules and Restrictions (what a program may write does not depend on this), the
+   first of which finds where a collection may run (step_keys): a call of a function
+   that counts nothing, and in which none may, raises no RecursionError, so its callers test for
+   none. One in which a collection may run keeps RecursionError in its raise set though it
+   raises none: that is what makes each call of it a statement of its own (Shadow), so that no
+   reference lives only in a C++ expression while the collector runs. *)
+let drop_recursion_errors () =
+  Hashtbl.iter (fun k () -> if not (Hashtbl.mem step_keys k) then Hashtbl.replace quiet k ()) uncounted;
+  if Hashtbl.length quiet > 0 then !solve_again ()
 
 (* A next(g) or g.send(v) of a generator's own body (not of a closure in it) where no try around
    it catches StopIteration (an except clause naming it or a base of it) and no with around it

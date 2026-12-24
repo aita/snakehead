@@ -26,7 +26,6 @@ SNK_SMALL snakehead::str show(double x)
 {
     static constexpr snakehead::Function fn_{"show", "std_math.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return snakehead::format(snakehead::format_float(x, ".12g"));
 }
 
@@ -35,7 +34,6 @@ void powers()
 {
     static constexpr snakehead::Function fn_{"powers", "std_math.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L14: print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
     double tmp_1 = snakehead::math::sqrt(16.0);
     SNK_CHECK(14);
@@ -45,7 +43,7 @@ void powers()
     SNK_CHECK(14);
     double tmp_4 = snakehead::math::sqrt(::snk::math::inf);
     SNK_CHECK(14);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str);
     double tmp_5 = snakehead::math::cbrt(27.0);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
@@ -59,7 +57,6 @@ void powers()
     SNK_CHECK(14);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, show_1, show_2);
     snakehead::shadow::root<0>(snk_roots_, show_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L15: print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
     double tmp_7 = snakehead::math::exp(0.0);
@@ -84,7 +81,6 @@ void powers()
     SNK_CHECK(15);
     snakehead::print(tmp_7, show_3, tmp_9, tmp_10, tmp_11, show_4);
     snakehead::shadow::root<1>(snk_roots_, show_3);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L16: print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
     double log_1 = ::snk::math::log(std::variant<double,
@@ -119,7 +115,6 @@ void powers()
     SNK_CHECK(16);
     snakehead::print(log_1, show_5, log_3, show_6, log_5);
     snakehead::shadow::root<2>(snk_roots_, show_5);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L17: print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
     double log2_1 = ::snk::math::log2(std::variant<double,
@@ -186,7 +181,6 @@ void trigonometry()
 {
     static constexpr snakehead::Function fn_{"trigonometry", "std_math.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L24: print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
     double tmp_1 = snakehead::math::sin(0.0);
     SNK_CHECK(24);
@@ -196,7 +190,7 @@ void trigonometry()
     SNK_CHECK(24);
     double tmp_4 = snakehead::math::sin(::snk::math::pi / 6.0);
     SNK_CHECK(24);
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str show_1 = ::snk::std_math::show(tmp_4);
     snakehead::shadow::root<0>(snk_roots_, show_1);
     SNK_CHECK(24);
@@ -207,7 +201,6 @@ void trigonometry()
     SNK_CHECK(24);
     snakehead::print(tmp_1, tmp_2, tmp_3, show_1, show_2);
     snakehead::shadow::root<0>(snk_roots_, show_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L25: print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
     double tmp_6 = snakehead::math::asin(1.0);
@@ -290,8 +283,7 @@ void special()
 {
     static constexpr snakehead::Function fn_{"special", "std_math.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::print(snakehead::math::erf(0.0), snakehead::math::erfc(0.0),
                      snakehead::math::erf(::snk::math::inf),
                      snakehead::math::erfc(-::snk::math::inf),
@@ -315,7 +307,6 @@ void special()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2, show_1, tmp_4);
     snakehead::shadow::root<0>(snk_roots_, show_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L36: print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
     double tmp_5 = snakehead::math::lgamma(1.0);
@@ -344,7 +335,6 @@ void parts()
 {
     static constexpr snakehead::Function fn_{"parts", "std_math.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L40: print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
     snakehead::Int floor_1 = ::snk::math::floor(std::variant<double,
                                                 snakehead::Int>{std::in_place_index<0>, 2.5});
@@ -491,10 +481,9 @@ void sums()
 {
     static constexpr snakehead::Function fn_{"sums", "std_math.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<double> empty;
     // L59: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<double>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::list<double>,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, empty);
     double fsum_1 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{0.1} * 10));
@@ -513,7 +502,6 @@ void sums()
     // L60: print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
     double fsum_3 = ::snk::math::fsum(snakehead::iter_list(empty));
     snakehead::shadow::root<0>(snk_roots_, empty);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     double fsum_4 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>()));
@@ -565,7 +553,6 @@ void sums()
     }
     double fsum_11 = ::snk::math::fsum(snakehead::iter_list(snk_h_comp_61_75));
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_61_75);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::print(fsum_9, fsum_10, fsum_11);
@@ -589,9 +576,8 @@ void integers()
 {
     static constexpr snakehead::Function fn_{"integers", "std_math.py", 65};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L66: print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
@@ -668,7 +654,6 @@ void integers()
     snakehead::print(snk_h_comp_69_10, isqrt_2, isqrt_3);
     snakehead::shadow::root<10>(snk_roots_, isqrt_2);
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_69_10);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L70: print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
     snakehead::Int comb_1 = ::snk::math::comb(5, 2);
@@ -728,9 +713,8 @@ void arguments()
 {
     static constexpr snakehead::Function fn_{"arguments", "std_math.py", 74};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L76: print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<bool>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<bool>,
               std::pair<double, double>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int);
@@ -771,12 +755,10 @@ void arguments()
     // L81: print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
     double fsum_6 = ::snk::math::fsum(snakehead::iter_list(snakehead::list_as_floats(ints)));
     snakehead::shadow::root<0>(snk_roots_, ints);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     double fsum_7 = ::snk::math::fsum(snakehead::iter_list(snakehead::list_as_floats(flags)));
     snakehead::shadow::root<1>(snk_roots_, flags);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     double fsum_8 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>()));
@@ -798,7 +780,6 @@ void arguments()
     double fsum_9 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{std::get<0>(p),
                                                                                    std::get<1>(p)}));
     snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     snakehead::print(dist_3, fsum_9);
@@ -869,8 +850,7 @@ void values()
 {
     static constexpr snakehead::Function fn_{"values", "std_math.py", 91};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::fn<double(double)>, snakehead::list<double>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<double(double)>, snakehead::list<double>,
               snakehead::Iterator<double>*, snakehead::list<double>);
     snakehead::print(::snk::math::pi, ::snk::math::e, ::snk::math::tau, ::snk::math::inf,
                      -::snk::math::inf, ::snk::math::nan, ::snk::math::inf > 1e308);
@@ -879,7 +859,6 @@ void values()
     snakehead::shadow::root<0>(snk_roots_, f);
     // L94: print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     double result_1 = f(25.0);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     snakehead::list<double> snk_h_comp_94_24;
@@ -895,7 +874,6 @@ void values()
         SNK_SAFEPOINT(94);
         snk_h_comp_94_24.append(snk_h_elt_94_24);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(94);
     snakehead::list<double> tmp_1 = snakehead::sorted_by(snakehead::list<double>{3.7, -1.2},
                                                          ::snk::math::fabs, false);
@@ -905,8 +883,6 @@ void values()
     snakehead::print(result_1, snk_h_comp_94_24, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_94_24);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -915,7 +891,6 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_math.py", 97};
     SNK_FRAME(void);
-    SNK_ENTER();
     ::snk::std_math::powers();
     SNK_CHECK(98);
     snakehead::shadow::safe_point();

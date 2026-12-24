@@ -21,7 +21,6 @@ SNK_SMALL snakehead::Int big(snakehead::Int sign)
 {
     static constexpr snakehead::Function fn_{"big", "int_huge_positions.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::own::mul<1>(sign * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {3u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                   snakehead::len(snakehead::sys::argv));
 }
@@ -31,11 +30,10 @@ void bounds(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"bounds", "int_huge_positions.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
     auto snk_held_1 = std::pair<snakehead::str, snakehead::str>{"abcab", "é漢字é漢"};
     auto& [s, t] = snk_held_1;
     snakehead::list<snakehead::Int> xs{1, 2, 3, 1};
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
@@ -119,18 +117,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<13>(snk_roots_, tmp_1);
     snakehead::shadow::root<14>(snk_roots_, tmp_2);
     snakehead::shadow::root<15>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     // L16: print(xs[n:], xs[:n], xs[1:n], xs[n:3], xs[::n], xs[n::-1])
     snakehead::list<snakehead::Int> snk_u_9 = xs.slice(n, std::int64_t{9223372036854775807});
@@ -166,12 +152,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<16>(snk_roots_, snk_u_9);
     snakehead::shadow::root<20>(snk_roots_, tmp_4);
     snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     // L17: print(b[n:], b[:n], b[1:n], b[::n], ba[n:], ba[:n], ba[1:n], ba[::n])
     snakehead::bytes snk_u_13 = b.slice(n, std::int64_t{9223372036854775807});
@@ -217,14 +197,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<28>(snk_roots_, snk_u_18);
     snakehead::shadow::root<25>(snk_roots_, tmp_6);
     snakehead::shadow::root<29>(snk_roots_, tmp_7);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(s.find("a", n), s.find("b", 0, n), s.rfind("a", n), s.rfind("a", 0, n),
                      s.count("a", n), s.count("a", 0, n));
@@ -248,7 +220,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys = xs.slice(0, std::int64_t{9223372036854775807});
     snakehead::shadow::root<30>(snk_roots_, ys);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     ys.set_slice(n, nullptr, snakehead::list<snakehead::Int>{7});
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -270,7 +241,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<30>(snk_roots_, ys);
-    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     ba.set_slice(n, nullptr, snakehead::bytes(std::string_view("xy", 2)));
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -280,7 +250,6 @@ void bounds(snakehead::Int n)
     snakehead::shadow::safe_point();
     ba.erase_slice(nullptr, n);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(ba);
@@ -292,11 +261,10 @@ void attempt(snakehead::Int k, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"attempt", "int_huge_positions.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
     auto snk_held_3 = std::pair<snakehead::str, snakehead::str>{"abcab", "é漢字é漢"};
     auto& [s, t] = snk_held_3;
     snakehead::list<snakehead::Int> xs{1, 2, 3, 1};
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(n), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(n), snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, snakehead::bytes, snakehead::bytearray, snakehead::bytes,
               snakehead::bytearray, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
@@ -382,7 +350,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_3);
         snakehead::shadow::root<7>(snk_roots_, tmp_3);
-        snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 16) {
         // L72: print(bytearray([1, n]))
@@ -393,7 +360,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_4);
         snakehead::shadow::root<8>(snk_roots_, tmp_4);
-        snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 17) {
         // L74: print(bytes(n))
@@ -404,7 +370,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_5);
         snakehead::shadow::root<9>(snk_roots_, tmp_5);
-        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 18) {
         // L76: print(bytearray(n))
@@ -415,7 +380,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_6);
         snakehead::shadow::root<10>(snk_roots_, tmp_6);
-        snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 19) {
         // L78: print(chr(n))
@@ -426,7 +390,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_7);
         snakehead::shadow::root<11>(snk_roots_, tmp_7);
-        snakehead::shadow::unroot<11>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 20) {
         snakehead::print(s * n);
@@ -449,7 +412,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_8);
         snakehead::shadow::root<12>(snk_roots_, tmp_8);
-        snakehead::shadow::unroot<12>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 25) {
         snakehead::print(s.split_whitespace(n, true));
@@ -480,7 +442,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_9);
         snakehead::shadow::root<13>(snk_roots_, tmp_9);
-        snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 31) {
         // L102: print(b.split(b"b", n))
@@ -492,7 +453,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(tmp_10);
         snakehead::shadow::root<14>(snk_roots_, tmp_10);
-        snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 32) {
         snakehead::print(b.replace(snakehead::bytes(std::string_view("a", 1)),
@@ -585,7 +545,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::format(tmp_15));
         snakehead::shadow::root<17>(snk_roots_, tmp_15);
-        snakehead::shadow::unroot<17>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 46) {
         ba *= n;
@@ -602,7 +561,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::format(tmp_16));
         snakehead::shadow::root<18>(snk_roots_, tmp_16);
-        snakehead::shadow::unroot<18>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 48) {
         // L140: print(f"{1.5:{n}}")
@@ -613,7 +571,6 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::format(tmp_17));
         snakehead::shadow::root<19>(snk_roots_, tmp_17);
-        snakehead::shadow::unroot<19>(snk_roots_);
         snakehead::shadow::safe_point();
     }
 }
@@ -623,8 +580,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "int_huge_positions.py", 143};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, -1};
         snakehead::shadow::root<0>(snk_roots_, snk_held_5);
@@ -632,10 +588,7 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, sign);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(144);
-            // L145: bounds(big(sign))
-            snakehead::Int big_1 = ::snk::int_huge_positions::big(sign);
-            SNK_CHECK(145);
-            ::snk::int_huge_positions::bounds(big_1);
+            ::snk::int_huge_positions::bounds(::snk::int_huge_positions::big(sign));
             SNK_CHECK(145);
             for (std::int64_t k = 0; k < 49; ) {
                 snakehead::shadow::safe_point();
@@ -646,11 +599,8 @@ void main()
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
-                            // L148: attempt(k, big(sign))
-                            snakehead::Int big_2 = ::snk::int_huge_positions::big(sign);
-                            snakehead::shadow::root<2>(snk_roots_, big_2);
-                            SNK_CHECK(148);
-                            ::snk::int_huge_positions::attempt(snakehead::small(k), big_2);
+                            ::snk::int_huge_positions::attempt(snakehead::small(k),
+                                                               ::snk::int_huge_positions::big(sign));
                             SNK_CHECK(148);
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::IndexError, snakehead::OverflowError, snakehead::MemoryError>([&](snakehead::Exception* e) {
@@ -671,7 +621,6 @@ void rounds()
 {
     static constexpr snakehead::Function fn_{"rounds", "int_huge_positions.py", 156};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int n = ([]() noexcept { static constexpr snakehead::bigint::Constant<11074> k{&snakehead::bigint::Big::gc_type,
                                                                                               11074,
                                                                                               11074,
@@ -689,9 +638,8 @@ void empty_pops()
 {
     static constexpr snakehead::Function fn_{"empty_pops", "int_huge_positions.py", 164};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<snakehead::Int> xs;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::bytearray);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::bytearray);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::bytearray ba = snakehead::bytearray();
     snakehead::shadow::root<1>(snk_roots_, ba);
@@ -732,7 +680,6 @@ void snk_h_top()
     SNK_CHECK(153);
     snakehead::shadow::safe_point();
     ::snk::int_huge_positions::rounds();
-    SNK_CHECK(161);
     ::snk::int_huge_positions::empty_pops();
     SNK_CHECK(181);
 }

@@ -22,7 +22,6 @@ snakehead::str lambda_closure_0::operator()(std::pair<snakehead::Int, snakehead:
 {
     static constexpr snakehead::Function fn_{"<lambda>", "comprehension_enumerate.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return std::get<1>(t);
 }
 
@@ -32,7 +31,6 @@ snakehead::Int lambda_closure_1::operator()(std::pair<snakehead::Int, snakehead:
 {
     static constexpr snakehead::Function fn_{"<lambda>", "comprehension_enumerate.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return std::get<1>(t);
 }
 
@@ -43,11 +41,10 @@ void f()
 {
     static constexpr snakehead::Function fn_{"f", "comprehension_enumerate.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
     std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{9, 9};
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_5_9;
     std::int64_t snk_h_count5_21_5_9 = 0;
-    SNK_ROOTS(depth_.context(), std::pair<snakehead::Int, snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), std::pair<snakehead::Int, snakehead::Int>,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
@@ -85,7 +82,6 @@ void f()
         }
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> ys = snk_h_comp_5_9;
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(ys, p);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::safe_point();
@@ -108,13 +104,11 @@ void f()
             snk_h_count8_33_8_10 += 1;
             snk_h_comp_8_10.append(snakehead::str(snakehead::repr_text(snk_h_v_q_8_10)) + "!");
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_q_8_10);
-            snakehead::shadow::unroot<8>(snk_roots_);
         }
     }
     snakehead::print(snk_h_comp_8_10, q);
     snakehead::shadow::root<4>(snk_roots_, q);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_8_10);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L9: print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_9_15;
@@ -171,16 +165,12 @@ void f()
                                                                                             false);
     snakehead::shadow::root<18>(snk_roots_, tmp_1);
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_9_63);
-    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_9_15, snk_h_comp_9_39, tmp_1);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_9_15);
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_9_39);
     snakehead::shadow::root<18>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     // L10: print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int, snakehead::str>> snk_h_comp_10_10;
@@ -211,15 +201,12 @@ void f()
                     snk_h_comp_10_10.set(snk_h_v_p_10_10, snk_h_v_q_10_10);
                 }
             }
-            snakehead::shadow::unroot<22>(snk_roots_);
         }
     }
     snakehead::print(snk_h_comp_10_10, p, q);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<4>(snk_roots_, q);
     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_10_10);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     // L11: print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
     snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::Int>>> snk_h_comp_11_10;
@@ -285,13 +272,10 @@ void f()
             }
         }
         snk_h_comp_11_10.append(snk_h_comp_11_11);
-        snakehead::shadow::unroot<28>(snk_roots_);
     }
-    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::print(snk_h_comp_11_10, p);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<25>(snk_roots_, snk_h_comp_11_10);
-    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
     // L12: print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_12_14;
@@ -314,7 +298,6 @@ void f()
                                                                              lambda_closure_1{});
     snakehead::shadow::root<37>(snk_roots_, tmp_2);
     snakehead::shadow::root<34>(snk_roots_, snk_h_comp_12_14);
-    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     bool snk_h_comp_12_57 = false;
@@ -338,14 +321,11 @@ void f()
             } else {
                 snakehead::shadow::root<40>(snk_roots_, snk_h_v_p_12_57);
             }
-            snakehead::shadow::unroot<40>(snk_roots_);
         }
     }
     snakehead::print(tmp_2, snk_h_comp_12_57, p);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<37>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -354,7 +334,6 @@ SNK_SMALL snakehead::list<snakehead::Int> enumerate_lens()
 {
     static constexpr snakehead::Function fn_{"enumerate_lens", "comprehension_enumerate.py", 15};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
     return snakehead::list<snakehead::Int>{1, 2};
 }
 

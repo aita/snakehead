@@ -23,9 +23,8 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "print_surrogate_pieces.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str);
     snakehead::str tmp_1 = snakehead::chr(55296);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(9);
@@ -36,8 +35,6 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print_stderr("x", tmp_1, "y" + tmp_2);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print_with("-", "!\n", "a", "b");
     snakehead::shadow::safe_point();
@@ -47,7 +44,6 @@ SNK_SMALL void main()
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::print("ab", "c" + tmp_3);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

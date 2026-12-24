@@ -100,7 +100,6 @@ SNK_SMALL snakehead::Int pair(std::pair<snakehead::Int, snakehead::Int> t)
 {
     static constexpr snakehead::Function fn_{"pair", "optional_scalar_repr.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::own::add<1>(std::get<0>(t) * 10, std::get<1>(t));
 }
 
@@ -110,8 +109,7 @@ SNK_SMALL snakehead::str label(std::tuple<snakehead::str, snakehead::Int, double
 {
     static constexpr snakehead::Function fn_{"label", "optional_scalar_repr.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(t), decltype(sep));
+    SNK_ROOTS(snakehead::ctx(), decltype(t), decltype(sep));
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, sep);
     return std::get<0>(t) + sep + snakehead::to_str(std::get<1>(t)) + sep +
@@ -123,8 +121,7 @@ SNK_SMALL snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::I
 {
     static constexpr snakehead::Function fn_{"nested", "optional_scalar_repr.py", 30};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(t));
+    SNK_ROOTS(snakehead::ctx(), decltype(t));
     snakehead::shadow::root<0>(snk_roots_, t);
     return snakehead::str(snakehead::repr_text(t));
 }
@@ -134,8 +131,7 @@ void run()
 {
     static constexpr snakehead::Function fn_{"run", "optional_scalar_repr.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Span*, Span*, Span*, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), Span*, Span*, Span*, snakehead::str, snakehead::str);
     snakehead::print(snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
                                             std::monostate>{std::in_place_index<1>},
                                             std::variant<snakehead::Int,
@@ -183,21 +179,12 @@ void run()
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_39_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_39_4 = snk_h_print_arg0_39_4->str_();
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::str snk_h_print_text1_39_4 = snk_h_print_arg1_39_4->str_();
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str snk_h_print_text2_39_4 = snk_h_print_arg2_39_4->str_();
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_print_text0_39_4, snk_h_print_text1_39_4, snk_h_print_text2_39_4);
     snakehead::shadow::safe_point();
-    // L40: print(pair(), pair((3, 4)))
-    snakehead::Int pair_1 = ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int,
-                                                              snakehead::Int>{1, 2});
-    SNK_CHECK(40);
-    snakehead::Int pair_2 = ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int,
-                                                              snakehead::Int>{3, 4});
-    SNK_CHECK(40);
-    snakehead::print(pair_1, pair_2);
+    snakehead::print(::snk::optional_scalar_repr::pair(std::pair<snakehead::Int, snakehead::Int>{1, 2}),
+                     ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int, snakehead::Int>{3, 4}));
     snakehead::shadow::safe_point();
     // L41: print(label(), label(("y", 1, 2.0), "-"))
     snakehead::str label_1 = ::snk::optional_scalar_repr::label(std::tuple<snakehead::str,
@@ -211,7 +198,6 @@ void run()
     SNK_CHECK(41);
     snakehead::print(label_1, label_2);
     snakehead::shadow::root<3>(snk_roots_, label_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L42: print(nested(), nested(((0, 0), False)))
     snakehead::str nested_1 = ::snk::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
@@ -225,7 +211,6 @@ void run()
     SNK_CHECK(42);
     snakehead::print(nested_1, nested_2);
     snakehead::shadow::root<4>(snk_roots_, nested_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

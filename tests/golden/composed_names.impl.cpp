@@ -112,7 +112,6 @@ snakehead::Iterator<snakehead::Int>* Foo::gen()
 {
     static constexpr snakehead::Function fn_{"gen", "composed_names.py", 17};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
     return snakehead::make<::snk::composed_names::Foo_gen>(this);
 }
 
@@ -121,10 +120,9 @@ SNK_SMALL snakehead::str enum_case()
 {
     static constexpr snakehead::Function fn_{"enum_case", "composed_names.py", 22};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     std::int64_t Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     snakehead::shadow::root<0>(snk_roots_, Suit_str_1);
     SNK_CHECK(24);
@@ -137,12 +135,11 @@ snakehead::Int generator_case()
 {
     static constexpr snakehead::Function fn_{"generator_case", "composed_names.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     std::int64_t Foo_gen = 5;
     snakehead::Int total = snakehead::small(Foo_gen);
     snakehead::Int x;
     ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, ::snk::composed_names::Foo_gen*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, ::snk::composed_names::Foo_gen*);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, Foo_gen_1);
@@ -153,7 +150,6 @@ snakehead::Int generator_case()
         snakehead::shadow::root<0>(snk_roots_, total += x);
     }
     snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     return total;
@@ -164,16 +160,14 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "composed_names.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L36: print(enum_case())
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str enum_case_1 = ::snk::composed_names::enum_case();
     snakehead::shadow::root<0>(snk_roots_, enum_case_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(enum_case_1);
     snakehead::shadow::root<0>(snk_roots_, enum_case_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L37: print(generator_case())
     snakehead::Int generator_case_1 = ::snk::composed_names::generator_case();
@@ -187,7 +181,6 @@ SNK_SMALL snakehead::str Suit_str_(Suit self)
 {
     static constexpr snakehead::Function fn_{"Suit_str_", "composed_names.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "suit " + snakehead::str(enum_name_(self)).lower();
 }
 

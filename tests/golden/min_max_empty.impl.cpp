@@ -19,7 +19,6 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return -x;
 }
 
@@ -29,7 +28,6 @@ snakehead::str lambda_closure_1::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 21};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return snakehead::to_str(x);
 }
 
@@ -39,7 +37,6 @@ snakehead::Int lambda_closure_2::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::len(snk_h_key);
 }
 
@@ -50,7 +47,6 @@ std::pair<snakehead::str, snakehead::Int> lambda_closure_3::operator()(std::pair
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 25};
     SNK_FRAME(std::pair<snakehead::str, snakehead::Int>);
-    SNK_ENTER();
     return {std::get<1>(x), std::get<0>(x)};
 }
 
@@ -60,7 +56,6 @@ snakehead::Int lambda_closure_4::operator()(std::pair<snakehead::Int, snakehead:
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return std::get<0>(x);
 }
 
@@ -70,7 +65,6 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x;
 }
 
@@ -81,12 +75,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "min_max_empty.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<snakehead::Int> i;
     snakehead::list<double> f;
     snakehead::list<snakehead::str> s;
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> t;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<double>,
               snakehead::list<snakehead::str>, snakehead::list<std::pair<snakehead::Int,
               snakehead::str>>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, i);
@@ -168,7 +161,6 @@ void main()
                     snakehead::print(snk_u, snk_u_1, tmp_10);
                     snakehead::shadow::root<4>(snk_roots_, snk_u);
                     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-                    snakehead::shadow::unroot<5>(snk_roots_);
                 }
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {

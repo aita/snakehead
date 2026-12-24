@@ -2,16 +2,15 @@ snakehead-sourcemap 1
 file comp_nested.cppm comp_nested.py
 file comp_nested.impl.cpp comp_nested.py
 18 3 def size(xs: list[int]) -> int:
-23 4 return len(xs)
-f 19 24 3 size
-27 7 def main() -> None:
-35 9 [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-343 8 print(
-350 12 sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-652 11 print(
-659 15 size([1] if size([c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-1244 14 print(
-1245 15 size([1] if size([c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-f 28 1247 7 main
-1250 19 main()
-f 1251 1258 1 <module>
+22 4 return len(xs)
+f 19 23 3 size
+26 7 def main() -> None:
+33 9 [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
+324 8 print(
+330 12 sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
+615 11 print(
+621 15 size([1] if size([c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+1144 14 print(
+f 27 1147 7 main
+1150 19 main()
+f 1151 1158 1 <module>

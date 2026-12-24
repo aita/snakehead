@@ -4,19 +4,19 @@ file shift_constants.cppm shift_constants.py
 file shift_constants.impl.cpp shift_constants.py
 0 41 main()
 25 20 def hash32(x: int, n: int) -> int:
-31 21 return (x << n) & ((1 << 32) - 1)
-f 26 34 20 hash32
-37 24 def masked(x: int) -> int:
-42 25 return (x << 13) & M
-f 38 43 24 masked
-46 28 def main() -> None:
-51 29 print(M, MASK32, HIGH, LOW, FLAGS)
-52 30 print(P, Q, 3 ** 5, (-2) ** 63, (-1) ** 99, 0 ** 0, 7 ** 1)
-53 31 print(~5, 5 ^ 3, 12 & 10, 12 | 3, -16 >> 2, 1 >> 70, -1 >> 70, 3 << 61)
-54 32 print(LOW % -1, 7 % -1, -1 << 63, LOW >> 63)
-56 33 print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
-65 34 a = -1
-66 35 print(a << 63, (a * 2) << 62, a >> 63)
-68 36 k = 0
-69 37 print(k << 100, 5 & HIGH, (5 << 38) & HIGH)
-f 47 70 28 main
+30 21 return (x << n) & ((1 << 32) - 1)
+f 26 33 20 hash32
+36 24 def masked(x: int) -> int:
+40 25 return (x << 13) & M
+f 37 41 24 masked
+44 28 def main() -> None:
+48 29 print(M, MASK32, HIGH, LOW, FLAGS)
+49 30 print(P, Q, 3 ** 5, (-2) ** 63, (-1) ** 99, 0 ** 0, 7 ** 1)
+50 31 print(~5, 5 ^ 3, 12 & 10, 12 | 3, -16 >> 2, 1 >> 70, -1 >> 70, 3 << 61)
+51 32 print(LOW % -1, 7 % -1, -1 << 63, LOW >> 63)
+53 33 print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
+59 34 a = -1
+60 35 print(a << 63, (a * 2) << 62, a >> 63)
+62 36 k = 0
+63 37 print(k << 100, 5 & HIGH, (5 << 38) & HIGH)
+f 45 64 28 main

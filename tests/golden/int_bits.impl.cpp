@@ -24,7 +24,6 @@ SNK_SMALL snakehead::Int bits(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"bits", "int_bits.py", 9};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::int_bit_length(x);
 }
 
@@ -33,9 +32,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "int_bits.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, -1, 7, 8, -8, 255, 256,
                                                             std::int64_t{4611686018427387903},
@@ -55,12 +53,7 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(14);
-            // L15: print(x, bits(x), x.bit_length())
-            snakehead::Int bits_1 = ::snk::int_bits::bits(x);
-            snakehead::shadow::root<2>(snk_roots_, bits_1);
-            SNK_CHECK(15);
-            snakehead::print(x, bits_1, snakehead::int_bit_length(x));
-            snakehead::shadow::root<2>(snk_roots_, bits_1);
+            snakehead::print(x, ::snk::int_bits::bits(x), snakehead::int_bit_length(x));
             snakehead::shadow::root<1>(snk_roots_, x);
         }
     }
@@ -72,28 +65,28 @@ void main()
                                                                                               265,
                                                                                               265,
                                                                                               {565473185u, 415730276u, 700920087u, 385367215u, 1041107141u, 378585664u, 697726448u, 637061127u, 421571757u, 362348196u, 209989316u, 291736699u, 65771220u, 517697813u, 167962778u, 626025898u, 1037053821u, 515688301u, 465100156u, 561367505u, 551846009u, 792783689u, 50938149u, 373147271u, 217342810u, 321808972u, 693089527u, 221586392u, 655692995u, 519824798u, 114608329u, 93193580u, 325641302u, 402042137u, 214206229u, 628499641u, 353620069u, 195733928u, 865350687u, 97274514u, 819721092u, 510220829u, 61746622u, 368512780u, 615776516u, 354260145u, 879111043u, 1021313279u, 59388025u, 165858978u, 48432600u, 461878354u, 181937457u, 148088183u, 507919455u, 365362836u, 586689090u, 296307401u, 1038237516u, 897501964u, 1017879754u, 286597036u, 893601744u, 145002808u, 1058986612u, 288526890u, 676476780u, 380861798u, 606806144u, 369754019u, 965016416u, 919210882u, 371625281u, 73888104u, 778380817u, 67017833u, 411356874u, 138442599u, 426714921u, 301729856u, 94241787u, 178626704u, 437146737u, 981905875u, 1036312660u, 910116169u, 525171467u, 1006327148u, 285236030u, 679169441u, 473165258u, 691900370u, 297926727u, 882302303u, 684763504u, 768408798u, 362329250u, 370757244u, 997795995u, 342419309u, 944048947u, 15894005u, 941658329u, 265859608u, 589638987u, 691629938u, 920872131u, 116427724u, 426720378u, 23102259u, 611802425u, 992358239u, 626440822u, 824699089u, 1066784734u, 564935999u, 27743079u, 1036776210u, 517576793u, 335470018u, 1064562206u, 66311151u, 925819218u, 999320572u, 115128301u, 450446852u, 345048198u, 367606369u, 117359467u, 321922917u, 1056099134u, 470187125u, 199286397u, 818404295u, 151669196u, 811137576u, 740806987u, 190198870u, 169490544u, 430902849u, 1011037458u, 984847835u, 123205814u, 594078904u, 939206209u, 30401226u, 259402337u, 1058440685u, 946071056u, 99338921u, 213829445u, 918102536u, 888316780u, 447779755u, 737104504u, 804039634u, 925204728u, 376839326u, 772194103u, 595256576u, 343277753u, 239053019u, 389151489u, 972794064u, 165418302u, 139507143u, 972329417u, 550171881u, 793857605u, 708043157u, 287773178u, 457270208u, 918778120u, 287619845u, 974758977u, 279285475u, 866711718u, 556688813u, 269648454u, 1068665958u, 162426876u, 397873710u, 994293467u, 12836058u, 51828286u, 816703325u, 249597711u, 494643263u, 971590247u, 214197045u, 226970258u, 577557930u, 760993996u, 249769861u, 428371184u, 148735538u, 219042438u, 664118364u, 646434121u, 392591739u, 589369432u, 1056479319u, 932085941u, 1056148226u, 303740805u, 503369364u, 890188356u, 529026505u, 59892331u, 705127200u, 380548615u, 48071440u, 370037844u, 166866059u, 505453256u, 876758804u, 277641637u, 163007124u, 994221213u, 1027502038u, 832526729u, 47959122u, 777569066u, 868755618u, 859465837u, 679484513u, 546970803u, 620237992u, 505559697u, 18891970u, 1067932475u, 344773672u, 193652131u, 349176159u, 802513452u, 699900757u, 17351710u, 430259570u, 54640947u, 140989964u, 103409566u, 371284714u, 493274597u, 407222473u, 868046739u, 118143740u, 481850365u, 240296205u, 739236422u, 148372669u, 627057328u, 80836616u, 761545812u, 493395170u, 1056642368u, 988012769u, 475664748u, 717317275u, 584223428u, 130179190u, 666074049u, 695355317u, 937101227u, 107486707u, 28u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::shadow::root<3>(snk_roots_, big);
+    snakehead::shadow::root<2>(snk_roots_, big);
     snakehead::shadow::safe_point();
     // L18: print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
     snakehead::Int snk_u = snakehead::int_bit_length(big);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::Int isqrt_1 = ::snk::math::isqrt(big);
-    snakehead::shadow::root<5>(snk_roots_, isqrt_1);
+    snakehead::shadow::root<4>(snk_roots_, isqrt_1);
     SNK_CHECK(18);
     snakehead::Int isqrt_2 = ::snk::math::isqrt(big * big);
-    snakehead::shadow::root<6>(snk_roots_, isqrt_2);
+    snakehead::shadow::root<5>(snk_roots_, isqrt_2);
     SNK_CHECK(18);
     bool snk_u_1 = isqrt_2 == big;
     snakehead::Int isqrt_3 = ::snk::math::isqrt(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                    3,
                                                                                                                    3,
                                                                                                                    {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<7>(snk_roots_, isqrt_3);
+    snakehead::shadow::root<6>(snk_roots_, isqrt_3);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, isqrt_1 % 1000003, snk_u_1, isqrt_3);
-    snakehead::shadow::root<7>(snk_roots_, isqrt_3);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, isqrt_3);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::int_bits::HUGE_,
                      snakehead::floordiv(::snk::int_bits::HUGE_, snakehead::Int(7)),

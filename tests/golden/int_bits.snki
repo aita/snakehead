@@ -1,8 +1,8 @@
 snakehead-interface 1
 module int_bits (int_bits.py)
 imports math
-def bits(x: int) -> int: may raise RecursionError; noalloc; escapes x
-def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, ZeroDivisionError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def bits(x: int) -> int: noalloc; escapes x
+def main() -> None: may raise KeyboardInterrupt, ValueError, ZeroDivisionError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, ZeroDivisionError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, ZeroDivisionError, RecursionError; may allocate
 cpp-interface c58060c3da5686e7320fee5f838be3e2

@@ -2,41 +2,41 @@ snakehead-sourcemap 1
 file exception_text_deep.cppm exception_text_deep.py
 file exception_text_deep.impl.cpp exception_text_deep.py
 22 7 def nest(k: int) -> ValueError:
-30 8 e = ValueError("x")
-35 9 for _ in range(k):
-59 10 e = ValueError(e)
-67 9 for _ in range(k):
-71 10 e = ValueError(e)
-77 11 return e
-f 23 78 7 nest
-81 14 def nd(k: int) -> ValueError:
-90 15 e = ValueError("x")
-96 16 for _ in range(k):
-120 17 d: dict[str, Any] = {"a": e}
-124 18 e = ValueError(d, 2)
-133 16 for _ in range(k):
-137 17 d: dict[str, Any] = {"a": e}
-141 18 e = ValueError(d, 2)
-148 19 return e
-f 82 149 14 nd
-152 22 for k in [10, 150, 400, 900, 1300]:
-170 23 a, b = nest(k), nd(min(k, 600))
-183 24 try:
-185 25 print(k, len(repr(a)), len(str(a)))
-188 26 print(len(repr(b)), len(str(b)))
-l 184 190
-192 28 print(k, "rec")
-l 191 193
-194 24 try:
-197 29 for k in [60000]:
-206 30 for w in range(2):
-214 31 try:
-217 32 if w == 0:
-219 33 print(len(repr(nest(k))))
-227 35 print(len(repr(nd(k))))
-l 215 234
-236 37 print("rec")
-l 235 237
-238 31 try:
-f 153 243 1 <module>
-246 22 for k in [10, 150, 400, 900, 1300]:
+29 8 e = ValueError("x")
+34 9 for _ in range(k):
+57 10 e = ValueError(e)
+65 9 for _ in range(k):
+69 10 e = ValueError(e)
+75 11 return e
+f 23 76 7 nest
+79 14 def nd(k: int) -> ValueError:
+87 15 e = ValueError("x")
+93 16 for _ in range(k):
+116 17 d: dict[str, Any] = {"a": e}
+120 18 e = ValueError(d, 2)
+128 16 for _ in range(k):
+132 17 d: dict[str, Any] = {"a": e}
+136 18 e = ValueError(d, 2)
+142 19 return e
+f 80 143 14 nd
+146 22 for k in [10, 150, 400, 900, 1300]:
+164 23 a, b = nest(k), nd(min(k, 600))
+177 24 try:
+179 25 print(k, len(repr(a)), len(str(a)))
+182 26 print(len(repr(b)), len(str(b)))
+l 178 184
+186 28 print(k, "rec")
+l 185 187
+188 24 try:
+191 29 for k in [60000]:
+200 30 for w in range(2):
+208 31 try:
+211 32 if w == 0:
+213 33 print(len(repr(nest(k))))
+221 35 print(len(repr(nd(k))))
+l 209 228
+230 37 print("rec")
+l 229 231
+232 31 try:
+f 147 237 1 <module>
+240 22 for k in [10, 150, 400, 900, 1300]:

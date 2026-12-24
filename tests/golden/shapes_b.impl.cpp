@@ -21,7 +21,6 @@ SNK_SMALL void Square::init_(snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "shapes_b.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->side = snakehead::stored<snakehead::Int>(this, side);
 }
 
@@ -30,7 +29,6 @@ SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "shapes_b.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return side * side;
 }
 
@@ -56,7 +54,6 @@ SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s)
 {
     static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "shape #" + snakehead::to_str(::snk::shapes_a::count);
 }
 

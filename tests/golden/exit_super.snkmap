@@ -52,50 +52,50 @@ f 233 237 66 __enter__
 246 75 print("Typed", b)
 f 241 249 69 __exit__
 261 86 def close(self) -> None:
-267 87 super().__exit__(None, None, None)
-271 88 super().__exit__(ValueError, ValueError(5), made("tb"))
-f 262 280 86 close
-297 92 def close(self) -> bool:
-302 93 super().__exit__(None, None, None)
-306 94 return super().__exit__(KeyError, KeyError(6), None)
-f 298 312 92 close
-331 78 def made(text: str) -> TracebackType | None:
-336 79 print("made", text)
-337 80 return None
-f 332 338 78 made
-341 97 def f(m: A, e: Exception | None) -> None:
-349 98 try:
-352 99 with m:
-354 100 if e is not None:
-356 101 raise e
-l 352 358
-359 99 with m:
-l 350 360
-362 103 print("out", x)
-l 361 364
-365 98 try:
-f 342 366 97 f
-369 106 def g(m: C) -> None:
-376 107 try:
+266 87 super().__exit__(None, None, None)
+270 88 super().__exit__(ValueError, ValueError(5), made("tb"))
+f 262 277 86 close
+294 92 def close(self) -> bool:
+298 93 super().__exit__(None, None, None)
+302 94 return super().__exit__(KeyError, KeyError(6), None)
+f 295 308 92 close
+327 78 def made(text: str) -> TracebackType | None:
+331 79 print("made", text)
+332 80 return None
+f 328 333 78 made
+336 97 def f(m: A, e: Exception | None) -> None:
+344 98 try:
+347 99 with m:
+349 100 if e is not None:
+351 101 raise e
+l 347 353
+354 99 with m:
+l 345 355
+357 103 print("out", x)
+l 356 359
+360 98 try:
+f 337 361 97 f
+364 106 def g(m: C) -> None:
+370 107 try:
+373 108 with m:
+376 109 raise ValueError(3)
+l 373 378
 379 108 with m:
-382 109 raise ValueError(3)
-l 379 384
-385 108 with m:
-l 377 386
-388 111 print("out", x)
-l 387 390
-391 107 try:
-f 370 392 106 g
-395 114 g(C())
-416 115 g(F())
-419 116 ms: list[A] = [A(), B(), D(), E()]
-423 117 for m in ms:
-432 118 f(m, None)
-434 119 f(m, ValueError(1))
-437 120 f(m, KeyError(2))
-442 121 Closing().close()
-446 122 print(ClosingObjects().close())
-451 123 with Closing():
-l 455 456
-f 396 459 1 <module>
-462 114 g(C())
+l 371 380
+382 111 print("out", x)
+l 381 384
+385 107 try:
+f 365 386 106 g
+389 114 g(C())
+410 115 g(F())
+413 116 ms: list[A] = [A(), B(), D(), E()]
+417 117 for m in ms:
+426 118 f(m, None)
+428 119 f(m, ValueError(1))
+431 120 f(m, KeyError(2))
+436 121 Closing().close()
+440 122 print(ClosingObjects().close())
+445 123 with Closing():
+l 449 450
+f 390 453 1 <module>
+456 114 g(C())

@@ -53,7 +53,6 @@ SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x)
 {
     static constexpr snakehead::Function fn_{"fixed", "int_text_noraise.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return snakehead::format(n, " ", b, " ", x) + snakehead::to_str(snakehead::Int(5));
 }
 
@@ -63,8 +62,7 @@ SNK_SMALL snakehead::str ranged(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"ranged", "int_text_noraise.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     if ((-std::int64_t{9223372036854775807} - 1) <= n && n < ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                 3,
@@ -72,7 +70,6 @@ SNK_SMALL snakehead::str ranged(snakehead::Int n)
                                                                                                                                 {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())) {
         return snakehead::to_str(n);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return "big";
 }
@@ -83,9 +80,8 @@ snakehead::str caught(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"caught", "int_text_noraise.py", 25};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -97,7 +93,6 @@ snakehead::str caught(snakehead::Int n)
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, result = "too long");
         })));
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -109,8 +104,7 @@ snakehead::Int counted(std::int64_t k)
 {
     static constexpr snakehead::Function fn_{"counted", "int_text_noraise.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<D>, snakehead::Int, D*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<D>, snakehead::Int, D*);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<0>(snk_roots_, d_obj);
     snakehead::Int t = 0;
@@ -127,7 +121,6 @@ snakehead::Int counted(std::int64_t k)
     snakehead::shadow::safe_point();
     snakehead::list<std::int64_t> snk_h_print_arg1_38_4{k};
     snakehead::str snk_h_print_text0_38_4 = snk_h_print_arg0_38_4->str_();
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
     snakehead::shadow::safe_point();
     return t;
@@ -139,8 +132,7 @@ void bounded(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::st
 {
     static constexpr snakehead::Function fn_{"bounded", "int_text_noraise.py", 53};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(xs), decltype(s), snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(xs), decltype(s), snakehead::Int,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, xs);
@@ -150,7 +142,6 @@ void bounded(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::st
                      snakehead::format(snakehead::format_int(n, "#x")).slice(0, 5), xs.count(1),
                      s.find("b"));
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t snk_h_count55_16 = 1;
     for (snakehead::Int snk_h_counted55_16 : xs) {

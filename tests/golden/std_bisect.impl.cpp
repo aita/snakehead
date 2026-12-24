@@ -23,8 +23,7 @@ SNK_SMALL snakehead::str grade(snakehead::Int score)
 {
     static constexpr snakehead::Function fn_{"grade", "std_bisect.py", 7};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int i = ::snk::bisect::bisect<snakehead::Int>(snakehead::list<snakehead::Int>{60, 70, 80, 90},
                                                              score, 0, std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>});
@@ -39,9 +38,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_bisect.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 2, 2, 3, 5, 8};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::list<snakehead::Int>,
@@ -112,7 +110,6 @@ void main()
     snakehead::Int bisect_right_4 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 2, 5,
                                                                                 std::variant<snakehead::Int,
                                                                                 std::monostate>{std::in_place_index<0>, 2});
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(18);
     snakehead::print(bisect_left_4, bisect_right_4);
     snakehead::shadow::root<8>(snk_roots_, bisect_left_4);
@@ -135,7 +132,6 @@ void main()
     }
     snakehead::print(snk_h_comp_19_10);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_19_10);
-    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ys;
     snakehead::shadow::root<12>(snk_roots_, ys);
@@ -162,7 +158,6 @@ void main()
     SNK_CHECK(25);
     snakehead::print(ys);
     snakehead::shadow::root<12>(snk_roots_, ys);
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"apple", "fig", "kiwi"};
     snakehead::shadow::root<15>(snk_roots_, words);
@@ -182,7 +177,6 @@ void main()
     snakehead::print(words, bisect_left_5, bisect_right_5);
     snakehead::shadow::root<16>(snk_roots_, bisect_left_5);
     snakehead::shadow::root<15>(snk_roots_, words);
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{0.5, 1.5, 2.5};
     snakehead::shadow::root<17>(snk_roots_, fs);
@@ -195,7 +189,6 @@ void main()
     snakehead::Int bisect_right_6 = ::snk::bisect::bisect_right<double>(fs, -0.0, 0,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(31);
     snakehead::print(bisect_left_6, bisect_right_6);
     snakehead::shadow::root<18>(snk_roots_, bisect_left_6);
@@ -222,7 +215,6 @@ void main()
                                                                                                            0,
                                                                                                            std::variant<snakehead::Int,
                                                                                                            std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(33);
     snakehead::print(bisect_left_7, bisect_right_7);
     snakehead::shadow::root<20>(snk_roots_, bisect_left_7);

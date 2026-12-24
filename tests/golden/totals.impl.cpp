@@ -22,7 +22,6 @@ SNK_SMALL void Tally::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "totals.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     added = 0;
 }
@@ -32,8 +31,7 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"add_all", "totals.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     for (snakehead::Int x : xs) {
         snakehead::shadow::root<1>(snk_roots_, x);
@@ -44,7 +42,6 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
         SNK_CHECK(12);
         added += x;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     // L14: return total()
     std::int64_t total_1 = snakehead::host_call(counter::total);
     SNK_CHECK(14);

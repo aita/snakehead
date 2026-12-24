@@ -6,34 +6,34 @@ file identity.cppm identity.py
 file identity.impl.cpp identity.py
 0 48 main()
 21 7 def __init__(self, name: str) -> None:
-26 8 self.name = name
-27 9 self.parent: Node | None = None
-f 22 28 7 __init__
-31 11 def __eq__(self, other: object) -> bool:
-37 12 print("eq called")
-38 13 return isinstance(other, Node) and other.name == self.name
-f 32 39 11 __eq__
-68 20 def root_of(n: Node) -> Node:
-73 21 while n.parent is not None:
-76 22 n = n.parent
-79 23 return n
-f 69 80 20 root_of
-83 26 def main() -> None:
-94 27 a = Node("a")
-97 28 b = Node("a")
-100 29 leaf = Leaf("x")
-103 30 leaf.parent = a
-105 31 print(a is b, a is not b, a == b)
-116 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-125 33 base: Node = leaf
-127 34 print(base is leaf, leaf is base, leaf is not a)
-133 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-141 36 seen: list[Node] = [a, b]
-144 37 print([n.name for n in seen if n is b])
-159 38 same = seen[0] is a
-162 39 print(same)
-164 41 p = Node("p")
-168 42 q = p
-170 43 r = Leaf("r")
-175 44 print(p is q, p is r, r is not q)
-f 84 183 26 main
+25 8 self.name = name
+26 9 self.parent: Node | None = None
+f 22 27 7 __init__
+30 11 def __eq__(self, other: object) -> bool:
+36 12 print("eq called")
+37 13 return isinstance(other, Node) and other.name == self.name
+f 31 38 11 __eq__
+67 20 def root_of(n: Node) -> Node:
+71 21 while n.parent is not None:
+74 22 n = n.parent
+77 23 return n
+f 68 78 20 root_of
+81 26 def main() -> None:
+91 27 a = Node("a")
+93 28 b = Node("a")
+95 29 leaf = Leaf("x")
+97 30 leaf.parent = a
+99 31 print(a is b, a is not b, a == b)
+110 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+119 33 base: Node = leaf
+121 34 print(base is leaf, leaf is base, leaf is not a)
+127 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+134 36 seen: list[Node] = [a, b]
+137 37 print([n.name for n in seen if n is b])
+150 38 same = seen[0] is a
+151 39 print(same)
+153 41 p = Node("p")
+156 42 q = p
+158 43 r = Leaf("r")
+162 44 print(p is q, p is r, r is not q)
+f 82 167 26 main

@@ -21,7 +21,6 @@ void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 113};
     SNK_FRAME(void);
-    SNK_ENTER();
     cb = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, lambda_closure_18{});
 }
 
@@ -42,7 +41,6 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
@@ -63,7 +61,6 @@ snakehead::Int lambda_closure_18::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 114};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return 0;
 }
 
@@ -71,7 +68,6 @@ snakehead::Int g_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"g", "closure_forward_reference.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L6: return x
     snakehead::Int tmp_1 = snakehead::free_var(x->value, snk_h_bound_x->value, "x");
     SNK_CHECK(6);
@@ -89,18 +85,16 @@ snakehead::Int outer()
 {
     static constexpr snakehead::Function fn_{"outer", "closure_forward_reference.py", 4};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_x = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> g = g_closure_0{x, snk_h_bound_x};
     x->value = 5;
     snk_h_bound_x->value = true;
     // L9: return g()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, g);
     snakehead::Int result_1 = g();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     return result_1;
@@ -110,7 +104,6 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L17: base + y)
     snakehead::Int tmp_1 = base->value;
     snakehead::Int tmp_2 = snakehead::free_var(y->value, snk_h_bound_y->value, "y");
@@ -130,12 +123,11 @@ snakehead::Int outer2()
 {
     static constexpr snakehead::Function fn_{"outer2", "closure_forward_reference.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* base = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* y = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_y = snakehead::make<snakehead::Cell<bool>>();
     base->value = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, base);
@@ -148,15 +140,11 @@ snakehead::Int outer2()
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     snakehead::shadow::root<3>(snk_roots_, fs);
     fs.append(lambda_closure_1{y, snk_h_bound_y, base});
-    snakehead::shadow::unroot<0>(snk_roots_);
     y->value = 10;
-    snakehead::shadow::unroot<1>(snk_roots_);
     snk_h_bound_y->value = true;
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L19: return fs[0]()
     snakehead::Int result_1 = fs[0]();
     snakehead::shadow::root<4>(snk_roots_, result_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return result_1;
@@ -166,9 +154,8 @@ snakehead::Int a_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"a", "closure_forward_reference.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L24: return b()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::fn<snakehead::Int()> tmp_1 = snakehead::free_var(b->value, snk_h_bound_b->value,
                                                                 "b");
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -176,7 +163,6 @@ snakehead::Int a_closure_2::operator()()
     snakehead::shadow::safe_point();
     snakehead::Int result_1 = tmp_1();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     return result_1;
@@ -192,7 +178,6 @@ snakehead::Int b_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"b", "closure_forward_reference.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L27: return w
     snakehead::Int tmp_1 = snakehead::free_var(w->value, snk_h_bound_w->value, "w");
     SNK_CHECK(27);
@@ -210,7 +195,6 @@ snakehead::Int outer4()
 {
     static constexpr snakehead::Function fn_{"outer4", "closure_forward_reference.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int()>>* b = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int()>>>();
     snakehead::Cell<bool>* snk_h_bound_b = snakehead::make<snakehead::Cell<bool>>();
     snakehead::Cell<snakehead::Int>* w = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -221,11 +205,10 @@ snakehead::Int outer4()
     w->value = 7;
     snk_h_bound_w->value = true;
     // L30: return a()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::Int result_1 = a();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     return result_1;
@@ -235,7 +218,6 @@ snakehead::Int lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L37: k + m + base)
     snakehead::Int tmp_1 = k->value;
     snakehead::Int tmp_2 = snakehead::free_var(m->value, snk_h_bound_m->value, "m");
@@ -256,13 +238,12 @@ snakehead::Int outer5()
 {
     static constexpr snakehead::Function fn_{"outer5", "closure_forward_reference.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_m = snakehead::make<snakehead::Cell<bool>>();
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     std::int64_t base = 1;
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -274,11 +255,8 @@ snakehead::Int outer5()
         k->value = snakehead::stored<snakehead::Int>(k, k_value);
         fs.append(lambda_closure_4{base, m, snk_h_bound_m, k});
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     m->value = 100;
-    snakehead::shadow::unroot<1>(snk_roots_);
     snk_h_bound_m->value = true;
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L39: return fs[0]() + fs[2]()
     snakehead::Int result_1 = fs[0]();
     snakehead::shadow::root<4>(snk_roots_, result_1);
@@ -286,7 +264,6 @@ snakehead::Int outer5()
     snakehead::shadow::safe_point();
     snakehead::Int result_2 = fs[2]();
     snakehead::shadow::root<5>(snk_roots_, result_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return result_1 + result_2;
@@ -296,9 +273,8 @@ snakehead::str greet_closure_5::operator()()
 {
     static constexpr snakehead::Function fn_{"greet", "closure_forward_reference.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L44: return prefix + name
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str);
     snakehead::str tmp_1 = snakehead::free_var(prefix->value, snk_h_bound_prefix->value, "prefix");
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(44);
@@ -323,7 +299,6 @@ snakehead::str annotated()
 {
     static constexpr snakehead::Function fn_{"annotated", "closure_forward_reference.py", 42};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Cell<snakehead::str>* name = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<bool>* snk_h_bound_name = snakehead::make<snakehead::Cell<bool>>();
     snakehead::Cell<snakehead::str>* prefix = snakehead::make<snakehead::Cell<snakehead::str>>();
@@ -335,11 +310,10 @@ snakehead::str annotated()
     name->value = snakehead::stored<snakehead::str>(name, "world");
     snk_h_bound_name->value = true;
     // L48: return greet()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::str()>, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::str()>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, greet);
     snakehead::str result_1 = greet();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     return result_1;
@@ -425,7 +399,6 @@ snakehead::Int inner_fn_closure_8::operator()()
 {
     static constexpr snakehead::Function fn_{"inner_fn", "closure_forward_reference.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L64: return limit * 2
     snakehead::Int tmp_1 = snakehead::free_var(limit->value, snk_h_bound_limit->value, "limit");
     SNK_CHECK(64);
@@ -442,14 +415,12 @@ snakehead::Int outer_fn_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"outer_fn", "closure_forward_reference.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::fn<snakehead::Int()> inner_fn = inner_fn_closure_8{limit, snk_h_bound_limit};
     // L66: return inner_fn() + 1
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, inner_fn);
     snakehead::Int result_1 = inner_fn();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     return result_1 + 1;
@@ -466,18 +437,16 @@ snakehead::Int nested_levels()
 {
     static constexpr snakehead::Function fn_{"nested_levels", "closure_forward_reference.py", 61};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* limit = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_limit = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> outer_fn = outer_fn_closure_9{limit, snk_h_bound_limit};
     limit->value = 20;
     snk_h_bound_limit->value = true;
     // L69: return outer_fn()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, outer_fn);
     snakehead::Int result_1 = outer_fn();
     snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     return result_1;
@@ -487,7 +456,6 @@ snakehead::Int get_closure_10::operator()()
 {
     static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 73};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L74: return v
     snakehead::Int tmp_1 = snakehead::free_var(v->value, snk_h_bound_v->value, "v");
     SNK_CHECK(74);
@@ -505,14 +473,13 @@ snakehead::Int rebound()
 {
     static constexpr snakehead::Function fn_{"rebound", "closure_forward_reference.py", 72};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* v = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_v = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> get = get_closure_10{v, snk_h_bound_v};
     v->value = 1;
     snk_h_bound_v->value = true;
     // L77: first = get()
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_v);
@@ -524,13 +491,10 @@ snakehead::Int rebound()
     snakehead::Int first = result_1;
     snakehead::shadow::root<4>(snk_roots_, first);
     v->value = 2;
-    snakehead::shadow::unroot<0>(snk_roots_);
     snk_h_bound_v->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L79: return first * 10 + get()
     snakehead::Int result_2 = get();
     snakehead::shadow::root<5>(snk_roots_, result_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     return snakehead::own::add<1>(first * 10, result_2);
@@ -540,7 +504,6 @@ snakehead::Int g_closure_11::operator()()
 {
     static constexpr snakehead::Function fn_{"g", "closure_forward_reference.py", 83};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L84: return x
     snakehead::Int tmp_1 = snakehead::free_var(x->value, snk_h_bound_x->value, "x");
     SNK_CHECK(84);
@@ -557,7 +520,6 @@ snakehead::Int h_closure_12::operator()()
 {
     static constexpr snakehead::Function fn_{"h", "closure_forward_reference.py", 86};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L87: return x
     snakehead::Int tmp_1 = snakehead::free_var(x->value, snk_h_bound_x->value, "x");
     SNK_CHECK(87);
@@ -575,14 +537,13 @@ snakehead::str two_closures()
 {
     static constexpr snakehead::Function fn_{"two_closures", "closure_forward_reference.py", 82};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_x = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> g = g_closure_11{x, snk_h_bound_x};
     snakehead::fn<snakehead::Int()> h = h_closure_12{x, snk_h_bound_x};
     snakehead::Int r;
     snakehead::str before;
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>, snakehead::Int,
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -612,18 +573,14 @@ snakehead::str two_closures()
         }));
     SNK_PASS
     x->value = 5;
-    snakehead::shadow::unroot<0>(snk_roots_);
     snk_h_bound_x->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L96: return before + " / " + str(g() + h())
     snakehead::Int result_2 = g();
     snakehead::shadow::root<7>(snk_roots_, result_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     snakehead::Int result_3 = h();
     snakehead::shadow::root<8>(snk_roots_, result_3);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     return before + " / " + snakehead::to_str(result_2 + result_3);
@@ -633,7 +590,6 @@ snakehead::Int lambda_closure_13::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 103};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L103: k + m)
     snakehead::Int tmp_1 = k->value;
     snakehead::Int tmp_2 = snakehead::free_var(m->value, snk_h_bound_m->value, "m");
@@ -653,7 +609,6 @@ snakehead::str called_in_loop()
 {
     static constexpr snakehead::Function fn_{"called_in_loop", "closure_forward_reference.py", 99};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     std::uint64_t out_room = 0;
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -661,7 +616,7 @@ snakehead::str called_in_loop()
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     out_room = 0;
     snakehead::str out_ = "";
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,
               snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -697,15 +652,11 @@ snakehead::str called_in_loop()
             SNK_PASS
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     m->value = 100;
-    snakehead::shadow::unroot<1>(snk_roots_);
     snk_h_bound_m->value = true;
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L109: return out + str(fs[0]())
     snakehead::Int result_2 = fs[0]();
     snakehead::shadow::root<6>(snk_roots_, result_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     return out_ + snakehead::to_str(result_2);
@@ -715,7 +666,6 @@ snakehead::Int early_closure_14::operator()()
 {
     static constexpr snakehead::Function fn_{"early", "closure_forward_reference.py", 121};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L122: return late
     snakehead::Int tmp_1 = snakehead::free_var(late->value, snk_h_bound_late->value, "late");
     SNK_CHECK(122);
@@ -733,13 +683,12 @@ snakehead::str via_global()
 {
     static constexpr snakehead::Function fn_{"via_global", "closure_forward_reference.py", 120};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* late = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_late = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> early = early_closure_14{late, snk_h_bound_late};
     ::snk::closure_forward_reference::saved.append(early);
     snakehead::str msg = "";
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, late);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_late);
@@ -757,9 +706,7 @@ snakehead::str via_global()
         }));
     SNK_PASS
     late->value = 7;
-    snakehead::shadow::unroot<0>(snk_roots_);
     snk_h_bound_late->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L131: return msg + " / " + str(saved[0]())
     snakehead::Int result_1 = ::snk::closure_forward_reference::saved[0]();
     snakehead::shadow::root<3>(snk_roots_, result_1);
@@ -772,7 +719,6 @@ snakehead::Int lambda_closure_15::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 136};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L136: val
     snakehead::Int tmp_1 = snakehead::free_var(val->value, snk_h_bound_val->value, "val");
     SNK_CHECK(136);
@@ -790,10 +736,9 @@ snakehead::str via_attribute()
 {
     static constexpr snakehead::Function fn_{"via_attribute", "closure_forward_reference.py", 134};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* val = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_val = snakehead::make<snakehead::Cell<bool>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::stack<Holder>, Holder*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, val);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_val);
@@ -819,12 +764,9 @@ snakehead::str via_attribute()
         }));
     SNK_PASS
     val->value = 3;
-    snakehead::shadow::unroot<0>(snk_roots_);
     snk_h_bound_val->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L143: return msg + " / " + str(obj.cb())
     snakehead::Int result_1 = obj->cb();
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(143);
     return msg + " / " + snakehead::to_str(result_1);
 }
@@ -833,7 +775,6 @@ snakehead::Int get_closure_16::operator()()
 {
     static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 147};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L148: return nothing_yet
     snakehead::Int tmp_1 = snakehead::free_var(nothing_yet->value, snk_h_bound_nothing_yet->value,
                                                "nothing_yet");
@@ -853,12 +794,11 @@ snakehead::Int uncaught_message()
     static constexpr snakehead::Function fn_{"uncaught_message", "closure_forward_reference.py",
                                              146};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* nothing_yet = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_nothing_yet = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> get = get_closure_16{nothing_yet, snk_h_bound_nothing_yet};
     snakehead::Int out_ = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, nothing_yet);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_nothing_yet);
@@ -882,13 +822,10 @@ snakehead::Int uncaught_message()
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     nothing_yet->value = 1;
-    snakehead::shadow::unroot<0>(snk_roots_);
     snk_h_bound_nothing_yet->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L156: return out + get()
     snakehead::Int result_2 = get();
     snakehead::shadow::root<5>(snk_roots_, result_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(156);
     snakehead::shadow::safe_point();
     return out_ + result_2;
@@ -898,7 +835,6 @@ snakehead::Int peek_closure_17::operator()()
 {
     static constexpr snakehead::Function fn_{"peek", "closure_forward_reference.py", 165};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L166: if node is not None:
     //           return node.value
     Node* tmp_1 = snakehead::free_var(node->value, snk_h_bound_node->value, "node");
@@ -925,12 +861,11 @@ snakehead::str narrowed()
 {
     static constexpr snakehead::Function fn_{"narrowed", "closure_forward_reference.py", 164};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Cell<Node*>* node = snakehead::make<snakehead::Cell<Node*>>();
     snakehead::Cell<bool>* snk_h_bound_node = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> peek = peek_closure_17{node, snk_h_bound_node};
     snakehead::str out_ = "";
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<Node*>*, snakehead::Cell<bool>*,
               snakehead::fn<snakehead::Int()>, snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_node);
@@ -954,18 +889,11 @@ snakehead::str narrowed()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L175: node: Node | None = Node(8)
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 8);
-    SNK_CHECK(175);
-    node->value = snakehead::stored<Node*>(node, node_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(175);
+    node->value = snakehead::stored<Node*>(node, snakehead::init(snakehead::make<Node>(), 8));
     snk_h_bound_node->value = true;
-    snakehead::shadow::unroot<1>(snk_roots_);
     // L176: return out + " " + str(peek())
     snakehead::Int result_2 = peek();
     snakehead::shadow::root<5>(snk_roots_, result_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(176);
     snakehead::shadow::safe_point();
     return out_ + " " + snakehead::to_str(result_2);

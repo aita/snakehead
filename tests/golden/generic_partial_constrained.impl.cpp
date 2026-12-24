@@ -118,14 +118,10 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, closed_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L66: print(keep(1, [2, 3]), keep(2.5, ("q",)))
-    snakehead::list<snakehead::Int> keep_1 = ::snk::generic_partial_constrained::keep<snakehead::Int, snakehead::list<snakehead::Int>>(1,
-                                                                                                                                       snakehead::list<snakehead::Int>{2, 3});
-    SNK_CHECK(66);
-    std::tuple<snakehead::str> keep_2 = ::snk::generic_partial_constrained::keep<double, std::tuple<snakehead::str>>(2.5,
-                                                                                                                     std::tuple<snakehead::str>{"q"});
-    SNK_CHECK(66);
-    snakehead::print(keep_1, keep_2);
+    snakehead::print(::snk::generic_partial_constrained::keep<snakehead::Int,
+                     snakehead::list<snakehead::Int>>(1, snakehead::list<snakehead::Int>{2, 3}),
+                     ::snk::generic_partial_constrained::keep<double,
+                     std::tuple<snakehead::str>>(2.5, std::tuple<snakehead::str>{"q"}));
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int,
                                  snakehead::str)> g = ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>;

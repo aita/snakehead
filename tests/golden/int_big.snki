@@ -19,7 +19,7 @@ def main() -> None: may raise KeyboardInterrupt, RecursionError, ZeroDivisionErr
 def walk(a: int, b: int, keep: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def walk_down(a: int, b: int, keep: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def leap(a: int, b: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
-def first_past(a: int, b: int, limit: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
+def first_past(a: int, b: int, limit: int) -> int: may raise KeyboardInterrupt; noalloc
 def edges() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate

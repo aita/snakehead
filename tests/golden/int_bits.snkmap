@@ -25,18 +25,18 @@ file math.impl.cpp ../../stdlib/math.py
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
 23 9 def bits(x: int) -> int:
-28 10 return x.bit_length()
-f 24 29 9 bits
-32 13 def main() -> None:
-39 14 for x in [0, 1, -1, 7, 8, -8, 255, 256, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, -(2**63), 2**63, 2**64, -(2**64), 10**40, -(10**40)]:
-59 15 print(x, bits(x), x.bit_length())
-67 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
-71 17 big = 3**5000
-78 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
-98 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
-f 33 105 13 main
-108 4 import math
-115 6 HUGE = -(2**70)
-120 22 main()
-f 109 122 1 <module>
-125 4 import math
+27 10 return x.bit_length()
+f 24 28 9 bits
+31 13 def main() -> None:
+37 14 for x in [0, 1, -1, 7, 8, -8, 255, 256, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, -(2**63), 2**63, 2**64, -(2**64), 10**40, -(10**40)]:
+56 15 print(x, bits(x), x.bit_length())
+60 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
+64 17 big = 3**5000
+71 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
+91 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
+f 32 98 13 main
+101 4 import math
+108 6 HUGE = -(2**70)
+113 22 main()
+f 102 115 1 <module>
+118 4 import math

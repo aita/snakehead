@@ -21,7 +21,6 @@ void Seq::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_special.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{1, 2});
     total = 0;
@@ -29,7 +28,7 @@ void Seq::init_()
     snakehead::Int x;
     // L12: for x in self:
     //          self.total += x
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -40,7 +39,6 @@ void Seq::init_()
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;
     snakehead::shadow::root<3>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -57,7 +55,6 @@ void Seq::init_()
             snakehead::shadow::root<3>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(12);
     // L14: self.n = len(self)
     snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
@@ -150,8 +147,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "init_dispatch_special.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Seq>, snakehead::stack<Other>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Seq>, snakehead::stack<Other>,
               snakehead::stack<Longer>, snakehead::stack<Seq>, snakehead::stack<Other>,
               snakehead::stack<Longer>, Seq*, snakehead::Int, Other*, snakehead::Int, Longer*, Seq*,
               snakehead::Int, Other*, snakehead::Int, Longer*);
@@ -174,20 +170,17 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = seq_1->total;
     snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<6>(snk_roots_);
     Other* other_1 = snakehead::init_rooted(other_obj.make());
     snakehead::shadow::root<8>(snk_roots_, other_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = other_1->total;
     snakehead::shadow::root<9>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
     Longer* longer_1 = snakehead::init_rooted(longer_obj.make());
     snakehead::shadow::root<10>(snk_roots_, longer_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = longer_1->total;
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print(snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::root<9>(snk_roots_, snk_u_1);
@@ -199,20 +192,17 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_3 = seq_2->n;
     snakehead::shadow::root<12>(snk_roots_, snk_u_3);
-    snakehead::shadow::unroot<11>(snk_roots_);
     Other* other_2 = snakehead::init_rooted(other_obj_1.make());
     snakehead::shadow::root<13>(snk_roots_, other_2);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = other_2->n;
     snakehead::shadow::root<14>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<13>(snk_roots_);
     Longer* longer_2 = snakehead::init_rooted(longer_obj_1.make());
     snakehead::shadow::root<15>(snk_roots_, longer_2);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_5 = longer_2->n;
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     snakehead::shadow::root<12>(snk_roots_, snk_u_3);
     snakehead::shadow::root<14>(snk_roots_, snk_u_4);

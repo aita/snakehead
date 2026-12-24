@@ -40,12 +40,8 @@ struct Node : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"of", "generic_recursion.py", 71};
         SNK_FRAME(Node<std::pair<T, U>>*);
-        SNK_ENTER();
-        // L72: return Node((self.x, y), None)
-        Node<std::pair<T, U>>* node_1 = snakehead::init(snakehead::make<Node<std::pair<T, U>>>(),
-                                                        std::pair<T, U>{x, y}, nullptr);
-        SNK_CHECK(72);
-        return node_1;
+        return snakehead::init(snakehead::make<Node<std::pair<T, U>>>(), std::pair<T, U>{x, y},
+                               nullptr);
     }
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -56,7 +52,6 @@ template <class T> void Node<T>::init_(T x, Node<T>* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_recursion.py", 59};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
     this->next = next;
 }
@@ -85,12 +80,8 @@ template <class T> Node<snakehead::list<T>>* Node<T>::wrap()
 {
     static constexpr snakehead::Function fn_{"wrap", "generic_recursion.py", 68};
     SNK_FRAME(Node<snakehead::list<T>>*);
-    SNK_ENTER();
-    // L69: return Node([self.x], None)
-    Node<snakehead::list<T>>* node_1 = snakehead::init(snakehead::make<Node<snakehead::list<T>>>(),
-                                                       snakehead::list<T>{x}, nullptr);
-    SNK_CHECK(69);
-    return node_1;
+    return snakehead::init(snakehead::make<Node<snakehead::list<T>>>(), snakehead::list<T>{x},
+                           nullptr);
 }
 
 template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const

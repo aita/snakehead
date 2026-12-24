@@ -12,50 +12,50 @@ f 40 45 10 __init__
 55 16 return "N"
 f 49 56 13 __str__
 59 19 def p(self) -> int:
-64 21 cur = None
-65 22 return 1
-f 60 66 19 p
-84 30 cur = N(5)
-98 31 if cur is not None:
-100 32 yield 1
-111 33 yield cur.k
-c 72 132 28 gen
-171 36 def text() -> int:
-177 38 cur = N(6)
-182 39 if cur is not None:
-184 40 s = f"{cur}"
-190 41 return cur.k + len(s)
-193 42 return 0
-f 172 194 36 text
-197 45 def prop() -> int:
-203 47 cur = N(7)
-207 48 if cur is not None:
-208 49 t = cur.p
-211 50 return cur.k + t
-214 51 return 0
-f 198 215 45 prop
-218 54 def same() -> int:
-224 56 cur = N(8)
-228 57 if cur is not None:
-230 58 return cur.p + cur.k
-235 59 return 0
-f 219 236 54 same
-239 25 cur: N | None = None
-245 62 g = gen()
-249 63 print(next(g))
-256 64 cur = None
-257 65 try:
-261 66 print(next(g))
-l 258 268
-270 68 print(e)
-l 269 272
-273 65 try:
-274 69 for f in [text, prop, same]:
-285 70 try:
-289 71 print(f())
-l 286 292
-294 73 print(e)
-l 293 295
-296 70 try:
-f 240 299 1 <module>
-302 25 cur: N | None = None
+63 21 cur = None
+64 22 return 1
+f 60 65 19 p
+83 30 cur = N(5)
+97 31 if cur is not None:
+99 32 yield 1
+110 33 yield cur.k
+c 71 131 28 gen
+170 36 def text() -> int:
+175 38 cur = N(6)
+180 39 if cur is not None:
+182 40 s = f"{cur}"
+188 41 return cur.k + len(s)
+191 42 return 0
+f 171 192 36 text
+195 45 def prop() -> int:
+200 47 cur = N(7)
+204 48 if cur is not None:
+205 49 t = cur.p
+207 50 return cur.k + t
+210 51 return 0
+f 196 211 45 prop
+214 54 def same() -> int:
+219 56 cur = N(8)
+223 57 if cur is not None:
+225 58 return cur.p + cur.k
+230 59 return 0
+f 215 231 54 same
+234 25 cur: N | None = None
+240 62 g = gen()
+244 63 print(next(g))
+251 64 cur = None
+252 65 try:
+256 66 print(next(g))
+l 253 263
+265 68 print(e)
+l 264 267
+268 65 try:
+269 69 for f in [text, prop, same]:
+280 70 try:
+284 71 print(f())
+l 281 287
+289 73 print(e)
+l 288 290
+291 70 try:
+f 235 294 1 <module>
+297 25 cur: N | None = None

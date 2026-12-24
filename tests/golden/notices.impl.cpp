@@ -24,8 +24,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "notices.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>);
     snakehead::str text = snakehead::third_party_notices();
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::safe_point();
@@ -36,12 +35,10 @@ void main()
     snakehead::print(lines[0]);
     snakehead::shadow::safe_point();
     snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(text.contains("UNICODE LICENSE V3"));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(text) > 1000);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

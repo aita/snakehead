@@ -20,8 +20,6 @@ namespace snk::assert_nul_message {
 void main()
 {
     static constexpr snakehead::Function fn_{"main", "assert_nul_message.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

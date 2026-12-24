@@ -68,7 +68,6 @@ void main()
             Holder<snakehead::Int>* h = snakehead::init(snakehead::make<Holder<snakehead::Int>>(),
                                                         tmp_1);
             snakehead::shadow::root<3>(snk_roots_, h);
-            SNK_CHECK(34);
             // L35: print(h.get())
             snakehead::Int get_1 = h->get();
             snakehead::shadow::root<4>(snk_roots_, get_1);
@@ -127,10 +126,8 @@ void main()
                                                                                      snk_h_v_i_38_13);
                     snakehead::shadow::root<1>(snk_roots_, ex);
                     SNK_CHECK(38);
-                    Holder<snakehead::str>* holder_1 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-                                                                       tmp_5);
-                    SNK_CHECK(38);
-                    snk_h_comp_38_13.append(holder_1);
+                    snk_h_comp_38_13.append(snakehead::init(snakehead::make<Holder<snakehead::str>>(),
+                                                            tmp_5));
                 }
             }
             snakehead::shadow::unroot<1>(snk_roots_);

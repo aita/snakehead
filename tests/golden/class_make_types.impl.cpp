@@ -24,7 +24,6 @@ SNK_SMALL void Animal::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     legs = 4;
 }
 
@@ -45,9 +44,7 @@ SNK_SMALL void Bird::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
     Animal::init_();
-    SNK_CHECK(12);
     wings = 2;
 }
 
@@ -71,7 +68,6 @@ SNK_SMALL void Tag::init_(std::variant<snakehead::Int, snakehead::str, std::mono
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
                                                                                                   value);
     this->animal = animal;
@@ -83,9 +79,8 @@ SNK_SMALL Tag* Tag::of(std::variant<snakehead::Int, snakehead::str, std::monosta
 {
     static constexpr snakehead::Function fn_{"of", "class_make_types.py", 23};
     SNK_FRAME(Tag*);
-    SNK_ENTER();
     // L24: return cls(value)
-    SNK_ROOTS(depth_.context(), Tag*);
+    SNK_ROOTS(snakehead::ctx(), Tag*);
     Tag* snk_h_new_0_Tag_1_1 = snk_h_new_0_Tag_1(value);
     snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Tag_1_1);
     SNK_CHECK(24);
@@ -99,9 +94,8 @@ SNK_SMALL Tag* Tag::held(std::variant<snakehead::Int, snakehead::str, std::monos
 {
     static constexpr snakehead::Function fn_{"held", "class_make_types.py", 27};
     SNK_FRAME(Tag*);
-    SNK_ENTER();
     // L28: return cls(value, animal=animal)
-    SNK_ROOTS(depth_.context(), Tag*);
+    SNK_ROOTS(snakehead::ctx(), Tag*);
     Tag* snk_h_new_0_Tag_1_animal_1 = snk_h_new_0_Tag_1_animal(value, animal);
     snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Tag_1_animal_1);
     SNK_CHECK(28);
@@ -114,15 +108,13 @@ SNK_SMALL Tag* Tag::scaled(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"scaled", "class_make_types.py", 31};
     SNK_FRAME(Tag*);
-    SNK_ENTER();
     // L32: return cls(n, None, n * 2)
-    SNK_ROOTS(depth_.context(), decltype(n), Tag*);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), Tag*);
     snakehead::shadow::root<0>(snk_roots_, n);
     Tag* snk_h_new_0_Tag_3_1 = snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                                                  std::monostate>{std::in_place_index<0>, n},
                                                  nullptr, n * 2);
     snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Tag_3_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     return snk_h_new_0_Tag_3_1;
@@ -133,7 +125,6 @@ SNK_SMALL snakehead::str Tag::show()
 {
     static constexpr snakehead::Function fn_{"show", "class_make_types.py", 34};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L35: legs = self.animal.legs if self.animal is not None else 0
     snakehead::Int value_1;
     if (animal != nullptr) {
@@ -143,7 +134,7 @@ SNK_SMALL snakehead::str Tag::show()
         value_1 = snakehead::Int(0);
     }
     snakehead::Int legs = value_1;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     snakehead::shadow::root<2>(snk_roots_, legs);
@@ -155,26 +146,14 @@ SNK_SMALL snakehead::str Tag::show()
 Tag* Tag::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
                             std::monostate> snk_h_maker_arg0)
 {
-    SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    // L23: def of(cls, value: int | str | None) -> "Tag":
-    //          return cls(value)
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, nullptr, 1);
-    SNK_CHECK(23);
-    return tag_1;
+    return snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, nullptr, 1);
 }
 
 // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
 Tag* Tag::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::str,
                                    std::monostate> snk_h_maker_arg0, Animal* snk_h_maker_arg1)
 {
-    SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-    //          return cls(value, animal=animal)
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, snk_h_maker_arg1, 1);
-    SNK_CHECK(27);
-    return tag_1;
+    return snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, snk_h_maker_arg1, 1);
 }
 
 // L31: def scaled(cls, n: int) -> "Tag":
@@ -182,14 +161,8 @@ Tag* Tag::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                             std::monostate> snk_h_maker_arg0, Animal* snk_h_maker_arg1,
                             snakehead::Int snk_h_maker_arg2)
 {
-    SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    // L31: def scaled(cls, n: int) -> "Tag":
-    //          return cls(n, None, n * 2)
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, snk_h_maker_arg1,
-                                 snk_h_maker_arg2);
-    SNK_CHECK(31);
-    return tag_1;
+    return snakehead::init(snakehead::make<Tag>(), snk_h_maker_arg0, snk_h_maker_arg1,
+                           snk_h_maker_arg2);
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const
@@ -211,13 +184,10 @@ SNK_SMALL void Text::init_(snakehead::str value, Animal* animal, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(value));
+    SNK_ROOTS(snakehead::ctx(), decltype(value));
     snakehead::shadow::root<0>(snk_roots_, value);
     Tag::init_(std::variant<snakehead::Int, snakehead::str,
                std::monostate>{std::in_place_index<1>, value + "!"}, animal, scale);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 
@@ -226,8 +196,7 @@ Tag* Text::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
                              std::monostate> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0), Text*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0), Text*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
     if (snk_h_maker_arg0.index() == 0) {
@@ -251,7 +220,6 @@ Tag* Text::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
                                           *std::get_if<1>(&snk_h_maker_arg0), nullptr, 5);
     snakehead::shadow::root<2>(snk_roots_, text_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return text_1;
@@ -262,8 +230,7 @@ Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::str,
                                     std::monostate> snk_h_maker_arg0, Animal* snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0),
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0),
               decltype(snk_h_maker_arg1), Text*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
@@ -289,8 +256,6 @@ Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::str,
                                           *std::get_if<1>(&snk_h_maker_arg0), snk_h_maker_arg1, 5);
     snakehead::shadow::root<3>(snk_roots_, text_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return text_1;
@@ -302,8 +267,7 @@ Tag* Text::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                              snakehead::Int snk_h_maker_arg2)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0),
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0),
               decltype(snk_h_maker_arg1), decltype(snk_h_maker_arg2), Text*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
@@ -331,9 +295,6 @@ Tag* Text::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                                           snk_h_maker_arg2);
     snakehead::shadow::root<4>(snk_roots_, text_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return text_1;
@@ -358,12 +319,10 @@ SNK_SMALL void Number::init_(std::variant<snakehead::Int, std::monostate> value,
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 45};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int wings = animal != nullptr ? animal->wings : snakehead::Int(0);
     Tag::init_(value.index() != 1 ? std::variant<snakehead::Int, snakehead::str,
                std::monostate>{std::in_place_index<0>, -*std::get_if<0>(&value)} : std::variant<snakehead::Int,
                snakehead::str, std::monostate>{std::in_place_index<2>}, animal, scale + wings);
-    SNK_CHECK(47);
 }
 
 // L44: class Number(Tag):
@@ -371,8 +330,7 @@ Tag* Number::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
                                std::monostate> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0), Number*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
     if (snk_h_maker_arg0.index() == 1) {
@@ -383,19 +341,9 @@ Tag* Number::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Number.__init__() argument 1 must be int | None, not str"))),
                   44);
     }
-    // L44: class Number(Tag):
-    //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-    //              wings = animal.wings if animal is not None else 0
-    //              super().__init__(-value if value is not None else None, animal, scale + wings)
-    Number* number_1 = snakehead::init(snakehead::make<Number>(),
-                                       snakehead::union_cast<std::variant<snakehead::Int,
-                                       std::monostate>>(snk_h_maker_arg0), nullptr, 3);
-    snakehead::shadow::root<2>(snk_roots_, number_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    return number_1;
+    return snakehead::init(snakehead::make<Number>(),
+                           snakehead::union_cast<std::variant<snakehead::Int,
+                           std::monostate>>(snk_h_maker_arg0), nullptr, 3);
 }
 
 // L44: class Number(Tag):
@@ -403,9 +351,8 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::st
                                       std::monostate> snk_h_maker_arg0, Animal* snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0),
-              decltype(snk_h_maker_arg1), Number*, Number*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0),
+              decltype(snk_h_maker_arg1));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
     snakehead::shadow::root<2>(snk_roots_, snk_h_maker_arg1);
@@ -418,33 +365,15 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::st
                   44);
     }
     if (snk_h_maker_arg1 == nullptr) {
-        // L44: class Number(Tag):
-        //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-        //              wings = animal.wings if animal is not None else 0
-        //              super().__init__(-value if value is not None else None, animal, scale + wings)
-        Number* number_1 = snakehead::init(snakehead::make<Number>(),
-                                           snakehead::union_cast<std::variant<snakehead::Int,
-                                           std::monostate>>(snk_h_maker_arg0), nullptr, 3);
-        snakehead::shadow::root<3>(snk_roots_, number_1);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-        SNK_CHECK(44);
-        snakehead::shadow::safe_point();
-        return number_1;
+        return snakehead::init(snakehead::make<Number>(),
+                               snakehead::union_cast<std::variant<snakehead::Int,
+                               std::monostate>>(snk_h_maker_arg0), nullptr, 3);
     }
     if (snakehead::is<Bird>(snk_h_maker_arg1)) {
-        // L44: class Number(Tag):
-        //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-        //              wings = animal.wings if animal is not None else 0
-        //              super().__init__(-value if value is not None else None, animal, scale + wings)
-        Number* number_2 = snakehead::init(snakehead::make<Number>(),
-                                           snakehead::union_cast<std::variant<snakehead::Int,
-                                           std::monostate>>(snk_h_maker_arg0),
-                                           static_cast<Bird*>(snk_h_maker_arg1), 3);
-        snakehead::shadow::root<4>(snk_roots_, number_2);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-        SNK_CHECK(44);
-        snakehead::shadow::safe_point();
-        return number_2;
+        return snakehead::init(snakehead::make<Number>(),
+                               snakehead::union_cast<std::variant<snakehead::Int,
+                               std::monostate>>(snk_h_maker_arg0),
+                               static_cast<Bird*>(snk_h_maker_arg1), 3);
     }
     // L44: class Number(Tag):
     //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
@@ -460,9 +389,8 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                                snakehead::Int snk_h_maker_arg2)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0),
-              decltype(snk_h_maker_arg1), decltype(snk_h_maker_arg2), Number*, Number*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0),
+              decltype(snk_h_maker_arg1), decltype(snk_h_maker_arg2));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
     snakehead::shadow::root<2>(snk_roots_, snk_h_maker_arg1);
@@ -476,34 +404,15 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                   44);
     }
     if (snk_h_maker_arg1 == nullptr) {
-        // L44: class Number(Tag):
-        //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-        //              wings = animal.wings if animal is not None else 0
-        //              super().__init__(-value if value is not None else None, animal, scale + wings)
-        Number* number_1 = snakehead::init(snakehead::make<Number>(),
-                                           snakehead::union_cast<std::variant<snakehead::Int,
-                                           std::monostate>>(snk_h_maker_arg0), nullptr,
-                                           snk_h_maker_arg2);
-        snakehead::shadow::root<4>(snk_roots_, number_1);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-        SNK_CHECK(44);
-        snakehead::shadow::safe_point();
-        return number_1;
+        return snakehead::init(snakehead::make<Number>(),
+                               snakehead::union_cast<std::variant<snakehead::Int,
+                               std::monostate>>(snk_h_maker_arg0), nullptr, snk_h_maker_arg2);
     }
     if (snakehead::is<Bird>(snk_h_maker_arg1)) {
-        // L44: class Number(Tag):
-        //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-        //              wings = animal.wings if animal is not None else 0
-        //              super().__init__(-value if value is not None else None, animal, scale + wings)
-        Number* number_2 = snakehead::init(snakehead::make<Number>(),
-                                           snakehead::union_cast<std::variant<snakehead::Int,
-                                           std::monostate>>(snk_h_maker_arg0),
-                                           static_cast<Bird*>(snk_h_maker_arg1), snk_h_maker_arg2);
-        snakehead::shadow::root<5>(snk_roots_, number_2);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-        SNK_CHECK(44);
-        snakehead::shadow::safe_point();
-        return number_2;
+        return snakehead::init(snakehead::make<Number>(),
+                               snakehead::union_cast<std::variant<snakehead::Int,
+                               std::monostate>>(snk_h_maker_arg0),
+                               static_cast<Bird*>(snk_h_maker_arg1), snk_h_maker_arg2);
     }
     // L44: class Number(Tag):
     //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
@@ -532,10 +441,8 @@ SNK_SMALL void Listed::init_(snakehead::list<snakehead::Int> value, Animal* anim
 {
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
     Tag::init_(std::variant<snakehead::Int, snakehead::str,
                std::monostate>{std::in_place_index<0>, snakehead::list_sum(value)}, nullptr, 1);
-    SNK_CHECK(52);
 }
 
 // L50: class Listed(Tag):
@@ -543,7 +450,6 @@ Tag* Listed::snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
                                std::monostate> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
     if (snk_h_maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
         //          def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
@@ -570,7 +476,6 @@ Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<snakehead::Int, snakehead::st
                                       std::monostate> snk_h_maker_arg0, Animal* snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
     if (snk_h_maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
         //          def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
@@ -598,7 +503,6 @@ Tag* Listed::snk_h_new_0_Tag_3(std::variant<snakehead::Int, snakehead::str,
                                snakehead::Int snk_h_maker_arg2)
 {
     SNK_LIB_FRAME(Tag*);
-    SNK_ENTER();
     if (snk_h_maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
         //          def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
@@ -638,14 +542,12 @@ SNK_SMALL Problem* Problem::of(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"of", "class_make_types.py", 57};
     SNK_FRAME(Problem*);
-    SNK_ENTER();
     // L58: return cls(text)
-    SNK_ROOTS(depth_.context(), decltype(text), Problem*);
+    SNK_ROOTS(snakehead::ctx(), decltype(text), Problem*);
     snakehead::shadow::root<0>(snk_roots_, text);
     Problem* snk_h_new_2_Problem_1_1 = snk_h_new_2_Problem_1(snakehead::box(text));
     snakehead::shadow::root<1>(snk_roots_, snk_h_new_2_Problem_1_1);
     snakehead::shadow::root<0>(snk_roots_, text);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     return snk_h_new_2_Problem_1_1;
@@ -654,8 +556,6 @@ SNK_SMALL Problem* Problem::of(snakehead::str text)
 // L57: def of(cls, text: str) -> "Problem":
 Problem* Problem::snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0)
 {
-    SNK_LIB_FRAME(Problem*);
-    SNK_ENTER();
     return snakehead::exception_with<Problem>(snk_h_maker_arg0);
 }
 
@@ -689,8 +589,7 @@ SNK_SMALL void Named::init_(snakehead::str name)
 Problem* Named::snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Problem*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(snk_h_maker_arg0), snakehead::str, Named*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(snk_h_maker_arg0), snakehead::str, Named*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
     if (!snakehead::any_is_str(snk_h_maker_arg0)) {
@@ -751,12 +650,10 @@ Problem* Named::snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0)
     snakehead::str tmp_1 = snakehead::unbox_str(snk_h_maker_arg0, nullptr);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     Named* named_1 = snakehead::init_rooted(snakehead::make<Named>(), tmp_1);
     snakehead::shadow::root<3>(snk_roots_, named_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     return named_1;
@@ -781,9 +678,8 @@ snakehead::str tried(Tag* kind, std::variant<snakehead::Int, snakehead::str, std
 {
     static constexpr snakehead::Function fn_{"tried", "class_make_types.py", 66};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(kind), decltype(value), snakehead::str, Tag*);
+    SNK_ROOTS(snakehead::ctx(), decltype(kind), decltype(value), snakehead::str, Tag*);
     snakehead::shadow::root<0>(snk_roots_, kind);
     snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -818,27 +714,20 @@ void snk_h_top()
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), std::variant<snakehead::Int,
                                  snakehead::str, std::monostate>{std::in_place_index<0>, 0},
                                  nullptr, 1);
-    SNK_CHECK(73);
     SNK_ROOTS(depth_.context(), Tag*, Text*, snakehead::shadow::ErasedWide, Tag*,
               snakehead::shadow::ErasedWide, std::variant<snakehead::Int, snakehead::str,
-              std::monostate>, snakehead::str, snakehead::shadow::ErasedWide, Tag*, Bird*, Tag*,
-              Tag*, Tag*, snakehead::str, Tag*, Problem*, Named*, snakehead::shadow::ErasedWide,
-              Problem*, Problem*);
+              std::monostate>, snakehead::str, snakehead::shadow::ErasedWide, Tag*, Tag*, Tag*,
+              Tag*, snakehead::str, Tag*, Problem*, Named*, snakehead::shadow::ErasedWide, Problem*,
+              Problem*);
     snakehead::shadow::root<0>(snk_roots_, tag_1);
     Text* text_1 = snakehead::init_rooted(snakehead::make<Text>(), "t", nullptr, 5);
     snakehead::shadow::root<1>(snk_roots_, text_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    Number* number_1 = snakehead::init(snakehead::make<Number>(), std::variant<snakehead::Int,
-                                       std::monostate>{std::in_place_index<0>, 1}, nullptr, 3);
-    SNK_CHECK(73);
-    Listed* listed_1 = snakehead::init(snakehead::make<Listed>(),
-                                       snakehead::list<snakehead::Int>{1, 2}, nullptr, 1);
-    SNK_CHECK(73);
     ::snk::class_make_types::kinds = snakehead::stored_global<snakehead::list<Tag*>>(snakehead::list<Tag*>{tag_1,
                                                                                                            text_1,
-                                                                                                           number_1,
-                                                                                                           listed_1});
+                                                                                                           snakehead::init(snakehead::make<Number>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, nullptr, 3),
+                                                                                                           snakehead::init(snakehead::make<Listed>(), snakehead::list<snakehead::Int>{1, 2}, nullptr, 1)});
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::class_make_types::values = snakehead::stored_global<snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>>>(snakehead::list<std::variant<snakehead::Int,
@@ -899,20 +788,16 @@ void snk_h_top()
             SNK_SAFEPOINT(79);
             ::snk::class_make_types::snk_h_set_kind = true;
             // L80: print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
-            Bird* bird_1 = snakehead::init(snakehead::make<Bird>());
-            snakehead::shadow::root<9>(snk_roots_, bird_1);
-            SNK_CHECK(80);
             Tag* held_1 = ::snk::class_make_types::kind->held(snakehead::type_of(::snk::class_make_types::kind) != &Number::descriptor ? std::variant<snakehead::Int,
                                                               snakehead::str,
                                                               std::monostate>{std::in_place_index<1>, "a"} : std::variant<snakehead::Int,
                                                               snakehead::str,
                                                               std::monostate>{std::in_place_index<0>, 7},
-                                                              bird_1);
-            snakehead::shadow::root<10>(snk_roots_, held_1);
-            snakehead::shadow::unroot<9>(snk_roots_);
+                                                              snakehead::init(snakehead::make<Bird>()));
+            snakehead::shadow::root<9>(snk_roots_, held_1);
             SNK_CHECK(80);
             snakehead::str show_1 = held_1->show();
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(80);
             snakehead::print(show_1);
             // L81: print(kind.held("a" if type(kind) is not Number else 7, None).show())
@@ -922,60 +807,60 @@ void snk_h_top()
                                                               snakehead::str,
                                                               std::monostate>{std::in_place_index<0>, 7},
                                                               nullptr);
-            snakehead::shadow::root<11>(snk_roots_, held_2);
+            snakehead::shadow::root<10>(snk_roots_, held_2);
             SNK_CHECK(81);
             snakehead::str show_2 = held_2->show();
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(81);
             snakehead::print(show_2);
         }
     }
     // L82: print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
     Tag* scaled_1 = ::snk::class_make_types::kinds[0]->scaled(3);
-    snakehead::shadow::root<12>(snk_roots_, scaled_1);
+    snakehead::shadow::root<11>(snk_roots_, scaled_1);
     SNK_CHECK(82);
     snakehead::str show_3 = scaled_1->show();
-    snakehead::shadow::root<13>(snk_roots_, show_3);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, show_3);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(82);
     Tag* scaled_2 = ::snk::class_make_types::kinds[2]->scaled(3);
-    snakehead::shadow::root<14>(snk_roots_, scaled_2);
+    snakehead::shadow::root<13>(snk_roots_, scaled_2);
     SNK_CHECK(82);
     snakehead::str show_4 = scaled_2->show();
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(82);
     snakehead::print(show_3, show_4);
-    snakehead::shadow::root<13>(snk_roots_, show_3);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, show_3);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     // L83: problems: list[Problem] = [Problem("p"), Named("n")]
     Problem* problem_1 = snakehead::exception_with<Problem>(snakehead::box(snakehead::str("p")));
-    snakehead::shadow::root<15>(snk_roots_, problem_1);
+    snakehead::shadow::root<14>(snk_roots_, problem_1);
     snakehead::shadow::safe_point();
     Named* named_1 = snakehead::init_rooted(snakehead::make<Named>(), "n");
-    snakehead::shadow::root<16>(snk_roots_, named_1);
+    snakehead::shadow::root<15>(snk_roots_, named_1);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     ::snk::class_make_types::problems = snakehead::stored_global<snakehead::list<Problem*>>(snakehead::list<Problem*>{problem_1,
                                                                                                                       named_1});
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     {
         auto&& snk_held_4 = ::snk::class_make_types::problems;
-        snakehead::shadow::root<17>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<16>(snk_roots_, snk_held_4);
         for (Problem* p_item_1 : snk_held_4) {
-            snakehead::shadow::root<18>(snk_roots_, p_item_1);
+            snakehead::shadow::root<17>(snk_roots_, p_item_1);
             snakehead::shadow::safe_point();
             ::snk::class_make_types::p = p_item_1;
             SNK_SAFEPOINT(84);
             ::snk::class_make_types::snk_h_set_p = true;
             // L85: print(repr(p.of("x")))
             Problem* of_1 = ::snk::class_make_types::p->of("x");
-            snakehead::shadow::root<19>(snk_roots_, of_1);
+            snakehead::shadow::root<18>(snk_roots_, of_1);
             SNK_CHECK(85);
             snakehead::print(snakehead::exception_repr(of_1));
-            snakehead::shadow::root<19>(snk_roots_, of_1);
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::root<18>(snk_roots_, of_1);
+            snakehead::shadow::unroot<18>(snk_roots_);
         }
     }
 }

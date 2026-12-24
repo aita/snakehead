@@ -42,8 +42,7 @@ SNK_SMALL bool f(snakehead::list<A*> xs, B* b)
 {
     static constexpr snakehead::Function fn_{"f", "list_display_compare.py", 11};
     SNK_FRAME(bool);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b));
+    SNK_ROOTS(snakehead::ctx(), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, b);
     return snakehead::py_eq(xs, snakehead::list<A*>{b});
 }
@@ -53,8 +52,7 @@ SNK_SMALL bool g(snakehead::list<A*> xs, B* b)
 {
     static constexpr snakehead::Function fn_{"g", "list_display_compare.py", 15};
     SNK_FRAME(bool);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b));
+    SNK_ROOTS(snakehead::ctx(), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, b);
     return !snakehead::py_eq(xs, snakehead::list<A*>{b, b});
 }

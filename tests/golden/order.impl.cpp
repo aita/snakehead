@@ -27,7 +27,6 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "order.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
     n = 0;
 }
 
@@ -36,7 +35,6 @@ SNK_SMALL snakehead::Int Counter::bump(snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"bump", "order.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     n += by;
     return n;
 }
@@ -70,7 +68,6 @@ SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"trace", "order.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::print("eval", label);
     return v;
 }
@@ -80,7 +77,6 @@ SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second)
 {
     static constexpr snakehead::Function fn_{"pair", "order.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::own::add<1>(first * 10, second);
 }
 
@@ -89,7 +85,6 @@ snakehead::Int must(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"must", "order.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (v == 0) {
         // L36: raise Empty()
         SNK_RAISE(snakehead::make<Empty>(), 36);
@@ -101,76 +96,54 @@ snakehead::Int must(snakehead::Int v)
 void main()
 {
     static constexpr snakehead::Function fn_{"main", "order.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, snakehead::Int, snakehead::Int,
-              snakehead::Int, Counter*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Counter>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              Counter*, snakehead::Int);
     snakehead::stack<Counter> counter_obj;
     snakehead::shadow::root<0>(snk_roots_, counter_obj);
     // L41: print(pair(trace("a", 1), trace("b", 2)))
-    snakehead::Int trace_1 = ::snk::order::trace("a", 1);
-    SNK_CHECK(41);
-    snakehead::Int trace_2 = ::snk::order::trace("b", 2);
-    SNK_CHECK(41);
-    snakehead::Int pair_1 = ::snk::order::pair(trace_1, trace_2);
-    SNK_CHECK(41);
-    snakehead::print(pair_1);
+    snakehead::Int first = ::snk::order::trace("a", 1);
+    snakehead::shadow::root<1>(snk_roots_, first);
+    snakehead::Int second = ::snk::order::trace("b", 2);
+    snakehead::shadow::root<2>(snk_roots_, second);
+    snakehead::print(::snk::order::pair(first, second));
     snakehead::shadow::safe_point();
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
-    snakehead::Int trace_3 = ::snk::order::trace("c", 3);
-    SNK_CHECK(42);
-    snakehead::Int trace_4 = ::snk::order::trace("d", 4);
-    SNK_CHECK(42);
-    snakehead::Int pair_2 = ::snk::order::pair(trace_4, trace_3);
-    SNK_CHECK(42);
-    snakehead::print(pair_2);
+    snakehead::Int second_1 = ::snk::order::trace("c", 3);
+    snakehead::shadow::root<3>(snk_roots_, second_1);
+    snakehead::Int first_1 = ::snk::order::trace("d", 4);
+    snakehead::shadow::root<4>(snk_roots_, first_1);
+    snakehead::print(::snk::order::pair(first_1, second_1));
     snakehead::shadow::safe_point();
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-    snakehead::Int trace_5 = ::snk::order::trace("e", 5);
-    snakehead::shadow::root<1>(snk_roots_, trace_5);
-    SNK_CHECK(43);
-    snakehead::Int trace_6 = ::snk::order::trace("f", 6);
-    snakehead::shadow::root<2>(snk_roots_, trace_6);
-    SNK_CHECK(43);
-    snakehead::Int trace_7 = ::snk::order::trace("g", 7);
-    snakehead::shadow::root<3>(snk_roots_, trace_7);
-    SNK_CHECK(43);
-    snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));
+    snakehead::Int trace_1 = ::snk::order::trace("e", 5);
+    snakehead::shadow::root<5>(snk_roots_, trace_1);
+    snakehead::Int trace_2 = ::snk::order::trace("f", 6);
+    snakehead::shadow::root<6>(snk_roots_, trace_2);
+    snakehead::Int trace_3 = ::snk::order::trace("g", 7);
+    snakehead::shadow::root<7>(snk_roots_, trace_3);
+    snakehead::print(snakehead::own::sub<2>(trace_1, trace_2 * trace_3));
     snakehead::shadow::safe_point();
     Counter* c = snakehead::init(counter_obj.make());
-    snakehead::shadow::root<4>(snk_roots_, c);
-    SNK_CHECK(44);
+    snakehead::shadow::root<8>(snk_roots_, c);
     snakehead::shadow::safe_point();
     // L45: c.n += c.bump(5)
     snakehead::Int old_1 = c->n;
-    snakehead::Int bump_1 = c->bump(5);
-    SNK_CHECK(45);
-    c->n = old_1 + bump_1;
+    c->n = old_1 + c->bump(5);
     snakehead::print("counter", c->n);
     snakehead::shadow::safe_point();
     // L47: print(0 < c.bump(1) < 20, c.n)
-    bool chain_1 = false;
-    snakehead::Int bump_2 = c->bump(1);
-    SNK_CHECK(47);
-    snakehead::Int tmp_1 = bump_2;
-    chain_1 = 0 < tmp_1;
-    if (chain_1) {
-        chain_1 = tmp_1 < 20;
-    }
-    snakehead::print(chain_1, c->n);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::Int tmp_1 = c->bump(1);
+    snakehead::shadow::root<9>(snk_roots_, tmp_1);
+    snakehead::print(0 < tmp_1 && tmp_1 < 20, c->n);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-            snakehead::Int trace_8 = ::snk::order::trace("h", 1);
-            SNK_CHECK(49);
-            bool and_1 = trace_8 > 0;
+            bool and_1 = ::snk::order::trace("h", 1) > 0;
             if (and_1) {
-                snakehead::Int trace_9 = ::snk::order::trace("i", 0);
-                SNK_CHECK(49);
-                snakehead::Int must_1 = ::snk::order::must(trace_9);
+                snakehead::Int must_1 = ::snk::order::must(::snk::order::trace("i", 0));
                 SNK_CHECK(49);
                 and_1 = must_1 > 0;
             }
@@ -182,7 +155,8 @@ void main()
             snakehead::print("empty");
             snakehead::shadow::safe_point();
         })));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::order

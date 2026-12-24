@@ -86,9 +86,8 @@ template <class T> snakehead::list<T> same(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"same", "star_targets_module.py", 46};
     SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
     snakehead::list<T> snk_h_unpacked47_4 = xs;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>, snakehead::list<T>);
+    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::list<T>, snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked47_4);
     if (snakehead::len(snk_h_unpacked47_4) < 1) {
@@ -96,11 +95,9 @@ template <class T> snakehead::list<T> same(snakehead::list<T> xs)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_unpacked47_4), ")"))),
                   47);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     T head = snk_h_unpacked47_4[0];
     snakehead::list<T> t = snk_h_unpacked47_4.slice(1, std::int64_t{9223372036854775807});
     snakehead::shadow::root<2>(snk_roots_, t);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return t;
 }

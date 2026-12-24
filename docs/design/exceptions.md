@@ -86,7 +86,7 @@ commas), and the lowering puts an object with a comma outside brackets in parent
 `snk_fn_`, `depth_`, `snk_onward_`, the macros' own). A generator's machines (`next()`, `body_k`, `finally_k`)
 keep `if (snakehead::raised())`, whose exit also marks the generator finished, until C3 rewrites
 them. **Part 4** (C1): every function, method, closure and lambda of the program and the
-module's top count their depth, `SNK_ENTER()` under the frame (so such a function has
+module's top count their depth (but for those of question 4, "Built"), `SNK_ENTER()` under the frame (so such a function has
 `fn_` and `SNK_FRAME` with no other test), and every generator's `next()` with
 `snakehead::resume()`, which tests only the depth (close() and throw() resume a generator with
 an exception pending); `Effects.counts_func` and `counts_meth` say which (not `stdlib/`, the
@@ -106,7 +106,7 @@ build). Transitional, until Q1: that jump skips the destructors of the runtime f
 I1, as the runtime's own faults there already do; Q1 makes those loops test and return. A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
 each call and return with the exception pending, the list as it was (`sort_keyed_`), as
-`map()` and `filter()` do after their function. (d) of question 4 is not built: every function counts. Transitional: a conversion to int past 64 bits (`int(1e300)`, until C9; int arithmetic wraps,
+`map()` and `filter()` do after their function. (d) of question 4 is not built as ruled; a function no recursion is above or below counts nothing (question 4, "Built"). Transitional: a conversion to int past 64 bits (`int(1e300)`, until C9; int arithmetic wraps,
 SPEC.md 3.3) stays a fault that no except clause catches: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
@@ -1042,9 +1042,33 @@ snakehead::activation depth_;             // its line. The destructor is --depth
   to 0, and the slow path tells the two apart and puts the limit back. A copy that does not
   count has no compare at its entry and so no check there; it is a chain without a cycle, so
   it ends or reaches a loop's back edge, which needs a test of its own in every copy. Where
-  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this. Built (C8): every function counts (no copies yet), so its entry tests the shared flag
+  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this. Built (C8): no copies; the entry of a function that counts tests the shared flag
   beside the depth in the same unlikely branch (`enter_and_poll`) instead: the limit is per
   thread and a request comes from another thread or a signal handler, which cannot reach it.
+
+**Built: no copies and no compare.** Instead of (d), `Effects.find_uncounted` leaves the count
+out of a function where every chain of calls through it is short, so that the depth of every
+`RecursionError` stays the one 4.3 gives (`SNAKEHEAD_DEPTH_COUNT=all` in the compiler's
+environment: every function counts, for measuring and bisecting).
+
+- **A function counts nothing** when, in the whole program's call graph, no cycle is reachable
+  from it, it is not reachable from a cycle, and the longest chain through it is at most 150
+  activations (`nesting_bound`, below WebAssembly's limit of 200). A helper called from a
+  recursion therefore counts, though it calls nothing: it may be the 1001st activation.
+- **What the graph has no edge for counts:** generators, special methods the runtime may call
+  (`__eq__`, `__hash__`, `__lt__`, `__repr__`...), methods with the name of a Protocol's or called
+  on a type parameter, what `map()`, `filter()`, a job, a default or a `default_factory` runs, and all
+  that these reach. In a program with dynamic code, reflection, a host class or a host call that
+  re-enters script code, every function counts.
+- **The tests after calls:** a call of a function that counts nothing, and in which no collection
+  may run, has no `RecursionError` in its raise set, so no test for it. Where a collection may
+  run the raise set keeps it: that is what makes the call a statement of its own, with the
+  caller's references in their slots (SPEC.md 10). Such a call keeps its test, which never finds
+  that error.
+- **Unchanged:** which programs are accepted (the raise sets are taken again after
+  `Restrictions`), the loops' safe points and polls, `--effects`.
+- **What (d) would add:** the functions called from a recursion, or calling one. They pay
+  as before.
 
 ## 5. Fatal errors
 
@@ -1337,7 +1361,7 @@ the header and of two lines per function, not of the tests.
 
 - **Where:** the entry of every function or method that counts its depth and is on a cycle of
   calls (`Effects.polls_at_entry_*`: `SNK_ENTER_POLL`, whose test is
-  `snakehead::enter_and_poll()`), and the back edge of every loop of a function that counts,
+  `snakehead::enter_and_poll()`), and the back edge of every loop of a function of the program (`Effects.depth_*`: counted or not),
   comprehensions' included. Code that runs without end loops or recurses, so these bound the
   time between two safe points: a chain of calls without a cycle ends or reaches a loop (the
   note on counting copies above makes the same argument). Polling every entry cost +28% on

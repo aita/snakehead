@@ -167,7 +167,6 @@ template <class T> T biggest(T first, snakehead::tuple_of<T> more)
 {
     static constexpr snakehead::Function fn_{"biggest", "varargs.py", 86};
     SNK_FRAME(T);
-    SNK_ENTER();
     T best = first;
     for (T m : more) {
         SNK_SAFEPOINT(88);
@@ -183,7 +182,6 @@ template <class T> snakehead::Int count_all(snakehead::tuple_of<T> items)
 {
     static constexpr snakehead::Function fn_{"count_all", "varargs.py", 94};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return snakehead::len(items);
 }
 

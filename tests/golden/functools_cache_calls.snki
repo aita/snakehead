@@ -20,15 +20,15 @@ def $value_again(n: int) -> int: may raise IndexError, KeyError, ValueError, Rec
 def again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_again() -> CacheInfo: may allocate
 def $clear_again() -> None: noalloc
-def _decorated_maybe(s: str | None, k: int | None) -> str | None: may raise RecursionError; noalloc; escapes s
-def $cached_maybe($how: int, s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes $how, s, k
-def $value_maybe(s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes s, k
+def _decorated_maybe(s: str | None, k: int | None) -> str | None: noalloc; escapes s
+def $cached_maybe($how: int, s: str | None, k: int | None) -> str | None: may raise KeyError; may allocate; escapes $how, s, k
+def $value_maybe(s: str | None, k: int | None) -> str | None: may raise KeyError; may allocate; escapes s, k
 def maybe(s: str | None, k: int | None) -> str | None: may raise KeyError, RecursionError; may allocate; escapes s, k
 def $info_maybe() -> CacheInfo: may allocate
 def $clear_maybe() -> None: noalloc
-def _decorated_now() -> int: may raise RecursionError; noalloc
-def $cached_now($how: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how
-def $value_now() -> int: may raise KeyError, RecursionError; may allocate
+def _decorated_now() -> int: noalloc
+def $cached_now($how: int) -> int: may raise KeyError; may allocate; escapes $how
+def $value_now() -> int: may raise KeyError; may allocate
 def now() -> int: may raise KeyError, RecursionError; may allocate
 def $info_now() -> CacheInfo: may allocate
 def $clear_now() -> None: noalloc

@@ -129,7 +129,6 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generator_closures.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return seen->value * 10;
 }
 
@@ -228,10 +227,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_closures.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int t;
     ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_closures::counter*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, ::snk::generator_closures::counter*,
               snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::fn<snakehead::Int()>,
               ::snk::generator_closures::watcher*, snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, t);
@@ -244,7 +242,6 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, t);
     }
     snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
@@ -257,24 +254,17 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        // L33: print("peek now", p())
-        snakehead::Int result_1 = p();
-        SNK_CHECK(33);
-        snakehead::print("peek now", result_1);
+        snakehead::print("peek now", p());
         peeks.append(p);
     }
     snakehead::shadow::root<3>(snk_roots_, p);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(32);
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
         snakehead::shadow::root<5>(snk_roots_, p_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(35);
-        // L36: print("peek after", p())
-        snakehead::Int result_2 = p();
-        SNK_CHECK(36);
-        snakehead::print("peek after", result_2);
+        snakehead::print("peek after", p());
     }
 }
 

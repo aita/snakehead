@@ -19,7 +19,6 @@ snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(snakehe
 {
     static constexpr snakehead::Function fn_{"deco", "decorators_raise.py", 7};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
     if (k == 2) {
         // L9: raise ValueError(k)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(k)), 9);
@@ -37,7 +36,6 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 {
     static constexpr snakehead::Function fn_{"bad", "decorators_raise.py", 6};
     SNK_FRAME(snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>);
-    SNK_ENTER();
     snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> deco = deco_closure_0{k};
     return deco;
 }
@@ -51,7 +49,6 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "decorators_raise.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x;
 }
 
@@ -109,10 +106,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L22: print(f(1))
-    snakehead::Int result_4 = ::snk::decorators_raise::f(snakehead::Int(1));
-    SNK_CHECK(22);
-    snakehead::print(result_4);
+    snakehead::print(::snk::decorators_raise::f(snakehead::Int(1)));
     snakehead::shadow::safe_point();
 }
 

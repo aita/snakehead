@@ -7,7 +7,7 @@ file generic_constrained_generator.cppm generic_constrained_generator.py
 157 21 def chained[T: (int, float)](x: T) -> Iterator[T]:
 215 26 def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
 329 32 def items[T: (int, float)](self, x: T) -> Iterator[T]:
-f 385 390 32 items
+f 385 389 32 items
 file generic_constrained_generator.impl.cpp generic_constrained_generator.py
 0 62 main()
 50 11 yield x * 2
@@ -49,39 +49,39 @@ c 928 966 32 Seq_items
 1038 34 yield x * 3
 c 1013 1051 32 Seq_items
 1094 37 def main() -> None:
-1100 38 for a in doubles(2):
-1119 39 print(a)
-1124 38 for a in doubles(2):
-1127 40 for b in doubles(1.5):
-1132 41 print(b)
-1135 40 for b in doubles(1.5):
-1138 42 for c in labelled([1, 2]):
-1145 43 print(c)
-1150 42 for c in labelled([1, 2]):
-1152 44 for d in labelled([0.5, 1.5]):
-1158 45 print(d)
-1161 44 for d in labelled([0.5, 1.5]):
-1164 46 for e in chained(5):
-1170 47 print(e)
-1175 46 for e in chained(5):
-1177 48 for f in chained(2.5):
-1182 49 print(f)
-1185 48 for f in chained(2.5):
-1186 50 s = Seq()
-1192 51 for g in s.items(3):
-1203 52 print(g)
-l 1197 1207
-l 1208 1212
-1214 51 for g in s.items(3):
-1218 53 for h in s.items(1.5):
-1229 54 print(h)
-l 1224 1231
-l 1232 1236
-1238 53 for h in s.items(1.5):
-1241 55 for i in sums(1, 2):
-1248 56 print(i)
-1254 55 for i in sums(1, 2):
-1257 57 for j in sums(1.5, 0.5):
-1264 58 print(j)
-1268 57 for j in sums(1.5, 0.5):
-f 1095 1269 37 main
+1099 38 for a in doubles(2):
+1118 39 print(a)
+1122 38 for a in doubles(2):
+1125 40 for b in doubles(1.5):
+1130 41 print(b)
+1132 40 for b in doubles(1.5):
+1135 42 for c in labelled([1, 2]):
+1142 43 print(c)
+1146 42 for c in labelled([1, 2]):
+1148 44 for d in labelled([0.5, 1.5]):
+1154 45 print(d)
+1156 44 for d in labelled([0.5, 1.5]):
+1159 46 for e in chained(5):
+1165 47 print(e)
+1169 46 for e in chained(5):
+1171 48 for f in chained(2.5):
+1176 49 print(f)
+1178 48 for f in chained(2.5):
+1179 50 s = Seq()
+1185 51 for g in s.items(3):
+1196 52 print(g)
+l 1190 1200
+l 1201 1205
+1206 51 for g in s.items(3):
+1210 53 for h in s.items(1.5):
+1220 54 print(h)
+l 1215 1222
+l 1223 1227
+1228 53 for h in s.items(1.5):
+1231 55 for i in sums(1, 2):
+1238 56 print(i)
+1242 55 for i in sums(1, 2):
+1245 57 for j in sums(1.5, 0.5):
+1252 58 print(j)
+1256 57 for j in sums(1.5, 0.5):
+f 1095 1257 37 main

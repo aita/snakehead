@@ -28,7 +28,6 @@ snakehead::Int triangle(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"triangle", "ints.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int total = 0;
     // L18: for i in range(n):
     //          total += i
@@ -38,7 +37,7 @@ snakehead::Int triangle(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -79,7 +78,6 @@ double mixed(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"mixed", "ints.py", 23};
     SNK_FRAME(double);
-    SNK_ENTER();
     double acc = 0.0;
     // L25: for i in range(1, n, 2):
     //          acc += i / n + float(i * STEP)
@@ -89,7 +87,7 @@ double mixed(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -135,8 +133,7 @@ void floors()
 {
     static constexpr snakehead::Function fn_{"floors", "ints.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
@@ -155,7 +152,6 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"weighted", "ints.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int s = 0;
     // L37: for i in range(len(xs)):
     //          s += (i + 1) * xs[i]
@@ -165,7 +161,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, s);
@@ -208,7 +204,6 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
 {
     static constexpr snakehead::Function fn_{"last_index", "ints.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     std::int64_t found = -1;
     // L44: for i in range(len(xs)):
     //          if xs[i] == target:
@@ -247,11 +242,10 @@ snakehead::Int countdown(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"countdown", "ints.py", 50};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int steps = 0;
     snakehead::Int k_from_1 = n;
     snakehead::Int k_to_1 = snakehead::Int(0);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, steps);
     snakehead::RangeLoop<false> k_range_1 = snakehead::RangeLoop<false>(k_from_1, k_to_1, -1);
     snakehead::shadow::root<1>(snk_roots_, k_range_1);
@@ -276,9 +270,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "ints.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
     snakehead::Int triangle_1 = ::snk::ints::triangle(LIMIT);
     snakehead::shadow::root<0>(snk_roots_, triangle_1);
     SNK_CHECK(58);

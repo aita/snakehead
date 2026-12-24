@@ -414,5 +414,6 @@ let analyse (p : program) =
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
   Restrictions.program p;
+  Effects.drop_recursion_errors ();
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p

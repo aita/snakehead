@@ -6,119 +6,119 @@ file generic_features.cppm generic_features.py
 54 25 class Circle(Shape):
 69 95 class Labeler:
 79 100 def tag[T](self, x: T) -> tuple[str, T]:
-84 101 self.count += 1
-87 102 return (self.prefix + str(self.count), x)
-f 80 88 100 tag
-91 104 def pick[T](self, xs: list[T], i: int = 0) -> T:
-99 105 label, v = self.tag(xs[i])
-106 106 return v
-f 92 107 104 pick
-113 34 def largest[S: Shape](shapes: list[S]) -> S:
-118 35 best = shapes[0]
-119 36 for s in shapes:
-123 37 if s.area() > best.area():
-128 38 best = s
-131 39 return best
-f 114 132 34 largest
-135 42 def describe[S: Shape](s: S) -> str:
-143 43 return s.name + " " + str(s.area())
-f 136 153 42 describe
-156 46 def total[N: int](xs: list[N]) -> int:
-161 47 t = 0
-165 48 for x in xs:
-169 49 t += x
-171 50 return t
-f 157 172 46 total
-175 53 def twice[T: (int, str)](x: T) -> T:
-182 54 return x + x
-f 176 183 53 twice
-186 57 def biggest[T: (int, float, str)](a: T, b: T) -> T:
-191 58 return a if a > b else b
-f 187 192 57 biggest
-195 61 def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
-200 62 out: list[T] = []
-206 63 for x in xs:
-210 64 out.append(x)
-213 65 while len(out) < n:
-216 66 out.append(fill)
-218 67 return out
-f 196 219 61 pad
-222 70 def first[T](xs: list[T]) -> T:
-227 71 return xs[0]
-f 223 228 70 first
-231 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
-239 75 return f(x)
-f 232 245 74 apply
-248 79 def count(y: T) -> int:
-264 80 return len(pad(xs, y, len(xs) + 2))
-f 257 271 79 count
-279 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
-284 79 def count(y: T) -> int:
-285 81 return count
-f 280 286 78 counter_of
-289 87 step: Callable[[T], T] = lambda v: f(v)
-f 298 309 87 <lambda>
-317 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-323 85 out: list[T] = []
-331 86 for x in xs:
-335 87 step: Callable[[T], T] = lambda v: f(v)
-337 88 y = x
-341 89 for _ in range(times):
-364 90 y = step(y)
-372 89 for _ in range(times):
-377 90 y = step(y)
-385 91 out.append(y)
-388 92 return out
-f 319 389 84 map_with
-392 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+83 101 self.count += 1
+86 102 return (self.prefix + str(self.count), x)
+f 80 87 100 tag
+90 104 def pick[T](self, xs: list[T], i: int = 0) -> T:
+97 105 label, v = self.tag(xs[i])
+102 106 return v
+f 91 103 104 pick
+109 34 def largest[S: Shape](shapes: list[S]) -> S:
+113 35 best = shapes[0]
+114 36 for s in shapes:
+118 37 if s.area() > best.area():
+121 38 best = s
+124 39 return best
+f 110 125 34 largest
+128 42 def describe[S: Shape](s: S) -> str:
+135 43 return s.name + " " + str(s.area())
+f 129 142 42 describe
+145 46 def total[N: int](xs: list[N]) -> int:
+149 47 t = 0
+153 48 for x in xs:
+157 49 t += x
+159 50 return t
+f 146 160 46 total
+163 53 def twice[T: (int, str)](x: T) -> T:
+169 54 return x + x
+f 164 170 53 twice
+173 57 def biggest[T: (int, float, str)](a: T, b: T) -> T:
+177 58 return a if a > b else b
+f 174 178 57 biggest
+181 61 def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
+186 62 out: list[T] = []
+192 63 for x in xs:
+196 64 out.append(x)
+199 65 while len(out) < n:
+202 66 out.append(fill)
+204 67 return out
+f 182 205 61 pad
+208 70 def first[T](xs: list[T]) -> T:
+213 71 return xs[0]
+f 209 214 70 first
+217 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
+225 75 return f(x)
+f 218 231 74 apply
+234 79 def count(y: T) -> int:
+250 80 return len(pad(xs, y, len(xs) + 2))
+f 243 257 79 count
+265 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
+269 79 def count(y: T) -> int:
+270 81 return count
+f 266 271 78 counter_of
+274 87 step: Callable[[T], T] = lambda v: f(v)
+f 283 294 87 <lambda>
+302 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
+308 85 out: list[T] = []
+316 86 for x in xs:
+320 87 step: Callable[[T], T] = lambda v: f(v)
+322 88 y = x
+326 89 for _ in range(times):
+349 90 y = step(y)
+357 89 for _ in range(times):
+362 90 y = step(y)
+370 91 out.append(y)
+373 92 return out
+f 304 374 84 map_with
+377 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
 24 9 def __init__(self, name: str) -> None:
-29 10 self.name = name
-f 25 30 9 __init__
-33 12 def area(self) -> float:
-38 13 return 0.0
-f 34 39 12 area
-54 17 def __init__(self, side: float) -> None:
-59 18 super().__init__("square")
-61 19 self.side = side
-f 55 62 17 __init__
-65 21 def area(self) -> float:
-70 22 return self.side * self.side
-f 66 71 21 area
-88 26 def __init__(self, r: float) -> None:
-93 27 super().__init__("circle")
-95 28 self.r = r
-f 89 96 26 __init__
-99 30 def area(self) -> float:
-104 31 return 3.0 * self.r * self.r
-f 100 105 30 area
-122 96 def __init__(self, prefix: str) -> None:
-127 97 self.prefix = prefix
-128 98 self.count = 0
-f 123 129 96 __init__
-144 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-f 145 150 125 <lambda>
-f 155 162 125 <lambda>
-167 109 def main() -> None:
-186 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
-193 111 big = largest(sq)
-197 112 print(big.side, big.area())
-203 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
-209 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-231 115 print(total([1, 2, 3, 4]))
-239 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
-254 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-277 118 pick: Callable[[list[str]], str] = first
-280 119 print(pick(["p", "q"]))
-289 120 get_int: Callable[[list[int]], int] = first
-291 121 print(apply(get_int, [4, 5]))
-296 122 words = ["a", "b", "a"]
-298 123 c = counter_of(words)
-302 124 print(c(words[0]), c(words[1]))
-317 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-334 126 lab = Labeler("#")
-339 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-358 128 empty: list[int] = []
-360 129 print(first(empty))
-f 168 364 109 main
+28 10 self.name = name
+f 25 29 9 __init__
+32 12 def area(self) -> float:
+36 13 return 0.0
+f 33 37 12 area
+52 17 def __init__(self, side: float) -> None:
+56 18 super().__init__("square")
+57 19 self.side = side
+f 53 58 17 __init__
+61 21 def area(self) -> float:
+65 22 return self.side * self.side
+f 62 66 21 area
+83 26 def __init__(self, r: float) -> None:
+87 27 super().__init__("circle")
+88 28 self.r = r
+f 84 89 26 __init__
+92 30 def area(self) -> float:
+96 31 return 3.0 * self.r * self.r
+f 93 97 30 area
+114 96 def __init__(self, prefix: str) -> None:
+118 97 self.prefix = prefix
+119 98 self.count = 0
+f 115 120 96 __init__
+135 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+f 136 141 125 <lambda>
+f 146 153 125 <lambda>
+158 109 def main() -> None:
+176 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
+179 111 big = largest(sq)
+182 112 print(big.side, big.area())
+184 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
+187 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
+206 115 print(total([1, 2, 3, 4]))
+214 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
+228 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
+251 118 pick: Callable[[list[str]], str] = first
+254 119 print(pick(["p", "q"]))
+263 120 get_int: Callable[[list[int]], int] = first
+265 121 print(apply(get_int, [4, 5]))
+270 122 words = ["a", "b", "a"]
+272 123 c = counter_of(words)
+276 124 print(c(words[0]), c(words[1]))
+291 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+308 126 lab = Labeler("#")
+312 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
+331 128 empty: list[int] = []
+333 129 print(first(empty))
+f 159 337 109 main

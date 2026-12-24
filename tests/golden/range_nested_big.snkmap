@@ -2,46 +2,46 @@ snakehead-sourcemap 1
 file range_nested_big.cppm range_nested_big.py
 file range_nested_big.impl.cpp range_nested_big.py
 18 3 def up(a: int, b: int, c: int) -> list[int]:
-23 4 out: list[int] = []
-24 5 for i in range(a, a + 2):
-43 6 for j in range(b, b + 3):
-55 7 for k in range(c, c + 2):
-68 8 out.append(i * 100 + j * 10 + k)
-72 9 out.append(j)
-78 10 return out
-f 19 79 3 up
-82 13 def down(a: int, b: int, c: int) -> list[int]:
-87 14 out: list[int] = []
-97 15 for i in reversed(range(a, a + 2)):
-132 16 for j in range(b, b - 3, -1):
-145 17 if j % 5 == 4:
-146 18 continue
-152 19 for k in reversed(range(c, c + 3)):
-177 20 if k % 3 == 0:
-178 21 break
-180 22 out.append(i - j + k)
-185 23 out.append(i)
-197 15 for i in reversed(range(a, a + 2)):
-202 16 for j in range(b, b - 3, -1):
-215 17 if j % 5 == 4:
-216 18 continue
-222 19 for k in reversed(range(c, c + 3)):
-247 20 if k % 3 == 0:
-248 21 break
-250 22 out.append(i - j + k)
-261 19 for k in reversed(range(c, c + 3)):
-262 20 if k % 3 == 0:
-263 21 break
-265 22 out.append(i - j + k)
-270 23 out.append(i)
-275 24 return out
-f 83 276 13 down
-279 27 def main() -> None:
-287 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
-293 29 for a in values:
-297 30 for b in values:
-301 31 for c in values:
-306 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
-f 280 326 27 main
-329 35 main()
-f 330 337 1 <module>
+22 4 out: list[int] = []
+23 5 for i in range(a, a + 2):
+42 6 for j in range(b, b + 3):
+54 7 for k in range(c, c + 2):
+67 8 out.append(i * 100 + j * 10 + k)
+71 9 out.append(j)
+77 10 return out
+f 19 78 3 up
+81 13 def down(a: int, b: int, c: int) -> list[int]:
+85 14 out: list[int] = []
+95 15 for i in reversed(range(a, a + 2)):
+130 16 for j in range(b, b - 3, -1):
+143 17 if j % 5 == 4:
+144 18 continue
+150 19 for k in reversed(range(c, c + 3)):
+175 20 if k % 3 == 0:
+176 21 break
+178 22 out.append(i - j + k)
+183 23 out.append(i)
+195 15 for i in reversed(range(a, a + 2)):
+200 16 for j in range(b, b - 3, -1):
+213 17 if j % 5 == 4:
+214 18 continue
+220 19 for k in reversed(range(c, c + 3)):
+245 20 if k % 3 == 0:
+246 21 break
+248 22 out.append(i - j + k)
+259 19 for k in reversed(range(c, c + 3)):
+260 20 if k % 3 == 0:
+261 21 break
+263 22 out.append(i - j + k)
+268 23 out.append(i)
+273 24 return out
+f 82 274 13 down
+277 27 def main() -> None:
+284 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
+290 29 for a in values:
+294 30 for b in values:
+298 31 for c in values:
+303 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
+f 278 321 27 main
+324 35 main()
+f 325 332 1 <module>

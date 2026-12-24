@@ -100,8 +100,7 @@ bool Inventory::add(Item* item)
 {
     static constexpr snakehead::Function fn_{"add", "dataclass_fields.py", 40};
     SNK_FRAME(bool);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
+    SNK_ROOTS(snakehead::ctx(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     if (snakehead::len(items) >= Inventory::LIMIT) {
         log.append("full: " + item->name);
@@ -110,7 +109,6 @@ bool Inventory::add(Item* item)
     }
     items.append(item);
     log.append("added " + item->name);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     version += 1;
     return true;
@@ -241,7 +239,6 @@ SNK_SMALL void Account::post_init_(double rate, snakehead::Int bonus)
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_fields.py", 74};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L75: self.cents = self.cents + int(self.cents * rate) + bonus
     snakehead::Int tmp_1 = cents;
     snakehead::Int tmp_2 = snakehead::to_int(snakehead::to_float(cents) * rate);
@@ -288,7 +285,6 @@ SNK_SMALL double Size::scaled()
 {
     static constexpr snakehead::Function fn_{"scaled", "dataclass_fields.py", 85};
     SNK_FRAME(double);
-    SNK_ENTER();
     return snakehead::to_float(w) * Size::SCALE;
 }
 
@@ -376,7 +372,6 @@ SNK_SMALL snakehead::list<Item*> starter_items()
 {
     static constexpr snakehead::Function fn_{"starter_items", "dataclass_fields.py", 21};
     SNK_FRAME(snakehead::list<Item*>);
-    SNK_ENTER();
     snakehead::print("starter_items runs");
     snakehead::shadow::safe_point();
     return snakehead::list<Item*>{snakehead::init_rooted(snakehead::make<Item>(), "knife", Kind::TOOL, 1.0),
@@ -388,8 +383,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_fields.py", 109};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Inventory>, snakehead::stack<Inventory>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Inventory>, snakehead::stack<Inventory>,
               snakehead::stack<Inventory>, snakehead::stack<Inventory>, snakehead::stack<Options>,
               snakehead::stack<Options>, snakehead::stack<Window>, snakehead::stack<Window>,
               snakehead::stack<Account>, snakehead::stack<Account>, snakehead::stack<Account>,
@@ -454,10 +448,6 @@ void main()
                                           starter_items_1,
                                           snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::shadow::root<21>(snk_roots_, a);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     // L111: b = Inventory("bob")
     snakehead::list<Item*> items_1 = snakehead::list<Item*>();
@@ -476,10 +466,6 @@ void main()
                                           starter_items_2,
                                           snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::shadow::root<26>(snk_roots_, b);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     a->add(snakehead::init_rooted(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     SNK_CHECK(112);
@@ -511,7 +497,6 @@ void main()
                                                    snakehead::dict<snakehead::str,
                                                    snakehead::Int>(), a->starters,
                                                    snakehead::list<snakehead::Int>{0, 0, 0})));
-    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     // L124: c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
     snakehead::list<Item*> items_2 = snakehead::list<Item*>{snakehead::init_rooted(snakehead::make<Item>(),
@@ -532,14 +517,9 @@ void main()
                                           starter_items_3,
                                           snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::shadow::root<33>(snk_roots_, c);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
                      c->slots);
-    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
     snakehead::shadow::safe_point();
@@ -551,9 +531,7 @@ void main()
     snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg1_129_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_129_4 = o->str_();
-    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::str snk_h_print_text1_129_4 = snk_h_print_arg1_129_4->str_();
-    snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::print(snk_h_print_text0_129_4, snk_h_print_text1_129_4);
     snakehead::shadow::safe_point();
     Window* w = snakehead::init_rooted(window_obj.make(), "w", 3, 0, false);
@@ -565,7 +543,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_131_4 = w->str_();
     snakehead::str snk_h_print_text1_131_4 = snk_h_print_arg1_131_4->str_();
-    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::print(snk_h_print_text0_131_4, snk_h_print_text1_131_4);
     snakehead::shadow::safe_point();
     Account* acc = snakehead::init_rooted(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
@@ -589,9 +566,7 @@ void main()
     SNK_CHECK(135);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_135_4 = snk_h_print_arg0_135_4->str_();
-    snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::str snk_h_print_text1_135_4 = snk_h_print_arg1_135_4->str_();
-    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::print(snk_h_print_text0_135_4, snk_h_print_text1_135_4);
     snakehead::shadow::safe_point();
     // L136: print(acc == Account("ann", 1507, "other"))
@@ -601,7 +576,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(acc->eq_(account_1));
     snakehead::shadow::root<41>(snk_roots_, account_1);
-    snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::safe_point();
     Size* s = snakehead::init_rooted(size_obj.make(), 3, 4, "px");
     snakehead::shadow::root<42>(snk_roots_, s);
@@ -619,22 +593,18 @@ void main()
     snakehead::shadow::root<44>(snk_roots_, snk_h_print_arg2_141_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_141_4 = t->str_();
-    snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::str snk_h_print_text1_141_4 = s->str_();
     snakehead::str snk_h_print_text2_141_4 = snk_h_print_arg2_141_4->str_();
-    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::print(snk_h_print_text0_141_4, snk_h_print_text1_141_4, snk_h_print_text2_141_4);
     snakehead::shadow::safe_point();
     Account* acc2 = snakehead::init_rooted(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0,
                                            2);
     snakehead::shadow::root<45>(snk_roots_, acc2);
-    snakehead::shadow::unroot<38>(snk_roots_);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
     // L143: print(acc2, acc2.secret)
     snakehead::str snk_h_print_arg1_143_4 = acc2->secret;
     snakehead::str snk_h_print_text0_143_4 = acc2->str_();
-    snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::print(snk_h_print_text0_143_4, snk_h_print_arg1_143_4);
     snakehead::shadow::safe_point();
     Point p{1, 2, 9};
@@ -649,17 +619,12 @@ void main()
     snakehead::shadow::safe_point();
     Seg seg{p, q};
     snakehead::shadow::root<48>(snk_roots_, seg);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::print(std::pair<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
                      std::tuple<snakehead::Int, snakehead::Int,
                      snakehead::Int>>{std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.a.x, seg.a.y, seg.a.label}, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.b.x, seg.b.y, seg.b.label}},
                      std::tuple<snakehead::Int, snakehead::Int,
                      snakehead::str>{s->w, s->h, s->unit}, std::tuple<snakehead::str,
                      snakehead::Int, snakehead::Int, bool>{w->name, w->x, w->y, w->visible});
-    snakehead::shadow::unroot<42>(snk_roots_);
-    snakehead::shadow::unroot<48>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::safe_point();
     Rgb* rgb = snakehead::init_rooted(rgb_obj.make(), 10, 20, 30);
     snakehead::shadow::root<49>(snk_roots_, rgb);
@@ -672,9 +637,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_print_arg2_153_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r},
                                                                                                                              {"g", rgb->g},
                                                                                                                              {"b", rgb->b}};
-    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::str snk_h_print_text1_153_4 = rgb->str_();
-    snakehead::shadow::unroot<49>(snk_roots_);
     snakehead::print(d, snk_h_print_text1_153_4, snk_h_print_arg2_153_4);
     snakehead::shadow::safe_point();
 }

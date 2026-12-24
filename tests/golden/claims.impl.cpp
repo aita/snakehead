@@ -26,8 +26,6 @@ SNK_SMALL Vec Vec::operator+(const Vec& other) const
 {
     static constexpr snakehead::Function fn_{"__add__", "claims.py", 18};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
     return {x + other.x, y + other.y};
 }
 
@@ -36,7 +34,6 @@ SNK_SMALL Vec Vec::scaled(double k) const
 {
     static constexpr snakehead::Function fn_{"scaled", "claims.py", 21};
     SNK_FRAME(Vec);
-    SNK_ENTER();
     return {x * k, y * k};
 }
 
@@ -54,7 +51,6 @@ SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 {
     static constexpr snakehead::Function fn_{"__init__", "claims.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->pos = pos;
     this->vel = vel;
     steps = 0;
@@ -67,12 +63,7 @@ void Body::step(double dt)
 {
     static constexpr snakehead::Function fn_{"step", "claims.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
-    // L34: self.pos = self.pos + self.vel.scaled(dt)
-    Vec tmp_1 = pos;
-    Vec scaled_1 = vel.scaled(dt);
-    SNK_CHECK(34);
-    pos = tmp_1 + scaled_1;
+    pos = pos + vel.scaled(dt);
     snakehead::Int n = steps;
     if (0 <= n && n < 1000000) {
         steps = snakehead::small(n.value() + 1);
@@ -84,7 +75,6 @@ SNK_SMALL double Body::speed()
 {
     static constexpr snakehead::Function fn_{"speed", "claims.py", 40};
     SNK_FRAME(double);
-    SNK_ENTER();
     return snakehead::abs(vel.x) + snakehead::abs(vel.y);
 }
 
@@ -93,7 +83,6 @@ snakehead::str Body::label()
 {
     static constexpr snakehead::Function fn_{"label", "claims.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "body";
 }
 
@@ -116,7 +105,6 @@ SNK_SMALL snakehead::str Rock::label()
 {
     static constexpr snakehead::Function fn_{"label", "claims.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "rock";
 }
 
@@ -140,7 +128,6 @@ SNK_SMALL double clamp(double v, double lo, double hi)
 {
     static constexpr snakehead::Function fn_{"clamp", "claims.py", 56};
     SNK_FRAME(double);
-    SNK_ENTER();
     if (v < lo) {
         return lo;
     }
@@ -156,7 +143,6 @@ snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"peak", "claims.py", 65};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int s = 0;
     // L67: for i in range(n):
     //          s = max(s, xs[i])
@@ -214,7 +200,6 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
 {
     static constexpr snakehead::Function fn_{"count_in", "claims.py", 80};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     std::int64_t found = 0;
     for (snakehead::str k : keys) {
         SNK_SAFEPOINT(82);
@@ -232,9 +217,8 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
 {
     static constexpr snakehead::Function fn_{"count_safe", "claims.py", 90};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int found = 0;
-    SNK_ROOTS(depth_.context(), decltype(d), decltype(keys), snakehead::Int, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(d), decltype(keys), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, keys);
     snakehead::shadow::root<2>(snk_roots_, found);
@@ -259,7 +243,6 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"at", "claims.py", 101};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -290,26 +273,18 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, rock_obj);
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
     snakehead::shadow::root<2>(snk_roots_, b);
-    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 4; ) {
         SNK_SAFEPOINT(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
             b->step(0.25);
-            SNK_CHECK(111);
         }
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
     snakehead::shadow::safe_point();
-    // L113: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-    double clamp_1 = ::snk::claims::clamp(3.5, 0.0, 1.0);
-    SNK_CHECK(113);
-    double clamp_2 = ::snk::claims::clamp(-2.0, 0.0, 1.0);
-    SNK_CHECK(113);
-    double clamp_3 = ::snk::claims::clamp(0.25, 0.0, 1.0);
-    SNK_CHECK(113);
-    snakehead::print(clamp_1, clamp_2, clamp_3);
+    snakehead::print(::snk::claims::clamp(3.5, 0.0, 1.0), ::snk::claims::clamp(-2.0, 0.0, 1.0),
+                     ::snk::claims::clamp(0.25, 0.0, 1.0));
     snakehead::shadow::safe_point();
     // L114: print(fib(20))
     snakehead::Int fib_1 = ::snk::claims::fib(20);
@@ -341,18 +316,14 @@ void main()
     snakehead::shadow::safe_point();
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
     snakehead::shadow::root<4>(snk_roots_, r);
-    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     // L119: print(r.label(), r.speed(), b.label())
-    snakehead::str label_1 = r->label();
-    SNK_CHECK(119);
-    double speed_1 = r->speed();
+    snakehead::str snk_u = r->label();
+    double snk_u_1 = r->speed();
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(119);
-    snakehead::str label_2 = b->label();
+    snakehead::str snk_u_2 = b->label();
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(119);
-    snakehead::print(label_1, speed_1, label_2);
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<5>(snk_roots_, xs);

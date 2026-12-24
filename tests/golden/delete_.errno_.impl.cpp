@@ -18,7 +18,6 @@ SNK_SMALL snakehead::Int code()
 {
     static constexpr snakehead::Function fn_{"code", "delete/errno.py", 1};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return 5;
 }
 

@@ -516,9 +516,8 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
 {
     static constexpr snakehead::Function fn_{"show", "generator_throw_context.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L37: print(next(g))
-    SNK_ROOTS(depth_.context(), decltype(g), decltype(e), snakehead::Int, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(g), decltype(e), snakehead::Int, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, g);
     snakehead::shadow::root<1>(snk_roots_, e);
@@ -559,10 +558,6 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_41_8);
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg5_41_8);
             snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_41_8);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -573,10 +568,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_throw_context.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L45: show(in_except(), ValueError("v"))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_1 = snakehead::make<::snk::generator_throw_context::in_except>();
-    SNK_ROOTS(depth_.context(), snakehead::Generator<snakehead::Int, snakehead::NoneType,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Generator<snakehead::Int, snakehead::NoneType,
               snakehead::NoneType>*, snakehead::ValueError*, snakehead::Generator<snakehead::Int,
               snakehead::NoneType, snakehead::NoneType>*, snakehead::ValueError*,
               snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*,
@@ -595,8 +589,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(g_1, e);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(45);
     // L46: show(in_finally(), ValueError("w"))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_2 = snakehead::make<::snk::generator_throw_context::in_finally>();
@@ -605,8 +597,6 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, e_1);
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(g_2, e_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(46);
     // L47: show(outer(), ValueError("x"))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_3 = snakehead::make<::snk::generator_throw_context::outer>();
@@ -615,8 +605,6 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, e_2);
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(g_3, e_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(47);
     // L48: show(plain(), ValueError("y"))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_4 = snakehead::make<::snk::generator_throw_context::plain>();
@@ -625,8 +613,6 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, e_3);
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(g_4, e_3);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(48);
     snakehead::try_(
         [&] {
@@ -644,8 +630,6 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, e_4);
             snakehead::shadow::safe_point();
             ::snk::generator_throw_context::show(g_5, e_4);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(52);
             // L53: show(in_except(), ValueError("u"))
             snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_6 = snakehead::make<::snk::generator_throw_context::in_except>();
@@ -654,8 +638,6 @@ void main()
             snakehead::shadow::root<11>(snk_roots_, e_5);
             snakehead::shadow::safe_point();
             ::snk::generator_throw_context::show(g_6, e_5);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(53);
             snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g0 = snakehead::make<::snk::generator_throw_context::plain>();
             snakehead::shadow::root<12>(snk_roots_, g0);
@@ -673,7 +655,6 @@ void main()
                                      snakehead::exception_repr_or_none(snakehead::exception_context(x)));
                     snakehead::shadow::safe_point();
                 }));
-            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_PASS
             snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g1 = snakehead::make<::snk::generator_throw_context::plain>();
             snakehead::shadow::root<13>(snk_roots_, g1);
@@ -691,7 +672,6 @@ void main()
                 snakehead::shadow::root<14>(snk_roots_, v);
             }
             snakehead::shadow::root<14>(snk_roots_, v);
-            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(60);
             snakehead::try_(
                 [&] {
@@ -707,7 +687,6 @@ void main()
                                      snakehead::exception_repr_or_none(snakehead::exception_context(x)));
                     snakehead::shadow::safe_point();
                 }));
-            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_PASS
         }));
     SNK_PASS
@@ -739,7 +718,6 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::generator_throw_context::show(snakehead::make<::snk::generator_throw_context::plain>(),
                                          pre);
-    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(74);
     snakehead::KeyError* k = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("again")));
     snakehead::shadow::root<17>(snk_roots_, k);
@@ -776,8 +754,6 @@ void main()
                              snk_h_print_arg3_81_8);
             snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_81_8);
             snakehead::shadow::root<21>(snk_roots_, snk_h_print_text1_81_8);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            snakehead::shadow::unroot<21>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

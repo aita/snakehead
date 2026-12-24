@@ -3,16 +3,16 @@ file parts.cppm parts.py
 21 5 class Part:
 file parts.impl.cpp parts.py
 21 6 def __init__(self, n: int) -> None:
-26 7 self.n = n
-28 8 self.label = ""
-33 9 self.label = self.describe()
-f 22 39 6 __init__
-42 11 def describe(self) -> str:
-48 12 return "part " + str(self.n)
-f 43 53 11 describe
-69 15 def show(p: Part) -> str:
-75 16 return p.label + " / " + str(p.n)
-f 70 84 15 show
+25 7 self.n = n
+27 8 self.label = ""
+32 9 self.label = self.describe()
+f 22 38 6 __init__
+41 11 def describe(self) -> str:
+46 12 return "part " + str(self.n)
+f 42 51 11 describe
+67 15 def show(p: Part) -> str:
+72 16 return p.label + " / " + str(p.n)
+f 68 81 15 show
 file skipped.cppm skipped.py
 0 37 main()
 24 9 class Maybe(Part):
@@ -20,24 +20,24 @@ file skipped.cppm skipped.py
 file skipped.impl.cpp skipped.py
 0 37 main()
 24 10 def __init__(self, n: int, ready: bool) -> None:
-29 11 self.ready = ready
-32 12 if ready:
-33 13 super().__init__(n)
-f 25 37 10 __init__
-40 15 def describe(self) -> str:
-46 16 return "maybe " + str(self.n)
-f 41 52 15 describe
-71 20 def __init__(self) -> None:
-76 21 self.n = 3
-f 72 77 20 __init__
-94 24 def main() -> None:
-111 25 print(show(Maybe(2, True)), show(Part(1)))
-130 26 m = Maybe(5, False)
-134 27 print(m.ready)
-136 28 m.label = "set later"
-138 29 m.n = 6
-140 30 print(show(m))
-145 31 o = Own()
-150 32 print(o.n)
-155 33 print(show(o))
-f 95 160 24 main
+28 11 self.ready = ready
+31 12 if ready:
+32 13 super().__init__(n)
+f 25 36 10 __init__
+39 15 def describe(self) -> str:
+44 16 return "maybe " + str(self.n)
+f 40 50 15 describe
+69 20 def __init__(self) -> None:
+73 21 self.n = 3
+f 70 74 20 __init__
+91 24 def main() -> None:
+107 25 print(show(Maybe(2, True)), show(Part(1)))
+123 26 m = Maybe(5, False)
+127 27 print(m.ready)
+129 28 m.label = "set later"
+131 29 m.n = 6
+133 30 print(show(m))
+137 31 o = Own()
+141 32 print(o.n)
+146 33 print(show(o))
+f 92 150 24 main

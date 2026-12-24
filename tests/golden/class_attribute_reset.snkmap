@@ -4,32 +4,32 @@ file class_attribute_reset.cppm class_attribute_reset.py
 62 9 class C:
 file class_attribute_reset.impl.cpp class_attribute_reset.py
 22 5 def __init__(self, k: int) -> None:
-27 6 self.k = k
-f 23 28 5 __init__
-52 14 def show() -> None:
-57 15 print("show")
-f 53 58 14 show
-61 18 def a() -> int:
-66 19 if C.lim is not None:
-68 20 C.lim += 1
-73 21 return C.lim
-77 22 return 0
-f 62 78 18 a
-81 25 def b() -> None:
-87 26 C.cur = N(2)
-91 27 if C.cur is not None:
-92 28 show()
-94 29 C.cur = None
-f 82 96 25 b
-99 10 cur: N | None = None
-105 11 lim: int | None = 3
-108 32 print(a(), a())
-114 33 b()
-116 34 print(C.cur is None, C.lim)
-120 35 C.cur = N(4)
-124 36 if C.cur is not None:
-125 37 print(C.cur.k)
-127 38 C.cur = None
-129 39 print(C.cur is None)
-f 100 131 1 <module>
-134 10 cur: N | None = None
+26 6 self.k = k
+f 23 27 5 __init__
+51 14 def show() -> None:
+55 15 print("show")
+f 52 56 14 show
+59 18 def a() -> int:
+63 19 if C.lim is not None:
+65 20 C.lim += 1
+70 21 return C.lim
+74 22 return 0
+f 60 75 18 a
+78 25 def b() -> None:
+82 26 C.cur = N(2)
+84 27 if C.cur is not None:
+85 28 show()
+86 29 C.cur = None
+f 79 88 25 b
+91 10 cur: N | None = None
+97 11 lim: int | None = 3
+100 32 print(a(), a())
+106 33 b()
+108 34 print(C.cur is None, C.lim)
+111 35 C.cur = N(4)
+113 36 if C.cur is not None:
+114 37 print(C.cur.k)
+116 38 C.cur = None
+118 39 print(C.cur is None)
+f 92 120 1 <module>
+123 10 cur: N | None = None

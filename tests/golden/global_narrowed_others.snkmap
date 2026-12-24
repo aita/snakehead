@@ -7,41 +7,41 @@ file global_narrowed_others.impl.cpp global_narrowed_others.py
 58 13 yield 2
 c 34 71 11 count
 109 23 def clear() -> None:
-114 25 it = None
-115 26 ex = None
-116 27 ty = None
-117 28 xs = None
-119 29 s = None
-f 110 121 23 clear
-124 32 def go(k: int) -> str:
-129 34 it = count()
-134 35 ex = E("m")
-136 36 ty = E
-137 37 xs = [1]
-139 38 s = "s"
-141 39 if (
-144 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
-186 47 clear()
-188 48 if k == 0:
-190 49 return str(next(it))
-199 50 if k == 2:
-203 51 return type(ty()).__name__
-223 52 if k == 3:
-225 53 return str(xs[0])
-230 54 return s.upper()
-234 55 return ""
-f 125 235 32 go
-238 16 it: Iterator[int] | None = None
-244 17 ex: Exception | None = None
-245 18 ty: type[E] | None = None
-246 19 xs: list[int] | None = None
-248 20 s: str | None = None
-251 58 for i in [0, 2, 3, 4]:
-260 59 try:
-264 60 print(go(i))
-l 261 267
-269 62 print(i, "raised")
-l 268 270
-271 59 try:
-f 239 274 1 <module>
-277 16 it: Iterator[int] | None = None
+113 25 it = None
+114 26 ex = None
+115 27 ty = None
+116 28 xs = None
+118 29 s = None
+f 110 120 23 clear
+123 32 def go(k: int) -> str:
+127 34 it = count()
+132 35 ex = E("m")
+134 36 ty = E
+135 37 xs = [1]
+137 38 s = "s"
+139 39 if (
+142 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
+184 47 clear()
+185 48 if k == 0:
+187 49 return str(next(it))
+196 50 if k == 2:
+200 51 return type(ty()).__name__
+215 52 if k == 3:
+217 53 return str(xs[0])
+222 54 return s.upper()
+226 55 return ""
+f 124 227 32 go
+230 16 it: Iterator[int] | None = None
+236 17 ex: Exception | None = None
+237 18 ty: type[E] | None = None
+238 19 xs: list[int] | None = None
+240 20 s: str | None = None
+243 58 for i in [0, 2, 3, 4]:
+252 59 try:
+256 60 print(go(i))
+l 253 259
+261 62 print(i, "raised")
+l 260 262
+263 59 try:
+f 231 266 1 <module>
+269 16 it: Iterator[int] | None = None

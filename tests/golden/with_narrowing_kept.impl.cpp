@@ -20,8 +20,7 @@ SNK_SMALL void DB::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_narrowing_kept.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     log = snakehead::stored<snakehead::list<snakehead::str>>(this,
                                                              snakehead::list<snakehead::str>());
@@ -171,8 +170,7 @@ snakehead::str f(std::variant<snakehead::Int, snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"f", "with_narrowing_kept.py", 5};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<::snk::contextlib::suppress>,
+    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::stack<::snk::contextlib::suppress>,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::stack<::snk::contextlib::suppress> suppress_obj;
@@ -202,7 +200,6 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db)
 {
     static constexpr snakehead::Function fn_{"tx", "with_narrowing_kept.py", 19};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<DB*>*);
-    SNK_ENTER();
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<DB*>>(),
                            snakehead::make<::snk::with_narrowing_kept::_contextmanager_tx>(db));
 }
@@ -212,13 +209,12 @@ snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"use", "with_narrowing_kept.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int r;
     // L31: with tx(db) as d:
     //          if n is None:
     //              raise ValueError("none")
     //          r = n + 1
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int,
               ::snk::contextlib::GeneratorContextManager_<DB*>*, DB*);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, r);

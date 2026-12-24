@@ -27,8 +27,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"mix", "unicode.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(h), decltype(s), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(h), decltype(s), snakehead::shadow::ErasedWide,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, s);
@@ -56,14 +55,12 @@ snakehead::Int flags(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"flags", "unicode.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::list<bool>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::list<bool>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(),
                                s.isalnum_(), s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(),
                                s.isprintable_(), s.isidentifier_(), s.isascii_()};
     snakehead::shadow::root<1>(snk_roots_, bits);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int n = 0;
     snakehead::shadow::root<2>(snk_roots_, n);
@@ -82,11 +79,10 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
 {
     static constexpr snakehead::Function fn_{"block", "unicode.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int h = 0;
     snakehead::Int c_from_1 = start;
     snakehead::Int c_to_1 = stop;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
@@ -145,7 +141,6 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "unicode.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<snakehead::str> words{"straße", "ﬃ ﬂ ﬅ", "ŉ ǰ ΐ ΰ", "İstanbul",
                                           "ı i İ I", "ǅemal ǈ ǋ ǲ", "ǆ Ǆ ǉ Ǉ",
                                           "ὈΔΥΣΣΕΎΣ", "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
@@ -173,7 +168,7 @@ void main()
                                           5120, 7936, 8192, 8352, 8592, 9472, 11360, 11392, 11568,
                                           12539, 12544, 20004, 20140, 20224, 42656, 42944, 43968,
                                           44288, 64336, 65381, 65520, 66640, 66816, 120832, 125280};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int);
@@ -196,7 +191,6 @@ void main()
                          w.upper().lower() == w.lower());
         snakehead::shadow::root<5>(snk_roots_, flags_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     for (snakehead::str d : digits) {
         snakehead::shadow::root<6>(snk_roots_, d);
         snakehead::shadow::safe_point();
@@ -212,7 +206,6 @@ void main()
         snakehead::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
         snakehead::shadow::root<6>(snk_roots_, d);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
                      snakehead::str("ﬁx").capitalize());

@@ -26,7 +26,6 @@ SNK_SMALL F f()
 {
     static constexpr snakehead::Function fn_{"f", "isinstance_value_call.py", 10};
     SNK_FRAME(F);
-    SNK_ENTER();
     snakehead::print("f");
     return {1};
 }
@@ -36,24 +35,21 @@ snakehead::Int test(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"test", "isinstance_value_call.py", 18};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L19: if isinstance(f(), F) and n > 0:
     //          return 1
     F snk_h_taken19_7 = ::snk::isinstance_value_call::f();
-    SNK_CHECK(19);
     bool snk_h_taken_items19_7 = true;
     if (snk_h_taken_items19_7 && n > 0) {
         return 1;
     }
     // L21: while n < 0 and isinstance(f(), F):
     //          n += 1
-    SNK_ROOTS(depth_.context(), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     while (true) {
         bool and_1 = n < 0;
         if (and_1) {
             F snk_h_taken21_20 = ::snk::isinstance_value_call::f();
-            SNK_CHECK(21);
             bool snk_h_taken_items21_20 = true;
             and_1 = snk_h_taken_items21_20;
         }
@@ -75,7 +71,6 @@ void snk_h_top()
     SNK_ENTER();
     // L15: print(isinstance(f(), F))
     F snk_h_taken15_6 = ::snk::isinstance_value_call::f();
-    SNK_CHECK(15);
     bool snk_h_taken_items15_6 = true;
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::print(snk_h_taken_items15_6);

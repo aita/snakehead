@@ -8,47 +8,47 @@ file min_max_empty.cppm min_max_empty.py
 54 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
 file min_max_empty.impl.cpp min_max_empty.py
 18 19 print(min(i, key=lambda x: -x))
-f 19 24 19 <lambda>
-28 21 print(max(f, key=lambda x: str(x)))
-f 29 34 21 <lambda>
-38 23 print(min(s, key=len))
-f 39 44 23 <lambda>
-48 25 print(max(t, key=lambda x: (x[1], x[0])))
-f 50 55 25 <lambda>
-59 27 print(min(t, key=lambda x: x[0]))
-f 60 65 27 <lambda>
-69 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
-f 70 75 29 <lambda>
-80 3 def main() -> None:
-85 4 i: list[int] = []
-86 5 f: list[float] = []
-87 6 s: list[str] = []
-88 7 t: list[tuple[int, str]] = []
-96 8 for k in range(10):
-98 9 try:
-101 10 if k == 0:
-103 11 print(min(i))
-107 12 elif k == 1:
-109 13 print(max(f))
-113 14 elif k == 2:
-115 15 print(min(s))
-119 16 elif k == 3:
-121 17 print(max(t))
-125 18 elif k == 4:
-127 19 print(min(i, key=lambda x: -x))
-131 20 elif k == 5:
-133 21 print(max(f, key=lambda x: str(x)))
-137 22 elif k == 6:
-139 23 print(min(s, key=len))
-143 24 elif k == 7:
-145 25 print(max(t, key=lambda x: (x[1], x[0])))
-150 26 elif k == 8:
-152 27 print(min(t, key=lambda x: x[0]))
-159 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
-l 99 173
-175 31 print(k, e)
-l 174 176
-177 9 try:
-f 81 179 3 main
-182 34 main()
-f 183 190 1 <module>
+f 19 23 19 <lambda>
+27 21 print(max(f, key=lambda x: str(x)))
+f 28 32 21 <lambda>
+36 23 print(min(s, key=len))
+f 37 41 23 <lambda>
+45 25 print(max(t, key=lambda x: (x[1], x[0])))
+f 47 51 25 <lambda>
+55 27 print(min(t, key=lambda x: x[0]))
+f 56 60 27 <lambda>
+64 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
+f 65 69 29 <lambda>
+74 3 def main() -> None:
+78 4 i: list[int] = []
+79 5 f: list[float] = []
+80 6 s: list[str] = []
+81 7 t: list[tuple[int, str]] = []
+89 8 for k in range(10):
+91 9 try:
+94 10 if k == 0:
+96 11 print(min(i))
+100 12 elif k == 1:
+102 13 print(max(f))
+106 14 elif k == 2:
+108 15 print(min(s))
+112 16 elif k == 3:
+114 17 print(max(t))
+118 18 elif k == 4:
+120 19 print(min(i, key=lambda x: -x))
+124 20 elif k == 5:
+126 21 print(max(f, key=lambda x: str(x)))
+130 22 elif k == 6:
+132 23 print(min(s, key=len))
+136 24 elif k == 7:
+138 25 print(max(t, key=lambda x: (x[1], x[0])))
+143 26 elif k == 8:
+145 27 print(min(t, key=lambda x: x[0]))
+152 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
+l 92 165
+167 31 print(k, e)
+l 166 168
+169 9 try:
+f 75 171 3 main
+174 34 main()
+f 175 182 1 <module>

@@ -21,7 +21,6 @@ SNK_SMALL void B::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "inherited_field_top.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -54,7 +53,6 @@ SNK_SMALL snakehead::str D::label()
 {
     static constexpr snakehead::Function fn_{"label", "inherited_field_top.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "d" + snakehead::to_str(n);
 }
 
@@ -76,19 +74,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "inherited_field_top.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L17: c = C(5)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 5);
-    SNK_CHECK(17);
-    ::snk::inherited_field_top::c = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(17);
+    ::snk::inherited_field_top::c = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                                 5));
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::print(::snk::inherited_field_top::c->n);
     snakehead::shadow::safe_point();
-    // L19: d = D(7)
-    D* d_1 = snakehead::init(snakehead::make<D>(), 7);
-    SNK_CHECK(19);
-    ::snk::inherited_field_top::d = snakehead::stored_global<D*>(d_1);
-    SNK_CHECK(19);
+    ::snk::inherited_field_top::d = snakehead::stored_global<D*>(snakehead::init(snakehead::make<D>(),
+                                                                                 7));
     // L20: print(d.n, d.label())
     snakehead::Int snk_u = ::snk::inherited_field_top::d->n;
     snakehead::shadow::root<0>(snk_roots_, snk_u);

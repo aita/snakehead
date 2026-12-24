@@ -93,7 +93,6 @@ SNK_SMALL bool same(A* a, A* b)
 {
     static constexpr snakehead::Function fn_{"same", "dataclass_eq_false_below.py", 23};
     SNK_FRAME(bool);
-    SNK_ENTER();
     return a->eq_(b);
 }
 
@@ -135,36 +134,21 @@ void snk_h_top()
     snakehead::shadow::root<12>(snk_roots_, i_obj);
     snakehead::stack<I> i_obj_1;
     snakehead::shadow::root<13>(snk_roots_, i_obj_1);
-    // L27: print(E(1) == E(1), E(1, 2) == E(1, 3), E(1) != E(1), E(1) == E(2), E(1) in [E(1)], same(E(1), E(1, 5)))
-    bool snk_u = snakehead::init_rooted(e_obj.make(), 1,
-                                        1)->eq_(snakehead::init_rooted(e_obj_1.make(), 1, 1));
-    snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::init_rooted(e_obj_2.make(), 1,
-                                          2)->eq_(snakehead::init_rooted(e_obj_3.make(), 1, 3));
-    snakehead::shadow::safe_point();
-    bool snk_u_2 = !snakehead::init_rooted(e_obj_4.make(), 1,
-                                           1)->eq_(snakehead::init_rooted(e_obj_5.make(), 1, 1));
-    snakehead::shadow::safe_point();
-    bool snk_u_3 = snakehead::init_rooted(e_obj_6.make(), 1,
-                                          1)->eq_(snakehead::init_rooted(e_obj_7.make(), 2, 1));
-    snakehead::shadow::safe_point();
-    bool snk_u_4 = snakehead::py_contains(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)},
-                                          snakehead::init_rooted(snakehead::make<E>(), 1, 1));
-    snakehead::shadow::safe_point();
-    bool same_1 = ::snk::dataclass_eq_false_below::same(snakehead::init_rooted(e_obj_8.make(), 1, 1),
-                                                        snakehead::init_rooted(e_obj_9.make(), 1, 5));
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, same_1);
+    snakehead::print(snakehead::init_rooted(e_obj.make(), 1, 1)->eq_(snakehead::init_rooted(e_obj_1.make(), 1, 1)),
+                     snakehead::init_rooted(e_obj_2.make(), 1, 2)->eq_(snakehead::init_rooted(e_obj_3.make(), 1, 3)),
+                     !snakehead::init_rooted(e_obj_4.make(), 1, 1)->eq_(snakehead::init_rooted(e_obj_5.make(), 1, 1)),
+                     snakehead::init_rooted(e_obj_6.make(), 1, 1)->eq_(snakehead::init_rooted(e_obj_7.make(), 2, 1)),
+                     snakehead::py_contains(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)}, snakehead::init_rooted(snakehead::make<E>(), 1, 1)),
+                     ::snk::dataclass_eq_false_below::same(snakehead::init_rooted(e_obj_8.make(), 1, 1), snakehead::init_rooted(e_obj_9.make(), 1, 5)));
     snakehead::shadow::safe_point();
     // L28: print([E(1)] == [E(1, 7)], F(1) == F(1, 4), F(2) in [F(1), F(2)], [E(3), E(1)].index(E(1)), [E(1)].count(E(1)))
-    bool snk_u_5 = snakehead::py_eq(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)},
-                                    snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 7)});
+    bool snk_u = snakehead::py_eq(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)},
+                                  snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 7)});
     snakehead::shadow::safe_point();
-    bool snk_u_6 = snakehead::init_rooted(f_obj.make(), 1,
+    bool snk_u_1 = snakehead::init_rooted(f_obj.make(), 1,
                                           1)->eq_(snakehead::init_rooted(f_obj_1.make(), 1, 4));
     snakehead::shadow::safe_point();
-    bool snk_u_7 = snakehead::py_contains(snakehead::list<F*>{snakehead::init_rooted(snakehead::make<F>(), 1, 1), snakehead::init_rooted(snakehead::make<F>(), 2, 1)},
+    bool snk_u_2 = snakehead::py_contains(snakehead::list<F*>{snakehead::init_rooted(snakehead::make<F>(), 1, 1), snakehead::init_rooted(snakehead::make<F>(), 2, 1)},
                                           snakehead::init_rooted(snakehead::make<F>(), 2, 1));
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::py_index(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 3, 1), snakehead::init_rooted(snakehead::make<E>(), 1, 1)},
@@ -172,7 +156,7 @@ void snk_h_top()
     snakehead::shadow::root<14>(snk_roots_, tmp_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_5, snk_u_6, snk_u_7, tmp_1,
+    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1,
                      snakehead::py_count(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)}, snakehead::init_rooted(snakehead::make<E>(), 1, 1)));
     snakehead::shadow::root<14>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();

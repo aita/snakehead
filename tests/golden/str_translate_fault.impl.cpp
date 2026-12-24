@@ -21,7 +21,6 @@ SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n
 {
     static constexpr snakehead::Function fn_{"table", "str_translate_fault.py", 5};
     SNK_FRAME(snakehead::dict<snakehead::Int, snakehead::Int>);
-    SNK_ENTER();
     // L6: return {ord("a"): ord("b"), ord("z"): n}
     snakehead::Int tmp_1 = snakehead::ord("a");
     SNK_CHECK(6);
@@ -37,9 +36,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_translate_fault.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L10: print("abc".translate(table(0x110000)))
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str,
               snakehead::str);
     snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::snk::str_translate_fault::table(1114112);
     snakehead::shadow::root<0>(snk_roots_, table_1);
@@ -48,12 +46,10 @@ void main()
     snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, table_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L11: print("xyz".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::snk::str_translate_fault::table(1114112);
@@ -64,7 +60,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

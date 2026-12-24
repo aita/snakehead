@@ -10,91 +10,91 @@ file decorators_expanded.impl.cpp decorators_expanded.py
 29 15 return f(f(x))
 f 23 39 14 wrapper
 48 10 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-53 14 def wrapper(x: int) -> int:
-54 17 return wrapper
-f 49 55 10 twice
-57 22 def inner(x: int) -> int:
-65 23 total = f(x)
-73 24 for _ in range(m):
-96 25 total += n
-102 24 for _ in range(m):
-105 25 total += n
-111 26 return total
-f 58 112 22 inner
-121 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-126 22 def inner(x: int) -> int:
-127 28 return inner
-f 122 128 21 deco
-137 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-143 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-145 30 return deco
-f 139 146 20 add
-153 54 @twice
-158 56 return x + 1
-f 154 159 54 inc
-166 54 @twice
-172 15 return f(f(x))
-f 167 177 54 wrapper
-184 59 @twice
-189 62 return x - 1
-f 185 190 59 dec
-193 60 @add(10, m=2)
-198 23 total = f(x)
-202 24 for _ in range(m):
-226 25 total += n
-233 24 for _ in range(m):
-236 25 total += n
-243 26 return total
-f 194 244 60 inner
-251 59 @twice
-258 15 return f(f(x))
-f 252 265 59 wrapper
-272 65 @log
-284 67 return f"{w * h + sum(more)}{unit}"
-f 275 285 65 area
-292 65 @log
-304 36 print("call", f.__name__)
-306 37 r: R = f(*args, **kwargs)
-313 38 print("done")
-315 39 return r
-f 294 316 65 wrapper
-323 70 @log
-330 73 return "hi " + name
-f 324 331 70 greet
-334 71 @shout("!")
-341 47 return f(*args, **kwargs).upper() + mark
-f 335 346 71 wrapper
-353 70 @log
-360 36 print("call", f.__name__)
-362 37 r: R = f(*args, **kwargs)
-366 38 print("done")
-368 39 return r
-f 354 369 70 wrapper
-376 76 @log
-381 78 print("nothing")
-f 377 382 76 nothing
-389 76 @log
-394 36 print("call", f.__name__)
-395 37 r: R = f(*args, **kwargs)
-398 38 print("done")
-f 390 400 76 wrapper
-407 81 @twice
-413 83 return 0 if n <= 0 else down(n - 1)
-f 408 427 81 down
-434 81 @twice
-441 15 return f(f(x))
-f 435 448 81 wrapper
-451 86 def main() -> None:
-457 87 print(inc(1), dec(5), down(3))
-475 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-501 89 print(greet("bob"), greet(name="al"))
-510 90 nothing()
-512 91 g = inc
-515 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 452 555 86 main
-558 5 import functools
-563 60 @add(10, m=2)
-565 71 @shout("!")
-566 95 main()
-f 559 569 1 <module>
-572 5 import functools
+52 14 def wrapper(x: int) -> int:
+53 17 return wrapper
+f 49 54 10 twice
+56 22 def inner(x: int) -> int:
+64 23 total = f(x)
+72 24 for _ in range(m):
+95 25 total += n
+101 24 for _ in range(m):
+104 25 total += n
+110 26 return total
+f 57 111 22 inner
+120 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+124 22 def inner(x: int) -> int:
+125 28 return inner
+f 121 126 21 deco
+135 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+140 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+142 30 return deco
+f 137 143 20 add
+150 54 @twice
+155 56 return x + 1
+f 151 156 54 inc
+163 54 @twice
+169 15 return f(f(x))
+f 164 174 54 wrapper
+181 59 @twice
+185 62 return x - 1
+f 182 186 59 dec
+189 60 @add(10, m=2)
+193 23 total = f(x)
+196 24 for _ in range(m):
+220 25 total += n
+227 24 for _ in range(m):
+230 25 total += n
+237 26 return total
+f 190 238 60 inner
+245 59 @twice
+251 15 return f(f(x))
+f 246 258 59 wrapper
+265 65 @log
+276 67 return f"{w * h + sum(more)}{unit}"
+f 268 277 65 area
+284 65 @log
+295 36 print("call", f.__name__)
+297 37 r: R = f(*args, **kwargs)
+300 38 print("done")
+302 39 return r
+f 286 303 65 wrapper
+310 70 @log
+316 73 return "hi " + name
+f 311 317 70 greet
+320 71 @shout("!")
+326 47 return f(*args, **kwargs).upper() + mark
+f 321 331 71 wrapper
+338 70 @log
+344 36 print("call", f.__name__)
+346 37 r: R = f(*args, **kwargs)
+349 38 print("done")
+351 39 return r
+f 339 352 70 wrapper
+359 76 @log
+363 78 print("nothing")
+f 360 364 76 nothing
+371 76 @log
+375 36 print("call", f.__name__)
+376 37 r: R = f(*args, **kwargs)
+378 38 print("done")
+f 372 380 76 wrapper
+387 81 @twice
+393 83 return 0 if n <= 0 else down(n - 1)
+f 388 407 81 down
+414 81 @twice
+421 15 return f(f(x))
+f 415 428 81 wrapper
+431 86 def main() -> None:
+437 87 print(inc(1), dec(5), down(3))
+455 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
+481 89 print(greet("bob"), greet(name="al"))
+490 90 nothing()
+491 91 g = inc
+494 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 432 534 86 main
+537 5 import functools
+542 60 @add(10, m=2)
+544 71 @shout("!")
+545 95 main()
+f 538 548 1 <module>
+551 5 import functools

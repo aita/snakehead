@@ -21,7 +21,6 @@ snakehead::str Base::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 15};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L15: @abstractmethod
     //      @loud
     //      def m(self, x: int) -> str: ...
@@ -33,7 +32,6 @@ snakehead::str Base::_decorated_decorators_methods_overrides_4_Base_n()
 {
     static constexpr snakehead::Function fn_{"n", "decorators_methods_overrides.py", 19};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L22: raise NotImplementedError
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 22);
 }
@@ -43,11 +41,10 @@ snakehead::str Base::n()
 {
     static constexpr snakehead::Function fn_{"w", "decorators_methods_overrides.py", 20};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L9: return f(*args, **kwargs) + "!"
     snakehead::str _decorated_decorators_methods_overrides_4_Base_n_1 = _decorated_decorators_methods_overrides_4_Base_n();
     SNK_CHECK(9);
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, _decorated_decorators_methods_overrides_4_Base_n_1);
     return _decorated_decorators_methods_overrides_4_Base_n_1 + "!";
 }
@@ -71,7 +68,6 @@ SNK_SMALL snakehead::str Impl::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return snakehead::to_str(x);
 }
 
@@ -80,7 +76,6 @@ SNK_SMALL snakehead::str Impl::_decorated_decorators_methods_overrides_4_Impl_n(
 {
     static constexpr snakehead::Function fn_{"n", "decorators_methods_overrides.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "n";
 }
 
@@ -89,13 +84,7 @@ SNK_SMALL snakehead::str Impl::n()
 {
     static constexpr snakehead::Function fn_{"w", "decorators_methods_overrides.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L9: return f(*args, **kwargs) + "!"
-    snakehead::str _decorated_decorators_methods_overrides_4_Impl_n_1 = _decorated_decorators_methods_overrides_4_Impl_n();
-    SNK_CHECK(9);
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_decorators_methods_overrides_4_Impl_n_1);
-    return _decorated_decorators_methods_overrides_4_Impl_n_1 + "!";
+    return _decorated_decorators_methods_overrides_4_Impl_n() + "!";
 }
 
 void Impl::trace_fields(snakehead::Tracer& t) const
@@ -116,7 +105,6 @@ SNK_SMALL snakehead::Int A::_decorated_decorators_methods_overrides_1_A_m(snakeh
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x;
 }
 
@@ -125,11 +113,7 @@ snakehead::Int A::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"w", "decorators_methods_overrides.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L39: return f(a, x) + 1
-    snakehead::Int _decorated_decorators_methods_overrides_1_A_m_1 = _decorated_decorators_methods_overrides_1_A_m(x);
-    SNK_CHECK(39);
-    return _decorated_decorators_methods_overrides_1_A_m_1 + 1;
+    return _decorated_decorators_methods_overrides_1_A_m(x) + 1;
 }
 
 void A::trace_fields(snakehead::Tracer&) const {}
@@ -146,11 +130,7 @@ SNK_SMALL snakehead::Int B::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L52: return super().m(x) * 10
-    snakehead::Int m_1 = A::m(x);
-    SNK_CHECK(52);
-    return m_1 * 10;
+    return A::m(x) * 10;
 }
 
 void B::trace_fields(snakehead::Tracer& t) const
@@ -170,7 +150,6 @@ SNK_SMALL snakehead::Int C::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 56};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x * 100;
 }
 
@@ -211,7 +190,6 @@ snakehead::fn<snakehead::Int(A*,
 {
     static constexpr snakehead::Function fn_{"plus", "decorators_methods_overrides.py", 37};
     SNK_FRAME(snakehead::fn<snakehead::Int(A*, snakehead::Int)>);
-    SNK_ENTER();
     snakehead::fn<snakehead::Int(A*, snakehead::Int)> w = w_closure_1{f};
     return w;
 }
@@ -220,11 +198,7 @@ snakehead::Int lambda_closure_0::operator()(A* a0, snakehead::Int a1)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_methods_overrides.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L45: plus
-    snakehead::Int _decorated_decorators_methods_overrides_1_A_m_1 = a0->_decorated_decorators_methods_overrides_1_A_m(a1);
-    SNK_CHECK(45);
-    return _decorated_decorators_methods_overrides_1_A_m_1;
+    return a0->_decorated_decorators_methods_overrides_1_A_m(a1);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -266,10 +240,7 @@ void snk_h_top()
             ::snk::decorators_methods_overrides::a = a_item_1;
             SNK_SAFEPOINT(60);
             ::snk::decorators_methods_overrides::snk_h_set_a = true;
-            // L61: print(a.m(2))
-            snakehead::Int m_2 = ::snk::decorators_methods_overrides::a->m(2);
-            SNK_CHECK(61);
-            snakehead::print(m_2);
+            snakehead::print(::snk::decorators_methods_overrides::a->m(2));
         }
     }
 }

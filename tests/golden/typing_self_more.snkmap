@@ -6,77 +6,77 @@ file typing_self_more.cppm typing_self_more.py
 51 20 class P(NamedTuple):
 70 28 class Box[T]:
 90 29 def __init__(self, x: T) -> None:
-95 30 self.x = x
-96 31 self.n = 0
-f 91 97 29 __init__
-100 33 def put(self, x: T) -> Self:
-105 34 self.x = x
-106 35 self.n += 1
-107 36 return self
-f 101 108 33 put
-111 38 def both(self, other: Self) -> list[Self]:
-116 39 return [self, other]
-f 112 117 38 both
-137 47 def add(n: int) -> None:
-144 49 f: Callable[[], Self] = lambda: self
-151 42 class A:
-168 65 class B(A):
+94 30 self.x = x
+95 31 self.n = 0
+f 91 96 29 __init__
+99 33 def put(self, x: T) -> Self:
+103 34 self.x = x
+104 35 self.n += 1
+105 36 return self
+f 100 106 33 put
+109 38 def both(self, other: Self) -> list[Self]:
+113 39 return [self, other]
+f 110 114 38 both
+134 47 def add(n: int) -> None:
+141 49 f: Callable[[], Self] = lambda: self
+148 42 class A:
+165 65 class B(A):
 file typing_self_more.impl.cpp typing_self_more.py
 0 84 main()
 21 7 def tagged(self, t: str) -> Self:
-28 8 self.add_note(t)
-30 9 return self
-f 22 31 7 tagged
-34 12 def of(cls, n: int) -> Self:
-42 13 return cls("n", n)
-f 35 49 12 of
-52 12 def of(cls, n: int) -> Self:
-70 16 class F(E):
-g 91
-97 24 def swap(self) -> Self:
-102 25 return self._replace(x=self.y, y=self.x)
-f 98 103 24 swap
-137 68 def go(self) -> Self:
-145 69 return self.each(3).pick(self).pick()
-f 138 170 68 go
-173 65 class B(A):
-f 174 179 65 $get1_w
-194 43 def __init__(self) -> None:
-199 44 self.v = 0
-f 195 200 43 __init__
-203 46 def each(self, k: int) -> Self:
-208 47 def add(n: int) -> None:
-209 49 f: Callable[[], Self] = lambda: self
-212 50 for i in range(k):
-237 51 add(i)
-245 50 for i in range(k):
-249 51 add(i)
-256 52 return f()
-f 204 262 46 each
-265 54 def pick(self, other: Self | None = None) -> Self:
-270 55 if other is None:
-271 56 return self
-273 57 if isinstance(other, B):
-274 58 print("B", other.w)
-276 59 return other if self.v == 0 else self
-f 266 277 54 pick
-280 61 def pair(self) -> tuple[Self, int]:
-285 62 return self, self.v
-f 281 286 61 pair
-289 47 def add(n: int) -> None:
-294 48 self.v += n
-f 290 295 47 add
-298 49 f: Callable[[], Self] = lambda: self
-f 299 304 49 <lambda>
-307 72 def main() -> None:
-314 73 try:
-318 74 raise F.of(3).tagged("note")
-l 315 336
-338 76 print(e, e.extra)
-l 337 340
-341 73 try:
-343 77 print(P(1, 2).swap())
-348 78 b = Box(3).put(4).put(5)
-356 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
-376 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 308 410 72 main
+27 8 self.add_note(t)
+29 9 return self
+f 22 30 7 tagged
+33 12 def of(cls, n: int) -> Self:
+40 13 return cls("n", n)
+f 34 46 12 of
+49 12 def of(cls, n: int) -> Self:
+65 16 class F(E):
+g 84
+90 24 def swap(self) -> Self:
+94 25 return self._replace(x=self.y, y=self.x)
+f 91 95 24 swap
+129 68 def go(self) -> Self:
+136 69 return self.each(3).pick(self).pick()
+f 130 154 68 go
+157 65 class B(A):
+f 158 162 65 $get1_w
+177 43 def __init__(self) -> None:
+181 44 self.v = 0
+f 178 182 43 __init__
+185 46 def each(self, k: int) -> Self:
+189 47 def add(n: int) -> None:
+190 49 f: Callable[[], Self] = lambda: self
+193 50 for i in range(k):
+218 51 add(i)
+225 50 for i in range(k):
+229 51 add(i)
+233 52 return f()
+f 186 234 46 each
+237 54 def pick(self, other: Self | None = None) -> Self:
+241 55 if other is None:
+242 56 return self
+244 57 if isinstance(other, B):
+245 58 print("B", other.w)
+247 59 return other if self.v == 0 else self
+f 238 248 54 pick
+251 61 def pair(self) -> tuple[Self, int]:
+255 62 return self, self.v
+f 252 256 61 pair
+259 47 def add(n: int) -> None:
+263 48 self.v += n
+f 260 264 47 add
+267 49 f: Callable[[], Self] = lambda: self
+f 268 272 49 <lambda>
+275 72 def main() -> None:
+281 73 try:
+285 74 raise F.of(3).tagged("note")
+l 282 301
+303 76 print(e, e.extra)
+l 302 305
+306 73 try:
+307 77 print(P(1, 2).swap())
+309 78 b = Box(3).put(4).put(5)
+313 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
+328 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 276 344 72 main

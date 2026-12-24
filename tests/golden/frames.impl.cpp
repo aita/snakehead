@@ -30,7 +30,6 @@ SNK_SMALL double Vec::length2()
 {
     static constexpr snakehead::Function fn_{"length2", "frames.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
     return x * x + y * y;
 }
 
@@ -52,7 +51,6 @@ SNK_SMALL void Shape::init_(double w)
 {
     static constexpr snakehead::Function fn_{"__init__", "frames.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->w = w;
 }
 
@@ -61,7 +59,6 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "frames.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
     return w * w;
 }
 
@@ -82,7 +79,6 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "frames.py", 27};
     SNK_FRAME(double);
-    SNK_ENTER();
     return 3.0 * w * w;
 }
 
@@ -104,7 +100,6 @@ SNK_SMALL void scale(Vec* v, double k)
 {
     static constexpr snakehead::Function fn_{"scale", "frames.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
     v->x *= k;
     v->y *= k;
 }
@@ -114,11 +109,7 @@ SNK_SMALL double total_area(Shape* s)
 {
     static constexpr snakehead::Function fn_{"total_area", "frames.py", 36};
     SNK_FRAME(double);
-    SNK_ENTER();
-    // L37: return s.area()
-    double area_1 = s->area();
-    SNK_CHECK(37);
-    return area_1;
+    return s->area();
 }
 
 // L40: @noalloc
@@ -127,13 +118,9 @@ SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 {
     static constexpr snakehead::Function fn_{"dist2", "frames.py", 41};
     SNK_FRAME(double);
-    SNK_ENTER();
     snakehead::stack<Vec> vec_obj;
     Vec* d = snakehead::init_rooted(vec_obj.make(), bx - ax, by - ay);
-    // L43: return d.length2()
-    double length2_1 = d->length2();
-    SNK_CHECK(43);
-    return length2_1;
+    return d->length2();
 }
 
 // L46: def depth(n: int) -> int:
@@ -191,11 +178,7 @@ void main()
             snakehead::shadow::safe_point();
             Vec* v = snakehead::init_rooted(vec_obj.make(), static_cast<double>(i), 2.0);
             ::snk::frames::scale(v, 0.5);
-            SNK_CHECK(57);
-            // L58: acc += v.length2()
-            double length2_1 = v->length2();
-            SNK_CHECK(58);
-            acc += length2_1;
+            acc += v->length2();
         }
     }
     snakehead::print(acc);
@@ -206,7 +189,6 @@ void main()
     Vec* b = a;
     snakehead::shadow::root<6>(snk_roots_, b);
     ::snk::frames::scale(b, 3.0);
-    SNK_CHECK(62);
     snakehead::print(a->x, b->y);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -220,40 +202,27 @@ void main()
             snakehead::shadow::safe_point();
             Shape* s = snakehead::init(shape_obj.make(), static_cast<double>(k));
             snakehead::shadow::root<7>(snk_roots_, s);
-            SNK_CHECK(66);
             if (snakehead::mod64(k, 2) == 0) {
                 snakehead::shadow::root<7>(snk_roots_,
                                            s = snakehead::init(circle_obj.make(), static_cast<double>(k)));
-                SNK_CHECK(68);
             }
-            // L69: shapes += total_area(s)
-            double total_area_1 = ::snk::frames::total_area(s);
-            SNK_CHECK(69);
-            shapes += total_area_1;
-            // L70: print(k, s.area())
-            double area_1 = s->area();
+            shapes += ::snk::frames::total_area(s);
+            snakehead::print(k, s->area());
             snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(70);
-            snakehead::print(k, area_1);
         }
     }
     // L71: print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-    double dist2_1 = ::snk::frames::dist2(0.0, 0.0, 3.0, 4.0);
-    SNK_CHECK(71);
+    double snk_u = ::snk::frames::dist2(0.0, 0.0, 3.0, 4.0);
     snakehead::Int depth_1 = ::snk::frames::depth(5);
     SNK_CHECK(71);
-    snakehead::print(shapes, dist2_1, depth_1);
+    snakehead::print(shapes, snk_u, depth_1);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<8>(snk_roots_, xs);
     Vec* w = snakehead::init_rooted(vec_obj_2.make(), 7.0, 8.0);
     snakehead::shadow::root<9>(snk_roots_, w);
     snakehead::shadow::safe_point();
-    // L74: print(w.x, w.length2())
-    double snk_u = w->x;
-    double length2_2 = w->length2();
-    SNK_CHECK(74);
-    snakehead::print(snk_u, length2_2);
+    snakehead::print(w->x, w->length2());
     snakehead::shadow::safe_point();
     // L75: print(xs[int(w.y)])
     snakehead::Int tmp_1 = snakehead::to_int(w->y);

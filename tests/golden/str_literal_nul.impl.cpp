@@ -22,8 +22,7 @@ void f(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"f", "str_literal_nul.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
+    SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print(snakehead::len(snakehead::format("\000", s)),
                      snakehead::len(snakehead::format(s, "\000b", s, "\000")),
@@ -35,7 +34,6 @@ void f(snakehead::str s)
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("a\000b", s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -44,11 +42,10 @@ snakehead::str g(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"g", "str_literal_nul.py", 19};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, out_);
     for (std::int64_t i = 0; i < 3; i++) {

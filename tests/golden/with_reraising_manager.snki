@@ -1,7 +1,7 @@
 snakehead-interface 1
 module with_reraising_manager (with_reraising_manager.py)
 imports contextlib
-def boom(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
+def boom(n: int) -> int: may raise ValueError; noalloc; escapes n
 def a(x: int | str, n: int) -> str: may raise ValueError, RecursionError; may allocate; escapes x, n
 def b(x: int | None, n: int) -> int: may raise ValueError, RecursionError; may allocate; escapes n
 def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; may raise RuntimeError, BaseException, RecursionError; may allocate; escapes name

@@ -224,14 +224,12 @@ struct Holder : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"apply", "generic_class_more.py", 36};
         SNK_FRAME(T);
-        SNK_ENTER();
         snakehead::fn<T()> same = same_closure_0<T>{x};
         // L39: return same()
-        SNK_ROOTS(depth_.context(), snakehead::fn<T()>, T);
+        SNK_ROOTS(snakehead::ctx(), snakehead::fn<T()>, T);
         snakehead::shadow::root<0>(snk_roots_, same);
         T result_1 = same();
         snakehead::shadow::root<1>(snk_roots_, result_1);
-        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         return result_1;
@@ -242,7 +240,6 @@ struct Holder : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"maker", "generic_class_more.py", 41};
         SNK_FRAME(snakehead::fn<snakehead::list<T>()>);
-        SNK_ENTER();
         return lambda_closure_1<T>{x};
     }
 
@@ -313,7 +310,6 @@ struct Box : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"pair_with", "generic_class_more.py", 58};
         SNK_FRAME(snakehead::fn<std::pair<T, U>()>);
-        SNK_ENTER();
         snakehead::fn<std::pair<T, U>()> both = both_closure_4<T, U>{this, other};
         return both;
     }
@@ -326,7 +322,6 @@ template <class T> void Box<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 52};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->item = snakehead::stored<T>(this, item);
 }
 
@@ -335,7 +330,6 @@ template <class T> snakehead::fn<T()> Box<T>::getter()
 {
     static constexpr snakehead::Function fn_{"getter", "generic_class_more.py", 55};
     SNK_FRAME(snakehead::fn<T()>);
-    SNK_ENTER();
     return lambda_closure_3<T>{this};
 }
 
@@ -357,7 +351,6 @@ template <class T> T same_closure_0<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"same", "generic_class_more.py", 37};
     SNK_FRAME(T);
-    SNK_ENTER();
     return x;
 }
 // L42: lambda:
@@ -365,7 +358,6 @@ template <class T> snakehead::list<T> lambda_closure_1<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 42};
     SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
     return snakehead::list<T>{x, x};
 }
 // L45: def bump() -> None:
@@ -381,7 +373,6 @@ template <class T> T lambda_closure_3<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 56};
     SNK_FRAME(T);
-    SNK_ENTER();
     return self_->item;
 }
 // L59: def both() -> tuple[T, U]:
@@ -389,7 +380,6 @@ template <class T, class U> std::pair<T, U> both_closure_4<T, U>::operator()()
 {
     static constexpr snakehead::Function fn_{"both", "generic_class_more.py", 59};
     SNK_FRAME(std::pair<T, U>);
-    SNK_ENTER();
     return {self_->item, other};
 }
 

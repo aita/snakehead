@@ -8,64 +8,64 @@ file union_operations.impl.cpp union_operations.py
 0 90 main()
 g 35
 55 20 def __init__(self, name: str, next: "Node | None") -> None:
-60 21 self.name = name
-61 22 self.next = next
-f 56 62 20 __init__
-78 26 def __init__(self) -> None:
-83 27 self.count: int | None = None
-86 28 self.label: int | str = 0
-89 29 self.head: Node | None = None
-f 79 90 26 __init__
-93 31 def bump(self) -> None:
-98 32 if self.count is None:
-99 33 self.count = 0
-104 34 self.count += 1
-110 35 self.count *= 2
-f 94 115 31 bump
-118 37 def relabel(self) -> None:
-125 38 if isinstance(self.label, str):
-127 39 self.label += "!"
-135 41 self.label += 10
-f 119 142 37 relabel
-145 43 def drop_first(self) -> str:
-150 44 if self.head is not None:
-152 45 name = self.head.name
-155 46 self.head = self.head.next
-157 47 return name
-159 48 return "-"
-f 146 160 43 drop_first
-177 51 def same(a: int | str, b: int | str) -> bool:
-183 52 return a == b
-f 179 184 51 same
-187 55 def describe(k: int | str | None) -> str:
-192 56 if k == None:   # noqa: E711
-193 57 return "none"
-195 58 if k == 0 or k == "zero":
-198 59 return "zero"
-200 60 if k != 1:
-202 61 return "other"
-204 62 return "one"
-f 188 205 55 describe
-208 65 def main() -> None:
-214 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-245 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-265 68 print([describe(k) for k in keys])
-281 69 shade: Color | int = Color.RED
-284 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-291 71 flag: bool | str = True
-294 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-299 73 c = Counter()
-302 74 c.bump()
-304 75 c.bump()
-306 76 print(c.count)
-308 77 c.relabel()
-310 78 print(c.label)
-312 79 c.label = "x"
-315 80 c.relabel()
-317 81 c.relabel()
-320 82 print(c.label)
-325 83 c.head = Node("a", Node("b", None))
-331 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-340 85 a = Tagged(1, [1, "x"])
-346 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 209 352 65 main
+59 21 self.name = name
+60 22 self.next = next
+f 56 61 20 __init__
+77 26 def __init__(self) -> None:
+81 27 self.count: int | None = None
+84 28 self.label: int | str = 0
+87 29 self.head: Node | None = None
+f 78 88 26 __init__
+91 31 def bump(self) -> None:
+95 32 if self.count is None:
+96 33 self.count = 0
+101 34 self.count += 1
+107 35 self.count *= 2
+f 92 112 31 bump
+115 37 def relabel(self) -> None:
+121 38 if isinstance(self.label, str):
+123 39 self.label += "!"
+131 41 self.label += 10
+f 116 138 37 relabel
+141 43 def drop_first(self) -> str:
+145 44 if self.head is not None:
+147 45 name = self.head.name
+150 46 self.head = self.head.next
+152 47 return name
+154 48 return "-"
+f 142 155 43 drop_first
+172 51 def same(a: int | str, b: int | str) -> bool:
+177 52 return a == b
+f 174 178 51 same
+181 55 def describe(k: int | str | None) -> str:
+185 56 if k == None:   # noqa: E711
+186 57 return "none"
+188 58 if k == 0 or k == "zero":
+191 59 return "zero"
+193 60 if k != 1:
+195 61 return "other"
+197 62 return "one"
+f 182 198 55 describe
+201 65 def main() -> None:
+209 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+215 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+235 68 print([describe(k) for k in keys])
+246 69 shade: Color | int = Color.RED
+249 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+255 71 flag: bool | str = True
+258 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+262 73 c = Counter()
+264 74 c.bump()
+266 75 c.bump()
+268 76 print(c.count)
+270 77 c.relabel()
+272 78 print(c.label)
+274 79 c.label = "x"
+277 80 c.relabel()
+279 81 c.relabel()
+282 82 print(c.label)
+286 83 c.head = Node("a", Node("b", None))
+289 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+297 85 a = Tagged(1, [1, "x"])
+303 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 202 308 65 main

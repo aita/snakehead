@@ -185,33 +185,27 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_collected.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Joiner<snakehead::str>>,
-              snakehead::stack<Joiner<snakehead::Int>>, Joiner<snakehead::str>*,
-              Joiner<snakehead::Int>*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Joiner<snakehead::str>>,
+              snakehead::stack<Joiner<snakehead::Int>>, snakehead::Int, snakehead::Int);
     snakehead::stack<Joiner<snakehead::str>> joiner_obj;
     snakehead::shadow::root<0>(snk_roots_, joiner_obj);
     snakehead::stack<Joiner<snakehead::Int>> joiner_obj_1;
     snakehead::shadow::root<1>(snk_roots_, joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
-    Joiner<snakehead::str>* joiner_1 = snakehead::init(joiner_obj.make(), "-");
-    snakehead::shadow::root<2>(snk_roots_, joiner_1);
+    snakehead::Int length_1 = snakehead::init(joiner_obj.make(), "-")->length("abc", 12);
+    snakehead::shadow::root<2>(snk_roots_, length_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::Int length_1 = joiner_1->length("abc", 12);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(43);
     snakehead::print(length_1);
+    snakehead::shadow::root<2>(snk_roots_, length_1);
     snakehead::shadow::safe_point();
     // L44: print(Joiner(1).length(41, 12))
-    Joiner<snakehead::Int>* joiner_2 = snakehead::init(joiner_obj_1.make(), 1);
-    snakehead::shadow::root<3>(snk_roots_, joiner_2);
+    snakehead::Int length_2 = snakehead::init(joiner_obj_1.make(), 1)->length(41, 12);
+    snakehead::shadow::root<3>(snk_roots_, length_2);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    snakehead::Int length_2 = joiner_2->length(41, 12);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(44);
     snakehead::print(length_2);
+    snakehead::shadow::root<3>(snk_roots_, length_2);
     snakehead::shadow::safe_point();
 }
 

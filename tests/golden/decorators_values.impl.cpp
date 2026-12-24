@@ -47,8 +47,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int
 {
     static constexpr snakehead::Function fn_{"twice", "decorators_values.py", 8};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f));
+    SNK_ROOTS(snakehead::ctx(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::print("twice");
     snakehead::shadow::safe_point();
@@ -122,7 +121,6 @@ snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_2::operator()(snakehe
 {
     static constexpr snakehead::Function fn_{"deco", "decorators_values.py", 20};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_1{n, f};
     return wrapper;
 }
@@ -137,8 +135,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 {
     static constexpr snakehead::Function fn_{"repeat", "decorators_values.py", 17};
     SNK_FRAME(snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("repeat", n);
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -181,7 +178,6 @@ snakehead::fn<snakehead::Int(snakehead::Int)> memo(snakehead::fn<snakehead::Int(
 {
     static constexpr snakehead::Function fn_{"memo", "decorators_values.py", 31};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> cache;
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_3{cache, f};
     return wrapper;

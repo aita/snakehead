@@ -45,7 +45,6 @@ template <class T> snakehead::str Box<T>::label()
 {
     static constexpr snakehead::Function fn_{"label", "generic_class_constrained.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "box";
 }
 
@@ -86,7 +85,6 @@ template <class T> void Acc<T>::init_(T first)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{first});
 }
 
@@ -95,7 +93,6 @@ template <class T> void Acc<T>::add(T x)
 {
     static constexpr snakehead::Function fn_{"add", "generic_class_constrained.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
     items.append(x);
 }
 
@@ -170,7 +167,6 @@ template <class T> void Show<T>::show()
 {
     static constexpr snakehead::Function fn_{"show", "generic_class_constrained.py", 58};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::print(tag, x);
 }
 

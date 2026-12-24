@@ -21,10 +21,8 @@ namespace snk::except_as_parameter_rebound {
 snakehead::Int parse(snakehead::str e)
 {
     static constexpr snakehead::Function fn_{"parse", "except_as_parameter_rebound.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int n = -1;
-    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(e), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -47,7 +45,6 @@ snakehead::Int parse(snakehead::str e)
     snakehead::shadow::root<0>(snk_roots_, e = "fallback");
     snakehead::print("then", e);
     snakehead::shadow::root<0>(snk_roots_, e);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return n;
 }
@@ -57,11 +54,10 @@ snakehead::str first(snakehead::list<snakehead::str> words)
 {
     static constexpr snakehead::Function fn_{"first", "except_as_parameter_rebound.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str result = {};
     bool returning = false;
     snakehead::str w = "none";
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(words), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, words);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::shadow::root<2>(snk_roots_, w);
@@ -99,9 +95,8 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "except_as_parameter_rebound.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L30: print(parse("3"), parse("x"))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int parse_1 = ::snk::except_as_parameter_rebound::parse("3");
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(30);

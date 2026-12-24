@@ -6,29 +6,29 @@ file tuple_values.impl.cpp tuple_values.py
 0 46 main()
 g 25
 40 14 def main() -> None:
-45 15 xs = [3, 1, 2]
-54 16 t = tuple(xs)
-58 17 print(t, len(t), t[0], t[-1], 1 in t, 4 in t, 4 not in t)
-62 18 xs.append(9)
-64 19 print(t, len(t))
-68 20 words = tuple(["a", "b"])
-72 21 print(words, "b" in words, "z" in words)
-76 22 pairs = tuple([(1, 2), (3, 4)])
-80 23 print(pairs, (3, 4) in pairs, len(pairs))
-85 25 u = tuple((1, 2))
-87 26 print(u, 1 in u, (1, 2) == u, tuple())
-93 28 one = 1
-94 29 flags = (False, True)
-96 30 points = (Point(1, 1), Point(2, 2))
-98 31 letters = ("a", "b")
-101 32 off = False
-102 33 print(one in (1, 1, 1), "x" in letters, True in flags, off in flags, 0 in ())
-110 34 print(Point(2, 2) in points, Point(3, 3) in points)
-115 36 p = (1, 2)
-117 37 q = (1, 3)
-119 38 print(p < q, p <= q, q > p, q >= p, p < (1, 2), p <= (1, 2))
-124 39 print(("a", True) < ("b", False), (1, (2, 3)) < (1, (2, 4)), (1, "b") > (1, "a"))
-132 40 f = (1.5, 2.5)
-134 41 g = (1.5, 3.5)
-136 42 print(f < g, f <= f, g > f)
-f 41 140 14 main
+44 15 xs = [3, 1, 2]
+53 16 t = tuple(xs)
+57 17 print(t, len(t), t[0], t[-1], 1 in t, 4 in t, 4 not in t)
+61 18 xs.append(9)
+62 19 print(t, len(t))
+65 20 words = tuple(["a", "b"])
+69 21 print(words, "b" in words, "z" in words)
+72 22 pairs = tuple([(1, 2), (3, 4)])
+76 23 print(pairs, (3, 4) in pairs, len(pairs))
+80 25 u = tuple((1, 2))
+82 26 print(u, 1 in u, (1, 2) == u, tuple())
+87 28 one = 1
+88 29 flags = (False, True)
+90 30 points = (Point(1, 1), Point(2, 2))
+92 31 letters = ("a", "b")
+95 32 off = False
+96 33 print(one in (1, 1, 1), "x" in letters, True in flags, off in flags, 0 in ())
+102 34 print(Point(2, 2) in points, Point(3, 3) in points)
+106 36 p = (1, 2)
+108 37 q = (1, 3)
+110 38 print(p < q, p <= q, q > p, q >= p, p < (1, 2), p <= (1, 2))
+113 39 print(("a", True) < ("b", False), (1, (2, 3)) < (1, (2, 4)), (1, "b") > (1, "a"))
+121 40 f = (1.5, 2.5)
+123 41 g = (1.5, 3.5)
+125 42 print(f < g, f <= f, g > f)
+f 41 127 14 main

@@ -35,7 +35,6 @@ snakehead::Int work(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"work", "keyboard_interrupt.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int total = 0;
     // L12: for i in range(n):
     //          if i == 3:
@@ -47,7 +46,7 @@ snakehead::Int work(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -98,9 +97,8 @@ snakehead::str guarded(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"guarded", "keyboard_interrupt.py", 19};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -131,8 +129,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "keyboard_interrupt.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -143,7 +140,6 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(guarded_1);
             snakehead::shadow::root<0>(snk_roots_, guarded_1);
-            snakehead::shadow::unroot<0>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyboardInterrupt>([&](snakehead::KeyboardInterrupt* e) {
@@ -160,7 +156,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(guarded_2);
     snakehead::shadow::root<1>(snk_roots_, guarded_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

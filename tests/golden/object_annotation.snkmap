@@ -8,23 +8,23 @@ f 21 26 7 __enter__
 29 10 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
 f 30 35 10 __exit__
 47 14 def f(x: object) -> str:
-54 15 if isinstance(x, int):
-57 16 return "int " + str(x + 1)
-67 17 if isinstance(x, str):
-70 18 return "str " + x
-81 19 return "other"
-f 48 82 14 f
-85 22 def g(xs: list[object]) -> int:
-90 23 return len(xs)
-f 86 91 22 g
-94 26 def h(a: Any) -> object:
-99 27 return a
-f 95 100 26 h
-103 30 y: object = 3
-115 31 with N() as n:
-122 32 print(n)
-l 119 124
-126 31 with N() as n:
-128 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 104 166 1 <module>
-169 30 y: object = 3
+53 15 if isinstance(x, int):
+56 16 return "int " + str(x + 1)
+66 17 if isinstance(x, str):
+69 18 return "str " + x
+79 19 return "other"
+f 48 80 14 f
+83 22 def g(xs: list[object]) -> int:
+87 23 return len(xs)
+f 84 88 22 g
+91 26 def h(a: Any) -> object:
+95 27 return a
+f 92 96 26 h
+99 30 y: object = 3
+110 31 with N() as n:
+117 32 print(n)
+l 114 119
+121 31 with N() as n:
+123 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 100 156 1 <module>
+159 30 y: object = 3

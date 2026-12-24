@@ -73,7 +73,6 @@ template <class T> void Holder<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_features.py", 62};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
 }
 
@@ -82,7 +81,6 @@ template <class T> T Holder<T>::get()
 {
     static constexpr snakehead::Function fn_{"get", "any_features.py", 65};
     SNK_FRAME(T);
-    SNK_ENTER();
     return v;
 }
 
@@ -132,7 +130,6 @@ template <class T> T keep(T x)
 {
     static constexpr snakehead::Function fn_{"keep", "any_features.py", 57};
     SNK_FRAME(T);
-    SNK_ENTER();
     return x;
 }
 

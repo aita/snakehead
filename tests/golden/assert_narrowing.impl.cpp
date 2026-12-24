@@ -21,7 +21,6 @@ SNK_SMALL snakehead::Int f(std::variant<snakehead::Int, std::monostate> x)
 {
     static constexpr snakehead::Function fn_{"f", "assert_narrowing.py", 4};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (!(x.index() != 1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(5);
@@ -34,8 +33,7 @@ SNK_SMALL snakehead::str g(std::variant<snakehead::Int, snakehead::str> v)
 {
     static constexpr snakehead::Function fn_{"g", "assert_narrowing.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(snakehead::ctx(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     if (!(v.index() == 1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");

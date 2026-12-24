@@ -5,16 +5,16 @@ def twice(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionE
 def add(n: int, m: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]: may raise RecursionError; may allocate; escapes n, m
 def _decorated_inc(x: int) -> int: may raise RecursionError; may allocate
 def inc(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_dec(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_dec_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def dec(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def _decorated_dec(x: int) -> int: may allocate
+def _decorated_dec_2(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def dec(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def _decorated_area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
 def area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
 def _decorated_greet(name: str) -> str: may raise RecursionError; may allocate
 def _decorated_greet_2(name: str) -> str: may raise RecursionError; may allocate
 def greet(name: str) -> str: may raise RecursionError; may allocate
-def _decorated_nothing() -> None: may raise RecursionError; noalloc
-def nothing() -> None: may raise RecursionError; noalloc
+def _decorated_nothing() -> None: noalloc
+def nothing() -> None: noalloc
 def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate

@@ -1009,9 +1009,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 76};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_kinds::count>(2);
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, std::variant<snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Iterator<snakehead::Int>*, std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>, snakehead::Iterator<snakehead::str>*,
               std::variant<snakehead::Int, snakehead::str>, std::variant<snakehead::Int,
@@ -1041,24 +1040,20 @@ void main()
                                                                         std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<3>(snk_roots_, c);
     snakehead::shadow::root<0>(snk_roots_, g);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::generator_kinds::union_text_(a), ::snk::generator_kinds::union_text_(b),
                      ::snk::generator_kinds::union_text_(c));
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     if (a.index() != 1) {
         snakehead::print("first", *std::get_if<0>(&a) + 1);
         snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     if (c.index() == 1) {
         snakehead::print("finished");
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Iterator<snakehead::str>* w = snakehead::make<::snk::generator_kinds::words>();
     snakehead::shadow::root<4>(snk_roots_, w);
     // L87: print(next(w, 0), next(w, 0))
@@ -1074,13 +1069,10 @@ void main()
                                                                             snakehead::str>{std::in_place_index<0>, 0});
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
     snakehead::shadow::root<4>(snk_roots_, w);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::generator_kinds::union_text_(tmp_1),
                      ::snk::generator_kinds::union_text_(tmp_2));
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     Animal* an = nullptr;
     ::snk::generator_kinds::animals* animals_1 = snakehead::make<::snk::generator_kinds::animals>();
@@ -1096,8 +1088,6 @@ void main()
         snakehead::print(snk_u, sound_1);
     }
     snakehead::shadow::root<7>(snk_roots_, an);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(88);
     std::variant<snakehead::Int, snakehead::str> m;
     snakehead::shadow::root<9>(snk_roots_, m);
@@ -1110,8 +1100,6 @@ void main()
         snakehead::print("mixed", ::snk::generator_kinds::union_text_(m));
     }
     snakehead::shadow::root<9>(snk_roots_, m);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(90);
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     snakehead::shadow::root<11>(snk_roots_, v);
@@ -1124,8 +1112,6 @@ void main()
         snakehead::print("maybe", ::snk::generator_kinds::union_text_(v));
     }
     snakehead::shadow::root<11>(snk_roots_, v);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(92);
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::snk::generator_kinds::dog_greeter>();
     snakehead::shadow::root<13>(snk_roots_, dg);
@@ -1137,7 +1123,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3);
     snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     // L96: print(dg.send(Dog("rex")))
     Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
@@ -1149,7 +1134,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4);
     snakehead::shadow::root<15>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     // L97: print(dg.send(Dog("max")))
     Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "max");
@@ -1157,12 +1141,10 @@ void main()
     snakehead::str tmp_5 = snakehead::send(dg, dog_2);
     snakehead::shadow::root<16>(snk_roots_, tmp_5);
     snakehead::shadow::root<13>(snk_roots_, dg);
-    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_5);
     snakehead::shadow::root<16>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::snk::generator_kinds::wrapper>();
     snakehead::shadow::root<17>(snk_roots_, wr);
@@ -1173,11 +1155,9 @@ void main()
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_6->name);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::close_by_hand(wr);
     snakehead::shadow::root<17>(snk_roots_, wr);
-    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::print("closed");

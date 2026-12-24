@@ -20,9 +20,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "sorted_set_kinds.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::set<snakehead::str> a = snakehead::set<snakehead::str>{"y", "x"};
-    SNK_ROOTS(depth_.context(), snakehead::set<snakehead::str>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::set<snakehead::str>,
               snakehead::set<std::pair<snakehead::Int, std::pair<snakehead::str, double>>>,
               snakehead::set<std::uint8_t>, snakehead::set<bool>,
               snakehead::set<snakehead::tuple_of<snakehead::Int>>);
@@ -49,13 +48,8 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, e);
     snakehead::shadow::safe_point();
     snakehead::print(a.sorted(), b.sorted(), c.sorted(), d.sorted());
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(e.sorted());
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

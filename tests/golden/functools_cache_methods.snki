@@ -9,7 +9,7 @@ class Grid: value dataclass frozen
   def ways(x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes self, x, y
   def _cached_functools_cache_methods_4_Grid_name(p: str, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
   def name(p: str, n: int) -> str: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes self, p, n
-  def _cached_functools_cache_methods_4_Grid_show() -> None: may raise RecursionError; noalloc
+  def _cached_functools_cache_methods_4_Grid_show() -> None: noalloc
   def show() -> None: may raise RecursionError; may allocate; escapes self
 def $cached_method_4_Grid_ways($how: int, $self: Grid, x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, $self, x, y
 def $value_method_4_Grid_ways($self: Grid, x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $self, x, y
@@ -19,17 +19,17 @@ def $cached_method_4_Grid_name($how: int, $self: Grid, p: str, n: int) -> str: m
 def $value_method_4_Grid_name($self: Grid, p: str, n: int) -> str: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes $self, p, n
 def $info_method_4_Grid_name() -> CacheInfo: may allocate
 def $clear_method_4_Grid_name() -> None: noalloc
-def $cached_method_4_Grid_show($how: int, $self: Grid) -> None: may raise RecursionError; may allocate; escapes $how, $self
-def $value_method_4_Grid_show($self: Grid) -> None: may raise RecursionError; may allocate; escapes $self
+def $cached_method_4_Grid_show($how: int, $self: Grid) -> None: may allocate; escapes $how, $self
+def $value_method_4_Grid_show($self: Grid) -> None: may allocate; escapes $self
 def $info_method_4_Grid_show() -> CacheInfo: may allocate
 def $clear_method_4_Grid_show() -> None: noalloc
 class Node: heap
   field k: int
   field runs: int
-  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def __init__(k: int) -> None: noalloc; escapes k
   def __hash__() -> int: may raise RecursionError; noalloc
   def __eq__(o: Node) -> bool: may raise RecursionError; noalloc
-  def _cached_functools_cache_methods_4_Node_total(n: int) -> int: may raise RecursionError; may allocate
+  def _cached_functools_cache_methods_4_Node_total(n: int) -> int: may allocate
   def total(n: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, n
 def $cached_method_4_Node_total($how: int, $self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $how, $self, n
 def $value_method_4_Node_total($self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $self, n

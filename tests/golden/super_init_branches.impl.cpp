@@ -52,13 +52,12 @@ SNK_SMALL void Base::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::set_field(this, &Base::n, &Base::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, "");
     // L22: self.label = self.describe()
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = describe();
     snakehead::shadow::root<1>(snk_roots_, describe_1);
@@ -73,10 +72,9 @@ snakehead::str Base::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_branches.py", 24};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L25: return "base " + str(self.n)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                             "n"));
@@ -100,7 +98,6 @@ SNK_SMALL void Half::init_(bool on)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->on = on;
     if (on) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
@@ -115,7 +112,6 @@ SNK_SMALL snakehead::str Half::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_branches.py", 36};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "half";
 }
 
@@ -138,9 +134,8 @@ SNK_SMALL void Matched::init_(snakehead::str kind)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 41};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->kind = snakehead::stored<snakehead::str>(this, kind);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(kind));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(kind));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, kind);
     if (kind == "one") {
@@ -173,9 +168,8 @@ void Tried::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
     ok = false;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -246,9 +240,8 @@ void Within::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 72};
     SNK_FRAME(void);
-    SNK_ENTER();
     extra = snakehead::stored<snakehead::Int>(this, n);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     {
         auto&& snk_held_1 = snakehead::make<Quiet>();
@@ -282,7 +275,6 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 86};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::set_field(this, &A::a, &A::fields_set_, 0) = 1;
 }
 
@@ -315,11 +307,9 @@ SNK_SMALL void C::init_(bool go)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 95};
     SNK_FRAME(void);
-    SNK_ENTER();
     c = 3;
     if (go) {
         A::init_();
-        SNK_CHECK(98);
     } else {
         snakehead::set_field(this, &A::a, &A::fields_set_, 0) = 10;
     }
@@ -343,9 +333,7 @@ SNK_SMALL void D::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 104};
     SNK_FRAME(void);
-    SNK_ENTER();
     C::init_(false);
-    SNK_CHECK(105);
     // L106: self.d = self.a + self.c
     SNK_REQUIRE(snakehead::field_set_ok(this, &A::fields_set_, 0, "a"), 106);
     d = snakehead::stored<snakehead::Int>(this,
@@ -370,10 +358,9 @@ SNK_SMALL void Checked::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 110};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::set_field(this, &Checked::n, &Checked::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::set_field(this, &Checked::names, &Checked::fields_set_,
@@ -391,7 +378,6 @@ void Checked::check()
 {
     static constexpr snakehead::Function fn_{"check", "super_init_branches.py", 116};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L117: if self.n < 0:
     //           raise Bad(0)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Checked::fields_set_, 0, "n"), 117);
@@ -422,7 +408,6 @@ void Picky::check()
 {
     static constexpr snakehead::Function fn_{"check", "super_init_branches.py", 122};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L123: if self.n % 3 == 0:
     //           raise Bad(self.n)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Checked::fields_set_, 0, "n"), 123);
@@ -454,8 +439,7 @@ SNK_SMALL void Lazy::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 128};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     mine = snakehead::stored<snakehead::list<snakehead::str>>(this,
@@ -489,10 +473,9 @@ SNK_SMALL snakehead::str show(Base* b)
 {
     static constexpr snakehead::Function fn_{"show", "super_init_branches.py", 134};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L135: return b.label + " / " + str(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 135);
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(b), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
                                                 "label") + " / ";
@@ -507,11 +490,10 @@ void churn(snakehead::Int count)
 {
     static constexpr snakehead::Function fn_{"churn", "super_init_branches.py", 138};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Int made = 0;
     snakehead::Int bad = 0;
     snakehead::list<Checked*> kept;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::list<Checked*>, Checked*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::list<Checked*>, Checked*,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::Int, Checked*);
     snakehead::shadow::root<0>(snk_roots_, made);
@@ -631,12 +613,10 @@ void churn(snakehead::Int count)
             snakehead::shadow::root<8>(snk_roots_, t);
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(made, bad, snakehead::len(kept), t);
     snakehead::shadow::root<1>(snk_roots_, bad);
     snakehead::shadow::root<0>(snk_roots_, made);
     snakehead::shadow::root<8>(snk_roots_, t);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -645,8 +625,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_branches.py", 161};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Half>, snakehead::stack<Half>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Half>, snakehead::stack<Half>,
               snakehead::stack<Matched>, snakehead::stack<Matched>, snakehead::stack<Tried>,
               snakehead::stack<Tried>, snakehead::stack<Tried>, snakehead::stack<Tried>,
               snakehead::stack<Within>, snakehead::stack<Within>,
@@ -696,7 +675,6 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, half_obj_2);
     Half* h = snakehead::init(half_obj.make(), true);
     snakehead::shadow::root<18>(snk_roots_, h);
-    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     // L163: print(h.n, h.on)
     SNK_REQUIRE(snakehead::field_set_ok(h, &Base::fields_set_, 0, "n"), 163);
@@ -707,18 +685,14 @@ void main()
     // L165: print(show(h), Half(False).label)
     snakehead::str show_1 = ::snk::super_init_branches::show(h);
     snakehead::shadow::root<19>(snk_roots_, show_1);
-    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(165);
-    Half* half_1 = snakehead::init(half_obj_1.make(), false);
-    snakehead::shadow::root<20>(snk_roots_, half_1);
-    SNK_CHECK(165);
-    SNK_REQUIRE(snakehead::field_set_ok(half_1, &Base::fields_set_, 1, "label"), 165);
+    Half* value_1 = snakehead::init(half_obj_1.make(), false);
+    snakehead::shadow::root<20>(snk_roots_, value_1);
+    SNK_REQUIRE(snakehead::field_set_ok(value_1, &Base::fields_set_, 1, "label"), 165);
     snakehead::shadow::safe_point();
     snakehead::print(show_1,
-                     snakehead::get_field(half_1, &Base::label, &Base::fields_set_, 1, "label"));
+                     snakehead::get_field(value_1, &Base::label, &Base::fields_set_, 1, "label"));
     snakehead::shadow::root<19>(snk_roots_, show_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     // L166: print(show(Matched("one")), Matched("two").n)
     Matched* matched_1 = snakehead::init_rooted(matched_obj.make(), "one");
@@ -727,7 +701,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str show_2 = ::snk::super_init_branches::show(matched_1);
     snakehead::shadow::root<22>(snk_roots_, show_2);
-    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(166);
     Matched* matched_2 = snakehead::init_rooted(matched_obj_1.make(), "two");
     snakehead::shadow::root<23>(snk_roots_, matched_2);
@@ -736,8 +709,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(show_2, snakehead::get_field(matched_2, &Base::n, &Base::fields_set_, 0, "n"));
     snakehead::shadow::root<22>(snk_roots_, show_2);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     // L167: print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
     Tried* tried_1 = snakehead::init_rooted(tried_obj.make(), 4);
@@ -746,14 +717,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str show_3 = ::snk::super_init_branches::show(tried_1);
     snakehead::shadow::root<25>(snk_roots_, show_3);
-    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(167);
     Tried* tried_2 = snakehead::init_rooted(tried_obj_1.make(), 4);
     snakehead::shadow::root<26>(snk_roots_, tried_2);
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
     bool snk_u = tried_2->ok;
-    snakehead::shadow::unroot<26>(snk_roots_);
     Tried* tried_3 = snakehead::init_rooted(tried_obj_2.make(), -3);
     snakehead::shadow::root<27>(snk_roots_, tried_3);
     SNK_CHECK(167);
@@ -761,17 +730,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::get_field(tried_3, &Base::n, &Base::fields_set_, 0, "n");
     snakehead::shadow::root<28>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<27>(snk_roots_);
     Tried* tried_4 = snakehead::init_rooted(tried_obj_3.make(), -3);
     snakehead::shadow::root<29>(snk_roots_, tried_4);
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
     bool snk_u_2 = tried_4->ok;
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::print(show_3, snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::root<25>(snk_roots_, show_3);
     snakehead::shadow::root<28>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
     // L168: print(show(Within(3)), Within(3).extra)
     Within* within_1 = snakehead::init_rooted(within_obj.make(), 3);
@@ -780,7 +746,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str show_4 = ::snk::super_init_branches::show(within_1);
     snakehead::shadow::root<31>(snk_roots_, show_4);
-    snakehead::shadow::unroot<30>(snk_roots_);
     SNK_CHECK(168);
     Within* within_2 = snakehead::init_rooted(within_obj_1.make(), 3);
     snakehead::shadow::root<32>(snk_roots_, within_2);
@@ -788,8 +753,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(show_4, within_2->extra);
     snakehead::shadow::root<31>(snk_roots_, show_4);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     // L169: print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
     Holder<snakehead::str>* holder_1 = snakehead::init_rooted(holder_obj.make(), "a", true);
@@ -799,14 +762,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_3 = snakehead::get_field(holder_1, &Base::n, &Base::fields_set_, 0, "n");
     snakehead::shadow::root<34>(snk_roots_, snk_u_3);
-    snakehead::shadow::unroot<33>(snk_roots_);
     Holder<snakehead::Int>* holder_2 = snakehead::init_rooted(holder_obj_1.make(), 1, false);
     snakehead::shadow::root<35>(snk_roots_, holder_2);
     SNK_CHECK(169);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = snakehead::len(holder_2->items);
     snakehead::shadow::root<36>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<35>(snk_roots_);
     Holder<snakehead::Int>* holder_3 = snakehead::init_rooted(holder_obj_2.make(), 2, true);
     snakehead::shadow::root<37>(snk_roots_, holder_3);
     SNK_CHECK(169);
@@ -814,57 +775,47 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_u_5 = snakehead::get_field(holder_3, &Base::label, &Base::fields_set_, 1,
                                                   "label");
-    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     snakehead::shadow::root<34>(snk_roots_, snk_u_3);
     snakehead::shadow::root<36>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
     // L170: print(C(True).a, C(False).a, D().d, B().a)
-    C* c_1 = snakehead::init(c_obj.make(), true);
-    snakehead::shadow::root<38>(snk_roots_, c_1);
-    SNK_CHECK(170);
-    SNK_REQUIRE(snakehead::field_set_ok(c_1, &A::fields_set_, 0, "a"), 170);
+    C* value_2 = snakehead::init(c_obj.make(), true);
+    snakehead::shadow::root<38>(snk_roots_, value_2);
+    SNK_REQUIRE(snakehead::field_set_ok(value_2, &A::fields_set_, 0, "a"), 170);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_6 = snakehead::get_field(c_1, &A::a, &A::fields_set_, 0, "a");
+    snakehead::Int snk_u_6 = snakehead::get_field(value_2, &A::a, &A::fields_set_, 0, "a");
     snakehead::shadow::root<39>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    C* c_2 = snakehead::init(c_obj_1.make(), false);
-    snakehead::shadow::root<40>(snk_roots_, c_2);
-    SNK_CHECK(170);
-    SNK_REQUIRE(snakehead::field_set_ok(c_2, &A::fields_set_, 0, "a"), 170);
+    C* value_3 = snakehead::init(c_obj_1.make(), false);
+    snakehead::shadow::root<40>(snk_roots_, value_3);
+    SNK_REQUIRE(snakehead::field_set_ok(value_3, &A::fields_set_, 0, "a"), 170);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_7 = snakehead::get_field(c_2, &A::a, &A::fields_set_, 0, "a");
+    snakehead::Int snk_u_7 = snakehead::get_field(value_3, &A::a, &A::fields_set_, 0, "a");
     snakehead::shadow::root<41>(snk_roots_, snk_u_7);
-    snakehead::shadow::unroot<40>(snk_roots_);
     D* d_1 = snakehead::init(d_obj.make());
     snakehead::shadow::root<42>(snk_roots_, d_1);
     SNK_CHECK(170);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_8 = d_1->d;
     snakehead::shadow::root<43>(snk_roots_, snk_u_8);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    B* b_1 = snakehead::init(b_obj.make());
-    snakehead::shadow::root<44>(snk_roots_, b_1);
-    SNK_CHECK(170);
-    SNK_REQUIRE(snakehead::field_set_ok(b_1, &A::fields_set_, 0, "a"), 170);
+    B* value_4 = snakehead::init(b_obj.make());
+    snakehead::shadow::root<44>(snk_roots_, value_4);
+    SNK_REQUIRE(snakehead::field_set_ok(value_4, &A::fields_set_, 0, "a"), 170);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_6, snk_u_7, snk_u_8,
-                     snakehead::get_field(b_1, &A::a, &A::fields_set_, 0, "a"));
+                     snakehead::get_field(value_4, &A::a, &A::fields_set_, 0, "a"));
     snakehead::shadow::root<39>(snk_roots_, snk_u_6);
     snakehead::shadow::root<41>(snk_roots_, snk_u_7);
     snakehead::shadow::root<43>(snk_roots_, snk_u_8);
-    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::super_init_branches::churn(30000);
     SNK_CHECK(171);
     // L172: print(Half(True).label)
-    Half* half_2 = snakehead::init(half_obj_2.make(), true);
-    snakehead::shadow::root<45>(snk_roots_, half_2);
-    SNK_CHECK(172);
-    SNK_REQUIRE(snakehead::field_set_ok(half_2, &Base::fields_set_, 1, "label"), 172);
+    Half* value_5 = snakehead::init(half_obj_2.make(), true);
+    snakehead::shadow::root<45>(snk_roots_, value_5);
+    SNK_REQUIRE(snakehead::field_set_ok(value_5, &Base::fields_set_, 1, "label"), 172);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::get_field(half_2, &Base::label, &Base::fields_set_, 1, "label"));
-    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::print(snakehead::get_field(value_5, &Base::label, &Base::fields_set_, 1, "label"));
     snakehead::shadow::safe_point();
 }
 

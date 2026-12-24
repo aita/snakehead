@@ -22,8 +22,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "cyclepkg/__main__.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::cyclepkg::world::World>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<::snk::cyclepkg::world::World>,
               ::snk::cyclepkg::world::World*);
     snakehead::stack<::snk::cyclepkg::world::World> world_obj;
     snakehead::shadow::root<0>(snk_roots_, world_obj);
@@ -37,7 +36,6 @@ void main()
     SNK_CHECK(8);
     // L9: print(w.names())
     snakehead::str names_1 = w->names();
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(9);
     snakehead::print(names_1);
     snakehead::shadow::safe_point();

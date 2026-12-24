@@ -476,8 +476,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_fault_inside.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_fault_inside::middle*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, ::snk::generator_fault_inside::middle*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

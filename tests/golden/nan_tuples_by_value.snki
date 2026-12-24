@@ -5,7 +5,7 @@ class Vec: value dataclass frozen
   field x: float
   field y: float
   dataclass eq repr; init(x: float, y: float)
-def nan() -> float: may raise ValueError, RecursionError; noalloc
+def nan() -> float: may raise ValueError; noalloc
 def main() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError; may allocate

@@ -23,29 +23,14 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "generic_constrained_bool_int.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L14: print(same(True, 1), same(3, True), same(2, 2), same(True, False))
-    bool same_1 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0),
-                                                                            1);
-    SNK_CHECK(14);
-    bool same_2 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(3,
-                                                                            true ? snakehead::Int(1) : snakehead::Int(0));
-    SNK_CHECK(14);
-    bool same_3 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(2, 2);
-    SNK_CHECK(14);
-    bool same_4 = ::snk::generic_constrained_bool_int::same<bool>(true, false);
-    SNK_CHECK(14);
-    snakehead::print(same_1, same_2, same_3, same_4);
-    // L15: print(both(True, 2), both(1, 2.5), both(True, 0.5), both(2, 3))
-    snakehead::Int both_1 = ::snk::generic_constrained_bool_int::both<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0),
-                                                                                      2);
-    SNK_CHECK(15);
-    double both_2 = ::snk::generic_constrained_bool_int::both<double>(1.0, 2.5);
-    SNK_CHECK(15);
-    double both_3 = ::snk::generic_constrained_bool_int::both<double>(true ? 1.0 : 0.0, 0.5);
-    SNK_CHECK(15);
-    snakehead::Int both_4 = ::snk::generic_constrained_bool_int::both<snakehead::Int>(2, 3);
-    SNK_CHECK(15);
-    snakehead::print(both_1, both_2, both_3, both_4);
+    snakehead::print(::snk::generic_constrained_bool_int::same<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 1),
+                     ::snk::generic_constrained_bool_int::same<snakehead::Int>(3, true ? snakehead::Int(1) : snakehead::Int(0)),
+                     ::snk::generic_constrained_bool_int::same<snakehead::Int>(2, 2),
+                     ::snk::generic_constrained_bool_int::same<bool>(true, false));
+    snakehead::print(::snk::generic_constrained_bool_int::both<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 2),
+                     ::snk::generic_constrained_bool_int::both<double>(1.0, 2.5),
+                     ::snk::generic_constrained_bool_int::both<double>(true ? 1.0 : 0.0, 0.5),
+                     ::snk::generic_constrained_bool_int::both<snakehead::Int>(2, 3));
 }
 
 // The module's initialisation (generic_constrained_bool_int.py's top): it runs once, at the first import of the module (again after one that raised).

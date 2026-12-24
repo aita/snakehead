@@ -28,8 +28,6 @@ SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "value_aug_operator.py", 13};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
     return {x + o.x, y + o.y};
 }
 
@@ -38,8 +36,6 @@ SNK_SMALL Vec Vec::operator-(const Vec& o) const
 {
     static constexpr snakehead::Function fn_{"__sub__", "value_aug_operator.py", 16};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
     return {x - o.x, y - o.y};
 }
 
@@ -48,8 +44,6 @@ SNK_SMALL Vec Vec::operator*(double k) const
 {
     static constexpr snakehead::Function fn_{"__mul__", "value_aug_operator.py", 19};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
     return {x * k, y * k};
 }
 
@@ -67,7 +61,6 @@ SNK_SMALL void Body::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "value_aug_operator.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
     pos = Vec{0.0, 1.0};
     vel = Vec{0.5, -0.25};
 }
@@ -77,7 +70,6 @@ void Body::step()
 {
     static constexpr snakehead::Function fn_{"step", "value_aug_operator.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
     Vec snk_h_aug_item29_8 = pos;
     snk_h_aug_item29_8 = snk_h_aug_item29_8 + vel * 2.0;
     pos = snk_h_aug_item29_8;
@@ -104,8 +96,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "value_aug_operator.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Body>, Vec, Vec, Body*, snakehead::list<Vec>, Vec);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Body>, Vec, Vec, Body*, snakehead::list<Vec>, Vec);
     snakehead::stack<Body> body_obj;
     snakehead::shadow::root<0>(snk_roots_, body_obj);
     Vec a{1.0, 2.0};
@@ -121,23 +112,18 @@ void main()
     snakehead::print(a, same);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::root<2>(snk_roots_, same);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     Body* b = snakehead::init(body_obj.make());
     snakehead::shadow::root<3>(snk_roots_, b);
-    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 3; ) {
         SNK_SAFEPOINT(41);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {
             b->step();
-            SNK_CHECK(42);
         }
     }
     snakehead::print(b->pos, b->vel);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};
     snakehead::shadow::root<4>(snk_roots_, vs);
@@ -146,10 +132,8 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_aug_item45_4 = snk_h_aug_item45_4 + vs[0]);
     snakehead::shadow::safe_point();
     vs.set(1, snk_h_aug_item45_4);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(vs);
     snakehead::shadow::root<4>(snk_roots_, vs);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
                      static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)),

@@ -19,7 +19,6 @@ snakehead::Int f(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"f", "bigint_exception_args.py", 3};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (n > 5) {
         // L5: raise ValueError(n, 2**100)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(n), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()))),
@@ -50,7 +49,8 @@ void snk_h_top()
             snakehead::print(snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     ::snk::bigint_exception_args::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
                                                                                                                                  ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::safe_point();

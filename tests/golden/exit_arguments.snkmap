@@ -31,35 +31,35 @@ c 126 153 35 numbers
 169 36 with Manager("in generator"):
 c 157 200 35 numbers
 250 41 def main() -> None:
-257 42 with Manager("swallow"):
-266 43 raise KeyError("x")
-l 263 268
-269 42 with Manager("swallow"):
-272 44 with Manager("plain"):
-276 45 print("body")
-l 275 278
-279 44 with Manager("plain"):
-280 46 try:
-285 47 with Manager("keep"):
-291 48 raise ValueError("y")
-l 288 293
-294 47 with Manager("keep"):
-l 281 295
-297 50 print("outside", e)
-l 296 299
-300 46 try:
-301 51 with Quiet():
-305 52 print(1)
-l 304 307
-309 51 with Quiet():
-312 53 for n in numbers():
-321 54 print(n)
-l 315 327
-l 328 332
-334 53 for n in numbers():
-335 55 g = numbers()
-338 56 print(next(g))
-346 57 g.close()
-f 251 351 41 main
-354 60 main()
-f 355 362 1 <module>
+256 42 with Manager("swallow"):
+265 43 raise KeyError("x")
+l 262 267
+268 42 with Manager("swallow"):
+271 44 with Manager("plain"):
+275 45 print("body")
+l 274 277
+278 44 with Manager("plain"):
+279 46 try:
+284 47 with Manager("keep"):
+290 48 raise ValueError("y")
+l 287 292
+293 47 with Manager("keep"):
+l 280 294
+296 50 print("outside", e)
+l 295 298
+299 46 try:
+300 51 with Quiet():
+304 52 print(1)
+l 303 306
+308 51 with Quiet():
+311 53 for n in numbers():
+320 54 print(n)
+l 314 326
+l 327 331
+332 53 for n in numbers():
+333 55 g = numbers()
+336 56 print(next(g))
+344 57 g.close()
+f 251 348 41 main
+351 60 main()
+f 352 359 1 <module>

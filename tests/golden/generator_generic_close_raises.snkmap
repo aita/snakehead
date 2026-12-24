@@ -14,17 +14,17 @@ c 120 157 12 fragile
 file generator_generic_close_raises.impl.cpp generator_generic_close_raises.py
 0 32 main()
 34 21 def main() -> None:
-40 22 for n in fragile(3):
-53 23 print(n)
-55 24 break
-l 47 60
-l 61 65
-67 22 for n in fragile(3):
-70 25 for s in fragile("a"):
-79 26 print(s)
-81 27 break
-l 73 86
-l 87 91
-94 25 for s in fragile("a"):
-95 28 print("went on")
-f 35 97 21 main
+39 22 for n in fragile(3):
+52 23 print(n)
+54 24 break
+l 46 59
+l 60 64
+65 22 for n in fragile(3):
+68 25 for s in fragile("a"):
+77 26 print(s)
+79 27 break
+l 71 84
+l 85 89
+90 25 for s in fragile("a"):
+91 28 print("went on")
+f 35 93 21 main

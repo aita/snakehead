@@ -26,7 +26,6 @@ void Player::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "registry.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     ::snk::registry::REGISTRY.append(this);
 }
@@ -36,7 +35,6 @@ SNK_SMALL snakehead::Int log(snakehead::str what)
 {
     static constexpr snakehead::Function fn_{"log", "registry.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     ::snk::registry::EVENTS.append(what);
     return snakehead::len(::snk::registry::EVENTS);
 }
@@ -46,7 +44,6 @@ SNK_SMALL void bump()
 {
     static constexpr snakehead::Function fn_{"bump", "registry.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
     ::snk::registry::items.append(snakehead::len(::snk::registry::items) + ::snk::registry::LEVELS[2]);
 }
 

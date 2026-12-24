@@ -4,12 +4,12 @@ file list_display_compare.cppm list_display_compare.py
 28 7 class B(A):
 file list_display_compare.impl.cpp list_display_compare.py
 41 11 def f(xs: list[A], b: B) -> bool:
-48 12 return xs == [b]
-f 42 49 11 f
-52 15 def g(xs: list[A], b: B) -> bool:
-59 16 return xs != [b, b]
-f 53 60 15 g
-63 19 b = B()
-70 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
-f 64 85 1 <module>
-88 19 b = B()
+47 12 return xs == [b]
+f 42 48 11 f
+51 15 def g(xs: list[A], b: B) -> bool:
+57 16 return xs != [b, b]
+f 52 58 15 g
+61 19 b = B()
+68 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
+f 62 83 1 <module>
+86 19 b = B()

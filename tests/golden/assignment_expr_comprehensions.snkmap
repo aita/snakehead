@@ -3,33 +3,33 @@ file assignment_expr_comprehensions.cppm assignment_expr_comprehensions.py
 26 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
 file assignment_expr_comprehensions.impl.cpp assignment_expr_comprehensions.py
 22 6 def f(x: int) -> int:
-27 7 return x * x
-f 23 28 6 f
-30 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
-f 31 39 23 <lambda>
-44 10 def main() -> None:
-49 11 y, k, j, t, ln = 0, 0, 0, 0, 0
-56 12 print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
-88 13 total = 0
-91 14 print([total := total + v for v in [1, 2, 3]], total)
-110 15 last = -1
-113 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
-133 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
-153 18 print({(k := v): k + 1 for v in range(3)}, k)
-173 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
-206 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
-227 21 ys = [z := 5, z**2]
-229 22 print(ys, z)
-232 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
-242 24 n = 0
-246 25 while n < 3 and (n := n + 1) != 2:
-256 26 print("n", n)
-259 27 print(n)
-262 28 words = ["a", "bb", "ccc"]
-265 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
-f 45 283 10 main
+26 7 return x * x
+f 23 27 6 f
+29 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+f 30 37 23 <lambda>
+42 10 def main() -> None:
+46 11 y, k, j, t, ln = 0, 0, 0, 0, 0
+53 12 print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
+83 13 total = 0
+86 14 print([total := total + v for v in [1, 2, 3]], total)
+104 15 last = -1
+107 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
+127 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
+147 18 print({(k := v): k + 1 for v in range(3)}, k)
+166 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
+197 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
+217 21 ys = [z := 5, z**2]
+219 22 print(ys, z)
+222 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+231 24 n = 0
+235 25 while n < 3 and (n := n + 1) != 2:
+245 26 print("n", n)
+248 27 print(n)
+251 28 words = ["a", "bb", "ccc"]
+254 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
+f 43 270 10 main
+273 32 y = 100
+279 34 y = 0
+280 35 main()
+f 274 283 1 <module>
 286 32 y = 100
-292 34 y = 0
-293 35 main()
-f 287 296 1 <module>
-299 32 y = 100

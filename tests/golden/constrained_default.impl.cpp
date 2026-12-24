@@ -21,9 +21,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "constrained_default.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L14: print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<double>);
     snakehead::list<snakehead::Int> scale_1 = ::snk::constrained_default::scale<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                                                 2);
     snakehead::shadow::root<0>(snk_roots_, scale_1);
@@ -39,8 +38,6 @@ void main()
     snakehead::print(scale_1, scale_2, scale_3);
     snakehead::shadow::root<0>(snk_roots_, scale_1);
     snakehead::shadow::root<1>(snk_roots_, scale_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L15: print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
     snakehead::Int shift_1 = ::snk::constrained_default::shift<snakehead::Int>(1, 2, 1, "s");

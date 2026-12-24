@@ -21,7 +21,6 @@ SNK_SMALL void Level::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "fault_class_method.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
     _n = 0;
     snk_h_set_n(n);
     SNK_CHECK(8);
@@ -33,7 +32,6 @@ SNK_SMALL snakehead::Int Level::n()
 {
     static constexpr snakehead::Function fn_{"n", "fault_class_method.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return _n;
 }
 
@@ -42,8 +40,7 @@ void Level::snk_h_set_n(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"n", "fault_class_method.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(value), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value);
     if (value > 9) {
@@ -62,7 +59,6 @@ SNK_SMALL snakehead::str Level::text(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"text", "fault_class_method.py", 21};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     return "level " + snakehead::to_str(value);
 }
 
@@ -71,9 +67,8 @@ SNK_SMALL Level* Level::parse(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"parse", "fault_class_method.py", 25};
     SNK_FRAME(Level*);
-    SNK_ENTER();
     // L26: return cls(int(s))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int tmp_1 = snakehead::parse_int(s);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(26);
@@ -87,14 +82,12 @@ SNK_SMALL Level* Level::parse(snakehead::str s)
 Level* Level::snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Level*);
-    SNK_ENTER();
     // L25: def parse(cls, s: str) -> "Level":
     //          return cls(int(s))
-    SNK_ROOTS(depth_.context(), decltype(snk_h_maker_arg0), Level*);
+    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_maker_arg0), Level*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     Level* level_1 = snakehead::init_rooted(snakehead::make<Level>(), snk_h_maker_arg0);
     snakehead::shadow::root<1>(snk_roots_, level_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     return level_1;
@@ -116,14 +109,12 @@ const snakehead::Descriptor Level::descriptor{"Level", nullptr, &Level::gc_type,
 SNK_SMALL Level* Deep::snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Level*);
-    SNK_ENTER();
     // L29: class Deep(Level):
     //          pass
-    SNK_ROOTS(depth_.context(), decltype(snk_h_maker_arg0), Deep*);
+    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_maker_arg0), Deep*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     Deep* deep_1 = snakehead::init_rooted(snakehead::make<Deep>(), snk_h_maker_arg0);
     snakehead::shadow::root<1>(snk_roots_, deep_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     return deep_1;
@@ -147,17 +138,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_class_method.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L34: print(Deep.parse("4").n)
-    SNK_ROOTS(depth_.context(), Level*, Level*);
+    SNK_ROOTS(snakehead::ctx(), Level*, Level*);
     Level* parse_1 = snakehead::class_object<Deep>()->parse("4");
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    snakehead::Int n_1 = parse_1->n();
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(34);
-    snakehead::print(n_1);
+    snakehead::print(parse_1->n());
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -176,10 +163,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, parse_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::Int n_2 = parse_2->n();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::print(n_2);
+    snakehead::print(parse_2->n());
     snakehead::shadow::safe_point();
 }
 

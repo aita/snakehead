@@ -34,7 +34,6 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "walker.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -119,7 +118,6 @@ SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"twice", "walker.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L37: return leaf(leaf(n))
     snakehead::Int leaf_1 = ::snk::walker::leaf(n);
     SNK_CHECK(37);

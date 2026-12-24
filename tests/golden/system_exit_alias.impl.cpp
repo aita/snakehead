@@ -22,7 +22,6 @@ snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v)
 {
     static constexpr snakehead::Function fn_{"plus_one", "system_exit_alias.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (v.index() == 1) {
         // L8: s.exit(4)
         SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(4))), 8);

@@ -2,56 +2,56 @@ snakehead-sourcemap 1
 file set_text.cppm set_text.py
 file set_text.impl.cpp set_text.py
 24 7 def ops(a: set[int], b: set[int]) -> None:
-32 8 print(a, b)
-36 9 print(a | b, a & b, a - b, b - a, a ^ b)
-38 10 c = a | b
-41 11 c -= b
-43 12 print(c)
-46 13 c ^= a
-48 14 print(c)
-51 15 c |= b
-54 16 c &= a
-57 17 print(c, len(c))
-f 25 61 7 ops
-64 20 def main() -> None:
-86 21 print(
-97 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
-103 21 print(
-104 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
-109 24 ops({1, 9, 17, 25}, {9, 100, 3, 4, 5, 6})
-113 25 s: set[int] = set()
-115 26 print(s, str(s), repr(s), f"{s}")
-120 27 for i in range(0, 200, 7):
-122 28 s.add(i * 37 % 101)
-124 29 print(s)
-127 30 for i in range(0, 60):
-129 31 s.discard(i)
-131 32 print(s)
-134 33 for i in range(0, 60, 9):
-136 34 s.add(i)
-139 35 print(s, sorted(s) == sorted(set(s)), set(s))
-159 36 print(
-164 42 print(
-172 48 d = {5: "x", 40: "y", 72: "z", 8: "w", 16: "q", 24: "e"}
-180 49 print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
-202 50 f = frozenset([3, 40, 8, 16, 24, 1])
-219 54 set(f),
-224 55 frozenset({9, 8, 7}),
+31 8 print(a, b)
+35 9 print(a | b, a & b, a - b, b - a, a ^ b)
+37 10 c = a | b
+40 11 c -= b
+42 12 print(c)
+45 13 c ^= a
+47 14 print(c)
+50 15 c |= b
+52 16 c &= a
+54 17 print(c, len(c))
+f 25 57 7 ops
+60 20 def main() -> None:
+81 21 print(
+92 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
+98 21 print(
+99 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
+104 24 ops({1, 9, 17, 25}, {9, 100, 3, 4, 5, 6})
+108 25 s: set[int] = set()
+110 26 print(s, str(s), repr(s), f"{s}")
+115 27 for i in range(0, 200, 7):
+117 28 s.add(i * 37 % 101)
+119 29 print(s)
+122 30 for i in range(0, 60):
+124 31 s.discard(i)
+126 32 print(s)
+129 33 for i in range(0, 60, 9):
+131 34 s.add(i)
+134 35 print(s, sorted(s) == sorted(set(s)), set(s))
+154 36 print(
+159 42 print(
+167 48 d = {5: "x", 40: "y", 72: "z", 8: "w", 16: "q", 24: "e"}
+175 49 print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
+197 50 f = frozenset([3, 40, 8, 16, 24, 1])
+214 54 set(f),
+219 55 frozenset({9, 8, 7}),
+225 56 f | frozenset([2]),
+229 51 print(
 230 56 f | frozenset([2]),
-234 51 print(
-235 56 f | frozenset([2]),
-238 57 f - frozenset([3]),
-242 51 print(
-243 54 set(f),
-244 55 frozenset({9, 8, 7}),
-245 57 f - frozenset([3]),
-249 59 e: frozenset[int] = frozenset()
-254 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
-273 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
-294 62 u: set[int | str | None] = {1, "a", None}
-305 63 print(u, {10**30, 2**64, -(10**25)})
-335 64 n = 5
-336 65 print({n, 6, 7, 8, 29}, {5, 6, 7, 8, 29}, {1 + 4, 6, 7, 8, 29})
-f 65 340 20 main
-343 68 main()
-f 344 351 1 <module>
+233 57 f - frozenset([3]),
+237 51 print(
+238 54 set(f),
+239 55 frozenset({9, 8, 7}),
+240 57 f - frozenset([3]),
+244 59 e: frozenset[int] = frozenset()
+249 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
+268 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
+289 62 u: set[int | str | None] = {1, "a", None}
+300 63 print(u, {10**30, 2**64, -(10**25)})
+304 64 n = 5
+305 65 print({n, 6, 7, 8, 29}, {5, 6, 7, 8, 29}, {1 + 4, 6, 7, 8, 29})
+f 61 309 20 main
+312 68 main()
+f 313 320 1 <module>

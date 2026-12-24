@@ -22,7 +22,6 @@ SNK_SMALL void H::init_(std::variant<snakehead::set<snakehead::Int>, std::monost
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_narrowed_container.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->s = snakehead::stored<std::variant<snakehead::set<snakehead::Int>, std::monostate>>(this,
                                                                                               s);
     this->d = snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>>(this,
@@ -50,8 +49,7 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
 {
     static constexpr snakehead::Function fn_{"oset", "aug_narrowed_container.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y), snakehead::set<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), decltype(y), snakehead::set<snakehead::Int>,
               snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>,
               snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, y);
@@ -65,7 +63,6 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object15_8});
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::set<snakehead::Int> snk_h_held_object16_8 = *std::get_if<0>(&y);
         snakehead::shadow::root<2>(snk_roots_, snk_h_held_object16_8);
         snakehead::shadow::root<0>(snk_roots_, y);
@@ -75,7 +72,6 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object16_8});
-        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::set<snakehead::Int> snk_h_held_object17_8 = *std::get_if<0>(&y);
         snakehead::shadow::root<3>(snk_roots_, snk_h_held_object17_8);
         snakehead::shadow::root<0>(snk_roots_, y);
@@ -85,7 +81,6 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object17_8});
-        snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::set<snakehead::Int> snk_h_held_object18_8 = *std::get_if<0>(&y);
         snakehead::shadow::root<4>(snk_roots_, snk_h_held_object18_8);
         snakehead::shadow::root<0>(snk_roots_, y);
@@ -95,7 +90,6 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object18_8});
-        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::print((*std::get_if<0>(&y)).sorted());
         snakehead::shadow::root<0>(snk_roots_, y);
         snakehead::shadow::safe_point();
@@ -108,8 +102,7 @@ SNK_SMALL void odict(std::variant<snakehead::dict<snakehead::str, snakehead::Int
 {
     static constexpr snakehead::Function fn_{"odict", "aug_narrowed_container.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y), snakehead::dict<snakehead::str, snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(y), snakehead::dict<snakehead::str, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, y);
     if (y.index() != 1) {
         snakehead::dict<snakehead::str, snakehead::Int> snk_h_held_object24_8 = *std::get_if<0>(&y);
@@ -123,7 +116,6 @@ SNK_SMALL void odict(std::variant<snakehead::dict<snakehead::str, snakehead::Int
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::dict<snakehead::str,
                                    snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object24_8});
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::print(*std::get_if<0>(&y));
         snakehead::shadow::root<0>(snk_roots_, y);
         snakehead::shadow::safe_point();
@@ -135,8 +127,7 @@ SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostat
 {
     static constexpr snakehead::Function fn_{"olist", "aug_narrowed_container.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y), snakehead::list<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), decltype(y), snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, y);
     if (y.index() != 1) {
@@ -149,7 +140,6 @@ SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostat
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::list<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object30_8});
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::list<snakehead::Int> snk_h_held_object31_8 = *std::get_if<0>(&y);
         snakehead::shadow::root<2>(snk_roots_, snk_h_held_object31_8);
         snakehead::shadow::root<0>(snk_roots_, y);
@@ -166,8 +156,7 @@ SNK_SMALL void uni(std::variant<snakehead::Int, snakehead::list<snakehead::Int>>
 {
     static constexpr snakehead::Function fn_{"uni", "aug_narrowed_container.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(y), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, y);
     if (y.index() == 1) {
         snakehead::list<snakehead::Int> snk_h_held_object36_8 = *std::get_if<1>(&y);
@@ -195,8 +184,7 @@ void field(H* h)
 {
     static constexpr snakehead::Function fn_{"field", "aug_narrowed_container.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(h), snakehead::set<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), decltype(h), snakehead::set<snakehead::Int>,
               snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, h);
     if (h->s.index() != 1) {
@@ -212,7 +200,6 @@ void field(H* h)
         h->s = snakehead::stored<std::variant<snakehead::set<snakehead::Int>, std::monostate>>(h,
                                                                                                std::variant<snakehead::set<snakehead::Int>,
                                                                                                std::monostate>{std::in_place_index<0>, snk_h_held_object44_8});
-        snakehead::shadow::unroot<1>(snk_roots_);
     }
     if (h->d.index() != 1) {
         // L46: h.d |= {"q": 1}
@@ -229,7 +216,6 @@ void field(H* h)
                                                                                                                 std::variant<snakehead::dict<snakehead::str,
                                                                                                                 snakehead::Int>,
                                                                                                                 std::monostate>{std::in_place_index<0>, snk_h_held_object46_8});
-        snakehead::shadow::unroot<2>(snk_roots_);
     }
     if (h->u.index() == 1) {
         // L48: h.u += [4]
@@ -251,8 +237,7 @@ void anys(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"anys", "aug_narrowed_container.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::list<snakehead::Any>,
+    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::list<snakehead::Any>,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::dict<snakehead::str,
               snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -268,7 +253,6 @@ void anys(snakehead::Any x)
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, x = snakehead::box(snk_h_held_object53_8));
         snakehead::shadow::root<1>(snk_roots_, snk_h_held_object53_8);
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
@@ -285,18 +269,15 @@ void anys(snakehead::Any x)
             SNK_CHECK(56);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, snk_h_held_object56_8 |= more);
-            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, x = snakehead::box(snk_h_held_object56_8));
             snakehead::shadow::root<3>(snk_roots_, snk_h_held_object56_8);
-            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         } else {
             snakehead::shadow::root<0>(snk_roots_, x);
         }
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -306,8 +287,7 @@ SNK_SMALL std::variant<snakehead::set<snakehead::Int>, std::monostate> rebound(s
 {
     static constexpr snakehead::Function fn_{"rebound", "aug_narrowed_container.py", 59};
     SNK_FRAME(std::variant<snakehead::set<snakehead::Int>, std::monostate>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y), snakehead::set<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), decltype(y), snakehead::set<snakehead::Int>,
               snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, y);
     if (y.index() != 1) {
@@ -320,7 +300,6 @@ SNK_SMALL std::variant<snakehead::set<snakehead::Int>, std::monostate> rebound(s
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, snk_h_held_object61_8});
-        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::root<0>(snk_roots_, y = std::variant<snakehead::set<snakehead::Int>,
                                    std::monostate>{std::in_place_index<0>, *std::get_if<0>(&y) | snakehead::set<snakehead::Int>{2}});
         snakehead::shadow::root<0>(snk_roots_, y);
@@ -343,9 +322,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "aug_narrowed_container.py", 67};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 2};
-    SNK_ROOTS(depth_.context(), snakehead::set<snakehead::Int>, snakehead::dict<snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), snakehead::set<snakehead::Int>, snakehead::dict<snakehead::str,
               snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Any>,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::set<snakehead::Int>,
               std::variant<snakehead::set<snakehead::Int>, std::monostate>);
@@ -382,7 +360,6 @@ void main()
                            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
                            std::monostate>{std::in_place_index<0>, d}, std::variant<snakehead::Int,
                            snakehead::list<snakehead::Int>>{std::in_place_index<1>, xs});
-    SNK_CHECK(78);
     ::snk::aug_narrowed_container::field(h);
     SNK_CHECK(79);
     snakehead::list<snakehead::Any> ys{snakehead::box(xs[0])};
@@ -401,11 +378,6 @@ void main()
     snakehead::print(xs, snakehead::len(ys), snakehead::len(ds), s.sorted(), d);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> b = snakehead::set<snakehead::Int>{0};
     snakehead::shadow::root<5>(snk_roots_, b);
@@ -416,8 +388,6 @@ void main()
     snakehead::print(c.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&c)),
                      b.sorted());
     snakehead::shadow::root<6>(snk_roots_, c);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

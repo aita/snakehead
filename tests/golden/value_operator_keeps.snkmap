@@ -4,53 +4,53 @@ file value_operator_keeps.cppm value_operator_keeps.py
 33 16 class V:
 file value_operator_keeps.impl.cpp value_operator_keeps.py
 21 8 def __init__(self, n: int) -> None:
-26 9 self.n = n
-f 22 27 8 __init__
-50 19 def __add__(self, o: Node) -> int:
-57 20 KEPT.append(o)
-58 21 return self.x + o.n
-f 51 59 19 __add__
-62 23 def __sub__(self, o: Node) -> Node:
-68 24 return o
-f 63 69 23 __sub__
-72 26 def __mul__(self, o: Node) -> int:  # only reads it
-78 27 return self.x * o.n
-f 73 79 26 __mul__
-82 30 def add(k: int) -> int:
-87 31 b = Node(k + 1)
-92 32 return V(k) + b
-f 83 93 30 add
-96 35 def hand(v: V, o: Node) -> int:
-104 36 return v + o
-f 97 105 35 hand
-108 39 def handed(k: int) -> int:
-113 40 b = Node(k + 20)
-118 41 return hand(V(k), b)
-f 109 124 39 handed
-127 44 def back(k: int) -> Node:
-132 45 b = Node(k + 40)
-137 46 return V(k) - b
-f 128 138 44 back
-141 49 def read(k: int) -> int:
-147 50 b = Node(k + 60)
-149 51 return V(k) * b
-f 142 150 49 read
-153 54 def fill(k: int) -> int:
-161 55 a = Node(k * 7)
-163 56 b = Node(k * 11)
-165 57 c = Node(k * 13)
-167 58 return a.n + b.n + c.n
-f 154 168 54 fill
-171 61 def main() -> None:
-176 62 total = 0
-177 63 nodes: list[Node] = []
-183 64 for i in range(5):
-190 65 total += add(i) + handed(i) + read(i)
-200 66 nodes.append(back(i))
-204 67 total += fill(i + 100)
-210 68 print(total, [p.n for p in KEPT], [p.n for p in nodes])
-f 172 238 61 main
-241 12 KEPT: list[Node] = []
-248 71 main()
-f 242 250 1 <module>
-253 12 KEPT: list[Node] = []
+25 9 self.n = n
+f 22 26 8 __init__
+49 19 def __add__(self, o: Node) -> int:
+54 20 KEPT.append(o)
+55 21 return self.x + o.n
+f 50 56 19 __add__
+59 23 def __sub__(self, o: Node) -> Node:
+63 24 return o
+f 60 64 23 __sub__
+67 26 def __mul__(self, o: Node) -> int:  # only reads it
+71 27 return self.x * o.n
+f 68 72 26 __mul__
+75 30 def add(k: int) -> int:
+79 31 b = Node(k + 1)
+83 32 return V(k) + b
+f 76 84 30 add
+87 35 def hand(v: V, o: Node) -> int:
+94 36 return v + o
+f 88 95 35 hand
+98 39 def handed(k: int) -> int:
+102 40 b = Node(k + 20)
+106 41 return hand(V(k), b)
+f 99 111 39 handed
+114 44 def back(k: int) -> Node:
+118 45 b = Node(k + 40)
+122 46 return V(k) - b
+f 115 123 44 back
+126 49 def read(k: int) -> int:
+131 50 b = Node(k + 60)
+132 51 return V(k) * b
+f 127 133 49 read
+136 54 def fill(k: int) -> int:
+143 55 a = Node(k * 7)
+144 56 b = Node(k * 11)
+145 57 c = Node(k * 13)
+146 58 return a.n + b.n + c.n
+f 137 147 54 fill
+150 61 def main() -> None:
+154 62 total = 0
+155 63 nodes: list[Node] = []
+161 64 for i in range(5):
+168 65 total += add(i) + handed(i) + read(i)
+176 66 nodes.append(back(i))
+179 67 total += fill(i + 100)
+184 68 print(total, [p.n for p in KEPT], [p.n for p in nodes])
+f 151 209 61 main
+212 12 KEPT: list[Node] = []
+219 71 main()
+f 213 221 1 <module>
+224 12 KEPT: list[Node] = []

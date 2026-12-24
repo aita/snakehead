@@ -3,9 +3,9 @@ module zoo (zoo.py)
 imports geometry geometry.shapes inventory geometry.vec
 class Circle(geometry.shapes.Shape): heap
   field radius: float
-  def __init__(at: Vec, radius: float) -> None: may raise RecursionError; noalloc; escapes at, radius
-  def area() -> float: may raise RecursionError; noalloc
-def capped(n: int) -> int: may raise RecursionError; noalloc; escapes n
+  def __init__(at: Vec, radius: float) -> None: noalloc; escapes at, radius
+  def area() -> float: noalloc
+def capped(n: int) -> int: noalloc; escapes n
 def take_all(stocks: list[Stock], n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError, ZeroDivisionError, inventory.StockError; may allocate
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes stocks

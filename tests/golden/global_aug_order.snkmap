@@ -3,28 +3,28 @@ file global_aug_order.cppm global_aug_order.py
 20 5 class C:
 file global_aug_order.impl.cpp global_aug_order.py
 20 6 def __init__(self, v: int) -> None:
-25 7 self.v = v
-f 21 26 6 __init__
-41 13 def bump() -> int:
-46 15 gx = 100
-47 16 return 1
-f 42 48 13 bump
-51 25 def rebind() -> int:
-57 27 gv = C(100)
-61 28 return 1
-f 52 62 25 rebind
-65 37 def rebind_list() -> int:
-70 39 gl = [100]
-71 40 return 1
-f 66 72 37 rebind_list
-75 10 gx: int = 10
-82 19 gx += bump()
-89 20 print(gx)
-92 22 gv: C = C(10)
-97 31 gv.v += rebind()
-105 32 print(gv.v)
-107 34 gl: list[int] = [10]
-109 43 gl[0] += rebind_list()
-117 44 print(gl[0])
-f 76 119 1 <module>
-122 10 gx: int = 10
+24 7 self.v = v
+f 21 25 6 __init__
+40 13 def bump() -> int:
+44 15 gx = 100
+45 16 return 1
+f 41 46 13 bump
+49 25 def rebind() -> int:
+53 27 gv = C(100)
+55 28 return 1
+f 50 56 25 rebind
+59 37 def rebind_list() -> int:
+63 39 gl = [100]
+64 40 return 1
+f 60 65 37 rebind_list
+68 10 gx: int = 10
+75 19 gx += bump()
+80 20 print(gx)
+82 22 gv: C = C(10)
+85 31 gv.v += rebind()
+93 32 print(gv.v)
+95 34 gl: list[int] = [10]
+97 43 gl[0] += rebind_list()
+105 44 print(gl[0])
+f 69 107 1 <module>
+110 10 gx: int = 10

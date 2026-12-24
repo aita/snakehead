@@ -20,7 +20,6 @@ SNK_SMALL snakehead::Int current()
 {
     static constexpr snakehead::Function fn_{"current", "counter_b.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return ::snk::counter_b::count;
 }
 

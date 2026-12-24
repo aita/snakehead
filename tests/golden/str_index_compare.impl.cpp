@@ -25,9 +25,8 @@ snakehead::str kind(snakehead::str s, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"kind", "str_index_compare.py", 6};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str c = s[i];
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(i), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(i), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, c);
@@ -61,9 +60,8 @@ bool same(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"same", "str_index_compare.py", 25};
     SNK_FRAME(bool);
-    SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_26_12;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::list<snakehead::str>,
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<snakehead::str>);
@@ -82,7 +80,6 @@ bool same(snakehead::str s)
     }
     snakehead::list<snakehead::str> chars = snk_h_comp_26_12;
     snakehead::shadow::root<4>(snk_roots_, chars);
-    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t n = snakehead::len(chars).value();
     if (snakehead::small(n) != snakehead::len(s)) {
         return false;
@@ -129,8 +126,6 @@ bool same(snakehead::str s)
         SNK_CHECK(39);
         bool or_1 = tmp_1 != snakehead::str("").join(tmp_2);
         snakehead::shadow::root<8>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        snakehead::shadow::unroot<8>(snk_roots_);
         if (!or_1) {
             snakehead::Int tmp_3 = s.find(chars[j], a);
             snakehead::Int index_from_1 = ::snk::str_index_compare::index_from(chars,
@@ -152,7 +147,6 @@ snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str 
 {
     static constexpr snakehead::Function fn_{"index_from", "str_index_compare.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int i_from_1 = start;
     snakehead::Int i_to_1 = snakehead::len(chars);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -173,11 +167,10 @@ snakehead::Int brackets(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"brackets", "str_index_compare.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int depth = 0;
     snakehead::Int deepest = 0;
     snakehead::Int i = 0;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, depth);
@@ -195,7 +188,6 @@ snakehead::Int brackets(snakehead::str s)
         } else if (c == ")") {
             snakehead::shadow::root<1>(snk_roots_, depth -= 1);
         }
-        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::root<3>(snk_roots_, i += 1);
     }
     return deepest;
@@ -207,7 +199,6 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str p
 {
     static constexpr snakehead::Function fn_{"grow", "str_index_compare.py", 69};
     SNK_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
-    SNK_ENTER();
     std::uint64_t s_room = 0;
     s_room = 0;
     snakehead::str s = "";
@@ -230,7 +221,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str p
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(piece), snakehead::str, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(piece), snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, piece);
@@ -304,7 +295,6 @@ snakehead::str after(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"after", "str_index_compare.py", 85};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     std::uint64_t s_room = 0;
     std::uint64_t out_room = 0;
     s_room = 0;
@@ -318,7 +308,7 @@ snakehead::str after(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -436,8 +426,6 @@ snakehead::str after(snakehead::Int n)
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return snakehead::own::share(out_, out_room);
@@ -448,8 +436,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_index_compare.py", 104};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::Int,
@@ -559,7 +546,6 @@ void main()
                         SNK_CHECK(120);
                         or_1 = !same_2;
                     }
-                    snakehead::shadow::unroot<12>(snk_roots_);
                     if (or_1) {
                         snakehead::print("differs", snakehead::len(unit), n);
                         snakehead::shadow::root<11>(snk_roots_, n);
@@ -575,10 +561,6 @@ void main()
     //       )
     snakehead::Int brackets_1 = ::snk::str_index_compare::brackets(snakehead::str("(é(") * 500 + snakehead::str(")") * 1000);
     snakehead::shadow::root<13>(snk_roots_, brackets_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(123);
     snakehead::shadow::safe_point();
     snakehead::print(
@@ -618,8 +600,6 @@ void main()
     snakehead::print(grow_1, grow_2, grow_3);
     snakehead::shadow::root<16>(snk_roots_, grow_1);
     snakehead::shadow::root<17>(snk_roots_, grow_2);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     // L134: print(after(400), after(10))
     snakehead::str after_1 = ::snk::str_index_compare::after(400);
@@ -629,7 +609,6 @@ void main()
     SNK_CHECK(134);
     snakehead::print(after_1, after_2);
     snakehead::shadow::root<18>(snk_roots_, after_1);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

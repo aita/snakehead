@@ -24,9 +24,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_heapq_max.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::list<snakehead::Int> h{1, 5, 3, 8, 2, 9, 4};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, snakehead::list<double>,
               snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
@@ -58,7 +57,6 @@ void main()
     }
     snakehead::print(out_);
     snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, h = snakehead::list<snakehead::Int>{7, 3, 5});
     ::snk::heapq::heapify_max<snakehead::Int>(h);
@@ -76,7 +74,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<3>(snk_roots_, heappushpop_max_1);
     snakehead::shadow::root<2>(snk_roots_, heapreplace_max_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> empty;
     snakehead::shadow::root<4>(snk_roots_, empty);
@@ -85,7 +82,6 @@ void main()
     SNK_CHECK(23);
     snakehead::print(heappushpop_max_3, empty);
     snakehead::shadow::root<4>(snk_roots_, empty);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
     snakehead::shadow::root<5>(snk_roots_, words);
@@ -96,7 +92,6 @@ void main()
     SNK_CHECK(26);
     snakehead::print(heappop_max_2, words);
     snakehead::shadow::root<5>(snk_roots_, words);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
     snakehead::shadow::root<6>(snk_roots_, fs);
@@ -107,7 +102,6 @@ void main()
     SNK_CHECK(29);
     snakehead::print(fs, heappop_max_3, fs);
     snakehead::shadow::root<6>(snk_roots_, fs);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
     snakehead::shadow::root<7>(snk_roots_, tasks);
@@ -145,10 +139,8 @@ void main()
             snk_h_comp_33_10.append(heappop_max_4);
         }
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::print(snk_h_comp_33_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_33_10);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

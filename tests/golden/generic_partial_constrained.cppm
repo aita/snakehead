@@ -233,7 +233,6 @@ template <class U> snakehead::Int lambda_closure_0<U>::operator()(snakehead::Int
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_partial_constrained.py", 44};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return v * 3;
 }
 
@@ -251,7 +250,6 @@ template <class U> double lambda_closure_1<U>::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_partial_constrained.py", 44};
     SNK_FRAME(double);
-    SNK_ENTER();
     return v * 3.0;
 }
 
@@ -276,11 +274,8 @@ template <class U> inline snakehead::list<snakehead::Int> snk_h_closed_mono(snak
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_45_11);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
-        // L45: [f(x) for x in xs]
-        snakehead::Int result_1 = f(snk_h_v_x_45_11);
+        snk_h_comp_45_11.append(f(snk_h_v_x_45_11));
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_45_11);
-        SNK_CHECK(45);
-        snk_h_comp_45_11.append(result_1);
     }
     return snk_h_comp_45_11;
 }
@@ -300,10 +295,7 @@ template <class U> inline snakehead::list<double> snk_h_closed_mono(snakehead::l
     for (double snk_h_v_x_45_11 : xs) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
-        // L45: [f(x) for x in xs]
-        double result_1 = f(snk_h_v_x_45_11);
-        SNK_CHECK(45);
-        snk_h_comp_45_11.append(result_1);
+        snk_h_comp_45_11.append(f(snk_h_v_x_45_11));
     }
     return snk_h_comp_45_11;
 }
@@ -316,7 +308,6 @@ template <class T, class U> U keep(T x, U y)
 {
     static constexpr snakehead::Function fn_{"keep", "generic_partial_constrained.py", 48};
     SNK_FRAME(U);
-    SNK_ENTER();
     return y;
 }
 

@@ -10,49 +10,49 @@ file generators_mutual.cppm generators_mutual.py
 file generators_mutual.impl.cpp generators_mutual.py
 0 59 main()
 35 25 def __init__(self, name: str, groups: list[Group]) -> None:
-40 26 self.name = name
-41 27 self.groups = groups
-f 36 42 25 __init__
-58 19 def __init__(self, name: str, items: "list[Item]") -> None:
-63 20 self.name = name
-64 21 self.items = items
-f 59 65 19 __init__
-90 9 if n > 0:
-92 10 yield from pong(n - 1)
-c 79 112 8 ping
-170 32 yield "  " * depth + "group " + g.name
-179 33 for it in g.items:
-189 34 for line in walk_item(it, depth + 1):
-c 164 205 30 walk_group
-212 37 print("left group", g.name)
-c 209 213 30 walk_group
-223 34 for line in walk_item(it, depth + 1):
-228 35 yield line
-c 217 246 30 walk_group
-264 31 try:
-c 250 286 30 walk_group
-362 14 yield n
-373 15 yield from ping(n)
-c 350 392 13 pong
-440 41 yield "  " * depth + "item " + it.name
-452 42 for g in it.groups:
-464 43 yield from walk_group(g, depth + 1)
-c 427 483 40 walk_item
-521 46 def main() -> None:
-527 47 for x in ping(3):
-537 48 print(x)
-542 47 for x in ping(3):
-545 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
-559 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
-574 51 for line in walk_group(root, 0):
-584 52 print(line)
-l 578 589
-l 590 594
-596 51 for line in walk_group(root, 0):
-597 53 for line in walk_group(root, 0):
-608 54 print("first only:", line)
-610 55 break
-l 602 614
-l 615 619
-620 53 for line in walk_group(root, 0):
-f 522 621 46 main
+39 26 self.name = name
+40 27 self.groups = groups
+f 36 41 25 __init__
+57 19 def __init__(self, name: str, items: "list[Item]") -> None:
+61 20 self.name = name
+62 21 self.items = items
+f 58 63 19 __init__
+88 9 if n > 0:
+90 10 yield from pong(n - 1)
+c 77 110 8 ping
+168 32 yield "  " * depth + "group " + g.name
+177 33 for it in g.items:
+187 34 for line in walk_item(it, depth + 1):
+c 162 203 30 walk_group
+210 37 print("left group", g.name)
+c 207 211 30 walk_group
+221 34 for line in walk_item(it, depth + 1):
+226 35 yield line
+c 215 244 30 walk_group
+262 31 try:
+c 248 284 30 walk_group
+360 14 yield n
+371 15 yield from ping(n)
+c 348 390 13 pong
+438 41 yield "  " * depth + "item " + it.name
+450 42 for g in it.groups:
+462 43 yield from walk_group(g, depth + 1)
+c 425 481 40 walk_item
+519 46 def main() -> None:
+525 47 for x in ping(3):
+535 48 print(x)
+540 47 for x in ping(3):
+542 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
+546 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
+553 51 for line in walk_group(root, 0):
+563 52 print(line)
+l 557 568
+l 569 573
+575 51 for line in walk_group(root, 0):
+576 53 for line in walk_group(root, 0):
+587 54 print("first only:", line)
+589 55 break
+l 581 593
+l 594 598
+599 53 for line in walk_group(root, 0):
+f 520 600 46 main

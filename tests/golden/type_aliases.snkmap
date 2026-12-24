@@ -4,56 +4,56 @@ file type_aliases.cppm type_aliases.py
 51 5 class Ship:
 63 10 class Box[T]:
 76 11 def __init__(self, item: T) -> None:
-81 12 self.item = item
-f 77 82 11 __init__
+80 12 self.item = item
+f 77 81 11 __init__
 file type_aliases.impl.cpp type_aliases.py
 0 83 main()
 24 6 def __init__(self, name: str) -> None:
-29 7 self.name = name
-f 25 30 6 __init__
-45 29 def add(a: Vec, b: Vec) -> Vec:
-50 30 return (a[0] + b[0], a[1] + b[1])
-f 46 51 29 add
-54 33 def length(path: Path) -> float:
-59 34 total = 0.0
-60 35 for p in path:
-62 36 total += abs(p[0]) + abs(p[1])
-64 37 return total
-f 55 65 33 length
-68 40 def first(ships: list[Target]) -> Optional[Ship]:
-73 41 if len(ships) == 0:
-74 42 return None
-76 43 return ships[0]
-f 69 77 40 first
-80 46 def describe(s: MaybeShip) -> str:
-85 47 if s is None:
-86 48 return "nobody"
-88 49 return s.name
-f 81 89 46 describe
-92 52 def show(x: Score) -> str:
-99 53 if isinstance(x, int):
-100 54 return "int " + str(x)
-102 55 return "str " + x
-f 93 103 52 show
-106 58 def mode_name(m: Mode) -> str:
-111 59 return m
-f 107 112 58 mode_name
-115 62 def main() -> None:
-121 63 print(add((1.0, 2.0), (0.5, 0.25)))
-133 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
-138 65 g: Grid = {(0, 0): 1}
-142 66 g[(1, 2)] = 3
-143 67 print(g[(1, 2)], len(g))
-147 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
-168 69 print(show(3), show("x"))
-180 70 bs: Boxes = [Box(1), Box(2)]
-187 71 print(sum(b.item for b in bs))
-201 72 names: Named = {"s": Ship("s")}
-206 73 print(names["s"].name, mode_name("run"))
-211 74 o: Optional[int] = None
-213 75 u: Union[int, None] = 4
-216 76 print(o, u)
-220 77 w: Other = None
-222 78 k: Tally = 3
-224 79 print(w is None, k + 1, describe(first([Ship("z")])))
-f 116 233 62 main
+28 7 self.name = name
+f 25 29 6 __init__
+44 29 def add(a: Vec, b: Vec) -> Vec:
+48 30 return (a[0] + b[0], a[1] + b[1])
+f 45 49 29 add
+52 33 def length(path: Path) -> float:
+56 34 total = 0.0
+57 35 for p in path:
+59 36 total += abs(p[0]) + abs(p[1])
+61 37 return total
+f 53 62 33 length
+65 40 def first(ships: list[Target]) -> Optional[Ship]:
+69 41 if len(ships) == 0:
+70 42 return None
+72 43 return ships[0]
+f 66 73 40 first
+76 46 def describe(s: MaybeShip) -> str:
+80 47 if s is None:
+81 48 return "nobody"
+83 49 return s.name
+f 77 84 46 describe
+87 52 def show(x: Score) -> str:
+93 53 if isinstance(x, int):
+94 54 return "int " + str(x)
+96 55 return "str " + x
+f 88 97 52 show
+100 58 def mode_name(m: Mode) -> str:
+104 59 return m
+f 101 105 58 mode_name
+108 62 def main() -> None:
+118 63 print(add((1.0, 2.0), (0.5, 0.25)))
+122 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
+127 65 g: Grid = {(0, 0): 1}
+131 66 g[(1, 2)] = 3
+132 67 print(g[(1, 2)], len(g))
+135 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
+148 69 print(show(3), show("x"))
+158 70 bs: Boxes = [Box(1), Box(2)]
+162 71 print(sum(b.item for b in bs))
+173 72 names: Named = {"s": Ship("s")}
+176 73 print(names["s"].name, mode_name("run"))
+178 74 o: Optional[int] = None
+180 75 u: Union[int, None] = 4
+183 76 print(o, u)
+185 77 w: Other = None
+187 78 k: Tally = 3
+189 79 print(w is None, k + 1, describe(first([Ship("z")])))
+f 109 195 62 main

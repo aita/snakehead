@@ -22,9 +22,8 @@ snakehead::Int halve(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"halve", "while_true_assigns.py", 4};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::Int x;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
@@ -44,7 +43,6 @@ std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead
 {
     static constexpr snakehead::Function fn_{"first_big", "while_true_assigns.py", 13};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
     snakehead::Int x;
     snakehead::str word;
     while (true) {
@@ -72,9 +70,8 @@ snakehead::str nested(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"nested", "while_true_assigns.py", 28};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::str text;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, text);
@@ -141,10 +138,9 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"guarded", "while_true_assigns.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     snakehead::Int i = 0;
     std::int64_t v;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, i);
     while (true) {
@@ -178,7 +174,6 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
         if (breaking)
             break;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::to_str(snakehead::Int(v));
 }
 

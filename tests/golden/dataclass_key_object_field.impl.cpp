@@ -82,7 +82,6 @@ void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_key_object_field.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -119,8 +118,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_key_object_field.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<F>, snakehead::stack<F>, snakehead::stack<G>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<F>, snakehead::stack<F>, snakehead::stack<G>,
               snakehead::stack<G>, K*, K*, snakehead::set<F*>, snakehead::dict<F*, snakehead::Int>,
               snakehead::set<F*>, snakehead::set<F*>, F*, snakehead::set<F*>, snakehead::set<G*>,
               snakehead::set<G*>, snakehead::Int);
@@ -134,10 +132,8 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, g_obj_1);
     K* a = snakehead::init(snakehead::make<K>(), 1);
     snakehead::shadow::root<4>(snk_roots_, a);
-    SNK_CHECK(34);
     K* b = snakehead::init(snakehead::make<K>(), 2);
     snakehead::shadow::root<5>(snk_roots_, b);
-    SNK_CHECK(35);
     snakehead::set<F*> s = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
                                               snakehead::init_rooted(snakehead::make<F>(), b)};
     snakehead::shadow::root<6>(snk_roots_, s);
@@ -151,7 +147,6 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(d), ::snk::dataclass_key_object_field::LOG);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
@@ -177,18 +172,14 @@ void main()
     snakehead::print(snakehead::py_eq(tmp_1, tmp_2), ::snk::dataclass_key_object_field::LOG);
     snakehead::shadow::root<8>(snk_roots_, tmp_1);
     snakehead::shadow::root<9>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
     // L48: print(F(a) in s, F(b) in {F(a)}, LOG)
     bool snk_u_1 = s.contains(snakehead::init_rooted(f_obj.make(), a));
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     F* snk_u = snakehead::init_rooted(f_obj_1.make(), b);
     snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<F*> snk_u_2 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(),
                                                                            a)};
@@ -196,8 +187,6 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_u_3 = snk_u_2.contains(snk_u);
     snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, snk_u_3, ::snk::dataclass_key_object_field::LOG);
     snakehead::shadow::safe_point();
@@ -217,7 +206,6 @@ void main()
     }
     snakehead::set<G*> many = snk_h_comp_49_11;
     snakehead::shadow::root<13>(snk_roots_, many);
-    snakehead::shadow::unroot<12>(snk_roots_);
     // L50: print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
     snakehead::Int snk_u_4 = snakehead::len(many);
     snakehead::shadow::root<14>(snk_roots_, snk_u_4);
@@ -226,8 +214,6 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_u_6 = many.contains(snakehead::init_rooted(g_obj_1.make(), -1,
                                                         snakehead::init_rooted(snakehead::make<F>(), a)));
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_4, snk_u_5, snk_u_6);
     snakehead::shadow::root<14>(snk_roots_, snk_u_4);

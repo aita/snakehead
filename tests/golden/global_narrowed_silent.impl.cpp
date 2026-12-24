@@ -23,7 +23,6 @@ SNK_SMALL void N::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_silent.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     hits = 0;
     name = snakehead::stored<snakehead::str>(this, "nm");
@@ -51,9 +50,8 @@ SNK_SMALL void set_cur()
 {
     static constexpr snakehead::Function fn_{"set_cur", "global_narrowed_silent.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L20: cur = N(3)
-    SNK_ROOTS(depth_.context(), N*);
+    SNK_ROOTS(snakehead::ctx(), N*);
     N* n_1 = snakehead::init_rooted(snakehead::make<N>(), 3);
     snakehead::shadow::root<0>(snk_roots_, n_1);
     SNK_CHECK(20);
@@ -68,8 +66,7 @@ snakehead::Int f1(N* a)
 {
     static constexpr snakehead::Function fn_{"f1", "global_narrowed_silent.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(snakehead::ctx(), decltype(a), snakehead::Int, snakehead::list<snakehead::Int>,
               std::pair<snakehead::Int, snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_silent::cur != nullptr) {
@@ -97,9 +94,6 @@ snakehead::Int f1(N* a)
         snakehead::print(k, s, snakehead::len(ys), std::get<0>(p) > 0);
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::safe_point();
         return ::snk::global_narrowed_silent::cur->n + t;
     }
@@ -112,8 +106,7 @@ snakehead::Int f2(N* a)
 {
     static constexpr snakehead::Function fn_{"f2", "global_narrowed_silent.py", 44};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(a), snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_silent::cur != nullptr) {

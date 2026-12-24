@@ -24,9 +24,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "arcade/__main__.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::arcade::board::Board>,
-              ::snk::arcade::board::Board*);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<::snk::arcade::board::Board>,
+              ::snk::arcade::board::Board*, snakehead::Int, snakehead::Int);
     snakehead::stack<::snk::arcade::board::Board> board_obj;
     snakehead::shadow::root<0>(snk_roots_, board_obj);
     ::snk::arcade::board::Board* b = snakehead::init_rooted(board_obj.make());
@@ -41,16 +40,17 @@ void main()
     snakehead::shadow::safe_point();
     // L12: print(b.get(0, 1), b.get(2, 2), b.score())
     snakehead::Int get_1 = b->get(0, 1);
+    snakehead::shadow::root<2>(snk_roots_, get_1);
     SNK_CHECK(12);
     snakehead::Int get_2 = b->get(2, 2);
+    snakehead::shadow::root<3>(snk_roots_, get_2);
     SNK_CHECK(12);
-    snakehead::Int score_1 = b->score();
-    SNK_CHECK(12);
-    snakehead::print(get_1, get_2, score_1);
+    snakehead::print(get_1, get_2, b->score());
+    snakehead::shadow::root<2>(snk_roots_, get_1);
+    snakehead::shadow::root<3>(snk_roots_, get_2);
     snakehead::shadow::safe_point();
     // L13: print(b.get(4, 0))
     snakehead::Int get_3 = b->get(4, 0);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::print(get_3);
     snakehead::shadow::safe_point();

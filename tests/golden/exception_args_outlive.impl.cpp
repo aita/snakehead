@@ -109,8 +109,7 @@ void f(snakehead::Int i, snakehead::Int how)
 {
     static constexpr snakehead::Function fn_{"f", "exception_args_outlive.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(i), decltype(how), K*, snakehead::Any, K*, K*, Own*, K*,
+    SNK_ROOTS(snakehead::ctx(), decltype(i), decltype(how), K*, snakehead::Any, K*, K*, Own*, K*,
               K*, Sub*, K*, K*, K*, snakehead::Any, K*, K*, snakehead::IndexError*);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, how);
@@ -140,7 +139,6 @@ void f(snakehead::Int i, snakehead::Int how)
                                      k_3, 2);
         snakehead::shadow::root<6>(snk_roots_, own_1);
         snakehead::shadow::root<5>(snk_roots_, k_3);
-        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(32);
         snakehead::shadow::safe_point();
         SNK_RAISE(own_1, 32);
@@ -169,7 +167,6 @@ void f(snakehead::Int i, snakehead::Int how)
                                      k_6, 3);
         snakehead::shadow::root<9>(snk_roots_, sub_1);
         snakehead::shadow::root<8>(snk_roots_, k_6);
-        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(35);
         snakehead::shadow::safe_point();
         SNK_RAISE(sub_1, 35);
@@ -215,7 +212,6 @@ void f(snakehead::Int i, snakehead::Int how)
         snakehead::IndexError* e = snakehead::exception_with<snakehead::IndexError>(snakehead::box(k_10));
         snakehead::shadow::root<16>(snk_roots_, e);
         snakehead::shadow::root<15>(snk_roots_, k_10);
-        snakehead::shadow::unroot<15>(snk_roots_);
         snakehead::shadow::safe_point();
         // L44: raise e
         SNK_RAISE(e, 44);
@@ -255,8 +251,7 @@ SNK_SMALL snakehead::str show(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"show", "exception_args_outlive.py", 52};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), K*);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), K*);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (snakehead::any_is_object<K>(a)) {
         snakehead::shadow::root<0>(snk_roots_, a);
@@ -284,7 +279,6 @@ SNK_SMALL snakehead::str show(snakehead::Any a)
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return "other";
 }

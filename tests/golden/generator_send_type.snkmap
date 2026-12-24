@@ -24,40 +24,40 @@ c 192 230 21 maybe
 296 32 yield 2
 c 272 309 30 plain
 347 35 def main() -> None:
-352 36 g = running_total()
-362 37 print(next(g))
-371 38 print(g.send(3), g.send(4))
-385 39 try:
-388 40 next(g)
-l 386 392
-394 42 print("TypeError from next()")
-l 393 396
-397 39 try:
-398 44 a = adder()
-401 45 print(next(a))
-410 46 print(a.send(5), a.send(6))
-424 47 try:
-427 48 next(a)
-l 425 431
-433 50 print("TypeError from next() in t += yield t")
-l 432 435
-437 47 try:
-440 52 try:
-443 53 for v in running_total():
-449 54 print("loop", v)
-454 53 for v in running_total():
-l 441 455
-457 56 print("TypeError from a for loop")
-l 456 459
-460 52 try:
-461 58 m = maybe()
-464 59 print(next(m))
-474 60 print(m.send("a"))
-486 61 print(next(m))
-496 62 print(m.send(None))
-507 64 for v in plain():
-513 65 print("value", v)
-517 64 for v in plain():
-f 348 518 35 main
-521 68 main()
-f 522 529 1 <module>
+351 36 g = running_total()
+361 37 print(next(g))
+370 38 print(g.send(3), g.send(4))
+384 39 try:
+387 40 next(g)
+l 385 391
+393 42 print("TypeError from next()")
+l 392 395
+396 39 try:
+397 44 a = adder()
+400 45 print(next(a))
+409 46 print(a.send(5), a.send(6))
+423 47 try:
+426 48 next(a)
+l 424 430
+432 50 print("TypeError from next() in t += yield t")
+l 431 434
+435 47 try:
+438 52 try:
+441 53 for v in running_total():
+447 54 print("loop", v)
+451 53 for v in running_total():
+l 439 452
+454 56 print("TypeError from a for loop")
+l 453 456
+457 52 try:
+458 58 m = maybe()
+461 59 print(next(m))
+470 60 print(m.send("a"))
+480 61 print(next(m))
+489 62 print(m.send(None))
+498 64 for v in plain():
+504 65 print("value", v)
+508 64 for v in plain():
+f 348 509 35 main
+512 68 main()
+f 513 520 1 <module>

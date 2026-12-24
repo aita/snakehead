@@ -4,35 +4,35 @@ file int_base.cppm int_base.py
 file int_base.impl.cpp int_base.py
 0 43 main()
 23 10 def base_zero(s: str) -> int:
-29 11 return int(s, 0)
-f 24 32 10 base_zero
-35 14 def parse(s: str, base: int) -> int:
-41 15 return int(s, base)
-f 36 44 14 parse
-47 18 def main() -> None:
-60 19 for s in ["ff", "FF", "0xff", "0X_1", "1_0", " f "]:
-70 20 print(repr(s), int(s, BASE))
-81 21 for s in ["101", "0b101", "0B_1_0", "0b1_0"]:
-90 22 print(repr(s), int(s, 2))
-102 23 print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
-125 24 print(int("0b1", 16))   # b is a hex digit, not a prefix
-132 25 for s in ["0x10", "0b10", "0o17", "10", "0", "00", "0_0", " 0x_1 "]:
-142 26 print(repr(s), base_zero(s))
-150 27 print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
-173 28 print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
-186 29 print(int("ff", base=BASE), int("0x10", base=0))
-199 30 print(parse("ff", 16), parse("0x10", 0))
-205 31 try:
-209 32 print(parse("10", 1))
-l 206 213
-215 34 print("value", e)
-l 214 217
-218 31 try:
-219 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
-228 36 try:
-232 37 print(int(s, 0) if s != "0o7" else int(s, 16))
-l 229 247
-249 39 print("value", e)
-l 248 250
-251 36 try:
-f 48 254 18 main
+28 11 return int(s, 0)
+f 24 31 10 base_zero
+34 14 def parse(s: str, base: int) -> int:
+39 15 return int(s, base)
+f 35 42 14 parse
+45 18 def main() -> None:
+57 19 for s in ["ff", "FF", "0xff", "0X_1", "1_0", " f "]:
+67 20 print(repr(s), int(s, BASE))
+77 21 for s in ["101", "0b101", "0B_1_0", "0b1_0"]:
+86 22 print(repr(s), int(s, 2))
+97 23 print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
+120 24 print(int("0b1", 16))   # b is a hex digit, not a prefix
+127 25 for s in ["0x10", "0b10", "0o17", "10", "0", "00", "0_0", " 0x_1 "]:
+137 26 print(repr(s), base_zero(s))
+145 27 print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
+168 28 print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
+181 29 print(int("ff", base=BASE), int("0x10", base=0))
+194 30 print(parse("ff", 16), parse("0x10", 0))
+200 31 try:
+204 32 print(parse("10", 1))
+l 201 208
+210 34 print("value", e)
+l 209 212
+213 31 try:
+215 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
+224 36 try:
+228 37 print(int(s, 0) if s != "0o7" else int(s, 16))
+l 225 243
+245 39 print("value", e)
+l 244 246
+247 36 try:
+f 46 250 18 main

@@ -57,8 +57,7 @@ SNK_SMALL P2* P2::_decorated_decorators_methods_classes_2_P2_plus(P2* o)
 {
     static constexpr snakehead::Function fn_{"plus", "decorators_methods_classes.py", 52};
     SNK_FRAME(P2*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
+    SNK_ROOTS(snakehead::ctx(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P2>(), x + o->x);
 }
@@ -68,8 +67,7 @@ SNK_SMALL P2* P2::plus(P2* o)
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 52};
     SNK_FRAME(P2*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
+    SNK_ROOTS(snakehead::ctx(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::print("plus");
     snakehead::shadow::safe_point();
@@ -114,7 +112,6 @@ SNK_SMALL snakehead::Int P2::_decorated_decorators_methods_classes_2_P2_size()
 {
     static constexpr snakehead::Function fn_{"size", "decorators_methods_classes.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return x;
 }
 
@@ -123,12 +120,8 @@ SNK_SMALL snakehead::Int P2::size()
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::print("size");
-    // L12: return f(*args, **kwargs)
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_size_1 = _decorated_decorators_methods_classes_2_P2_size();
-    SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_2_P2_size_1;
+    return _decorated_decorators_methods_classes_2_P2_size();
 }
 
 void P2::trace_fields(snakehead::Tracer& t) const
@@ -170,7 +163,6 @@ SNK_SMALL snakehead::Int Base::run()
 {
     static constexpr snakehead::Function fn_{"run", "decorators_methods_classes.py", 83};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L84: return self.go(3)
     snakehead::Int go_1 = go(3);
     SNK_CHECK(84);
@@ -241,7 +233,6 @@ snakehead::Int Grand::_decorated_decorators_methods_classes_5_Grand_fail()
 {
     static constexpr snakehead::Function fn_{"fail", "decorators_methods_classes.py", 97};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L99: raise ValueError(self.go(1))
     snakehead::Int go_1 = go(1);
     SNK_CHECK(99);
@@ -253,7 +244,6 @@ SNK_SMALL snakehead::Int Grand::fail()
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 97};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::print("fail");
     // L12: return f(*args, **kwargs)
     snakehead::Int _decorated_decorators_methods_classes_5_Grand_fail_1 = _decorated_decorators_methods_classes_5_Grand_fail();
@@ -314,7 +304,6 @@ snakehead::fn<snakehead::Int(P2*, P2*)> swap(snakehead::fn<snakehead::Int(P2*, P
 {
     static constexpr snakehead::Function fn_{"swap", "decorators_methods_classes.py", 35};
     SNK_FRAME(snakehead::fn<snakehead::Int(P2*, P2*)>);
-    SNK_ENTER();
     snakehead::fn<snakehead::Int(P2*, P2*)> inner = inner_closure_1{f};
     return inner;
 }
@@ -328,7 +317,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Box<snakehead::str>>, snakehead::stack<HasDist_of<P2*>>,
               snakehead::stack<Grand>, Box<snakehead::Int>*, snakehead::Int, snakehead::Int,
-              Box<snakehead::str>*, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::Int, HasDist*, snakehead::shadow::ErasedWide, Base*,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int,
@@ -343,28 +332,22 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, grand_obj);
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<4>(snk_roots_, b);
-    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     b->put(4);
-    SNK_CHECK(104);
     // L105: print(b.get(), b.val, Box("s").get())
-    snakehead::Int get_1 = b->get();
-    snakehead::shadow::root<5>(snk_roots_, get_1);
-    SNK_CHECK(105);
-    snakehead::Int val_1 = b->val();
-    snakehead::shadow::root<6>(snk_roots_, val_1);
+    snakehead::Int snk_u = b->get();
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::Int snk_u_1 = b->val();
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(105);
-    Box<snakehead::str>* box_1 = snakehead::init(box_obj_1.make(), "s");
-    snakehead::shadow::root<7>(snk_roots_, box_1);
-    SNK_CHECK(105);
+    snakehead::str snk_u_2 = snakehead::init(box_obj_1.make(), "s")->get();
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
-    snakehead::str get_2 = box_1->get();
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(105);
-    snakehead::print(get_1, val_1, get_2);
-    snakehead::shadow::root<5>(snk_roots_, get_1);
-    snakehead::shadow::root<6>(snk_roots_, val_1);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<P2*, P2*>{snakehead::init_rooted(snakehead::make<P2>(), 1),
                                           snakehead::init_rooted(snakehead::make<P2>(), 5)};
@@ -380,14 +363,14 @@ void main()
     SNK_CHECK(107);
     P2* plus_1 = p->plus(q);
     SNK_CHECK(107);
-    snakehead::Int snk_u = plus_1->x;
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::Int snk_u_3 = plus_1->x;
+    snakehead::shadow::root<11>(snk_roots_, snk_u_3);
     bool eq_1 = p->eq_(q);
     SNK_CHECK(107);
-    snakehead::print(dist_1, dist_2, snk_u, eq_1);
+    snakehead::print(dist_1, dist_2, snk_u_3, eq_1);
     snakehead::shadow::root<9>(snk_roots_, dist_1);
     snakehead::shadow::root<10>(snk_roots_, dist_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
     HasDist* h = hasdist_of_obj.make(p);
     snakehead::shadow::root<12>(snk_roots_, h);
@@ -399,11 +382,9 @@ void main()
     snakehead::print(dist_3);
     snakehead::shadow::safe_point();
     // L110: print(E.A.twice(), E.B.twice())
-    snakehead::Int E_twice_1 = ::snk::decorators_methods_classes::E_twice(E::A);
-    SNK_CHECK(110);
-    snakehead::Int E_twice_2 = ::snk::decorators_methods_classes::E_twice(E::B);
-    SNK_CHECK(110);
-    snakehead::print(E_twice_1, E_twice_2);
+    snakehead::Int snk_u_4 = ::snk::decorators_methods_classes::E_twice(E::A);
+    snakehead::Int snk_u_5 = ::snk::decorators_methods_classes::E_twice(E::B);
+    snakehead::print(snk_u_4, snk_u_5);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<Base*>{snakehead::make<Base>(), snakehead::make<Kid>(),
@@ -463,7 +444,6 @@ SNK_SMALL snakehead::Int E_Zudecorated_decorators_methods_classes_1_E_twice(E se
     static constexpr snakehead::Function fn_{"E__decorated_decorators_methods_classes_1_E_twice",
                                              "decorators_methods_classes.py", 73};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return enum_value_(self) * 2;
 }
 
@@ -472,19 +452,14 @@ SNK_SMALL snakehead::Int E_twice(E self)
 {
     static constexpr snakehead::Function fn_{"E_twice", "decorators_methods_classes.py", 73};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     snakehead::print("twice");
-    // L12: return f(*args, **kwargs)
-    snakehead::Int E_decorated_decorators_methods_classes_1_E_twice_1 = ::snk::decorators_methods_classes::E_Zudecorated_decorators_methods_classes_1_E_twice(self);
-    SNK_CHECK(12);
-    return E_decorated_decorators_methods_classes_1_E_twice_1;
+    return ::snk::decorators_methods_classes::E_Zudecorated_decorators_methods_classes_1_E_twice(self);
 }
 
 snakehead::Int lambda_closure_0::operator()(P2* a0, P2* a1)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_methods_classes.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L48: swap
     snakehead::Int _decorated_decorators_methods_classes_2_P2_dist_1 = a0->_decorated_decorators_methods_classes_2_P2_dist(a1);
     SNK_CHECK(48);

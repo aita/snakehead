@@ -105,8 +105,7 @@ void show(snakehead::Exception* e)
 {
     static constexpr snakehead::Function fn_{"show", "exception_in_args_text.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(e), snakehead::str, snakehead::str, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(e), snakehead::str, snakehead::str, snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::try_(
@@ -148,7 +147,6 @@ void show(snakehead::Exception* e)
                     snakehead::shadow::safe_point();
                 }
                 snakehead::shadow::root<2>(snk_roots_, value_2 = value_3);
-                snakehead::shadow::unroot<3>(snk_roots_);
             }
             snakehead::str value_4;
             snakehead::shadow::root<4>(snk_roots_, value_4);
@@ -166,9 +164,6 @@ void show(snakehead::Exception* e)
             snakehead::shadow::root<1>(snk_roots_, value_1);
             snakehead::shadow::root<2>(snk_roots_, value_2);
             snakehead::shadow::root<4>(snk_roots_, value_4);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {

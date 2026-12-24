@@ -74,15 +74,12 @@ SNK_SMALL void same(P* a, P* b)
 {
     static constexpr snakehead::Function fn_{"same", "dataclass_eq_inherited.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(a->eq_(b), !a->eq_(b),
                      snakehead::py_eq(snakehead::list<P*>{a}, snakehead::list<P*>{b}));
     snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

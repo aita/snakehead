@@ -21,13 +21,12 @@ SNK_SMALL void Trip::init_(Goes* o, Named* n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_prototype.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
     // L24: self.length = distance(o)
     snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes*>(o);
     SNK_CHECK(24);
     length = snakehead::stored<snakehead::Int>(this, distance_1);
     // L25: self.text = both(o, n)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str both_1 = ::snk::protocol_prototype::both<Goes*, Named*>(o, n);
     snakehead::shadow::root<1>(snk_roots_, both_1);
@@ -81,8 +80,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "protocol_prototype.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Goes_of<Car*>>, snakehead::stack<Named_of<Car*>>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Goes_of<Car*>>, snakehead::stack<Named_of<Car*>>,
               snakehead::stack<Trip>, Trip*);
     snakehead::stack<Goes_of<Car*>> goes_of_obj;
     snakehead::shadow::root<0>(snk_roots_, goes_of_obj);
@@ -96,7 +94,6 @@ SNK_SMALL void main()
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(t->length, t->text);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

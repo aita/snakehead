@@ -39,7 +39,6 @@ snakehead::Int Ints::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_base_operators.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     // L39: more = self.default if self.default is not None else 0
     std::variant<snakehead::Int, std::monostate> snk_h_attribute_value_0;
     if (snakehead::field_is_set(this, &Ints::fields_set_, 0)) {
@@ -51,7 +50,7 @@ snakehead::Int Ints::total()
         snk_h_attribute_value_0 = ::snk::generic_base_operators::snk_h_class_Ints_default;
     }
     snakehead::Int value_1;
-    SNK_ROOTS(depth_.context(), decltype(this), std::variant<snakehead::Int, std::monostate>,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::Int, std::monostate>,
               snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*);
@@ -74,12 +73,10 @@ snakehead::Int Ints::total()
                     39);
         snakehead::shadow::root<2>(snk_roots_, value_1 = *std::get_if<0>(&snk_h_attribute_value_1));
         snakehead::shadow::root<3>(snk_roots_, snk_h_attribute_value_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::Int(0));
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int more = value_1;
     snakehead::shadow::root<4>(snk_roots_, more);
     // L40: return sum([x for x in self]) + more
@@ -94,7 +91,6 @@ snakehead::Int Ints::total()
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;
     snakehead::shadow::root<8>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -111,7 +107,6 @@ snakehead::Int Ints::total()
             snakehead::shadow::root<8>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(40);
     return snakehead::list_sum(snk_h_comp_40_19) + more;
 }
@@ -125,19 +120,15 @@ void snk_h_top()
     ::snk::generic_base_operators::snk_h_class_Bag_made = 0;
     ::snk::generic_base_operators::snk_h_class_Ints_default = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                                      std::monostate>{std::in_place_index<1>});
-    // L43: a = Ints([1, 2])
-    Ints* ints_1 = snakehead::init(snakehead::make<Ints>(), snakehead::list<snakehead::Int>{1, 2});
-    SNK_CHECK(43);
-    ::snk::generic_base_operators::a = snakehead::stored_global<Ints*>(ints_1);
-    SNK_CHECK(43);
+    ::snk::generic_base_operators::a = snakehead::stored_global<Ints*>(snakehead::init(snakehead::make<Ints>(),
+                                                                                       snakehead::list<snakehead::Int>{1, 2}));
     // L44: a += Ints([5])
-    Ints* ints_2 = snakehead::init(snakehead::make<Ints>(), snakehead::list<snakehead::Int>{5});
-    SNK_CHECK(44);
     SNK_ROOTS(depth_.context(), Bag<snakehead::Int>*, Ints*, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int, snakehead::Int, Ints*, snakehead::Int, Ints*, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, Ints*, snakehead::Int,
               snakehead::Int);
-    Bag<snakehead::Int>* _iadd_1 = ::snk::generic_base_operators::a->snk_u_ZuZuiadd_Zu(ints_2);
+    Bag<snakehead::Int>* _iadd_1 = ::snk::generic_base_operators::a->snk_u_ZuZuiadd_Zu(snakehead::init(snakehead::make<Ints>(),
+                                                                                                       snakehead::list<snakehead::Int>{5}));
     snakehead::shadow::root<0>(snk_roots_, _iadd_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
@@ -212,15 +203,14 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, tmp_3);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    Ints* ints_3 = snakehead::init(snakehead::make<Ints>(), snakehead::list<snakehead::Int>());
-    snakehead::shadow::root<9>(snk_roots_, ints_3);
+    snakehead::Int _len_3 = snakehead::init(snakehead::make<Ints>(),
+                                            snakehead::list<snakehead::Int>())->snk_u_ZuZulen_Zu();
+    snakehead::shadow::root<9>(snk_roots_, _len_3);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::Int _len_3 = ints_3->snk_u_ZuZulen_Zu();
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(53);
     snakehead::Int tmp_4 = snakehead::len_result(_len_3);
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, _len_3);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::print(

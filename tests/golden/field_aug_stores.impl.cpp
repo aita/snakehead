@@ -24,9 +24,8 @@ SNK_SMALL void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "field_aug_stores.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
     s = snakehead::stored<snakehead::str>(this, "a");
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::frozenset<snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::frozenset<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, this);
     b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("x", 1)));
     snakehead::shadow::safe_point();
@@ -38,7 +37,6 @@ SNK_SMALL void Box::init_()
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(this, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     ba = snakehead::stored<snakehead::bytearray>(this,
                                                  snakehead::bytearray::of_view(snakehead::bytes(std::string_view("q", 1))));
     snakehead::shadow::safe_point();
@@ -67,7 +65,6 @@ void grow_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"grow", "field_aug_stores.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
     text->value = snakehead::stored<snakehead::str>(text, text->value + "!");
     snakehead::shadow::safe_point();
     data->value += snakehead::bytes(std::string_view("e", 1));
@@ -85,10 +82,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "field_aug_stores.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
     snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<snakehead::bytearray>* data = snakehead::make<snakehead::Cell<snakehead::bytearray>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::str>*,
+    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::str>*,
               snakehead::Cell<snakehead::bytearray>*, snakehead::stack<Box>, Box*,
               snakehead::shadow::ErasedWide, snakehead::frozenset<snakehead::Int>,
               snakehead::bytearray, snakehead::fn<void()>);
@@ -118,14 +114,12 @@ void main()
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     box->fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(box, box->fs | tmp_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     box->ba += snakehead::bytes(std::string_view("r", 1));
     snakehead::shadow::safe_point();
     box->l += snakehead::list<snakehead::Int>{2};
     snakehead::shadow::safe_point();
     snakehead::print(box->s, box->b, box->t, box->fs.sorted());
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(ba, l);
     snakehead::shadow::safe_point();
@@ -146,14 +140,10 @@ void main()
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     grow();
-    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::print(text->value, data->value, alias);
     snakehead::shadow::root<6>(snk_roots_, alias);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

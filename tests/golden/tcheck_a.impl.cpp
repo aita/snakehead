@@ -23,13 +23,11 @@ SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s)
 {
     static constexpr snakehead::Function fn_{"describe", "tcheck_a.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L14: return "a " + s.label()
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = s->label();
     snakehead::shadow::root<1>(snk_roots_, label_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return "a " + label_1;
@@ -40,13 +38,11 @@ SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x)
 {
     static constexpr snakehead::Function fn_{"named", "tcheck_a.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
     // L18: return "named " + x.text()
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str text_1 = x->text();
     snakehead::shadow::root<1>(snk_roots_, text_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     return "named " + text_1;

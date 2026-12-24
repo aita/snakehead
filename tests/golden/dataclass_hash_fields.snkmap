@@ -11,35 +11,35 @@ g 75
 g 100
 g 124
 142 12 def __init__(self, x: int) -> None:
-147 13 self.x = x
-f 143 148 12 __init__
-151 15 def __hash__(self) -> int:
-158 16 LOG.append(1000 + self.x)
-159 17 return self.x % 2
-f 152 160 15 __hash__
-163 19 def __eq__(self, o: object) -> bool:
-170 20 if isinstance(o, K):
-171 21 LOG.append(self.x * 100 + o.x)
-172 22 return self.x == o.x
-174 23 return False
-f 164 175 19 __eq__
-178 54 def main() -> None:
-183 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
-207 56 print(LOG)
-209 57 LOG.clear()
-212 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-219 59 LOG.clear()
-221 60 t = {T(i, K(i % 3)): i for i in range(12)}
-242 61 print(len(t), LOG)
-245 62 LOG.clear()
-247 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
-268 64 print(len(n), LOG)
-271 65 LOG.clear()
-273 66 s = {S(p) for p in d}
-285 67 print(len(s), LOG)
-288 68 LOG.clear()
-f 179 290 54 main
-293 26 LOG: list[int] = []
-300 71 main()
-f 294 302 1 <module>
-305 26 LOG: list[int] = []
+146 13 self.x = x
+f 143 147 12 __init__
+150 15 def __hash__(self) -> int:
+157 16 LOG.append(1000 + self.x)
+158 17 return self.x % 2
+f 151 159 15 __hash__
+162 19 def __eq__(self, o: object) -> bool:
+169 20 if isinstance(o, K):
+170 21 LOG.append(self.x * 100 + o.x)
+171 22 return self.x == o.x
+173 23 return False
+f 163 174 19 __eq__
+177 54 def main() -> None:
+181 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
+199 56 print(LOG)
+201 57 LOG.clear()
+203 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+206 59 LOG.clear()
+208 60 t = {T(i, K(i % 3)): i for i in range(12)}
+222 61 print(len(t), LOG)
+224 62 LOG.clear()
+226 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
+240 64 print(len(n), LOG)
+242 65 LOG.clear()
+244 66 s = {S(p) for p in d}
+254 67 print(len(s), LOG)
+256 68 LOG.clear()
+f 178 258 54 main
+261 26 LOG: list[int] = []
+268 71 main()
+f 262 270 1 <module>
+273 26 LOG: list[int] = []

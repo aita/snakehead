@@ -52,7 +52,6 @@ snakehead::Int key(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"key", "key_raises.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     if (n == 2) {
         // L9: raise ValueError("no key for 2")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no key for 2"))),
@@ -105,7 +104,6 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "key_raises.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
     return -n;
 }
 
@@ -239,8 +237,7 @@ void exits()
 {
     static constexpr snakehead::Function fn_{"exits", "key_raises.py", 64};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Quiet>, snakehead::shadow::ErasedWide);
     snakehead::stack<Quiet> quiet_obj;
     snakehead::shadow::root<0>(snk_roots_, quiet_obj);
     {

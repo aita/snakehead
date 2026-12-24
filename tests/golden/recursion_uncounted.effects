@@ -1,0 +1,33 @@
+leaf: noraise; noalloc
+down: noraise; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+last_is_leaf: noraise; may allocate: line 31 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+above: noraise; may allocate: line 38 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)
+Vec.__add__: noraise; noalloc
+Vec.scale: noraise; noalloc
+pair: noraise; may allocate: line 56 allocates a str
+joined: noraise; may allocate: line 60 allocates a str
+chain: noraise; may allocate: line 65 allocates a str
+order: may raise IndexError, ValueError; may allocate: line 73 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Same.__init__: noraise; noalloc
+Same.__eq__: noraise; may allocate: line 81 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Same.__hash__: noraise; noalloc
+found: noraise; may allocate: line 88 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Step.step: noraise; noalloc
+Again.step: noraise; may allocate: line 97 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+run: noraise; may allocate: line 101 calls Again.step, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 97)
+twice: may raise ValueError, IndexError; may allocate: line 105 calls a function value, which may do anything
+by_value: may raise ValueError, IndexError; may allocate: line 109 makes a function value, which allocates
+by_map: may raise ValueError, IndexError; may allocate: line 113 allocates a list
+caught: may raise ValueError, IndexError; may allocate: line 118 calls a function value, which may do anything
+deepest: noraise; may allocate: line 129 calls last_is_leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 31)
+main: may raise ValueError, IndexError, OverflowError; may allocate: line 136 makes a function value, which allocates
+$init: noraise; noalloc
+$start: may raise ValueError, IndexError, OverflowError; may allocate: line 153 calls main, which makes a function value, which allocates (line 136)
+lambda (line 73): may raise IndexError, ValueError; may allocate: line 73 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 136): noraise; may allocate: line 136 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)
+lambda (line 137): noraise; may allocate: line 137 calls above, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)
+lambda (line 145): may raise IndexError, ValueError; may allocate: line 145 calls order, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 73)
+lambda (line 146): noraise; may allocate: line 146 calls found, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 88)
+lambda (line 147): noraise; may allocate: line 147 calls run, which makes an int that has no range (`s.step(n)` is a call's result of plain int), which may be a big int, which allocates (line 101)
+lambda (line 148): may raise ValueError, IndexError; may allocate: line 148 calls by_value, which makes a function value, which allocates (line 109)
+lambda (line 149): may raise ValueError, IndexError; may allocate: line 149 calls by_map, which allocates a list (line 113)

@@ -23,7 +23,6 @@ SNK_SMALL void Known::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -64,7 +63,6 @@ SNK_SMALL void Hashed::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -105,13 +103,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "set_of_objects_hashes.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Hashed>, snakehead::stack<Known>,
+    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Hashed>, snakehead::stack<Known>,
               snakehead::list<Known*>, snakehead::list<Known*>, snakehead::set<Known*>, Known*,
               snakehead::set<Known*>, snakehead::set<Fields>, snakehead::set<Fields>,
               snakehead::set<Hashed*>, snakehead::set<Hashed*>, snakehead::dict<Known*,
-              snakehead::Int>, Known*, snakehead::dict<Known*, snakehead::Int>, Hashed*, Known*,
-              Known*);
+              snakehead::Int>, Known*, snakehead::dict<Known*, snakehead::Int>, Known*);
     snakehead::stack<Hashed> hashed_obj;
     snakehead::shadow::root<0>(snk_roots_, hashed_obj);
     snakehead::stack<Known> known_obj;
@@ -128,16 +124,12 @@ void main()
                                                                               1);
         for (; snk_h_v_i_32_12 < snk_h_v_i_32_12_end_1; snk_h_v_i_32_12++) {
             snakehead::shadow::safe_point();
-            // L32: [Known(i) for i in range(n)]
-            Known* known_1 = snakehead::init(snakehead::make<Known>(),
-                                             snakehead::small(snk_h_v_i_32_12));
-            SNK_CHECK(32);
-            snk_h_comp_32_12.append(known_1);
+            snk_h_comp_32_12.append(snakehead::init(snakehead::make<Known>(),
+                                                    snakehead::small(snk_h_v_i_32_12)));
         }
     }
     snakehead::list<Known*> items = snk_h_comp_32_12;
     snakehead::shadow::root<3>(snk_roots_, items);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::set<Known*> snk_h_comp_33_12;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_33_12);
     for (Known* snk_h_v_k_33_12 : items) {
@@ -149,7 +141,6 @@ void main()
     }
     snakehead::set<Known*> known = snk_h_comp_33_12;
     snakehead::shadow::root<6>(snk_roots_, known);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::set<Fields> snk_h_comp_34_13;
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_34_13);
     for (std::int64_t snk_h_v_i_34_13 = 0; snk_h_v_i_34_13 < n; ) {
@@ -165,7 +156,6 @@ void main()
     }
     snakehead::set<Fields> fields = snk_h_comp_34_13;
     snakehead::shadow::root<8>(snk_roots_, fields);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::set<Hashed*> snk_h_comp_35_13;
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_35_13);
     for (std::int64_t snk_h_v_i_35_13 = 0; snk_h_v_i_35_13 < n; ) {
@@ -175,16 +165,12 @@ void main()
                                                                               1);
         for (; snk_h_v_i_35_13 < snk_h_v_i_35_13_end_1; snk_h_v_i_35_13++) {
             snakehead::shadow::safe_point();
-            // L35: {Hashed(i % 30000) for i in range(n)}
-            Hashed* hashed_1 = snakehead::init(snakehead::make<Hashed>(),
-                                               snakehead::small(snakehead::mod64(snk_h_v_i_35_13, 30000)));
-            SNK_CHECK(35);
-            snk_h_comp_35_13.add(hashed_1);
+            snk_h_comp_35_13.add(snakehead::init(snakehead::make<Hashed>(),
+                                                 snakehead::small(snakehead::mod64(snk_h_v_i_35_13, 30000))));
         }
     }
     snakehead::set<Hashed*> hashed = snk_h_comp_35_13;
     snakehead::shadow::root<10>(snk_roots_, hashed);
-    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::dict<Known*, snakehead::Int> snk_h_comp_36_11;
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_36_11);
     for (Known* snk_h_v_k_36_11 : items) {
@@ -193,50 +179,29 @@ void main()
         SNK_SAFEPOINT(36);
         snk_h_comp_36_11.set(snk_h_v_k_36_11, snk_h_v_k_36_11->n);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::dict<Known*, snakehead::Int> keys = snk_h_comp_36_11;
     snakehead::shadow::root<13>(snk_roots_, keys);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print(snakehead::len(known), snakehead::len(fields), snakehead::len(hashed),
                      snakehead::len(keys));
     snakehead::shadow::safe_point();
-    // L38: print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-    bool snk_u = fields.contains(Fields{3});
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::safe_point();
-    Hashed* hashed_2 = snakehead::init(hashed_obj.make(), 3);
-    snakehead::shadow::root<14>(snk_roots_, hashed_2);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    bool snk_u_1 = hashed.contains(hashed_2);
-    snakehead::shadow::root<14>(snk_roots_, hashed_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::safe_point();
-    Known* known_2 = snakehead::init(known_obj.make(), 3);
-    snakehead::shadow::root<15>(snk_roots_, known_2);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, known.contains(known_2));
-    snakehead::shadow::root<15>(snk_roots_, known_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::print(fields.contains(Fields{3}),
+                     hashed.contains(snakehead::init(hashed_obj.make(), 3)),
+                     known.contains(snakehead::init(known_obj.make(), 3)));
     snakehead::shadow::safe_point();
     // L39: print(all(k in known for k in keys), time.perf_counter() - start < 20)
     bool snk_h_comp_39_10 = true;
     for (Known* snk_h_v_k_39_10 : keys) {
-        snakehead::shadow::root<16>(snk_roots_, snk_h_v_k_39_10);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_39_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
         if (!known.contains(snk_h_v_k_39_10)) {
-            snakehead::shadow::root<16>(snk_roots_, snk_h_v_k_39_10);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_39_10);
             snk_h_comp_39_10 = false;
             break;
         } else {
-            snakehead::shadow::root<16>(snk_roots_, snk_h_v_k_39_10);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_39_10);
         }
     }
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(snk_h_comp_39_10, snakehead::time::perf_counter() - start < 20);
     snakehead::shadow::safe_point();
 }

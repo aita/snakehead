@@ -677,7 +677,6 @@ template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(snakehe
 {
     static constexpr snakehead::Function fn_{"first", "contextlib_contextmanager.py", 84};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<T>*);
-    SNK_ENTER();
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<T>>(),
                            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_first<T>>(items));
 }
