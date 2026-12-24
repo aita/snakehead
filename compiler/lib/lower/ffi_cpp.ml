@@ -158,6 +158,7 @@ let module_decls cname (m : F.cmod) : C.decl list =
       C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
   let consts = List.filter_map (fun (c : D.const) ->
       if c.value <> None then None
+      else if c.ctype <> None then Some (C.DText (Printf.sprintf "extern \"C\" void %s(void*);" (F.const_c m c)))
       else Some (C.DText (Printf.sprintf "extern \"C\" unsigned long long %s(int*);" (F.const_c m c)))) m.consts in
   let consts = consts @ List.concat_map (fun (c : D.callback) ->
       [ C.DText (Printf.sprintf "extern \"C\" const void* const %s;" (F.python_address_c m c.cfn));

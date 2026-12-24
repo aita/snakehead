@@ -542,6 +542,10 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 "
           c.cname (if v = Int64.min_int then "(-9223372036854775807LL - 1)" else Printf.sprintf "(%LdLL)" v) c.cname (if Int64.compare v 0L < 0 then 1 else 0)
           file c.cloc.line c.cname v
+      | None when c.ctype <> None ->
+        let t = Option.get c.ctype in
+        p "void %s(void* to) { *(%s)to = (%s); }
+" (const_c m c) (spell (Cdef.plain (Cdef.Ptr t))) c.cname
       | None ->
         (* (| 0: an integer, or it does not compile, as cffi checks it) *)
         p "unsigned long long %s(int* negative) { *negative = (%s) < 0; return (unsigned long long)((%s) | 0); }

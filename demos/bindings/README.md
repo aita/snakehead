@@ -7,7 +7,7 @@ run under CPython 3.14 with the real cffi and compiled by Snakehead, and print t
 | file | what it shows |
 |---|---|
 | `zlib_build.py`, `squeeze.py` | arrays and out-parameters, a struct with hidden members (`z_stream`), a macro declared as a function (`deflateInit`), `ffi.from_buffer` of a `bytes`, a slice of an array |
-| `sqlite_build.py`, `database.py` | opaque types, pointers to pointers, a class that holds a cdata, hints of a cdata, rows given to a callback (`extern "Python"`), a function of the program's called from SQL, an error as an exception |
+| `sqlite_build.py`, `database.py` | opaque types, pointers to pointers, a class that holds a cdata, hints of a cdata, rows given to a callback (`extern "Python"`) whose state is a handle's (`ffi.new_handle`), a constant that is a pointer, a function of the program's called from SQL, an error as an exception |
 | `snakehead.build` | the build files, and where the libraries are (Linux only here) |
 
 ```bash
@@ -21,10 +21,5 @@ python zlib_build.py && python squeeze.py
 
 ## Written otherwise than a cffi user might
 
-What these programs avoid, as `snakehead.ffi` has no answer to it yet
-([docs/hosts.md](../../docs/hosts.md)):
-
-- **`ffi.gc(db, lib.sqlite3_close)`**: a handle is closed by the program (`with`, `finally`).
-- **`ffi.new_handle` and `ffi.from_handle`**: the state of a callback is a variable of the module
-  (`ROWS`).
-- **A constant that is no integer** (`SQLITE_TRANSIENT`): `ffi.cast("sqlite3_destructor_type", -1)`.
+`ffi.gc(db, lib.sqlite3_close)` is not supported yet ([docs/hosts.md](../../docs/hosts.md)): a
+connection is closed by the program (`with`), a statement in a `finally`.

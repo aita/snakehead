@@ -19,6 +19,7 @@ ffibuilder.cdef("""
     typedef ... sqlite3_value;
     typedef long long sqlite3_int64;
     typedef void (*sqlite3_destructor_type)(void *);
+    static const sqlite3_destructor_type SQLITE_TRANSIENT;
 
     int sqlite3_open(const char *filename, sqlite3 **ppDb);
     int sqlite3_close(sqlite3 *db);

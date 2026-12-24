@@ -20,6 +20,7 @@
 #include <type_traits>
 #endif
 
+#include "any.hpp"
 #include "array.hpp"
 #include "bytes.hpp"
 #include "core.hpp"
@@ -236,6 +237,19 @@ struct Lent : Object {
     static void finalize(Object* o) noexcept;
 };
 
+// ffi.new_handle(x): the owner of the `void *` it gives, which is this object's address. It keeps x alive;
+// ffi.from_handle() finds it by the address while it lives.
+struct CData;
+struct Handle : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any value;
+    inline void trace_fields(Tracer& t) const { trace(t, value); }
+    static void finalize(Object* o) noexcept;
+};
+CData* new_handle(const Any& x);
+SNAKEHEAD_RAISES Any from_handle(const CData* c);
+
 // A cdata: a C pointer, an array, a struct, or a number ffi.cast made. Immutable but for the C
 // memory it refers to.
 struct CData : Object {
@@ -355,6 +369,22 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int constant()
     int negative = 0;
     const unsigned long long v = F(&negative);
     return negative != 0 ? Int(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
+}
+
+// of a constant that is no integer: F writes its value
+template <class T, void (*F)(void*)>
+SNAKEHEAD_INLINE python_t<T> constant_number()
+{
+    alignas(T) unsigned char v[sizeof(T)];
+    F(v);
+    return read_value<T>(v);
+}
+template <const CType& T, void (*F)(void*)>
+SNAKEHEAD_INLINE CData* constant_pointer()
+{
+    void* p = nullptr;
+    F(&p);
+    return make_cdata(T, p, -1, nullptr);
 }
 
 // lib.NAME of a function extern "Python" declares: a pointer to the C function

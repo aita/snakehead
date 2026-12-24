@@ -13,6 +13,13 @@ class _Lib:
     TINY_BYTE: int
     TINY_FLAGS: int
     TINY_STATIC: int
+    TINY_RATIO: float
+    TINY_THIRD: float
+    TINY_CHAR: bytes
+    TINY_YES: int
+    TINY_NAME: Any
+    TINY_WORDS: Any
+    TINY_TRANSIENT: Any
     TINY_RED: int
     TINY_GREEN: int
     TINY_BLUE: int

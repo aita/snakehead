@@ -10,7 +10,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <mutex>
 #include <string>
+#include <unordered_set>
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -27,6 +29,10 @@
 
 // host.h's C API (defined in core.cpp): a fault the caller raises when the wrapper returns
 extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size);
+
+namespace snakehead {
+std::string any_repr_text(const Any& a);   // errors.cpp
+}
 
 namespace snakehead::ffi {
 
@@ -242,6 +248,8 @@ const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
 const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
 const GcType Lent::gc_type = heap_type<Lent, &Lent::finalize>();
 const Descriptor Lent::descriptor = snakehead::detail::runtime_descriptor<Lent>("_cffi_backend.Lent");
+const GcType Handle::gc_type = heap_type<Handle, &Handle::finalize>();
+const Descriptor Handle::descriptor = snakehead::detail::runtime_descriptor<Handle>("_cffi_backend.Handle");
 const GcType CData::gc_type = heap_type<CData>();
 const Descriptor CData::descriptor = snakehead::detail::runtime_descriptor<CData>("_cffi_backend._CDataBase");
 const GcType Buffer::gc_type = heap_type<Buffer>();
@@ -295,6 +303,51 @@ void Lent::finalize(Object* o) noexcept
     Lent* l = static_cast<Lent*>(o);
     if (l->array != nullptr)
         snakehead::detail::count_lent(l->array, -1);
+}
+
+namespace {
+// The handles alive, by address: a `void *` that C gives back is told from any other. A program's threads
+// and its jobs' workers share it.
+struct Handles {
+    std::mutex lock;
+    std::unordered_set<const void*> alive;
+};
+Handles& handles()
+{
+    static Handles* const h = new Handles;   // (never destroyed: a heap may be swept after the statics' end)
+    return *h;
+}
+}  // namespace
+
+void Handle::finalize(Object* o) noexcept
+{
+    Handles& all = handles();
+    const std::lock_guard<std::mutex> hold(all.lock);
+    all.alive.erase(static_cast<Handle*>(o));
+}
+
+CData* new_handle(const Any& x)
+{
+    Handle* h = make<Handle>();
+    // (as a module variable's: another thread may be given the address, through C)
+    h->value = snakehead::stored_global(x);
+    {
+        Handles& all = handles();
+        const std::lock_guard<std::mutex> hold(all.lock);
+        all.alive.insert(h);
+    }
+    return make_cdata(void_pointer_type, h, -1, h);
+}
+
+Any from_handle(const CData* c)
+{
+    if (c->data == nullptr)
+        return raise_kind(FaultKind::RuntimeError, "cannot use from_handle() on NULL pointer"), Any();
+    Handles& all = handles();
+    const std::lock_guard<std::mutex> hold(all.lock);
+    if (!all.alive.contains(c->data))
+        return raise_kind(FaultKind::RuntimeError, "ffi.from_handle(): the address is no handle's: the cdata that ffi.new_handle() gave has to be kept while C has it"), Any();
+    return reinterpret_cast<const Handle*>(c->data)->value;
 }
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
@@ -550,6 +603,8 @@ str CData::repr_() const
                         : l->array->type == &ByteArrayObject::gc_type                   ? "from 'bytearray' object>"
                                                                                         : "from 'array.array' object>")));
     }
+    if (owner != nullptr && owner->type == &Handle::gc_type && type == &void_pointer_type)
+        return str(std::string("<cdata 'void *' handle to ") + snakehead::any_repr_text(static_cast<const Handle*>(owner)->value) + ">");
     if (sliced)
         return str(std::string("<cdata '") + type->name + "' sliced length " + std::to_string(length) + ">");
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");

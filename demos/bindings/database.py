@@ -10,17 +10,22 @@ from _sqlite import ffi, lib
 Value: TypeAlias = int | float | str | bytes | None
 Statement: TypeAlias = Annotated[ffi.CData, "sqlite3_stmt *"]
 
-# what on_row, which C calls, has been given
-ROWS: list[list[str]] = []
-
-
 class DatabaseError(Exception):
     pass
 
 
+class Rows:
+    """What on_row, which C calls, is given: its state, a handle's object."""
+
+    def __init__(self) -> None:
+        self.found: list[list[str]] = []
+
+
 @ffi.def_extern()
 def on_row(arg: Any, n: int, values: Any, names: Any) -> int:
-    ROWS.append([ffi.string(values[i]).decode() if values[i] != ffi.NULL else "NULL" for i in range(n)])
+    rows: object = ffi.from_handle(arg)
+    if isinstance(rows, Rows):
+        rows.found.append([ffi.string(values[i]).decode() if values[i] != ffi.NULL else "NULL" for i in range(n)])
     return 0
 
 
@@ -50,9 +55,10 @@ class Database:
 
     def script(self, sql: str) -> list[list[str]]:
         """Any number of statements; their rows as text."""
-        ROWS.clear()
-        self.check(lib.sqlite3_exec(self.db, sql.encode(), lib.on_row, ffi.NULL, ffi.NULL))
-        return list(ROWS)
+        rows = Rows()
+        handle = ffi.new_handle(rows)
+        self.check(lib.sqlite3_exec(self.db, sql.encode(), lib.on_row, handle, ffi.NULL))
+        return rows.found
 
     def query(self, sql: str, *values: Value) -> list[list[Value]]:
         out = ffi.new("sqlite3_stmt **")
@@ -73,7 +79,6 @@ class Database:
 
 
 def bind(statement: Statement, i: int, value: Value) -> int:
-    copied = ffi.cast("sqlite3_destructor_type", -1)  # SQLITE_TRANSIENT: SQLite makes its own copy
     if value is None:
         code = lib.sqlite3_bind_null(statement, i)
     elif isinstance(value, int):
@@ -82,9 +87,9 @@ def bind(statement: Statement, i: int, value: Value) -> int:
         code = lib.sqlite3_bind_double(statement, i, value)
     elif isinstance(value, str):
         text = value.encode()
-        code = lib.sqlite3_bind_text(statement, i, text, len(text), copied)
+        code = lib.sqlite3_bind_text(statement, i, text, len(text), lib.SQLITE_TRANSIENT)
     else:
-        code = lib.sqlite3_bind_blob(statement, i, value, len(value), copied)
+        code = lib.sqlite3_bind_blob(statement, i, value, len(value), lib.SQLITE_TRANSIENT)
     return int(code)
 
 

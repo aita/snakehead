@@ -123,9 +123,9 @@ let type_arg (t : Cdef.ctype) = Ffi.note_type !cur_mod t; Ffi.type_cpp t
 
 let allocates = Some ("makes a cdata, which allocates")
 
-let rt ?(fails = false) ~allocates ?(writes = false) name targs ty loc args order =
+let rt ?(fails = false) ~allocates ?(writes = false) ?(escape = in_container) name targs ty loc args order =
   let name = "snakehead::ffi::" ^ name ^ (if targs = [] then "" else "<" ^ String.concat ", " targs ^ ">") in
-  call_rt_ (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape:in_container (CFunc name)) ty loc args order
+  call_rt_ (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape (CFunc name)) ty loc args order
 
 let seq n = List.init n Fun.id
 let int_lit loc n = mk (Int (Int64.of_int n)) TInt loc
@@ -143,9 +143,12 @@ let is_byte (t : Cdef.ctype) = match t.d with Cdef.Scalar (("char" | "signed cha
    a pointer to a function of extern "Python" *)
 let lib_value (m : Ffi.cmod) loc attr : expr option =
   Option.map (fun (c : Cdef.const) ->
-      match c.value with
-      | Some v -> mk (Int v) TInt loc
-      | None -> rt ~allocates:nothing ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
+      match c.value, c.ctype with
+      | Some v, _ -> mk (Int v) TInt loc
+      | None, Some ({ d = Cdef.Scalar (_, cpp, k); _ } as t) ->
+        rt ~allocates:(if k = Cdef.KChar then Some "allocates a bytes" else nothing) "constant_number" [ cpp; Ffi.const_c m c ] (ty_of m t) loc [] []
+      | None, Some t -> rt ~allocates "constant_pointer" [ type_arg t; Ffi.const_c m c ] (ty_of m t) loc [] []
+      | None, None -> rt ~allocates:nothing ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
     (List.find_opt (fun (c : Cdef.const) -> c.cname = attr) m.consts)
   |> function
   | Some x -> Some x
@@ -586,7 +589,6 @@ let is_null (x : expr) = match x.e with
 let later_names = [
   ("typeof", "a C type is written as a string where it is used");
   ("gc", "free the memory by calling the library's function");
-  ("new_handle", "it comes later"); ("from_handle", "it comes later");
   ("callback", "the ABI mode's callbacks are not supported");
   ("dlopen", "ABI mode is not supported: name the library in the build file's set_source");
   ("new_allocator", "it comes later"); ("getctype", "it comes later");
@@ -595,13 +597,13 @@ let later_names = [
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, from_buffer, unpack, release)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, from_buffer, unpack, new_handle, from_handle, release)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "from_buffer" | "unpack" | "release" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "from_buffer" | "unpack" | "new_handle" | "from_handle" | "release" -> error loc "%s.%s can only be called here" ffi attr
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -815,6 +817,20 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
       | Some (Data _) -> error a.loc "cannot use unpack() on %s: its items have no size here" (describe x.ty)
       | _ -> error a.loc "%s takes a pointer or array cdata, not %s" what (describe x.ty))
     | _ -> error loc "%s takes a cdata and a length" what)
+  | "new_handle" -> (
+    match args, kws with
+    | [ a ], [] ->
+      let x = expect_ty a.loc ~target:TAny (chk a) in
+      rt ~allocates ~escape:ArgsPassed "new_handle" [] (ty_of m (pointer_to Cdef.void)) loc [ x ] [ 0 ]
+    | _ -> error loc "%s takes one value" what)
+  | "from_handle" -> (
+    match args, kws with
+    | [ a ], [] -> (
+      let x = chk a in
+      match data_of x.ty with
+      | Some (Data (_, { d = Cdef.Ptr b; _ })) when is_void b -> rt ~fails:true ~allocates:nothing "from_handle" [] TAny loc [ x ] [ 0 ]
+      | _ -> error a.loc "expected a 'cdata' object with a 'void *' out of new_handle(), got %s" (describe x.ty))
+    | _ -> error loc "%s takes one cdata" what)
   | "release" -> (
     match args, kws with
     | [ a ], [] ->

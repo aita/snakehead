@@ -833,7 +833,8 @@ print(lib.tiny_add(1, 2))
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
   as in C. Integer constants are `#define NAME value` (a number, as cffi reads it), `#define NAME
   ...`, `static const int NAME;` and the enumerators of an `enum` (named, anonymous, or a
-  typedef's; `NAME = ...` and a last `...` leave values to the header). A `struct` or a `union`
+  typedef's; `NAME = ...` and a last `...` leave values to the header). A constant of another number
+  type or a pointer is `static const double NAME;` or `static char *const NAME;`, its value the header's. A `struct` or a `union`
   gives its members, of any type read here but a flexible array, a bit field or an anonymous
   struct; `...;` as its last line leaves the others to the header. `extern "Python"` (and
   `"Python+C"`), alone or with a block, declares the functions of the program that C calls.
@@ -967,7 +968,7 @@ print(lib.tiny_add(1, 2))
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
     `ffi.from_buffer("T[]", b)` of a bytes, a bytearray or an `array.array` (its own bytes, not copied; those of a
-    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s),
+    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s), `ffi.new_handle(x)` and `ffi.from_handle(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p[a:b]`, an array in the same memory, and `p[a:b] = v` from a list, an array cdata of the same items or
@@ -1033,6 +1034,13 @@ print(lib.tiny_add(1, 2))
     calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
     (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
     A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
+  - *Handles*. `ffi.new_handle(x)` takes what an `Any` holds (an object of a script class, a list[Any],
+    a str...) and gives a `void *` that keeps it alive; `ffi.from_handle(p)` gives it back as an `Any`,
+    which the program narrows (`state: object = ffi.from_handle(p)`, then `isinstance`). As with cffi, the
+    cdata has to be kept as long as C has the address. The runtime knows the handles alive by their address:
+    of any other (one collected, a pointer that never was one) `from_handle` raises a RuntimeError, where
+    cffi ends the process. A handle's `repr()` shows a class's own `__repr__` only where the program may
+    hold its objects in an exception's `args`, and else `<__main__.C object at 0x...>`.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
@@ -1045,7 +1053,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -1079,7 +1087,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, calls of a
+  `ffi.errno`, `ffi.gc`, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
