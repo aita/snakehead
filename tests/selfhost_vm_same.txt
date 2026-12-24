@@ -248,6 +248,7 @@ dynvalueclasses
 dynvalues
 entry
 enum_features
+enum_many_members
 enumerate_big_start
 enumerate_zip
 enums
@@ -807,6 +808,7 @@ unionmod
 unions
 unpack_changed_twice
 unpack_other_types
+unpack_wide_loops
 unpack_wide_values
 unpacked_in_loops
 unpacked_loop_roots
