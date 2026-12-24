@@ -304,7 +304,15 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && not !any_display -> (
     (* a display whose parts have no one type holds Anys *)
-    try into_ (Inferred None) (fun () -> check_display fs e) with Syntax.Diag.Error _ ->
+    let rec functions = function
+      | TFunc _ -> true
+      | TList t | TDict (_, t) | TSet t -> functions t
+      | TTuple ts -> List.exists functions ts
+      | _ -> false in
+    (* (or functions: one taken out of it could not become an Any, Types.to_any) *)
+    try let x = into_ (Inferred None) (fun () -> check_display fs e) in
+      if functions x.ty then error e.loc "a display of functions" else x
+    with Syntax.Diag.Error _ ->
       Anys.suspect := None;
       any_display := true;
       Fun.protect ~finally:(fun () -> any_display := false) (fun () -> check_display fs e))
@@ -1231,6 +1239,7 @@ and check_cond fs (e : A.expr) : expr =
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny when dynamic_now () -> dyn "truth" TBool e.loc [ x ]
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
+    | _ when dyn_boxable [ x ] -> dyn "truth" TBool e.loc [ x ]
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
 (* A function as a value (a snakehead::fn, called with every parameter by position): only one
@@ -3559,6 +3568,16 @@ and call_builtin_fn fs loc n args kws =
       let x = as_bound (check_any fs a) in
       let x = if n = "str" || n = "repr" then boxed_anys x
         else match x.ty with TClass c when find_method c ("__" ^ n ^ "__") <> None && dyn_boxable [ x ] -> to_any loc x | _ -> x in
+      (* of a typed value that ordinary code refuses: CPython's answer, or its TypeError, when it runs *)
+      let refused = match (n, x.ty) with
+        | "len", (TInt | TFloat | TBool | TNone | TFunc _ | TClass _) -> true
+        | ("len" | "bool"), TTuple _ -> (match a.desc with A.Name _ | A.Attribute _ | A.Tuple _ -> false | _ -> true)
+        | "bool", (TNone | TFunc _ | TClass _) -> true
+        | ("int" | "float"), (TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TFunc _ | TClass _) -> true
+        | "abs", (TNone | TStr | TList _ | TTuple _ | TTupleOf _ | TDict _ | TFunc _ | TClass _) -> true
+        | ("str" | "repr"), TFunc _ -> true
+        | _ -> false in
+      let x = if refused && dyn_boxable [ x ] then to_any loc x else x in
       if x.ty <> TAny then None
       else Some (match n with
         | "len" -> dyn "len" TInt loc [ x ]
