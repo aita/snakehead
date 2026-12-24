@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 13**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 14**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -58,7 +58,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
 - Version 12: `ffi`; the type `array`.
-- Version 13: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
+- Version 14: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
 
 ## The document
 
