@@ -882,7 +882,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint; "racy " ^ string_of_bool !Syntax.Threads.racy;
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());

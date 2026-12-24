@@ -804,7 +804,7 @@ inline Int id_of(const bytearray& b)
     const snakehead::gc::Status status = object_identity(b.object(), &n);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    return Int(static_cast<std::int64_t>(n));
+    return Int::fit(static_cast<std::int64_t>(n));
 }
 
 // UnicodeDecodeError's and UnicodeEncodeError's own attributes (exceptions.hpp, UnicodeError): what

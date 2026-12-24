@@ -67,7 +67,7 @@ Int need_whole(const Any& given, const BytesHost& host)
 Int need_size(const Any& given, const BytesHost& host)
 {
     const Int v = need_whole(given, host);
-    if (v > Int(INT64_MAX) || v < Int(INT64_MIN)) {
+    if (v > INT64_MAX || v < INT64_MIN) {
         raise_text<OverflowError>("Python int too large to convert to C ssize_t", 44);
         raise_onward();
     }

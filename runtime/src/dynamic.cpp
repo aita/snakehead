@@ -773,7 +773,7 @@ std::int64_t index_sized(const Any& a, bool item)
     const Int v = int_val(a);
     if (v.is_small()) [[likely]]   // (the bounds below are big ints: made anew each time)
         return v.value();
-    if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+    if (v > INT64_MAX || v < INT64_MIN)
         fault(item ? FaultKind::IndexError : FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
     return v.value();
 }
@@ -830,7 +830,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         if (!is_intlike(a))
             type_error(quoted(a) + " object cannot be interpreted as an integer");
         const Int v = int_val(a);
-        if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+        if (v > INT64_MAX || v < INT64_MIN)
             fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
         return v;
     };
@@ -1150,7 +1150,8 @@ namespace {
 // -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c), as the VM's --
 
 constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
-std::int64_t hash_fix(std::int64_t h) { return h == -1 ? -2 : h; }
+// (what the program sees of a hash is what its sets use too: an object's __hash__ may be another value's)
+std::int64_t hash_fix(std::int64_t h) { return detail::word_bits == 32 ? detail::hash_seen_word(h) : h == -1 ? -2 : h; }
 
 std::int64_t int_hash(std::int64_t v)
 {
@@ -1161,6 +1162,8 @@ std::int64_t int_hash(std::int64_t v)
 
 std::int64_t float_hash(double v)
 {
+    if (detail::word_bits == 32)
+        return std::isnan(v) ? 0 : detail::hash_double_32(v);
     if (std::isinf(v))
         return v > 0 ? 314159 : -314159;
     if (std::isnan(v))
@@ -2013,11 +2016,11 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x)
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
-    case Kind::None: *out = 0xFCA86420; return true;
+    case Kind::None: *out = detail::hash_of_none; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = float_hash(a.float_value()); return true;
-    case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
+    case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
     case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
@@ -2047,7 +2050,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             acc *= P1;
         }
         acc += static_cast<std::uint64_t>(items.size().value()) ^ (P5 ^ 3527539ull);
-        *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        *out = detail::hash_seen_word(acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc));
         return true;
     }
     if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
@@ -2058,7 +2061,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         h ^= (static_cast<std::uint64_t>(set_obj(a)->used) + 1) * 1927868237ULL;
         h ^= (h >> 11) ^ (h >> 25);
         h = h * 69069U + 907133923ULL;
-        *out = h == ~0ull ? 590923713 : static_cast<std::int64_t>(h);
+        *out = detail::hash_seen_word(h == ~0ull ? 590923713 : static_cast<std::int64_t>(h));
         return true;
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -4627,7 +4630,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         std::int64_t h = 0;
         const char* bad = nullptr;
         (void)hash_of(x[0], &h, &bad);
-        return Any::of_int((std::int64_t{1} << 60) + (h & ((std::int64_t{1} << 56) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
+        constexpr int top = detail::word_bits == 32 ? 30 : 60;
+        return Any::of_int((std::int64_t{1} << top) + (h & ((std::int64_t{1} << (top - 4)) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
     }
     if (name == "hash") {
         only({});

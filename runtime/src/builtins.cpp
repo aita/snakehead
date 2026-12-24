@@ -266,13 +266,13 @@ std::uint64_t siphash13(std::uint64_t k0, std::uint64_t k1, const unsigned char*
     return (v0 ^ v1) ^ (v2 ^ v3);
 }
 
-}  // namespace
-
-std::int64_t detail::hash_double(double v)
+// _Py_HashDouble (Python/pyhash.c): the exact value modulo 2 ** Bits - 1 (61, or 31 on a 32-bit machine)
+template <int Bits>
+std::int64_t hash_double_mod(double v)
 {
+    constexpr std::uint64_t hash_modulus = (std::uint64_t{1} << Bits) - 1;
     if (std::isinf(v))
         return v > 0 ? 314159 : -314159;
-    // _Py_HashDouble (Python/pyhash.c): the exact value modulo 2 ** 61 - 1
     int e;
     double m = std::frexp(v, &e);
     std::int64_t sign = 1;
@@ -282,7 +282,7 @@ std::int64_t detail::hash_double(double v)
     }
     std::uint64_t x = 0;
     while (m != 0.0) {
-        x = ((x << 28) & hash_modulus) | x >> (61 - 28);
+        x = ((x << 28) & hash_modulus) | x >> (Bits - 28);
         m *= 268435456.0;   // 2 ** 28
         e -= 28;
         const auto y = static_cast<std::uint64_t>(m);
@@ -291,11 +291,16 @@ std::int64_t detail::hash_double(double v)
         if (x >= hash_modulus)
             x -= hash_modulus;
     }
-    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
-    x = ((x << e) & hash_modulus) | x >> (61 - e);
+    e = e >= 0 ? e % Bits : Bits - 1 - ((-1 - e) % Bits);
+    x = ((x << e) & hash_modulus) | x >> (Bits - e);
     const std::uint64_t h = x * static_cast<std::uint64_t>(sign);
     return finish(static_cast<std::int64_t>(h));
 }
+
+}  // namespace
+
+std::int64_t detail::hash_double(double v) { return hash_double_mod<61>(v); }
+int detail::hash_double_32(double v) { return static_cast<int>(hash_double_mod<31>(v)); }
 
 std::int64_t detail::hash_byte_string(const unsigned char* data, std::size_t size)
 {
@@ -350,7 +355,7 @@ std::int64_t detail::hash_text(const str& s)
     return finish(static_cast<std::int64_t>(siphash13(0, 0, bytes.data(), bytes.size())));
 }
 
-Int hash_str(const str& s) { return detail::hash_text(s); }
+Int hash_str(const str& s) { return detail::hash_seen(detail::hash_text(s)); }
 
 #if SNAKEHEAD_BIGINT
 namespace detail {

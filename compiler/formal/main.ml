@@ -24,7 +24,7 @@ let usage =
                  compiler's raise sets, every parameter said to be lent, or each generator said to
                  yield another type, check must fail where it matters
 
-  --project FILE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
+  --project FILE, --int SIZE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
 |}
 
 let fail_usage why = prerr_string (why ^ "\n" ^ usage); exit 2
@@ -32,14 +32,14 @@ let fail_usage why = prerr_string (why ^ "\n" ^ usage); exit 2
 type opts = {
   mutable file : string option;
   mutable project : string option;
-  mutable bigint : bool option;
+  mutable int_size : Syntax.Int_mode.size option;
   mutable out : string;
   mutable cc : string;
   mutable modules : bool option;
 }
 
 let parse_opts args =
-  let o = { file = None; project = None; bigint = None; out = "build"; cc = "clang"; modules = None } in
+  let o = { file = None; project = None; int_size = None; out = "build"; cc = "clang"; modules = None } in
   let rec go = function
     | [] -> o
     | "--project" :: p :: rest -> o.project <- Some p; go rest
@@ -47,7 +47,8 @@ let parse_opts args =
     | "--forget-raise" :: x :: rest -> Formal.Bridge.forget_raise := Some x; go rest
     | "--lend-all" :: rest -> Formal.Bridge.lend_all := true; go rest
     | "--wrong-yield" :: rest -> Formal.Bridge.wrong_yield := true; go rest
-    | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--no-bigint" :: rest -> o.int_size <- Some Syntax.Int_mode.Native; go rest
+    | "--int" :: s :: rest when Syntax.Int_mode.size_of_text s <> None -> o.int_size <- Syntax.Int_mode.size_of_text s; go rest
     | "-o" :: d :: rest -> o.out <- d; go rest
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--modules" :: rest -> o.modules <- Some true; go rest
@@ -124,7 +125,8 @@ let () =
   let file = match o.file with Some f -> f | None -> fail_usage "no FILE" in
   try
     let project = Semantic.Project.load ?project:o.project file in
-    Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big);
+    if Syntax.Int_mode.narrow () then failwith "the formal semantics has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in

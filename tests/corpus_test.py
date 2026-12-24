@@ -718,6 +718,8 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
+    ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); with 32, the "
+                    "programs of tests/int32_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
@@ -733,7 +735,7 @@ def main() -> int:
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -766,6 +768,8 @@ def main() -> int:
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
+    int32_not_run = dict(line.split(": ", 1) for line in (ROOT / "tests" / "int32_not_run.txt").read_text(encoding="utf-8").splitlines()
+                         if line and not line.startswith("#"))
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
@@ -773,8 +777,11 @@ def main() -> int:
         if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
-        if args.no_bigint and program in NO_BIGINT_NOT_RUN:
+        if (args.no_bigint or args.int == "64") and program in NO_BIGINT_NOT_RUN:
             rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
+            continue
+        if args.int == "32" and program in int32_not_run:
+            rows.append(f"| {program} | | not run with an int of 32 bits: {int32_not_run[program]} | | | |")
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
@@ -808,7 +815,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)

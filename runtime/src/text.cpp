@@ -53,7 +53,9 @@ std::string to_text(std::uint64_t v) { return std::to_string(v); }
 std::string to_text(std::int64_t v)
 {
     char buf[24];
-    auto r = std::to_chars(buf, buf + sizeof buf, v);
+    // (a 32-bit core divides 64 bits by a call, for each two digits)
+    const auto narrow = static_cast<std::int32_t>(v);
+    const auto r = sizeof(void*) == 4 && narrow == v ? std::to_chars(buf, buf + sizeof buf, narrow) : std::to_chars(buf, buf + sizeof buf, v);
     return std::string(buf, r.ptr);
 }
 

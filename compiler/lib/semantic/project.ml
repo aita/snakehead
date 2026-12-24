@@ -185,7 +185,8 @@ type t = {
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
-  bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
+  int_size : Syntax.Int_mode.size option;
+      (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -204,7 +205,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; int_size = None; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -225,7 +226,16 @@ let read path : t =
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
-            | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "int" | "bigint" ->
+              let size = match k, v with
+                | "bigint", _ -> if bool_ loc "bigint" v then Syntax.Int_mode.Big else Native
+                | _, VInt (32 | 64 as n) -> Bits n
+                | _, VStr "big" -> Big
+                | _, VStr "native" -> Native
+                | _ -> error loc "int= takes \"big\", \"native\", 64 or 32" in
+              (match !p.int_size with
+               | Some s when s <> size -> error loc "int= and bigint= say different sizes"
+               | _ -> p := { !p with int_size = Some size })
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

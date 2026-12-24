@@ -660,10 +660,11 @@ let rec const_float (e : expr) : float option =
 
 (* The int of a float right inside a fixed-width conversion, i32(math.floor(x)): its low 64 bits,
    computed on the float (snakehead::floor_bits...), so that no big int is made, which @noalloc code may
-   not and which costs. Whole as before where the int is not (with --no-bigint it does not wrap, it fails). *)
+   not and which costs. Whole as before with an int of 64 bits (it does not wrap, it fails); an int of 32 bits takes
+   the float's bits too, as i64(math.floor(x)) is of values past it. *)
 let float_bits (x : expr) =
   let bits name y = Some (call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc ("snakehead::" ^ name ^ "_bits"))) (TFixed I64) x.loc [ y ]) in
-  if not !Syntax.Int_mode.bigint then None
+  if (not !Syntax.Int_mode.bigint) && not (Syntax.Int_mode.narrow ()) then None
   else match x.e with
     | Call (Builtin { bk = FloatToInt; _ }, [ y ], _) when y.ty = TFloat -> bits "trunc" y
     | Call (Builtin { bk = Round; _ }, [ y ], _) when y.ty = TFloat -> bits "round" y

@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: MIT
+"""int of a fixed size (`snakehead build --int 64`, `--int 32`; docs/design/int-size.md): each operation on
+values around the edges, computed when the program runs, folded by the compiler, and in place on a
+local, against CPython's result modulo 2**N; and what cannot wrap (conversions, wide fixed widths,
+hash()) against what SPEC.md 3.3 says of it.
+
+    python tests/int_size_test.py [--cc clang] [--snakehead PATH] [--size 32]
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+BINARY: dict[str, Callable[[int, int], int]] = {
+    "+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b,
+    "//": lambda a, b: a // b, "%": lambda a, b: a % b,
+    "&": lambda a, b: a & b, "|": lambda a, b: a | b, "^": lambda a, b: a ^ b,
+}
+CALLS: dict[str, Callable[[int], int]] = {
+    "-a": lambda a: -a, "~a": lambda a: ~a, "abs(a)": abs, "a * a": lambda a: a * a, "a ** 3": lambda a: a**3,
+    "divmod(a, 7)[0]": lambda a: a // 7, "divmod(a, -7)[1]": lambda a: a % -7, "round(a, -2)": lambda a: round(a, -2),
+    "math.gcd(a, 12)": lambda a: math.gcd(a, 12), "(a << 3) & 1023": lambda a: (a << 3) & 1023,
+    "pow(a, 5, 1009)": lambda a: pow(a, 5, 1009), "sum([a, a, 1])": lambda a: 2 * a + 1, "max(a, 3)": lambda a: max(a, 3),
+    "int(str(a))": lambda a: a, "a.bit_length()": lambda a: a.bit_length(), "xs(a)[1]": lambda a: a + 1,
+}
+
+
+def wrap(v: int, bits: int) -> int:
+    v &= (1 << bits) - 1
+    return v - (1 << bits) if v >> (bits - 1) else v
+
+
+def values(bits: int) -> list[int]:
+    top = 1 << (bits - 1)
+    return [0, 1, -1, 2, -3, 7, 100, -4096, 65535, 46341, -46341, top // 2, top // 3, -top // 2 - 1, top - 1, top - 2, -top, -top + 1]
+
+
+def literal(v: int, bits: int) -> str:
+    return f"(-{-v - 1} - 1)" if v == -(1 << (bits - 1)) else f"({v})"
+
+
+def program(bits: int) -> tuple[str, list[str]]:
+    vs = values(bits)
+    out = ["import math", "", "", "def xs(a: int) -> list[int]:", "    return [a, a + 1]", ""]
+    want: list[str] = []
+    out += ["", f"VS: list[int] = [{', '.join(literal(v, bits) for v in vs)}]", ""]
+    body: list[str] = []
+    for op, f in BINARY.items():
+        zero = op in ("//", "%")
+        guard = "if b != 0" if zero else ""
+        body.append(f"    print('{op}', [a {op} b for a in VS for b in VS {guard}])")
+        rows = [wrap(f(a, b), bits) for a in vs for b in vs if b != 0 or not zero]
+        want.append(f"{op} {rows}")
+        # in place, on a local
+        body += ["    acc: list[int] = []", "    for a in VS:", "        for b in VS:"]
+        body += [f"            {'if b != 0:' if zero else 'if True:'}", "                t = a", f"                t {op}= b", "                acc.append(t)"]
+        body.append(f"    print('{op}=', acc == [a {op} b for a in VS for b in VS {guard}])")
+        want.append(f"{op}= True")
+        # folded
+        some = [(a, b) for a in vs for b in vs if b != 0 or not zero]
+        folded = [f"{literal(a, bits)} {op} {literal(b, bits)}" for a, b in some]
+        for k in range(0, len(folded), 40):
+            body.append(f"    print([{', '.join(folded[k:k + 40])}])")
+            want.append(str([wrap(f(a, b), bits) for a, b in some[k:k + 40]]))
+    counts = [0, 1, 5, bits - 2, bits - 1, bits, bits + 1, 100]
+    for op, g in (("<<", lambda a, n: a << n), (">>", lambda a, n: a >> n)):
+        body.append(f"    print([a {op} n for a in VS for n in {counts}])")
+        want.append(str([wrap(g(a, n), bits) for a in vs for n in counts]))
+        for n in counts:
+            body.append(f"    print([{', '.join(f'{literal(a, bits)} {op} {n}' for a in vs)}])")
+            want.append(str([wrap(g(a, n), bits) for a in vs]))
+    for text, h in CALLS.items():
+        body.append(f"    print([{text} for a in VS])")
+        want.append(str([wrap(h(a), bits) for a in vs]))
+    body.append("    print([a < b for a in VS for b in VS], [a == b for a in VS for b in VS])")
+    want.append(f"{[a < b for a in vs for b in vs]} {[a == b for a in vs for b in vs]}")
+    body.append("    print([a / b for a in VS for b in VS if b != 0], [float(a) for a in VS])")
+    want.append(f"{[a / b for a in vs for b in vs if b != 0]} {[float(a) for a in vs]}")
+    body.append("    print([f'{a:x} {a:,} {a:>15}' for a in VS], {a: a for a in VS} == {a: a for a in sorted(VS)})")
+    want.append(f"{[f'{a:x} {a:,} {a:>15}' for a in vs]} True")
+    # range() at the edges: no step wraps
+    top = 1 << (bits - 1)
+    for lo, hi, step in [(top - 10, top - 1, 3), (top - 5, top - 1, 1), (-top + 9, -top, -4), (-top, -top + 3, 1), (top - 1, top - 9, -3)]:
+        body.append(f"    print([i for i in range({literal(lo, bits)}, {literal(hi, bits)}, {step})], len(range({literal(lo, bits)}, {literal(hi, bits)}, {step})))"
+                    if False else f"    print([i for i in range({literal(lo, bits)}, {literal(hi, bits)}, {step})])")
+        want.append(str(list(range(lo, hi, step))))
+        body += [f"    lo, hi = VS[0] + {literal(lo, bits)}, VS[0] + {literal(hi, bits)}", "    seen: list[int] = []", f"    for i in range(lo, hi, {step}):", "        seen.append(i)",
+                 "    print(seen, [i for i in reversed(range(lo, hi, " + str(step) + "))])"]
+        want.append(f"{list(range(lo, hi, step))} {list(reversed(range(lo, hi, step)))}")
+    return "\n".join(out + ["", "def main() -> None:"] + body + ["", "", 'if __name__ == "__main__":', "    main()", ""]), want
+
+
+# with 32 bits: conversions that do not fit, wider widths, hash() as CPython's on a 32-bit machine
+NARROW = '''import math
+
+from snakehead import i32, i64, u8, u16, u32, u64
+
+
+class Point:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __hash__(self) -> int:
+        return hash((self.x, "p"))
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Point) and other.x == self.x
+
+
+def text(s: str) -> str:
+    try:
+        return str(int(s))
+    except ValueError as e:
+        return str(e)
+
+
+def main() -> None:
+    a, b, c = i64(5000000000), u32(0xFFFFFFFF), u64(2**31 - 1)
+    print(a, b, c, a * 3, b + 1, str(a), repr(b), f"{a} {b:x} {a:,} {-a:>13}")
+    print(a > 5, a == 5, b == -1, b > 2147483647, i64(-5) < b, a / 2, 7 / a, b / 5, float(a), float(b))
+    print(i64(2) ** 1, a // 7, a % 1000, a >> 4, a << 1, a & 0xFF, ~a, i32(b), u8(a), u16(b))
+    print([a, i64(1)], (a, b), {b: 1}, [a, a] == [a, a], bool(a), max(a, i64(3)), int(c), int(i64(-7)))
+    for x in [i64(1), a]:
+        try:
+            print(int(x))
+        except OverflowError as e:
+            print("OverflowError", e)
+    print(text("2147483647"), text("-2147483648"), text("2147483648"), int("7f", 16))
+    print(hash(2147483646), hash(2147483647), hash(-1), hash(-2147483647), hash(True), hash(1.5), hash(0.1), hash(2.0**40), hash(a), hash(b))
+    print(len({Point(1), Point(1), Point(2)}), Point(3) in {Point(3): 1}, {(1, "a"): 5}[(1, "a")], hash((1, 2)) == hash((1, 2)))
+    print(round(1.5e9), int(-2.1e9), int(2147483647.9), int(-2147483648.9), i64(math.floor(2.5e12)), i64(int(-2.5e12)))
+
+
+main()
+'''
+
+
+def hash32(v: float) -> int:
+    """hash() of a number on a 32-bit machine, by its definition: its exact value modulo 2**31 - 1"""
+    p = 2**31 - 1
+    n, d = v.as_integer_ratio()
+    h = abs(n) * pow(d, p - 2, p) % p
+    h = -h if n < 0 else h
+    return -2 if h == -1 else h
+
+
+def narrow_wants() -> list[str]:
+    a, b = 5000000000, 0xFFFFFFFF
+    too_big = "int() result does not fit in 32 bits (Snakehead's int is 32-bit here, SPEC.md 8.1): '2147483648'"
+    numbers: list[float] = [2147483646, 2147483647, -1, -2147483647, 1, 1.5, 0.1, 2.0**40, a, b]
+    return [
+        f"{a} {b} 2147483647 {a * 3} 0 {a} {b} {a} {b:x} {a:,} {-a:>13}",
+        f"True False False True True {a / 2} {7 / a} {b / 5} {float(a)} {float(b)}",
+        f"2 {a // 7} {a % 1000} {a >> 4} {a << 1} {a & 0xFF} {~a} -1 {a & 0xFF} 65535",
+        f"[{a}, 1] ({a}, {b}) {{{b}: 1}} True True {a} 2147483647 -7",
+        "1", "OverflowError a value past 32 bits does not fit in an int",
+        f"2147483647 -2147483648 {too_big} 127",
+        " ".join(str(hash32(v)) for v in numbers),
+        "2 True 5 True",
+        "1500000000 -2100000000 2147483647 -2147483648 2500000000000 -2500000000000",
+    ]
+
+
+# what a program of 32-bit ints is refused, and why
+REFUSED = [
+    ("x = 2147483648\n", "integer literal beyond 32 bits"),
+    ("import time\nprint(time.time_ns())\n", "use time.time()"),
+    ("import datetime\nprint(datetime.timedelta(days=1))\n", "the standard module datetime needs ints past 32 bits"),
+    ("from typing import Literal\nx: Literal[4294967296] = 4294967296\n", "beyond 32 bits"),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    ap.add_argument("--cc", default="clang")
+    ap.add_argument("--size", action="append", type=int, choices=[64, 32])
+    a = ap.parse_args()
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        def check(name: str, text: str, want: list[str], *options: str) -> None:
+            nonlocal failed
+            src = Path(tmp) / f"{name}.py"
+            src.write_text(text, encoding="utf-8")
+            cmd = [a.snakehead, "run", str(src), "--cc", a.cc, "-o", str(Path(tmp) / "build"), "--no-cpython-diff-warnings", *options]
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+            got = r.stdout.splitlines()
+            bad = [(i, w, g) for i, (w, g) in enumerate(zip(want, got + ["(nothing)"] * len(want))) if w != g]
+            if r.returncode != 0 or bad or len(got) != len(want):
+                failed += 1
+                print(f"FAIL {name}: {len(bad)} of {len(want)} lines differ, status {r.returncode}")
+                for i, w, g in bad[:3]:
+                    print(f"  line {i + 1}\n    want {w[:300]}\n    got  {g[:300]}")
+                print("\n".join(line for line in r.stderr.splitlines() if "warning" not in line and "hint" not in line)[-1500:])
+            else:
+                print(f"ok   {name}: {len(want)} lines")
+
+        for bits in a.size or [64, 32]:
+            text, want = program(bits)
+            check(f"arithmetic_{bits}", text, want, "--int", str(bits))
+        if 32 in (a.size or [32]):
+            check("narrow", NARROW, narrow_wants(), "--int", "32")
+            for i, (text, why) in enumerate(REFUSED):
+                src = Path(tmp) / f"refused_{i}.py"
+                src.write_text(text, encoding="utf-8")
+                r = subprocess.run([a.snakehead, "check", str(src), "--int", "32", "--no-ast-compare"], capture_output=True, text=True)
+                if r.returncode == 0 or why not in r.stderr:
+                    failed += 1
+                    print(f"FAIL refused_{i}: not refused with {why!r}:\n{r.stderr}")
+            print("ok   refusals" if failed == 0 else "")
+    print("ALL OK" if failed == 0 else f"{failed} failed")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

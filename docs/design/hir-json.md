@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 11**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 12**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -57,7 +57,7 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
-
+- Version 12: `int` may be `"wrap32"`.
 ## The document
 
 One object. Its text has a line for each entry of a table, so that two documents compare line by
@@ -66,10 +66,10 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `11` |
+| `version` | `12` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
@@ -316,7 +316,7 @@ place needs.
 
 | Node | Keys | |
 |---|---|---|
-| `int` | `value`: int64 | |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `big_int` | `value`: decimal str | an int beyond 64 bits |
 | `float` | `bits`, `text` | |
 | `bool`, `str` | `value` | |

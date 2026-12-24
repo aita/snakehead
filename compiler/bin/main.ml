@@ -63,8 +63,12 @@ options:
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
-  --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
-                     project file's build(bigint=False) is the same
+  --int big|native|64|32
+                     the size of int (SPEC.md 3.3): Python's, of any size (big, the default), or so many
+                     bits that wrap; native: 32 where the target's pointers are 32 bits (a board's
+                     build), 64 elsewhere, WebAssembly too. The project file's build(int=...) is the same
+  --no-bigint        --int native; build(bigint=False)
+  --native-bits 32   cpp: what native is, from the build of a board
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
@@ -133,7 +137,7 @@ type opts = {
   mutable vm_run : bool;  (** vm --run *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
-  mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
+  mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
 }
@@ -146,11 +150,22 @@ let jobs_count n =
 (* An image does not say which int it was made for, and the VM's is Python's: it would give another
    result where 64 bits wrap. *)
 let vm_without_bigint =
-  "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
+  "the register VM has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) is of programs compiled to C++"
+
+(* Two options that disagree are an error: --no-bigint and --int. *)
+let with_size (was : Syntax.Int_mode.size option) size =
+  match was with
+  | Some s when s <> size -> prerr_endline "--int and --no-bigint (which is --int native) say different sizes"; exit 2
+  | _ -> Some size
+
+let int_size s =
+  match Syntax.Int_mode.size_of_text s with
+  | Some size -> size
+  | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
@@ -166,7 +181,9 @@ let parse_opts args =
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
     | "--analyse" :: rest -> o.analyse <- true; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
-    | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--int" :: s :: rest -> o.int_size <- with_size o.int_size (int_size s); go rest
+    | "--no-bigint" :: rest -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native; go rest
+    | "--native-bits" :: (("32" | "64") as n) :: rest -> Syntax.Int_mode.native_bits := int_of_string n; go rest
     | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
     | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
     | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
@@ -341,7 +358,9 @@ let () =
     let o = parse_opts rest in
     try
       let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
-      if not (Option.value o.bigint ~default:project.bigint) then failwith vm_without_bigint;
+      (match o.int_size, project.int_size with
+       | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
+       | _ -> ());
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
@@ -363,8 +382,8 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
   end;
-  if o.from_hir && o.bigint <> None then begin
-    prerr_endline "--no-bigint is of a program's check: its HIR says what int is";
+  if o.from_hir && o.int_size <> None then begin
+    prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
   end;
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
@@ -381,7 +400,11 @@ let () =
         if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
-    if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    if program = None then begin
+      match o.int_size, project.int_size with
+      | Some s, _ | None, Some s -> Syntax.Int_mode.set s
+      | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
+    end;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does

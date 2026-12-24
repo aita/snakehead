@@ -534,7 +534,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let fields =
     List.map (fun (p : param) -> C.MField (cty p.pty, p.pvar.cname_, C.NoInit)) f.fsig.params
     @ List.map (fun (v : var) ->
-        if v.raw then C.MField ("std::int64_t", v.cname_, C.Eq (C.Id "0"))
+        if v.raw then C.MField (raw_int (), v.cname_, C.Eq (C.Id "0"))
         else C.MField (var_ty v, v.cname_, C.NoInit)) locals
     @ !temps
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
@@ -1184,7 +1184,7 @@ let classvar_member (k : const) : C.member =
   let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
-    | TInt -> need "cstdint"; "std::int64_t"
+    | TInt -> raw_int ()
     | TFloat -> "double"
     | TBool -> "bool"
     | TEnum en -> enum_cpp en
@@ -1517,7 +1517,7 @@ let lower_const (k : const) : C.decl =
   let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
-    | TInt -> need "cstdint"; "std::int64_t"
+    | TInt -> raw_int ()
     | TFloat -> "double"
     | TBool -> "bool"
     | TEnum en -> enum_cpp en
@@ -1929,8 +1929,13 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                pragma_once = false;
                includes = []; local_includes = []; module_name = None; imports = [ "snakehead" ] @ host_imports @ [ m.mod_name ];
                decls =
+                 (* an int of a fixed size: the program and the runtime's headers must agree on it (runtime/mcu/build.py
+                    reads the size here) *)
+                 (if !Syntax.Int_mode.bigint then [] else
+                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with --int %d\");"
+                                 !Syntax.Int_mode.bits !Syntax.Int_mode.bits); C.DBlank ])
                  (* the main guard's <module> frame (guard_call_line) *)
-                 (match guard with
+                 @ (match guard with
                   | Some _ -> [ C.DText (Printf.sprintf "static constexpr snakehead::Function snk_module_{\"<module>\", %s, 1};" (c_string m.file)); C.DBlank ]
                   | None -> [])
                  @ [ C.DFunc { comment = []; ret = "int"; name = "main"; params = [ "int argc"; "char** argv" ];

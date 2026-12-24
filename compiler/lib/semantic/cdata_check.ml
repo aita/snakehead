@@ -340,7 +340,7 @@ let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
   | Some Buffer, A.Slice (lo, hi, None) ->
     (match (lo, hi) with
      | None, None -> rt ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ v ] [ 0 ]
-     | _ -> rt ~allocates:(Some "allocates a bytes") "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound Int64.max_int hi ] (seq 3))
+     | _ -> rt ~allocates:(Some "allocates a bytes") "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound (Syntax.Int_mode.max_value ()) hi ] (seq 3))
   | Some Buffer, A.Slice _ -> error loc "an ffi.buffer's slice takes no step"
   | Some Buffer, _ -> rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_item" [] TBytes loc [ v; subscript_int chk i ] (seq 2)
   | Some (Data (m, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })), _ ->
@@ -527,7 +527,7 @@ let store_slice (chk : chk) loc (b : expr) lo hi st (value : A.expr) : expr =
     let x = chk value in
     if x.ty <> TBytes && x.ty <> TByteArray then error value.loc "a slice of an ffi.buffer takes a bytes or a bytearray, not %s" (describe x.ty);
     let bound d = function None -> mk (Int d) TInt loc | Some e -> subscript_int chk e in
-    rt ~allocates:nothing ~fails:true ~writes:true "set_buffer_slice" [] TNone loc [ b; bound 0L lo; bound Int64.max_int hi; x ] [ 3; 0; 1; 2 ]
+    rt ~allocates:nothing ~fails:true ~writes:true "set_buffer_slice" [] TNone loc [ b; bound 0L lo; bound (Syntax.Int_mode.max_value ()) hi; x ] [ 3; 0; 1; 2 ]
   | _ -> error loc "assigning to a slice of a cdata is not supported yet: assign its items, or ffi.buffer(p, n)[a:b] = b\"...\""
 
 (* The for loop's items: whether [t] is an array, which cffi iterates *)

@@ -34,7 +34,7 @@ SNAKEHEAD_EXPORT namespace snakehead::math {
 
 // gcd(|a|, |b|) (math.gcd's step): Euclid on machine words while both are small, else
 // bigint::gcd, Lehmer's algorithm as CPython's. With SNAKEHEAD_BIGINT 0 the magnitudes are
-// 64-bit, and a gcd of 2**63 wraps, as abs() of the most negative int does.
+// at most 2**(N - 1), and a gcd of that wraps, as abs() of the most negative int does.
 inline Int gcd2(Int a, Int b)
 {
 #if SNAKEHEAD_BIGINT
@@ -48,7 +48,7 @@ inline Int gcd2(Int a, Int b)
         y = x % y;
         x = t;
     }
-    return Int(static_cast<std::int64_t>(x));
+    return Int::wrapped(static_cast<std::int64_t>(x));
 }
 
 namespace detail {
@@ -97,7 +97,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
-    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]] {
+    if (!snakehead::detail::word_holds(r)) [[unlikely]] {
         if (std::isinf(r))
             return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
         if (std::isnan(r))
@@ -108,7 +108,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
         fault_overflow();
 #endif
     }
-    return static_cast<std::int64_t>(r);
+    return Int(static_cast<std::int64_t>(r));
 }
 
 double nextafter_steps(double x, double y, std::uint64_t steps);
@@ -374,7 +374,7 @@ SNAKEHEAD_INLINE Int read_uint(ByteView b, Int at, Int size, bool little)
 SNAKEHEAD_INLINE Int read_int(ByteView b, Int at, Int size, bool little)
 {
     const int shift = 64 - 8 * static_cast<int>(size.value());
-    return Int(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
+    return Int::fit(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
 }
 
 SNAKEHEAD_INLINE bool read_bool(ByteView b, Int at) { return b.data[at.value()] != 0; }
@@ -435,10 +435,10 @@ SNAKEHEAD_INLINE void store(const bytearray& out, Int at, Int size, bool little,
 SNAKEHEAD_INLINE void write_int(const bytearray& out, Int at, Int size, bool little, Int value)
 {
     std::uint64_t bits;
-    if (value < Int(0) || value <= Int(INT64_MAX))
+    if (value < Int(0) || value <= INT64_MAX)
         bits = static_cast<std::uint64_t>(value.value());
     else
-        bits = static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+        bits = static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
     store(out, at, size, little, bits);
 }
 
@@ -536,7 +536,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int local_offset(Int t)
     std::int64_t offset = 0;
     if (!local_offset_of(t.value(), offset)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t"), Int{};
-    return offset;
+    return Int(offset);
 }
 
 // time.sleep(secs) of a float: CPython's errors, in its order: a nan length, a length whose
@@ -617,7 +617,8 @@ namespace detail {
 SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void raise_int_too_big(const str& s)
 {
     raise_built(FaultKind::ValueError, [&] {
-        std::string message = "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
+        std::string message = word_bits == 32 ? "int() result does not fit in 32 bits (Snakehead's int is 32-bit here, SPEC.md 8.1): "
+                                             : "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
         message += repr(s).view();
         return message;
     });
@@ -637,13 +638,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
         });
         return 0;
     }
-    if (status == 2) [[unlikely]]
+    if (status == 2 || !detail::word_holds(value)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return detail::parse_big(s.view(), 10);
 #else
         return detail::raise_int_too_big(s), Int{};
 #endif
-    return value;
+    return Int(value);
 }
 
 // int(s, base): CPython's syntax for a base in 2..36, or 0 with a 0x/0o/0b prefix; ValueError
@@ -663,7 +664,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
         });
         return 0;
     }
-    if (status == 2) [[unlikely]]
+    if (status == 2 || !detail::word_holds(value)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return detail::parse_big(s.view(), static_cast<int>(base.value()));
 #else
@@ -671,7 +672,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 #endif
     if (status == 3) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0"), Int{};
-    return value;
+    return Int(value);
 }
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
@@ -680,7 +681,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
-    if (!(f >= -9223372036854775808.0 && f < 9223372036854775808.0)) [[unlikely]] {
+    if (!detail::word_holds(f)) [[unlikely]] {
         if (std::isnan(f))
             return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
         if (std::isinf(f))
@@ -691,7 +692,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
         fault_overflow();
 #endif
     }
-    return static_cast<std::int64_t>(f);
+    return Int(static_cast<std::int64_t>(f));
 }
 
 // The low 64 bits of the int floor(x), ceil(x), trunc(x) or round(x) gives, computed on the float: what

@@ -50,9 +50,9 @@ const char* array_range_error(char code, Int value);
 // the two's complement bits of an int of -2**63 to 2**64 - 1
 SNAKEHEAD_INLINE std::uint64_t int_bits_u64(Int value)
 {
-    if (value < Int(0) || value <= Int(INT64_MAX))
+    if (value < Int(0) || value <= INT64_MAX)
         return static_cast<std::uint64_t>(value.value());
-    return static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+    return static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
 }
 }  // namespace detail
 
@@ -106,10 +106,10 @@ public:
             case 'h': return Int(static_cast<std::int64_t>(load<std::int16_t>(p, i)));
             case 'H': return Int(static_cast<std::int64_t>(load<std::uint16_t>(p, i)));
             case 'i': return Int(static_cast<std::int64_t>(load<std::int32_t>(p, i)));
-            case 'I': return Int(static_cast<std::int64_t>(load<std::uint32_t>(p, i)));
-            case 'l': return Int(static_cast<std::int64_t>(load<long>(p, i)));
+            case 'I': return Int::fit(static_cast<std::int64_t>(load<std::uint32_t>(p, i)));
+            case 'l': return Int::fit(static_cast<std::int64_t>(load<long>(p, i)));
             case 'L': return Int::from_u64(static_cast<std::uint64_t>(load<unsigned long>(p, i)));
-            case 'q': return Int(load<std::int64_t>(p, i));
+            case 'q': return Int::fit(load<std::int64_t>(p, i));
             default: return Int::from_u64(load<std::uint64_t>(p, i));
             }
         }

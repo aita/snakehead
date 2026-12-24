@@ -111,12 +111,16 @@ let within lo hi r =
 let i64_lo = B.neg (B.pow2 63)
 let i64_hi = B.pred (B.pow2 63)
 
-(* The result of an operation that may pass its operands' bounds. Without big integers an int wraps
-   modulo 2**64 (SPEC.md 3.3): one that is not proven inside 64 bits may be any int, and not even
+(* The values an int of the mode's fixed size has *)
+let int_lo () = if Syntax.Int_mode.narrow () then B.neg (B.pow2 31) else i64_lo
+let int_hi () = if Syntax.Int_mode.narrow () then B.pred (B.pow2 31) else i64_hi
+
+(* The result of an operation that may pass its operands' bounds. An int of a fixed size wraps
+   modulo 2**N (SPEC.md 3.3): one that is not proven inside N bits may be any int, and not even
    half of what the rule says holds. *)
 let wrapping r =
-  if !Syntax.Int_mode.bigint || within i64_lo i64_hi r then r
-  else none (Option.value r.why ~default:"it may leave 64 bits, where an int wraps (--no-bigint)")
+  if !Syntax.Int_mode.bigint || within (int_lo ()) (int_hi ()) r then r
+  else none (Option.value r.why ~default:(Printf.sprintf "it may leave %d bits, where an int wraps (--int %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ())))
 
 (* -- 2.3 operations (rule 2) --------------------------------------------------------- *)
 
@@ -912,7 +916,7 @@ let rule3 (ds : def list) : (range, string) result =
         in
         let r = make lo hi in
         if not (is_full r) then Error "the sum its counts give leaves 128 bits"
-        else if not (is_full (wrapping r)) then Error "the sum its counts give may leave 64 bits, where an int wraps (--no-bigint)"
+        else if not (is_full (wrapping r)) then Error (Printf.sprintf "the sum its counts give may leave %d bits, where an int wraps (--int %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()))
         else Ok r)
 
 (* Tarjan's strongly connected components, dependencies first *)

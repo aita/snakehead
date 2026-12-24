@@ -623,7 +623,7 @@ bool check_low_memory()
 // builds the runtime checks it here): 2**53 and 2**53 + 1 differ, the int64 limits hold, and
 // an unsigned 64-bit operand above 2**63 - 1 is above every Int. (With big integers the limits
 // are big words, made when the program runs: tests/runtime/int_word.cpp checks the same there.)
-#if !SNAKEHEAD_BIGINT
+#if SNAKEHEAD_INT_BITS == 64
 namespace {
 constexpr std::int64_t two53 = std::int64_t(1) << 53;
 constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
