@@ -206,7 +206,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
   editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
-  `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
+  `build/vm/shvm` (`shvm.exe` on Windows, with clang++). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
   [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:

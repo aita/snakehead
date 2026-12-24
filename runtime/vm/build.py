@@ -38,7 +38,7 @@ import profiles  # noqa: E402 (runtime/vm/profiles.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += [HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files)
 
 
@@ -47,6 +47,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
+    ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
@@ -68,6 +69,12 @@ def main() -> int:
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    windows = "windows" in a.target if a.target else os.name == "nt"
+    gnu = a.target is not None and a.target.endswith("-gnu")   # (MinGW's libraries, not MSVC's)
+    if a.target:
+        flags.append(f"--target={a.target}")
+    if windows and not gnu:
+        flags += ["-gcodeview", "-D_CRT_SECURE_NO_WARNINGS"]
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:
@@ -150,6 +157,15 @@ def main() -> int:
         hosts.append(pathlib.Path(a.host_main))
     else:
         sources.append(HERE / "shvm_main.cpp")
+    # what is linked in beside the VM (linked.cpp): a glue's parts are the program's, so its object too
+    linked_flags: list[str] = []
+    if a.host_glue:
+        glue = pathlib.Path(a.host_glue).read_text(encoding="utf-8")
+        linked_flags.append("-DSNAKEHEAD_VM_LINKED_HOST")
+        if "snakehead_vm_program(std::size_t* size)" in glue:
+            linked_flags.append("-DSNAKEHEAD_VM_LINKED_PROGRAM")
+        if "int snakehead_vm_runner(" in glue:
+            linked_flags.append("-DSNAKEHEAD_VM_LINKED_RUNNER")
     newest_bmi = max([o.stat().st_mtime for o in objects], default=0.0)
     # (the runtime's and the VM's objects with their own flags: shared by every program)
     own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
@@ -166,13 +182,18 @@ def main() -> int:
         # module's unit only. The hosts' own code, in their modules, keeps the flags.)
         importer = host_flags + (["-O0"] if a.modules and any(s.endswith((".cppm", ".ixx")) for s in a.host_source) else [])
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
+        glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
+        results.append(compile_one(HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
     errors = [e for _, e in results if e]
     if errors:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
-    exe = out / "shvm"
-    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
+    exe = out / ("shvm.exe" if windows else "shvm")
+    # (Windows: the stack Linux gives, as compiler/lib/driver/toolchain.ml's executables; MinGW's
+    # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
+    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
+    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], *libraries])
     if r.returncode != 0:
         return 1
     # what it was built with: the compiler's driver runs this script only where that is something else,

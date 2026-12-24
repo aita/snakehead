@@ -213,6 +213,7 @@ JOBS = [
         py("tests/argv_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
+        py("tests/vm_test.py"),   # (shvm with the image's clang++, which finds MSVC's libraries)
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),

@@ -22,7 +22,7 @@ let vm_option_args (project : Semantic.Project.t) =
    sources as they are: the script need not run to find that out, which takes longer than all else at
    the start of a REPL. *)
 let built root out args =
-  let exe = Filename.concat out "shvm" in
+  let exe = Filename.concat out (if Sys.win32 then "shvm.exe" else "shvm") in
   let env n = Option.value (Sys.getenv_opt n) ~default:"" in
   let made = String.concat "\n" (args @ [ env "CXX"; env "SNAKEHEAD_SHVM_JIT" ]) ^ "\n" in
   let mtime f = (Unix.stat f).Unix.st_mtime in
@@ -55,7 +55,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(building = fun () -> ())
     | Some exe -> exe
     | None ->
     building ();
-    let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
+    let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
     let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
     let ic = Unix.open_process_in cmd in
     let path = try String.trim (input_line ic) with End_of_file -> "" in
@@ -93,7 +93,7 @@ let compile_file ?program ~(project : Semantic.Project.t) file =
 let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
-  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
+  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname (absolute h)) | Hir.HostModule _ -> None) m.host_imports)
       program.modules in

@@ -1791,7 +1791,11 @@ thread_local StackBounds stack_bounds;
 void list_thread() {}
 void reach_threads() {}
 #else
+#if defined(__MINGW32__)   // (its library's mutex has no constexpr constructor)
+std::mutex listed_lock;
+#else
 constinit std::mutex listed_lock;
+#endif
 constinit struct Listed* listed = nullptr;
 struct Listed {
     Context* context = nullptr;   // null: not in the list

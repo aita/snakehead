@@ -63,6 +63,9 @@
 
 #if defined(_MSC_VER)
 #include <corecrt_startup.h>  // _configure_wide_argv
+#elif defined(__MINGW32__)
+#include <windows.h>
+#include <shellapi.h>         // CommandLineToArgvW
 #endif
 #endif
 
@@ -358,7 +361,7 @@ namespace snakehead {
 
 namespace {
 
-#if defined(_MSC_VER)
+#if defined(_WIN32)
 
 // A UTF-16 argument in UTF-8; a surrogate with no partner as its three bytes, as a str holds one.
 std::string utf8_of(const wchar_t* w)
@@ -443,7 +446,21 @@ void init_argv(int argc, char** argv)
 #else
     sys::argv = snakehead::list<snakehead::str>();   // (a root of the program's one heap)
 #endif
-#if defined(_MSC_VER)
+#if defined(__MINGW32__)
+    // (as below; the arguments as Windows' own parser divides the command line, with no * expanded.
+    // main's array is a copy of __argv)
+    if (argc >= 1 && argv[0] != nullptr && __argv != nullptr && __argv[0] != nullptr && std::string_view(argv[0]) == __argv[0]) {
+        int n = 0;
+        if (wchar_t** const wide = CommandLineToArgvW(GetCommandLineW(), &n); wide != nullptr) {
+            for (int i = 0; i < n; i++)
+                sys::argv.append(snakehead::str(utf8_of(wide[i])));
+            LocalFree(wide);
+            return;
+        }
+    }
+    for (int i = 0; i < argc; i++)
+        sys::argv.append(snakehead::str(argv[i]));
+#elif defined(_MSC_VER)
     // main's own argv is in the system's code page, which has not every character: the arguments
     // are read as Windows gives them. A host's own array is UTF-8 already.
     if (argv == __argv && _configure_wide_argv(_crt_argv_unexpanded_arguments) == 0 && __wargv != nullptr) {
