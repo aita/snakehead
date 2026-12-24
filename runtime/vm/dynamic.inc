@@ -1591,6 +1591,17 @@ int dunder_equal(Word a, Word b)
     return r == -2 ? (a.u == b.u ? 1 : 0) : r;
 }
 
+std::int64_t index_of(Word key);
+
+// what a __len__ gave, not below 0
+std::int64_t len_of(Word out)
+{
+    const std::int64_t n = index_of(out);
+    if (n < 0)
+        throw_text<ValueError>("__len__() should return >= 0");
+    return n;
+}
+
 // the truth of an object whose class has __bool__ (which must give a bool) or else __len__: 1
 // or 0, or -1 where it has neither
 int dunder_truth(Word w)
@@ -1602,7 +1613,7 @@ int dunder_truth(Word w)
         return out.u == anyw::true_ ? 1 : 0;
     }
     if (dunder(w, "__len__", nullptr, 0, &out))
-        return any_truth(out) ? 1 : 0;
+        return len_of(out) != 0 ? 1 : 0;
     return -1;
 }
 
@@ -2301,7 +2312,7 @@ std::int64_t dyn_len(Word v)
         return dyn_len(fields_of(v.p)[0]);
     Word out;
     if (dunder(v, "__len__", nullptr, 0, &out))
-        return index_of(out);
+        return len_of(out);
     throw_text<TypeError>(std::string("object of type '") + any_type_name(v) + "' has no len()");
 }
 
@@ -4312,6 +4323,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             return r;
         return from_any(snakehead::dyn::pow_mod_any(to_any(x[0]), to_any(x[1]), to_any(x[2])));
     }
+    if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
+        const Word a = indexed(x[0]);
+        if (any_kind(a) != A_INT && any_kind(a) != A_BOOL) {
+            const std::string what(as_str(x[1]).view()), type(any_type_name(a));
+            throw_text<TypeError>(what + (what == "string" ? " indices must be integers, not '" + type + "'" : " indices must be integers or slices, not " + type));
+        }
+        return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Word a = indexed(x[0]);
         if (any_kind(a) != A_INT && any_kind(a) != A_BOOL)
@@ -4453,6 +4472,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
         snakehead::dyn::declined = true;
         return wi(0);
+    }
+    if (name == "float_result") {   // what a __float__ returns: (self, the value)
+        if (any_kind(x[1]) != A_FLOAT)
+            throw_text<TypeError>(std::string(any_type_name(x[0])) + ".__float__ returned non-float (type " + any_type_name(x[1]) + ")");
+        return x[1];
     }
     if (name == "unbound") {
         Word w;

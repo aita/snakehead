@@ -1,0 +1,5 @@
+told: noraise; noalloc
+order: noraise; noalloc
+main: may raise ValueError, OverflowError, MemoryError, IndexError; may allocate: line 17 allocates a list
+$init: may raise ValueError, OverflowError, MemoryError, IndexError; may allocate: line 37 calls main, which allocates a list (line 17)
+$start: may raise ValueError, OverflowError, MemoryError, IndexError; may allocate: line 37 calls $init, which calls main, which allocates a list (line 17)

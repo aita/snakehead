@@ -409,6 +409,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
+  | "snakehead::int_from_bytes" -> [ value_error ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]

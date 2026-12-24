@@ -614,9 +614,9 @@ module was the root.
 | `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
 | `urllib.parse` | `quote`, `unquote` and their forms, `urlencode`, `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urljoin`, `urldefrag`, `urlunsplit`, `urlunparse` | of str; `urlencode` takes a dict with values of one type among str, int, float, bool; a result is a `NamedTuple`, which does not compare equal to a plain tuple | a dict or a list of pairs in one parameter (a union of containers of a type variable) | `urlencode` of a list of pairs and `quote_via`; bytes URLs; the deprecated `split*` functions; `urllib.request` and the others |
 | `csv` | `reader`, `writer`, `DictReader`, `DictWriter`, `register_dialect`, `get_dialect`, `list_dialects`, `field_size_limit`, `Error` | some 1 to 3 times CPython's time (reading quoted fields 2.4x, `writerow` of each row 1.5x to 2.8x); a dialect is a name; `reader` has no `line_num`; a field is a str (no float or None by the quoting); `writer.writerows` takes lists of strs; `DictReader` has no `fieldnames`; a short row without `restval`, a long row (no `restkey`), and reading with `QUOTE_NONNUMERIC`, `QUOTE_STRINGS` or `QUOTE_NOTNULL` are `csv.Error` where CPython gives None, a list or floats; `DictWriter` takes values of one type among str, int, float, bool | `next()` of a class with `__next__`; a method returning a dict iterator beside dynamic code (C++) | `Sniffer`, `Dialect` classes to derive from |
-| `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `AddressValueError` | no `int()` of an address and no `__format__`; a result of `ip_address` (a union) is narrowed with `isinstance` before `==`, `+`, sorting or keying a dict | `int()` of a class with `__int__`; `==`, operators and dict keys of a union of classes | `IPv4Network`, `IPv6Network`, the interfaces, `ip_network`, `summarize_address_range`, `collapse_addresses` |
+| `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `AddressValueError` | no `int()` of an address and no `__format__`; a result of `ip_address` (a union) is narrowed with `isinstance` before `+` or sorting | operators of a union of classes (below) | `IPv4Network`, `IPv6Network`, the interfaces, `ip_network`, `summarize_address_range`, `collapse_addresses` |
 | `http` | `HTTPStatus`, `HTTPMethod`, their members, `phrase`, `description`, `is_success` and the other classes of codes (a `stdlib/` module) | an enum class is not a value (`list(HTTPStatus)`, `in`); in C++ `for s in HTTPStatus` does not build yet (see the compiler's gaps), the VM runs it | `http.client`, `http.server`, `http.cookies`, `http.cookiejar` (a program has no network) | |
-| `queue` | `Queue`, `LifoQueue`, `SimpleQueue`, `Empty`, `Full`, `ShutDown` (compiled programs; not the VM) | `LifoQueue` is no subclass of `Queue`; no class derives from one | a generic class bounded by a Protocol (below) | `PriorityQueue` (use `heapq` under a `Lock`) |
+| `queue` | `Queue`, `LifoQueue`, `SimpleQueue`, `Empty`, `Full`, `ShutDown` (compiled programs; not the VM) | `LifoQueue` is no subclass of `Queue`; no class derives from one | | `PriorityQueue` (use `heapq` under a `Lock`) |
 | `quopri` | `encodestring`, `decodestring` | of bytes | | `encode` and `decode` of files |
 | `logging` | `getLogger`, the levels, `debug` to `critical`, `exception`, `log`, `basicConfig`, `StreamHandler`, `NullHandler`, `Formatter`, `disable`, `addLevelName`, `getLevelName` | a format with other fields (`%(lineno)d`, `%(funcName)s`) is a ValueError; `extra=`, `stack_info=`, `stacklevel=` and file arguments are NotImplementedError; a logger's attributes are Anys to a typed caller; the "--- Logging error ---" report has no traceback | a typed list or dict of other than Anys as a message argument (`str()` it); the caller's line for a record | `FileHandler` and the other handlers, filters, `LoggerAdapter`, `logging.config`, `logging.handlers` |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
@@ -649,27 +649,16 @@ module was the root.
 
 Programs CPython runs and the compiler refuses, which narrow a module above.
 
-`int()` of a class with `__int__` (an address's number cannot be read: `ipaddress`):
-
-```python
-class A:
-    def __int__(self) -> int:
-        return 5
-
-
-print(int(A()))  # error: int() of a A is not supported yet
-```
-
-`==` and dict keys (and `+`) of a union of classes with an `__eq__`, as `ip_address()` gives
-(`isinstance` narrows it):
+`+` of a union of classes with an `__add__`, as `ip_address()` gives (`isinstance` narrows it; `==`, hashes and dict
+keys of such a union work where the classes share a base's `__eq__`):
 
 ```python
 class Base:
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, Base)
+    def __init__(self, n: int) -> None:
+        self.n = n
 
-    def __hash__(self) -> int:
-        return 1
+    def __add__(self, k: int) -> int:
+        return self.n + k
 
 
 class A(Base):
@@ -681,60 +670,10 @@ class B(Base):
 
 
 def make(n: int) -> A | B:
-    return A() if n else B()
+    return A(n) if n else B(n)
 
 
-print(make(0) == make(1))  # error: == on A | B is not supported yet
-print({make(0): 1})  # error: dict keys must be int, float, ..., or a union
-```
-
-`sorted()` of objects whose class inherits `__lt__` from a base:
-
-```python
-class Base:
-    def __init__(self, n: int) -> None:
-        self.n = n
-
-    def __lt__(self, other: "Base") -> bool:
-        return self.n < other.n
-
-
-class A(Base):
-    pass
-
-
-print(len(sorted([A(2), A(1)])))  # error: sorted() of a list[A] is not supported yet
-```
-
-`int.from_bytes()` (`to_bytes()` is there):
-
-```python
-print(int.from_bytes(b"\x01\x00", "big"))  # error: type[int] has no method from_bytes
-```
-
-A generic class of one module cannot be bounded by a Protocol in a program that imports it
-(`queue.PriorityQueue`):
-
-```python
-# heap.py
-import heapq
-
-from snakehead import Ordered
-
-
-class Heap[T: Ordered]:
-    def __init__(self) -> None:
-        self.items: list[T] = []
-
-    def put(self, x: T) -> None:
-        heapq.heappush(self.items, x)
-
-
-# main.py
-from heap import Heap
-
-h: Heap[int] = Heap()  # error: unknown type Ordered
-h.put(1)
+print(make(0) + 1)  # error: unsupported operand types A | B and int
 ```
 
 - `for e in E` over an enum of more than about 24 members does not build in C++ (the VM runs it):

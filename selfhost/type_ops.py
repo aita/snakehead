@@ -60,7 +60,7 @@ ANY = TAny()
 
 HASHABLE_KINDS = (
     "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its "
-    "identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+    "identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__"
 )
 
 
@@ -149,6 +149,21 @@ def eq_dispatches(c: Cls) -> bool:
     """Whether == on a dataclass's static type compares as CPython: no class below it has an __eq__ written there, which the
     generated one would not dispatch to."""
     return all(s is generic_of(c) or not writes(s, "__eq__") for s in subtree(c))
+
+
+def eq_family(c: Cls) -> Cls | None:
+    """The class at the top of c's bases with an __eq__ of its own, which takes an object of that class: what two objects of
+    classes below it are compared as, whichever each is of."""
+    g = generic_of(c)
+    if g.builtin or g.value or g.host or g.kind != "plain" or g.tparams:
+        return None
+    above = None if g.base is None else eq_family(g.base)
+    if above is not None:
+        return above
+    for m in g.methods:
+        if m.name == "__eq__" and len(m.params) == 1 and m.params[0].ty == TClass(g.index):
+            return g
+    return None
 
 
 def hashed_by_fields(c: Cls) -> bool:
@@ -670,12 +685,27 @@ class Types:
                 if is_kind(c, "named_tuple"):  # by its fields, as a tuple
                     return all(self.hashable_field(self.member_type(c, f.ty)) for f in generic_of(c).fields)
                 return find_method(c, "__hash__") is not None or identity_root(c) is not None or generic_of(c).dhash
-            case TUnion(ts):  # of plain values and of frozen dataclasses, each hashed by its fields
-                return all(self.by_fields(u) or is_plain(self.p, u) for u in ts)
+            case TUnion(ts):  # of plain values and of frozen dataclasses, each hashed by its fields; or of one family's classes
+                return all(self.by_fields(u) or is_plain(self.p, u) for u in ts) or self.of_family(ts)
             case TOptional(u):
                 return self.by_fields(u)
             case _:
                 return False
+
+    def of_family(self, ts: tuple[Ty, ...]) -> bool:
+        """Members that are all classes below one with an __eq__, each with a __hash__."""
+        family: Cls | None = None
+        for t in ts:
+            match t:
+                case TClass(i):
+                    c = self.cls(i)
+                    k = eq_family(c)
+                    if k is None or (family is not None and family is not k) or find_method(c, "__hash__") is None:
+                        return False
+                    family = k
+                case _:
+                    return False
+        return family is not None
 
     def by_fields(self, t: Ty) -> bool:
         match t:

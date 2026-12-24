@@ -972,5 +972,7 @@ Int write_output(Int which, const bytes& data);
 Int flush_output(Int which);
 // n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
+// int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
+SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
 
 }  // namespace snakehead

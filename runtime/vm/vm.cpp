@@ -1932,6 +1932,7 @@ const NativeEntry native_table[] = {
                 list_append(out, m);
         });
         *r = wp(out); NE},
+    {"int.from_bytes", NV(x) *r = wI(snakehead::int_from_bytes(bview(a[0]), as_str(a[1]), a[2].i != 0)); NE},
     {"int.to_bytes", NV(x) *r = wbytes(snakehead::int_to_bytes(iv(a[0]), iv(a[1]), as_str(a[2]), a[3].i != 0)); NE},
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},

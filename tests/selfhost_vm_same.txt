@@ -32,6 +32,7 @@ bigint_exception_args
 bigint_ranges_of_values
 bool_arithmetic
 bound_method_of_field
+boundimport
 builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
@@ -217,6 +218,7 @@ dynamic_item_equality
 dynamic_list_of_tuples
 dynamic_map_function_stops
 dynamic_object_identity
+dynamic_object_index
 dynamic_operator_order
 dynamic_properties
 dynamic_repr_cycles
@@ -224,6 +226,7 @@ dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
+dynamic_special_results
 dynamic_type_values
 dynamic_typed_place_keeps
 dyneq
@@ -408,6 +411,7 @@ globals
 hash_of_large
 hashes
 heap_figures
+heapq_objects_expression
 heapq_raising
 hidden_names
 hunt_accepts
@@ -455,6 +459,7 @@ int_divide_big
 int_eager
 int_eager_jobs
 int_float_overflow
+int_from_bytes
 int_huge_positions
 int_low_bits
 int_machine_ops
@@ -675,6 +680,7 @@ repos
 reraise_nothing
 reraise_uncaught
 reservednames
+round_default_overridden
 rtti
 runtime_called_raises
 runtime_calls_order
@@ -682,6 +688,7 @@ runtime_calls_ordered
 runtime_hunt
 selfmodules
 sepmain
+sequence_reflected_declined
 sequences
 set_aug_in_place
 set_constant_long
@@ -706,6 +713,7 @@ sort_key_fault
 sort_listsort
 sort_modified_empty
 sorted_set_kinds
+sorting_inherited
 sorting_objects
 special_methods
 special_methods_aug
@@ -844,6 +852,7 @@ union_classes
 union_containers_equal
 union_containers_narrowed
 union_containers_typed
+union_family_equal
 union_features
 union_fields
 union_many

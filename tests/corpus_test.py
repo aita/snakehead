@@ -281,6 +281,7 @@ PROGRAMS += [
     # a union of another module's classes, printed in both modules
     ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     ("genericoverloads", "tests/modules/genericoverloads/main.py", "tests/modules/genericoverloads/main.py", []),
+    ("boundimport", "tests/modules/boundimport/boundimport.py", "tests/modules/boundimport/boundimport.py", []),
     ("unionalias", "tests/modules/unionalias/main.py", "tests/modules/unionalias/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main

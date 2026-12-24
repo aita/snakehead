@@ -214,6 +214,7 @@ NATIVES = {
     "snakehead::sys_platform": "sys:$platform",
     "snakehead::request_collection": "vm.collect",
     "snakehead::exception_add_note": "exc.add_note",
+    "snakehead::int_from_bytes": "int.from_bytes",
     "snakehead::int_to_bytes": "int.to_bytes",
     "snakehead::int_bit_length": "int.bit_length",
     "enum_bit_count_": "bit_count",

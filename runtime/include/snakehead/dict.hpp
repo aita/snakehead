@@ -3219,12 +3219,14 @@ bool py_eq(const set<T>& a, const set<T>& b)
     return a.within(b);
 }
 
-// a union (a dataclass's field): the same member, holding equal values (the checker takes only
-// unions no value of one member of which equals a value of another)
+// a union (a dataclass's field): the same member, holding equal values, or two objects of one family's
+// classes (the checker takes only other unions no value of one member of which equals a value of another)
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 {
-    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+    if (a.index() != b.index())
+        return detail::of_family(a, b, [](auto* x, auto* y) { return py_eq(x, y); });
+    return std::visit([&](const auto& x) -> bool {
         using X = std::decay_t<decltype(x)>;
         if constexpr (std::is_same_v<X, std::monostate>)
             return true;

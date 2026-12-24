@@ -644,6 +644,8 @@ instead, converted at the call ("The host API and the project file").
   None or a union of some of the members; both convert to the union of all
   (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
   CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
+  Not so where the members are all classes below one with an `__eq__` (or None): they are compared as
+  objects of that class (`Types.union_family`, tests/cases/union_family_equal.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
@@ -655,6 +657,7 @@ instead, converted at the call ("The host API and the project file").
   `__hash__` and `__eq__` @dataclass generates) are dict keys and set elements, and so are tuples
   of them, `tuple[T, ...]` included. A frozen dataclass may hold such unions and tuples in its
   fields, itself among them (tests/cases/union_classes.py).
+  So are unions of classes below one with an `__eq__`, each with a `__hash__`.
   Members whose values compare equal across types (an int and a float, an IntEnum member and an
   int) are rejected: the runtime compares the member first.
 - A conditional expression whose branches have different types is a union where one is

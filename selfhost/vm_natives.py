@@ -194,6 +194,7 @@ NATIVES_KNOWN = {
     "hash_result": True,
     "id": True,
     "int.bit_length": True,
+    "int.from_bytes": True,
     "int.to_bytes": True,
     "int_base": True,
     "job.done": True,
