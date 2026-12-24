@@ -10,7 +10,7 @@ main: accepted with 6 opaque parts, raise set verified, frame placement verified
 $init: accepted, raise set verified, frame placement verified
 $start: accepted, raise set verified, frame placement verified
 Late.__init__: outside the slice (a subclass's __init__ that does not first call its base's)
-Refused.__init__: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+Refused.__init__: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
 by_subclass (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 by_other (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 turned (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
