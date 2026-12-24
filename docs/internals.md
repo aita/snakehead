@@ -206,7 +206,8 @@ python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relatio
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap
                                                     # (--no-bigint), and every certificate checked
-python tests/certificates.py FILE                   # a checker of what `snakehead check --certificates FILE` wrote (docs/design/relations.md, section 8)
+python tests/certificates.py --programs            # every check relations removed and every range they cut, in every corpus program, has its
+                                                    # certificate; FILE: a checker of what `snakehead check --certificates FILE` wrote (docs/design/relations.md, section 8)
 python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md

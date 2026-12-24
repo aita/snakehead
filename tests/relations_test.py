@@ -869,8 +869,8 @@ def with_threads(snakehead: Path) -> int:
 
 
 def tampered(snakehead: Path) -> int:
-    """The checker of the certificates refuses what it should: a proof of proven.py with one number changed, or a
-    line left out. (Another proof may still be right, as one with an unneeded hypothesis; these are not.)"""
+    """The checker of the certificates refuses what it should: a proof of proven.py with one number changed, a
+    line left out, or an answer whose proof is missing. (Another proof may still be right, as one with an unneeded hypothesis; these are not.)"""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp, "p.json")
 
@@ -930,6 +930,33 @@ def tampered(snakehead: Path) -> int:
             found: dict[str, Any] = next(x["rule"] for x in f["facts"] if x["rule"] is not None)
             return found
 
+        def unproven(change: Callable[[dict[str, Any]], None], file: str = "bisect") -> bool:
+            j = json.loads(texts[file])
+            change(j)
+            path.write_text(json.dumps(j), encoding="utf-8")
+            return any(r.startswith("UNPROVEN ") for r in certificates.check(path)[1])
+
+        def forget(j: dict[str, Any], *kinds: str) -> None:
+            answered = {a["node"] for a in j["answers"]}
+            for f in (f for m in j["modules"] for f in m["functions"]):
+                g = next((g for g in f["goals"] if g["k"] in kinds and g["node"] in answered), None)
+                if g is not None:
+                    f["goals"] = [h for h in f["goals"] if h["node"] != g["node"] or h["k"] != g["k"]]
+                    return
+
+        def widest(j: dict[str, Any]) -> dict[str, Any]:
+            found: dict[str, Any] = next(a for a in j["answers"] if a["k"] == "range" and a["hi"] is not None)
+            return found
+
+        answers: dict[str, Callable[[dict[str, Any]], None]] = {
+            "a removed check whose lower proof is missing": lambda j: forget(j, "index_low"),
+            "a removed check whose upper proof is missing": lambda j: forget(j, "index_high"),
+            "a removed check no proof names": lambda j: j["answers"][0].update(node=None),
+            "a range cut whose proof is missing": lambda j: forget(j, "high"),
+            "a range cut further than its proof": lambda j: widest(j).update(hi=str(int(widest(j)["hi"]) - 1)),
+            "a removed check of a function that is refused": lambda j: next(
+                f for m in j["modules"] for f in m["functions"] if f["name"] == "bisect").update(complete=False),
+        }
         rules: dict[str, Callable[[dict[str, Any]], None]] = {
             "a rule's bits another number": lambda f: rule(f).update(bits=7),
             "a rule without a proof": lambda f: rule(f)["proofs"].pop(),
@@ -938,12 +965,13 @@ def tampered(snakehead: Path) -> int:
         }
         missed = [what for what, change in cases.items() if not refused(change)]
         missed += [what for what, change in rules.items() if not refused(change, "pearson")]
+        missed += [what for what, change in answers.items() if not unproven(change)]
         missed += [] if refused(loose, "met") else ["a join's atom with another lower bound"]
         missed += [] if not refused(lambda f: None, "pearson") else ["the document of bits.py as it was written"]
         missed += [] if not refused(lambda f: None) else ["the document as it was written"]
     for what in missed:
         print(f"FAIL the checker of certificates: {what}")
-    count = len(cases) + len(rules) + 3
+    count = len(cases) + len(rules) + len(answers) + 3
     print(f"{count - len(missed)} of {count} documents judged right by the checker of certificates")
     return len(missed)
 

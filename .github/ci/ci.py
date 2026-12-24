@@ -108,6 +108,8 @@ JOBS = [
         *(py(f"tests/{t}.py") for t in (
             "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
+        # every check relations removed and every range they cut has its certificate, checked outside the compiler
+        py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
     ]),

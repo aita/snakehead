@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 13**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 15**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -60,8 +60,10 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
+- Versions 9 and 10 were never written: their numbers were taken on branches that joined as version 11.
+- Version 11: `unchecked` of a host container's `__getitem__`.
 - Version 12: `ffi`; the type `array`.
-- Version 13: the document has `host_threads`.
+- Version 15: the document has `host_threads`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -73,7 +75,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `13` |
+| `version` | `15` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |

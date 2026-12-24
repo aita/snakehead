@@ -32,7 +32,14 @@ type rule = { op : string; bits : int; value : L.term; operands : L.term list; p
 (* a fact, where it was found, and the meet that kept it or the rule that gave it *)
 type found = { t : L.term; place : place; by_meet : int option; by_rule : rule option }
 
-type goal = { gkind : string; gat : place; text : string; used : unit -> bool; proof : proof }
+(* what a goal answers: the operation's number (Relations.node), and for a constant bound the term and the bound *)
+type about = { node : int; bound : (L.term * int) option }
+
+type goal = { gkind : string; gat : place; text : string; used : unit -> bool; about : about option; proof : proof }
+
+(* What the back ends go by: an operation whose check is gone, or whose range is cut to [lo] and [hi]. Read from
+   the answers themselves and not from the proofs, so that one without a proof is seen. *)
+type answer = { akind : string; anode : int option; aat : place; alo : int option; ahi : int option }
 
 type atom = { name : string; lo : int option; hi : int option; defs : L.term list }
 
@@ -100,7 +107,7 @@ let func b (f : func) =
     Option.iter term p.goal;
     Array.iter term p.cert.hyps;
     List.iter (function Fact i -> fact i | Low a | High a | Def (a, _) -> atom a | Goal -> ()) p.why in
-  List.iter (fun g -> proof g.proof) f.goals;
+  List.iter (fun g -> proof g.proof; Option.iter (fun a -> Option.iter (fun (t, _) -> term t) a.bound) g.about) f.goals;
   List.iter (fun m ->
       List.iter (fun (a, vs) -> atom a; List.iter term vs) m.atoms;
       List.iter (Option.iter proof) m.unreached;
@@ -151,13 +158,16 @@ let func b (f : func) =
            b meets);
       ("goals", fun b -> rows (fun b g ->
            obj b [ ("k", fun b -> string b g.gkind); ("at", fun b -> place b g.gat); ("text", fun b -> string b g.text);
-                   ("used", fun b -> Buffer.add_string b (string_of_bool (g.used ()))); ("proof", fun b -> proof b g.proof) ]) b (List.rev f.goals)) ]
+                   ("used", fun b -> Buffer.add_string b (string_of_bool (g.used ())));
+                   ("node", fun b -> opt int b (Option.map (fun a -> a.node) g.about));
+                   ("of", fun b -> opt term b (Option.map fst (Option.bind g.about (fun a -> a.bound))));
+                   ("value", fun b -> opt number b (Option.map snd (Option.bind g.about (fun a -> a.bound)))); ("proof", fun b -> proof b g.proof) ]) b (List.rev f.goals)) ]
 
 (* The document: each module's functions that have a proof, in the order they were walked. *)
-let write path (modules : (string * string) list) =
+let write path ~(answers : answer list) (modules : (string * string) list) =
   let b = Buffer.create 65536 in
   let of_module m = List.rev (List.filter_map (fun (k, f) -> if k = m && (f.goals <> [] || f.meets <> []) then Some f else None) !funcs) in
-  Buffer.add_string b "{\"format\": \"snakehead-relations\", \"version\": 2, \"modules\": ";
+  Buffer.add_string b "{\"format\": \"snakehead-relations\", \"version\": 3, \"modules\": ";
   list ~sep:",\n" (fun b (m, source) ->
       Buffer.add_string b "\n {\"module\": ";
       string b m;
@@ -166,5 +176,9 @@ let write path (modules : (string * string) list) =
       Buffer.add_string b ", \"functions\": ";
       list ~sep:",\n  " func b (of_module m);
       Buffer.add_char b '}') b modules;
+  Buffer.add_string b ",\n\"answers\": ";
+  list ~sep:",\n " (fun b a ->
+      obj b [ ("k", fun b -> string b a.akind); ("node", fun b -> opt int b a.anode); ("at", fun b -> place b a.aat);
+              ("lo", fun b -> opt number b a.alo); ("hi", fun b -> opt number b a.ahi) ]) b answers;
   Buffer.add_string b "}\n";
   Out_channel.with_open_bin path (fun ch -> Buffer.output_buffer ch b)

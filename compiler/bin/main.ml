@@ -460,7 +460,6 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Semantic.Relations.report m)) p.modules;
-      Option.iter (fun f -> Semantic.Certificates.write f (List.map (fun (m : Hir.module_) -> (m.mod_name, m.file)) p.modules)) !Semantic.Certificates.file;
       if o.ranges then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
@@ -476,6 +475,12 @@ let () =
             | [] -> ()
             | ls -> if several then print_endline ("[" ^ m.file ^ "]"); List.iter print_endline ls) p.modules
       end;
+      Option.iter (fun f ->
+          (* of the code that is compiled: after the rewrites of the HIR, and with every int's range asked *)
+          if not o.opts then ignore (Opt.run p);
+          List.iter (fun m -> ignore (Semantic.Ranges.report m)) p.modules;
+          Semantic.Certificates.write f ~answers:(Semantic.Relations.relied_on ()) (List.map (fun (m : Hir.module_) -> (m.mod_name, m.file)) p.modules))
+        !Semantic.Certificates.file;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in

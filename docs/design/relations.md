@@ -291,7 +291,9 @@ So what the compiler hands over for a function is: the kept facts at each join a
 them and each goal its certificate. `snakehead check --certificates FILE` writes it ("The document", below);
 a check without it keeps none of this and takes no longer.
 
-What it does not cover: that the lowering writes `unchecked` only where the goal was proven.
+What it does not cover: that the lowering writes `unchecked` only where the goal was proven. `--assert-ranges` checks
+that where the program runs (`tests/corpus_test.py --assert-ranges`; `tests/runtime/proven_checks.cpp`: that a wrong
+proof stops there).
 
 **Until then the proofs do not cover the relations.** `snakehead-formal` does not read these certificates yet, so its
 checks take the program as it is analysed without relations: the raise sets and the ranges they verify are the wider ones, not those a build uses. An index, a division or a range that only relations prove is
@@ -354,7 +356,7 @@ check c = true    -> ~ (forall h, In h (hyps c) -> 0 <= eval v h)
 The second follows from the first; and with the hypotheses facts that hold and `-g - 1`, it gives `0 <= g`.
 ### The document
 
-`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 2, "modules": [...]}`, a
+`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 3, "modules": [...], "answers": [...]}`, a
 module being `{"module", "file", "functions"}`. A change of what a document may hold is a new version. A function is
 
 | Key | Value |
@@ -364,7 +366,18 @@ module being `{"module", "file", "functions"}`. A change of what a document may 
 | `atoms` | `{name, lo, hi, defs}`, numbered by their place: the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
 | `facts` | `{t, at, meet, rule}`, numbered by their place, older ones first: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it; `rule`: below, or `null` |
 | `meets` | the joins and loops, below |
-| `goals` | `{k, at, text, used, proof}`: `k` is `index`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
+| `goals` | `{k, at, text, used, node, of, value, proof}`: `k` is `index_low`, `index_high`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
+
+`node` is the number of the operation the goal is about, by which an answer names it (`null`: a `side`, or a bound
+nothing goes by); for a constant bound `of` is the term and `value` the bound: the goal is `of - value` or
+`value - of`. (Version 3 added these three and the answers.)
+
+**The answers** are what the compiled code goes by: `{k, node, at, lo, hi}`, `k` being `inside` (an index read without a
+check), `wraps` (one that cannot raise), `nonzero`, `count`, `nonempty`, or `range`, whose `lo` and `hi` are the bounds
+a range was cut by. They are read from the answers the back ends ask, of the program after the rewrites of the
+HIR ([hir-opt.md](hir-opt.md)), and not from the proofs: a checker refuses an answer that has no proof of each of
+its parts in a function it accepts. `python tests/certificates.py --programs` does so for every program of the corpus test
+and prints how many there are; CI runs it at every push.
 
 **A proof** is a certificate with two keys more: `goal`, the term proven not negative (`null`: that the facts cannot
 all hold), and `why`, one entry for each hypothesis: `["fact", n]`, `["lo", a]` (`a - lo`), `["hi", a]` (`hi - a`),

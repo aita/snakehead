@@ -131,6 +131,19 @@ let filled : bool Phys.t = Phys.create 64   (* by the receiver of pop() *)
 let expr_bounds : (int option * int option) Phys.t = Phys.create 256
 let aug_bounds : (int, (int option * int option) * (int option * int option)) Hashtbl.t = Hashtbl.create 64
 
+(* The expressions whose range Ranges cut by their bounds above, and the augmented assignments: of the
+   local's old value, and of the result *)
+let narrowed : unit Phys.t = Phys.create 64
+let narrowed_aug : (int * [ `Old | `New ], unit) Hashtbl.t = Hashtbl.create 64
+
+(* For --certificates: a number for each operation answered, by which its proofs name it. Lifetime: one
+   program (program), as the tables above. *)
+let nodes : int Phys.t = Phys.create 64
+let nodes_aug : (int * [ `Old | `New ], int) Hashtbl.t = Hashtbl.create 64
+let next_node () = Phys.length nodes + Hashtbl.length nodes_aug
+let node (x : expr) = match Phys.find_opt nodes x with Some n -> n | None -> let n = next_node () in Phys.replace nodes x n; n
+let node_aug k = match Hashtbl.find_opt nodes_aug k with Some n -> n | None -> let n = next_node () in Hashtbl.replace nodes_aug k n; n
+
 (* one proof, for --relations: whether its answer stands (an operation asked about twice keeps
    the weaker one), its line, the function, the goal, the facts used, the factors *)
 type proof = { still : unit -> bool; pline : int; pcol : int; pfunc : string; pgoal : string; pfacts : string list; psteps : L.step list }
@@ -375,10 +388,10 @@ let explained fn (log : C.func) (st : state) ?goal (cert : L.cert) : C.proof opt
   if List.mem None whys then begin log.complete <- false; None end
   else Some { goal; cert; why = List.map Option.get whys }
 
-let log_goal fn (st : state) ?(used = fun () -> true) ?at kind text (goal : L.term) (cert : L.cert) =
+let log_goal fn (st : state) ?(used = fun () -> true) ?about ?at kind text (goal : L.term) (cert : L.cert) =
   Option.iter (fun (log : C.func) ->
       Option.iter (fun proof ->
-          log.goals <- { gkind = kind; gat = place (Option.value at ~default:fn.at); text; used; proof } :: log.goals)
+          log.goals <- { gkind = kind; gat = place (Option.value at ~default:fn.at); text; used; about; proof } :: log.goals)
         (explained fn log st ~goal cert)) (logged fn)
 
 (* What is proven again for the log takes nothing from the function's additions. *)
@@ -404,32 +417,33 @@ let holds ?wide fn st goal =
     | None -> false)
 
 (* the constant bounds of a term at [st]; L.Impossible where [st] cannot be *)
-let rec bounds_at fn st (t : L.term) : int option * int option =
+let rec bounds_at ?node fn st (t : L.term) : int option * int option =
   match (least fn t, greatest fn t) with
-  | (Some _, Some _) as r -> log_bounds fn st t r (None, None); r
+  | (Some _, Some _) as r -> log_bounds ?node fn st t r (None, None); r
   | lo, hi ->
-    if !L.spent > !budget then begin log_bounds fn st t (lo, hi) (None, None); (lo, hi) end
+    if !L.spent > !budget then begin log_bounds ?node fn st t (lo, hi) (None, None); (lo, hi) end
     else
       (* each way round on its own: the facts that bound a value above are not those below *)
       let up = if hi = None then L.bound ~low:false (hypotheses fn st ~wide:true [ t ]) t else None in
       let down = if lo = None then L.bound ~low:true (hypotheses fn st ~wide:true [ L.neg t ]) t else None in
       let either (own : int option) (b : L.bound option) = match b with Some b -> Some b.at | None -> own in
       let r = (either lo down, either hi up) in
-      log_bounds fn st t r (down, up);
+      log_bounds ?node fn st t r (down, up);
       r
 
 (* the bounds [bounds_at] found, each a goal: by its atoms' own bounds, or as the elimination has it *)
-and log_bounds fn st t (lo, hi) (down, up) =
+and log_bounds ?node fn st t (lo, hi) (down, up) =
   Option.iter (fun log ->
       let one low kind at (by : L.bound option) =
         let proof = match by with
           | Some b -> let goal, c = L.settled ~low t b in explained fn log st ~goal c
           | None -> again ~wide:true fn log st (fun () -> L.past ~low t at) in
-        Option.iter (fun proof -> log.C.goals <- { gkind = kind; gat = place fn.at; text = ""; used = (fun () -> true); proof } :: log.goals) proof in
+        Option.iter (fun proof -> log.C.goals <- { gkind = kind; gat = place fn.at; text = ""; used = (fun () -> true);
+                                                                about = Option.map (fun n -> { C.node = n; bound = Some (t, at) }) node; proof } :: log.goals) proof in
       Option.iter (fun b -> one true "low" b down) lo;
       Option.iter (fun b -> one false "high" b up) hi) (logged fn)
 
-let bounds fn st t = try bounds_at fn st t with L.Impossible -> (None, None)
+let bounds ?node fn st t = try bounds_at ?node fn st t with L.Impossible -> (None, None)
 
 (* [st] and the fact t >= 0; None where t is a constant below 0: the state cannot be *)
 let assume fn (st : state) (t : unit -> L.term) : state option =
@@ -911,7 +925,7 @@ let ask fn table kind (x : expr) goal (cert : (L.term * L.cert) option) =
   let still () = Phys.find_opt table x = Some true in
   Option.iter (fun (g, c) ->
       note_proof fn ~still x.loc goal c;
-      log_goal fn fn.cur ~used:still ~at:x.loc kind goal g c) cert
+      log_goal fn fn.cur ~used:still ~about:{ C.node = node x; bound = None } ~at:x.loc kind goal g c) cert
 
 let weaker a b = match (a, b) with Kept _, _ -> a | _, Kept _ -> b | Safe, _ | _, Safe -> Safe | Inside, Inside -> Inside
 
@@ -931,20 +945,20 @@ let ask_index fn (l : expr) (i : expr) (o : int) (t : L.term) =
     let below = q past in
     let had = Phys.find_opt indexes l in
     let still () = match Phys.find_opt indexes l with Some (Kept _) -> false | _ -> true in
-    let note_proof goal (g, c) =
+    let note_proof side goal (g, c) =
       if had = None then note_proof fn ~still i.loc goal c;
-      log_goal fn fn.cur ~used:still ~at:i.loc "index" goal g c in
+      log_goal fn fn.cur ~used:still ~about:{ C.node = node l; bound = None } ~at:i.loc side goal g c in
     let v =
       match (q (fun () -> t), below) with
       | Some c, Some d ->
-        note_proof (Printf.sprintf "0 <= %s" name) c;
-        note_proof (Printf.sprintf "%s < len(%s)" name xs) d;
+        note_proof "index_low" (Printf.sprintf "0 <= %s" name) c;
+        note_proof "index_high" (Printf.sprintf "%s < len(%s)" name xs) d;
         Inside
       | None, Some d -> (
         match q wraps with
         | Some c ->
-          note_proof (Printf.sprintf "-len(%s) <= %s" xs name) c;
-          note_proof (Printf.sprintf "%s < len(%s)" name xs) d;
+          note_proof "index_low" (Printf.sprintf "-len(%s) <= %s" xs name) c;
+          note_proof "index_high" (Printf.sprintf "%s < len(%s)" name xs) d;
           Safe
         | None when L.is_const t -> Kept (Printf.sprintf "`len(%s) >= %d` is not proven%s" xs (-t.k) (why_len fn len))
         | None -> Kept (Printf.sprintf "`%s >= 0` is not proven" name))
@@ -961,7 +975,7 @@ let ask_index fn (l : expr) (i : expr) (o : int) (t : L.term) =
 let note_bounds fn (x : expr) (v : value) =
   match v with
   | Num t when fn.record && !Syntax.Int_mode.bigint && x.ty = TInt && not (L.is_const t) ->
-    let lo, hi = bounds fn fn.cur t in
+    let lo, hi = bounds ~node:(node x) fn fn.cur t in
     let hull f a b = match (a, b) with Some a, Some b -> Some (f a b) | _ -> None in
     Phys.replace expr_bounds x (match Phys.find_opt expr_bounds x with
         | Some (l, h) -> (hull min l lo, hull max h hi)
@@ -1509,9 +1523,12 @@ and stmt fn (s : stmt) =
       let r = result fn v.vty ~name:v.vname ~smaller:(shrinks op b) (fun () -> arith fn op a b) in
       (match r with
        | Num t when fn.record && !Syntax.Int_mode.bigint && v.vty = TInt ->
-         let one t = if L.is_const t then (Some t.L.k, Some t.k) else bounds fn fn.cur t in
+         let one k t =
+           let node = node_aug (s.id, k) in
+           if L.is_const t then begin let r = (Some t.L.k, Some t.k) in log_bounds ~node fn fn.cur t r (None, None); r end
+           else bounds ~node fn fn.cur t in
          let hull (l, h) (l', h') = ((match (l, l') with Some a, Some b -> Some (min a b) | _ -> None), match (h, h') with Some a, Some b -> Some (max a b) | _ -> None) in
-         let n = (one a, one t) in
+         let n = (one `Old a, one `New t) in
          Hashtbl.replace aug_bounds s.id (match Hashtbl.find_opt aug_bounds s.id with Some (p, q) -> (hull p (fst n), hull q (snd n)) | None -> n)
        | _ -> ());
       bind fn v r
@@ -2263,6 +2280,10 @@ let program ~(text : string -> loc -> string) (p : program) =
   Phys.reset filled;
   Phys.reset expr_bounds;
   Hashtbl.reset aug_bounds;
+  Phys.reset narrowed;
+  Hashtbl.reset narrowed_aug;
+  Phys.reset nodes;
+  Hashtbl.reset nodes_aug;
   proofs := [];
   C.funcs := [];
   alone := not (!host_threads || !Syntax.Threads.on || starts_threads p);
@@ -2293,6 +2314,23 @@ let program ~(text : string -> loc -> string) (p : program) =
       | Some f when not (List.exists (function IFunc g -> g == f | _ -> false) m.items) -> func f.name f
       | _ -> ()) p.modules
   end
+
+(* What the back ends go by, from the tables they ask, for --certificates: every check that is gone, and every range cut *)
+let relied_on () : C.answer list =
+  let out = ref [] in
+  let add ?(lo = None) ?(hi = None) akind (x : expr) =
+    out := { C.akind; anode = Phys.find_opt nodes x; aat = place x.loc; alo = lo; ahi = hi } :: !out in
+  Phys.iter (fun x v -> match v with Inside -> add "inside" x | Safe -> add "wraps" x | Kept _ -> ()) indexes;
+  (* (a constant's needs no relation) *)
+  List.iter (fun (kind, table) -> Phys.iter (fun x yes -> if yes && Types.const_value x = None then add kind x) table)
+    [ ("nonzero", nonzeros); ("count", counts); ("nonempty", filled) ];
+  Phys.iter (fun x () -> match Phys.find_opt expr_bounds x with Some (lo, hi) -> add ~lo ~hi "range" x | None -> ()) narrowed;
+  Hashtbl.iter (fun ((id, which) as k) () ->
+      Option.iter (fun (old, new_) ->
+          let lo, hi = match which with `Old -> old | `New -> new_ in
+          out := { C.akind = "range"; anode = Hashtbl.find_opt nodes_aug k; aat = { line = 0; col = 0 }; alo = lo; ahi = hi } :: !out)
+        (Hashtbl.find_opt aug_bounds id)) narrowed_aug;
+  List.sort compare !out
 
 (* -- snakehead check --relations ---------------------------------------------------------------------------------------- *)
 

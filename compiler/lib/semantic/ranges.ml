@@ -459,12 +459,22 @@ let cut_related (lo, hi) (r : range) =
   let lo = match lo with Some n -> bmax r.lo (fin_i n) | None -> r.lo and hi = match hi with Some n -> bmin r.hi (fin_i n) | None -> r.hi in
   if bcmp lo hi > 0 then r else { lo; hi; why = (match (lo, hi) with Fin _, Fin _ -> None | _ -> r.why) }
 
+(* the same for an augmented assignment [s]: its local's old value or its result *)
+let cut_aug (s : stmt) which (r : range) =
+  match Hashtbl.find_opt Relations.aug_bounds s.id with
+  | None -> r
+  | Some (old, new_) ->
+    let cut = cut_related (match which with `Old -> old | `New -> new_) r in
+    if bcmp cut.lo r.lo <> 0 || bcmp cut.hi r.hi <> 0 then Hashtbl.replace Relations.narrowed_aug (s.id, which) ();
+    cut
+
 let related st (x : expr) (i : info) =
   match Relations.Phys.find_opt Relations.expr_bounds x with
   | Some b when x.ty = TInt ->
     let r = cut_related b i.range in
     if bcmp r.lo i.range.lo = 0 && bcmp r.hi i.range.hi = 0 then i
     else begin
+      Relations.Phys.replace Relations.narrowed x ();
       let held = match x.e with
         | Arith _ | Neg _ -> width r
         | _ -> if i.held = Tagged then Tagged else width r in
@@ -729,9 +739,9 @@ and walk_stmt_ st facts (s : stmt) : fact list =
     let ie = ev st facts e in
     if Hashtbl.mem st.locals v.vid then begin
       let iv = read { st with report = false } facts { e = Local v; ty = v.vty; loc = s.sloc } v in
-      let iv = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (b, _) -> { iv with range = cut_related b iv.range } | None -> iv in
+      let iv = { iv with range = cut_aug s `Old iv.range } in
       let r = binop op iv.range ie.range ~exponent:(if op = A.Pow then const_exponent e else None) in
-      let r = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (_, b) -> cut_related b r | None -> r in
+      let r = cut_aug s `New r in
       let count = count_of st v in
       let bvars = List.concat_map (fun f -> f.fbvars) st.frames in
       define st facts v s (Aug (op, ie.range, count)) r true ((v.vid :: locals_in e) @ bvars);
@@ -753,7 +763,7 @@ and walk_stmt_ st facts (s : stmt) : fact list =
       let iv = read { st with report = false } facts { e = Local v; ty = v.vty; loc = s.sloc } v in
       if st.report then begin
         let r = binop op iv.range ie.range ~exponent:None in
-        let r = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (_, b) -> cut_related b r | None -> r in
+        let r = cut_aug s `New r in
         Hashtbl.replace st.augs s.id (s, { range = r; held = Tagged })
       end
     end;

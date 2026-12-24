@@ -2,20 +2,32 @@
 """A checker of the proofs `snakehead check --certificates FILE` writes (docs/design/relations.md, section 8).
 
     python tests/certificates.py FILE
+    python tests/certificates.py --programs [--snakehead PATH] [--shard K/N] [-j N]
 
 It shares nothing with the compiler: it computes each certificate again over Python's integers and looks at
 what the certificate starts from, which is a fact of the function, an atom's bound or definition, or the
 negated goal; and it derives what a join or a loop had to prove on each edge from the fact it keeps.
 tests/relations_test.py runs it on the tests' programs and on random ones. What it cannot see is whether a
 fact holds at the place that uses it: the document says where it was found, not for how long it holds.
+
+The document lists besides what the compiled code goes by: each check that is gone and each range that relations
+cut, read from the compiler's answers and not from its proofs. One without a proof that holds is refused (UNPROVEN).
+--programs does this for every program of the corpus test and prints how many there are; it is what CI runs.
 """
 from __future__ import annotations
 
+import argparse
+import concurrent.futures
 import json
+import os
+import subprocess
 import sys
+import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parent.parent
 Term = tuple[int, dict[int, int]]
 
 
@@ -82,9 +94,18 @@ class Function:
         proven = {(i, k["fact"]) for i, m in enumerate(j["meets"]) for k in m["facts"]}
         for i, f in enumerate(j["facts"]):
             need(f["meet"] is None or (f["meet"], i) in proven, "a fact its meet does not prove")
+        # what is proven of each operation: (its number, what) and the constant bounds
+        self.proven: dict[tuple[int, str], list[int]] = {}
         for g in j["goals"]:
             need(g["proof"]["goal"] is not None, "a goal without its term")
-            self.proof(g["proof"])
+            goal = self.proof(g["proof"])
+            if g["node"] is None:
+                continue
+            value = 0
+            if g["k"] in ("low", "high"):
+                value, of = int(g["value"]), term(g["of"], n)
+                need(goal == (plus(of, (value, {}), -1) if g["k"] == "low" else plus((value, {}), of, -1)), "a bound's goal")
+            self.proven.setdefault((g["node"], g["k"]), []).append(value)
 
     def proof(self, p: Any) -> Term | None:
         """The goal of a proof that holds; None: of one that its place is not reached."""
@@ -159,25 +180,98 @@ class Function:
                 need(self.proof(p) == there, "the kept fact with the edge's values")
 
 
-def check(path: Path) -> tuple[int, list[str], list[str]]:
-    """How many proofs hold, what is refused, and the functions whose document says it is not complete."""
+KINDS = {"inside": ("index_low", "index_high"), "wraps": ("index_low", "index_high"), "nonzero": ("nonzero",), "count": ("count",),
+         "nonempty": ("nonempty",)}
+
+
+def unproven(answer: Any, proven: dict[tuple[int, str], list[int]]) -> str | None:
+    """What of an answer has no proof that holds."""
+    node, kind = answer["node"], answer["k"]
+    if node is None:
+        return "no proof names it"
+    if kind == "range":
+        if answer["lo"] is None and answer["hi"] is None:
+            return "a range cut by no bound"
+        low, high = proven.get((node, "low"), []), proven.get((node, "high"), [])
+        if answer["lo"] is not None and (not low or min(low) != int(answer["lo"])):
+            return "its lower bound"
+        if answer["hi"] is not None and (not high or max(high) != int(answer["hi"])):
+            return "its upper bound"
+        return None
+    return next((k for k in KINDS[kind] if (node, k) not in proven), None)
+
+
+def check(path: Path, count: Counter[str] | None = None) -> tuple[int, list[str], list[str]]:
+    """How many proofs hold, what is refused, and the functions whose document says it is not complete. [count]: gets
+    how many answers there are of each kind."""
     j = json.loads(path.read_text(encoding="utf-8"))
-    if j.get("format") != "snakehead-relations" or j.get("version") != 2:
-        return 0, ["not the relations' format, version 2"], []
+    if j.get("format") != "snakehead-relations" or j.get("version") != 3:
+        return 0, ["not the relations' format, version 3"], []
     held, refused, partial = 0, list[str](), list[str]()
+    proven: dict[tuple[int, str], list[int]] = {}
     for m in j["modules"]:
         for f in m["functions"]:
             if f["complete"] is not True:
                 partial.append(f"{m['module']}.{f['name']}")
                 continue
             try:
-                held += Function(f).count
+                function = Function(f)
+                held += function.count
+                for k, values in function.proven.items():
+                    proven.setdefault(k, []).extend(values)
             except (Refused, KeyError, IndexError, TypeError, ValueError) as e:
                 refused.append(f"{m['module']}.{f['name']}: {type(e).__name__}: {e}")
+    for a in j["answers"]:
+        if count is not None:
+            count[a["k"]] += 1
+        why = unproven(a, proven)
+        if why is not None:
+            refused.append(f"UNPROVEN {a['k']} at {a['at'][0]}:{a['at'][1]}: {why}")
     return held, refused, partial
 
 
+def programs(argv: list[str]) -> int:
+    """Every program of the corpus test: its proofs hold, and every answer has one."""
+    import corpus_test
+    import shard
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--programs", action="store_true")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
+    shard.add_option(ap)
+    args = ap.parse_args(argv)
+
+    def one(source: str) -> tuple[int, list[str], Counter[str]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "p.json")
+            r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / source)],
+                               capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
+            if r.returncode != 0:
+                return 0, [f"snakehead check: exit {r.returncode}: {r.stderr[-500:]}"], Counter()
+            count = Counter[str]()
+            held, refused, partial = check(path, count)
+            return held, refused + ["NOT COMPLETE " + p for p in partial], count
+
+    sources = args.shard.of(sorted({source for _, _, source, _ in corpus_test.PROGRAMS}))
+    total, held, failed = Counter[str](), 0, 0
+    with concurrent.futures.ThreadPoolExecutor(args.j) as pool:
+        for source, (n, wrong, count) in zip(sources, pool.map(one, sources)):
+            held += n
+            total += count
+            if wrong:
+                failed += 1
+                print(f"FAIL {source}\n    " + "\n    ".join(wrong[:10]))
+    checks = total["inside"] + total["wraps"] + total["nonzero"] + total["count"] + total["nonempty"]
+    print(f"{len(sources)} programs, {failed} failed: {held} proofs hold")
+    print(f"by relations: {checks} checks removed ({total['inside'] + total['wraps']} of an index, {total['nonzero']} of a divisor, "
+          f"{total['count']} of a shift's count, {total['nonempty']} of a pop()), {total['range']} ranges narrowed; {'each' if not failed else 'NOT each'} with its certificate")
+    return 1 if failed else 0
+
+
 def main() -> int:
+    if "--programs" in sys.argv:
+        return programs(sys.argv[1:])
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
