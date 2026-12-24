@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "recursion_leaf.py"
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::recursion_leaf::main, argc, argv, &snk_module_, 190);
+    return snakehead::run_main(snk::recursion_leaf::main, argc, argv, &snk_module_, 258);
 }

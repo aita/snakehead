@@ -6,14 +6,16 @@ Point.put: may raise IndexError; may allocate: line 31 makes an int that has no 
 Point.__eq__: noraise; noalloc
 turned: noraise; noalloc
 fall: may raise OverflowError; may allocate: line 84 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-bottom: may raise OverflowError; may allocate: line 94 calls fall, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-fresh: noraise; may allocate: line 100 allocates a list
-pair: noraise; may allocate: line 110 allocates a Point object (it escapes: returned at line 110)
-made: noraise; may allocate: line 106 calls fresh, which allocates a list (line 100)
+wide: may raise ZeroDivisionError, ValueError; may allocate: line 93 makes an int that has no range (its exponent is not a constant), which may be a big int, which allocates
+ended: may raise ZeroDivisionError, ValueError; may allocate: line 153 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+bottom: may raise OverflowError; may allocate: line 162 calls fall, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+fresh: noraise; may allocate: line 168 allocates a list
+pair: noraise; may allocate: line 178 allocates a Point object (it escapes: returned at line 178)
+made: noraise; may allocate: line 174 calls fresh, which allocates a list (line 168)
 Text.__str__: noraise; noalloc
-Shown.__repr__: noraise; may allocate: line 124 allocates a str
-deepest: may raise IndexError; may allocate: line 131 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-many_leaves: noraise; may allocate: line 156 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-at_the_limit: may raise ValueError; may allocate: line 163 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
-main: may raise IndexError, ValueError, OverflowError; may allocate: line 170 calls deepest, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-lambda (line 143): noraise; noalloc
+Shown.__repr__: noraise; may allocate: line 192 allocates a str
+deepest: may raise IndexError; may allocate: line 199 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+many_leaves: noraise; may allocate: line 224 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+at_the_limit: may raise ValueError; may allocate: line 231 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 238 calls deepest, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+lambda (line 211): noraise; noalloc

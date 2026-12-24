@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file recursion_leaf.cppm recursion_leaf.py
-0 190 main()
+0 258 main()
 25 22 class Point:
 48 38 class Row:
 64 50 class Block:
 81 62 class Large:
-97 104 class Made:
-110 117 class Text:
-121 122 class Shown(Text):
-161 143 f: Callable[[int], int] = lambda v: v
+97 172 class Made:
+110 185 class Text:
+121 190 class Shown(Text):
+169 211 f: Callable[[int], int] = lambda v: v
 file recursion_leaf.impl.cpp recursion_leaf.py
-0 190 main()
+0 258 main()
 28 26 def total(self) -> int:
 30 27 return self.x + self.y
 34 29 def put(self, xs: list[int], i: int) -> None:
@@ -19,11 +19,11 @@ file recursion_leaf.impl.cpp recursion_leaf.py
 f 35 39 29 put
 42 33 def __eq__(self, other: object) -> bool:
 44 34 return isinstance(other, Point) and self.x == other.x
-126 118 def __str__(self) -> str:
-128 119 return "text"
-141 123 def __repr__(self) -> str:
-148 124 return "shown " + str(inner(3))
-f 142 149 123 __repr__
+126 186 def __str__(self) -> str:
+128 187 return "text"
+141 191 def __repr__(self) -> str:
+148 192 return "shown " + str(inner(3))
+f 142 149 191 __repr__
 165 9 def leaf(n: int) -> int:
 167 10 return n * 2 + 1
 171 13 def inner(n: int) -> int:
@@ -43,85 +43,263 @@ f 188 194 74 turned
 215 86 t = turned(x).a.a.a
 219 87 return fall(n, p, x) + s + t
 f 199 222 80 fall
-225 90 def bottom() -> str:
-235 91 r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
-236 92 b = Block(r, r, r, r, r, r, r, r)
-238 93 try:
-242 94 return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
-l 239 249
-251 96 return type(e).__name__
-l 250 254
-255 93 try:
-f 226 257 90 bottom
-260 99 def fresh() -> list[int]:
-265 100 return [inner(1)]
-f 261 266 99 fresh
-269 109 def pair(n: int) -> Point:
-273 110 return Point(n, n)
-277 113 def made(n: int) -> Made:
-285 114 return Made(n)
-f 278 290 113 made
-292 143 f: Callable[[int], int] = lambda v: v
-301 127 def deepest(kind: int, p: Point, depth: int) -> int:
-314 129 try:
-317 130 if kind == 0:
-318 131 leaf(depth)
-320 132 elif kind == 1:
-321 133 caller(depth)
-324 134 elif kind == 2:
-325 135 p.total()
-327 136 elif kind == 3:
-328 137 p.put([0], 0)
-331 138 elif kind == 4:
-332 139 pair(depth)
-334 140 elif kind == 5:
-335 141 made(depth)
-339 143 f: Callable[[int], int] = lambda v: v
-341 144 f(depth)
-l 315 346
-348 146 return depth
-l 347 350
-351 129 try:
-354 147 try:
-358 148 return deepest(kind, p, depth + 1)
-l 355 363
-365 150 return depth
-l 364 366
-367 147 try:
-f 302 369 127 deepest
-372 153 def many_leaves(n: int) -> int:
-377 154 total = 0
-380 155 for i in range(n):
-404 156 total += leaf(i)
-411 155 for i in range(n):
-415 156 total += leaf(i)
-420 157 return total
-f 373 421 153 many_leaves
-425 160 def at_the_limit(depth: int, p: Point) -> str:
-436 162 try:
-440 163 return at_the_limit(depth + 1, p)
-l 437 445
-449 165 return str(e).split(" in ")[0]
-l 446 454
-455 162 try:
-f 426 457 160 at_the_limit
-460 168 def main() -> None:
-481 169 p = Point(3, 4)
-484 170 base = deepest(0, p, 0)
-488 172 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-509 173 print(many_leaves(5000), at_the_limit(0, p))
-517 175 try:
-520 176 p.put([], 2)
-l 518 523
-525 178 print("IndexError", e)
-l 524 527
-528 175 try:
-531 179 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-537 180 print(str(Text()), repr(Shown()), str(Shown()))
-540 181 sys.setrecursionlimit(200)
-544 182 print(base - deepest(0, p, 0))
-549 183 sys.setrecursionlimit(1000)
-553 184 print(deepest(0, p, 0) == base, bottom())
-561 185 sys.setrecursionlimit(100_000)
-565 186 print(bottom())
-f 461 569 168 main
+227 90 def wide(k: int) -> int:
+288 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+304 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+308 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+320 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+324 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+336 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+340 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+352 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+356 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+368 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+372 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+384 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+388 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+400 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+404 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+416 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+420 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+432 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+436 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+448 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+452 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+464 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+468 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+480 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+484 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+496 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+500 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+512 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+516 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+528 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+532 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+544 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+548 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+560 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+564 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+576 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+580 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+592 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+596 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+608 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+612 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+624 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+628 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+640 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+644 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+656 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+660 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+672 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+676 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+686 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+687 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+688 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+689 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+690 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+691 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+692 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+693 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+694 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+695 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+696 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+697 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+698 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+699 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+700 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+701 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+702 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+703 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+704 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+705 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+706 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+707 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+708 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+709 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+710 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+714 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+718 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+730 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+734 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+746 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+750 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+762 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+766 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+778 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+782 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+794 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+798 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+810 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+814 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+826 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+830 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+842 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+846 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+858 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+862 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+874 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+878 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+890 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+894 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+906 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+910 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+922 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+926 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+938 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+942 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+954 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+958 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+970 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+974 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+986 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+990 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1002 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1006 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1018 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1022 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1034 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1038 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1050 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1054 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1066 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1070 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1082 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1086 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1098 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1102 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1112 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1113 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1114 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1115 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1116 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1117 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1118 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1119 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1120 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1121 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1122 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1123 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1124 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1125 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1126 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1127 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1128 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1129 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1130 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1131 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1132 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1133 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1134 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1135 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1136 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1137 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1141 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1145 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1157 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1161 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1173 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1177 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1189 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1193 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1205 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1209 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1221 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+1225 93 return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1239 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1240 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1241 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1242 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1243 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1244 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+f 228 1245 90 wide
+1248 151 def ended(n: int) -> int:
+1257 152 try:
+1261 153 return ended(n + 1)
+l 1258 1266
+1270 155 return wide(3)
+l 1267 1275
+1276 152 try:
+f 1249 1278 151 ended
+1281 158 def bottom() -> str:
+1291 159 r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+1292 160 b = Block(r, r, r, r, r, r, r, r)
+1294 161 try:
+1298 162 return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
+l 1295 1305
+1307 164 return type(e).__name__
+l 1306 1310
+1311 161 try:
+f 1282 1313 158 bottom
+1316 167 def fresh() -> list[int]:
+1321 168 return [inner(1)]
+f 1317 1322 167 fresh
+1325 177 def pair(n: int) -> Point:
+1329 178 return Point(n, n)
+1333 181 def made(n: int) -> Made:
+1341 182 return Made(n)
+f 1334 1346 181 made
+1348 211 f: Callable[[int], int] = lambda v: v
+1357 195 def deepest(kind: int, p: Point, depth: int) -> int:
+1370 197 try:
+1373 198 if kind == 0:
+1374 199 leaf(depth)
+1376 200 elif kind == 1:
+1377 201 caller(depth)
+1380 202 elif kind == 2:
+1381 203 p.total()
+1383 204 elif kind == 3:
+1384 205 p.put([0], 0)
+1387 206 elif kind == 4:
+1388 207 pair(depth)
+1390 208 elif kind == 5:
+1391 209 made(depth)
+1395 211 f: Callable[[int], int] = lambda v: v
+1397 212 f(depth)
+l 1371 1402
+1404 214 return depth
+l 1403 1406
+1407 197 try:
+1410 215 try:
+1414 216 return deepest(kind, p, depth + 1)
+l 1411 1419
+1421 218 return depth
+l 1420 1422
+1423 215 try:
+f 1358 1425 195 deepest
+1428 221 def many_leaves(n: int) -> int:
+1433 222 total = 0
+1436 223 for i in range(n):
+1460 224 total += leaf(i)
+1467 223 for i in range(n):
+1471 224 total += leaf(i)
+1476 225 return total
+f 1429 1477 221 many_leaves
+1481 228 def at_the_limit(depth: int, p: Point) -> str:
+1492 230 try:
+1496 231 return at_the_limit(depth + 1, p)
+l 1493 1501
+1505 233 return str(e).split(" in ")[0]
+l 1502 1510
+1511 230 try:
+f 1482 1513 228 at_the_limit
+1516 236 def main() -> None:
+1537 237 p = Point(3, 4)
+1540 238 base = deepest(0, p, 0)
+1544 240 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+1565 241 print(many_leaves(5000), at_the_limit(0, p))
+1573 243 try:
+1576 244 p.put([], 2)
+l 1574 1579
+1581 246 print("IndexError", e)
+l 1580 1583
+1584 243 try:
+1587 247 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1593 248 print(str(Text()), repr(Shown()), str(Shown()))
+1596 249 sys.setrecursionlimit(200)
+1600 250 print(base - deepest(0, p, 0))
+1605 251 sys.setrecursionlimit(1000)
+1609 252 print(deepest(0, p, 0) == base, bottom())
+1617 253 sys.setrecursionlimit(100_000)
+1621 254 print(bottom(), ended(0))
+f 1517 1630 236 main

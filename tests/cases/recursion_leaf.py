@@ -87,6 +87,74 @@ def fall(n: int, p: Point, x: Large) -> float:
     return fall(n, p, x) + s + t
 
 
+def wide(k: int) -> int:
+    """It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
+    is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too."""
+    return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+            + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+
+
+def ended(n: int) -> int:
+    try:
+        return ended(n + 1)
+    except RecursionError:
+        return wide(3)
+
+
 def bottom() -> str:
     r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
     b = Block(r, r, r, r, r, r, r, r)
@@ -183,7 +251,7 @@ def main() -> None:
     sys.setrecursionlimit(1000)
     print(deepest(0, p, 0) == base, bottom())
     sys.setrecursionlimit(100_000)
-    print(bottom())
+    print(bottom(), ended(0))
 
 
 if __name__ == "__main__":

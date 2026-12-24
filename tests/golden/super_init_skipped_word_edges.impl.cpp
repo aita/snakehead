@@ -376,6 +376,9 @@ const snakehead::Descriptor LazyW65::descriptor{"LazyW65", &W65::descriptor, &La
 // L159: def __init__(self) -> None:
 void W128::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 159};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W128::a000, &W128::fields_set_, 0, &W128::fields_order_, 0) = 0;
     snakehead::set_field(this, &W128::a001, &W128::fields_set_, 1, &W128::fields_order_, 1) = 1;
     snakehead::set_field(this, &W128::a002, &W128::fields_set_, 2, &W128::fields_order_, 2) = 2;
@@ -684,6 +687,7 @@ SNK_SMALL void LazyW128::init_(bool go)
     snakehead::stamp_field(this->go, this->fields_order_, 128) = go;
     if (go) {
         W128::init_();
+        SNK_CHECK(294);
     }
 }
 
@@ -706,6 +710,9 @@ const snakehead::Descriptor LazyW128::descriptor{"LazyW128", &W128::descriptor, 
 // L298: def __init__(self) -> None:
 void W129::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 298};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W129::a000, &W129::fields_set_, 0, &W129::fields_order_, 0) = 0;
     snakehead::set_field(this, &W129::a001, &W129::fields_set_, 1, &W129::fields_order_, 1) = 1;
     snakehead::set_field(this, &W129::a002, &W129::fields_set_, 2, &W129::fields_order_, 2) = 2;
@@ -1017,6 +1024,7 @@ SNK_SMALL void LazyW129::init_(bool go)
     snakehead::stamp_field(this->go, this->fields_order_, 129) = go;
     if (go) {
         W129::init_();
+        SNK_CHECK(434);
     }
 }
 

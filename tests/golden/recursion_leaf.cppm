@@ -92,8 +92,8 @@ struct Large {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L103: @dataclass
-// L104: class Made:
+// L171: @dataclass
+// L172: class Made:
 struct Made : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -106,23 +106,23 @@ struct Made : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L117: class Text:
+// L185: class Text:
 struct Text : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L118: def __str__(self) -> str:
+    // L186: def __str__(self) -> str:
     SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L122: class Shown(Text):
+// L190: class Shown(Text):
 struct Shown : Text {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L123: def __repr__(self) -> str:
+    // L191: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -145,37 +145,45 @@ SNK_SMALL Large turned(const Large& x);
 // Down to the limit, or to the end of the native stack, with such calls at each depth.
 double fall(snakehead::Int n, Point* p, const Large& x);
 
-// L90: def bottom() -> str:
+// L90: def wide(k: int) -> int:
+// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
+// is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
+snakehead::Int wide(snakehead::Int k);
+
+// L151: def ended(n: int) -> int:
+snakehead::Int ended(snakehead::Int n);
+
+// L158: def bottom() -> str:
 snakehead::str bottom();
 
-// L99: def fresh() -> list[int]:
+// L167: def fresh() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fresh();
 
-// L109: def pair(n: int) -> Point:
+// L177: def pair(n: int) -> Point:
 SNK_SMALL Point* pair(snakehead::Int n);
 
-// L113: def made(n: int) -> Made:
+// L181: def made(n: int) -> Made:
 SNK_SMALL Made* made(snakehead::Int n);
 
-// L143: lambda v:
+// L211: lambda v:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L127: def deepest(kind: int, p: Point, depth: int) -> int:
+// L195: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth the recursion reaches with a call of this kind at each.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth);
 
-// L153: def many_leaves(n: int) -> int:
+// L221: def many_leaves(n: int) -> int:
 snakehead::Int many_leaves(snakehead::Int n);
 
-// L160: def at_the_limit(depth: int, p: Point) -> str:
+// L228: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
 snakehead::str at_the_limit(snakehead::Int depth, Point* p);
 
-// L168: def main() -> None:
+// L236: def main() -> None:
 void main();
 
 }  // namespace snk::recursion_leaf

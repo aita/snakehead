@@ -32,6 +32,9 @@ HasF100::HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100),
 // L17: def __init__(self, k: int) -> None:
 void Wide::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, k + 0);
     snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_,
@@ -446,6 +449,7 @@ SNK_SMALL void Lazy::init_(bool ready)
     snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
     if (ready) {
         Wide::init_(1000);
+        SNK_CHECK(154);
     }
 }
 
@@ -792,8 +796,9 @@ void main()
     snakehead::str describe_2 = ::snk::super_init_skipped_wide::describe(b);
     snakehead::shadow::root<11>(snk_roots_, describe_2);
     SNK_CHECK(273);
-    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(snakehead::init(snakehead::make<Wide>(),
-                                                                                         0));
+    Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);
+    SNK_CHECK(273);
+    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(wide_1);
     SNK_CHECK(273);
     snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::shadow::root<10>(snk_roots_, describe_1);
