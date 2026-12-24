@@ -10,40 +10,55 @@ The rules for every name here: the program runs under CPython 3.14 with the supp
 pyright without a plugin; no new syntax; no cost at run time against a function written for the type by hand; no second name for
 what CPython has. "Tried" below means a small program through both checkers and CPython; "today" is what the compiler answers.
 
+**The types are made for bounds.** `def largest[T: Ordered](xs: list[T]) -> T` is the way each is meant to be written: T stays the caller's
+type, so what comes back is an `i32` or a `Version` and not "something ordered", two parameters of T are of one type, and each type given has a
+function of its own with no call through a table. Whether a type may *also* be the type of a plain parameter, `def shut(x: Closable)`,
+is said for each below. The rule: yes where every member makes sense on one object alone (`close()`, `read()`); no where a
+member takes another value of the same type (`Self`), since two parameters may then hold different types. Tried, with `less(1, "a")`, a
+TypeError under CPython:
+
+| | mypy, pyright | The compiler |
+|---|---|---|
+| `def less(a: Ordered, b: Ordered)` | both pass | refuses the declaration: `unknown type Ordered` |
+| `def less[T: Ordered](a: T, b: T)` | both pass: T becomes `Ordered` itself, or `int \| str` | refuses the call: `expected int, got str` |
+
+So neither checker finds this mistake in either form; the compiler finds it in the bound's, because T is one type there. What the bound gives in the checkers is
+the result's type. The compiler's text for the plain form should be `Ordered is a bound, not a type of its own: write def less[T: Ordered](a: T, ...)`.
+
 ## 1. CPython's own types come first
 
 All but the marked ones are refused at the import with one text, `from collections.abc import Sequence is not supported (a host API needs
 its stub in snakehead.build)`; it should name what to write instead until the type works.
 
-| Type | Today | Worth it | What it takes (estimates) |
-|---|---|---|---|
-| `Iterator`, `Generator`, `Coroutine`, `Callable` | work | | |
-| `Iterable[T]` | the standard modules only | **0.3** | open the standard modules' form to programs: a parameter that takes a list, a set, a dict, a str, a range or a generator. Small |
-| `Sequence[T]` | refused | **0.3** | as a parameter: a list or a `tuple[T, ...]`, read only (`len`, index, slice, `in`, `for`). One instance for each. Medium |
-| `Mapping[K, V]` | refused | 0.3 | as a parameter: a dict, read only: mostly a check that nothing writes. Small |
-| `Hashable` | refused | 0.3 | a bound; T without a bound is a key today, so it adds the name and `hash(x)`. Small |
-| `Sized`, `Container`, `Collection`, `Reversible` | refused | 0.4 | bounds with one or two operations each. Small, rarely written |
-| `MutableSequence`, `MutableMapping`, `Set` | refused | no | the concrete type says more; the refusal should say `list[T]`, `dict[K, V]`, `set[T]` |
-| `SupportsInt`, `SupportsFloat`, `SupportsIndex`, `SupportsAbs` | refused | 0.4 | bounds by one special method, on the operators' work |
-| `io.Reader[T]`, `io.Writer[T]` (3.14) | the module `io` is refused | with files | generic Protocols of `str` and `bytes`: section 2 |
-| `typing.IO`, `TextIO`, `BinaryIO` | refused | with files | as names of the io classes' common face; `Reader` and `Writer` fit new code better |
-| `os.PathLike`, `Buffer` | refused | with files | `str \| PathLike[str]` as `open()`'s parameter; `Buffer` as `bytes \| bytearray` |
-| `contextlib.AbstractContextManager[T]` | refused | 0.4 | a bound or a stored value; `with` on a T |
+| Type | Today | Worth it | As a bound | As a plain parameter's type | What it takes (estimates) |
+|---|---|---|---|---|---|
+| `Iterator`, `Generator`, `Coroutine`, `Callable` | work | | no need | yes, works | |
+| `Iterable[T]` | the standard modules only | **0.3** | `C: Iterable[int]`, where C comes back | yes, the usual form: only the elements matter | open the standard modules' form to programs: a parameter that takes a list, a set, a dict, a str, a range or a generator. Small |
+| `Sequence[T]` | refused | **0.3** | `S: Sequence[int]`, where S comes back (`xs[1:]` does not: it is a `Sequence`) | yes, the usual form | a list or a `tuple[T, ...]`, read only (`len`, index, slice, `in`, `for`). One instance for each. Medium |
+| `Mapping[K, V]` | refused | 0.3 | rarely | yes, the usual form | a dict, read only: mostly a check that nothing writes. Small |
+| `Hashable` | refused | 0.3 | yes, the only use | no: `==` and a dict's keys want one type | T without a bound is a key today, so it adds the name and `hash(x)`. Small |
+| `Sized`, `Container`, `Collection`, `Reversible` | refused | 0.4 | yes | yes, `len(x)` and `in` ask one object | bounds with one or two operations each. Small, rarely written |
+| `MutableSequence`, `MutableMapping`, `Set` | refused | no | | | the concrete type says more; the refusal should say `list[T]`, `dict[K, V]`, `set[T]` |
+| `SupportsInt`, `SupportsFloat`, `SupportsIndex`, `SupportsAbs` | refused | 0.4 | yes | yes, but one instance per type either way | bounds by one special method, on the operators' work |
+| `io.Reader[T]`, `io.Writer[T]` (3.14) | the module `io` is refused | with files | yes | yes | generic Protocols of `str` and `bytes`: section 2 |
+| `typing.IO`, `TextIO`, `BinaryIO` | refused | with files | no | yes | as names of the io classes' common face; `Reader` and `Writer` fit new code better |
+| `os.PathLike`, `Buffer` | refused | with files | no | yes | `str \| PathLike[str]` as `open()`'s parameter; `Buffer` as `bytes \| bytearray` |
+| `contextlib.AbstractContextManager[T]` | refused | 0.4 | yes | yes | a bound or a stored value; `with` on a T |
 
 ## 2. Types of ours
 
-Seven names, beside the fixed-width types and `narrow`. "Bound" is `def f[T: X]`, one instance per type; "value" is a parameter or a field
-declared as X, for a Protocol of plain methods.
+Seven names, beside the fixed-width types and `narrow`. All seven are bounds. "Also plain" is a parameter, a field or a list's element
+declared as X itself (`xs: list[Closable]`), which a Protocol of plain methods allows today, for a program's own Protocols too.
 
-| Name | Members | Met by | Use | When |
+| Name | Members | Met by | Also plain | When |
 |---|---|---|---|---|
-| `Ordered` | `< <= > >=` with `Self` | int, float, str, bool, the fixed widths, tuples of them, classes with the four methods | bound | built |
-| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Fraction`, `Decimal` | bound | **0.3** |
-| `Additive` | `__add__(Self) -> Self` | int, float, str, lists, a program's `Vec` | bound | 0.4 |
-| `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | both | with files |
-| `Closable` | `close() -> None` | files, sockets, a program's class | both | with files |
-| `LineReader[T]` | `readline() -> T`, `__iter__() -> Iterator[T]` | text and binary files, `StringIO`, `BytesIO` | both | with files |
-| `ReadSeeker[T]` | `io.Reader[T]` and `Seekable` | a file one reads and seeks in | both | with files |
+| `Ordered` | `< <= > >=` with `Self` | int, float, str, bool, the fixed widths, tuples of them, classes with the four methods | no: `<` is between two of one type | built |
+| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Fraction`, `Decimal` | no: the same, and the result's type would be lost | **0.3** |
+| `Additive` | `__add__(Self) -> Self` | int, float, str, lists, a program's `Vec` | no: the same | 0.4 |
+| `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | yes | with files |
+| `Closable` | `close() -> None` | files, sockets, a program's class | yes; a list of things to close needs it | with files |
+| `LineReader[T]` | `readline() -> T`, `__iter__() -> Iterator[T]` | text and binary files, `StringIO`, `BytesIO` | yes | with files |
+| `ReadSeeker[T]` | `io.Reader[T]` and `Seekable` | a file one reads and seeks in | yes | with files |
 
 **`Numeric` is the numbers, closed.** What people write first is `2 * x + 1`, so the operators must take an `int`. Tried: with
 `Self | int` as the operand, both checkers accept `x * x + 2 * x + 1` in the body, and int, float, Fraction, Decimal and `i32` as T; they refuse bool
@@ -123,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built); `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence` as parameters and bounds; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
