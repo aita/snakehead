@@ -2939,6 +2939,53 @@ SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
 template <class T>
 using member = snakehead::gc::Ref<T>;
 
+// The accessors of a field that may be unset, of an object read from a field (self.a.x)
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) get_field(const member<O>& o, A... at)
+{
+    return get_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) get_field_d(const member<O>& o, A... at)
+{
+    return get_field_d(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) set_field(const member<O>& o, A... at)
+{
+    return set_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) touch_field(const member<O>& o, A... at)
+{
+    return touch_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE bool field_is_set(const member<O>& o, A... at)
+{
+    return field_is_set(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE bool field_is_readable(const member<O>& o, A... at)
+{
+    return field_is_readable(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_set_ok(const member<O>& o, A... at)
+{
+    return field_set_ok(static_cast<const O*>(o.get()), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_readable_ok(const member<O>& o, A... at)
+{
+    return field_readable_ok(static_cast<const O*>(o.get()), at...);
+}
+template <class V, class O, class... A>
+void store_set_field(V&& v, const member<O>& o, A... at)
+{
+    store_set_field(std::forward<V>(v), o.get(), at...);
+}
+
 // A field narrowed by `is not None`, read again where it is used: None by then (a call since
 // the test stored it). Passed on or stored, a TypeError (SPEC.md 4.3 row 11), "field 'n' of 'C':
 // expected T, got NoneType" (where: the field, expected: T's name); read for its attribute or
