@@ -89,7 +89,7 @@ template <class T> void Call_<T>::run()
     if (!set_running_or_notify_cancel_1) {
         return;
     }
-    T result;
+    T result{};
     snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::try_(
         [&] {

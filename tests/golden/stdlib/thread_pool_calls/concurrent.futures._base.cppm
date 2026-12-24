@@ -696,9 +696,11 @@ template <class T> void Waiter_<T>::add(Future<T>* future, bool raised)
 template <class T> void Waiter_<T>::count(bool raised)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(this, awaited,
-                     snakehead::stored<snakehead::Int>(this, snakehead::load(awaited) - 1));
-    if (snakehead::load(awaited) == 0 || snakehead::load(first) || raised && snakehead::load(stop_on_exception)) {
+    const bool snk_test_1 = snakehead::shadow::update_test_at<true, snakehead::shadow::Cmp::Eq, false>(this,
+                                                                                                       awaited,
+                                                                                                       1,
+                                                                                                       0);
+    if (snk_test_1 || snakehead::load(first) || raised && snakehead::load(stop_on_exception)) {
         snakehead::load(event)->set();
         SNK_CHECK(70);
     }
@@ -973,11 +975,12 @@ template <class T> void Future<T>::_wait(std::variant<double, std::monostate> ti
         snakehead::load(_condition)->wait(timeout);
         SNK_CHECK(157);
     }
-    if (snakehead::load(_state) == CANCELLED_ || snakehead::load(_state) == NOTIFIED_) {
+    snakehead::kept_t<decltype(_state)> snk_kept_1 = snakehead::load(_state);
+    if (snk_kept_1 == CANCELLED_ || snk_kept_1 == NOTIFIED_) {
         // L159: raise CancelledError()
         SNK_RAISE(snakehead::make<CancelledError>(), 159);
     }
-    if (snakehead::load(_state) != FINISHED_) {
+    if (snk_kept_1 != FINISHED_) {
         // L161: raise TimeoutError()
         SNK_RAISE(snakehead::exception_with<snakehead::TimeoutError>(), 161);
     }

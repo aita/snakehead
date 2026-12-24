@@ -25,9 +25,6 @@ namespace snk::slice_objects {
 // L6: def __init__(self, d: list[int]) -> None:
 SNK_SMALL void Row::init_(snakehead::list<snakehead::Int> d)
 {
-    static constexpr snakehead::Function fn_{"__init__", "slice_objects.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->d = snakehead::stored<snakehead::list<snakehead::Int>>(this, d);
 }
 
@@ -225,9 +222,6 @@ const snakehead::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__ma
 // L27: def __init__(self, s: str) -> None:
 SNK_SMALL void Text::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "slice_objects.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -265,9 +259,8 @@ std::variant<Text*, snakehead::str> Text::snk_u_ZuZugetitem_Zu(std::variant<snak
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
-    Text* text_1 = snakehead::init(snakehead::make<Text>(), snk_h_part_sliced_result_37_27);
-    SNK_CHECK(37);
-    return std::variant<Text*, snakehead::str>{std::in_place_index<0>, text_1};
+    return std::variant<Text*, snakehead::str>{std::in_place_index<0>,
+                                               snakehead::init(snakehead::make<Text>(), snk_h_part_sliced_result_37_27)};
 }
 
 void Text::trace_fields(snakehead::Tracer& t) const
@@ -804,7 +797,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, text_obj);
     Row* r = snakehead::init(row_obj.make(), snakehead::list<snakehead::Int>{1, 2, 3, 4, 5});
     snakehead::shadow::root<2>(snk_roots_, r);
-    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
     std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_1 = r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
@@ -912,7 +904,6 @@ void main()
     snakehead::shadow::safe_point();
     Text* t = snakehead::init(text_obj.make(), "hello");
     snakehead::shadow::root<13>(snk_roots_, t);
-    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: print(t[1], t[1:3].s, t[::-1][0])
     std::variant<Text*, snakehead::str> _getitem_6 = t->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,

@@ -51,8 +51,8 @@ void Work_::cancel()
 
 void Work_::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Work_::gc_type{sizeof(Work_), &snakehead::trace_object<Work_>, nullptr,
-                                       false, 0, &Work_::descriptor};
+const snakehead::GcType Work_::gc_type{sizeof(Work_), nullptr, nullptr, false, 0,
+                                       &Work_::descriptor};
 const snakehead::Descriptor Work_::descriptor{"concurrent.futures.thread._Work", nullptr,
                                               &Work_::gc_type, "concurrent.futures.thread",
                                               snakehead::type_id("concurrent.futures.thread", "_Work"),
@@ -314,14 +314,15 @@ void ThreadPoolExecutor::_put(Work_* work)
                 std::variant<snakehead::str, std::monostate> name = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                                  snakehead::format(snakehead::load(_thread_name_prefix), "_", snakehead::len(snakehead::load(_threads)))};
                 snakehead::shadow::root<3>(snk_roots_, name);
-                snakehead::fn<void()> target = ::snk::threading::_call0<bool>(snakehead::bind_method(this, &ThreadPoolExecutor::_worker),
-                                                                              false);
-                snakehead::shadow::root<4>(snk_roots_, target);
+                snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(snakehead::bind_method(this, &ThreadPoolExecutor::_worker),
+                                                                                false);
+                snakehead::shadow::root<4>(snk_roots_, _call0_1);
                 ::snk::threading::Thread* thread = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                          target, name, "_worker");
+                                                                          _call0_1, name,
+                                                                          "_worker");
                 snakehead::shadow::root<5>(snk_roots_, thread);
-                snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::unroot<4>(snk_roots_);
+                snakehead::shadow::unroot<3>(snk_roots_);
                 SNK_CHECK(106);
                 thread->start();
                 SNK_CHECK(107);
@@ -439,7 +440,8 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
                 snakehead::shadow::root<3>(snk_roots_, snk_h_comp_149_31);
                 Work_* snk_h_elt_149_31 = nullptr;
                 // L149: self._work)
-                snakehead::Iterator<Work_*>* generator_1 = snakehead::load(_work)->snk_u_ZuZuiter_Zu();
+                snakehead::Iterator<Work_*>* _iter_1 = snakehead::load(_work)->snk_u_ZuZuiter_Zu();
+                snakehead::Iterator<Work_*>* generator_1 = _iter_1;
                 snakehead::shadow::root<5>(snk_roots_, generator_1);
                 snakehead::try_(
                     [&] {

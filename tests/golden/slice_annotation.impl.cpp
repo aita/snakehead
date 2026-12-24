@@ -23,9 +23,6 @@ namespace snk::slice_annotation {
 // L5: def __init__(self, d: list[int]) -> None:
 SNK_SMALL void Row::init_(snakehead::list<snakehead::Int> d)
 {
-    static constexpr snakehead::Function fn_{"__init__", "slice_annotation.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->d = snakehead::stored<snakehead::list<snakehead::Int>>(this, d);
 }
 
@@ -87,7 +84,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, row_obj);
     Row* r = snakehead::init(row_obj.make(), snakehead::list<snakehead::Int>{1, 2, 3});
     snakehead::shadow::root<1>(snk_roots_, r);
-    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print(r[1:], r[::-1], r[5:])
     ::snk::snakehead_slice::slice* slice_1 = snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),

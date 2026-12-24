@@ -616,6 +616,7 @@ CALLS = {
     "snakehead::log::wanted": "log.wanted",
     "snakehead::log::write": "log.write",
     "snakehead::math::vector_norm": "math.vector_norm",
+    "snakehead::output_lines": "sys:$output_lines",
     "snakehead::percent_chr": "percent_chr",
     "snakehead::percent_spec": "percent_spec",
     "snakehead::program_file": "sys:$program_file",

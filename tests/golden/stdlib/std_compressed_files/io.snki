@@ -280,6 +280,7 @@ class TextIOWrapper(TextIOBase): heap
   def _snk_iterate() -> Iterator[str]: may allocate; escapes self
 def _write_output(which: int, data: bytes) -> int: may allocate
 def _flush_output(which: int) -> int: may allocate
+def _output_lines(which: int, on: bool) -> None: noalloc
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -306,4 +307,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, EOFError, zlib.error, AttributeError, KeyError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, EOFError, zlib.error, AttributeError, KeyError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 63075a4deaaff0c0e109edecf514bc3f
+cpp-interface 7c1c5d4fa3edb2bacd6c92aa7e91241b

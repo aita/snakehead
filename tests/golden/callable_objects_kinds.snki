@@ -4,14 +4,14 @@ imports abc
 class Op(abc.ABC): heap
   def __call__(a: int, b: int) -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in callable_objects_kinds.Plus, callable_objects_kinds.Times
 class Plus(Op): heap
-  def __call__(a: int, b: int) -> int: may raise RecursionError; may allocate
+  def __call__(a: int, b: int) -> int: may allocate
 class Times(Op): heap
-  def __call__(a: int, b: int) -> int: may raise RecursionError; may allocate
+  def __call__(a: int, b: int) -> int: may allocate
 class Box: heap
   field v: T
-  def __init__(v: T) -> None: may raise RecursionError; noalloc; escapes v
-  def __call__() -> T: may raise RecursionError; noalloc
-  def get() -> T: may raise RecursionError; noalloc
+  def __init__(v: T) -> None: noalloc; escapes v
+  def __call__() -> T: noalloc
+  def get() -> T: noalloc
 class Gen: heap
   def __call__(n: int) -> Iterator[int]: may raise RecursionError; may allocate; escapes self, n
 def each[T, R](f: Callable[[T], R], xs: list[T]) -> list[R]: may raise KeyboardInterrupt, RecursionError; may allocate
@@ -19,11 +19,11 @@ class Dbl: heap
   def __call__(x: int) -> str: may raise RecursionError; may allocate
   def items() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 class E1(Exception): heap
-  def why() -> str: may raise RecursionError; noalloc
+  def why() -> str: noalloc
 class E2(Exception): heap
-  def why() -> str: may raise RecursionError; noalloc
+  def why() -> str: noalloc
 class Prop: heap
-  def w() -> int: may raise RecursionError; noalloc
+  def w() -> int: noalloc
   def items() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def g(x: Dbl | Prop) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes x
 def main() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
@@ -32,4 +32,4 @@ def Dbl_items(self: Dbl) -> Iterator[int]: generator; may raise RecursionError; 
 def Prop_items(self: Prop) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
 def $start() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface 668bcac6dec6d07e5b41d86a487d7a40
+cpp-interface 77cf533e8e8dffd658ec597f0d16ef86

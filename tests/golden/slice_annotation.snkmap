@@ -46,20 +46,19 @@ file slice_annotation.cppm slice_annotation.py
 23 4 class Row:
 file slice_annotation.impl.cpp slice_annotation.py
 24 5 def __init__(self, d: list[int]) -> None:
-29 6 self.d = d
-f 25 30 5 __init__
-33 8 def __getitem__(self, k: "slice") -> list[int]:
-39 9 return self.d[k]
-f 34 57 8 __getitem__
-72 12 def main() -> None:
-88 13 r = Row([1, 2, 3])
-93 14 print(r[1:], r[::-1], r[5:])
-128 15 pair = (2, 5)
-131 16 for i in range(*pair):
-154 17 print(i, end=" ")
-160 18 print([j for j in range(*(6, 0, -2))])
-f 73 252 12 main
-255 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
-260 21 main()
-f 256 263 1 <module>
-266 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+26 6 self.d = d
+30 8 def __getitem__(self, k: "slice") -> list[int]:
+36 9 return self.d[k]
+f 31 54 8 __getitem__
+69 12 def main() -> None:
+85 13 r = Row([1, 2, 3])
+89 14 print(r[1:], r[::-1], r[5:])
+124 15 pair = (2, 5)
+127 16 for i in range(*pair):
+150 17 print(i, end=" ")
+156 18 print([j for j in range(*(6, 0, -2))])
+f 70 248 12 main
+251 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+256 21 main()
+f 252 259 1 <module>
+262 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""

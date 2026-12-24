@@ -1362,32 +1362,32 @@ struct TextIOWrapper : TextIOBase {
 
 namespace snk::io {
 
-// L2483: class _Standard(BufferedIOBase):
+// L2492: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _which{};
 
-    // L2486: def __init__(self, which: int) -> None:
+    // L2495: def __init__(self, which: int) -> None:
     SNK_SMALL void init_(snakehead::Int which);
 
-    // L2491: def name(self) -> str:
+    // L2500: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L2494: def fileno(self) -> int:
+    // L2503: def fileno(self) -> int:
     SNK_SMALL snakehead::Int fileno() override;
 
-    // L2497: def isatty(self) -> bool:
+    // L2506: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L2500: def writable(self) -> bool:
+    // L2509: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L2503: def write(self, data: bytes, /) -> int:
+    // L2512: def write(self, data: bytes, /) -> int:
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L2510: def flush(self) -> None:
+    // L2519: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1680,7 +1680,7 @@ struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2127: def __iter__(self) -> Iterator[str]:
+// L2130: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1707,7 +1707,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2147: def __next__(self) -> str:
+// L2150: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1778,26 +1778,30 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
 // L1809: def _check_newline(newline: str | None) -> None:
 void _check_newline(std::variant<snakehead::str, std::monostate> newline);
 
-// L2474: def _write_output(which: int, data: bytes, /) -> int:
+// L2477: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data);
 
-// L2480: def _flush_output(which: int, /) -> int:
+// L2483: def _flush_output(which: int, /) -> int:
 SNK_SMALL snakehead::Int _flush_output(snakehead::Int which);
+
+// L2487: def _output_lines(which: int, on: bool, /) -> None:
+// Whether what is printed goes out at the end of each line.
+SNK_SMALL void _output_lines(snakehead::Int which, bool on);
 
 }  // namespace snk::io
 
 export namespace snk::io {
 
-// L2522: def _sys_stdin() -> TextIOWrapper:
+// L2531: def _sys_stdin() -> TextIOWrapper:
 // sys.stdin
 TextIOWrapper* _sys_stdin();
 
-// L2537: def _sys_stdout() -> TextIOWrapper:
+// L2546: def _sys_stdout() -> TextIOWrapper:
 // sys.stdout
 SNK_SMALL TextIOWrapper* _sys_stdout();
 
-// L2562: def input(prompt: str = "", /) -> str:
+// L2571: def input(prompt: str = "", /) -> str:
 // Read a string from standard input.  The trailing newline is stripped.
 //
 // The prompt string, if given, is printed to standard output without a
@@ -1812,14 +1816,14 @@ snakehead::str input(snakehead::str prompt = "");
 
 namespace snk::io {
 
-// L2584: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+// L2593: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
 BufferedIOBase* _buffered(FileIO* raw, snakehead::str mode, snakehead::Int buffering);
 
 }  // namespace snk::io
 
 export namespace snk::io {
 
-// L2610: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L2619: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // open() with a mode that is not known here (pathlib's).
 std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*> open_as(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                  snakehead::Int,
@@ -1834,7 +1838,7 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
                                                                                                  std::monostate> newline,
                                                                                                  bool closefd);
 
-// L2649: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L2658: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
 SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*> open_dynamic(snakehead::str file,
                                                                                                                 snakehead::str mode = "r",
@@ -1849,7 +1853,7 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
                                                                                                                 std::monostate> newline = std::variant<snakehead::str,
                                                                                                                 std::monostate>{std::in_place_index<1>});
 
-// L2676: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L2685: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open file and return a stream.  Raise OSError upon failure.
 //
 // file is either a text giving the name (and the path if the file isn't in

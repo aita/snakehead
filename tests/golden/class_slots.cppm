@@ -163,9 +163,6 @@ struct Node : snakehead::Object {
 // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
 template <class T> void Node<T>::init_(T value, Node<T>* next)
 {
-    static constexpr snakehead::Function fn_{"__init__", "class_slots.py", 73};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->value = snakehead::stored<T>(this, value);
     this->next = next;
 }

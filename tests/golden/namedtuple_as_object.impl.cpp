@@ -104,8 +104,8 @@ const snakehead::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "_
 
 void Plain::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
+const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
+                                       &Plain::descriptor};
 const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Plain"),
                                               snakehead::Kind::Class, 0,

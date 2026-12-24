@@ -150,16 +150,20 @@ void main()
     // L26: b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))
     ::snk::concurrent::futures::_base::Future<snakehead::Int>* snk_h_part_pool_26_4 = b;
     snakehead::shadow::root<6>(snk_roots_, snk_h_part_pool_26_4);
+    // L26: b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))
+    snakehead::fn<snakehead::Any(::snk::concurrent::futures::_base::Future<snakehead::Int>*)> _none1_1 = ::snk::concurrent::futures::thread::_none1<::snk::concurrent::futures::_base::Future<snakehead::Int>*>(lambda_closure_0{log});
     ::snk::concurrent::futures::thread::_done1<snakehead::Int, snakehead::Any>(snk_h_part_pool_26_4,
-                                                                               ::snk::concurrent::futures::thread::_none1<::snk::concurrent::futures::_base::Future<snakehead::Int>*>(lambda_closure_0{log}));
+                                                                               _none1_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(26);
     snakehead::NoneType snk_h_part_pool_result_26_4 = nullptr;
     // L27: a.add_done_callback(lambda f: log.append("a done " + str(f.result())))
     ::snk::concurrent::futures::_base::Future<snakehead::Int>* snk_h_part_pool_27_4 = a;
     snakehead::shadow::root<7>(snk_roots_, snk_h_part_pool_27_4);
+    // L27: a.add_done_callback(lambda f: log.append("a done " + str(f.result())))
+    snakehead::fn<snakehead::Any(::snk::concurrent::futures::_base::Future<snakehead::Int>*)> _none1_2 = ::snk::concurrent::futures::thread::_none1<::snk::concurrent::futures::_base::Future<snakehead::Int>*>(lambda_closure_1{log});
     ::snk::concurrent::futures::thread::_done1<snakehead::Int, snakehead::Any>(snk_h_part_pool_27_4,
-                                                                               ::snk::concurrent::futures::thread::_none1<::snk::concurrent::futures::_base::Future<snakehead::Int>*>(lambda_closure_1{log}));
+                                                                               _none1_2);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(27);
     snakehead::NoneType snk_h_part_pool_result_27_4 = nullptr;
@@ -304,9 +308,11 @@ void main()
             // L51: wait([ex.submit(time.sleep, 0.05)], return_when="X")
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* snk_h_part_pool_51_14 = ex;
             snakehead::shadow::root<18>(snk_roots_, snk_h_part_pool_51_14);
+            // L51: ex.submit(time.sleep, 0.05)], return_when="X")
+            snakehead::fn<snakehead::Any(std::variant<double,
+                                         snakehead::Int>)> _none1_3 = ::snk::concurrent::futures::thread::_none1<std::variant<double, snakehead::Int>>(::snk::time::sleep);
             ::snk::concurrent::futures::_base::Future<snakehead::Any>* snk_h_part_pool_result_51_14 = ::snk::concurrent::futures::thread::_submit1<std::variant<double, snakehead::Int>, snakehead::Any>(snk_h_part_pool_51_14,
-                                                                                                                                                                                                         ::snk::concurrent::futures::thread::_none1<std::variant<double,
-                                                                                                                                                                                                         snakehead::Int>>(::snk::time::sleep),
+                                                                                                                                                                                                         _none1_3,
                                                                                                                                                                                                          std::variant<double,
                                                                                                                                                                                                          snakehead::Int>{std::in_place_index<0>, 0.05});
             snakehead::shadow::root<19>(snk_roots_, snk_h_part_pool_result_51_14);

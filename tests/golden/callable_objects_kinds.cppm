@@ -77,27 +77,18 @@ struct Box : snakehead::Object {
 // L14: def __init__(self, v: T) -> None:
 template <class T> void Box<T>::init_(T v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "callable_objects_kinds.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
 }
 
 // L16: def __call__(self) -> T:
 template <class T> T Box<T>::snk_u_ZuZucall_Zu()
 {
-    static constexpr snakehead::Function fn_{"__call__", "callable_objects_kinds.py", 16};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return v;
 }
 
 // L18: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    static constexpr snakehead::Function fn_{"get", "callable_objects_kinds.py", 18};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return v;
 }
 

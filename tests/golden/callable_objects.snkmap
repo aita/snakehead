@@ -11,63 +11,58 @@ file callable_objects.cppm callable_objects.py
 131 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
 file callable_objects.impl.cpp callable_objects.py
 20 6 def __init__(self, n: int) -> None:
-25 7 self.n = n
-f 21 26 6 __init__
-29 9 def __call__(self, x: int, y: int = 0) -> int:
-34 10 self.n += 1
-35 11 return x + y + self.n
-f 30 36 9 __call__
-51 15 def __call__(self, s: str) -> str:
-58 16 return s.upper()
-f 52 59 15 __call__
-71 20 def __call__(self, s: str) -> str:
-78 21 return s.lower()
-f 72 79 20 __call__
-96 25 def __init__(self, a: Add, f: Callable[[str], str]) -> None:
-101 26 self.a = a
-102 27 self.f = f
-f 97 103 25 __init__
-119 30 def apply(f: Callable[[int], int]) -> int:
-127 31 return f(1)
-f 120 133 30 apply
-136 34 def make(n: int) -> Add:
-143 35 print("make", n)
-147 36 return Add(n)
-f 137 150 34 make
-153 39 def either(g: Add | Callable[[int], int]) -> int:
-159 40 return g(100)
-f 154 179 39 either
-181 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-f 182 190 54 <lambda>
-f 198 203 54 <lambda>
-207 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-f 208 213 55 <lambda>
-217 59 print(either(Add(1)), either(lambda x: x + 1))
-f 218 223 59 <lambda>
-227 60 g: Callable[[int, int], int] = make(7)
-f 229 238 60 <lambda>
-f 247 252 60 <lambda>
-257 48 def main() -> None:
-282 49 s: Shout = Whisper()
-285 50 h = Holder(Add(10), s)
-296 51 print(h.a(5), h.f("Abc"), s("Xyz"))
-309 52 hs: list[Callable[[str], str]] = [Shout(), Whisper(), s]
-317 53 print([f("Mixed") for f in hs])
-334 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-375 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-401 56 m: Add | None = Add(1)
-405 57 if m is not None:
-407 58 print(m(1))
-414 59 print(either(Add(1)), either(lambda x: x + 1))
-430 60 g: Callable[[int, int], int] = make(7)
-444 61 print(g(1, 2), g(1, 2))
-f 258 457 48 main
-459 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-f 460 468 44 <lambda>
-f 476 481 44 <lambda>
-486 43 a = Add(3)
-497 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-521 45 print(make(5)(1), a.__call__(4))
-529 64 main()
-f 487 531 1 <module>
-534 43 a = Add(3)
+22 7 self.n = n
+26 9 def __call__(self, x: int, y: int = 0) -> int:
+28 10 self.n += 1
+29 11 return x + y + self.n
+45 15 def __call__(self, s: str) -> str:
+52 16 return s.upper()
+f 46 53 15 __call__
+65 20 def __call__(self, s: str) -> str:
+72 21 return s.lower()
+f 66 73 20 __call__
+90 25 def __init__(self, a: Add, f: Callable[[str], str]) -> None:
+92 26 self.a = a
+93 27 self.f = f
+110 30 def apply(f: Callable[[int], int]) -> int:
+118 31 return f(1)
+f 111 124 30 apply
+127 34 def make(n: int) -> Add:
+134 35 print("make", n)
+137 36 return Add(n)
+f 128 138 34 make
+141 39 def either(g: Add | Callable[[int], int]) -> int:
+147 40 return g(100)
+f 142 166 39 either
+168 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+f 169 174 54 <lambda>
+f 182 187 54 <lambda>
+191 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+198 59 print(either(Add(1)), either(lambda x: x + 1))
+205 60 g: Callable[[int, int], int] = make(7)
+f 207 213 60 <lambda>
+f 222 227 60 <lambda>
+232 48 def main() -> None:
+257 49 s: Shout = Whisper()
+259 50 h = Holder(Add(10), s)
+265 51 print(h.a(5), h.f("Abc"), s("Xyz"))
+277 52 hs: list[Callable[[str], str]] = [Shout(), Whisper(), s]
+285 53 print([f("Mixed") for f in hs])
+302 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+343 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+369 56 m: Add | None = Add(1)
+372 57 if m is not None:
+374 58 print(m(1))
+380 59 print(either(Add(1)), either(lambda x: x + 1))
+392 60 g: Callable[[int, int], int] = make(7)
+406 61 print(g(1, 2), g(1, 2))
+f 233 419 48 main
+421 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+f 422 427 44 <lambda>
+f 435 440 44 <lambda>
+445 43 a = Add(3)
+453 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+474 45 print(make(5)(1), a.__call__(4))
+480 64 main()
+f 446 482 1 <module>
+485 43 a = Add(3)
