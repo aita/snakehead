@@ -831,6 +831,14 @@ template <class AnyStr> const snakehead::Descriptor Pattern_finditer<AnyStr>::de
                                                                                          snakehead::Kind::Class,
                                                                                          0,
                                                                                          snakehead::object_offset_of<Pattern_finditer<AnyStr>>};
+template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::subn(std::variant<snakehead::fn<snakehead::str(Match<snakehead::str>*)>,
+                                                                                    snakehead::str> repl,
+                                                                                    snakehead::str string,
+                                                                                    snakehead::Int count);
+template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes>::subn(std::variant<snakehead::fn<snakehead::bytes(Match<snakehead::bytes>*)>,
+                                                                                        snakehead::bytes> repl,
+                                                                                        snakehead::bytes string,
+                                                                                        snakehead::Int count);
 
 // L215: def __init__(self, re: "Pattern[AnyStr]", string: AnyStr, pos: int, endpos: int, st: State) -> None:
 template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr string,
