@@ -473,6 +473,7 @@ launch
 layout_and_literals
 lazyimport
 libcnames
+lines_of_operations
 list_display_add
 list_display_compare
 list_of_containers

@@ -905,6 +905,13 @@ let family_tracked (c : cls) =
   let g = generic_of c in
   List.exists (fun ((k : cls), _) -> tracked k && List.memq g (Semantic.Unset.chain k)) !class_files
 
+(* Whether an expression's own operation, no call, may raise: a traceback names its line *)
+let may_fail (x : expr) =
+  match x.e with
+  | Index _ | NotNone _ | ToFloat _ | Arith ((Div | FloorDiv | Mod | Pow | LShift | RShift), _, _) -> true
+  | Field (_, c, _) -> family_tracked c
+  | _ -> false
+
 let setf_op (c : cls) = if family_tracked c then "SETFS" else "SETF"
 
 (* The type here of [o], which the checker types as a type parameter's bound where it is a name of
@@ -1087,6 +1094,10 @@ and into fc (x : expr) d =
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
+  (* an operation that may fail on a later line of its statement: on its own line, as a call is (below) *)
+  let line = fc.line in
+  let later = loc.line > line && line > 0 && may_fail x in
+  if later then at_line fc loc;
   (match x.e with
    | Int n when Int64.compare n 0L < 0 && (match x.ty with TFixed U64 | TLiteral (TFixed U64, _) -> true | _ -> false) ->
      (* a u64 above 2**63 - 1 (its bits as an int64 here): the int it is, parsed from its text *)
@@ -1365,6 +1376,7 @@ and into fc (x : expr) d =
       | TOptional (TClass _) -> type_of_obj fc loc a d
       | t -> type_ref fc loc t d)   (* (known when compiling: the checker reads no effect away) *)
    | e -> unsupported loc "%s in the VM" (edesc_name e));
+  if later then at_line fc { loc with line };
   fc.top <- saved
 
 (* s op= t of sets: in place (set.inplace), s still the same set *)
