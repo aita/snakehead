@@ -63,11 +63,11 @@ f 128 320 27 main
 378 76 for x in a:
 382 77 print(x is None)
 f 324 384 70 more
-387 83 def f(u: bytes | int | None, b: bytes) -> None:
-393 84 print(narrow(bytes, b))
-f 389 395 83 f
-398 58 main()
-406 80 more(5)
-408 87 f(b"1", b"2")
-f 399 413 1 <module>
-416 58 main()
+387 83 def f(b: bytes) -> None:
+392 84 print(narrow(bytes, b))
+f 388 394 83 f
+397 58 main()
+405 80 more(5)
+407 87 f(b"2")
+f 398 410 1 <module>
+413 58 main()

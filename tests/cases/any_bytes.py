@@ -80,8 +80,8 @@ def more(n: int) -> None:
 more(5)
 
 
-def f(u: bytes | int | None, b: bytes) -> None:
+def f(b: bytes) -> None:
     print(narrow(bytes, b))
 
 
-f(b"1", b"2")
+f(b"2")

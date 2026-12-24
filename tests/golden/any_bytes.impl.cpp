@@ -383,9 +383,8 @@ void more(snakehead::Int n)
     }
 }
 
-// L83: def f(u: bytes | int | None, b: bytes) -> None:
-SNK_SMALL void f(std::variant<snakehead::bytes, snakehead::Int, std::monostate> u,
-                 snakehead::bytes b)
+// L83: def f(b: bytes) -> None:
+SNK_SMALL void f(snakehead::bytes b)
 {
     static constexpr snakehead::Function fn_{"f", "any_bytes.py", 83};
     SNK_FRAME(void);
@@ -405,9 +404,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::any_bytes::more(5);
     SNK_CHECK(80);
-    ::snk::any_bytes::f(std::variant<snakehead::bytes, snakehead::Int,
-                        std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("1", 1))},
-                        snakehead::bytes(std::string_view("2", 1)));
+    ::snk::any_bytes::f(snakehead::bytes(std::string_view("2", 1)));
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
 }

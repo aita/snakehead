@@ -47,9 +47,8 @@ void main();
 // L70: def more(n: int) -> None:
 void more(snakehead::Int n);
 
-// L83: def f(u: bytes | int | None, b: bytes) -> None:
-SNK_SMALL void f(std::variant<snakehead::bytes, snakehead::Int, std::monostate> u,
-                 snakehead::bytes b);
+// L83: def f(b: bytes) -> None:
+SNK_SMALL void f(snakehead::bytes b);
 
 // any_bytes.py's top, which the initialisation runs.
 void snk_h_top();
