@@ -477,7 +477,9 @@ let type_bounds (t : ty) = match t with
     | I8 -> signed 8 | I16 -> signed 16 | I32 -> signed 32 | I64 -> signed 64
     | U8 -> unsigned 8 | U16 -> unsigned 16 | U32 -> unsigned 32 | U64 -> unsigned 64
     | F32 | F64 -> (None, None))
-  | TInt when not !Syntax.Int_mode.bigint -> (Some (Z.minus_big_int (big 63)), Some (Z.pred_big_int (big 63)))
+  | TInt when not !Syntax.Int_mode.bigint ->
+    let half = big (Syntax.Int_mode.word_bits () - 1) in
+    (Some (Z.minus_big_int half), Some (Z.pred_big_int half))
   | _ -> (None, None)
 
 (* a value to be read more than once *)

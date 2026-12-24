@@ -132,7 +132,9 @@ let () =
   try
     let project = Semantic.Project.load ?project:o.project file in
     Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big);
-    if Syntax.Int_mode.narrow () then failwith "the formal semantics has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
+    (* (the checks take an int of any number of bits; the interpreter has 64) *)
+    if Syntax.Int_mode.narrow () && (cmd = "interp" || cmd = "build") then
+      failwith "the interpreter has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in

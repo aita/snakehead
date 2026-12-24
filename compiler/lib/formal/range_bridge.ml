@@ -57,6 +57,9 @@ let say st r =
   st.said <- range r :: st.said;
   taken (Marked_at (st.marked - 1)) (range r)
 
+(* the size of an int (--int) *)
+let size () = if !Syntax.Int_mode.bigint then F.AnySize else F.Bits (Z.of_int (Syntax.Int_mode.word_bits ()))
+
 (* a local the rules follow (Ranges.factable); any other is read as its type says *)
 let followed (v : var) = Ranges.factable v && Ranges.type_range v.vty = None
 
@@ -101,7 +104,7 @@ and exp_ st (x : expr) : F.exp =
   let within r = F.EFrom (parts st (children x), r) in
   match x.e with
   | (Arith _ | Neg _) when is_int x && (not !Syntax.Int_mode.bigint) && Types.const_value x <> None ->
-    (* folded as an int of 64 bits wraps: `2**63 - 1` *)
+    (* folded as an int of a fixed size wraps: `2**63 - 1` *)
     F.EVal (point (Z.of_int64 (Option.get (Types.const_value x))))
   | Int n -> F.EVal (point (Z.of_int64 n))
   | BigInt n -> F.EVal (point (z n))
@@ -315,7 +318,7 @@ type verdict =
 let run found body says =
   let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; said = []; says } in
   let s = block st body in
-  (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s)
+  (st, F.ranges_ok (size ()) (List.rev st.ranges) s)
 
 let analysed ~(params : param list) body = Ranges.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
 

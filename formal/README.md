@@ -437,10 +437,10 @@ steps. Its check takes the compiler's range of each int local as given, finds ea
 them, and asks that none is wider than the compiler's and that no definition of a local leaves its
 range: each definition alone, or the counted ones together. Theorem `ranges_sound`: in a function the
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
-it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
-where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (8576 functions, 84216 expressions; 8468 functions
-without big integers, where the literals of one program are errors), and a range narrower by one is refused
+it is computed, a value in its range. Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
+which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
+and runs the check: every function of the test programs passes (8576 functions, 84216 expressions; 8468 functions with ints
+of 64 bits, 7160 of 32, where a literal past the bits is an error), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
 assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (153

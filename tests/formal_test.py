@@ -19,7 +19,7 @@ In none of them may
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
 - an int local or expression have a value outside the range the compiler gives it, with big integers
-  and with --no-bigint, where an int wraps;
+  and with --int 64 and --int 32, where an int wraps;
 - the verified interpreter print what CPython does not, or end otherwise. A tests/expect program where
   Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
   to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -77,7 +77,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_wrapping": "functions with their int ranges verified, --no-bigint",
+          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -358,24 +358,26 @@ def mutations(exe: Path, update: bool) -> int:
 
 def controls(exe: Path, update: bool) -> int:
     """The checks refuse what is wrong: every range of the compiler's narrower by one at one end, with
-    big integers and without (but where its own is wider than the rules', as many as WIDER says); a
+    big integers and with ints of 64 and of 32 bits (but where its own is wider than the rules', as many as WIDER says); a
     raise set that leaves out a class the function itself raises, beside an opaque part; parameters
     said to be lent that a function keeps."""
     failed = 0
     programs = sorted((ROOT / "tests" / "formal").glob("*.py")) + sorted((ROOT / "tests" / "ranges").glob("*.py"))
-    for mode in ([], ["--no-bigint"]):
+    for mode in ([], ["--int", "64"], ["--int", "32"]):
         total: Counter[str] = Counter()
         for f in programs:
             r = formal(exe, "narrow", f, None, *mode)
+            if mode and r.returncode == 1 and "integer literal beyond" in r.stderr:   # (no program of ints of that size)
+                continue
             m = re.search(r"^ranges narrower by one: (\d+) of (\d+) ends of locals refused, (\d+) of (\d+) ends of expressions$", r.stdout, re.M)
             if died(r) or not m:
-                print(f"FAIL {f.name}: narrow{' --no-bigint' if mode else ''}\n{r.stdout}{r.stderr}")
+                print(f"FAIL {f.name}: narrow {' '.join(mode)}\n{r.stdout}{r.stderr}")
                 failed += 1
                 continue
             a, b, c, d = map(int, m.groups())
             total.update(locals=b, expressions=d)
             if b - a > WIDER.get((f.name, bool(mode)), 0) or c != d:
-                print(f"FAIL {f.name}{' --no-bigint' if mode else ''}: a range narrower by one passes: {m.group(0)}")
+                print(f"FAIL {f.name} {' '.join(mode)}: a range narrower by one passes: {m.group(0)}")
                 failed += 1
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
@@ -512,13 +514,14 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
         n["not_programs"] += 1
         return n, why, out, names
-    # the ranges once more, of ints that wrap (a literal past 64 bits is an error there)
-    w = formal(exe, "check", f, None, "--no-bigint")
-    if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
-        n["ranged_wrapping"] = int(m.group(1))
-    if died(w) or "AN INT " in w.stdout:
-        out += f"FAIL {f.relative_to(ROOT)}: a range with --no-bigint\n{w.stderr}{w.stdout}"
-        n["failed"] += 1
+    # the ranges once more, of ints that wrap (a literal past their bits is an error there)
+    for bits in "64", "32":
+        w = formal(exe, "check", f, None, "--int", bits)
+        if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
+            n["ranged_" + bits] = int(m.group(1))
+        if died(w) or "AN INT " in w.stdout or (w.returncode != 0 and ": error: " not in w.stderr):
+            out += f"FAIL {f.relative_to(ROOT)}: a range with --int {bits}\n{w.stderr}{w.stdout}"
+            n["failed"] += 1
     i = infer_check(exe, f)
     display = {(f.name, u) for u in re.findall(r"^(.*?): DIFFERENT: ", i.stdout, re.M)}
     if died(i):
@@ -714,7 +717,7 @@ def main() -> int:
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if n["rewritten_not_run"] > REWRITTEN_NOT_RUN:

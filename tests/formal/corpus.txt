@@ -23,7 +23,8 @@
 # functions with their int ranges verified: 8576
 # functions with an assignment expression, their int ranges not checked: 153
 # int expressions with a range: 84216
-# functions with their int ranges verified, --no-bigint: 8468
+# functions with their int ranges verified, --int 64: 8468
+# functions with their int ranges verified, --int 32: 7160
 # programs run by the interpreter: 847
 # of them held to their expect line: 32
 # functions inferred the same: 16065
