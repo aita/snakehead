@@ -60,6 +60,12 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
+- snakehead/stdlib/_dyn_collections.py: Lib/collections/__init__.py (Counter, OrderedDict and ChainMap: methods and docstrings). Changes: dynamic code; each class holds a dict.
+- snakehead/stdlib/_dyn_heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: merge() rewritten on a list of entries.
+- snakehead/stdlib/_dyn_bisect.py: Lib/bisect.py. Changes: bisect and insort are functions of their own.
+- snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache is a class; partial has no Placeholder.
+- snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
+- snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: a float by its bits, without a loop; words read whole; a key of zeros.

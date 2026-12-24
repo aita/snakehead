@@ -267,7 +267,7 @@ SUITES: dict[str, Suite] = {
         (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
         (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
         (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
-        "OutputTestCase.test_yeardatescalendar": "stores a list of lists of lists where an Any is taken", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
         **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
         "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
         "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
@@ -302,7 +302,7 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
         "TestSFpatches.test_html_diff": "reads a file",
-        "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
     "fractions": Suite(["test_fractions.py"], changes=[
@@ -436,14 +436,8 @@ SUITES: dict[str, Suite] = {
             "Test_Csv.test_reader_kw_attrs",
             "Test_Csv.test_reader_dialect_attrs",
             "Test_Csv.test_read_oddinputs",
-            "Test_Csv.test_read_eol",
-            "Test_Csv.test_read_eof",
-            "Test_Csv.test_read_nul",
-            "Test_Csv.test_read_delimiter",
-            "Test_Csv.test_read_escape",
             "Test_Csv.test_read_quoting",
             "Test_Csv.test_read_skipinitialspace",
-            "Test_Csv.test_read_space_delimiter",
             "Test_Csv.test_read_bigfield",
         ], "dynamic code cannot pass a list to a typed Iterable parameter"),
         **dict.fromkeys([
@@ -638,7 +632,7 @@ SUITES: dict[str, Suite] = {
             "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
             "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
             "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
-            "MersenneTwister_TestBasicOps.test_sample_on_seqsets", "MersenneTwister_TestBasicOps.test_randbelow_logic",
+            "MersenneTwister_TestBasicOps.test_sample_on_seqsets",
             "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((

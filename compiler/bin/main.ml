@@ -464,7 +464,9 @@ let () =
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
-         let files = List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules in
+         (* (but a module made here, which is in no file: Enum_twins) *)
+         let made = Hashtbl.fold (fun _ (path, _) acc -> path :: acc) Semantic.Enum_twins.made [] in
+         let files = List.filter (fun f -> not (List.mem f made)) (List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules) in
          let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
          (* CPython's dumps of every file, from one process *)
          match Driver.Astcheck.cpython_dumps ~root files with
