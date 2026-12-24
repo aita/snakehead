@@ -1927,9 +1927,16 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     }
     if (op == DOp::Add && ta)
         throw_text<TypeError>(std::string("can only concatenate tuple (not \"") + any_type_name(b) + "\") to tuple");
+    // what a sequence is multiplied by, as CPython names it: the second where the first is a sequence
+    auto other = [&] {
+        const bool first = la || ta || is_bytes_w(a) || any_type_name(a) == std::string_view("str");
+        return indexed(first ? b : a);
+    };
     if (op == DOp::Mul && (ta || tb)) {
-        const Word t = ta ? a : b;
-        const Word times = dyn_binary(DOp::Mul, wp(list_of_tuple(t.p)), ta ? b : a, inplace);
+        const Word t = ta ? a : b, n = indexed(ta ? b : a);
+        if (const AnyKind kn = any_kind(n); kn != A_INT && kn != A_BOOL)   // (whose own __mul__ or __rmul__ was asked before)
+            throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(other()) + "'");
+        const Word times = dyn_binary(DOp::Mul, wp(list_of_tuple(t.p)), n, inplace);
         return tuple_of_list(times.p);
     }
     if (op == DOp::Mul && (la || lb)) {
@@ -1947,7 +1954,7 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
                 list_each(src, [&](Word w) { out_l.append(w); });
             return wp(out_l.object());
         }
-        throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(k) + "'");
+        throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(other()) + "'");
     }
     auto text = [](Word w) { return is_bytes_w(w) || (any_kind(w) == A_OBJ && w.p->type == &StrObject::gc_type); };
     if (op == DOp::Add && text(a))
