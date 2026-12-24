@@ -11482,6 +11482,10 @@ and covering_match fs (subject : A.expr) (cases : A.match_case list) =
       cases @ [ { A.pattern = { A.p = A.MatchAs (None, None); ploc = l }; guard = None;
                   mbody = [ { A.s = A.Raise (Some (A.mk (A.Name "AssertionError") l), None); sloc = l } ] } ]
 
+(* Whether a module of the program's own is dynamic code, whose values of any type (a deque, a range, a dict of int
+   keys) an object of typed code may then hold; what stdlib/'s dynamic modules (json, copy) give typed code is none *)
+and own_dynamic_modules () = Hashtbl.fold (fun m () own -> own || not (Stdmods.is_std_module m)) Types.dynamic_mods false
+
 (* A match statement, checked as the if statements it is: the subject evaluated once (into a
    hidden local, unless it is a local already, which then narrows as mypy narrows it), then each
    case's tests in turn. Cases made of tests alone (their captures bound after the tests pass)
@@ -11867,8 +11871,8 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
       | TList _ | TTuple _ | TTupleOf _ -> ([], ty)
       | TAny when not (dynamic_now ()) ->
         (* of what an object holds in typed code a list and a tuple are sequences: held as a list[Any] *)
-        if Hashtbl.length Types.dynamic_mods > 0 then
-          error l "a sequence pattern on an object, in a program with modules of dynamic code, is not supported yet: a deque or a range of theirs matches in CPython (test isinstance(x, list) first)";
+        if own_dynamic_modules () then
+          error l "a sequence pattern on an object, in a program with a module of its own of dynamic code, is not supported yet: a deque or a range of theirs matches in CPython (test isinstance(x, list) first)";
         let is n = isinstance whole (a_name n l) l in
         let as_list = A.mk (A.IfExp (is "list", whole, A.mk (A.IfExp (is "tuple", a_call "list" [ whole ] l, A.mk (A.List []) l)) l)) l in
         ([ MTest (a_or [ is "list"; is "tuple" ] l); MLet (a_assign (Hidden.part "sequence" l) as_list l, false) ], TList TAny)
@@ -11951,8 +11955,8 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         | _ -> error l "a mapping pattern on a %s, which has several dict members, is not supported" (ty_name ty))
       | TAny when dynamic_now () -> ([ MTest (isinstance path (a_name "dict" l) l) ], TAny)
       | TAny ->   (* (what an object holds in typed code: a dict[str, Any]) *)
-        if Hashtbl.length Types.dynamic_mods > 0 then
-          error l "a mapping pattern on an object, in a program with modules of dynamic code, is not supported yet (test isinstance(x, dict) first)";
+        if own_dynamic_modules () then
+          error l "a mapping pattern on an object, in a program with a module of its own of dynamic code, is not supported yet (test isinstance(x, dict) first)";
         ([ MTest (isinstance path (a_name "dict" l) l) ], TDict (TStr, TAny))
       | t -> error l "a mapping pattern matches a dict, never a %s" (ty_name t) in
     let vt = match ty' with TDict (_, v) -> v | TAny -> TAny | _ -> assert false in

@@ -734,8 +734,8 @@ same tree as CPython's `ast`).
   that matched); `as`.
 - A sequence pattern over a `tuple[T, ...]` tests its length as a list's; `*rest` is a list.
 - A sequence pattern over an `object` or an `Any` of typed code matches a list or a tuple (a NamedTuple
-  is one), its items as a `list[Any]`; a mapping pattern a dict, as a `dict[str, Any]`. A program with
-  modules of dynamic code, whose deque or range CPython matches too, is refused one
+  is one), its items as a `list[Any]`; a mapping pattern a dict, as a `dict[str, Any]`. A program with a
+  module of its own of dynamic code, whose deque or range CPython matches too, is refused one
   (`tests/cases/match_object_sequences.py`).
 - Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
   are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one

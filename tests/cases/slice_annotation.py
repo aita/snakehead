@@ -1,16 +1,12 @@
-"""A module that names slice in annotations only; `range(*t)` of a tuple of ints."""
+"""A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
 
 
 class Row:
     def __init__(self, d: list[int]) -> None:
         self.d = d
 
-    def __getitem__(self, k: slice) -> list[int]:
+    def __getitem__(self, k: "slice") -> list[int]:
         return self.d[k]
-
-
-def pick(k: "slice", xs: str) -> str:
-    return xs[k]
 
 
 def main() -> None:

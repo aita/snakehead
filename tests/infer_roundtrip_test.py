@@ -132,8 +132,39 @@ OVERRIDDEN_OPERATOR = "an operator applied where its override further down has n
 
 STAR_ARGUMENT = "a function called with a * argument: how many arguments a call of it gives is known only when it runs, so inference does not follow the call"
 
+BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an object with a __call__ for: inference writes the object's class"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/callable_objects.py::Add.__call__": FUNCTION_VALUES,
+    "tests/cases/callable_objects.py::Holder.__init__": BY_DESIGN_CALLABLE,
+    "tests/cases/callable_objects.py::apply": BY_DESIGN_CALLABLE,
+    "tests/cases/callable_objects.py::either": NARROWED_UNIONS,
+    "tests/cases/callable_objects_kinds.py::Op.__call__": BY_DESIGN_ABSTRACT,
+    "tests/cases/callable_objects_kinds.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/callable_objects_kinds.py::Box.__call__": GENERIC_CLASSES,
+    "tests/cases/callable_objects_kinds.py::Box.get": GENERIC_CLASSES,
+    "tests/cases/callable_objects_kinds.py::each": BY_DESIGN_CALLABLE,
+    "tests/cases/callable_objects_kinds.py::Dbl.__call__": FUNCTION_VALUES,
+    "tests/cases/class_slots.py::Shape.area": BY_DESIGN_ABSTRACT,
+    "tests/cases/class_slots.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
+    "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
+    "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
+    "tests/cases/namedtuple_as_object.py::n": OBJECT_PARAMETER,
+    "tests/cases/namedtuple_as_object.py::first": OBJECT_PARAMETER,
+    "tests/cases/slice_objects.py::Row.__getitem__": NARROWED_UNIONS,
+    "tests/cases/slice_objects.py::Row.__setitem__": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::A.show": VARARGS,
+    "tests/cases/union_methods.py::B.show": VARARGS,
+    "tests/cases/union_methods.py::make": UNION_RESULTS,
+    "tests/cases/union_methods.py::kinds": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::text": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::both": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::emptied": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::last": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::one": NARROWED_UNIONS,
+    "tests/cases/union_methods.py::Pair.__init__": NARROWED_UNIONS,
     "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
     "tests/cases/io_in_scope.py::Job.path": PROTOCOL_CONFORMANCE,
     "tests/cases/io_in_scope.py::new_dir": MODULE_SPELLING,

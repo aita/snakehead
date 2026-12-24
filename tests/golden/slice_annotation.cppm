@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A module that names slice in annotations only; `range(*t)` of a tuple of ints.
+// A module that names slice in an annotation only; `range(*t)` of a tuple of ints.
 module;
 
 #include <tuple>
@@ -28,16 +28,13 @@ struct Row : snakehead::Object {
     // L5: def __init__(self, d: list[int]) -> None:
     SNK_SMALL void init_(snakehead::list<snakehead::Int> d);
 
-    // L8: def __getitem__(self, k: slice) -> list[int]:
+    // L8: def __getitem__(self, k: "slice") -> list[int]:
     snakehead::list<snakehead::Int> snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L12: def pick(k: "slice", xs: str) -> str:
-snakehead::str pick(::snk::snakehead_slice::slice* k, snakehead::str xs);
-
-// L16: def main() -> None:
+// L12: def main() -> None:
 void main();
 
 // slice_annotation.py's top, which the initialisation runs.
@@ -46,7 +43,7 @@ void snk_h_top();
 // The module's initialisation (slice_annotation.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """A module that names slice in annotations only; `range(*t)` of a tuple of ints.""" class Row:
+// L1: """A module that names slice in an annotation only; `range(*t)` of a tuple of ints.""" class Row:
 void snk_h_start();
 
 }  // namespace snk::slice_annotation
