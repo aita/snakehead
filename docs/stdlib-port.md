@@ -45,8 +45,8 @@ Of the modules that need neither `re` nor files:
 
 Of `posixpath` only the functions that read the string are there: a program has no file system.
 
-A module of bytes (`binascii`, `base64`) takes bytes only, and most of CPython's tests of them do
-not run, until a bytes can be an Any and a part of a union.
+A module of bytes (`binascii`, `base64`) takes bytes only for now; a str or a bytearray beside
+it (a union) is not yet written.
 
 `re` opens the most. Then, by the number of CPython's tests they hold back in the modules here:
 bytes as Anys, objects of generic classes (`OrderedDict`, `defaultdict`) as Anys, classes derived
