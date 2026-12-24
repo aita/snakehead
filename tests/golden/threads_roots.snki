@@ -1,0 +1,40 @@
+snakehead-interface 1
+module threads_roots (threads_roots.py)
+imports threading
+class Node: heap
+  field v: int
+  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+class Box: heap
+  field held: list[Node]
+  def __init__() -> None: may raise RecursionError; may allocate
+def make(n: int, base: int) -> list[Node]: may raise KeyboardInterrupt, RecursionError; may allocate
+def total(xs: list[Node]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+class Base: heap
+  def wait() -> None: virtual; may raise RecursionError; noalloc; overridden in threads_roots.Waits, threads_roots.Spins
+class Waits(Base): heap
+  def wait() -> None: virtual; may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc; overridden in threads_roots.Above
+class Spins(Base): heap
+  field sum: float
+  def __init__() -> None: may raise RecursionError; noalloc
+  def wait() -> None: may raise KeyboardInterrupt, RecursionError; noalloc
+  def done() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+  def __getitem__(i: int) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc; escapes i
+  def __bool__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+  def __contains__(i: int) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+class Above(Waits): heap
+  def wait() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+def fill() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def by_acquire() -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+def by_method(b: Base) -> list[Node]: may raise RecursionError, ValueError, OverflowError, KeyboardInterrupt, RuntimeError; noalloc
+def by_property(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def by_index(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+def by_truth(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+def by_contains(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
+def by_join(t: Thread) -> list[Node]: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; noalloc
+def by_with() -> list[Node]: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
+def churn(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def held_up(started: Event, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+cpp-interface 3666b7fa03e321ed5ff42ea4710c9ee4

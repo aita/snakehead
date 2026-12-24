@@ -98,6 +98,7 @@ INTERP_GAPS = {
     "tests/cases/format_fraction_separators.py": "a separator in the digits of a fraction (3.14)",
     "tests/cases/format_spec_checks.py": "the text of a format specifier's error",
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
+    "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
     "tests/cases/int_float_overflow.py": "float(n) of an n past a float's range is inf, not an OverflowError",
     "tests/cases/int_text_noraise.py": "the text of an int past 4300 digits is no error",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error",
@@ -112,6 +113,11 @@ UNTYPED = {
     ("tests/cases/std_json.py", "main"): "no local",
     ("tests/cases/dict_reversed.py", "$init"): "the iterators of reversed(d)",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_faults.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_pop_none.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_racefree.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_reads.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_reads_dicts.py", "main"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
     ("tests/cases/next_genexp_order.py", "defaults"): "the part of a next() of a generator expression",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
@@ -456,7 +462,8 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left
-            ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__")}
+            ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
+            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:

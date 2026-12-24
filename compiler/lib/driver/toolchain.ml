@@ -370,7 +370,11 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
 (* --no-bigint (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_BIGINT 0 *)
-let int_mode_defines d = if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ]
+let int_mode_defines d =
+  (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ])
+  (* a program that imports threading, and --threads=racy (Syntax.Threads): the same *)
+  @ (if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else [])
+  @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?pch src obj =
@@ -465,7 +469,8 @@ let c_compile_steps t ~includes ~deps src obj =
    information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint; profile_name t.profile;
+  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint;
+                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.racy then "racy" else "atomic"); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's

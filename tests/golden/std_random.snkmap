@@ -602,22 +602,23 @@ l 781 825
 l 826 828
 829 75 try:
 832 94 try:
-835 95 empty: list[int] = []
-836 96 choice(empty)
-l 833 839
-841 98 print(e)
-l 840 843
-844 94 try:
-f 768 845 72 errors
-848 3 import random
-858 101 for seed in [0, 1, 42, -42, 2**32 - 1, 2**32, 2**63, 2**64 + 5, 10**40]:
-872 102 shared(seed)
-874 103 own(seed)
-876 104 binomial(seed)
-880 105 errors()
-882 106 random.seed()
-883 107 a = random.random()
-885 108 random.seed()
-887 109 print(a != random.random(), Random().random() != Random().random())
-f 849 907 1 <module>
-910 3 import random
+835 95 empty = [1]
+837 96 empty.pop()
+840 97 choice(empty)
+l 833 842
+844 99 print(e)
+l 843 846
+847 94 try:
+f 768 848 72 errors
+851 3 import random
+861 102 for seed in [0, 1, 42, -42, 2**32 - 1, 2**32, 2**63, 2**64 + 5, 10**40]:
+875 103 shared(seed)
+877 104 own(seed)
+879 105 binomial(seed)
+883 106 errors()
+885 107 random.seed()
+886 108 a = random.random()
+888 109 random.seed()
+890 110 print(a != random.random(), Random().random() != Random().random())
+f 852 910 1 <module>
+913 3 import random

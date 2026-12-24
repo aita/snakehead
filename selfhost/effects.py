@@ -515,6 +515,8 @@ class Effects:
             self.library[m.name] = "stdlib/" in m.path
             if m.init is not None:
                 self.inits[m.init.index] = True
+        # a program with threads (Syntax.Threads; not --threads=racy, which the document does not tell)
+        self.threads = "threading" in self.library
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
@@ -651,12 +653,24 @@ class Effects:
             return union([c for c in r if not subclass(c, stop)], self.err("RuntimeError"))
         return r
 
+    def resumption_errors(self) -> list[Cls]:
+        """What the runtime raises for a resumption of any generator (Effects.resumption_errors)."""
+        return self.err("ValueError", "RuntimeError") if self.threads else self.err("ValueError")
+
+    def optional_global(self, x: Expr) -> bool:
+        """An optional module variable read as not None, which another thread may have changed."""
+        match x.e:
+            case Local(Var(ty=TOptional(), is_global=True)) if self.threads:
+                return not isinstance(x.ty, (TOptional, TNone))
+            case _:
+                return False
+
     def resumed_raises(self, g: Expr) -> list[Cls]:
         match g.e:
             case Call(CFunc(f) | CGeneric(f, _), _) if f.generator:
                 return f.raises
             case _:
-                return union(self.generator_raises, self.err("ValueError"))
+                return union(self.generator_raises, self.resumption_errors())
 
     def ty_match(self, a: Ty, b: Ty) -> bool:
         """Whether a value of type a may be one of type b, as a call of a function value sees it."""
@@ -730,6 +744,10 @@ class Effects:
                 return self.err("ValueError", "KeyError")
             case "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
+            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join":
+                return self.err("KeyboardInterrupt")
+            case "snakehead::threading::lock_release" | "snakehead::threading::thread_start":
+                return self.err("RuntimeError")
             case "snakehead::sys::setrecursionlimit":
                 return self.err("ValueError", "OverflowError", "RecursionError")
             case "snakehead::int_to_bytes":
@@ -840,13 +858,13 @@ class Effects:
                 made = ctor_meth(k)
                 return [] if made is None else made.raises
             case CBuiltin(Builtin("generator_op", "send")):
-                return union(self.generator_raises, self.err("StopIteration", "TypeError", "ValueError"))
+                return union(self.generator_raises, union(self.err("StopIteration", "TypeError"), self.resumption_errors()))
             case CBuiltin(Builtin("generator_op", "next" | "throw")):
-                return union(self.generator_raises, self.err("StopIteration", "ValueError"))
+                return union(self.generator_raises, union(self.err("StopIteration"), self.resumption_errors()))
             case CBuiltin(Builtin("generator_op", "close")):
                 return union(self.generator_raises, self.err("RuntimeError", "ValueError"))
             case CBuiltin(Builtin("generator_op")):
-                return union(self.generator_raises, self.err("ValueError"))
+                return union(self.generator_raises, self.resumption_errors())
             case CBuiltin(Builtin("job_op", "result")):
                 return union(self.job_raises, self.err("RuntimeError"))
             case CBuiltin(b):
@@ -997,6 +1015,8 @@ class Effects:
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
+            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
+                return self.err("TypeError")
             case NotNone(_, use):
                 return self.err("TypeError") if use == "passed" else self.err("AttributeError")
             case Field():
@@ -1099,6 +1119,8 @@ class Effects:
             case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
+                return True
+            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
                 return True
             case Operator(m, a, b):
                 return m.fails or self.any_fails([a, b])

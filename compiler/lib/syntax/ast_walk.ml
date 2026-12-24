@@ -124,6 +124,17 @@ let blocks (s : A.stmt) : A.stmt list list =
   | A.Match (_, cases) -> List.map (fun (c : A.match_case) -> c.mbody) cases
   | _ -> []
 
+(* The statement with each of those blocks changed. *)
+let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
+  match s.s with
+  | A.If (c, b, o) -> { s with s = A.If (c, f b, f o) }
+  | A.While (c, b, o) -> { s with s = A.While (c, f b, f o) }
+  | A.For (t, it, b, o) -> { s with s = A.For (t, it, f b, f o) }
+  | A.With (items, b) -> { s with s = A.With (items, f b) }
+  | A.Try (b, hs, o, fin) -> { s with s = A.Try (f b, List.map (fun (h : A.handler) -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = f c.mbody }) cases) }
+  | _ -> s
+
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
    nested def's or class's, nor annotations or del targets); an assignment's value before its
    targets. *)

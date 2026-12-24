@@ -770,7 +770,7 @@ void errors()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     for (std::int64_t case_ = 0; case_ < 8; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(74);
@@ -832,10 +832,13 @@ void errors()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::list<snakehead::Int> empty;
-            ::snk::random::choice<snakehead::Int>(empty);
+            snakehead::list<snakehead::Int> empty{1};
+            snakehead::shadow::root<1>(snk_roots_, empty);
+            empty.pop();
             SNK_CHECK(96);
             snakehead::shadow::safe_point();
+            ::snk::random::choice<snakehead::Int>(empty);
+            SNK_CHECK(97);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print(snakehead::exception_str(e));
@@ -867,41 +870,41 @@ void snk_h_top()
             snakehead::shadow::root<1>(snk_roots_, seed_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_random::seed = seed_item_1;
-            SNK_SAFEPOINT(101);
+            SNK_SAFEPOINT(102);
             ::snk::std_random::snk_h_set_seed = true;
             ::snk::std_random::shared(::snk::std_random::seed);
-            SNK_CHECK(102);
-            ::snk::std_random::own(::snk::std_random::seed);
             SNK_CHECK(103);
-            ::snk::std_random::binomial(::snk::std_random::seed);
+            ::snk::std_random::own(::snk::std_random::seed);
             SNK_CHECK(104);
+            ::snk::std_random::binomial(::snk::std_random::seed);
+            SNK_CHECK(105);
         }
     }
     ::snk::std_random::errors();
-    SNK_CHECK(105);
+    SNK_CHECK(106);
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
     ::snk::std_random::a = snakehead::random::random();
     snakehead::shadow::safe_point();
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    // L109: print(a != random.random(), Random().random() != Random().random())
+    // L110: print(a != random.random(), Random().random() != Random().random())
     bool snk_u = ::snk::std_random::a != snakehead::random::random();
     snakehead::shadow::safe_point();
     ::snk::random::Random* random_1 = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
                                                              std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<2>(snk_roots_, random_1);
-    SNK_CHECK(109);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     double random_2 = random_1->random();
-    SNK_CHECK(109);
+    SNK_CHECK(110);
     ::snk::random::Random* random_3 = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
                                                              std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<3>(snk_roots_, random_3);
-    SNK_CHECK(109);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     double random_4 = random_3->random();
-    SNK_CHECK(109);
+    SNK_CHECK(110);
     snakehead::print(snk_u, random_2 != random_4);
     snakehead::shadow::safe_point();
 }
