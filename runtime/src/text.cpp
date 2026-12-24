@@ -358,11 +358,12 @@ void write_text(std::FILE* stream, const std::string& text)
 
 bool detail::stand_alone = false;
 
-void detail::write_whole(bool err, std::string_view text)
+int detail::write_whole(bool err, std::string_view text)
 {
     std::lock_guard<snakehead::os::mutex> hold(output_lock);
 #if defined(__EMSCRIPTEN__)
     snakehead_write_bytes(err ? 2 : 1, text.data(), static_cast<int>(text.size()));
+    return 0;
 #else
     // (a signal's handler may interrupt the write after some of it or none: the rest is written then, as CPython does)
     std::FILE* stream = err ? stderr : stdout;
@@ -375,7 +376,17 @@ void detail::write_whole(bool err, std::string_view text)
             std::clearerr(stream);
         }
     }
-    note_output(stream, text.empty());
+    if (text.empty()) [[likely]]
+        return 0;
+    const int code = errno != 0 ? errno : EIO;
+    std::clearerr(stream);
+#if defined(_WIN32)
+    if (_fileno(stream) < 0)
+        return 0;
+#endif
+    if (!err)
+        output_lost.store(code, std::memory_order_relaxed);   // (the program's end says it, as CPython's)
+    return code;
 #endif
 }
 

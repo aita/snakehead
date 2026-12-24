@@ -153,10 +153,7 @@ std::int64_t lowest(const Config& c)
     return level;
 }
 
-void write_out(std::int64_t stream, std::string_view line)
-{
-    snakehead::detail::write_whole(stream == 2, line);
-}
+int write_out(std::int64_t stream, std::string_view line) { return snakehead::detail::write_whole(stream == 2, line); }
 
 // A line put together: on the stack while it is short.
 class Line {
@@ -950,7 +947,9 @@ void write_line(std::int64_t stream, int kind, const Record& r, bool color, bool
         text_line(line, r, color, time);
     else
         json_line(line, r);
-    write_out(stream, line.view());
+    if (const int code = write_out(stream, line.view()); code != 0 && stream != 2)
+        complain_once(0, "a sink raised OSError: [Errno " + std::to_string(code) + "] " + std::strerror(code)
+                             + "; later errors of sinks are not shown");
 }
 
 void to_host(const Host& h, const Record& r)
