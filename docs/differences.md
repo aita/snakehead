@@ -139,6 +139,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
+  copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
+  `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).
