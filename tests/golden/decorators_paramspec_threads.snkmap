@@ -106,45 +106,45 @@ l 68 78
 79 28 try:
 f 35 80 40 wrapper
 87 46 @locked
-95 48 return total * (k + pair)
-f 89 96 46 other
-103 46 @locked
-115 18 start = perf_counter()
-117 19 with lock:
-121 20 if STEP > 0:
-122 23 calls += STEP
-125 24 seen[f.__name__] = calls
-127 25 pair[0] += 1
-129 26 if calls % 50 == 0:
-130 27 print(f.__name__, seen, pair)
-l 120 135
-137 19 with lock:
-138 28 try:
-142 29 return f(*args, **kwargs)
-l 139 147
-150 31 total += perf_counter() - start
-153 32 assert total >= 0
-l 148 158
-159 28 try:
-f 104 161 46 wrapper
-164 54 def run() -> None:
-169 55 for _ in range(25):
-175 56 work(0)
-f 165 179 54 run
-182 59 def main() -> None:
-187 60 ts = [Thread(target=run) for _ in range(4)]
-217 61 for t in ts:
-222 62 t.start()
-225 63 for t in ts:
-230 64 t.join()
-235 65 work(5)
-239 66 print(other(1, pair=1, total="x"), done)
-f 183 243 59 main
-246 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
-253 37 STEP = 1
-254 40 @locked
-266 46 @locked
-279 51 done = 0
-280 69 main()
-f 247 282 1 <module>
-285 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+91 48 return total * (k + pair)
+f 89 92 46 other
+99 46 @locked
+111 18 start = perf_counter()
+113 19 with lock:
+117 20 if STEP > 0:
+118 23 calls += STEP
+121 24 seen[f.__name__] = calls
+123 25 pair[0] += 1
+125 26 if calls % 50 == 0:
+126 27 print(f.__name__, seen, pair)
+l 116 131
+133 19 with lock:
+134 28 try:
+138 29 return f(*args, **kwargs)
+l 135 143
+146 31 total += perf_counter() - start
+149 32 assert total >= 0
+l 144 154
+155 28 try:
+f 100 157 46 wrapper
+160 54 def run() -> None:
+165 55 for _ in range(25):
+171 56 work(0)
+f 161 175 54 run
+178 59 def main() -> None:
+183 60 ts = [Thread(target=run) for _ in range(4)]
+213 61 for t in ts:
+218 62 t.start()
+221 63 for t in ts:
+226 64 t.join()
+231 65 work(5)
+235 66 print(other(1, pair=1, total="x"), done)
+f 179 239 59 main
+242 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+249 37 STEP = 1
+250 40 @locked
+262 46 @locked
+275 51 done = 0
+276 69 main()
+f 243 278 1 <module>
+281 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""

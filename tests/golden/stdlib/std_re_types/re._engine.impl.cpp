@@ -1503,22 +1503,10 @@ Node_* _run_of(Node_* node, bool istext)
     std::int64_t c_b_1 = 0;
     bool c_cut_1 = false;
     snakehead::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, nullptr, &c_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(node), Node_*, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, node);
-    snakehead::shadow::root<1>(snk_roots_, one);
-    snakehead::shadow::root<2>(snk_roots_, c_from_1);
-    snakehead::shadow::root<3>(snk_roots_, c_to_1);
     if (c_cut_1) {
         snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, c_range_1);
-        snakehead::shadow::root<2>(snk_roots_, c_from_1);
-        snakehead::shadow::root<3>(snk_roots_, c_to_1);
         snakehead::Int c_big_1;
-        snakehead::shadow::root<5>(snk_roots_, c_big_1);
         for (; c_range_1.next(c_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, c_big_1);
-            snakehead::shadow::root<4>(snk_roots_, c_range_1);
             if (one->op == SET_ ? one->table[c_big_1] != 0 : one->arg == c_big_1) {
                 if (node->arg == c_big_1 || node->arg == -2 && node->table[c_big_1] != 0 || node->arg == -1) {
                     return nullptr;
@@ -1604,28 +1592,15 @@ void _save_marks(State* st, std::int64_t lastmark)
     // L885: for i in range(int(lastmark) + 1):
     //           st.saved.append(st.marks[i])
     snakehead::Int i_from_1 = snakehead::Int(0);
-    SNK_ROOTS(snakehead::ctx(), decltype(st), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, st);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::Int::from_i128(snakehead::i128(lastmark) + 1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
             st->saved.append(st->marks[i_big_1]);
         }
     } else {
@@ -1638,34 +1613,20 @@ void _save_marks(State* st, std::int64_t lastmark)
 // L889: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(st), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, st);
     snakehead::Int n = snakehead::Int::from_i128(snakehead::i128(lastmark) + 1);
     snakehead::Int at = snakehead::len(st->saved) - n;
-    snakehead::shadow::root<1>(snk_roots_, at);
     // L892: for i in range(n):
     //           st.marks[i] = st.saved[at + i]
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = n;
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             st->marks.set(i_big_1, st->saved[at.value() + i_big_1.value()]);
         }
     } else {

@@ -88,10 +88,6 @@ SNK_SMALL snakehead::str _decorated_other(snakehead::Int k, snakehead::Int pair,
                                           snakehead::str total)
 {
     static constexpr snakehead::Function fn_{"other", "decorators_paramspec_threads.py", 46};
-    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(pair), decltype(total));
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, pair);
-    snakehead::shadow::root<2>(snk_roots_, total);
     return total * (k + pair);
 }
 

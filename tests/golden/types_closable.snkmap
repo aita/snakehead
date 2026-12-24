@@ -1284,20 +1284,20 @@ l 6371 6374
 6572 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 6588 1801 if not found:
 6589 1802 return None
-6594 1803 if len(found) > 1:
-6596 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6599 1806 return found[0]
-6603 1809 def _check_newline(newline: str | None) -> None:
-6606 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6608 1811 raise ValueError(f"illegal newline value: {newline}")
-6615 2477 def _write_output(which: int, data: bytes, /) -> int:
-6621 2483 def _flush_output(which: int, /) -> int: ...
-6628 2487 def _output_lines(which: int, on: bool, /) -> None:
-6638 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6640 2526 _stdin: TextIOWrapper | None = None
-6641 2527 _stdout: TextIOWrapper | None = None
-6642 2528 _stderr: TextIOWrapper | None = None
-6646 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6591 1803 if len(found) > 1:
+6593 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6596 1806 return found[0]
+6600 1809 def _check_newline(newline: str | None) -> None:
+6603 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6605 1811 raise ValueError(f"illegal newline value: {newline}")
+6612 2477 def _write_output(which: int, data: bytes, /) -> int:
+6618 2483 def _flush_output(which: int, /) -> int: ...
+6625 2487 def _output_lines(which: int, on: bool, /) -> None:
+6635 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6637 2526 _stdin: TextIOWrapper | None = None
+6638 2527 _stdout: TextIOWrapper | None = None
+6639 2528 _stderr: TextIOWrapper | None = None
+6643 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _snakehead_protocols.cppm ../../stdlib/_snakehead_protocols.py
 file _snakehead_protocols.impl.cpp ../../stdlib/_snakehead_protocols.py
 file types_closable.cppm types_closable.py

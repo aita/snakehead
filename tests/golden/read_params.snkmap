@@ -115,152 +115,152 @@ c 413 441 66 doubled
 c 498 534 93 numbers
 572 9 def total(xs: Iterable[int]) -> int:
 577 10 n = 0
-581 11 for x in xs:
-585 12 n += x
-587 13 return n
-f 573 588 9 total
-591 9 def total(xs: Iterable[int]) -> int:
-596 10 n = 0
-600 11 for x in xs:
-604 12 n += x
-606 13 return n
-f 592 607 9 total
-610 9 def total(xs: Iterable[int]) -> int:
-615 10 n = 0
-619 11 for x in xs:
-629 12 n += x
-633 11 for x in xs:
-635 13 return n
-f 611 636 9 total
-639 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
-644 17 lo = min(xs)
-646 18 return lo, sum(xs)
-f 640 647 16 spread
-650 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
-655 17 lo = min(xs)
-657 18 return lo, sum(xs)
-f 651 658 16 spread
-661 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
-667 17 lo = min(xs)
-705 18 return lo, sum(xs)
-f 662 723 16 spread
-726 21 def mean(xs: Iterable[float]) -> float:
-733 22 xs = list(xs)
-738 23 return sum(xs, 0.0) / len(xs)
-f 727 745 21 mean
-748 21 def mean(xs: Iterable[float]) -> float:
-755 22 xs = list(xs)
-760 23 return sum(xs, 0.0) / len(xs)
-f 749 767 21 mean
-770 21 def mean(xs: Iterable[float]) -> float:
-776 22 xs = list(xs)
-796 23 return sum(xs, 0.0) / len(xs)
-f 771 803 21 mean
-806 45 def tail[S: Sequence[int]](xs: S) -> S:
-808 46 kept: S = xs
-809 47 return kept
-813 45 def tail[S: Sequence[int]](xs: S) -> S:
-815 46 kept: S = xs
-816 47 return kept
-820 54 def price(d: Mapping[str, int], name: str) -> int:
-826 55 return d[name] if name in d else d.get("other", 0)
-f 822 827 54 price
-830 58 def maybe(xs: Iterable[int] | None = None) -> int:
-835 59 return -1 if xs is None else sum(xs)
-f 831 836 58 maybe
-839 58 def maybe(xs: Iterable[int] | None = None) -> int:
-844 59 return -1 if xs is None else sum(xs)
-f 840 845 58 maybe
-848 58 def maybe(xs: Iterable[int] | None = None) -> int:
-854 59 return -1 if xs is None else sum(xs)
-f 849 883 58 maybe
-886 62 def words(xs: Iterable[str], sep: str = "-") -> str:
-893 63 return sep.join(xs)
-f 887 894 62 words
-897 62 def words(xs: Iterable[str], sep: str = "-") -> str:
-905 63 return sep.join(xs)
-f 898 906 62 words
-909 62 def words(xs: Iterable[str], sep: str = "-") -> str:
-915 63 return sep.join(xs)
-f 910 937 62 words
-940 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-946 72 return sum(1 for x in xs if keep(x))
-f 941 962 71 count
-965 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-972 72 return sum(1 for x in xs if keep(x))
-f 967 988 71 count
-991 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-998 72 return sum(1 for x in xs if keep(x))
-f 993 1025 71 count
-1027 138 count(range(10), lambda n: n % 3 == 0),
-1042 98 d = {1: "one", 2: "two"}
-1075 100 total([1, 2]),
-1079 101 total((3, 4)),
-1083 102 total(numbers()),
-1086 103 total(range(5)),
-1098 104 total(d),
-1102 105 total(d.keys()),
-1106 106 total([]),
-1110 99 print(
-1111 100 total([1, 2]),
-1112 101 total((3, 4)),
-1113 102 total(numbers()),
-1114 103 total(range(5)),
-1115 104 total(d),
-1116 105 total(d.keys()),
-1117 106 total([]),
-1120 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
-1145 110 first("xyz", "none"),
-1150 111 first([1], 0),
-1154 112 first((2.5,), 0.0),
-1157 113 first(d.values(), ""),
-1162 114 first({"k": 1}, "z"),
-1167 109 print(
-1168 110 first("xyz", "none"),
-1169 111 first([1], 0),
-1170 112 first((2.5,), 0.0),
-1171 113 first(d.values(), ""),
-1172 114 first({"k": 1}, "z"),
-1178 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
-1210 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
-1236 118 print(
-1243 121 swapped({"a": 1}),
-1247 122 price({"x": 3, "other": 9}, "x"),
-1252 123 price({"other": 9}, "y"),
-1256 118 print(
-1257 121 swapped({"a": 1}),
-1258 122 price({"x": 3, "other": 9}, "x"),
-1259 123 price({"other": 9}, "y"),
-1275 126 maybe(),
-1279 127 maybe([1, 2]),
-1283 128 maybe((5,)),
-1286 129 maybe(range(4)),
-1298 130 words("abc"),
-1303 131 words(["x", "y"], sep="+"),
-1307 132 words(xs=("p", "q")),
-1311 125 print(
-1312 126 maybe(),
-1313 127 maybe([1, 2]),
-1314 128 maybe((5,)),
-1315 129 maybe(range(4)),
-1316 130 words("abc"),
-1317 131 words(["x", "y"], sep="+"),
-1318 132 words(xs=("p", "q")),
-1329 135 list(doubled([1, 2])),
-1331 134 print(
-1333 135 list(doubled([1, 2])),
-1345 136 list(doubled((3,))),
-1347 134 print(
-1349 136 list(doubled((3,))),
-1360 137 list(doubled(doubled(range(3)))),
-1362 134 print(
-1365 137 list(doubled(doubled(range(3)))),
-l 1377 1387
-l 1388 1392
-1395 138 count(range(10), lambda n: n % 3 == 0),
-1411 134 print(
-1412 138 count(range(10), lambda n: n % 3 == 0),
-1421 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
-1451 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
-f 1043 1470 1 <module>
-1473 98 d = {1: "one", 2: "two"}
+578 11 for x in xs:
+581 12 n += x
+583 13 return n
+f 573 584 9 total
+587 9 def total(xs: Iterable[int]) -> int:
+592 10 n = 0
+593 11 for x in xs:
+596 12 n += x
+598 13 return n
+f 588 599 9 total
+602 9 def total(xs: Iterable[int]) -> int:
+607 10 n = 0
+611 11 for x in xs:
+621 12 n += x
+625 11 for x in xs:
+627 13 return n
+f 603 628 9 total
+631 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
+636 17 lo = min(xs)
+638 18 return lo, sum(xs)
+f 632 639 16 spread
+642 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
+647 17 lo = min(xs)
+649 18 return lo, sum(xs)
+f 643 650 16 spread
+653 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
+659 17 lo = min(xs)
+697 18 return lo, sum(xs)
+f 654 715 16 spread
+718 21 def mean(xs: Iterable[float]) -> float:
+725 22 xs = list(xs)
+730 23 return sum(xs, 0.0) / len(xs)
+f 719 737 21 mean
+740 21 def mean(xs: Iterable[float]) -> float:
+747 22 xs = list(xs)
+752 23 return sum(xs, 0.0) / len(xs)
+f 741 759 21 mean
+762 21 def mean(xs: Iterable[float]) -> float:
+768 22 xs = list(xs)
+788 23 return sum(xs, 0.0) / len(xs)
+f 763 795 21 mean
+798 45 def tail[S: Sequence[int]](xs: S) -> S:
+800 46 kept: S = xs
+801 47 return kept
+805 45 def tail[S: Sequence[int]](xs: S) -> S:
+807 46 kept: S = xs
+808 47 return kept
+812 54 def price(d: Mapping[str, int], name: str) -> int:
+818 55 return d[name] if name in d else d.get("other", 0)
+f 814 819 54 price
+822 58 def maybe(xs: Iterable[int] | None = None) -> int:
+827 59 return -1 if xs is None else sum(xs)
+f 823 828 58 maybe
+831 58 def maybe(xs: Iterable[int] | None = None) -> int:
+836 59 return -1 if xs is None else sum(xs)
+f 832 837 58 maybe
+840 58 def maybe(xs: Iterable[int] | None = None) -> int:
+846 59 return -1 if xs is None else sum(xs)
+f 841 875 58 maybe
+878 62 def words(xs: Iterable[str], sep: str = "-") -> str:
+885 63 return sep.join(xs)
+f 879 886 62 words
+889 62 def words(xs: Iterable[str], sep: str = "-") -> str:
+897 63 return sep.join(xs)
+f 890 898 62 words
+901 62 def words(xs: Iterable[str], sep: str = "-") -> str:
+907 63 return sep.join(xs)
+f 902 929 62 words
+932 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
+938 72 return sum(1 for x in xs if keep(x))
+f 933 954 71 count
+957 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
+964 72 return sum(1 for x in xs if keep(x))
+f 959 980 71 count
+983 71 def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
+990 72 return sum(1 for x in xs if keep(x))
+f 985 1017 71 count
+1019 138 count(range(10), lambda n: n % 3 == 0),
+1034 98 d = {1: "one", 2: "two"}
+1067 100 total([1, 2]),
+1071 101 total((3, 4)),
+1075 102 total(numbers()),
+1078 103 total(range(5)),
+1090 104 total(d),
+1094 105 total(d.keys()),
+1098 106 total([]),
+1102 99 print(
+1103 100 total([1, 2]),
+1104 101 total((3, 4)),
+1105 102 total(numbers()),
+1106 103 total(range(5)),
+1107 104 total(d),
+1108 105 total(d.keys()),
+1109 106 total([]),
+1112 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
+1137 110 first("xyz", "none"),
+1142 111 first([1], 0),
+1146 112 first((2.5,), 0.0),
+1149 113 first(d.values(), ""),
+1154 114 first({"k": 1}, "z"),
+1159 109 print(
+1160 110 first("xyz", "none"),
+1161 111 first([1], 0),
+1162 112 first((2.5,), 0.0),
+1163 113 first(d.values(), ""),
+1164 114 first({"k": 1}, "z"),
+1170 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
+1202 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
+1228 118 print(
+1235 121 swapped({"a": 1}),
+1239 122 price({"x": 3, "other": 9}, "x"),
+1244 123 price({"other": 9}, "y"),
+1248 118 print(
+1249 121 swapped({"a": 1}),
+1250 122 price({"x": 3, "other": 9}, "x"),
+1251 123 price({"other": 9}, "y"),
+1267 126 maybe(),
+1271 127 maybe([1, 2]),
+1275 128 maybe((5,)),
+1278 129 maybe(range(4)),
+1290 130 words("abc"),
+1295 131 words(["x", "y"], sep="+"),
+1299 132 words(xs=("p", "q")),
+1303 125 print(
+1304 126 maybe(),
+1305 127 maybe([1, 2]),
+1306 128 maybe((5,)),
+1307 129 maybe(range(4)),
+1308 130 words("abc"),
+1309 131 words(["x", "y"], sep="+"),
+1310 132 words(xs=("p", "q")),
+1321 135 list(doubled([1, 2])),
+1323 134 print(
+1325 135 list(doubled([1, 2])),
+1337 136 list(doubled((3,))),
+1339 134 print(
+1341 136 list(doubled((3,))),
+1352 137 list(doubled(doubled(range(3)))),
+1354 134 print(
+1357 137 list(doubled(doubled(range(3)))),
+l 1369 1379
+l 1380 1384
+1387 138 count(range(10), lambda n: n % 3 == 0),
+1403 134 print(
+1404 138 count(range(10), lambda n: n % 3 == 0),
+1413 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
+1443 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
+f 1035 1462 1 <module>
+1465 98 d = {1: "one", 2: "two"}

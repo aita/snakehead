@@ -1,0 +1,32 @@
+snakehead-interface 1
+module threads_kept_functions (threads_kept_functions.py)
+imports threading queue _snakehead_log
+def tick() -> None: may allocate
+def is_ready() -> bool: may raise IndexError; may allocate
+def sink(r: Record) -> None: may allocate
+def by_field() -> None: may allocate
+class Holder: heap dataclass
+  field then: Callable[[], None]
+  field more: list[Callable[[], None]]
+  dataclass eq repr; init(then: Callable[[], None], more: list[Callable[[], None]] = factory List(elts=[Name(id="by_default")]))
+def by_default() -> None: may allocate
+def keeps(f: Callable[[], None]) -> Callable[[], None]: may raise RecursionError; may allocate; escapes f
+def by_closure() -> None: may allocate
+def by_queue() -> None: may allocate
+def by_list() -> None: may allocate
+def by_key(n: int) -> int: may allocate; escapes n
+class Work: heap
+  field barrier: Barrier
+  field cond: Condition
+  field predicate: Callable[[], bool]
+  field holder: Holder
+  field closure: Callable[[], None]
+  field queue: Queue[Callable[[], None]]
+  field calls: list[Callable[[], None]]
+  field key: Callable[[int], int]
+  def __init__() -> None: may raise ValueError, RecursionError, RuntimeError, IndexError, KeyError; may allocate
+def work(w: Work) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError, queue.ShutDown, queue.Empty; may allocate
+def main() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError, KeyError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+cpp-interface 82a49ee8056c9851b2840d7b935279d3

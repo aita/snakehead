@@ -82,74 +82,74 @@ f 253 268 85 wrapper
 314 67 return r
 f 296 315 91 wrapper
 322 96 @history(limit=1, label="names")
-328 99 return first * results
-f 323 329 96 name
-332 97 @count
-337 16 n += 1
-342 17 print(f.__name__, "call", n)
-345 18 return f(*args, **kwargs)
-f 333 349 97 wrapper
-355 57 def note(r: R) -> int:
-357 59 room -= 1
-359 60 results.append(r)
-360 61 return room
-366 96 @history(limit=1, label="names")
-371 57 def note(r: R) -> int:
-375 63 r = f(*args, **kwargs)
-380 64 left = note(r)
-385 65 print(first, results[-limit:], left)
-390 66 first = label
-391 67 return r
-f 367 392 96 wrapper
-399 102 @count
-406 104 if n > 0:
-407 105 nothing(n - 1)
-f 400 411 102 nothing
-418 102 @count
-423 16 n += 1
-427 17 print(f.__name__, "call", n)
-430 18 return f(*args, **kwargs)
-f 419 432 102 wrapper
-434 111 def wrapper(s: "Shape", k: int) -> int:
-439 113 if left == 0:
-440 114 return -1
-442 115 left -= 1
-445 116 return f(s, k)
-f 435 450 111 wrapper
-459 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
-466 109 left = 2
-467 111 def wrapper(s: "Shape", k: int) -> int:
-468 118 return wrapper
-f 461 469 108 twice_at_most
-472 146 def main() -> None:
-480 147 print(order)
-483 148 print(add(1), add(1, y=5), add(x=2, n=10))
-492 149 print(shout("a"), shout(s="b"))
-502 150 print(compute(3), compute(4))
-509 151 print([half(x) for x in (1.0, 2.0, 3.0)])
-528 152 print(name("ab", 2), name(first="c", results=3))
-537 153 nothing(2)
-539 154 a, b = Shape(2), Cube(3)
-544 155 print(a.area(), b.area(), a.area())
-553 157 print(a.label, b.label)
-563 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
-f 473 571 146 main
-573 134 @twice_at_most
-f 574 579 134 <lambda>
-584 5 from functools import wraps
-589 7 order: list[str] = []
-591 74 @count
-592 80 @count
-593 79 @register
-596 85 @once
-598 91 @history(2)
-607 97 @count
-608 96 @history(limit=1, label="names")
-617 102 @count
-618 125 @count
-619 130 @once
-621 134 @twice_at_most
-622 141 @count
-623 161 main()
-f 585 625 1 <module>
-628 5 from functools import wraps
+325 99 return first * results
+f 323 326 96 name
+329 97 @count
+334 16 n += 1
+339 17 print(f.__name__, "call", n)
+342 18 return f(*args, **kwargs)
+f 330 346 97 wrapper
+352 57 def note(r: R) -> int:
+354 59 room -= 1
+356 60 results.append(r)
+357 61 return room
+363 96 @history(limit=1, label="names")
+368 57 def note(r: R) -> int:
+372 63 r = f(*args, **kwargs)
+377 64 left = note(r)
+382 65 print(first, results[-limit:], left)
+387 66 first = label
+388 67 return r
+f 364 389 96 wrapper
+396 102 @count
+403 104 if n > 0:
+404 105 nothing(n - 1)
+f 397 408 102 nothing
+415 102 @count
+420 16 n += 1
+424 17 print(f.__name__, "call", n)
+427 18 return f(*args, **kwargs)
+f 416 429 102 wrapper
+431 111 def wrapper(s: "Shape", k: int) -> int:
+436 113 if left == 0:
+437 114 return -1
+439 115 left -= 1
+442 116 return f(s, k)
+f 432 447 111 wrapper
+456 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
+463 109 left = 2
+464 111 def wrapper(s: "Shape", k: int) -> int:
+465 118 return wrapper
+f 458 466 108 twice_at_most
+469 146 def main() -> None:
+477 147 print(order)
+480 148 print(add(1), add(1, y=5), add(x=2, n=10))
+489 149 print(shout("a"), shout(s="b"))
+499 150 print(compute(3), compute(4))
+506 151 print([half(x) for x in (1.0, 2.0, 3.0)])
+525 152 print(name("ab", 2), name(first="c", results=3))
+534 153 nothing(2)
+536 154 a, b = Shape(2), Cube(3)
+541 155 print(a.area(), b.area(), a.area())
+550 157 print(a.label, b.label)
+560 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
+f 470 568 146 main
+570 134 @twice_at_most
+f 571 576 134 <lambda>
+581 5 from functools import wraps
+586 7 order: list[str] = []
+588 74 @count
+589 80 @count
+590 79 @register
+593 85 @once
+595 91 @history(2)
+604 97 @count
+605 96 @history(limit=1, label="names")
+614 102 @count
+615 125 @count
+616 130 @once
+618 134 @twice_at_most
+619 141 @count
+620 161 main()
+f 582 622 1 <module>
+625 5 from functools import wraps

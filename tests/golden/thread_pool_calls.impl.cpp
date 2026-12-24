@@ -51,8 +51,6 @@ SNK_SMALL void Pooled::init_(snakehead::Int k)
 SNK_SMALL snakehead::str Pooled::times(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"times", "thread_pool_calls.py", 39};
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     return s * snakehead::load(k);
 }
 

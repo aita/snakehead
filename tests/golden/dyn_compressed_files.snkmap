@@ -1620,20 +1620,20 @@ l 6894 6897
 7095 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 7111 1801 if not found:
 7112 1802 return None
-7117 1803 if len(found) > 1:
-7119 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-7122 1806 return found[0]
-7126 1809 def _check_newline(newline: str | None) -> None:
-7129 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-7131 1811 raise ValueError(f"illegal newline value: {newline}")
-7138 2477 def _write_output(which: int, data: bytes, /) -> int:
-7144 2483 def _flush_output(which: int, /) -> int: ...
-7151 2487 def _output_lines(which: int, on: bool, /) -> None:
-7161 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7163 2526 _stdin: TextIOWrapper | None = None
-7164 2527 _stdout: TextIOWrapper | None = None
-7165 2528 _stderr: TextIOWrapper | None = None
-7169 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7114 1803 if len(found) > 1:
+7116 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+7119 1806 return found[0]
+7123 1809 def _check_newline(newline: str | None) -> None:
+7126 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+7128 1811 raise ValueError(f"illegal newline value: {newline}")
+7135 2477 def _write_output(which: int, data: bytes, /) -> int:
+7141 2483 def _flush_output(which: int, /) -> int: ...
+7148 2487 def _output_lines(which: int, on: bool, /) -> None:
+7158 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7160 2526 _stdin: TextIOWrapper | None = None
+7161 2527 _stdout: TextIOWrapper | None = None
+7162 2528 _stderr: TextIOWrapper | None = None
+7166 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _bz2.cppm ../../stdlib/_bz2.py
 41 77 class BZ2Compressor:
 73 117 class BZ2Decompressor:

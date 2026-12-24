@@ -256,13 +256,8 @@ snakehead::list<snakehead::Int> sizes(snakehead::list<::snk::subprocess::Complet
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_33_11;
-    SNK_ROOTS(depth_.context(), decltype(done), snakehead::list<snakehead::Int>,
-              ::snk::subprocess::CompletedProcess<snakehead::bytes>*);
-    snakehead::shadow::root<0>(snk_roots_, done);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_33_11);
     for (::snk::subprocess::CompletedProcess<snakehead::bytes>* snk_h_v_d_33_11 : done) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_d_33_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(done, snk_h_comp_33_11, snk_h_v_d_33_11);
         SNK_SAFEPOINT(33);
         // L33: [len(d.stdout) for d in done]
         snakehead::bytes stdout_1 = snk_h_v_d_33_11->stdout_();

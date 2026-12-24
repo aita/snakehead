@@ -1098,20 +1098,20 @@ l 5692 5695
 5893 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 5909 1801 if not found:
 5910 1802 return None
-5915 1803 if len(found) > 1:
-5917 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5920 1806 return found[0]
-5924 1809 def _check_newline(newline: str | None) -> None:
-5927 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5929 1811 raise ValueError(f"illegal newline value: {newline}")
-5936 2477 def _write_output(which: int, data: bytes, /) -> int:
-5942 2483 def _flush_output(which: int, /) -> int: ...
-5949 2487 def _output_lines(which: int, on: bool, /) -> None:
-5959 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5961 2526 _stdin: TextIOWrapper | None = None
-5962 2527 _stdout: TextIOWrapper | None = None
-5963 2528 _stderr: TextIOWrapper | None = None
-5967 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5912 1803 if len(found) > 1:
+5914 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5917 1806 return found[0]
+5921 1809 def _check_newline(newline: str | None) -> None:
+5924 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5926 1811 raise ValueError(f"illegal newline value: {newline}")
+5933 2477 def _write_output(which: int, data: bytes, /) -> int:
+5939 2483 def _flush_output(which: int, /) -> int: ...
+5946 2487 def _output_lines(which: int, on: bool, /) -> None:
+5956 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5958 2526 _stdin: TextIOWrapper | None = None
+5959 2527 _stdout: TextIOWrapper | None = None
+5960 2528 _stderr: TextIOWrapper | None = None
+5964 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1320 21 EPERM = lib.sys_errno(0)

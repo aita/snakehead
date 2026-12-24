@@ -421,7 +421,6 @@ SUITES: dict[str, Suite] = {
         # (two tests call another with other arguments: that one's body as a method they share)
         (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
         (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
-        "ChecksumBigBufferTestCase.test_big_buffer": "makes a bytes of 4 GiB",
         **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
             "test_badcompressobj", "test_baddecompressobj")},
         "CompressTestCase.test_keywords": "a call that is an error when compiling",
@@ -563,7 +562,6 @@ SUITES: dict[str, Suite] = {
             "write_append write_append_to_file").split()},
         "FileTestCase.test_init_with_PathLike_filename": PATH_ANY,
         "FileTestCase.test_seekable": SET_METHOD,
-        "FileTestCase.test_write": "needs more memory than the VM's test build has (each stream keeps 100 MB)",
         "FileTestCase.test_writelines": LINES_ANY,
         "FileTestCase.test_issue44439": ARRAYS,
         "OpenTestCase.test_with_pathlike_filename": PATH_ANY,

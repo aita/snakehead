@@ -322,9 +322,6 @@ namespace snk::decorators_paramspec_state {
 SNK_SMALL snakehead::str _decorated_name(snakehead::str first, snakehead::Int results)
 {
     static constexpr snakehead::Function fn_{"name", "decorators_paramspec_state.py", 96};
-    SNK_ROOTS(snakehead::ctx(), decltype(first), decltype(results));
-    snakehead::shadow::root<0>(snk_roots_, first);
-    snakehead::shadow::root<1>(snk_roots_, results);
     return first * results;
 }
 

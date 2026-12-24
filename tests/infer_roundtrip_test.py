@@ -78,7 +78,7 @@ GENERIC_CLASSES = "generic classes and bounds: methods written in the class's ty
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
 MODULE_SPELLING = "a class imported both by name and through its module: inference writes module.Class"
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
-THREAD_TARGETS = "a function only given to a Thread as its target, or what only it calls or fills: it is not inferred"
+THREAD_TARGETS = "a function only given to a Thread as its target or to a pool's submit() or map(), or what only it calls or fills: it is not inferred"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 LOG_SINK = "a function, a list's append or a class given to snakehead.log as a sink, a step of pipe() or a stream, and never called: its types are asked for before it is inferred"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
@@ -147,6 +147,15 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
+    "tests/cases/log_values.py::held": BY_DESIGN_ANY,
+    "tests/cases/thread_pool.py::slow": THREAD_TARGETS,
+    "tests/cases/thread_pool.py::boom": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::note": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::six": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::nap": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::item": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::deep": THREAD_TARGETS,
+    "tests/cases/thread_pool_calls.py::Pooled.times": THREAD_TARGETS,
     "tests/cases/os_pread.py::shown": UNION_RESULTS,
     "tests/cases/std_compressed_files.py::reading": BY_DESIGN_PROTOCOL,
     "tests/cases/std_csv_sniffer.py::Out.write": PROTOCOL_CONFORMANCE,

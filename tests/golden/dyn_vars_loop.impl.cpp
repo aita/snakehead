@@ -83,13 +83,11 @@ SNK_SMALL void M::init_()
     static constexpr snakehead::Function fn_{"__init__", "dyn_vars_loop.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     a = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     xs = snakehead::stored<snakehead::Any>(this,
                                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}));
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
 }
 
 void M::trace_fields(snakehead::Tracer& t) const

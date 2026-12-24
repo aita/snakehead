@@ -35,36 +35,36 @@ f 198 217 30 positive
 243 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
 f 226 262 39 old
 265 43 def literal(q: LiteralString) -> str:
-269 44 return q + "!"
-273 47 def kind(x: int | str | None | float) -> str:
-276 48 if isinstance(x, int | str):
-277 49 return "int or str"
-279 50 if isinstance(x, NoneType):
-280 51 return "none"
-282 52 return "float"
-286 55 def some(x: int | str | None) -> bool:
-288 56 return isinstance(x, int | None)
-292 69 def main() -> None:
-311 70 print(positive(3), Parser("12").number())
-323 71 for x in (None, -1):
-333 72 try:
-337 73 print(positive(x))
-l 334 340
-342 75 print("ValueError", e)
-l 341 343
-344 72 try:
-347 76 try:
-350 77 Parser("x").number()
-l 348 353
-355 79 print("SyntaxError", e)
-l 354 357
-358 76 try:
-360 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-386 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-395 82 n = assert_type(len("abc"), int)
-397 83 print(n, list(numbers()))
-416 84 row: Row = {"a": 1, "b": "x"}
-419 85 print(row["a"])
-f 293 422 69 main
-425 88 main()
-f 426 433 1 <module>
+267 44 return q + "!"
+271 47 def kind(x: int | str | None | float) -> str:
+274 48 if isinstance(x, int | str):
+275 49 return "int or str"
+277 50 if isinstance(x, NoneType):
+278 51 return "none"
+280 52 return "float"
+284 55 def some(x: int | str | None) -> bool:
+286 56 return isinstance(x, int | None)
+290 69 def main() -> None:
+309 70 print(positive(3), Parser("12").number())
+321 71 for x in (None, -1):
+331 72 try:
+335 73 print(positive(x))
+l 332 338
+340 75 print("ValueError", e)
+l 339 341
+342 72 try:
+345 76 try:
+348 77 Parser("x").number()
+l 346 351
+353 79 print("SyntaxError", e)
+l 352 355
+356 76 try:
+358 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+384 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+393 82 n = assert_type(len("abc"), int)
+395 83 print(n, list(numbers()))
+414 84 row: Row = {"a": 1, "b": "x"}
+417 85 print(row["a"])
+f 291 420 69 main
+423 88 main()
+f 424 431 1 <module>
