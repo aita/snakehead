@@ -86,7 +86,7 @@ checks and exceptions are Python in `stdlib/zlib.py`.
 - **Long calls** (`deflate`, `inflate`, `sqlite3_step`, a commit) run under `threading::Blocked`, so other
   threads can stop the world. There the code reads only bytes that a `shadow::Kept` roots and writes only C's
   memory; the result becomes a `bytes` afterwards. A checksum of less than 64 KiB runs without it.
-- **That a function waits** is said in `effects.ml`'s list of names (`waits`), so that its callers have frames.
+- **That a function waits** is said by `@cpp(..., waits=True)`, so that its callers have frames.
 - **Two threads with one stream**: a mutex beside it, taken inside `Blocked` and let go before its end.
 - **Ctrl+C** is seen when the call returns, as in CPython.
 

@@ -64,11 +64,11 @@ def _left(reply: Any) -> int: ...
 def _made(reply: Any) -> Any: ...
 
 
-@cpp("snakehead::zlib::compress", raises=False, allocates="allocates bytes")
+@cpp("snakehead::zlib::compress", raises=False, waits=True, allocates="allocates bytes")
 def _compress(data: bytes, level: int, wbits: int) -> Any: ...
 
 
-@cpp("snakehead::zlib::decompress", raises=False, allocates="allocates bytes")
+@cpp("snakehead::zlib::decompress", raises=False, waits=True, allocates="allocates bytes")
 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
 
 
@@ -80,23 +80,23 @@ def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy:
 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
 
 
-@cpp("snakehead::zlib::deflate", raises=False, allocates="allocates bytes")
+@cpp("snakehead::zlib::deflate", raises=False, waits=True, allocates="allocates bytes")
 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
 
 
-@cpp("snakehead::zlib::inflate", raises=False, allocates="allocates bytes")
+@cpp("snakehead::zlib::inflate", raises=False, waits=True, allocates="allocates bytes")
 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
 
 
-@cpp("snakehead::zlib::copy", raises=False, allocates="allocates a stream")
+@cpp("snakehead::zlib::copy", raises=False, waits=True, allocates="allocates a stream")
 def _copy(stream: Any) -> Any: ...
 
 
-@cpp("snakehead::zlib::crc32", raises=False, allocates=None)
+@cpp("snakehead::zlib::crc32", raises=False, waits=True, allocates=None)
 def _crc32(data: bytes, value: int) -> int: ...
 
 
-@cpp("snakehead::zlib::adler32", raises=False, allocates=None)
+@cpp("snakehead::zlib::adler32", raises=False, waits=True, allocates=None)
 def _adler32(data: bytes, value: int) -> int: ...
 
 

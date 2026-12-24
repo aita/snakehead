@@ -22,7 +22,6 @@ A module may have both, as `json` does: the typed part answers for the common ca
 
 | Module | Waits for |
 |---|---|
-| `urllib.parse` | `namedtuple` as a value of dynamic code, bytes as Anys, `re` in a few functions |
 | `html.parser` | `re` |
 | `configparser` | `re`, `ChainMap` |
 | `tomllib` | `re` |
@@ -47,8 +46,8 @@ Of `posixpath` only the functions that read the string are there: a program has 
 Not ported at all are the modules that CPython writes over a C library: `zlib`, and later `sqlite3`,
 `hashlib`, `bz2` and others, use that library ([native-libs.md](design/native-libs.md)).
 
-A module of bytes (`binascii`, `base64`) takes bytes only, and most of CPython's tests of them do
-not run, until a bytes can be an Any and a part of a union.
+A module of bytes (`binascii`, `base64`) takes bytes only for now; a str or a bytearray beside
+it (a union) is not yet written.
 
 `re` opens the most. Then, by the number of CPython's tests they hold back in the modules here:
 bytes as Anys, objects of generic classes (`OrderedDict`, `defaultdict`) as Anys, classes derived

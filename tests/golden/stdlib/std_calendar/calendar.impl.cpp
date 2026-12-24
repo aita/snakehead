@@ -4535,6 +4535,10 @@ void snk_h_top()
     ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
     ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::init(snakehead::make<TextCalendar>(),
                                                                                                  0)));
+    ::snk::calendar::snk_h_default_format_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_format_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
+    ::snk::calendar::snk_h_default_formatstring_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_formatstring_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
     ::snk::calendar::EPOCH = 1970;
     ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(719163)));
 }

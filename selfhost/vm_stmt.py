@@ -35,6 +35,7 @@ from hir import (
     Simple,
     Stmt,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TClass,
@@ -65,7 +66,7 @@ from hir import (
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region
-from vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, set_inplace, view_list
+from vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, raw_native, set_inplace, view_list
 from vm_expr import (
     any_box,
     attr_native,
@@ -197,6 +198,23 @@ def is_bytearray(t: Ty) -> bool:
             return False
 
 
+def is_array(t: Ty) -> bool:
+    match base_ty(t):
+        case TArray():
+            return True
+        case _:
+            return False
+
+
+def raw_item(t: Ty) -> Ty:
+    """The type of an item of an array or a bytearray."""
+    match base_ty(t):
+        case TArray(item):
+            return item
+        case _:
+            return INT
+
+
 def in_place(g: Gen, code: Code, line: int, op: str, cur: Expr, x: Expr) -> None:
     """xs += ys and xs *= n of a list, d |= e of a dict: the object itself changed (an alias sees it)."""
     name = "dict.update" if op == "bitor" else "list.extend" if op == "add" else "list.irepeat"
@@ -225,8 +243,8 @@ def aug_value(g: Gen, code: Code, line: int, op: str, cur: Expr, x: Expr, t: int
     elif changed_in_place(cur.ty, op):
         in_place(g, code, line, op, cur, x)
         code.abc(MOV, r, t, 0)
-    elif is_bytearray(cur.ty) and op in ("add", "mult"):
-        bytes_native(g, code, line, "b.iadd" if op == "add" else "b.imul", [cur, x], [0, 1], r)
+    elif (is_bytearray(cur.ty) or is_array(cur.ty)) and op in ("add", "mult"):
+        bytes_native(g, code, line, raw_native(cur.ty, "iadd" if op == "add" else "imul"), [cur, x], [0, 1], r)
     else:
         into(g, code, Expr(Arith(op, cur, x), cur.ty, line), r)
 
@@ -257,6 +275,10 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
                 # b += x, b *= n: the bytearray itself changed (an alias sees it)
                 how = Builtin("runtime", "", None, "method", "iadd" if op == "add" else "imul", True, True)
                 assign(g, code, line, v, Expr(Call(CBuiltin(how), [cur, x], [0, 1]), TByteArray(), line))
+            elif is_array(v.ty) and op in ("add", "mult"):
+                r = code.temp(line)
+                aug_value(g, code, line, op, cur, x, r, r)
+                assign(g, code, line, v, code.reg_local(r, v.ty, line))
             elif changed_in_place(v.ty, op):
                 in_place(g, code, line, op, cur, x)
             elif is_adict(v.ty) and op == "bitor":
@@ -396,9 +418,9 @@ def aug_field(g: Gen, code: Code, line: int, raw: Expr, f: FieldRec, op: str, x:
 
 
 def set_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, x: Expr) -> None:
-    if is_bytearray(c.ty):
+    if is_bytearray(c.ty) or is_array(c.ty):
         to = code.temp(line)
-        bytes_native(g, code, line, "b.set", [c, i, x], [2, 0, 1], to)
+        bytes_native(g, code, line, raw_native(c.ty, "set"), [c, i, x], [2, 0, 1], to)
     else:
         rv = expr(g, code, x)
         if is_adict(c.ty):
@@ -437,15 +459,16 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
         value = code.reg_local(to, ty, line)
         into(g, code, dyn("setitem", NONE, line, [held, any_box(key), any_box(value)]), code.temp(line))
         return
-    if is_bytearray(c.ty):
+    if is_bytearray(c.ty) or is_array(c.ty):
+        raw = raw_item(c.ty)
         rd = expr(g, code, c)
         rk = expr(g, code, i)
         held = code.reg_local(rd, c.ty, line)
         key = code.reg_local(rk, i.ty, line)
         to = code.temp(line)
-        into(g, code, Expr(Arith(op, Expr(Index(held, key), INT, line), x), INT, line), to)
-        value = code.reg_local(to, INT, line)
-        bytes_native(g, code, line, "b.set", [held, key, value], [2, 0, 1], code.temp(line))
+        into(g, code, Expr(Arith(op, Expr(Index(held, key), raw, line), x), raw, line), to)
+        value = code.reg_local(to, raw, line)
+        bytes_native(g, code, line, raw_native(c.ty, "set"), [held, key, value], [2, 0, 1], code.temp(line))
         return
     if elt is None:
         raise Unsupported("this[...] op= in the VM", line)
@@ -568,7 +591,7 @@ def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: li
 
 
 def for_bytearray(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
-    """By position, the length read again at each step: the body may change the bytearray."""
+    """By position, the length read again at each step: the body may change the bytearray or the array."""
     seq = code.temp(line)
     into(g, code, x, seq)
     i = code.temp(line)
@@ -578,11 +601,11 @@ def for_bytearray(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stm
     w = code.temps(2, line)
     top = code.here()
     code.abc(MOV, w, seq, 0)
-    native(g, code, w, 1, "b.len")
+    native(g, code, w, 1, raw_native(x.ty, "len"))
     jf = code.jump_words(JFLTI, i, w, 0)
     code.abc(MOV, w, seq, 0)
     code.abc(MOV, w + 1, i, 0)
-    native(g, code, w, 2, "b.get")
+    native(g, code, w, 2, raw_native(x.ty, "get"))
     step_var(g, code, line, v, w)
     loop = open_loop(code)
     stmts(g, code, body)
@@ -599,7 +622,7 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     if walked is not None:
         for_dict(g, code, line, v, walked[0], walked[1], body)
         return
-    if is_bytearray(x.ty):
+    if is_bytearray(x.ty) or is_array(x.ty):
         for_bytearray(g, code, line, v, x, body)
         return
     if is_bytes(x.ty):

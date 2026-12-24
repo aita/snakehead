@@ -1,0 +1,8 @@
+made: noraise; may allocate: line 8 allocates a list
+C.$get0_A: noraise; noalloc
+C.$get0_B: noraise; noalloc
+E.both: noraise; may allocate: line 28 makes an int that has no range (`self.A` is a call's result of plain int), which may be a big int, which allocates
+E.$get0_A: noraise; noalloc
+E.$get0_B: noraise; noalloc
+$init: noraise; may allocate: line 19 makes an int that has no range (`W` is a module variable), which may be a big int, which allocates
+$start: noraise; may allocate: line 11 calls $init, which makes an int that has no range (`W` is a module variable), which may be a big int, which allocates (line 19)

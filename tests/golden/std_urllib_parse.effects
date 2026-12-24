@@ -1,0 +1,46 @@
+[../../stdlib/urllib/__init__.py]
+[../../stdlib/urllib/parse.py]
+_encode: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 46 allocates a bytes
+_decode: may raise UnicodeDecodeError, LookupError, ValueError; may allocate: line 60 allocates a str
+quote_from_bytes: may raise IndexError, ValueError; may allocate: line 80 allocates a list
+quote: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate: line 108 calls _encode, which allocates a bytes (line 46)
+quote_plus: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate: line 122 allocates a str
+_hex_value: noraise; noalloc
+unquote_to_bytes: may raise UnicodeEncodeError, ValueError, IndexError; may allocate: line 138 allocates a bytes
+unquote: may raise IndexError, TypeError, UnicodeEncodeError, ValueError, UnicodeDecodeError, LookupError; may allocate: line 168 allocates a list
+unquote_plus: may raise IndexError, TypeError, UnicodeEncodeError, ValueError, UnicodeDecodeError, LookupError; may allocate: line 188 allocates a str
+urlencode: may raise RuntimeError, UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate: line 194 allocates a list
+parse_qsl: may raise ValueError, IndexError, TypeError, UnicodeEncodeError, UnicodeDecodeError, LookupError; may allocate: line 208 allocates a list
+parse_qs: may raise ValueError, IndexError, TypeError, UnicodeEncodeError, UnicodeDecodeError, LookupError, KeyError; may allocate: line 234 allocates a dict
+_userinfo: may raise ValueError; may allocate: line 246 allocates a str
+_hostinfo: may raise ValueError; may allocate: line 254 allocates a str
+_hostname: may raise ValueError; may allocate: line 265 calls _hostinfo, which allocates a str (line 254)
+_port: may raise ValueError; may allocate: line 274 calls _hostinfo, which allocates a str (line 254)
+DefragResult.geturl: noraise; may allocate: line 290 allocates a str
+SplitResult.username: may raise ValueError; may allocate: line 302 calls _userinfo, which allocates a str (line 246)
+SplitResult.password: may raise ValueError; may allocate: line 306 calls _userinfo, which allocates a str (line 246)
+SplitResult.hostname: may raise ValueError; may allocate: line 310 calls _hostname, which calls _hostinfo, which allocates a str (line 254)
+SplitResult.port: may raise ValueError; may allocate: line 314 calls _port, which calls _hostinfo, which allocates a str (line 254)
+SplitResult.geturl: noraise; may allocate: line 317 calls _unsplit, which allocates a str (line 506)
+ParseResult.username: may raise ValueError; may allocate: line 330 calls _userinfo, which allocates a str (line 246)
+ParseResult.password: may raise ValueError; may allocate: line 334 calls _userinfo, which allocates a str (line 246)
+ParseResult.hostname: may raise ValueError; may allocate: line 338 calls _hostname, which calls _hostinfo, which allocates a str (line 254)
+ParseResult.port: may raise ValueError; may allocate: line 342 calls _port, which calls _hostinfo, which allocates a str (line 254)
+ParseResult.geturl: noraise; may allocate: line 345 calls _unsplit, which allocates a str (line 506)
+_is_ipv4: may raise ValueError, IndexError; may allocate: line 351 allocates a list
+_is_ipv6: may raise ValueError, IndexError, KeyError; may allocate: line 364 allocates a str
+_check_bracketed_host: may raise ValueError, IndexError, KeyError; may allocate: line 415 allocates a str
+_check_bracketed_netloc: may raise ValueError, IndexError, KeyError; may allocate: line 429 allocates a str
+_split: may raise IndexError, ValueError, KeyError; may allocate: line 445 allocates a str
+_join_parts: noraise; may allocate: line 488 allocates a str
+_unsplit: noraise; may allocate: line 506 allocates a str
+urlsplit: may raise IndexError, ValueError, KeyError; may allocate: line 526 calls _split, which allocates a str (line 445)
+urlparse: may raise IndexError, ValueError, KeyError; may allocate: line 540 calls urlsplit, which calls _split, which allocates a str (line 445)
+urlunsplit: noraise; may allocate: line 558 calls SplitResult.geturl, which calls _unsplit, which allocates a str (line 506)
+urlunparse: noraise; may allocate: line 567 calls ParseResult.geturl, which calls _unsplit, which allocates a str (line 506)
+urljoin: may raise IndexError, ValueError, KeyError; may allocate: line 580 calls _split, which allocates a str (line 445)
+urldefrag: may raise IndexError, ValueError, KeyError; may allocate: line 636 calls _split, which allocates a str (line 445)
+$init: noraise; noalloc
+[std_urllib_parse.py]
+$init: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError, UnicodeDecodeError, RuntimeError, KeyError; may allocate: line 5 allocates a list
+$start: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError, UnicodeDecodeError, RuntimeError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 5)

@@ -10,7 +10,8 @@ the library is there.
     python tests/native_test.py [--cc clang] [--snakehead PATH] [--fetch]
 
 The sources come from SNAKEHEAD_NATIVE_SOURCES, or with --fetch from the network; with neither the
-checks that need them are skipped, and say so. Linux.
+checks that need them are skipped, and say so. With --cc msvc: the sources alone, by --libs=source and by
+auto (Windows has no usual place for a library, and its register VM is not built there).
 """
 from __future__ import annotations
 
@@ -69,7 +70,7 @@ class Checks:
         ran = subprocess.run([str(exe)], capture_output=True, text=True)
         self.check(f"--libs={mode}: the program's output, zlib's licence {'in' if inside else 'not in'} it",
                    ran.stdout.split() == ["True", str(zlib_crc()), str(inside)], ran.stdout + ran.stderr)
-        needed = subprocess.run(["readelf", "-d", str(exe)], capture_output=True, text=True).stdout
+        needed = "" if self.cc == "msvc" else subprocess.run(["readelf", "-d", str(exe)], capture_output=True, text=True).stdout
         self.check(f"--libs={mode}: {'needs' if shared else 'does not need'} libz.so", ("libz.so" in needed) == shared, needed)
         notices = (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text()
         self.check(f"--libs={mode}: THIRD-PARTY-NOTICES.txt", ("Jean-loup Gailly" in notices) == inside)
@@ -92,12 +93,20 @@ def main() -> int:
     sources = bool(os.environ.get("SNAKEHEAD_NATIVE_SOURCES")) or args.fetch
     with tempfile.TemporaryDirectory() as tmp:
         c = Checks(args.snakehead.resolve(), args.cc, Path(tmp))
-        c.mode("system", shared=True, inside=False)
-        c.mode("static", shared=False, inside=True)
+        msvc = args.cc == "msvc"
+        if msvc and sources:
+            c.mode("auto", shared=False, inside=True)
+        if not msvc:
+            c.mode("system", shared=True, inside=False)
+            c.mode("static", shared=False, inside=True)
         if sources:
             c.mode("source", shared=False, inside=True)
         else:
             print("skipped --libs=source: no SNAKEHEAD_NATIVE_SOURCES, and no --fetch")
+
+        if msvc:
+            print("ALL OK" if c.failures == 0 else f"{c.failures} failure(s)")
+            return 1 if c.failures else 0
 
         # nothing there
         r = c.run("build", "app.py", "--cc", args.cc, "--libs=system", "-o", "b1", env=c.nothing)

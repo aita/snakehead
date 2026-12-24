@@ -22,31 +22,31 @@ l 97 99
 f 83 104 25 caught
 108 33 def counted(k: i64) -> int:
 116 34 t = 0
-118 35 for i in range(10):
-120 36 print(i, end=" ")
-121 37 t += len(str(i))
-125 38 print(D(k, "a"), [k])
-133 39 return t
-f 109 134 33 counted
-138 53 def bounded(n: int, xs: list[int], s: str) -> None:
-148 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
-155 55 for i, x in enumerate(xs, 1):
-165 56 print(i, i + 1, x == n)
-f 139 167 53 bounded
-170 42 print(
-185 43 fixed(i64(3), True, 1.5),
-190 44 ranged(7),
-193 45 ranged(10**5000),
-199 46 caught(10**5000),
-205 47 caught(4),
-208 48 counted(i64(2)),
-211 42 print(
-212 43 fixed(i64(3), True, 1.5),
-213 44 ranged(7),
-214 45 ranged(10**5000),
-215 46 caught(10**5000),
-216 47 caught(4),
-217 48 counted(i64(2)),
-224 59 bounded(10**5000, [1, 2], "ab")
-f 171 227 1 <module>
-230 42 print(
+117 35 for i in range(10):
+119 36 print(i, end=" ")
+120 37 t += len(str(i))
+123 38 print(D(k, "a"), [k])
+131 39 return t
+f 109 132 33 counted
+136 53 def bounded(n: int, xs: list[int], s: str) -> None:
+146 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
+153 55 for i, x in enumerate(xs, 1):
+163 56 print(i, i + 1, x == n)
+f 137 165 53 bounded
+168 42 print(
+183 43 fixed(i64(3), True, 1.5),
+188 44 ranged(7),
+191 45 ranged(10**5000),
+197 46 caught(10**5000),
+203 47 caught(4),
+206 48 counted(i64(2)),
+209 42 print(
+210 43 fixed(i64(3), True, 1.5),
+211 44 ranged(7),
+212 45 ranged(10**5000),
+213 46 caught(10**5000),
+214 47 caught(4),
+215 48 counted(i64(2)),
+222 59 bounded(10**5000, [1, 2], "ab")
+f 169 225 1 <module>
+228 42 print(
