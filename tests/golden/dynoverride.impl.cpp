@@ -183,8 +183,13 @@ SNK_SMALL void A::note(snakehead::str text)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(text));
+    snakehead::shadow::root<0>(snk_roots_, text);
     snk_h_own_4_note_A(snakehead::box(text));
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
 }
 
 // L19: def note(self, text):
@@ -193,7 +198,11 @@ SNK_SMALL snakehead::Any A::snk_h_own_4_note_A(snakehead::Any text)
     static constexpr snakehead::Function fn_{"note", "dynoverride.py", 19};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(text));
+    snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::print("A", text);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::safe_point();
     return text;
 }
 

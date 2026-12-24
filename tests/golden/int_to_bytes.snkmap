@@ -20,18 +20,18 @@ f 21 57 6 show
 96 35 show(n, length, "big", True)
 102 36 show(5, -1, "big", False)
 104 37 show(5, 2**63, "big", False)
-109 38 show(5, -(2**70), "big", False)
-120 40 (5).to_bytes(),
-124 41 (513).to_bytes(3),
-128 42 (513).to_bytes(byteorder="little", length=2),
-132 43 True.to_bytes(2, "big"),
-136 39 print(
-137 40 (5).to_bytes(),
-138 41 (513).to_bytes(3),
-139 42 (513).to_bytes(byteorder="little", length=2),
-140 43 True.to_bytes(2, "big"),
-145 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-149 45 print(
-150 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-152 45 print(
-f 61 159 13 main
+108 38 show(5, -(2**70), "big", False)
+118 40 (5).to_bytes(),
+122 41 (513).to_bytes(3),
+126 42 (513).to_bytes(byteorder="little", length=2),
+130 43 True.to_bytes(2, "big"),
+134 39 print(
+135 40 (5).to_bytes(),
+136 41 (513).to_bytes(3),
+137 42 (513).to_bytes(byteorder="little", length=2),
+138 43 True.to_bytes(2, "big"),
+143 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+147 45 print(
+148 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+150 45 print(
+f 61 157 13 main

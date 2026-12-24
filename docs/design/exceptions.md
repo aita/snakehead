@@ -333,6 +333,39 @@ faults, uncatchable, as none of them is seen by `Effects` as raising yet: a modu
 the top may leave unassigned (`module_var`), the fields a dataclass's generated methods read
 (`require_set`, reported at their caller), and a result past 64 bits (C9).
 
+**What still jumps (R2's list, counted at 0.3's merge of the threads).** The sites that call `fault()` or
+one of its family (a `[[noreturn]]` helper such as `type_error` counts as a site where it is called).
+The counts are a script's, by name, and so approximate.
+
+| Kind | Where | Sites | What a pending exception needs there |
+|---|---|---|---|
+| Containers | `list.hpp` | 22 | `xs[i]`, `xs.set` and `x op= y` of an element have **no test after them today**: the fused form in a temporary (`SNK_REQUIRE(xs.at(i, out), line)`), written by the lowering as `floordiv` is. `pop`, `erase`, `remove`, `index`, `insert`, the slices, `min` and `max` are tested already (`SNK_CHECK`): only the runtime changes. |
+| | `dict.hpp` | 33 | The same: `d[k]`, `d.update(k, op, x)` and the `_u64` forms need the tested form, the methods have it. `for k in d` ("changed size"): the iterator ends the loop with the error pending, and the lowering tests after the loop. The lookups of keys with the program's `__hash__` and `__eq__` leave those errors pending already. |
+| Text | `str.hpp`, `str.cpp` | 30 | `s[i]` and a slice's zero step need the tested form; the methods are tested. `repeat_overflows`, `request_bytes` and `check_request` are asked before an allocation: they return whether to go on. |
+| Bytes | `bytes.hpp`, `bytes.cpp` | 17 | As the list; and `byte_of`, which is called for an argument, before the operation. |
+| Integers | `int.hpp`, `bigint.cpp` | 14 | `value()`, `index()` and `repeat_count()` of an int past 64 bits jump out of whatever converts one, inside any operation above: the operation converts first, with a form that says whether it fits, and returns. This is the kind that is easy to miss, as no name at the call says that it can fail. |
+| Dynamic code | `dynamic.cpp`, `dynamic_str.cpp`, `dynamic.hpp` | 276 | 117 are `type_error`. Each helper returns `Any{}` or false with the error pending, and **each caller inside the file tests**, several calls deep; the generated code tests its call of `dyn::` already. |
+| VM | `dynamic.inc`, `vm.cpp` | 77 | A native reports by its status as now (`NE`); 29 are `raise_onward`, which turns a pending exception into a jump because the caller is not converted: they go as their callers do. |
+| Glue | `errors.hpp`, `errors.cpp`, `reflect.hpp`, `core.hpp`, `jobs.hpp`, `modules.hpp`, `builtins.hpp`, `builtins.cpp`, `threads.cpp` | about 60 | `reflect.hpp`'s 15 as dynamic code. The rest is the mechanism itself (`refault`, the staged texts) and is deleted last. |
+
+*What catches a jump* and goes with the last one: the records of `try_`, `try_finally` and `with_`
+(`errors.hpp`), `region_step` (`generators.hpp`), `cleanup_on_fault`, and in a program with threads the
+list of the locks a jump lets go (`HeldLocks`). The host entries keep theirs, for `fatal()` alone.
+
+*Order.* (1) A list's, tuple's, str's and bytes' element, read and stored, with the lowering's form and
+the port of the effects pass; measure here, as this is the only step on a hot path. (2) A dict's
+element, and the loops over a dict or a set. (3) The conversions of an int, operation by operation, and the
+slices. (4) The rest of the containers' and the text's methods, where only the runtime changes. (5) Dynamic code.
+(6) The VM's natives. (7) The records, `HeldLocks`, `fault()`.
+
+*Two at once.* (1) to (4) are one line of work (`list`, `dict`, `str`, `bytes`, `int`, and
+`lexpr.ml`, `lstmt.ml`, `effects.ml`, `cpp_shape.ml`), (5) is the other (`dynamic*`, `any.hpp`), with no file
+in common if the first **adds** the returning forms and leaves the jumping ones until the second has
+no caller of them left. (6) follows both, (7) is one change at the end. Until (7) a missed site
+still works as today, so each step can be merged by itself; what must not be merged is a returning form
+whose caller does not test, which `expect_clear()` finds in a debug build only if the next operation
+asks.
+
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
@@ -981,7 +1014,7 @@ starts it again.
 coroutine, and raises `RecursionError` in the activation that would be the 1001st (the 201st on
 WebAssembly, where V8's default stack sets the limit: `snakehead::default_depth_limit`).
 Since 0.3 `sys.setrecursionlimit` sets the limit and the same test compares the stack pointer with the
-thread's stack (`too_deep()`, [recursion-limit.md](recursion-limit.md)).
+thread's stack (`count_in()`, [recursion-limit.md](recursion-limit.md)).
 
 **Options.** (a) A counter in the runtime context, incremented and tested at entry and
 decremented at every exit, in every function (today's `recursion_guard`, which only functions
@@ -997,7 +1030,7 @@ plan (as its own step after C1, which can start with the plain count). It is a c
 of its own, which emits two copies of each function that qualifies: open point 10.
 
 ```cpp
-if (!snakehead::enter()) [[unlikely]]     // ++depth, too_deep(): depth is put back, and
+if (!snakehead::enter()) [[unlikely]]     // count_in(): nothing is counted, and
     return {};                        // RecursionError is pending; the caller's test adds
 snakehead::activation depth_;             // its line. The destructor is --depth.
 ```
@@ -1527,7 +1560,7 @@ Files as gives them.
 
 - **E1** (`errors.hpp`, `errors.cpp`, `host.h`, `check.hpp`): `Function`, `Traceback` and
   `BaseException` as in question 2, and the built-in hierarchy as classes; in the context, `raised`,
-  `handling`, `depth`, `depth_limit`, `stopped`, with `raised` and `handling` as roots; the
+  `handling`, `depth_left`, `limit`, `stopped`, with `raised` and `handling` as roots; the
   returning raise family (`raise(e)`, `raise_index_error()`, `raise_key_error(Any)`,
   `raise_text<E>(str)`, ...), `SNAKEHEAD_RAISES` and `expect_clear()`; `tb_here(const Function*,
   int)`; `enter()` and `activation`; the guards matching by class (`except<A, B>`, a bare

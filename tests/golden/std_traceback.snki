@@ -3,7 +3,7 @@ module std_traceback (std_traceback.py)
 imports traceback
 class Tagged(Exception): heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
   def __str__() -> str: may raise RecursionError; may allocate
 def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def lookup(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc; escapes k

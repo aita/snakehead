@@ -4879,74 +4879,104 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::math::snk_h_init();
     SNK_CHECK(39);
-    ::snk::datetime::DAYS_IN_MONTH_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{-1,
-                                                                                                                                31,
-                                                                                                                                28,
-                                                                                                                                31,
-                                                                                                                                30,
-                                                                                                                                31,
-                                                                                                                                30,
-                                                                                                                                31,
-                                                                                                                                31,
-                                                                                                                                30,
-                                                                                                                                31,
-                                                                                                                                30,
-                                                                                                                                31});
-    ::snk::datetime::DAYS_BEFORE_MONTH_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{-1,
-                                                                                                                                    0,
-                                                                                                                                    31,
-                                                                                                                                    59,
-                                                                                                                                    90,
-                                                                                                                                    120,
-                                                                                                                                    151,
-                                                                                                                                    181,
-                                                                                                                                    212,
-                                                                                                                                    243,
-                                                                                                                                    273,
-                                                                                                                                    304,
-                                                                                                                                    334});
-    ::snk::datetime::MONTHNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                             "Jan",
-                                                                                                                             "Feb",
-                                                                                                                             "Mar",
-                                                                                                                             "Apr",
-                                                                                                                             "May",
-                                                                                                                             "Jun",
-                                                                                                                             "Jul",
-                                                                                                                             "Aug",
-                                                                                                                             "Sep",
-                                                                                                                             "Oct",
-                                                                                                                             "Nov",
-                                                                                                                             "Dec"});
-    ::snk::datetime::DAYNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                           "Mon",
-                                                                                                                           "Tue",
-                                                                                                                           "Wed",
-                                                                                                                           "Thu",
-                                                                                                                           "Fri",
-                                                                                                                           "Sat",
-                                                                                                                           "Sun"});
-    ::snk::datetime::FULL_MONTHNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                                  "January",
-                                                                                                                                  "February",
-                                                                                                                                  "March",
-                                                                                                                                  "April",
-                                                                                                                                  "May",
-                                                                                                                                  "June",
-                                                                                                                                  "July",
-                                                                                                                                  "August",
-                                                                                                                                  "September",
-                                                                                                                                  "October",
-                                                                                                                                  "November",
-                                                                                                                                  "December"});
-    ::snk::datetime::FULL_DAYNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                                "Monday",
-                                                                                                                                "Tuesday",
-                                                                                                                                "Wednesday",
-                                                                                                                                "Thursday",
-                                                                                                                                "Friday",
-                                                                                                                                "Saturday",
-                                                                                                                                "Sunday"});
+    ::snk::datetime::DAYS_IN_MONTH_ = snakehead::stored_global<snakehead::list<snakehead::Int>>([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            -1,
+            31,
+            28,
+            31,
+            30,
+            31,
+            30,
+            31,
+            31,
+            30,
+            31,
+            30,
+            31,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }());
+    ::snk::datetime::DAYS_BEFORE_MONTH_ = snakehead::stored_global<snakehead::list<snakehead::Int>>([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            -1,
+            0,
+            31,
+            59,
+            90,
+            120,
+            151,
+            181,
+            212,
+            243,
+            273,
+            304,
+            334,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }());
+    ::snk::datetime::MONTHNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
+    ::snk::datetime::DAYNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
+    ::snk::datetime::FULL_MONTHNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
+    ::snk::datetime::FULL_DAYNAMES_ = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
     // L677: min: ClassVar[timedelta] = timedelta(-999999999)
     timedelta* timedelta_1 = snakehead::init_rooted(snakehead::make<timedelta>(),
                                                     std::variant<double,

@@ -249,10 +249,21 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"Echo", "__main__.Plugin", "Other",
-                                                            "helper", "LIMIT", "Missing",
-                                                            "nomodule.Echo", "__name__",
-                                                            "typing.Any", "Plugin"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "Echo",
+                "__main__.Plugin",
+                "Other",
+                "helper",
+                "LIMIT",
+                "Missing",
+                "nomodule.Echo",
+                "__name__",
+                "typing.Any",
+                "Plugin",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::str name : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, name);

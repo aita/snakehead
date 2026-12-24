@@ -421,6 +421,8 @@ def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]
 
 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
     if heap and less(heap[0], item):
+        if len(heap) == 0:
+            raise IndexError("index out of range")  # emptied by the comparison
         returnitem = heap[0]
         heap[0] = item
         _siftup_objects(heap, 0, less)
@@ -434,30 +436,41 @@ def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
         _siftup_objects(heap, i, less)
 
 
+# The sifts of CPython's _heapq: two items change places at each step, so that a comparison that
+# raises leaves every item in the heap, and one that changes the heap's length is an error.
+
+
 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-    newitem = heap[pos]
+    size = len(heap)
+    if pos >= size:
+        raise IndexError("index out of range")
     while pos > startpos:
         parentpos = (pos - 1) >> 1
+        before = less(heap[pos], heap[parentpos])
+        if len(heap) != size:
+            raise RuntimeError("list changed size during iteration")
+        if not before:
+            break
         parent = heap[parentpos]
-        if less(newitem, parent):
-            heap[pos] = parent
-            pos = parentpos
-            continue
-        break
-    heap[pos] = newitem
+        heap[parentpos] = heap[pos]
+        heap[pos] = parent
+        pos = parentpos
 
 
 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
     endpos = len(heap)
     startpos = pos
-    newitem = heap[pos]
-    childpos = 2 * pos + 1
-    while childpos < endpos:
-        rightpos = childpos + 1
-        if rightpos < endpos and not less(heap[childpos], heap[rightpos]):
-            childpos = rightpos
-        heap[pos] = heap[childpos]
-        pos = childpos
+    if pos >= endpos:
+        raise IndexError("index out of range")
+    while pos < endpos >> 1:
         childpos = 2 * pos + 1
-    heap[pos] = newitem
+        if childpos + 1 < endpos:
+            if not less(heap[childpos], heap[childpos + 1]):
+                childpos += 1
+            if len(heap) != endpos:
+                raise RuntimeError("list changed size during iteration")
+        child = heap[childpos]
+        heap[childpos] = heap[pos]
+        heap[pos] = child
+        pos = childpos
     _siftdown_objects(heap, startpos, pos, less)

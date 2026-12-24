@@ -37,14 +37,14 @@ f 130 135 43 <lambda>
 449 35 it = map(stop, xs)
 455 36 print(next(it), next(it), next(it, -1))
 475 37 a, *b = map(stop, xs)
-542 38 print(a, b)
-547 39 try:
-551 40 print([stop(x) for x in xs])
-l 548 566
-568 42 print("stop", repr(e))
-l 567 570
-571 39 try:
-573 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-f 141 638 22 main
-641 46 main()
-f 642 649 1 <module>
+543 38 print(a, b)
+548 39 try:
+552 40 print([stop(x) for x in xs])
+l 549 567
+569 42 print("stop", repr(e))
+l 568 571
+572 39 try:
+574 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+f 141 639 22 main
+642 46 main()
+f 643 650 1 <module>

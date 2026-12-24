@@ -105,8 +105,8 @@ snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::I
 
 // L63: def inner(x: int) -> int:
 struct inner_closure_3 {
-    snakehead::Int n;
     snakehead::Cell<snakehead::Int>* acc;
+    snakehead::Int n;
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;

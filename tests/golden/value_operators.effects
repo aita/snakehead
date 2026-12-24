@@ -12,5 +12,5 @@ M.__rmatmul__: noraise; noalloc
 M.__radd__: noraise; noalloc
 Holder.__init__: noraise; may allocate: line 51 allocates a list
 main: may raise ZeroDivisionError, OverflowError, ValueError, IndexError; may allocate: line 56 calls M.__lshift__, which makes an int that has no range (its exponent is not a constant), which may be a big int, which allocates (line 36)
-$init: may raise ZeroDivisionError, OverflowError, ValueError, IndexError; may allocate: line 66 calls main, which calls M.__lshift__, which makes an int that has no range (its exponent is not a constant), which may be a big int, which allocates (line 36)
-$start: may raise ZeroDivisionError, OverflowError, ValueError, IndexError; may allocate: line 66 calls $init, which calls main, which calls M.__lshift__, which makes an int that has no range (its exponent is not a constant), which may be a big int, which allocates (line 36)
+$init: may raise ZeroDivisionError, OverflowError, ValueError, IndexError; may allocate: line 66 calls main, which makes the text it prints, which allocates (line 56)
+$start: may raise ZeroDivisionError, OverflowError, ValueError, IndexError; may allocate: line 66 calls $init, which calls main, which makes the text it prints, which allocates (line 56)

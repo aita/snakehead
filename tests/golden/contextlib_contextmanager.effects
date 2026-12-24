@@ -27,7 +27,7 @@ stubborn: noraise; may allocate: line 69 creates a generator, which allocates it
 _contextmanager_counted: noraise; may allocate: line 77 is a generator, whose call allocates its frame
 counted: noraise; may allocate: line 78 creates a generator, which allocates its frame
 _contextmanager_first: may raise IndexError; may allocate: line 83 is a generator, whose call allocates its frame
-first: noraise; may allocate: line 84 allocates a _GeneratorContextManager object (its field gen is a Generator[T, None, None])
+first: noraise; may allocate: line 84 creates a generator, which allocates its frame
 _contextmanager_dotted: noraise; may allocate: line 88 is a generator, whose call allocates its frame
 dotted: noraise; may allocate: line 89 creates a generator, which allocates its frame
 _contextmanager_late_error: may raise IndexError; may allocate: line 93 is a generator, whose call allocates its frame

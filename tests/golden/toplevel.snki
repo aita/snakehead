@@ -1,7 +1,7 @@
 snakehead-interface 1
 module toplevel (toplevel.py)
 imports counts guarded stage stage.lights
-def main() -> None: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, AssertionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, AssertionError; may allocate
 cpp-interface 3d2b55924f3b24a09ba6a170fc98f480

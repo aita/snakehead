@@ -528,7 +528,7 @@ void main()
     snakehead::Int snk_u = snakehead::len(plain);
     snakehead::shadow::root<42>(snk_roots_, snk_u);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u_1 = plain.items_view().list().slice(-3,
-                                                                                                         std::int64_t{9223372036854775807});
+                                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<43>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::Int> tmp_1 = plain.popitem();

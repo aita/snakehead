@@ -3876,6 +3876,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         let ks, a = keyed env ctx pre key (F.ListLit (F.TNone, xs)) in
         xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
+      | "snakehead::decline", [] -> F.Bool false   (* (== of the verified semantics asks one operand) *)
       | "snakehead::Int", [ a ] -> xp F.PIntOf [ a ]   (* int() of a bool *)
       (* id() of an object: its place in the heap. A value's (an int, a str) hangs on the
          implementation: outside *)

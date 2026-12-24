@@ -152,9 +152,8 @@ void widths()
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             255, -129,
-                                                            std::int64_t{4611686018427387904}};
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>()};
         snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
         for (snakehead::Int v : snk_held_2) {
             snakehead::shadow::root<1>(snk_roots_, v);
             snakehead::shadow::safe_point();
@@ -297,7 +296,6 @@ void snk_h_top()
                                                             -1,
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())};
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
-        snakehead::shadow::safe_point();
         for (snakehead::Int count_item_1 : snk_held_4) {
             snakehead::shadow::root<1>(snk_roots_, count_item_1);
             snakehead::shadow::safe_point();

@@ -135,26 +135,32 @@ let declined_text name =
 let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
 
 (* What isinstance() tests of the parameter [other] of [m] tell: of the members [left] of its type,
-   those for which the test holds and the others; None for another test *)
+   those for which the test may hold and those for which it may not (an object of a class may be of
+   one below it, which only the object says: it is among both); None for another test *)
 let operand_test (m : meth) other =
   let tracked = not (Hashtbl.mem (Syntax.Ast_walk.assigned_names m.mast.body) other) in
   let names (t : ty) = match t with
     | TClass c when c.tparams = [] -> List.map (fun (k : cls) -> (generic_of k).cname) (c :: strict_ancestors c)
     | TInt -> [ "int" ] | TFloat -> [ "float" ] | TStr -> [ "str" ] | TBool -> [ "bool"; "int" ]
     | _ -> [] in
+  let rec may_be n (t : ty) = match t with
+    | TAny -> true
+    | TClass c when c.tparams = [] -> List.exists (fun (k : cls) -> k.cname = n || may_be n (TClass k)) (generic_of c).subclasses
+    | _ -> false in
   let rec test left (e : A.expr) =
     match e.desc with
     | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name x; _ }; t ], []) when x = other && tracked ->
       let ts = List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n -> Some n | _ -> None) (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
-      Some (List.partition (fun m -> List.exists (fun n -> List.mem n ts) (names m)) left)
+      let holds m = List.exists (fun n -> List.mem n ts) (names m) in
+      Some (List.filter (fun m -> holds m || List.exists (fun n -> may_be n m) ts) left, List.filter (fun m -> not (holds m)) left)
     | A.UnaryOp (A.Not, a) -> Option.map (fun (a, b) -> (b, a)) (test left a)
     | _ -> None in
   test
 
-(* Whether [m] may return NotImplemented for an operand of its parameter's type: a `return
+(* Whether [m] may return NotImplemented for an operand of type [given], or of its parameter's: a `return
    NotImplemented` that isinstance() tests of the parameter do not show to be out of reach
    (`if isinstance(other, T): return ...` of an `other: T`, then it) *)
-let declines (m : meth) =
+let declines ?given (m : meth) =
   let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
   let leaves (b : A.stmt list) = match List.rev b with { A.s = A.Return _ | A.Raise _; _ } :: _ -> true | _ -> false in
   let rec block left (b : A.stmt list) =
@@ -171,7 +177,7 @@ let declines (m : meth) =
         || block ((if leaves body then [] else yes) @ (if leaves orelse then [] else no)) rest
       | None -> block left body || block left orelse || block left rest)
     | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
-  block (match m.msig.params with [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
+  block (match (given, m.msig.params) with Some t, _ -> members t | None, [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
 
 (* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take;
    [or_false]: or False *)
@@ -195,7 +201,12 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
       | a, b -> block ((if a = `On then yes else []) @ (if b = `On then no else [])) rest)
     (* (what runs before the answer would run in CPython: nothing that calls) *)
     | ({ A.s = A.Assign _ | A.AnnAssign _ | A.Expr _ | A.Pass | A.FunctionDef _; _ } as s) :: rest
-      when not (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (Syntax.Ast_walk.stmt_exprs s)) ->
+      when (match s.s with   (* (only locals: a field or an item assigned is seen after) *)
+          | A.Assign (ts, _) -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) ts
+          | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) -> true
+          | A.AnnAssign _ -> false
+          | _ -> true)
+        && not (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (Syntax.Ast_walk.stmt_exprs s)) ->
       block left rest
     | _ -> `No in
   block (members t) m.mast.body = `Yes
@@ -265,6 +276,49 @@ let order (op : A.cmpop) =
 
 (* The order whose method CPython asks the right operand for *)
 let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE -> A.GtE | A.GtE -> A.LtE | op -> op
+
+(* The runtime function that answers whether b's class is a proper subclass of a's, so that `a < b`
+   asks b.__gt__(a) first (Check.object_order_of), and whether the program has a call of it: for objects of a class
+   that turns out to have none below it, Hold leaves a.__lt__(b) alone *)
+let reflected_first = "snakehead::reflected_first"
+let any_reflected = ref false
+
+(* `a op b`, an order of an object of [ca], where no other than its method [name] is called: an
+   error where CPython would ask another, b's mirrored method ([swapped]: b's class has one). *)
+let check_order loc (ca : cls) (b : ty) op ~swapped =
+  let name = order op and other = order (mirrored op) in
+  let ga = generic_of ca in
+  match b with
+  | TClass cb when not cb.cbuiltin ->
+    let gb = generic_of cb in
+    let theirs = rop_methods cb other in
+    let related = subclass ga gb || subclass gb ga in
+    (match List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga) (own_below gb other) with
+     | Some (k, _) when related && not swapped ->
+       error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet (define %s in %s too)"
+         (below_name k ca) ca.cname other ca.cname name other cb.cname
+     | _ -> ());
+    (match List.find_opt (fun (_, m) -> declines ~given:(TClass ca) m) theirs with
+     | Some ((k : cls), _) when related && swapped && ga.subclasses <> [] ->
+       error loc "%s.%s, which CPython calls first where the right operand's class derives from the left's, may return NotImplemented for an object of %s, and CPython would then call %s.%s: not supported yet"
+         k.cname other ca.cname ca.cname name
+     | _ -> ());
+    (match List.find_opt (fun (_, m) -> declines ~given:b m) (rop_methods ca name) with
+     | Some ((k : cls), _) when List.exists (fun (_, m) -> not (declines_type (TClass ca) m)) theirs ->
+       error loc "%s.%s may return NotImplemented for an object of %s, and CPython would then call %s.%s: not supported yet" k.cname name cb.cname cb.cname other
+     | _ -> ())
+  | _ -> ()
+
+(* The runtime function `return NotImplemented` of a __eq__ or a __ne__ is: false, and the thread's mark
+   that says why. A method that never declines an operand of its parameter's type has none. *)
+let decline = "snakehead::decline"
+let may_decline_eq (m : meth) =
+  (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value && declines m
+
+(* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
+   that mark (snakehead::asked) *)
+let eq_may_decline (c : cls) =
+  c.chost = None && (not c.value) && List.exists (fun (_, m) -> may_decline_eq m) (rop_methods c "__eq__" @ rop_methods c "__ne__")
 
 (* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
    each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other

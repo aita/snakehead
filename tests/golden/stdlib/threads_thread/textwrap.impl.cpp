@@ -4,19 +4,20 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// textwrap (tier 2): dedent and indent, adapted from CPython 3.14's.
+// textwrap: wrap, fill, shorten, TextWrapper, dedent and indent, adapted from CPython 3.14's.
 //
-// Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
-// re, tier 3).
+// Snakehead: the words are split by hand, as CPython's regular expressions split them;
+// wrap(), fill() and shorten() take TextWrapper's settings by name (no **kwargs), and a
+// TextWrapper's patterns (wordsep_re and the others) are not there to be replaced.
 //
-// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent, with
-// their docstrings), which says:
+// Adapted from CPython 3.14's Lib/textwrap.py, which says:
 // Copyright (C) 1999-2001 Gregory P. Ward.
 // Copyright (C) 2002 Python Software Foundation.
 // Written by Greg Ward <gward@python.net>
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-// this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
+// this repository). Changes: type annotations; the splitting written out for CPython's regular
+// expressions; min()/max() without default=, and dedent's margin
 // loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
 // checker refuses one).
 module;
@@ -29,7 +30,7 @@ import snakehead;
 
 namespace snk::textwrap {
 
-// L24: def dedent(text: str) -> str:
+// L335: def dedent(text: str) -> str:
 // Remove any common leading whitespace from every line in `text`.
 //
 // This can be used to make triple-quoted strings line up with the left
@@ -52,27 +53,27 @@ snakehead::str dedent(snakehead::str text)
     snakehead::list<snakehead::str> lines = text.split("\n");
     snakehead::shadow::root<1>(snk_roots_, lines);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::list<snakehead::str> snk_h_comp_42_22;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_42_22);
+    SNK_CHECK(350);
+    snakehead::list<snakehead::str> snk_h_comp_353_22;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_353_22);
     const bool lines_own_1 = lines.unshared();
-    const bool snk_h_comp_42_22_own_1 = snk_h_comp_42_22.unshared();
-    for (snakehead::str snk_h_v_ln_42_22 : lines.each_asked(lines_own_1)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
-        if (snakehead::len(snk_h_v_ln_42_22) != 0 && !snk_h_v_ln_42_22.isspace_()) {
-            snk_h_comp_42_22.append(snk_h_v_ln_42_22, snakehead::Asked{snk_h_comp_42_22_own_1});
+    const bool snk_h_comp_353_22_own_1 = snk_h_comp_353_22.unshared();
+    for (snakehead::str snk_h_v_ln_353_22 : lines.each_asked(lines_own_1)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_353_22);
+        if (snakehead::len(snk_h_v_ln_353_22) != 0 && !snk_h_v_ln_353_22.isspace_()) {
+            snk_h_comp_353_22.append(snk_h_v_ln_353_22, snakehead::Asked{snk_h_comp_353_22_own_1});
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_42_22;
+    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_353_22;
     snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L43: l1 = min(non_blank_lines) if non_blank_lines else ""
+    // L354: l1 = min(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_1;
     snakehead::shadow::root<5>(snk_roots_, value_1);
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
         snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
-        SNK_CHECK(43);
+        SNK_CHECK(354);
         snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
     } else {
         snakehead::shadow::root<5>(snk_roots_, value_1 = "");
@@ -80,13 +81,13 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str l1 = value_1;
     snakehead::shadow::root<6>(snk_roots_, l1);
     snakehead::shadow::unroot<5>(snk_roots_);
-    // L44: l2 = max(non_blank_lines) if non_blank_lines else ""
+    // L355: l2 = max(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_2;
     snakehead::shadow::root<7>(snk_roots_, value_2);
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
         snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
-        SNK_CHECK(44);
+        SNK_CHECK(355);
         snakehead::shadow::root<7>(snk_roots_, value_2 = tmp_2);
     } else {
         snakehead::shadow::root<7>(snk_roots_, value_2 = "");
@@ -101,19 +102,19 @@ snakehead::str dedent(snakehead::str text)
         snakehead::shadow::root<8>(snk_roots_, margin += 1);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
-    // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> snk_h_comp_50_21;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_50_21);
+    // L361: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+    snakehead::list<snakehead::str> snk_h_comp_361_21;
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_361_21);
     const bool lines_own_2 = lines.unshared();
-    const bool snk_h_comp_50_21_own_1 = snk_h_comp_50_21.unshared();
-    for (snakehead::str snk_h_v_ln_50_21 : lines.each_asked(lines_own_2)) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_50_21);
-        snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin, snakehead::len(snk_h_v_ln_50_21)) : "",
-                                snakehead::Asked{snk_h_comp_50_21_own_1});
+    const bool snk_h_comp_361_21_own_1 = snk_h_comp_361_21.unshared();
+    for (snakehead::str snk_h_v_ln_361_21 : lines.each_asked(lines_own_2)) {
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_361_21);
+        snk_h_comp_361_21.append(!snk_h_v_ln_361_21.isspace_() ? snk_h_v_ln_361_21.slice(margin, snakehead::len(snk_h_v_ln_361_21)) : "",
+                                 snakehead::Asked{snk_h_comp_361_21_own_1});
         snakehead::shadow::root<8>(snk_roots_, margin);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    return snakehead::str("\n").join(snk_h_comp_50_21);
+    return snakehead::str("\n").join(snk_h_comp_361_21);
 }
 
 }  // namespace snk::textwrap

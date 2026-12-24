@@ -287,6 +287,8 @@ template <class T> T _heappushpop_objects(snakehead::list<T> heap, T item,
 {
     SNK_LIB_FRAME(T);
     // L423: if heap and less(heap[0], item):
+    //           if len(heap) == 0:
+    //               raise IndexError("index out of range")  # emptied by the comparison
     //           returnitem = heap[0]
     //           heap[0] = item
     //           _siftup_objects(heap, 0, less)
@@ -303,22 +305,27 @@ template <class T> T _heappushpop_objects(snakehead::list<T> heap, T item,
         and_1 = result_1;
     }
     if (and_1) {
+        if (snakehead::len(heap) == 0) {
+            // L425: raise IndexError("index out of range")  # emptied by the comparison
+            SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
+                      425);
+        }
         T returnitem = heap[0];
         snakehead::shadow::root<3>(snk_roots_, returnitem);
         heap.set(0, item);
         ::snk::heapq::_siftup_objects<T>(heap, 0, less);
-        SNK_CHECK(426);
+        SNK_CHECK(428);
         return returnitem;
     }
     return item;
 }
 
-// L431: def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+// L433: def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
 template <class T> void _heapify_objects(snakehead::list<T> heap, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::len(heap).value();
-    // L433: for i in reversed(range(n // 2)):
+    // L435: for i in reversed(range(n // 2)):
     //           _siftup_objects(heap, i, less)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n, 2));
@@ -337,87 +344,91 @@ template <class T> void _heapify_objects(snakehead::list<T> heap, snakehead::fn<
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_siftup_objects<T>(heap, i, less);
-        SNK_CHECK(434);
+        SNK_CHECK(436);
     }
 }
 
-// L437: def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+// L443: def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
 template <class T> void _siftdown_objects(snakehead::list<T> heap, snakehead::Int startpos,
                                           snakehead::Int pos, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
-    T newitem = heap[pos];
+    std::int64_t size = snakehead::len(heap).value();
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(startpos), decltype(pos), decltype(less),
-              T, snakehead::Int, T);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, startpos);
     snakehead::shadow::root<2>(snk_roots_, pos);
     snakehead::shadow::root<3>(snk_roots_, less);
-    snakehead::shadow::root<4>(snk_roots_, newitem);
+    if (pos >= snakehead::small(size)) {
+        // L446: raise IndexError("index out of range")
+        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
+                  446);
+    }
     while (pos > startpos) {
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
-        snakehead::shadow::root<5>(snk_roots_, parentpos);
-        T parent = heap[parentpos];
-        snakehead::shadow::root<6>(snk_roots_, parent);
-        // L442: if less(newitem, parent):
-        //           heap[pos] = parent
-        //           pos = parentpos
-        //           continue
-        bool result_1 = less(newitem, parent);
-        snakehead::shadow::root<4>(snk_roots_, newitem);
-        snakehead::shadow::root<6>(snk_roots_, parent);
-        SNK_CHECK(442);
-        if (result_1) {
-            heap.set(pos, parent);
-            snakehead::shadow::root<2>(snk_roots_, pos = parentpos);
-            continue;
+        snakehead::shadow::root<4>(snk_roots_, parentpos);
+        // L449: before = less(heap[pos], heap[parentpos])
+        bool result_1 = less(heap[pos], heap[parentpos]);
+        SNK_CHECK(449);
+        bool before = result_1;
+        if (snakehead::len(heap) != snakehead::small(size)) {
+            // L451: raise RuntimeError("list changed size during iteration")
+            SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("list changed size during iteration"))),
+                      451);
         }
-        snakehead::shadow::unroot<6>(snk_roots_);
-        break;
+        if (!before) {
+            break;
+        }
+        T parent = heap[parentpos];
+        heap.set(parentpos, heap[pos]);
+        heap.set(pos, parent);
+        snakehead::shadow::root<2>(snk_roots_, pos = parentpos);
     }
-    heap.set(pos, newitem);
 }
 
-// L450: def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+// L460: def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
 template <class T> void _siftup_objects(snakehead::list<T> heap, snakehead::Int pos,
                                         snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
     std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
-    T newitem = heap[pos];
-    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
-    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), decltype(less), snakehead::Int, T,
-              snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), decltype(less), snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, less);
     snakehead::shadow::root<3>(snk_roots_, startpos);
-    snakehead::shadow::root<4>(snk_roots_, newitem);
-    snakehead::shadow::root<5>(snk_roots_, childpos);
-    while (childpos < snakehead::small(endpos)) {
-        snakehead::Int rightpos = childpos + 1;
-        snakehead::shadow::root<6>(snk_roots_, rightpos);
-        // L457: if rightpos < endpos and not less(heap[childpos], heap[rightpos]):
-        //           childpos = rightpos
-        bool and_1 = rightpos < snakehead::small(endpos);
-        if (and_1) {
-            bool result_1 = less(heap[childpos], heap[rightpos]);
-            SNK_CHECK(457);
-            and_1 = !result_1;
-        }
-        if (and_1) {
-            snakehead::shadow::root<5>(snk_roots_, childpos = rightpos);
-        }
-        heap.set(pos, heap[childpos]);
-        snakehead::shadow::root<1>(snk_roots_, pos = childpos);
-        snakehead::shadow::root<5>(snk_roots_,
-                                   childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1)));
+    if (pos >= snakehead::small(endpos)) {
+        // L464: raise IndexError("index out of range")
+        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
+                  464);
     }
-    heap.set(pos, newitem);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    while (pos < snakehead::small(snakehead::rshift64(endpos, 1))) {
+        snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+        snakehead::shadow::root<4>(snk_roots_, childpos);
+        if (childpos + 1 < snakehead::small(endpos)) {
+            // L468: if not less(heap[childpos], heap[childpos + 1]):
+            //           childpos += 1
+            bool result_1 = less(heap[childpos], heap[childpos + 1]);
+            SNK_CHECK(468);
+            if (!result_1) {
+                snakehead::shadow::root<4>(snk_roots_, childpos += 1);
+            }
+            if (snakehead::len(heap) != snakehead::small(endpos)) {
+                // L471: raise RuntimeError("list changed size during iteration")
+                SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("list changed size during iteration"))),
+                          471);
+            }
+        }
+        T child = heap[childpos];
+        heap.set(childpos, heap[pos]);
+        heap.set(pos, child);
+        snakehead::shadow::root<1>(snk_roots_, pos = childpos);
+    }
     ::snk::heapq::_siftdown_objects<T>(heap, startpos, pos, less);
-    SNK_CHECK(463);
+    SNK_CHECK(476);
 }
 
 }  // namespace snk::heapq

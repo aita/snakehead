@@ -8,7 +8,7 @@ Span.__divmod__: may raise ZeroDivisionError; may allocate: line 29 makes an int
 Index.__init__: noraise; noalloc
 Index.__index__: noraise; noalloc
 Money.__init__: noraise; noalloc
-Money.__round__: may raise OverflowError, ValueError; may allocate: line 51 makes an int that has no range (`round(self.cents / 100)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Money.__round__: may raise OverflowError, ValueError; may allocate: line 51 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 Money.__neg__: noraise; may allocate: line 55 makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates
 Money.__abs__: noraise; may allocate: line 58 calls Money.__neg__, which makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates (line 55)
 Debt.__abs__: noraise; may allocate: line 63 allocates a Money object (it escapes: returned at line 63)

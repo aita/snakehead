@@ -265,7 +265,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     rejected with that reason. `fields()` reads the class's member table (Reflection).
 - `__eq__` and `__hash__` of one's own: `def __eq__(self, other: object) -> bool` (mypy wants
   `object`; `==` only compares the class with itself, so `other` is of the class there,
-  `isinstance(other, C)` is true and `NotImplemented` reads as False) and
+  `isinstance(other, C)` is true there; an override takes what its base's does, and where it returns
+  `NotImplemented` for another of the family the other operand's method is asked, then identity, as in
+  CPython: `Dunders.eq_may_decline`, `snakehead::asked`, `tests/cases/eq_declined.py`) and
   `def __hash__(self) -> int`. Without either in a class, its bases and its
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:
@@ -288,7 +290,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - `for x in o`, a comprehension, `iter(o)`, `list(o)`, `sorted(o)`, `sum(o)`, `map()`, `zip()`...:
     `__iter__`, annotated `-> Iterator[T]` (a generator method, or one returning an iterator);
     `reversed(o)`: `__reversed__`.
-  - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's.
+  - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's, or the
+    right one's mirrored method where its class derives from the left's, as CPython asks them
+    (`Check.object_order_of`, `snakehead::reflected_first`: one compare of the classes, and none for a
+    class nothing derives from). A compile-time error where a method that may be asked first declines
+    and another would answer (`Dunders.check_order`). Tests: `tests/cases/order_reflected.py`.
   - The binary operators: `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`,
     `__mod__`, `__pow__`, `__matmul__`, `__and__`, `__or__`, `__xor__`, `__lshift__`,
     `__rshift__`, the left operand's; `x op= v` calls the in-place form (`__iadd__`...) where the

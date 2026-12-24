@@ -14,8 +14,8 @@ class Task: heap dataclass
 class Queue: heap
   field heap: list[Job]
   def __init__() -> None: may raise RecursionError; may allocate
-  def push(job: Job) -> None: may raise IndexError, ValueError, RecursionError; may allocate; escapes job
-  def pop() -> Job: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError; may allocate
+  def push(job: Job) -> None: may raise IndexError, ValueError, RecursionError, RuntimeError; may allocate; escapes job
+  def pop() -> Job: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
 cpp-interface 75907e296152cf859e29ff84bbc489c7

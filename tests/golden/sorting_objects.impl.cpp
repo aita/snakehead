@@ -840,7 +840,20 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_68_0, snk_h_print_text1_68_0);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 2, 10, 63, 64, 65, 200, 1000};
+        auto&& snk_held_1 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                0,
+                1,
+                2,
+                10,
+                63,
+                64,
+                65,
+                200,
+                1000,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<11>(snk_roots_, snk_held_1);
         for (snakehead::Int n_item_1 : snk_held_1) {
             snakehead::shadow::root<12>(snk_roots_, n_item_1);

@@ -6,10 +6,12 @@
 #include "snakehead/check.hpp"
 #include "snakehead/host.h"
 
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <thread>
 #include <vector>
 #if !defined(_WIN32)
 #include <pthread.h>
@@ -21,6 +23,18 @@
 using namespace snakehead;
 
 namespace {
+
+#if defined(__SANITIZE_ADDRESS__)
+constexpr bool address_sanitizer = true;
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+constexpr bool address_sanitizer = true;
+#else
+constexpr bool address_sanitizer = false;
+#endif
+#else
+constexpr bool address_sanitizer = false;
+#endif
 
 int failures = 0;
 
@@ -43,7 +57,7 @@ Int down(Int n)
     volatile char room[1024];
     const auto at = static_cast<std::size_t>(n.value() % 1024);   // (so that all of it is kept)
     room[at] = 1;
-    deepest = static_cast<int>(ctx().depth);
+    deepest = static_cast<int>(depth_of(ctx()));
     Int r = down(n + Int(room[at]));
     SNK_CHECK(3);
     return r;
@@ -99,7 +113,50 @@ void small_thread()
     if (bad == 0)
         pthread_join(t, nullptr);
     expect(thread_limit == 2000000000, "the limit is the process's");
-    expect(thread_depth > 20 && thread_depth < 512, "RecursionError before 512 KiB are used");
+    // (AddressSanitizer keeps `room` in a stack of its own, to find uses after a return: an activation
+    // takes far less than a kilobyte of the real one, and more than 512 fit)
+    expect(thread_depth > 20 && (address_sanitizer || thread_depth < 512), "RecursionError before 512 KiB are used");
+}
+
+// A limit another thread sets while this one is inside an entry: the next activation follows it
+std::atomic<int> turn{0};
+int inside[3];
+
+int raised_at()
+{
+    deepest = 0;
+    (void)down(Int(0));
+    ctx().raised = nullptr;
+    return deepest;
+}
+
+void limit_set_meanwhile()
+{
+    (void)enter([] { sys::setrecursionlimit(Int(100)); });
+    std::thread other([] {
+        (void)enter([] {
+            const auto wait_for = [](int n) { while (turn.load() != n) std::this_thread::yield(); };
+            inside[0] = raised_at();
+            turn = 1;
+            wait_for(2);
+            inside[1] = raised_at();   // lower
+            turn = 3;
+            wait_for(4);
+            inside[2] = raised_at();   // higher
+        });
+    });
+    while (turn.load() != 1)
+        std::this_thread::yield();
+    (void)enter([] { sys::setrecursionlimit(Int(40)); });
+    turn = 2;
+    while (turn.load() != 3)
+        std::this_thread::yield();
+    (void)enter([] { sys::setrecursionlimit(Int(150)); });
+    turn = 4;
+    other.join();
+    expect(inside[0] == 100 && inside[1] == 40 && inside[2] == 150, "a limit set by another thread meanwhile");
+    // the thread is gone: nothing of it is left to reach
+    (void)enter([] { sys::setrecursionlimit(Int(2000000000)); });
 }
 #endif
 
@@ -157,6 +214,7 @@ int main()
     first_thread();
 #if !defined(_WIN32)
     small_thread();
+    limit_set_meanwhile();
 #endif
     own_stack();
     if (failures == 0)

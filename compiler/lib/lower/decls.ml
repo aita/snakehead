@@ -110,7 +110,9 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
         (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
         if is_param then begin
           let arg = C.Id (boxed_param_name v) in
-          let arg = shaded_store v.vty (arg) in
+          let arg = match shaded_store v.vty arg with
+            | C.Call (C.Id "snakehead::shaded", [ a ]) when !Syntax.Threads.on -> C.Call (C.Id "snakehead::stored_new", [ C.Id v.cname_; a ])
+            | a -> a in
           fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
         end
       end)
@@ -1069,6 +1071,10 @@ let default_ne_method (c : cls) : C.member list =
    objects with CPython's reflected operand (Cnames.reflects_eq): on the topmost class it
    holds for, the classes below inheriting it. *)
 let reflects_marker (c : cls) : C.member list =
+  (if eq_declines c && not (match c.base with Some b -> eq_declines b | None -> false) then
+     [ C.MText "static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)" ]
+   else [])
+  @
   if reflects_eq c && not (match c.base with Some b -> reflects_eq b | None -> false) then
     [ C.MText "static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)" ]
   else []
@@ -1099,7 +1105,7 @@ let field_eq (c : cls) (f : field) =
   match f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
-  | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
+  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
   | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
@@ -1178,7 +1184,7 @@ let classvar_member (k : const) : C.member =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1511,7 +1517,7 @@ let lower_const (k : const) : C.decl =
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1561,6 +1567,7 @@ let var_decl (v : var) =
     match t with
     | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")

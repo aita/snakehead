@@ -280,7 +280,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
     case snakehead::Kind::Int:
         if (!is_int(v))
             return Status::wrong_type;
-        store(*reinterpret_cast<Int*>(p), Int(v.int_value()));
+        store(*reinterpret_cast<Int*>(p), stored(p, Int(v.int_value())));
         return Status::ok;
     case snakehead::Kind::Float:
         if (is_float(v))

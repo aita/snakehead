@@ -294,7 +294,7 @@ CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* ow
     c->type = &type;
     c->data = static_cast<unsigned char*>(data);
     c->length = length;
-    c->owner = snakehead::shaded(owner);
+    c->owner = snakehead::stored_new(c, owner);
     return c;
 }
 
@@ -523,8 +523,9 @@ bool fill_bytes(unsigned char* p, const CType* type, std::int64_t length, std::s
     return true;
 }
 
-bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& xs)
+bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& given)
 {
+    const list<CData*> xs = given.stable();
     if (xs.size().value() > length)
         return detail::raise_too_many("too many initializers for '", type, xs.size().value()), false;
     for (const CData* x : xs) {
@@ -584,7 +585,7 @@ Buffer* buffer(const CData* c, Int size)
     Buffer* b = make<Buffer>();
     b->data = c->data;
     b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
-    b->owner = snakehead::shaded(c->owner);
+    b->owner = snakehead::stored_new(b, c->owner);
     return b;
 }
 

@@ -107,13 +107,12 @@ void work(snakehead::list<snakehead::str> out_)
     static constexpr snakehead::Function fn_{"work", "threads_faults.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(out_), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                             3, 3,
                                                                                             {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }());
+    SNK_ROOTS(depth_.context(), decltype(out_), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::root<1>(snk_roots_, big);
-    snakehead::shadow::safe_point();
     for (std::int64_t k = 0; k < 15; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
@@ -135,7 +134,7 @@ void work(snakehead::list<snakehead::str> out_)
             snakehead::load_global(::snk::threads_faults::BYTES).append(snakehead::small(k));
             SNK_CHECK(52);
             if (snakehead::len(snakehead::load_global(::snk::threads_faults::LIST).slice(big,
-                                                                                         std::int64_t{9223372036854775807})) != 0 || snakehead::len(snakehead::load_global(::snk::threads_faults::BYTES).slice(-big, std::int64_t{9223372036854775807})) == 0) {
+                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>())) != 0 || snakehead::len(snakehead::load_global(::snk::threads_faults::BYTES).slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>())) == 0) {
                 snakehead::shadow::root<1>(snk_roots_, big);
                 out_.append("a slice");
             } else {

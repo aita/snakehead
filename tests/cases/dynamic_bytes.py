@@ -110,7 +110,7 @@ def run(b):
     tr(deli, bytearray(b), 9)
     tr(deli, bytearray(b), "a")
     tr(deli, b, 0)
-    for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, "ab", None, [1, 300], [1, "a"], b""]:
+    for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
         tr(sets, bytearray(b), x)
         tr(sets2, bytearray(b), x)
     tr(sets, b, b"q")

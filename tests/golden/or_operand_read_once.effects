@@ -1,0 +1,7 @@
+T.__init__: noraise; noalloc
+T.__bool__: noraise; may allocate: line 12 allocates a T object (it escapes: stored in a field at line 12)
+Holder.__init__: noraise; noalloc
+main: noraise; may allocate: line 29 calls T.__bool__, which allocates a T object (it escapes: stored in a field at line 12) (line 12)
+$init: noraise; may allocate: line 22 allocates a T object (it escapes: passed to Holder(), which keeps it at line 22)
+$start: noraise; may allocate: line 22 calls $init, which allocates a T object (it escapes: passed to Holder(), which keeps it at line 22) (line 22)
+change (line 38): noraise; may allocate: line 40 allocates a T object (it escapes: stored in a variable a closure shares at line 40)

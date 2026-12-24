@@ -445,90 +445,90 @@ f 70 76 26 __eq__
 97 32 return "zz"
 f 92 98 30 missing
 101 35 def values() -> None:
-126 36 ints = {"a": 1, "b": 0, "c": 1 << 80}
-131 37 n = ints.pop("a", None)
-134 38 if n is not None:
-135 39 print(n + 1)
-141 40 print(ints.pop("a", None), ints.pop("b", None), ints.pop("c", None), ints.pop(missing(), None), ints)
-165 41 print(ints.get("a", None), {"a": 0}.get("a", None))
-169 42 floats = {1: 0.0}
-173 43 print(floats.pop(1, None), floats.pop(1, None))
-185 44 bools = {1: False}
-188 45 print(bools.pop(1, None), bools.pop(1, None))
-200 46 strs = {(1, "x"): ""}
-205 47 print(repr(strs.pop((1, "x"), None)), strs.pop((1, "x"), None))
-219 48 lists = {1: [1, 2], 2: []}
-223 49 xs = lists.pop(1, None)
-226 50 if xs is not None:
-227 51 xs.append(3)
-232 52 print(xs, lists.pop(2, None), lists.pop(2, None), lists)
-247 53 pairs = {1.5: (1, "a")}
-252 54 print(pairs.pop(1.5, None), pairs.pop(1.5, None))
-264 55 colours = {"r": Colour.RED}
-268 56 print(colours.pop("r", None), colours.pop("r", None))
-280 57 sets = {"s": {1}}
-284 58 print(sets.pop("s", None), sets.pop("s", None))
-f 102 296 35 values
-299 61 def objects() -> None:
-305 62 boxes = {"a": Box(1)}
-312 63 a = boxes.pop("a", None)
-316 64 print(a.n if a is not None else None, boxes.pop("a", None) is None, len(boxes))
-f 300 326 61 objects
-329 67 def with_none() -> None:
-334 69 d: dict[str, int | None] = {"a": None, "b": 2}
-342 70 print(d.pop("a", None), d.pop("b", None), d.pop("c", None), d.get("a", None), d)
-365 71 boxes: dict[str, Box | None] = {"a": None}
-369 72 print(boxes.pop("a", None) is None, len(boxes))
-f 330 374 67 with_none
-377 75 def defaults() -> None:
-382 77 d = {"a": 1}
-388 78 print(d.pop("b", 5), d.pop("a", 5), d.pop("a", 6))
-f 378 403 75 defaults
-406 81 def keys() -> None:
-412 82 d = {Key(1): 1, Key(2): 2}
-419 83 print(d.pop(Key(1), None), d.pop(Key(1), None), len(d))
-444 84 try:
-448 85 print(d.pop(Key(-1), None))
-l 445 455
-457 87 print("ValueError", e)
-l 456 459
-460 84 try:
-461 88 print(len(d))
-464 89 q = {1: 2, 3: 4}
-468 90 print(q.get(u64(1)), q.get(u64(1), None), q.pop(u64(1), None), q.pop(u64(1), None), q)
-f 407 491 81 keys
-493 94 dd: defaultdict[str, int] = defaultdict(int)
-f 494 499 94 <lambda>
-504 93 def collections() -> None:
-537 94 dd: defaultdict[str, int] = defaultdict(int)
-547 95 dd["a"] += 1
-553 96 print(dd.pop("a", None), dd.pop("a", None), dd.get("a", None), len(dd))
-567 97 c = Counter("abca")
-576 98 print(c.pop("a", None), c.pop("z", None), c)
-593 99 od: OrderedDict[str, int] = OrderedDict()
-602 100 od["x"] = 1
-604 101 od["y"] = 2
-606 102 od["z"] = 3
-609 103 print(od.pop("y", None), od.pop("y", None), od.pop("y", 7), list(od), od.get("q", None))
-l 634 643
-l 644 648
-662 104 on: OrderedDict[str, int | None] = OrderedDict()
-671 105 on["x"] = None
-675 106 print(on.pop("x", None), on.pop("x", None), len(on))
-691 107 ob: OrderedDict[str, Box] = OrderedDict()
-700 108 ob["x"] = Box(3)
-705 109 b = ob.pop("x", None)
-713 110 print(b.n if b is not None else None, ob.pop("x", None) is None)
-f 505 727 93 collections
-730 113 def main() -> None:
-735 114 values()
-738 115 objects()
-740 116 with_none()
-742 117 defaults()
-744 118 keys()
-746 119 collections()
-f 731 748 113 main
-751 2 from collections import Counter, OrderedDict, defaultdict
-756 122 main()
-f 752 759 1 <module>
-762 2 from collections import Counter, OrderedDict, defaultdict
+106 36 ints = {"a": 1, "b": 0, "c": 1 << 80}
+130 37 n = ints.pop("a", None)
+133 38 if n is not None:
+134 39 print(n + 1)
+140 40 print(ints.pop("a", None), ints.pop("b", None), ints.pop("c", None), ints.pop(missing(), None), ints)
+164 41 print(ints.get("a", None), {"a": 0}.get("a", None))
+168 42 floats = {1: 0.0}
+172 43 print(floats.pop(1, None), floats.pop(1, None))
+184 44 bools = {1: False}
+187 45 print(bools.pop(1, None), bools.pop(1, None))
+199 46 strs = {(1, "x"): ""}
+204 47 print(repr(strs.pop((1, "x"), None)), strs.pop((1, "x"), None))
+218 48 lists = {1: [1, 2], 2: []}
+222 49 xs = lists.pop(1, None)
+225 50 if xs is not None:
+226 51 xs.append(3)
+231 52 print(xs, lists.pop(2, None), lists.pop(2, None), lists)
+246 53 pairs = {1.5: (1, "a")}
+251 54 print(pairs.pop(1.5, None), pairs.pop(1.5, None))
+263 55 colours = {"r": Colour.RED}
+267 56 print(colours.pop("r", None), colours.pop("r", None))
+279 57 sets = {"s": {1}}
+283 58 print(sets.pop("s", None), sets.pop("s", None))
+f 102 295 35 values
+298 61 def objects() -> None:
+304 62 boxes = {"a": Box(1)}
+311 63 a = boxes.pop("a", None)
+315 64 print(a.n if a is not None else None, boxes.pop("a", None) is None, len(boxes))
+f 299 325 61 objects
+328 67 def with_none() -> None:
+333 69 d: dict[str, int | None] = {"a": None, "b": 2}
+341 70 print(d.pop("a", None), d.pop("b", None), d.pop("c", None), d.get("a", None), d)
+364 71 boxes: dict[str, Box | None] = {"a": None}
+368 72 print(boxes.pop("a", None) is None, len(boxes))
+f 329 373 67 with_none
+376 75 def defaults() -> None:
+381 77 d = {"a": 1}
+387 78 print(d.pop("b", 5), d.pop("a", 5), d.pop("a", 6))
+f 377 402 75 defaults
+405 81 def keys() -> None:
+411 82 d = {Key(1): 1, Key(2): 2}
+418 83 print(d.pop(Key(1), None), d.pop(Key(1), None), len(d))
+443 84 try:
+447 85 print(d.pop(Key(-1), None))
+l 444 454
+456 87 print("ValueError", e)
+l 455 458
+459 84 try:
+460 88 print(len(d))
+463 89 q = {1: 2, 3: 4}
+467 90 print(q.get(u64(1)), q.get(u64(1), None), q.pop(u64(1), None), q.pop(u64(1), None), q)
+f 406 490 81 keys
+492 94 dd: defaultdict[str, int] = defaultdict(int)
+f 493 498 94 <lambda>
+503 93 def collections() -> None:
+536 94 dd: defaultdict[str, int] = defaultdict(int)
+546 95 dd["a"] += 1
+552 96 print(dd.pop("a", None), dd.pop("a", None), dd.get("a", None), len(dd))
+566 97 c = Counter("abca")
+575 98 print(c.pop("a", None), c.pop("z", None), c)
+592 99 od: OrderedDict[str, int] = OrderedDict()
+601 100 od["x"] = 1
+603 101 od["y"] = 2
+605 102 od["z"] = 3
+608 103 print(od.pop("y", None), od.pop("y", None), od.pop("y", 7), list(od), od.get("q", None))
+l 633 642
+l 643 647
+661 104 on: OrderedDict[str, int | None] = OrderedDict()
+670 105 on["x"] = None
+674 106 print(on.pop("x", None), on.pop("x", None), len(on))
+690 107 ob: OrderedDict[str, Box] = OrderedDict()
+699 108 ob["x"] = Box(3)
+704 109 b = ob.pop("x", None)
+712 110 print(b.n if b is not None else None, ob.pop("x", None) is None)
+f 504 726 93 collections
+729 113 def main() -> None:
+734 114 values()
+737 115 objects()
+739 116 with_none()
+741 117 defaults()
+743 118 keys()
+745 119 collections()
+f 730 747 113 main
+750 2 from collections import Counter, OrderedDict, defaultdict
+755 122 main()
+f 751 758 1 <module>
+761 2 from collections import Counter, OrderedDict, defaultdict

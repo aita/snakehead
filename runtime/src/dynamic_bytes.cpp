@@ -20,19 +20,23 @@ namespace snakehead::dyn {
 
 namespace byte_ops {
 
-[[noreturn]] void bad_type(const std::string& message)
+// (the message is taken over and let go of before the jump, which skips its destructor)
+[[noreturn]] void bad_type(std::string message)
 {
     raise_text<TypeError>(message.data(), message.size());
+    std::string().swap(message);
     raise_onward();
 }
-[[noreturn]] void bad_value(const std::string& message)
+[[noreturn]] void bad_value(std::string message)
 {
     raise_text<ValueError>(message.data(), message.size());
+    std::string().swap(message);
     raise_onward();
 }
-[[noreturn]] void bad_index(const std::string& message)
+[[noreturn]] void bad_index(std::string message)
 {
     raise_text<IndexError>(message.data(), message.size());
+    std::string().swap(message);
     raise_onward();
 }
 
@@ -269,23 +273,26 @@ struct Args {
 };
 
 // what b.find(x) and the others look for: a byte's int, or bytes
-std::string sought(const Any& x, const BytesHost& host)
+// (what is held while the program's code runs, or an item may be refused, is a bytes: a raise
+// leaves by a jump, which skips a std::string's destructor)
+bytes sought(const Any& x, const BytesHost& host)
 {
     if (is_bytes_like(x))
-        return std::string(byte_view(x));
+        return bytes(byte_view(x));
     const Any a = host.index(x);
     if (!whole(a))
         bad_type("argument should be integer or bytes-like object, not " + quote(x));
-    return std::string(1, static_cast<char>(need_byte(a, host)));
+    const char c = static_cast<char>(need_byte(a, host));
+    return bytes(std::string_view(&c, 1));
 }
 
 // the ints of an iterable as bytes
-std::string ints_of(const list<Any>& items, const BytesHost& host, const char* what)
+bytes ints_of(const list<Any>& items, const BytesHost& host, const char* what)
 {
-    std::string out;
+    const bytearray out;
     for (const Any& x : items)
-        out += static_cast<char>(need_byte(x, host, what));
-    return out;
+        out.append(Int(need_byte(x, host, what)));
+    return bytes(out.view());
 }
 
 Any table_mapped(const Any& self, const Any& table, const Any* removed)
@@ -319,7 +326,7 @@ bool array_call(const Any& self, std::string_view name, const Any* args, std::si
             list<Any> items;
             if (!host.items(args[0], items))
                 bad_type(std::string("can't extend bytearray with ") + type_name(args[0]));
-            b.extend(ByteView(bytes(std::string_view(ints_of(items, host, "byte")))));
+            b.extend(ByteView(ints_of(items, host, "byte")));
         }
     } else if (name == "pop") {
         const Int at = npos == 0 ? Int(-1) : need_size(args[0], host);
@@ -467,18 +474,19 @@ void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, co
     using namespace byte_ops;
     if (!is_bytearray(a))
         no_item_assignment(a);
-    std::string raw;
+    // (held as a bytes, of this heap: a refused size is a fault, whose longjmp skips a std::string)
+    bytes raw;
     if (is_bytes_like(x))
-        raw = byte_view(x);
+        raw = bytes(byte_view(x));
     else {
-        if (x.kind() == Kind::Str || whole(x))
+        if (x.kind() == Kind::Str || x.kind() == Kind::Float || whole(x))
             bad_type("can assign only bytes, buffers, or iterables of ints in range(0, 256)");
         list<Any> items;
         if (!host.items(x, items))
             bad_type("cannot convert " + quote(x) + " object to bytearray");
         raw = ints_of(items, host, "byte");
     }
-    array_of(a).set_slice(lo, hi, step, ByteView(bytes(std::string_view(raw))));
+    array_of(a).set_slice(lo, hi, step, ByteView(raw));
 }
 
 void bytes_delslice(const Any& a, const Bound& lo, const Bound& hi, Int step)
@@ -497,8 +505,8 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     if (is_bytearray(self) && array_call(self, name, args, npos, host, r))
         return true;
     // (a copy: what the arguments run may change a bytearray)
-    const std::string held(is_bytearray(self) ? byte_view(self) : std::string_view());
-    const std::string_view s = is_bytearray(self) ? std::string_view(held) : byte_view(self);
+    const bytes held = is_bytearray(self) ? bytes(byte_view(self)) : bytes::of_object(static_cast<BytesObject*>(self.object()));
+    const std::string_view s = held.view();
     auto bound = [&](std::size_t i) { return i < npos ? bound_of(host.index(args[i])) : Bound(nullptr); };
     auto parts = [&](const std::vector<std::string_view>& pieces, BytesResult::Shape shape) {
         r.shape = shape;
@@ -511,7 +519,8 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return true;
     };
     if (name == "find" || name == "rfind" || name == "index" || name == "rindex") {
-        const std::string part = sought(args[0], host);
+        const bytes held_part = sought(args[0], host);
+        const std::string_view part = held_part.view();
         const Bound lo = bound(1), hi = bound(2);
         const std::int64_t at = name[0] == 'r' ? find_last(s, part, lo, hi) : detail::bytes_find(s, part, lo, hi);
         if (at < 0 && name.ends_with("index"))
@@ -519,7 +528,8 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return give(Any::of_int(at));
     }
     if (name == "count") {
-        const std::string part = sought(args[0], host);
+        const bytes held_part = sought(args[0], host);
+        const std::string_view part = held_part.view();
         return give(Any::of_int(detail::bytes_count(s, part, bound(1), bound(2))));
     }
     if (name == "startswith" || name == "endswith") {
@@ -571,11 +581,15 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         list<Any> items;
         if (!host.items(args[0], items))
             bad_type("can only join an iterable");
-        std::string out;
         std::int64_t i = 0;
         for (const Any& x : items) {
             if (!is_bytes_like(x))
                 bad_type("sequence item " + std::to_string(i) + ": expected a bytes-like object, " + type_name(x) + " found");
+            ++i;
+        }
+        std::string out;
+        i = 0;
+        for (const Any& x : items) {
             if (i++ > 0)
                 out += s;
             out += byte_view(x);
@@ -642,7 +656,10 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "expandtabs") {
         a.keywords({"tabsize"});
         const Any* tab = a.get(0, "tabsize");
-        return give(like(self, expanded(s, tab == nullptr ? 8 : need_size(*tab, host).value())));
+        const std::int64_t size = tab == nullptr ? 8 : need_size(*tab, host).value();
+        if (size > INT32_MAX || size < INT32_MIN)
+            fault(FaultKind::OverflowError, "Python int too large to convert to C int");
+        return give(like(self, expanded(s, size)));
     }
     if (name == "translate") {
         const Any *table = a.get(0, "table"), *removed = a.get(1, "delete");
@@ -704,7 +721,7 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
     list<Any> items;
     if (!host.items(*source, items))
         bad_type("cannot convert " + quote(*source) + " object to " + std::string(a.name));
-    return make(ints_of(items, host, array ? "byte" : "bytes"));
+    return make(ints_of(items, host, array ? "byte" : "bytes").view());
 }
 
 Any str_encode(const str& s, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
@@ -811,7 +828,7 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         list<Any> items;
         if (source->kind() == Kind::Str || !host.items(*source, items))
             bad_type("cannot convert " + quote(*source) + " object to bytes");
-        raw = ints_of(items, host, "bytes");
+        raw = ints_of(items, host, "bytes").view();
     }
     if (order.byteorder == "little")
         std::reverse(raw.begin(), raw.end());
