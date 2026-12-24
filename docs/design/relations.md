@@ -408,7 +408,7 @@ the induction. The proofs of a pass's end are those of the last walk, whose fact
 
 `tests/certificates.py` is such a checker, a file of Python that shares nothing with the compiler.
 `tests/relations_test.py` runs it on the programs of its tests, and on every random one; of 12,000 of these it
-refused none, and 3 functions were not complete. The test also alters documents in 20 ways, and forges 19 more, that a checker has
+refused none, and 3 functions were not complete. The test also alters documents in 20 ways, and forges 22 more, that a checker has
 to refuse.
 
 ### What a checker finds from the HIR
