@@ -38,6 +38,7 @@ THEOREMS = {
     "LowBits": ["low_ok_sound", "llow_ok", "mask_sound", "mod_sound", "wrap_sound", "low_bits_sound", "shift_masked_sound"],
     "Bounds": ["binop_sound", "unop_sound", "op_range_sound", "un_range_sound"],
     "Ranges": ["walk_sound", "drift", "ranges_sound"],
+    "Linear": ["derive_sound", "refute_sound", "proof_ok_sound", "edge_sound", "bits_sound"],
     "Frames": ["run_sound", "frames_sound", "quiet_sound"],
     "Generic": ["instance_typed", "generics_sound"],
     "Inference": ["infer_sound", "infer_program_sound", "infer_classes_sound", "infer_classes_refines", "infer_check_func_sound"],

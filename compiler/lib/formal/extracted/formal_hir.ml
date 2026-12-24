@@ -7015,12 +7015,12 @@ let index_in =
 
 let slice_positions len a b c =
   let n0 = Z.of_nat len in
-  let step1 =
+  let step2 =
     match c with
     | VNone -> Some Big_int_Z.unit_big_int
     | _ -> as_int c
   in
-  (match step1 with
+  (match step2 with
    | Some s ->
      if Z.eqb s Big_int_Z.zero_big_int
      then None
@@ -9058,10 +9058,10 @@ let sort_vals p h key0 rev_ xs =
 (** val z_range :
     Big_int_Z.big_int -> Big_int_Z.big_int -> int -> value list **)
 
-let rec z_range lo0 step1 k =
+let rec z_range lo0 step2 k =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> [])
-    (fun k' -> (VInt lo0) :: (z_range (Z.add lo0 step1) step1 k'))
+    (fun k' -> (VInt lo0) :: (z_range (Z.add lo0 step2) step2 k'))
     k
 
 (** val range_vals :
@@ -36007,7 +36007,7 @@ let call p opq =
                     | x -> Ok x)
              else Ok (RNormal (st, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step1, body) ->
+      | ForRange (x, a, b, step2, body) ->
         bind_s st (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -36016,7 +36016,7 @@ let call p opq =
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step1 Big_int_Z.zero_big_int
+                  if Z.eqb step2 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -36036,7 +36036,7 @@ let call p opq =
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
                          st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step1
+                  else if if Z.ltb Big_int_Z.zero_big_int step2
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
@@ -36046,11 +36046,11 @@ let call p opq =
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | x0 -> Ok x0)
                        else Ok (RNormal (st, h2))
                 | _ -> Stuck)
@@ -37240,7 +37240,7 @@ let show p opq =
                     | x -> Ok x)
              else Ok (RNormal (st, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step1, body) ->
+      | ForRange (x, a, b, step2, body) ->
         bind_s st (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -37249,7 +37249,7 @@ let show p opq =
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step1 Big_int_Z.zero_big_int
+                  if Z.eqb step2 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -37269,7 +37269,7 @@ let show p opq =
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
                          st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step1
+                  else if if Z.ltb Big_int_Z.zero_big_int step2
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
@@ -37279,11 +37279,11 @@ let show p opq =
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | x0 -> Ok x0)
                        else Ok (RNormal (st, h2))
                 | _ -> Stuck)
@@ -39317,12 +39317,12 @@ let rs t0 =
      | While (c, body) ->
        ((if is_true c then bk a body else Some a),
          (app (er t0 a c) (snd (go a body))))
-     | ForRange (x, a0, b, step1, body) ->
+     | ForRange (x, a0, b, step2, body) ->
        ((Some a),
          (app (er t0 a a0)
            (app (er t0 a b)
              (app
-               (if Z.eqb step1 Big_int_Z.zero_big_int
+               (if Z.eqb step2 Big_int_Z.zero_big_int
                 then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -41491,9 +41491,9 @@ let rec elab_stmt cl hier sg locals0 ret = function
 | While (c, body) ->
   While ((elab cl hier sg locals0 None c),
     (map (elab_stmt cl hier sg locals0 ret) body))
-| ForRange (x, a, b, step1, body) ->
+| ForRange (x, a, b, step2, body) ->
   ForRange (x, (elab cl hier sg locals0 None a),
-    (elab cl hier sg locals0 None b), step1,
+    (elab cl hier sg locals0 None b), step2,
     (map (elab_stmt cl hier sg locals0 ret) body))
 | SetIndex (l, i, e) ->
   let l' = elab cl hier sg locals0 None l in
@@ -43220,8 +43220,8 @@ let rec breaks = function
 
 (** val range_var : range -> range -> Big_int_Z.big_int -> range **)
 
-let range_var ra rb step1 =
-  if Z.ltb Big_int_Z.zero_big_int step1
+let range_var ra rb step2 =
+  if Z.ltb Big_int_Z.zero_big_int step2
   then make ra.lo
          (badd rb.hi (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
   else make (badd rb.lo (Fin0 Big_int_Z.unit_big_int)) ra.hi
@@ -43229,8 +43229,8 @@ let range_var ra rb step1 =
 (** val range_steps :
     range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
 
-let range_steps ra rb step1 =
-  if Z.ltb Big_int_Z.zero_big_int step1
+let range_steps ra rb step2 =
+  if Z.ltb Big_int_Z.zero_big_int step2
   then let b = rb.hi in
        let b0 = ra.lo in
        (match b with
@@ -43239,7 +43239,7 @@ let range_steps ra rb step1 =
            | Fin0 l ->
              Some
                (Z.max Big_int_Z.zero_big_int
-                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step2))))
            | _ -> None)
         | _ -> None)
   else let b = ra.hi in
@@ -43250,7 +43250,7 @@ let range_steps ra rb step1 =
            | Fin0 l ->
              Some
                (Z.max Big_int_Z.zero_big_int
-                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step2))))
            | _ -> None)
         | _ -> None)
 
@@ -43318,7 +43318,7 @@ let rec walk big r f = function
         Some ((if breaks a then f0 else app f1 f0), (KLoop (None, k)))
       | None -> None)
    | None -> None)
-| SFor (v, a, b, step1, body) ->
+| SFor (v, a, b, step2, body) ->
   (match rng big r f a with
    | Some ra ->
      (match rng big r f b with
@@ -43327,8 +43327,8 @@ let rec walk big r f = function
         (match walk big r f0 body with
          | Some p ->
            let (_, k) = p in
-           Some (f0, (KLoop ((range_steps ra rb step1), (KSeq ((KDef (v,
-           (range_var ra rb step1))), k)))))
+           Some (f0, (KLoop ((range_steps ra rb step2), (KSeq ((KDef (v,
+           (range_var ra rb step2))), k)))))
          | None -> None)
       | None -> None)
    | None -> None)
@@ -43818,3 +43818,246 @@ let expanded cl mono gens insts =
 let closed_ok base1 cl mono =
   (&&) (forallb (fun k -> forallb (closed_in base1 none0 (length cl)) k) cl)
     (forallb (fun f -> sig_closed base1 none0 (length cl) (fsig f)) mono)
+
+type lterm = { lconst : Big_int_Z.big_int;
+               lparts : (int * Big_int_Z.big_int) list }
+
+(** val cons_part :
+    int -> Big_int_Z.big_int -> (int * Big_int_Z.big_int) list ->
+    (int * Big_int_Z.big_int) list **)
+
+let cons_part a c r =
+  if Z.eqb c Big_int_Z.zero_big_int then r else (a, c) :: r
+
+(** val add_parts :
+    (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list ->
+    (int * Big_int_Z.big_int) list **)
+
+let rec add_parts = function
+| [] -> (fun ys -> ys)
+| p :: xs' ->
+  let (a, c) = p in
+  let rec go ys = match ys with
+  | [] -> (a, c) :: xs'
+  | p0 :: ys' ->
+    let (b, d) = p0 in
+    if (=) a b
+    then cons_part a (Z.add c d) (add_parts xs' ys')
+    else if (<) a b then (a, c) :: (add_parts xs' ys) else (b, d) :: (go ys')
+  in go
+
+(** val lnum : Big_int_Z.big_int -> lterm **)
+
+let lnum z0 =
+  { lconst = z0; lparts = [] }
+
+(** val ladd : lterm -> lterm -> lterm **)
+
+let ladd x y =
+  { lconst = (Z.add x.lconst y.lconst); lparts =
+    (add_parts x.lparts y.lparts) }
+
+(** val lscale : Big_int_Z.big_int -> lterm -> lterm **)
+
+let lscale m x =
+  if Z.eqb m Big_int_Z.zero_big_int
+  then lnum Big_int_Z.zero_big_int
+  else { lconst = (Z.mul m x.lconst); lparts =
+         (map (fun p -> ((fst p), (Z.mul m (snd p)))) x.lparts) }
+
+(** val latom : int -> lterm **)
+
+let latom a =
+  { lconst = Big_int_Z.zero_big_int; lparts = ((a,
+    Big_int_Z.unit_big_int) :: []) }
+
+(** val lneg : lterm -> lterm **)
+
+let lneg x =
+  ladd (lnum (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+    (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) x)
+
+(** val parts_eqb :
+    (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list -> bool **)
+
+let rec parts_eqb x y =
+  match x with
+  | [] -> (match y with
+           | [] -> true
+           | _ :: _ -> false)
+  | p :: x' ->
+    let (a, c) = p in
+    (match y with
+     | [] -> false
+     | p0 :: y' ->
+       let (b, d) = p0 in (&&) ((&&) ((=) a b) (Z.eqb c d)) (parts_eqb x' y'))
+
+(** val lterm_eqb : lterm -> lterm -> bool **)
+
+let lterm_eqb x y =
+  (&&) (Z.eqb x.lconst y.lconst) (parts_eqb x.lparts y.lparts)
+
+(** val lsubst : (int -> lterm option) -> lterm -> lterm **)
+
+let lsubst sub2 t0 =
+  fold_right (fun p acc ->
+    ladd
+      (match sub2 (fst p) with
+       | Some u -> lscale (snd p) u
+       | None -> { lconst = Big_int_Z.zero_big_int; lparts = (p :: []) })
+      acc)
+    (lnum t0.lconst) t0.lparts
+
+type step1 = { from : (int * Big_int_Z.big_int) list; by_ : Big_int_Z.big_int }
+
+(** val sum_lines :
+    lterm list -> (int * Big_int_Z.big_int) list -> lterm option **)
+
+let rec sum_lines lines0 = function
+| [] -> Some (lnum Big_int_Z.zero_big_int)
+| p :: r ->
+  let (i, m) = p in
+  (match nth_error lines0 i with
+   | Some l ->
+     (match sum_lines lines0 r with
+      | Some t0 ->
+        if Z.ltb Big_int_Z.zero_big_int m
+        then Some (ladd (lscale m l) t0)
+        else None
+      | None -> None)
+   | None -> None)
+
+(** val divided : Big_int_Z.big_int -> lterm -> lterm option **)
+
+let divided d t0 =
+  if Z.eqb d Big_int_Z.unit_big_int
+  then Some t0
+  else if (&&) (Z.ltb Big_int_Z.zero_big_int d)
+            (forallb (fun p ->
+              Z.eqb (Z.modulo (snd p) d) Big_int_Z.zero_big_int) t0.lparts)
+       then Some { lconst = (Z.div t0.lconst d); lparts =
+              (map (fun p -> ((fst p), (Z.div (snd p) d))) t0.lparts) }
+       else None
+
+(** val derive : lterm list -> step1 list -> lterm option **)
+
+let rec derive lines0 = function
+| [] -> None
+| s :: r ->
+  (match sum_lines lines0 s.from with
+   | Some t0 ->
+     (match divided s.by_ t0 with
+      | Some l ->
+        (match r with
+         | [] -> Some l
+         | _ :: _ -> derive (app lines0 (l :: [])) r)
+      | None -> None)
+   | None -> None)
+
+(** val refute : lterm list -> step1 list -> bool **)
+
+let refute hyps ss =
+  match derive hyps ss with
+  | Some t0 ->
+    (match t0.lparts with
+     | [] -> Z.ltb t0.lconst Big_int_Z.zero_big_int
+     | _ :: _ -> false)
+  | None -> false
+
+type why =
+| WFact of int
+| WLow of int
+| WHigh of int
+| WDef of int * int
+| WGoal
+
+type proof = { goal : lterm option; starts : why list; steps : step1 list }
+
+type known = { fact1 : (int -> lterm option);
+               low : (int -> Big_int_Z.big_int option);
+               high : (int -> Big_int_Z.big_int option);
+               def : (int -> lterm list) }
+
+(** val start_line : known -> lterm option -> why -> lterm option **)
+
+let start_line kn g = function
+| WFact n0 -> kn.fact1 n0
+| WLow a -> option_map (fun l -> ladd (lnum (Z.opp l)) (latom a)) (kn.low a)
+| WHigh a ->
+  option_map (fun h ->
+    ladd (lnum h)
+      (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) (latom a)))
+    (kn.high a)
+| WDef (a, i) -> nth_error (kn.def a) i
+| WGoal -> option_map lneg g
+
+(** val start_lines :
+    known -> lterm option -> why list -> lterm list option **)
+
+let rec start_lines kn g = function
+| [] -> Some []
+| w :: r ->
+  (match start_line kn g w with
+   | Some l ->
+     (match start_lines kn g r with
+      | Some ls -> Some (l :: ls)
+      | None -> None)
+   | None -> None)
+
+(** val proof_ok : known -> proof -> bool **)
+
+let proof_ok kn p =
+  match start_lines kn p.goal p.starts with
+  | Some ls -> refute ls p.steps
+  | None -> false
+
+(** val edge_ok : known -> (int -> lterm option) -> lterm -> proof -> bool **)
+
+let edge_ok kn sub2 t0 p =
+  (&&) (proof_ok kn p)
+    (match p.goal with
+     | Some g -> lterm_eqb g (lsubst sub2 t0)
+     | None -> true)
+
+(** val bits_goals : int -> lterm -> lterm -> lterm list **)
+
+let bits_goals n0 a b =
+  let top0 =
+    lnum
+      (Z.sub
+        (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int) (Z.of_nat n0))
+        Big_int_Z.unit_big_int)
+  in
+  a :: ((ladd top0
+          (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) a)) :: (b :: (
+  (ladd top0 (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) b)) :: [])))
+
+(** val bits_fact : int -> lterm -> lterm **)
+
+let bits_fact n0 r =
+  ladd
+    (lnum
+      (Z.sub
+        (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int) (Z.of_nat n0))
+        Big_int_Z.unit_big_int))
+    (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) r)
+
+(** val proofs_ok : known -> lterm list -> proof list -> bool **)
+
+let rec proofs_ok kn ts ps =
+  match ts with
+  | [] -> (match ps with
+           | [] -> true
+           | _ :: _ -> false)
+  | t0 :: ts' ->
+    (match ps with
+     | [] -> false
+     | p :: ps' ->
+       (&&)
+         ((&&) (proof_ok kn p)
+           (match p.goal with
+            | Some g -> lterm_eqb g t0
+            | None -> true))
+         (proofs_ok kn ts' ps'))

@@ -449,6 +449,15 @@ a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the t
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
 has it, whose locals they do not touch. What the C++ then does with a range is not modelled.
 
+`theories/Linear.v` checks a proof that one inequality between ints follows from others (`i < len(xs)` from
+`i <= mid` and `mid < len(xs)`): a list of sums of earlier lines, each divided and rounded down, that ends in a
+constant below 0. Theorem `proof_ok_sound`: where the facts and bounds it names hold, so does its goal, for ints of any size;
+`edge_sound` says it of a fact kept where paths meet, `bits_sound` of `a | b` and `a ^ b` of numbers of `n` bits.
+This is the arithmetic alone. Such a proof does not show that a fact holds at the place that uses it (one of the
+other branch does not, nor one found after the loop), nor that a term is the value `i` or `len(xs)` has there: that takes a
+walk of the function with the facts and values each place has, which is not there yet. **Nothing of
+the compiler is checked against it yet.**
+
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
 
@@ -725,7 +734,8 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
    back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
-   in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`).
+   in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`),
+   inequalities between values (the arithmetic: `Linear.v`; left: the walk).
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type

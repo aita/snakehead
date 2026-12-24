@@ -2241,3 +2241,69 @@ val expanded :
   func list
 
 val closed_ok : int -> cls list -> func list -> bool
+
+type lterm = { lconst : Big_int_Z.big_int;
+               lparts : (int * Big_int_Z.big_int) list }
+
+val cons_part :
+  int -> Big_int_Z.big_int -> (int * Big_int_Z.big_int) list ->
+  (int * Big_int_Z.big_int) list
+
+val add_parts :
+  (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list ->
+  (int * Big_int_Z.big_int) list
+
+val lnum : Big_int_Z.big_int -> lterm
+
+val ladd : lterm -> lterm -> lterm
+
+val lscale : Big_int_Z.big_int -> lterm -> lterm
+
+val latom : int -> lterm
+
+val lneg : lterm -> lterm
+
+val parts_eqb :
+  (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list -> bool
+
+val lterm_eqb : lterm -> lterm -> bool
+
+val lsubst : (int -> lterm option) -> lterm -> lterm
+
+type step1 = { from : (int * Big_int_Z.big_int) list; by_ : Big_int_Z.big_int }
+
+val sum_lines : lterm list -> (int * Big_int_Z.big_int) list -> lterm option
+
+val divided : Big_int_Z.big_int -> lterm -> lterm option
+
+val derive : lterm list -> step1 list -> lterm option
+
+val refute : lterm list -> step1 list -> bool
+
+type why =
+| WFact of int
+| WLow of int
+| WHigh of int
+| WDef of int * int
+| WGoal
+
+type proof = { goal : lterm option; starts : why list; steps : step1 list }
+
+type known = { fact1 : (int -> lterm option);
+               low : (int -> Big_int_Z.big_int option);
+               high : (int -> Big_int_Z.big_int option);
+               def : (int -> lterm list) }
+
+val start_line : known -> lterm option -> why -> lterm option
+
+val start_lines : known -> lterm option -> why list -> lterm list option
+
+val proof_ok : known -> proof -> bool
+
+val edge_ok : known -> (int -> lterm option) -> lterm -> proof -> bool
+
+val bits_goals : int -> lterm -> lterm -> lterm list
+
+val bits_fact : int -> lterm -> lterm
+
+val proofs_ok : known -> lterm list -> proof list -> bool
