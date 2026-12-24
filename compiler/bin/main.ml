@@ -44,9 +44,12 @@ options:
                      after the analyses (what each function may raise, the claims...)
   --kind=KIND        build, run: the form the program is built in: native (the default), an executable
                      compiled from the C++; bytecode, an image for the register VM
-                     (DIR/bytecode/FILE.shbc); bundle, one file of the VM and the image; wasm,
-                     WebAssembly (as --cc wasm). build takes several: --kind=native,bytecode; also
+                     (DIR/bytecode/FILE.shbc); bundle, one file of the VM and the image
+                     (DIR/bundle-SYSTEM/); wasm, WebAssembly (as --cc wasm). build takes several: --kind=native,bytecode; also
                      build(kind=...) in snakehead.build
+  --shvm PATH        build, run: the VM that --kind=bundle attaches the program to, which may be another
+                     system's (runtime/vm/build.py --ship makes one); the default: SNAKEHEAD_SHVM,
+                     or one built once and kept in the cache
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
@@ -121,6 +124,7 @@ type opts = {
   mutable out : string option;
   mutable cc : string;
   mutable cc_given : string option;  (** --cc, where it is given *)
+  mutable shvm : string option;  (** --shvm *)
   mutable kind : string option;  (** --kind *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
@@ -159,7 +163,7 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; kind = None; cpp_options = []; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let cpp_only x =
@@ -173,6 +177,7 @@ let parse_opts args =
     | "-o" :: d :: rest -> o.out <- Some d; go rest
     | "--project" :: p :: rest -> o.project <- Some p; go rest
     | "--cc" :: c :: rest -> o.cc <- c; o.cc_given <- Some c; go rest
+    | "--shvm" :: p :: rest -> o.shvm <- Some p; go rest
     | "--kind" :: k :: rest -> o.kind <- Some k; go rest
     | x :: rest when String.starts_with ~prefix:"--kind=" x -> o.kind <- Some (String.sub x 7 (String.length x - 7)); go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
@@ -498,6 +503,8 @@ let () =
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
           | _ -> Driver.Toolchain.run ~program:true exe o.args) in
+      if o.shvm <> None && not (List.mem "bundle" kinds) then
+        failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
       (* the image first, which is checked before any kind writes a file *)
       let image = Option.map (fun kind -> Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
       let built = List.map (fun kind ->
@@ -505,7 +512,10 @@ let () =
           | "bytecode" ->
             let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image) in
             (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~project ()) (out :: o.args))
-          | "bundle" -> failwith "--kind=bundle is not built yet (docs/design/build-kinds.md)"
+          | "bundle" ->
+            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~project () in
+            let out = Kinds.write_bundle ?runtime:o.runtime ~project ~build_dir ~shvm file (Option.get image) in
+            (out, fun () -> Driver.Toolchain.run ~program:true out o.args)
           | _ -> compiled kind) kinds in
       if cmd = "build" then List.iter (fun (out, _) -> print_endline out) built
       else exit ((snd (List.hd built)) ())

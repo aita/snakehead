@@ -102,3 +102,10 @@ let write_bytecode ?runtime ~project ~build_dir file image =
   if not same then Out_channel.with_open_bin out (fun oc -> output_string oc image);
   Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~project dir;
   out
+
+(* DIR/bundle-SYSTEM/PROGRAM: [shvm] with the image attached, and the notices of both beside it *)
+let write_bundle ?runtime ~project ~build_dir ~shvm file image =
+  let _, _, _, _, program, _ = Semantic.Front.root_of file in
+  let out, dir = Driver.Bundle.write ~shvm ~build_dir ~program image in
+  Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~project dir;
+  out

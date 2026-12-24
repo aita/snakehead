@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Built**: the option with `native`, `bytecode` and `wasm`, and shvm on Windows.
-`bundle` is decided and not built, packing (section 7) proposed. Two choices, one beside the other:
+A design note for Snakehead 0.3. **Built**: the four kinds, on Linux and Windows; for macOS written, not run.
+Packing (section 7) is proposed. Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
@@ -33,7 +33,7 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
 | What the VM lacks | yes | **error** | **error** | yes |
 | A traceback's lines from | `.snkmap`, a symbolizer | the image; no `<module>` above `main()` | the same | `.snkmap`, a symbolizer |
-| Size | step 4 | 1 to 60 KB | that and shvm's 1.8 MB | step 4 |
+| Size | step 4 | 1 to 60 KB | that and shvm's 2.2 MB | step 4 |
 | Speed (one benchmark) | 0.06 s | 0.4 s, CPython's | the same | step 4 |
 
 An **error** is the build's, at the import or call, and fails the whole list: `app.py:1:1: error: import of threading: a
@@ -41,8 +41,8 @@ bundle runs on the register VM, which has one thread, build it with --kind=nativ
 
 ## 3. bytecode
 
-Today's `.shbc`, unchanged. A shvm takes exactly one image version (24 now, 25 with decorators), with no promise between versions. The refusal will name
-both numbers, and `shvm --version` print them. An image's origin is not checked: running one is trusting it.
+Today's `.shbc`, unchanged. A shvm takes exactly one image version (`image_version` in `vm.hpp`), with no promise between versions. The refusal names
+both numbers, and `shvm --version` prints its own. An image's origin is not checked: running one is trusting it.
 
 ## 4. bundle
 
@@ -52,7 +52,6 @@ with no tool of the target's system.
 
 - **Not a trailer**: a cut or stripped bundle would look like a plain shvm and take the user's first argument for an image.
   With the slot it says that the program is damaged, status 2. A signature added after the image moves nothing.
-  (Tried on Linux with clang, LTO and GCC, on a small program.)
 - **The digest**, 64-bit FNV-1a, is checked at each start. It finds damage, not an attacker.
 - **At the start**, an empty slot: `shvm IMAGE`, `shvm --repl`, as today. A filled one: shvm opens its own file (`/proc/self/exe`,
   `GetModuleFileNameW`, `_NSGetExecutablePath`) and runs the image; every argument is the program's.
@@ -61,8 +60,8 @@ with no tool of the target's system.
   removes the linker's signature, appends the image, enlarges `__LINKEDIT` and its string table over it (PyInstaller's
   way), and runs `codesign -s -`. On another system it leaves the file unsigned and says so.
 
-**Which shvm**: `--shvm PATH`, else `SNAKEHEAD_SHVM`, else one shipped with the compiler (later), else one built, stripped and kept
-in the user's cache. One of another image version, or without a library the program needs, is an error of the build.
+**Which shvm**: `--shvm PATH`, else `SNAKEHEAD_SHVM`, else one shipped with the compiler (later), else one built with
+`build.py --ship` (stripped, the C++ library linked in) and kept in the user's cache. One of another image version, or without a library the program needs, is an error of the build.
 
 **shvm on Windows** is built with clang ([microcontroller.md](microcontroller.md), 9.15); macOS has its parts written, not compiled or tested.
 

@@ -98,15 +98,24 @@ built into; the command line replaces the project's. Why, and what is planned, i
 |---|---|---|
 | `native` (the default) | an executable compiled from the C++ | `build/<toolchain>-<profile>/` |
 | `bytecode` | an image for the register VM, run by `shvm app.shbc` of the same image version | `build/bytecode/app.shbc` |
+| `bundle` | one executable file: the register VM, `shvm`, with the image attached | `build/bundle-<system>/app` (`.exe` for Windows) |
 | `wasm` | WebAssembly compiled from the C++; the same as `--cc wasm` | `build/wasm-<profile>/` |
 
 `build` takes several at once, and prints a path for each: `--kind=native,bytecode`, or `kind=["native", "bytecode"]`.
 
 - **What the register VM does not have** (`threading`, `snakehead.ffi`, a host, a construct it does not support yet)
-  is an error of the build with `bytecode`, before any kind of the list writes a file:
+  is an error of the build with `bytecode` or `bundle`, before any kind of the list writes a file:
   `app.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native`.
 - **`--cc`** names `native`'s compiler. It is an error where no `native` is built, and so are the options of compiled C++
   (`--release`, `--gc`, `--threads=racy`...) where no kind compiles any; in the project file they are for the kinds they concern.
+- **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:
+  `snakehead build app.py --kind=bundle --shvm shvm.exe` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without `--shvm`
+  (or `SNAKEHEAD_SHVM`) the build makes one for this system, once, and keeps it in the cache; `python runtime/vm/build.py --ship -o DIR`
+  makes one to give to `--shvm`. It must run the images of this Snakehead (`shvm --version` names their version).
+- A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
+  drops the image) or changed says that it is damaged and ends with status 2.
+- **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
+  made on another system it is not signed, and the build says the command to run on a Mac.
 - Every kind has `THIRD-PARTY-NOTICES.txt` beside it ([stdlib.md](stdlib.md)): keep it with the program.
 
 ### Build profiles

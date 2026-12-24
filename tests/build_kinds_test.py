@@ -1,19 +1,23 @@
 # SPDX-License-Identifier: MIT
 """snakehead build --kind (docs/design/build-kinds.md): the same programs in each form.
 
-    python tests/build_kinds_test.py [--kind native] [--kind bytecode] [--snakehead EXE] [--shvm EXE]
+    python tests/build_kinds_test.py [--kind native] [--kind bytecode] [--kind bundle] [--snakehead EXE] [--shvm EXE]
 
 Each program of PROGRAMS is built in each kind and run with arguments: its stdout, its exit status
 and its uncaught exception's report must be CPython's. Then the errors: what a kind cannot take is an
 error of the build, at the import that needs more, before any file is written; the option's own
-errors; build(kind=...) in snakehead.build; the notices beside each form.
+errors; build(kind=...) in snakehead.build; the notices beside each form. A bundle whose file is cut,
+stripped or changed says so and runs nothing. A bundle for macOS is not run: its file's structure is
+checked, of a small Mach-O executable that clang and ld64.lld make here (skipped without them).
 
-shvm is built first (runtime/vm/build.py, into build/vm-kinds) unless --shvm names one.
+shvm is built first (runtime/vm/build.py --ship, into build/vm-kinds) unless --shvm names one.
 """
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -23,8 +27,8 @@ from pathlib import Path
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
-KINDS = ("native", "bytecode")
-ON_VM = ("bytecode",)
+KINDS = ("native", "bytecode", "bundle")
+ON_VM = ("bytecode", "bundle")
 
 # (the program, its arguments)
 PROGRAMS: list[tuple[str, list[str]]] = [("tests/cases/closures.py", []), ("tests/cases/formatting.py", []), ("tests/cases/notices.py", []),
@@ -39,6 +43,21 @@ OWN = {
     "message.py": ('import sys\n\nprint("out")\nsys.exit("to stderr")\n', []),
 }
 ODD_DIRECTORY = "a dir \xe9 \u65e5"
+
+# An executable for macOS with shvm's slot (runtime/vm/attached.hpp) and nothing else of it
+MACHO = """__attribute__((aligned(16), used)) volatile unsigned char slot[128] = {
+    'S', 'H', 'V', 'M', '-', 'S', 'L', 'O', 'T', '-', 0x91, 0xc3, 0x5e, 0xa8, 0x17, 0xf2, 1, 0, 0, 0, %d, 0, 0, 0};
+int main(void) { return slot[24]; }
+"""
+SYSTEM_LIBRARY = """--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-macos ]
+install-name: '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets: [ arm64-macos ]
+    symbols: [ dyld_stub_binder ]
+...
+"""
 
 THREADS = "import threading\n\n\ndef work() -> None:\n    print(1)\n\n\nt = threading.Thread(target=work)\nt.start()\nt.join()\n"
 
@@ -117,6 +136,10 @@ class Test:
         threads.write_text(THREADS, encoding="utf-8")
         self.refused("threading in a list of kinds", threads, ["--kind=native,bytecode"],
                      "threads.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native")
+        self.refused("threading in a bundle", threads, ["--kind=bundle"],
+                     "threads.py:1:1: error: import of threading: a bundle runs on the register VM, which has one thread, build it with --kind=native")
+        self.refused("--shvm without a bundle", plain, ["--kind=native", "--shvm", str(self.shvm)],
+                     "snakehead: error: --shvm is the VM a bundle is made of: --kind=native makes none")
         self.refused("a host's program", ROOT / "tests/hosts/counter/tally.py", ["--kind=bytecode"],
                      "tally.py:2:1: error: import of counter: bytecode runs on a VM without the program's host, build it with --kind=native")
         self.refused("snakehead.ffi", ROOT / "tests/ffi/args.py", ["--kind=bytecode"],
@@ -130,6 +153,88 @@ class Test:
         self.refused("--no-bigint of bytecode", plain, ["--no-bigint", "--kind=bytecode"],
                      "snakehead: error: bytecode runs on the register VM, which has Python's int only: --no-bigint "
                      "(build(bigint=False) in the project file) is of programs compiled to C++")
+
+    def damaged(self, tmp: Path) -> None:
+        """Bundles that are not as they were built, and what is no shvm"""
+        src = tmp / "whole.py"
+        src.write_text('print("whole")\n', encoding="utf-8")
+        b = self.build(src, tmp / "damaged", "--kind=bundle")
+        if b.returncode != 0:
+            self.fail(f"a bundle: {b.stderr[-1000:]}")
+            return
+        built = Path(b.stdout.strip())
+        data, image = built.read_bytes(), built.parent / ("bad" + built.suffix)
+        begin = data.rfind(b"SHBC")
+        for what, changed, error in (
+                ("whole", data, ""),
+                ("cut", data[:-3], "the program is damaged (its file is cut)"),
+                ("without its image", data[:begin], "the program is damaged (its file is cut)"),
+                ("changed", data[:-9] + bytes([data[-9] ^ 1]) + data[-8:], "the program is damaged (its bytecode is not what was built)")):
+            image.write_bytes(changed)
+            image.chmod(0o755)
+            r = run([str(image), str(built.parent / "nothing.shbc")], env=self.env)
+            want = (0, "whole\n", "") if not error else (2, "", f"{image}: {error}\n")
+            if (r.returncode, r.stdout, r.stderr) != want:
+                self.fail(f"a bundle {what}: {(r.returncode, r.stdout, r.stderr)}, not {want}")
+            else:
+                print(f"ok   a bundle {what}", flush=True)
+        image.write_bytes(data)
+        self.refused("a bundle as --shvm", src, ["--kind=bundle", "--shvm", str(image)],
+                     f"snakehead: error: {image}: a program is attached to it already: a bundle is made from shvm itself")
+        self.refused("another program as --shvm", src, ["--kind=bundle", "--shvm", sys.executable],
+                     f"snakehead: error: {sys.executable}: not a shvm that a program can be attached to (runtime/vm/build.py --ship makes one)")
+        slot = data.find(b"SHVM-SLOT-")
+        old = bytearray(self.shvm.read_bytes())
+        (version,) = struct.unpack_from("<I", old, slot + 20)
+        struct.pack_into("<I", old, slot + 20, version - 1)
+        image.write_bytes(old)
+        self.refused("a shvm of another image version", src, ["--kind=bundle", "--shvm", str(image)],
+                     f"snakehead: error: {image}: it runs images of version {version - 1}, and this Snakehead makes version {version}")
+
+    def macos(self, tmp: Path) -> None:
+        """A bundle for macOS: its string table, the last part of __LINKEDIT, reaches the file's end over the
+        image, and it has no signature (codesign adds one after both)"""
+        linker = shutil.which("ld64.lld") or shutil.which("ld64.lld-18")
+        if linker is None or shutil.which("clang") is None:
+            print("skip a bundle for macOS (no clang or no ld64.lld)")
+            return
+        there = tmp / "macos"
+        there.mkdir()
+        (there / "app.py").write_text('print("app")\n', encoding="utf-8")
+        shvm = self.shvm.read_bytes()
+        (version,) = struct.unpack_from("<I", shvm, shvm.find(b"SHVM-SLOT-") + 20)
+        (there / "vm.c").write_text(MACHO % version, encoding="utf-8")
+        (there / "libSystem.tbd").write_text(SYSTEM_LIBRARY, encoding="utf-8")
+        for cmd in (["clang", "--target=arm64-apple-macos11", "-c", "vm.c", "-o", "vm.o"],
+                    [linker, "-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-adhoc_codesign", "vm.o", "libSystem.tbd", "-o", "vm"]):
+            r = run(cmd, cwd=there)
+            if r.returncode != 0:
+                self.fail(f"the executable for macOS: {r.stderr[-1000:]}")
+                return
+        b = self.build(there / "app.py", there / "out", "--kind=bundle", "--shvm", str(there / "vm"))
+        app = there / "out" / "bundle-macos-aarch64" / "app"
+        if b.returncode != 0 or not app.is_file():
+            self.fail(f"a bundle for macOS: exit status {b.returncode}, {b.stderr[-1000:]}")
+            return
+        data = app.read_bytes()
+        commands, at = {}, 32
+        for _ in range(struct.unpack_from("<I", data, 16)[0]):
+            kind, size = struct.unpack_from("<II", data, at)
+            commands[data[at + 8:at + 18] if kind == 0x19 else kind] = at
+            at += size
+        offset, size = struct.unpack_from("<QQ", data, data.find(b"SHVM-SLOT-") + 24)
+        strings, strings_size = struct.unpack_from("<II", data, commands[0x2] + 16)
+        linkedit, linkedit_size = struct.unpack_from("<QQ", data, commands[b"__LINKEDIT"] + 40)
+        found = {"the image": data[offset:offset + 4] == b"SHBC" and offset + size == len(data),
+                 "the load commands' size": at - 32 == struct.unpack_from("<I", data, 20)[0],
+                 "no signature": 0x1d not in commands,
+                 "the string table's end": strings + strings_size == len(data),
+                 "__LINKEDIT's end": linkedit + linkedit_size == len(data)}
+        wrong = [what for what, right in found.items() if not right]
+        if wrong:
+            self.fail(f"a bundle for macOS: wrong: {', '.join(wrong)}")
+        else:
+            print("ok   a bundle for macOS (its structure; not run)", flush=True)
 
     def project_file(self, tmp: Path) -> None:
         """build(kind=...), which --kind replaces, and `run` of one kind"""
@@ -169,7 +274,7 @@ def main() -> int:
     shvm = args.shvm
     if shvm is None:
         # (a directory of its own: the CI runs vm_test.py at the same time)
-        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr + "FAIL: shvm does not build")
             return 1
@@ -188,6 +293,9 @@ def main() -> int:
             for f in [pool.submit(t.program, src, a, odd / "build" / src.stem) for src, a in programs]:
                 f.result()
         t.errors(tmp)
+        if "bundle" in t.kinds:
+            t.damaged(tmp)
+            t.macos(tmp)
         t.project_file(tmp)
     print("ALL OK" if not t.failures else f"{len(t.failures)} FAILED")
     return 1 if t.failures else 0

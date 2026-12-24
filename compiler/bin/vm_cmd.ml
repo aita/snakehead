@@ -36,21 +36,11 @@ let built root out args =
     else None
   with Sys_error _ | Unix.Unix_error _ -> None
 
-(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
-   the project's VM options, build/vm-PROFILE...). *)
-let shvm ?runtime ?(project = Semantic.Project.empty) ?(building = fun () -> ()) () =
-  match Sys.getenv_opt "SNAKEHEAD_SHVM" with
-  | Some p -> p
-  | None ->
-    let root = runtime_root ?runtime () in
+let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+
+(* The shvm runtime/vm/build.py makes in [out] with the options [opts] *)
+let make_shvm ~building root out opts =
     let script = Filename.concat root "runtime/vm/build.py" in
-    let opts = vm_option_args project in
-    let out = Filename.concat root (match opts with
-        | [] -> "build/vm"
-        | _ ->
-          (* build/vm-PROFILE-NAME-VALUE... *)
-          "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
-                                           :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
     match built root out ([ "-o"; out ] @ opts) with
     | Some exe -> exe
     | None ->
@@ -64,7 +54,38 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(building = fun () -> ())
      | _ -> failwith "building shvm failed (runtime/vm/build.py)");
     path
 
-let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
+   the project's VM options, build/vm-PROFILE...). *)
+let shvm ?runtime ?(project = Semantic.Project.empty) ?(building = fun () -> ()) () =
+  match Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | Some p -> p
+  | None ->
+    let root = runtime_root ?runtime () in
+    let opts = vm_option_args project in
+    let out = Filename.concat root (match opts with
+        | [] -> "build/vm"
+        | _ ->
+          (* build/vm-PROFILE-NAME-VALUE... *)
+          "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
+                                           :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
+    make_shvm ~building root out opts
+
+(* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
+   kept in the user's cache, for each runtime and the project's VM options. *)
+let shvm_to_ship ?runtime ?given ~project () =
+  match given, Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | Some p, _ | None, Some p -> p
+  | None, None ->
+    let root = runtime_root ?runtime () in
+    let opts = "--ship" :: vm_option_args project in
+    let out = match Driver.Build.cache_root () with
+      | Some cache ->
+        let key = Digest.to_hex (Digest.string (String.concat "\n" (absolute root :: opts))) in
+        Filename.concat (Filename.concat cache "shvm") (String.sub key 0 16)
+      | None -> Filename.concat root "build/vm-ship" in
+    Driver.Toolchain.mkdir_p out;
+    Driver.Toolchain.with_lock out @@ fun () ->
+    make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out opts
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).

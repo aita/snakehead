@@ -2,7 +2,8 @@
 // shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
 // (its sys.argv the image's path and the arguments);
 // `shvm --repl [ARG...]` is the REPL's device side on stdin and stdout (snakehead repl starts it),
-// its sys.argv the arguments.
+// its sys.argv the arguments. An executable with an image attached (attached.hpp: snakehead build
+// --kind=bundle) runs that, and all its arguments are the program's.
 #include <csignal>
 #include <cstdio>
 #include <cstring>
@@ -27,6 +28,7 @@ import snakehead;
 #include "snakehead/snakehead.hpp"
 #endif
 #include "vm_host.hpp"
+#include "attached.hpp"
 
 namespace {
 // The file whose name is argument k: as sys.argv has it, on Windows (main's own argv is in the
@@ -91,10 +93,38 @@ int main(int argc, char** argv)
     return status;
 }
 
+namespace {
+// The image run, or why it is refused, after WHO
+void run_image(const char* who, const std::vector<std::uint32_t>& words, std::size_t size)
+{
+    snakehead::vm::Image* im = nullptr;
+    if (const char* err = snakehead::vm::load(reinterpret_cast<const std::uint8_t*>(words.data()), size, &im)) {
+        std::fprintf(stderr, "%s: %s\n", who, err);
+        status = 2;
+        return;
+    }
+    status = snakehead::vm::run(im);
+}
+}  // namespace
+
 void body()
 {
     const int argc = g_argc;
     char** argv = g_argv;
+    if (const snakehead::vm::Attached a = snakehead::vm::attached_image(); a.any) {
+        const char* const who = argc > 0 ? argv[0] : "shvm";
+        if (!a.error.empty()) {
+            std::fprintf(stderr, "%s: %s\n", who, a.error.c_str());
+            status = 2;
+            return;
+        }
+        run_image(who, a.words, a.size);
+        return;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
+        std::printf("shvm: images of version %u\n", static_cast<unsigned>(snakehead::vm::image_version));
+        return;
+    }
     if (argc >= 2 && std::strcmp(argv[1], "--repl") == 0) {
 #if defined(_WIN32)
         _setmode(_fileno(stdin), _O_BINARY);   // (images come on it)
@@ -108,7 +138,7 @@ void body()
         return;
     }
     if (argc < 2) {
-        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...]\n", stderr);
+        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...] | shvm --version\n", stderr);
         status = 2;
         return;
     }
@@ -127,12 +157,6 @@ void body()
     std::fclose(f);
     buf.resize((bytes.size() + 3) / 4);
     std::memcpy(buf.data(), bytes.data(), bytes.size());
-    snakehead::vm::Image* im = nullptr;
-    if (const char* err = snakehead::vm::load(reinterpret_cast<const std::uint8_t*>(buf.data()), bytes.size(), &im)) {
-        std::fprintf(stderr, "shvm: %s\n", err);
-        status = 2;
-        return;
-    }
     snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc));
-    status = snakehead::vm::run(im);
+    run_image("shvm", buf, bytes.size());
 }

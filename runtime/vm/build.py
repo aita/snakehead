@@ -38,7 +38,7 @@ import profiles  # noqa: E402 (runtime/vm/profiles.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += [HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files)
 
 
@@ -48,6 +48,8 @@ def main() -> int:
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
+    ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
+                    "no symbols, the C++ library linked in")
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
@@ -67,14 +69,16 @@ def main() -> int:
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
-             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
+             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}"]
+    if not a.ship:
+        flags.append("-g")
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
     windows = "windows" in a.target if a.target else os.name == "nt"
     gnu = a.target is not None and a.target.endswith("-gnu")   # (MinGW's libraries, not MSVC's)
     if a.target:
         flags.append(f"--target={a.target}")
     if windows and not gnu:
-        flags += ["-gcodeview", "-D_CRT_SECURE_NO_WARNINGS"]
+        flags += [*([] if a.ship else ["-gcodeview"]), "-D_CRT_SECURE_NO_WARNINGS"]
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:
@@ -120,7 +124,7 @@ def main() -> int:
     # a module interface: its BMI (named as the module, where -fprebuilt-module-path finds it), then
     # its object from the BMI
     def interface(src: pathlib.Path, extra: list[str], where: pathlib.Path, newest: float = 0.0) -> tuple[pathlib.Path, str]:
-        m = re.search(r"^export\s+module\s+([\w.]+)\s*;", src.read_text(), re.M)
+        m = re.search(r"^export\s+module\s+([\w.]+)\s*;", src.read_text(encoding="utf-8"), re.M)
         if m is None:
             return src, f"{src}: no `export module NAME;`"
         pcm = where / (m.group(1) + ".pcm")
@@ -156,7 +160,7 @@ def main() -> int:
     if a.host_main:
         hosts.append(pathlib.Path(a.host_main))
     else:
-        sources.append(HERE / "shvm_main.cpp")
+        sources += [HERE / "shvm_main.cpp", HERE / "attached.cpp"]
     # what is linked in beside the VM (linked.cpp): a glue's parts are the program's, so its object too
     linked_flags: list[str] = []
     if a.host_glue:
@@ -193,6 +197,10 @@ def main() -> int:
     # (Windows: the stack Linux gives, as compiler/lib/driver/toolchain.ml's executables; MinGW's
     # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
     libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
+    if a.ship and gnu:
+        libraries.append("-s")
+    elif a.ship and not windows and sys.platform != "darwin":
+        libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
     r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], *libraries])
     if r.returncode != 0:
         return 1

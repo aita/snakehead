@@ -4627,8 +4627,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 27)
-        return "an image of another version";
+    if (const std::uint32_t version = r.u16(); version != image_version) {
+        load_error = "an image of another version: " + std::to_string(version) + ", where this VM runs "
+                     + std::to_string(image_version) + " (compile the program again)";
+        return load_error.c_str();
+    }
     r.u16();
     auto* im = new Image;
     // constants
