@@ -475,8 +475,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
 - Decorators beyond the supported part (types.md, "Decorators"): on a method, one
-  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
-  that does more than wrap, or of another module; a class decorator that may give another class.
+  that does more than set variables and wrap, and on static and class methods and `__init__`; a `ParamSpec`
+  decorator that does more than that, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
