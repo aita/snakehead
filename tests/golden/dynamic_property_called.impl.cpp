@@ -122,8 +122,9 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::Any, std::tuple<snakehead::Any, snakehead::Any,
               snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<C*>{snakehead::init(snakehead::make<C>(), 3), snakehead::init(snakehead::make<D>(), 5), snakehead::init(snakehead::make<C>(), 1)})});
+    snakehead::Any tmp_1 = snakehead::dyn::box_copy(snakehead::list<C*>{snakehead::init(snakehead::make<C>(), 3),
+                                                                        snakehead::init(snakehead::make<D>(), 5),
+                                                                        snakehead::init(snakehead::make<C>(), 1)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();

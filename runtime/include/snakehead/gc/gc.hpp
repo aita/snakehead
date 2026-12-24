@@ -677,6 +677,10 @@ public:
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
+    void replace(const Type *t) noexcept   /* (of an object that no other thread has) */
+    {
+        word_ = t;
+    }
     /* (by whoever promoted the object, one thread: its region's own at a store of Snakehead's. A load check of the
      * other store entry may have another region's thread do it, beside readers: hence the atomic store.) */
     void set_shared() noexcept
@@ -688,8 +692,10 @@ public:
 private:
     const Type *word_;
 };
+inline void replace_type(TypeWord &word, const Type *t) noexcept { word.replace(t); }
 #else
 using TypeWord = const Type *;
+inline void replace_type(TypeWord &word, const Type *t) noexcept { word = t; }
 #endif
 
 /* The header every heap object starts with (after a vtable pointer, for a type

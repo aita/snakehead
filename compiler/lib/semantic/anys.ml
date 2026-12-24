@@ -89,7 +89,42 @@ let coarse = ref false
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let reset () = trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+
+(* A class that a type of a marked module names and that the module does not import (a parameter whose
+   objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
+   does (Infer asks for it, and the program is loaded again). By the module's path. *)
+let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
+let imports_asked = ref false
+let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
+let ask_import path from =
+  if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
+(* A hint's text with the classes' own names in place of ours *)
+let own_names path text =
+  List.fold_left (fun text (m, c) ->
+      let ours = type_name (m, c) in
+      let n = String.length ours and out = Buffer.create (String.length text) in
+      let word i = i < String.length text && (match text.[i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) in
+      let rec go i =
+        if i + n > String.length text then Buffer.add_string out (String.sub text i (String.length text - i))
+        else if String.sub text i n = ours && not (word (i + n)) then (Buffer.add_string out c; go (i + n))
+        else (Buffer.add_char out text.[i]; go (i + 1)) in
+      go 0;
+      Buffer.contents out) text (Hashtbl.find_all type_imports path)
+let with_type_imports path (m : A.module_) : A.module_ =
+  match List.sort compare (Hashtbl.find_all type_imports path) with
+  | [] -> m
+  | wanted ->
+    let loc = { (match m.body with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
+    let import m n asname = { A.s = A.ImportFrom (Some m, [ { A.aname = n; asname; alias_loc = loc } ], 0); sloc = loc } in
+    let block = List.map (fun (m, c) -> import m c (Some (type_name (m, c)))) wanted in
+    let added = [ import "typing" "TYPE_CHECKING" None; { A.s = A.If (A.mk (A.Name "TYPE_CHECKING") loc, block, []); sloc = loc } ] in
+    (match m.body with
+     | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> { body = doc :: added @ rest }
+     | body -> { body = added @ body })
+
+let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is path k = Hashtbl.mem whole path || Hashtbl.mem names k
@@ -132,6 +167,10 @@ let running = ref false
 let fresh_only = ref false
 let step : key list ref = ref []
 
+(* For [why]: the error that names are added for, told with the first of them, and those added *)
+let because = ref ""
+let put_now : key list ref = ref []
+
 (* The names that a name's value goes to as it is (flow, below) *)
 let goes_to : (key -> key list) ref = ref (fun _ -> [])
 
@@ -139,13 +178,20 @@ let goes_to : (key -> key list) ref = ref (fun _ -> [])
    or some were new in this load *)
 let add ks =
   let fresh = List.sort_uniq compare (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
-  if why && fresh <> [] then prerr_endline ("  Anys: " ^ String.concat ", " (List.map text fresh));
   let rec put k =
     if not (Hashtbl.mem names k) then begin
+      if why then put_now := k :: !put_now;
       Hashtbl.replace names k (); Hashtbl.replace added k ();
       List.iter put (!goes_to k)
     end in
+  let put_now_before = !put_now in
   List.iter put fresh;
+  if why && !put_now != put_now_before then begin
+    if !because <> "" then prerr_endline !because;
+    because := "";
+    prerr_endline ("  Anys: " ^ String.concat ", " (List.rev_map text !put_now));
+    put_now := []
+  end;
   step := ks;
   if !fresh_only then fresh <> [] else List.exists (Hashtbl.mem added) ks
 
@@ -217,7 +263,6 @@ let rec sub (e : A.expr) = e :: List.concat_map sub (W.children e)
    module's top. An Any there makes the other an Any in any case, one step of a run each; a chain of them is
    followed at once. (Not of a name that an isinstance() of its function may narrow.) *)
 let flow : (key, key) Hashtbl.t = Hashtbl.create 64
-let flow_of = ref (-1)   (* of how many trees *)
 
 (* Whether a body yields, its nested functions left out *)
 let rec yields (body : A.stmt list) =
@@ -226,6 +271,29 @@ let rec yields (body : A.stmt list) =
       | _ ->
         List.exists (fun e -> List.exists (fun (e : A.expr) -> match e.desc with A.Yield _ | A.YieldFrom _ -> true | _ -> false) (sub e)) (W.own_exprs s)
         || List.exists yields (W.blocks s)) body
+
+(* The names that have a hint, which stays: a field, where each class that assigns one of that name has it *)
+let hinted : (key, unit) Hashtbl.t = Hashtbl.create 16
+let bare_fields () =
+  let bare = Hashtbl.create 16 in
+  let rec walk (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let given = Hashtbl.create 8 and with_hint = Hashtbl.create 8 in
+      let field (t : A.expr) into = match t.desc with A.Attribute ({ desc = A.Name _; _ }, x) -> Hashtbl.replace into x () | _ -> () in
+      let rec of_method (s : A.stmt) =
+        (match s.s with
+         | A.AnnAssign (t, _, _, _) -> field t with_hint; List.iter (fun n -> Hashtbl.replace with_hint n ()) (W.target_names t)
+         | A.Assign (ts, _) -> List.iter (fun t -> List.iter (fun e -> field e given) (sub t)) ts
+         | A.For (t, _, _, _) | A.AugAssign (t, _, _) -> List.iter (fun e -> field e given) (sub t)
+         | A.With (items, _) -> List.iter (fun (w : A.withitem) -> Option.iter (fun t -> List.iter (fun e -> field e given) (sub t)) w.optional_vars) items
+         | A.FunctionDef f -> List.iter of_method f.body
+         | _ -> ());
+        List.iter (List.iter of_method) (W.blocks s) in
+      List.iter of_method c.cbody;
+      Hashtbl.iter (fun x () -> if not (Hashtbl.mem with_hint x) then Hashtbl.replace bare x ()) given
+    | _ -> List.iter (List.iter walk) (W.blocks s) in
+  Hashtbl.iter (fun _ (_, (m : A.module_)) -> List.iter walk m.body) trees;
+  bare
 
 let find_flow () =
   Hashtbl.reset flow;
@@ -237,7 +305,7 @@ let find_flow () =
                 | Some (_, m) when List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f == fn.f | _ -> false) m.body ->
                   Hashtbl.replace tops (fn.path, fn.f.fname) fn
                 | _ -> ()) all;
-  let hinted : (key, unit) Hashtbl.t = Hashtbl.create 16 in
+  Hashtbl.reset hinted;
   let edge a b = if a <> b && not (Hashtbl.mem hinted b) && not (List.mem b (Hashtbl.find_all flow a)) then Hashtbl.add flow a b in
   let rec hints path cls fns (s : A.stmt) = match s.s with
     | A.AnnAssign (t, _, _, _) -> List.iter (fun k -> Hashtbl.replace hinted k ()) (targets path fns t @ (if cls then List.map (fun n -> Field n) (W.target_names t) else []))
@@ -306,9 +374,9 @@ let find_flow () =
         List.iter stmt body in
       scope None [] (Hashtbl.create 1) m.body) trees
 
-let () = goes_to := (fun k ->
-    if !flow_of <> Hashtbl.length trees then find_flow ();
-    Hashtbl.find_all flow k)
+let up_to_date () = if !flow_of <> Hashtbl.length trees then find_flow ()
+let () = goes_to := (fun k -> up_to_date (); Hashtbl.find_all flow k)
+let has_hint k = up_to_date (); Hashtbl.mem hinted k && (match k with Field x -> not (Hashtbl.mem (bare_fields ()) x) | _ -> true)
 
 
 (* what an expression reads: names, fields; the functions it names, called or as values *)
@@ -409,13 +477,15 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         |> fun steps -> steps @ [ whole_; callees all here; callees all es ] @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     let builtin = function Global (p, n) -> (match Hashtbl.find_opt trees p with Some (_, m) -> not (Hashtbl.mem (W.assigned_names m.body) n) | None -> true) | _ -> false in
-    let clean ks = List.filter (fun k -> keep k && not (builtin k)) ks in
+    let clean ks = List.filter (fun k -> keep k && not (builtin k) && not (has_hint k)) ks in
     List.exists (fun ks -> add (clean ks)) steps || not (!running || !went_on) && all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg)
 
 (* The function at [l] of [file], that no call the checker sees reaches: what calls it gives it anything *)
 let unseen file (l : A.loc) =
   match List.find_opt (fun fn -> at fn.sloc = at l && (match Hashtbl.find_opt trees fn.path with Some (d, _) -> d = file | None -> false)) (functions ()) with
-  | Some fn -> ignore (add (params fn @ result fn)); true
+  | Some fn ->
+    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s is called by nothing seen" file l.line (l.col + 1) fn.f.fname;
+    ignore (add (params fn @ result fn)); because := ""; true
   | None -> false
 
 (* The names a scope may leave unbound where its functions read them, or an except clause unbinds although
@@ -472,7 +542,8 @@ let in_run ~again file (l : A.loc) msg =
   if caused msg then None else begin
     let blamed = !suspect in
     running := true; fresh_only := again; step := [];
-    let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false) (fun () -> widen (file, l, msg, blamed)) in
+    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file (A.written l).line ((A.written l).col + 1) msg;
+    let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false; because := "") (fun () -> widen (file, l, msg, blamed)) in
     if not any then None else begin
       suspect := None;
       let fns = Hashtbl.fold (fun path (d, (m : A.module_)) acc ->

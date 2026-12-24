@@ -325,8 +325,7 @@ void main()
     snakehead::Any tmp_16 = snakehead::Any();
     snakehead::shadow::root<18>(snk_roots_, tmp_16);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1})});
+    snakehead::Any tmp_17 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<19>(snk_roots_, tmp_17);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();

@@ -384,10 +384,38 @@ Any box_copy(const list<T>& given)
         out.append(boxed(x));
     return box(out);
 }
-// A typed value boxed for dynamic code with what it holds: a list and a tuple are copies, their
-// items boxed the same way; a null list, tuple or dict is None
+// x as an item of a list[T]; false where it is of another type
+bool item_from(const Any& x, Int& out);
+bool item_from(const Any& x, double& out);
+bool item_from(const Any& x, bool& out);
+bool item_from(const Any& x, str& out);
+bool item_from(const Any& x, bytes& out);
+bool item_from(const Any& x, bytearray& out);
+template <class E>
+    requires (std::is_enum_v<E>)
+bool item_from(const Any& x, E& out) { return is_enum<E>(x) && (out = to_enum<E>(x, ""), true); }
+template <class T, class... Us>
+concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
-Any boxed(const T& x);
+concept ReadOfAny = std::is_pointer_v<T> || std::is_enum_v<T> || BoxedValue<T>
+    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
+template <ReadOfAny... Ts>
+bool item_from(const Any& x, std::variant<Ts...>& out)
+{
+    const Kind k = x.kind();   // (a bool as an int, an int as a float: to_union)
+    if (!((AnyTo<Ts>::fits(x) || (k == Kind::Bool && std::is_same_v<Ts, Int>) || (k == Kind::Int && std::is_same_v<Ts, double>)) || ...))
+        return false;
+    out = to_union<std::variant<Ts...>>(x, "");
+    return true;
+}
+template <BoxedValue C>
+bool item_from(const Any& x, C& out) { return any_is_object<C>(x) && (out = *boxed_value<C>(x.object()), true); }
+// A value of typed code that something else holds, as an Any: a list by reference, a tuple a copy, its
+// items boxed the same way; a null list, tuple or dict is None
+template <bool OrNone = false, class T>
+Any box_list(const list<T>& xs, const char* text);
+template <class T>
+struct HeldText;
 namespace boxing {
 template <class T>
 struct Boxed {
@@ -399,14 +427,11 @@ struct Boxed<list<T>> {
     {
         if (xs.object() == nullptr)
             return Any();
-        if constexpr (std::is_same_v<T, Any>)
+        if constexpr (std::is_same_v<T, Any>) {
             return box(xs);
-        else {
-            const list<T> now = xs.stable();
-            list<Any> out;
-            for (const T& x : now)
-                out.append(boxed(x));
-            return box(out);
+        } else {
+            static const std::string text = HeldText<list<T>>::of();
+            return box_list(xs, text.c_str());
         }
     }
 };
@@ -455,17 +480,269 @@ struct Boxed<std::variant<Ts...>> {
 }  // namespace boxing
 template <class T>
 Any boxed(const T& x) { return boxing::Boxed<T>::of(x); }
-// ... a typed list that a field holds
+// A list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
 template <class T>
-Any box_field_list(const list<T>& xs)
+bool item_from(const Any& x, list<T>& out);
+template <bool OrNone, class T>
+bool item_as(const Any& x, T& out)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if (OrNone && x.is_none()) {
+            out = nullptr;
+            return true;
+        }
+        if (!any_is_object<std::remove_pointer_t<T>>(x))
+            return false;
+        out = static_cast<T>(x.object());
+        return true;
+    } else {
+        return item_from(x, out);
+    }
+}
+template <class T>
+concept ItemOfAny = std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); };
+// A list of dynamic code where a list[T] is expected becomes a new list. What typed code does with it (Semantic.Given)
+// says what becomes of the one it was made of (docs/design/dynamic-speed.md, 4)
+enum class Given : std::uint8_t {
+    Keep,     // it holds the new one: a change of the old one is a TypeError from now on
+    Read,     // it only reads it: nothing
+    Hold,     // it reads it, and dynamic code may run meanwhile: as Keep, until give_back
+    Back,     // it changes it and does not keep it: as Hold, and give_back puts the items into the old one
+    Refuse,   // it changes it, and more: a TypeError here
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how);
+template <bool OrNone, class T>
+T given_item(const Any& x)
+{
+    T v{};
+    (void)item_as<OrNone>(x, v);
+    lend_all(x, v, Given::Keep);
+    return v;
+}
+template <bool OrNone, class T>
+struct ListOf {
+    static list<T> at(Object* of) { return list<T>::of_object(static_cast<ListObject<T>*>(of)); }
+    static std::size_t size(Object* of) { return static_cast<std::size_t>(at(of).size().value()); }
+    static bool read(Object* of, std::size_t i, Any& out)
+    {
+        const std::optional<T> v = at(of).at_now(i);
+        if (v)
+            out = boxed(*v);
+        return v.has_value();
+    }
+    static Any slice(Object* of, Bound lo, Bound hi, Int step)
+    {
+        list<Any> out;
+        for (const T& x : at(of).slice(lo, hi, step))
+            out.append(boxed(x));
+        return box(out);
+    }
+    static bool fits(const Any& x)
+    {
+        T v{};
+        return item_as<OrNone>(x, v);
+    }
+    static void set(Object* of, std::size_t i, const Any& x) { at(of).set(Int(static_cast<std::int64_t>(i)), given_item<OrNone, T>(x)); }
+    static void append(Object* of, const Any& x) { at(of).append(given_item<OrNone, T>(x)); }
+    static void erase(Object* of, Bound lo, Bound hi, Int step) { at(of).erase_slice(lo, hi, step); }
+    static void splice(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs)
+    {
+        list<T> now;
+        for (const Any& x : xs)
+            now.append(given_item<OrNone, T>(x));
+        at(of).set_slice(lo, hi, step, now);
+    }
+};
+template <bool OrNone, class T>
+constexpr ListKind kind_of_list()
+{
+    using L = ListOf<OrNone, T>;
+    if constexpr (ItemOfAny<T>)
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice};
+    else
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr};
+}
+template <bool OrNone, class T>
+inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
+// ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
+// type as it is written
+template <bool OrNone, class T>
+Any box_list(const list<T>& xs, const char* text)
 {
     FieldList* out = make<FieldList>();
     out->of = stored_new(out, xs.object());
-    list<Any> items = list<Any>::of_object(out);
-    const list<T> now = xs.stable();
-    for (const T& x : now)
-        items.append(boxed(x));
+    out->kind = &list_kind<OrNone, T>;
+    out->text = text;
     return Any::of_object(&FieldList::descriptor, out);
+}
+// a type as a hint writes it, for a list in another one
+template <class T>
+struct HeldText {
+    static std::string of()
+    {
+        if constexpr (std::is_same_v<T, Int>) return "int";
+        else if constexpr (std::is_same_v<T, double>) return "float";
+        else if constexpr (std::is_same_v<T, bool>) return "bool";
+        else if constexpr (std::is_same_v<T, str>) return "str";
+        else if constexpr (std::is_same_v<T, bytes>) return "bytes";
+        else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
+        else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
+        else if constexpr (std::is_same_v<T, std::monostate>) return "None";
+        else return "Any";
+    }
+};
+template <class... Ts>
+struct HeldText<std::variant<Ts...>> {
+    static std::string of()
+    {
+        std::string s;
+        ((s += (s.empty() ? "" : " | ") + HeldText<Ts>::of()), ...);
+        return s;
+    }
+};
+template <class T>
+struct HeldText<list<T>> {
+    static std::string of() { return "list[" + HeldText<T>::of() + "]"; }
+};
+template <class... Ts>
+struct HeldText<std::tuple<Ts...>> {
+    static std::string of()
+    {
+        std::string s;
+        ((s += (s.empty() ? "" : ", ") + HeldText<Ts>::of()), ...);
+        return "tuple[" + s + "]";
+    }
+};
+template <class A, class B>
+struct HeldText<std::pair<A, B>> : HeldText<std::tuple<A, B>> {};
+// ... and that list again where a list[T] is expected, or null
+template <class T>
+Object* typed_list(const Any& a)
+{
+    if (a.type() != &FieldList::descriptor)
+        return nullptr;
+    const auto* f = static_cast<FieldList*>(a.object());
+    return f->kind->type == &ListObject<T>::descriptor ? f->of : nullptr;
+}
+template <class T>
+bool item_from(const Any& x, list<T>& out)
+{
+    if constexpr (std::is_same_v<T, Any>) {
+        if (x.type() != &ListObject<Any>::descriptor)
+            return false;
+        out = unbox_list(x);
+        return true;
+    } else {
+        if (!any_is_list(x))
+            return false;
+        if (Object* const same = typed_list<T>(x); same != nullptr) {
+            out = list<T>::of_object(static_cast<ListObject<T>*>(same));
+            return true;
+        }
+        if constexpr (ItemOfAny<T>) {
+            list<T> made;
+            for (const Any& v : x.type() == &FieldList::descriptor ? field_list_items(x) : unbox_list(x)) {
+                T item{};
+                if (!item_as<false>(v, item))
+                    return false;
+                made.append(item);
+            }
+            out = made;
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+// `same`: whether each item is what it was in the old list (an int given for a float is not)
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
+bool is_lent(const Object* list);
+// The end of the call that `typed` (a list by reference) was made for of the list a: as `lend` said
+void give_back(const Any& a, const Any& typed);
+template <class T>
+struct Lending {
+    static void of(const Any&, const T&, Given) {}
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how) { Lending<T>::of(a, typed, how); }
+list<Any> items_given(const Any& a);   // (a list's or a tuple's)
+template <class T>
+bool same_item(const Any& a, const T&)
+{
+    if constexpr (std::is_same_v<T, double>)
+        return a.type() == &float_type;
+    else if constexpr (std::is_same_v<T, Int>)
+        return a.type() == &int_type;
+    else
+        return true;
+}
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<list<T>> {
+    static void of(const Any& a, const list<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !any_is_list(a) || typed_list<T>(a) == typed.object())   // (None; the list itself)
+            return;
+        static const std::string text = HeldText<list<T>>::of();
+        const list<Any> items = items_given(a);
+        const std::int64_t n = std::min(items.size().value(), typed.size().value());
+        bool same = true;
+        if (how == Given::Back)
+            for (std::int64_t i = 0; i < n; i++)
+                same = same && same_item(items[Int(i)], typed[Int(i)]);
+        lend(a, typed.object(), how, text.c_str(), same);
+        for (std::int64_t i = 0; i < n; i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<tuple_of<T>> {
+    static void of(const Any& a, const tuple_of<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !is_any_tuple(a))
+            return;
+        const list<Any> items = items_given(a);
+        for (std::int64_t i = 0; i < items.size().value(); i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class... Ts>
+struct Lending<std::tuple<Ts...>> {
+    static void of(const Any& a, const std::tuple<Ts...>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        std::int64_t i = 0;
+        std::apply([&](const auto&... xs) { (lend_all(items[Int(i++)], xs, how), ...); }, typed);
+    }
+};
+template <class A, class B>
+struct Lending<std::pair<A, B>> {
+    static void of(const Any& a, const std::pair<A, B>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        lend_all(items[Int(0)], typed.first, how);
+        lend_all(items[Int(1)], typed.second, how);
+    }
+};
+template <class... Ts>
+struct Lending<std::variant<Ts...>> {
+    static void of(const Any& a, const std::variant<Ts...>& typed, Given how)
+    {
+        std::visit([&](const auto& x) { lend_all(a, x, how); }, typed);
+    }
+};
+// a converted by f, and lent
+template <Given How, class F>
+auto given(const Any& a, F&& f)
+{
+    const auto typed = f(a);
+    lend_all(a, typed, How);
+    return typed;
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -609,8 +886,10 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 {
     if (!any_is_list(a))
         expected(a, type);
+    if (Object* const same = typed_list<T>(a); same != nullptr)
+        return list<T>::of_object(static_cast<ListObject<T>*>(same));
     list<T> out;
-    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+    for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
         out.append(convert(x));
     return out;
 }
@@ -1090,11 +1369,16 @@ inline double number_of(Any a) { return a.type() == &float_type ? a.float_value(
 
 // The place in a list of an index at or after its start: null where it is not a list, or not such an
 // index, or where another thread may change the list (its reads and stores are the list's own, SPEC.md 5.3 T7)
+// (null too for a store into a list that is lent to typed code)
+template <bool Store = false>
 inline Any* item_of(const Any& a, const Any& key)
 {
     if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)) [[likely]] {
         if (snakehead::detail::shared_now(a.object_unchecked())) [[unlikely]]
             return nullptr;
+        if constexpr (Store)
+            if (a.object_unchecked()->type != &ListObject<Any>::gc_type) [[unlikely]]
+                return nullptr;
         auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
         const std::int64_t i = key.int_value().value();
         if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
@@ -1113,7 +1397,7 @@ void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
 {
     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
-        if (Any* const p = item_of(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+        if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
             *p = v;
             return;
         }

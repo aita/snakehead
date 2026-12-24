@@ -215,6 +215,13 @@ PROGRAMS += [
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
+    ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
+    ("ownlists", "tests/modules/ownlists/ownlists.py", "tests/modules/ownlists/ownlists.py", []),
+    ("heldkinds", "tests/modules/heldkinds/heldkinds.py", "tests/modules/heldkinds/heldkinds.py", []),
+    # and lists of dynamic code that typed code reads, changes and keeps
+    ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
+    ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
+    ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
     ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
@@ -632,9 +639,100 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
-    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
-    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
-                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
+    # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
+    "lentlists_refusals": (
+        "append typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "store\n"
+        "slice\n"
+        "del\n"
+        "+=\n"
+        "*=\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "no True\n"
+        "6 1 [2, 1, 2, 1, 2] [1, 1, 1, 2, 2, 2] [1, 2, 1, 2, 1, 2, 1] 1 3 [1, 2, 1, 2, 1, 2] [1, 2, 1, 2, 1, 2]\n"
+        "clear\n"
+        "no no no\n"
+        "[1, 2, 1, 2, 1, 2, 3, 4]\n"
+        "read and changed typed code reads a copy of this list, list[int], at the moment (give the variable that hint, or give typed code list(...) of it)\n"
+        "twice a list that typed code changes is given to it twice, as list[int] (give one of them list(...) of it)\n"
+        "an int for a float typed code changes this list, which it takes as list[float]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
+        "by a name of any type typed code changes this list, which it takes as list[int]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
+        "[3, 1, 2, 5]\n"
+        "a kept row done\n"
+        "changed after typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "[]\n"
+        "3\n",
+        "append done\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "grown True\n"
+        "13 2 [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] 0 4 [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n"
+        "put\n"
+        "[3, 4]\n"
+        "read and changed done\n"
+        "twice done\n"
+        "an int for a float done\n"
+        "None\n"
+        "by a name of any type done\n"
+        "[1, 1, 1, 2, 2, 3, 3, 5]\n"
+        "a kept row done\n"
+        "changed after done\n"
+        "[]\n"
+        "3\n"),
+    # a typed list that dynamic code changes takes no value of another type (docs/differences.md)
+    "dyntyped_refusals": (
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no NoneType (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no float (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a change of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type that dynamic code does not make (change it in typed code, or assign a new list)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[list[int]] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "8\n",
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "0\n",
+    ),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"

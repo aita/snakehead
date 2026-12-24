@@ -146,6 +146,9 @@ using VDictI = DictObject<Int, Word>;
 using VDictS = DictObject<str, Word>;
 
 }  // namespace snakehead::vm
+// (a list of Anys that dynamic code gave typed code is not changed: list.hpp, changing)
+template <>
+inline constexpr bool snakehead::detail::Lendable<snakehead::vm::Word> = true;
 
 namespace snakehead::vm {
 // A dict of typed code holds its values raw (ints, floats or references, by the dict's static
@@ -241,6 +244,13 @@ Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
 Word box_dynamic(Word v, const Image* im, std::uint32_t t);
 Word box_field(Word v, const Image* im, std::uint32_t t);
+// A typed list held by an Any, by reference (dynamic.inc's box_field): the VM's snakehead::FieldList. Its
+// items are read one at a time from the list it is of; what takes a whole list (visit_list) has a list of
+// Anys made for it.
+bool is_typed_ref(const Object* o);
+Object* any_list_of(Object* o);
+Object* typed_ref_of(Object* o);
+Word typed_ref_item(Object* o, std::int64_t i);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
@@ -309,9 +319,10 @@ inline float from_w<float>(Word w) { return static_cast<float>(w.f); }
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
 
-// f(list<T>) for the list's element type
+// f(list<T>) for the list's element type; o is no typed list held by an Any, which typed code's registers never
+// hold: its loops do not ask
 template <class F>
-decltype(auto) visit_list(Object* o, F&& f)
+decltype(auto) visit_own_list(Object* o, F&& f)
 {
     const auto* t = o->type;
     if (t == &ListObject<Int>::gc_type)
@@ -339,6 +350,12 @@ decltype(auto) visit_list(Object* o, F&& f)
         return f(list_at<float>(o));
 #endif
     return f(list_at<Word>(o));
+}
+// ... of any list
+template <class F>
+decltype(auto) visit_list(Object* o, F&& f)
+{
+    return visit_own_list(is_typed_ref(o) ? any_list_of(o) : o, static_cast<F&&>(f));
 }
 
 // the kind a list of kind `kind` is kept as: with SNAKEHEAD_VM_NARROW_LISTS 0, a list of a
@@ -408,11 +425,12 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(x);
     o->items.trace_buffer(t);
 }
-// A typed object's typed list as dynamic code reads it: snakehead::FieldList over Words
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
+    const Image* im = nullptr;   // ... whose type t the list is of
+    std::uint32_t t = 0;
     void trace_fields(Tracer& t) const
     {
         ListObject<Word>::trace_fields(t);
@@ -425,6 +443,9 @@ struct FieldListW final : ListObject<Word> {
         return ListObject<Word>::trace_from(t, from, max_marks);
     }
 };
+// a list of Anys, lent to typed code or not (dynamic.hpp, lend)
+inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || snakehead::dyn::is_lent(o); }
+using snakehead::dyn::Given;
 const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
 const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
 inline void hold_raw(list<Word>& l)
@@ -438,17 +459,23 @@ inline void hold_raw(list<Word>& l)
     l.object()->type = &v;
 }
 
+inline std::int64_t own_list_size(Object* o) { return visit_own_list(o, [](auto l) { return l.size().value(); }); }
+inline Word own_list_get(Object* o, std::int64_t i) { return visit_own_list(o, [&](auto l) { return to_w(l[Int(i)]); }); }
 inline std::int64_t list_size(Object* o)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        o = typed_ref_of(o);
     return visit_list(o, [](auto l) { return l.size().value(); });
 }
 inline Word list_get(Object* o, std::int64_t i)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        return typed_ref_item(o, i);
     return visit_list(o, [&](auto l) { return to_w(l[Int(i)]); });
 }
 inline void list_append(Object* o, Word w)
 {
-    visit_list(o, [&](auto l) {
+    visit_own_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.append(from_w<T>(w));
     });
@@ -456,11 +483,11 @@ inline void list_append(Object* o, Word w)
 // x[i] and x[i] = w of a list of any kind, i as Python indexes (IndexError where it is out of range)
 inline Word list_get_checked(Object* o, Int i)
 {
-    return visit_list(o, [&](auto l) { return to_w(l[i]); });
+    return visit_own_list(o, [&](auto l) { return to_w(l[i]); });
 }
 inline void list_set_checked(Object* o, Int i, Word w)
 {
-    visit_list(o, [&](auto l) {
+    visit_own_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.set(i, from_w<T>(w));
     });
@@ -611,6 +638,7 @@ struct Func {
     struct Param {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
+        std::uint8_t lent = 0;   // what becomes of a list that dynamic code passes for a typed one (dyn::Given)
         std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept,
                                  // 8 omitted (dyn::omitted), 9 a global that holds it, and its type
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
@@ -1412,6 +1440,7 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
     hold_raw(elems);
     hold_raw(keys);
     list_each(o, [&](Word w) { elems.append(w); });
+    snakehead::dyn::check_change(o);
     visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
     auto put_back = [&](const std::uint32_t* idx) {
         visit_list(o, [&](auto l) {
@@ -1456,6 +1485,7 @@ void sort_less(Object* o, Word less, bool reverse)
     list<Word> elems;
     hold_raw(elems);
     list_each(o, [&](Word w) { elems.append(w); });
+    snakehead::dyn::check_change(o);
     visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
     bool modified = false;
     {
@@ -2989,7 +3019,7 @@ inline void nested_check()
 // A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
 bool is_own_object(const Object* o)
 {
-    return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
+    return is_any_list(o) || is_typed_ref(o) || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
         || is_tuple_object(o) || is_set_or_view(o)   // (dynamic code made them)
         || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
 }
@@ -4047,7 +4077,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type;
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
@@ -4072,6 +4102,8 @@ std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
 // a list's element i as an Any
 Word any_of_element(Object* o, std::int64_t i)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        return typed_ref_item(o, i);
     return visit_list(o, [&](auto l) -> Word {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         const auto x = l[Int(i)];
@@ -4693,7 +4725,9 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
                 : &ListObject<Object*>::gc_type;
             // (or, of a fixed-width type, at its width)
             const snakehead::gc::Type* narrow = im->types[what].b != 0 ? list_type_of(static_cast<int>(im->types[what].b)) : want;
-            ok = k == A_OBJ && (w.p->type == want || w.p->type == narrow || w.p->type == &ListObject<Word>::gc_type);   // (or a list of dynamic code)
+            if (k == A_OBJ && is_typed_ref(w.p))
+                w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
+            ok = k == A_OBJ && (w.p->type == want || w.p->type == narrow || is_any_list(w.p));   // (or a list of dynamic code)
             *out = w;
             break;
         }
@@ -5463,6 +5497,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             Func::Param p;
             p.name = r.vtext();
             p.kind = r.u8();
+            p.lent = p.kind >> 4;
+            p.kind &= 15;
             p.dflt = r.u8();
             p.value = r.p;
             if (p.dflt == 4 || p.dflt == 5)
@@ -6772,8 +6808,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
             const Word x = R[opB(ins)];
             std::int64_t found = -1, count = 0;
-            for (std::int64_t i = 0; i < list_size(R[opC(ins)].p); i++) {
-                const bool eq = equal(list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+            for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
+                const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
                 if (raised())
                     return {false, {}};
                 if (eq) {
@@ -6793,7 +6829,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             if (mode == 2) {
-                visit_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
+                visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
                 R[a].u = 0;
             } else {
                 R[a] = wi(found);
@@ -7238,14 +7274,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(LGETV) R[a] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); break;
         VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); break;
         VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); break;
-        VM_CASE(LLEN) R[a] = wi(list_size(R[opB(ins)].p)); break;
+        VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); break;
         VM_CASE(LIN) {
             const std::uint32_t t = *ip++;
             const Word x = R[opB(ins)];
             // (an __eq__ it calls may change the list: its length read at each step)
             bool found = false;
-            for (std::int64_t i = 0; !found && i < list_size(R[opC(ins)].p); i++) {
-                found = equal(list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+            for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
+                found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
                 if (raised())
                     return {false, {}};
             }
@@ -7253,7 +7289,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             break;
         }
         VM_CASE(LSLICE)
-            R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
+            R[a] = wp(visit_own_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
             }));
             break;
@@ -7416,7 +7452,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(ABSF) R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         VM_CASE(BOX) {
             const std::uint32_t t = *ip++;
-            R[a] = box_as(R[opB(ins)], im, t, opC(ins) != 0);
+            R[a] = opC(ins) == 2 ? box_field(R[opB(ins)], im, t) : box_as(R[opB(ins)], im, t, opC(ins) != 0);   // (2: a list, by reference)
             break;
         }
         VM_CASE(ANYIS) {
@@ -7480,7 +7516,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         for (std::uint32_t i = skip; i < f->nparams; i++) {
                             if (f->image->types[f->ptypes[i] - 1].any_value())
                                 continue;
-                            const Word v_ = dyn_convert(base[i], f->image, f->ptypes[i] - 1, nullptr);
+                            const Word v_ = dyn_convert(base[i], f->image, f->ptypes[i] - 1, nullptr, lent_to(f, i));
                             VM_RAISED();
                             base[i] = v_;
                         }
@@ -7541,7 +7577,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         }
         VM_CASE(DYNTO) {
             const std::uint32_t t = *ip++;
-            const Word v_ = dyn_convert(R[opB(ins)], im, t, nullptr);
+            const Word v_ = dyn_convert(R[opB(ins)], im, t, nullptr, static_cast<Given>(opC(ins)));
             VM_RAISED();
             R[a] = v_;
             break;

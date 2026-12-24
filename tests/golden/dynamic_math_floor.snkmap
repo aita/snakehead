@@ -77,18 +77,18 @@ g 282
 g 287
 288 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 298 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-355 45 float("inf"), float("nan"), Own(), Plain()):
-358 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-359 45 float("inf"), float("nan"), Own(), Plain()):
-362 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-379 46 for f in fs:
-384 47 show(f, v)
-389 48 for v in (Half(2.5), Index()):
-399 49 for f in (fs[0], fs[1], fs[3], fs[4]):
-410 50 show(f, v)
-f 244 416 42 main
-423 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-463 4 import math
-470 53 main()
-f 464 473 1 <module>
-476 4 import math
+354 45 float("inf"), float("nan"), Own(), Plain()):
+357 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+358 45 float("inf"), float("nan"), Own(), Plain()):
+361 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+378 46 for f in fs:
+383 47 show(f, v)
+388 48 for v in (Half(2.5), Index()):
+398 49 for f in (fs[0], fs[1], fs[3], fs[4]):
+409 50 show(f, v)
+f 244 415 42 main
+422 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+462 4 import math
+469 53 main()
+f 463 472 1 <module>
+475 4 import math

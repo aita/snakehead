@@ -1137,7 +1137,10 @@ let note_param (v : var) (x : Syntax.Ast.arg) =
 let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
   | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
   | _ -> ()
-let note_field md (f : field) = Hashtbl.replace hinted_fields (md, f.floc, f.fname) ()
+(* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
+let hinted_sites : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
+let note_field md (f : field) = List.iter (fun t -> Hashtbl.replace t (md, f.floc, f.fname) ()) [ hinted_fields; hinted_sites ]
+let note_replayed md (f : field) = if Hashtbl.mem hinted_sites (md, f.floc, f.fname) then note_field md f
 let hinted_var (v : var) = Hashtbl.mem hinted_vars v.vid
 let hinted_field (c : cls) (f : field) = match field_owner c f.fname with
   | Some g -> Hashtbl.mem hinted_fields (g.cmod, f.floc, f.fname)
@@ -1204,6 +1207,7 @@ let rec fresh (e : expr) =
   | _ when (match e.ty with TIter _ | TGen _ | TDictView _ -> true | _ -> false) -> false   (* (it gives what another list holds) *)
   | ListLit xs -> flat || List.for_all fresh xs
   | Comp _ | Arith _ -> flat
+  | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
   | IfExp (_, a, b) -> fresh a && fresh b
   | TupleLit xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1253,10 +1257,12 @@ let to_any loc (e : expr) =
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
-  (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
+  (* a typed list in dynamic code: one made here (str.split()'s) as a list[Any] of its elements, one that
+     something else holds by reference *)
+  | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts && not (fresh e) -> Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
+  (* (made here, of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
-  (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
-  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn (if fresh e then "boxlist" else "reflist")) TAny loc [ e ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* *args of dynamic code: the tuple it is *)
@@ -1401,7 +1407,7 @@ let dyn_to loc ~target (e : expr) =
       let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | TEnum en -> TClass (Option.get (twin_class en)) | t -> t)) (TType t) loc in
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
-  if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  if dyn_reads_as target then Builtin_facts.call (DynTo (target, LKeep)) target loc [ e ]
   else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
     error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)

@@ -1,8 +1,8 @@
 # Dynamic code: types where the program gives them
 
 State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
-known type, on the C++ path). Of section 4, the copies are gone (a list that would be copied makes its name an
-`Any`); a written `list[int]` is still copied. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
+known type, on the C++ path). Of section 4, lists are built: one that would be copied makes its name an
+`Any`, and a written `list[int]` is held by reference. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -59,7 +59,7 @@ therefore takes programs with hints; hint-free ones are compared with CPython.
 
 | with every name an `Any` | now |
 |---|---|
-| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints; a list whose element type is written is to go by reference (section 4), and storing a value of another type in it is a TypeError |
+| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints; a list whose element type is written goes by reference (section 4), and storing a value of another type in it is a TypeError |
 | a type `Any` cannot hold (a set, a bytes, an Enum, a value class, a generic class) is refused | gone where the name has that type |
 | `for`, `range()` past 64 bits, `to_bytes(length=...)`, a generator's `close()`: not in dynamic code | gone where the operand's type is known |
 | a bool that reaches an int, an int that reaches a float | a conflict, so an `Any`: CPython's value |
@@ -111,6 +111,11 @@ The last step is the old mode, so whatever compiled still does, and the runs end
 finitely many names. There are places too where only the operation is dynamic, and the types stay: a method the object's class
 lacks, a comparison of types that have none, a display whose items have no one type (a `list[Any]`), the None of a call.
 
+**A type the module cannot name.** `def move(s): s.x += 1` in a module that does not import the class of `s`: the type is
+found, and the module gets the import a hint would need, for the types alone (`if TYPE_CHECKING: from shapes import Ship`,
+`Anys.type_imports`), in the next load. `snakehead annotate` writes it. A class of the program's first module, or one
+made in a function, cannot be imported: such a name is an `Any`.
+
 **An `Any` that reaches an inferred type.** It must not be converted: the conversion's TypeError would come at the
 call or the assignment, where CPython raises none. So `Any` joined with `T` is `Any`, and rule 1 applies. (A written hint is
 converted and checked, as today: that is the hint's meaning, docs/differences.md.) It follows that code with inferred types
@@ -152,11 +157,22 @@ by copying. A copy that anything else can see is a wrong program. So:
    a name that is a `list[Any]`, is a conflict of its element type, which becomes `Any`. The
    checker's own errors carry that back, name by name, to the display that made the list.
 2. **A fresh list** (`s.split()`, a display, a slice) that nothing else holds is still converted when it is made.
-3. **A list whose element type is written** cannot change. It is boxed by reference: the `Any`'s tag is
-   `ListObject<T>`'s descriptor, and the runtime reads an item by boxing it and writes one by converting it.
+3. **A list whose element type is written** cannot change. It is boxed by reference: the `Any` holds
+   the list and how to read and write its items (`snakehead::FieldList`), and the runtime reads an item by boxing it
+   and writes one by converting it.
    A value of another type is a TypeError that says so (CPython has none: a documented difference, and a loud one).
+   A slice, an insertion or a removal touches its own items only. `buf = self.buf`, the only thing `buf` is, counts as
+   written too.
    About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
-4. The same for dicts and sets, whose keys keep the hash they have.
+4. **A list of dynamic code given where a hint says `list[int]`** is converted to a new one. What typed code does with that one
+   is known before (`Semantic.Given`, over the calls: a parameter is read, changed or kept, and whether dynamic code may run
+   meanwhile), and says what becomes of the old one (`Hir.lent`, written into each conversion by `Opt.Lend`): nothing; no
+   change by dynamic code from then on; its items put back when the call ends (a `try` around the call, whose `finally` is
+   `give_back`); or a TypeError at once. What the analysis does not understand counts as kept and changed.
+   A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
+   no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
+   4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
+5. The same for dicts and sets, whose keys keep the hash they have.
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 
@@ -171,7 +187,12 @@ same at a loop's head for names the loop does not assign, or assigns only from o
 for each parameter that is always an int, and called a copy of themselves with those hints. The frame rate did not change (64 a
 second with and without, on a busy machine). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
 the ints beside them do not make faster. What did help was in the runtime: a slice replaced where it is, and the trace of a long list
-of numbers, 77 to 105 frames/s. So the entries wait until a list's element type is tested with them.
+of numbers, 77 to 105 frames/s.
+
+**With the lists' element types too**, by hand again: the pixels, the textures and the palette `list[int]`, and hints on every
+parameter of the six functions that draw. The three inner loops then take 15% of the time where they took 27%, and the whole gains
+5%: what is left is the collector (a quarter), clearing and copying buffers, and the checksum of the test. So testing element types at
+an entry is not built either; a program that wants it writes the hint on the list.
 
 A second body is made only where the typed one has a loop or an operation the types make faster, and while the
 function is under a size limit, since code size is itself a cost here.
@@ -186,7 +207,7 @@ instructions), dict access (626) and writing an attribute (254) are the slowest 
 
 1. The exceptions, for locals and results; `marker_test.py`; then parameters, fields, module variables: built.
 2. The None test, and places.
-3. Element types, with lists by reference: of inferred lists, built.
+3. Element types, with lists by reference: built.
 4. Tested entries.
 5. The VM's slowest operations.
 

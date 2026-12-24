@@ -245,7 +245,7 @@ Scanner.place: may raise IndexError; may allocate: line 75 makes an int that has
 Scanner.byte_at: may raise IndexError; may allocate: line 88 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
 Scanner.slice: noraise; may allocate: line 92 allocates a str
 Scanner.space: may raise IndexError; noalloc
-Scanner.value: may raise ScanError, IndexError, ValueError; may allocate: line 111 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 178)
+Scanner.value: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 111 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 178)
 Scanner.digits: may raise IndexError; noalloc
 Scanner.number: may raise IndexError, ValueError, ScanError; may allocate: line 154 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
 Scanner.string: may raise IndexError, ScanError, ValueError; may allocate: line 178 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
@@ -253,8 +253,8 @@ Scanner.plain: may raise IndexError, ScanError; noalloc
 Scanner.escaped: may raise IndexError, ScanError, ValueError; may allocate: line 199 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
 Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 236 calls Scanner.hex4, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 248)
 Scanner.hex4: may raise ScanError, IndexError; may allocate: line 248 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.array: may raise IndexError, ScanError, ValueError; may allocate: line 261 allocates a list
-Scanner.object: may raise IndexError, ScanError, ValueError; may allocate: line 290 allocates a dict
+Scanner.array: may raise IndexError, TypeError, ScanError, ValueError; may allocate: line 261 allocates a list
+Scanner.object: may raise IndexError, ScanError, TypeError, ValueError; may allocate: line 290 allocates a dict
 $init: noraise; noalloc
 [../../stdlib/json/decoder.py]
 JSONDecodeError.__init__: noraise; may allocate: line 41 allocates a str

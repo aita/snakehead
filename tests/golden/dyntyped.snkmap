@@ -293,13 +293,13 @@ l 254 257
 341 103 shared = [1, 2]
 343 104 ds = [D(shared, shared), D(shared, [1, 2])]
 348 105 es = copy.deepcopy(ds)
-378 106 es[0].a.append(3)
-379 107 print(es, ds)
-385 108 h = Holder(Square(2.0))
-389 109 h.swap(Square(3.0))
-391 110 print(h.shape.area(), Node("a", n).first is n)
-f 226 402 77 main
-405 6 import copy
-411 113 main()
-f 406 414 1 <module>
-417 6 import copy
+376 106 es[0].a.append(3)
+377 107 print(es, ds)
+383 108 h = Holder(Square(2.0))
+387 109 h.swap(Square(3.0))
+389 110 print(h.shape.area(), Node("a", n).first is n)
+f 226 400 77 main
+403 6 import copy
+409 113 main()
+f 404 412 1 <module>
+415 6 import copy

@@ -441,6 +441,7 @@ let analyse ?(trial = false) (p : program) =
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
+  if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
   Effects.claims_and_rules p;
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;

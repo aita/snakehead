@@ -306,8 +306,7 @@ snakehead::Any lambda_closure_2::operator()()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1})});
+    snakehead::Any tmp_2 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
@@ -532,8 +531,7 @@ void main()
     // L45: q += [1, 2]
     snakehead::Any snk_u = q->value;
     snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1, 2})});
+    snakehead::Any tmp_5 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1, 2});
     snakehead::shadow::root<11>(snk_roots_, tmp_5);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();

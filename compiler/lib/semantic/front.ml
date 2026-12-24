@@ -809,6 +809,7 @@ and load_unit ?(again = false) st (u : unit_) =
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
+      let ast = if marked then Anys.with_type_imports u.path ast else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       let twin m = match Syntax.Twins.of_std m with Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
@@ -2791,6 +2792,9 @@ let inner_overridden st =
                 Syntax.Diag.file := file;
                 error loc "%s here is a class that %s, a subclass, has another of: which one an object has is decided when the program runs, which is not supported yet (write %s.%s, or a method that subclasses override)" b y x b
               | _ -> ()) v.defs) st.order) !through_object
+(* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
+   sets it) *)
+let lend : (program -> unit) ref = ref ignore
 
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
@@ -2805,10 +2809,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
-  forget_sources (); last_reach := None;
+  forget_sources (); last_reach := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
-    Infer.notes := []; Anys.failures := []; Anys.start_round ();
+    Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
@@ -2817,6 +2821,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
       when not !Types.typed_rules && (Hashtbl.length Types.marked_mods > 0 || Hashtbl.fold (fun p () any -> any || not (Hashtbl.mem Anys.whole p)) Anys.some false) ->
@@ -2830,7 +2835,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (all of them at once: an Any of one reaches the others) *)
       let ordinary = Hashtbl.length Anys.marked > 0 in
       Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
-      let widened = Hashtbl.length Anys.added > 0 in
+      let widened = Hashtbl.length Anys.added > 0 || !Anys.imports_asked in
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
@@ -2838,8 +2843,18 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       go false in
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
+  let finish p =
+    notes ();
+    Syntax.Diag.flush_warnings ~default:source;
+    if Hashtbl.length Types.dynamic_mods > 0 then begin
+      let warned = !Syntax.Diag.warned in
+      !lend p;
+      Syntax.Diag.flush_warnings ~default:source;
+      Syntax.Diag.warned := warned || !Syntax.Diag.warned
+    end;
+    p in
   match go false with
-  | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
+  | p -> finish p
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
@@ -2847,7 +2862,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Types.typed_rules := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
     (match go false with
-     | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
+     | p -> finish p
      | exception _ -> Syntax.Diag.file := file; raise e)
   | exception e -> notes (); raise e
 
@@ -2860,7 +2875,8 @@ and dynamic_copies () =
   let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
-        List.iter (fun (f : field) -> if hidden f.fty && reached f.fname then
+        (* (a field with a hint keeps its type: a list goes by reference) *)
+        List.iter (fun (f : field) -> if hidden f.fty && not (Types.hinted_field c f) && reached f.fname then
                       Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
                       Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods
@@ -3011,6 +3027,7 @@ and load_program_once ~again ~project source : program =
       let s = match given_or_made u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
       Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
+    if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
     Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;

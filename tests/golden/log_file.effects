@@ -1,3 +1,8 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/snakehead_files.py]
 PathLike.__fspath__: noraise; noalloc
 fspath: noraise; noalloc
@@ -236,11 +241,6 @@ TextIOBase__snk_iterate: may raise UnsupportedOperation, ValueError, RuntimeErro
 TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 2132 is a generator, whose call allocates its frame
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 2152 is a generator, whose call allocates its frame
 $init: noraise; noalloc
-[../../stdlib/snakehead_sys.py]
-_platform: noraise; may allocate: line 21 allocates a str
-float_info.__init__: noraise; noalloc
-float_info.__repr__: noraise; may allocate: line 50 allocates a str
-$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/errno.py]
 $init: may raise Exception; may allocate: line 21 makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates
 [../../stdlib/snakehead_osbase.py]
@@ -423,12 +423,13 @@ error: may raise TypeError; may allocate: line 536 allocates a dict
 logger: noraise; may allocate: line 553 allocates a dict
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 185 allocates a list
 [log_file.py]
-shown: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 10 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2624)
-kinds: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, KeyError, ZeroDivisionError; may allocate: line 20 allocates the tuple of *args
-sizes: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 37 allocates the tuple of *args
-moved: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 50 allocates the tuple of *args
-fails: may raise IndexError, KeyError, OSError, Exception, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 70 allocates the tuple of *args
-main: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, UnsupportedOperation, KeyError, ZeroDivisionError; may allocate: line 90 calls TemporaryDirectory.__init__, which calls mkdtemp, which calls _place, which calls gettempdir, which calls _candidate_tempdir_list, which allocates a list (line 55)
-$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
-$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, UnsupportedOperation, ZeroDivisionError; may allocate: line 89 calls $init, which calls $init, which calls $init, which calls $init, which allocates a str (line 24)
-lambda (line 30): may raise RuntimeError; may allocate: line 30 allocates a list
+shown: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 11 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2624)
+kinds: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, KeyError, ZeroDivisionError; may allocate: line 21 allocates the tuple of *args
+sizes: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 38 allocates the tuple of *args
+moved: may raise ValueError, OSError, IndexError, KeyError, RuntimeError, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 51 allocates the tuple of *args
+relative: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, KeyError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 63 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
+fails: may raise IndexError, KeyError, OSError, Exception, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 74 allocates the tuple of *args
+main: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, UnsupportedOperation, KeyError, ZeroDivisionError; may allocate: line 95 calls TemporaryDirectory.__init__, which calls mkdtemp, which calls _place, which calls gettempdir, which calls _candidate_tempdir_list, which allocates a list (line 55)
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError; may allocate: line 2 calls $init, which allocates a str (line 24)
+$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, UnsupportedOperation, ZeroDivisionError; may allocate: line 93 calls $init, which calls $init, which allocates a str (line 24)
+lambda (line 31): may raise RuntimeError; may allocate: line 31 allocates a list

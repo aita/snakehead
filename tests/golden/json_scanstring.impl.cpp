@@ -80,8 +80,10 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }())})});
+    snakehead::Any tmp_3 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                                       3,
+                                                                                                                                                       3,
+                                                                                                                                                       {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::root<4>(snk_roots_, tmp_3);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();

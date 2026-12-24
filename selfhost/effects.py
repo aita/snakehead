@@ -26,6 +26,7 @@ from callgraph import (
     meth_key,
     on_cycle,
 )
+from defassign import unbound_reads
 from folding import Folding, Ints, masked_shift
 from hidden import is_made
 from hir import (
@@ -157,6 +158,7 @@ BUILTIN_BASES = [
     ("KeyError", "LookupError"),
     ("MemoryError", "Exception"),
     ("NameError", "Exception"),
+    ("UnboundLocalError", "NameError"),
     ("RuntimeError", "Exception"),
     ("NotImplementedError", "RuntimeError"),
     ("RecursionError", "RuntimeError"),
@@ -468,6 +470,8 @@ class Sites:
 class Effects:
     def __init__(self, p: Program) -> None:
         self.program = p
+        self.dynamic = any(m.dynamic for m in p.modules)
+        self.unbound = unbound_reads(p)  # dynamic code's reads that may come before an assignment
         FOLDING.ints = Ints(p.int_bits, p.int_big)
         self.builtin: dict[str, Cls] = {}
         for c in p.classes:
@@ -1025,6 +1029,8 @@ class Effects:
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
+            case Local(v) if (v.id, x.line, x.col) in self.unbound:
+                return self.err("NameError" if self.unbound[(v.id, x.line, x.col)] else "UnboundLocalError")
             case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
@@ -1165,6 +1171,8 @@ class Effects:
             case Call(CBuiltin(Builtin("generator_op", "throw")) as throw, [_, Expr(ty=TClass() as t)] as xs):
                 # (the exception thrown may come back)
                 rest = union(self.exprs_raise(xs), union(self.callee_raises(throw), [self.cls(t)]))
+            case Call(CBuiltin(Builtin(writes_receiver=True)) as change, [r, *_] as xs) if len(self.change_raises(r.ty)) > 0:
+                rest = union(self.exprs_raise(xs), union(self.change_raises(r.ty), self.callee_raises(change)))
             case Call(c, xs):
                 rest = union(self.exprs_raise(xs), [] if self.cannot_raise(c, xs) else self.callee_raises(c))
             case Operator(m, a, b):
@@ -1238,8 +1246,29 @@ class Effects:
 
     # -- statements --
 
+    def change_raises(self, t: Ty) -> list[Cls]:
+        """A change of a list of Anys: a TypeError where typed code holds a copy of it."""
+        match t:
+            case TList(TAny()) if self.dynamic:
+                return self.err("TypeError")
+            case _:
+                return []
+
     def stmt_op_raises(self, s: Stmt) -> list[Cls]:
         """What a statement's own operation raises (not its expressions')."""
+        changed: list[Cls] = []
+        match s.s:
+            case AugLocal(v):
+                changed = self.change_raises(v.ty)
+            case AugField(_, f):
+                changed = self.change_raises(f.ty)
+            case AugIndex(xs) | SetIndex(xs):
+                changed = self.change_raises(xs.ty)
+            case _:
+                pass
+        return union(changed, self.own_raises_of(s))
+
+    def own_raises_of(self, s: Stmt) -> list[Cls]:
         match s.s:
             case AugLocal(v, op, x):
                 return self.arith_raises(op, v.ty, x)

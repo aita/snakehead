@@ -113,8 +113,6 @@ snakehead::str D::str_()
 SNK_SMALL snakehead::str D::format_(snakehead::str spec)
 {
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(snakehead::ctx(), decltype(spec));
-    snakehead::shadow::root<0>(snk_roots_, spec);
     return "DF" + spec;
 }
 

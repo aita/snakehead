@@ -224,6 +224,7 @@ dynamic_except_as_closures
 dynamic_except_as_global
 dynamic_except_as_module
 dynamic_except_as_nested
+dynamic_exception_args
 dynamic_exception_containers
 dynamic_exception_in_args
 dynamic_exit
@@ -238,6 +239,7 @@ dynamic_inplace
 dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
+dynamic_lists_by_reference
 dynamic_map_function_stops
 dynamic_math_floor
 dynamic_math_log
@@ -255,11 +257,18 @@ dynamic_repr_cycles
 dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_set_strs
+dynamic_slices_raise
 dynamic_sort_changed
 dynamic_special_results
 dynamic_std_functions
 dynamic_type_values
+dynamic_typed_list_changes
+dynamic_typed_list_places
+dynamic_typed_list_raises
+dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_when_run
+dynamic_when_run_mixed
 dynbaseinit
 dynconst
 dyneq
@@ -271,6 +280,7 @@ dynlists_tuples
 dynnesteddict
 dynoverride
 dynprop
+dynshared
 dynsigs
 dyntop
 dyntuple
@@ -475,6 +485,8 @@ hashes
 heap_figures
 heapq_objects_expression
 heapq_raising
+heldkinds
+heldlists
 hidden_names
 hunt_accepts
 hunted
@@ -497,6 +509,7 @@ infer_forward
 infer_generic_calls
 infer_generic_constrained
 infer_joins
+infer_made_later
 infer_module_vars
 infer_optional
 infer_union_field
@@ -577,6 +590,8 @@ large_tuple_list
 launch
 layout_and_literals
 lazyimport
+lentlists
+lentlists_refusals
 libcnames
 lines_of_operations
 list_display_add
@@ -608,8 +623,10 @@ loop_else_print
 loop_over_made_list
 loop_variable_comprehension
 macromod
+madelater
 mandel_jobs
 map_function_stops
+map_goes_on
 map_stop_iteration
 masked_shift
 match_classes
@@ -721,6 +738,7 @@ overloads
 override_default_dropped
 override_defaults
 override_wider
+ownlists
 parsing
 paths
 pixels
@@ -822,6 +840,7 @@ skipped
 slice_annotation
 slice_big
 slice_objects
+slices_replaced
 snakehead_types
 some_systems
 sort_key_fault
@@ -1009,6 +1028,7 @@ types_closable
 types_closable_files
 typestmt
 typevar_generics
+typesonly
 typing_cast
 typing_forms
 typing_names
@@ -1055,8 +1075,10 @@ vars_assignment_order
 vars_assignment_order_mixed
 vecbench
 visibility
+vm_dynamic_aliases
 vm_dynamic_assignment_expr
 vm_dynamic_augmented
+vm_dynamic_bare_return
 vm_dynamic_basics
 vm_dynamic_bigint
 vm_dynamic_builtin_default
@@ -1090,6 +1112,7 @@ vm_dynamic_enum
 vm_dynamic_eq_object
 vm_dynamic_equals_none
 vm_dynamic_exception_values
+vm_dynamic_exit_code
 vm_dynamic_factories
 vm_dynamic_format_numbers
 vm_dynamic_formats_sums
@@ -1119,6 +1142,7 @@ vm_dynamic_nested
 vm_dynamic_nested_classes
 vm_dynamic_numbers
 vm_dynamic_objects
+vm_dynamic_one_tuple
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_range_ends
@@ -1127,6 +1151,7 @@ vm_dynamic_same_list
 vm_dynamic_sequences
 vm_dynamic_set_constants
 vm_dynamic_sets
+vm_dynamic_slices
 vm_dynamic_spread
 vm_dynamic_spread_order
 vm_dynamic_star_objects
@@ -1134,10 +1159,13 @@ vm_dynamic_star_targets
 vm_dynamic_std_iterables
 vm_dynamic_str_enum
 vm_dynamic_top_functions
+vm_dynamic_tuple_field
 vm_dynamic_type_is
 vm_dynamic_typed_reads
+vm_dynamic_unbound_any
 vm_dynamic_uncaught
 vm_dynamic_uncaught_cycle
+vm_dynamic_union_lists
 vm_dynamic_values
 walrus
 while_true_assigns

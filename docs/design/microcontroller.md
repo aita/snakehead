@@ -995,13 +995,17 @@ a typed module instead). Other modules keep today's checks.
   converted when it runs (`Hir.DynTo`): an int where a float is expected, None where an
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
-  `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
+  `Any`s; a typed list flowing into an `Any` is copied into a `list[Any]` where it was made there
+  (`s.split()`), and held by reference where something else holds it too. (`BOX`'s third form, C = 2; image
+  version 30). What becomes of the list that a `list[T]` is copied from is `DYNTO`'s C, and the high four bits of a parameter's
+  kind for a call that dynamic code makes: 0 no change of it from then on, 1 nothing, 2 none until the call ends, 3 its items
+  given back then, 4 a `TypeError` (docs/design/dynamic-speed.md, 4; image version 31).
   A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
   it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
   `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is
   an error when compiling: make it a `dict[str, Any]`.
 - **The C++ path** (all five stages) lowers each `Dyn` to a function of the shared runtime, its
-  operands boxed (a typed list copied into a `list[Any]`, as the VM copies it): the common ones to one
+  operands boxed (a typed list as the VM boxes it): the common ones to one
   of their own, which tests for ints, floats and the class the place saw last before anything else
   (`snakehead::dyn::add`, `lt`, `getattr`, `callmethod`...; docs/design/dynamic-speed.md section 8), the others to
   `snakehead::dyn::run(Op, name, {operands})`, which is `eval` and a safe point; a typed result is read back (`as_bool`, `as_int`, ...; an
@@ -1122,7 +1126,7 @@ a typed module instead). Other modules keep today's checks.
 
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
-  (CPython would not check). A list crossing either way is copied.
+  (CPython would not check). A `list[Any]` where a `list[int]` is expected is copied.
 - `d.keys()`, `d.values()` and `d.items()` kept as a value are lists, a snapshot, where the dict's
   keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in

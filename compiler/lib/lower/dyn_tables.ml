@@ -36,7 +36,7 @@ let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.
 let carries_extras (c : cls) = dynamic c && c.base = None && not c.dataclass && c.tparams = []
 
 let box_text = Dyn_conv.box_text
-let to_text = Dyn_conv.to_text
+let lent_text = Dyn_conv.lent_text
 
 let not_yet what =
   Printf.sprintf "snakehead::dyn::not_supported(%s)" (c_string what)
@@ -55,7 +55,7 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : s
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
-  let set = match to_text t "v" with
+  let set = match lent_text LKeep t "v" with
     | Some x ->
       (* (through the write barrier, as the program's own stores: Lexpr.store_into) *)
       let x = if is_member_field t || not (holds_references t) then x
@@ -98,7 +98,7 @@ let max_params = 16   (* snakehead::dyn::max_params *)
 (* Why an Any does not carry the arguments of [ps] or the result [ret] yet *)
 let why_not (ps : param list) (ret : ty) =
   if List.length ps > max_params then Some (Printf.sprintf "it has more than %d parameters" max_params)
-  else match List.find_opt (fun (p : param) -> to_text p.pty "a" = None) ps with
+  else match List.find_opt (fun (p : param) -> Dyn_conv.to_text p.pty "a" = None) ps with
   | Some p -> Some (Printf.sprintf "its parameter %s is of type %s" p.pname (ty_name p.pty))
   | None -> if ret <> TNone && box_text ret "x" = None then Some (Printf.sprintf "its result is of type %s" (ty_name ret)) else None
 
@@ -147,7 +147,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             | Some s ->
               match s.msig.params with
               | [ p ] ->
-                (match to_text p.pty "v" with
+                (match lent_text (match Semantic.Given.meth_lents s with [ l ] when purpose = Dynamic_code -> l | _ -> LRead) p.pty "v" with
                  | Some x -> Printf.sprintf ", false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { %s->%s(%s); }" cast (cpp_name s) x
                  | None -> "")
               | _ -> "" in
@@ -179,9 +179,10 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       let ps = me.msig.params in
       (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
       let pointers = me.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys me) in
+      let lents = Semantic.Given.meth_lents me in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
-          match to_text p.pty a with
+          match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
             | None -> None
             | Some x ->
               match p.pdefault with
@@ -232,9 +233,10 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let ctor_default (p : param) =
       if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
       else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
+    let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        match to_text p.pty a with
+        match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
           | None -> None
           | Some x ->
             match p.pdefault with

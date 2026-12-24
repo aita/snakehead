@@ -278,8 +278,8 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
     snakehead::Any row = snakehead::dyn::unbound();
     SNK_CHECK(52);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rows), snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::str);
+              snakehead::Any, snakehead::list<snakehead::str>, snakehead::Any,
+              ::snk::csv::_core::Dialect*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rows);
     snakehead::shadow::root<2>(snk_roots_, write);
@@ -291,25 +291,29 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
     for (snakehead::list<snakehead::str> _dyn_row_55_8 : rows) {
         snakehead::shadow::root<5>(snk_roots_, _dyn_row_55_8);
         snakehead::shadow::root<4>(snk_roots_,
-                                   row = snakehead::dyn::run(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(_dyn_row_55_8)}));
-        snakehead::shadow::root<5>(snk_roots_, _dyn_row_55_8);
+                                   row = snakehead::dyn::box_list(_dyn_row_55_8, "list[str]"));
         SNK_CHECK(55);
         // L56: write(join_strs(row, dialect))
-        snakehead::list<snakehead::str> tmp_1 = snakehead::dyn::to_list_str(row);
-        snakehead::shadow::root<6>(snk_roots_, tmp_1);
-        snakehead::shadow::root<4>(snk_roots_, row);
-        SNK_CHECK(56);
-        ::snk::csv::_core::Dialect* tmp_2 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(dialect,
-                                                                                                  false);
+        snakehead::Any snk_h_from56_28_2 = row;
+        snakehead::shadow::root<6>(snk_roots_, snk_h_from56_28_2);
+        ::snk::csv::_core::Dialect* snk_h_arg56_33_3 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(dialect,
+                                                                                                             false);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_arg56_33_3);
         snakehead::shadow::root<3>(snk_roots_, dialect);
         SNK_CHECK(56);
-        snakehead::str join_strs_1 = ::snk::csv::_core::join_strs(tmp_1, tmp_2);
-        snakehead::shadow::root<7>(snk_roots_, join_strs_1);
+        snakehead::list<snakehead::str> snk_h_list56_28_4 = snakehead::dyn::to_list_str(snk_h_from56_28_2);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_from56_28_2);
         snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(56);
-        snakehead::dyn::call(write, {snakehead::box(join_strs_1)});
-        snakehead::shadow::root<7>(snk_roots_, join_strs_1);
+        snakehead::str snk_h_gives56_18_1 = ::snk::csv::_core::join_strs(snk_h_list56_28_4,
+                                                                         snk_h_arg56_33_3);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(56);
+        snakehead::str snk_h_gave56_18_5 = snk_h_gives56_18_1;
+        snakehead::shadow::root<8>(snk_roots_, snk_h_gave56_18_5);
+        snakehead::dyn::call(write, {snakehead::box(snk_h_gave56_18_5)});
+        snakehead::shadow::root<8>(snk_roots_, snk_h_gave56_18_5);
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(56);
     }
 }

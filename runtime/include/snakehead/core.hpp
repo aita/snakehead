@@ -207,6 +207,8 @@ namespace detail {
 // extension pointer is null: an engine type no binding exposes), or whose descriptor names
 // another type: stops the program (debug builds check it in descriptor_of).
 [[noreturn]] SNAKEHEAD_COLD void unseen_type(const snakehead::gc::Type* t);
+// The id of the type that a list of dynamic code has while typed code holds a copy of it (dynamic.hpp, lend)
+inline constexpr std::uint64_t lent_type = 0x6c656e74;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -217,7 +219,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
-    if (d == nullptr || d->type != t) [[unlikely]]
+    if (d == nullptr || (d->type != t && t->id != detail::lent_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;

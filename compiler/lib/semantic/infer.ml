@@ -320,7 +320,7 @@ let needs_future (r : result) (u : unit_in) (body : A.stmt list) =
       | _ -> false) body in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, s.sloc.end_line) | _ -> None) body in
   let fwd line t = List.exists (fun (n, last) -> line <= last && mentions t n) classes in
-  (not has) && List.exists (fun ff ->
+  (not has) && (Hashtbl.mem Anys.type_imports u.path || List.exists (fun ff ->
       ff.fu.py = u.py
       && match ff.forms with
       | f :: _ ->
@@ -328,7 +328,46 @@ let needs_future (r : result) (u : unit_in) (body : A.stmt list) =
         List.exists (fun ((l : A.loc), t) -> fwd l.line t) f.params
         || (match f.ret with Some t -> fwd at t | None -> false)
         || List.exists (fun (_, b) -> match b with Some t -> fwd at t | None -> false) f.tparams
-      | [] -> false) r.fns
+      | [] -> false) r.fns)
+
+(* Classes imported for their types alone (Anys.type_imports), as hints that are shown or written name them:
+   by their own names, where the module has no other use of those *)
+let own_type_names (u : unit_in) =
+  let taken = Hashtbl.create 16 in
+  List.iter (fun (n, _) -> Hashtbl.replace taken n ()) u.imports;
+  List.iter (W.names_in_stmt taken) u.ast.body;
+  List.iter (fun s -> Option.iter (fun n -> Hashtbl.replace taken n ()) (W.def_name s)) u.ast.body;
+  let wanted = Hashtbl.find_all Anys.type_imports u.path in
+  List.for_all (fun (_, c) -> not (Hashtbl.mem taken c) && List.length (List.filter (fun (_, x) -> x = c) wanted) = 1) wanted
+let with_own_names (r : result) =
+  let own = List.filter own_type_names r.units in
+  let text (u : unit_in) t = if List.memq u own || List.exists (fun (v : unit_in) -> v.path = u.path) own then Anys.own_names u.path t else t in
+  { r with
+    fns = List.map (fun ff ->
+        let t = text ff.fu in
+        { ff with forms = List.map (fun fm ->
+              { fm with params = List.map (fun (l, h) -> (l, t h)) fm.params; ret = Option.map t fm.ret;
+                        locals = List.map (fun (l, h) -> (l, t h)) fm.locals;
+                        tparams = List.map (fun (n, b) -> (n, Option.map t b)) fm.tparams }) ff.forms }) r.fns;
+    vars = List.map (fun v -> { v with vhint = text v.vu v.vhint }) r.vars }
+(* ... and the lines that import them, with the line they go after: the module's first imports, or the comment
+   at its top (the marker of dynamic code is among the first ten lines) *)
+let type_import_lines (u : unit_in) (body : A.stmt list) (source : string list) =
+  let rec imports line = function
+    | { A.s = A.Import _ | A.ImportFrom _ | A.Expr { desc = A.Constant (A.Str _); _ }; sloc } :: rest -> imports sloc.end_line rest
+    | _ -> line in
+  let rec comment n = function l :: rest when String.starts_with ~prefix:"#" l -> comment (n + 1) rest | _ -> n in
+  let line = match imports 0 body with 0 -> comment 0 source | n -> n in
+  let next_blank = match List.nth_opt source line with Some l -> String.trim l = "" | None -> true in
+  line,
+  match List.sort compare (Hashtbl.find_all Anys.type_imports u.path) with
+  | [] -> []
+  | wanted ->
+    let own = own_type_names u in
+    (if imported body "TYPE_CHECKING" then [] else [ "from typing import TYPE_CHECKING" ])
+    @ [ ""; "if TYPE_CHECKING:" ]
+    @ List.map (fun (m, c) -> Printf.sprintf "    from %s import %s%s" m c (if own then "" else " as " ^ Anys.type_name (m, c))) wanted
+    @ (if next_blank then [] else [ ""; "" ])
 
 (* The line after the module's docstring (0 without one), and the line after its docstring
    and __future__ imports: where the writers put the __future__ import and the
@@ -429,6 +468,18 @@ let spelled_compound (t : ty) =
   | TClass { origin = Some _; targs = _ :: _; _ } -> true
   | _ -> false
 
+(* The modules of the program, by their C++ names (run) *)
+let modules_of : (string, unit_in) Hashtbl.t = Hashtbl.create 8
+(* The name in [u] of a class that it does not import: in a marked module it is imported for the types alone *)
+let not_imported (u : unit_in) md name =
+  let marked = Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.marked_mods u.cname in
+  let top (m : unit_in) = List.exists (fun (s : A.stmt) -> match s.s with A.ClassDef d -> d.cname = name | _ -> false) m.ast.body in
+  match Hashtbl.find_opt modules_of md with
+  | Some (m : unit_in) when marked && not m.root && top m ->
+    Anys.ask_import u.path (m.py, name);
+    Anys.type_name (m.py, name)
+  | _ -> raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" name u.display))
+
 (* The hint text for [t] in module [u]: a class by the name the module knows it by, and a
    type with brackets by the name of the module's first alias that stands for exactly it
    (spelled_compound, aliases_in), at every level (`list[Vec]`). *)
@@ -464,13 +515,16 @@ and hint_spelled (u : unit_in) (t : ty) : string =
     end else
       match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
       | Some (n, _) -> n
-      | None ->
-        raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" c.cname u.display)) in
+      | None -> not_imported u c.cmod c.cname in
   match t with
   | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"
   | TClass ({ origin = Some _; targs = _ :: _ as targs; _ } as c) -> cls_name c ^ "[" ^ String.concat ", " (List.map h targs) ^ "]"
   | TClass c -> cls_name c
-  | TEnum en -> en.ename
+  | TEnum en when en.emod = u.cname -> en.ename
+  | TEnum en ->
+    (match List.find_opt (fun (_, (_, x)) -> x = en.ename) u.imports with
+     | Some (n, _) -> n
+     | None -> not_imported u en.emod en.ename)
   | TList t -> "list[" ^ h t ^ "]"
   | TArray t ->
     (* by the name the module has for array.array *)
@@ -891,6 +945,8 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
   let units = Record.strip record units in
   if not (has_gaps units) then (empty units, units)
   else begin
+    Hashtbl.reset modules_of;
+    List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
     Hashtbl.reset stub_classes;
     List.iter (fun (sp : Project.stubspec) ->
         if Sys.file_exists sp.output then
@@ -1181,6 +1237,8 @@ let annotated_source (r : result) (u : unit_in) =
   let abc = String.concat "" (List.filter_map (fun (s : A.stmt) -> match s.s with
       | A.ImportFrom (Some md, ns, _) -> Some ("from " ^ md ^ " import " ^ String.concat ", " (List.map (fun (a : A.alias) -> a.aname) ns) ^ "\n")
       | _ -> None) (missing_imports r u orig.body)) in
+  let at, types = type_import_lines u orig.body (String.split_on_char '\n' src) in
+  if types <> [] then insert starts.(at) (String.concat "" (List.map (fun l -> l ^ "\n") types));
   (* one insertion where both go on one line's place, the __future__ import first *)
   if doc = after then (if future ^ abc <> "" then insert starts.(doc) (future ^ abc))
   else begin

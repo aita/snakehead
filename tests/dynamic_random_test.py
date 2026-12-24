@@ -222,6 +222,22 @@ pair = (1, 2)
 words = ["a", "b"]
 total = 0
 box = Box(3)
+counts: list[int] = [1, 2]
+sizes: list[float] = [0.5]
+
+
+class Held:
+    def __init__(self):
+        self.ints: list[int] = [4]
+        self.all: list[int] = counts
+
+
+held = Held()
+
+
+def typed_sum(xs: list[int]) -> int:
+    xs.append(1)
+    return sum(xs)
 
 
 def get():
@@ -240,6 +256,7 @@ def walk():
 def show(who):
     print(who, nums, rows, table, pair, words, total)
     print(who, box.count, box.xs, box.rows, box.pair)
+    print(who, counts, sizes, held.ints, held.all, held.all is counts)
 
 
 '''
@@ -299,7 +316,7 @@ class Shared:
 
     def statement(self) -> list[str]:
         r = self.r
-        kind = r.randrange(16)
+        kind = r.randrange(18)
         if kind < 2:
             line, name = self.items(), self.fresh()
             self.names.append(name)
@@ -333,6 +350,18 @@ class Shared:
         if kind == 13:
             pair, items, name = self.pair(), self.items(), self.fresh()   # (one tuple held in two places)
             return [f"{name} = {pair}", f"{items}.append({name})", f"{self.items()}.append({pair})", f"print({items}[-1] is {name}, {items}[-1] is {self.items()}[-1])"]
+        if kind >= 16:   # (a list with a hint takes the values of its type alone)
+            m, name, n = self.module(), self.fresh(), r.randrange(3, 9)
+            ints = r.choice([f"{m}counts", f"{m}held.ints", f"{m}held.all"])
+            return [r.choice([
+                f"push({ints}, {n})",
+                f"{ints}.append({n})",
+                f"{name} = either({ints}, None, True)\n{name}[0] = {n}\n{name}.extend([{n}, 1])",
+                f"for l in [{ints}, 's']:\n    if not isinstance(l, str):\n        l.insert(1, {n})\n        l.sort()\n        print(len(l), l[-1], {n} in l)",
+                f"print({m}typed_sum({ints}), first(iter({ints})), same({ints}, {ints}), {ints} + [{n}])",
+                f"{name} = [{ints}, {n}]\n{name}[0].pop()\n{name}[0].reverse()\nprint({name}, {name}[0] is {ints})",
+                f"push({m}sizes, {n}.5)",
+            ])]
         if kind == 14:
             return [f"print({self.r.randrange(2)} if {self.items()} else 0.5, {self.items()}[0] if {self.r.randrange(2)} else {self.value()})"]
         return [f"print({self.items()}, {self.pair()}, len({self.items()}))"]
@@ -341,7 +370,7 @@ class Shared:
         self.modules, self.names = modules, []
         out: list[str] = []
         for _ in range(self.r.randrange(3, 7)):
-            out += ["try:", *("    " + s for s in self.statement()), "except Exception as e:", "    print(type(e).__name__)"]
+            out += ["try:", *("    " + line for s in self.statement() for line in s.split("\n")), "except Exception as e:", "    print(type(e).__name__)"]
         return out
 
     def program(self) -> dict[str, str]:

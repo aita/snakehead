@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 15): what the passes ported
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 16): what the passes ported
 need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -365,7 +365,7 @@ class Reader:
         cpp = o.obj("cpp")
         args = o.obj("args")
         form = cpp.text("k")
-        name = op.text("name") if "name" in op.values else op.text("fixed") if "fixed" in op.values else ""
+        name = op.text("name") if "name" in op.values else op.text("fixed") if "fixed" in op.values else op.text("lent") if "lent" in op.values else ""
         of: Ty | None = None
         if "of" in op.values:
             match op.at("of"):
@@ -441,6 +441,7 @@ class Reader:
                     p.text("kind"),
                     self.optional_expr(p, "default"),
                     self.variables[p.integer("var")],
+                    p.text("lent"),
                 )
             )
         return out
@@ -862,8 +863,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 15:
-            raise ValueError("not a version 15 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 16:
+            raise ValueError("not a version 16 snakehead-hir document")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):

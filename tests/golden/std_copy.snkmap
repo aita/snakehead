@@ -213,30 +213,30 @@ g 133
 161 48 b = Node("b", ["y"])
 162 49 a.next = b
 163 50 b.next = a
-174 51 s = copy.copy(a)
-184 52 s.tags.append("shared")
-185 53 s.name = "s"
-187 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
-213 55 d = copy.deepcopy(a)
-223 56 d.tags.append("own")
-224 57 if d.next is not None:
-226 58 d.next.name = "b2"
-232 59 if d.next.next is not None:
-235 60 d.next.next.name = "the copy itself"
-246 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
-249 62 leaf = copy.deepcopy(Leaf("leaf"))
-263 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
-267 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-295 65 f = Frozen(1, ["x"])
-300 66 g = copy.deepcopy(f)
-310 67 g.names.append("y")
-312 68 print(f, g, f == copy.copy(f))
-327 69 numbers = [3, 1, 2]
-330 70 more = copy.copy(numbers)
-366 71 more.sort()
-369 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 156 393 46 main
-396 4 import copy
-f 397 402 1 <module>
-419 46 def main() -> None:
-424 76 main()
+175 51 s = copy.copy(a)
+185 52 s.tags.append("shared")
+186 53 s.name = "s"
+188 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
+214 55 d = copy.deepcopy(a)
+224 56 d.tags.append("own")
+225 57 if d.next is not None:
+227 58 d.next.name = "b2"
+233 59 if d.next.next is not None:
+236 60 d.next.next.name = "the copy itself"
+247 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
+250 62 leaf = copy.deepcopy(Leaf("leaf"))
+264 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
+268 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
+296 65 f = Frozen(1, ["x"])
+301 66 g = copy.deepcopy(f)
+311 67 g.names.append("y")
+313 68 print(f, g, f == copy.copy(f))
+328 69 numbers = [3, 1, 2]
+331 70 more = copy.copy(numbers)
+369 71 more.sort()
+372 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 156 396 46 main
+399 4 import copy
+f 400 405 1 <module>
+422 46 def main() -> None:
+427 76 main()

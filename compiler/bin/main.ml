@@ -563,6 +563,7 @@ let () =
       let several = List.length p.modules > 1 in
       (match !Semantic.Infer.last with
        | Some r ->
+         let r = Semantic.Infer.with_own_names r in
          if o.show_inferred then List.iter print_endline (Semantic.Infer.report r);
          Option.iter (fun f -> Semantic.Infer.Record.write f (Semantic.Infer.record_of r)) o.write_record;
          if o.emit_annotated then

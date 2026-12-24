@@ -14,7 +14,7 @@ class Flags: heap
   field _flags: dict[str, Any]
   field _pending_flags: list[Any]
   def __init__() -> None: may allocate
-  def add_pending(key: Any, flag: Any) -> None: may allocate; escapes key, flag
+  def add_pending(key: Any, flag: Any) -> None: may raise TypeError; may allocate; escapes key, flag
   def finalize_pending() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, tomllib._parser.TOMLDecodeError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate
   def unset_all(key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, tomllib._parser.TOMLDecodeError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes key
   def set(key: Any, flag: Any, recursive: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, tomllib._parser.TOMLDecodeError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes key, flag, recursive

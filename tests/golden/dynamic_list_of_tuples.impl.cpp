@@ -304,8 +304,7 @@ snakehead::Any default_()
     for (std::int64_t snk_h_v_ZuZu49_11 = 0; snk_h_v_ZuZu49_11 < 1; snk_h_v_ZuZu49_11++) {
         snakehead::shadow::safe_point();
         // L49: [("a b".split(), 1) for _ in range(1)]
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                                   {snakehead::dyn::box_copy(snakehead::str("a b").split())});
+        snakehead::Any tmp_1 = snakehead::dyn::box_copy(snakehead::str("a b").split());
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(49);
         snk_h_comp_49_11.append(snakehead::box(std::pair<snakehead::Any,
@@ -338,7 +337,8 @@ snakehead::Any typed(snakehead::Int n)
               snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<std::pair<snakehead::Int,
               snakehead::str>>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::list<std::pair<snakehead::Int, snakehead::str>>);
+              snakehead::Int, snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, zs);
@@ -379,7 +379,6 @@ snakehead::Any typed(snakehead::Int n)
     }
     snakehead::shadow::root<1>(snk_roots_, xs = snakehead::box(snk_h_comp_53_9));
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_53_9);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_54_32;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_54_32);
@@ -430,15 +429,21 @@ snakehead::Any typed(snakehead::Int n)
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> ys = snk_h_comp_54_32;
     snakehead::shadow::root<13>(snk_roots_, ys);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::root<2>(snk_roots_,
                                zs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{xs, snakehead::box(n), snakehead::Any(), snakehead::box(1.5), snakehead::box(true)})}));
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    return snakehead::box(std::pair<snakehead::Any,
-                          snakehead::Any>{snakehead::dyn::box_copy(ys), zs});
+    // L56: return (ys, zs)
+    snakehead::Any tmp_1 = snakehead::dyn::box_list(ys, "list[tuple[int, str]]");
+    snakehead::shadow::root<14>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(56);
+    snakehead::shadow::safe_point();
+    return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_1, zs});
 }
 
 // L79: def annotated(n: int):
@@ -460,7 +465,9 @@ snakehead::Any annotated(snakehead::Int n)
               snakehead::Int>>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::list<std::pair<snakehead::Int, snakehead::Int>>,
               snakehead::list<std::pair<double, bool>>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<std::pair<double, bool>>);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<std::pair<double, bool>>,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_80_32);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_80_32_from_1);
@@ -500,7 +507,6 @@ snakehead::Any annotated(snakehead::Int n)
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> ys = snk_h_comp_80_32;
     snakehead::shadow::root<6>(snk_roots_, ys);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::list<std::pair<double, bool>> snk_h_comp_81_35;
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_81_35);
     // L81: [(i / 2, i == 1) for i in range(n)]
@@ -552,11 +558,38 @@ snakehead::Any annotated(snakehead::Int n)
     }
     snakehead::list<std::pair<double, bool>> fs = snk_h_comp_81_35;
     snakehead::shadow::root<12>(snk_roots_, fs);
+    // L82: return [ys, n, fs, (ys, fs)]
+    snakehead::Any tmp_1 = snakehead::dyn::box_list(ys, "list[tuple[int, int]]");
+    snakehead::shadow::root<13>(snk_roots_, tmp_1);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::box(n);
+    snakehead::shadow::root<14>(snk_roots_, tmp_2);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::box_list(fs, "list[tuple[float, bool]]");
+    snakehead::shadow::root<15>(snk_roots_, tmp_3);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_4 = snakehead::dyn::box_list(ys, "list[tuple[int, int]]");
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_5 = snakehead::dyn::box_list(fs, "list[tuple[float, bool]]");
+    snakehead::shadow::root<17>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    return snakehead::box(snakehead::list<snakehead::Any>{snakehead::dyn::box_copy(ys),
-                                                          snakehead::box(n),
-                                                          snakehead::dyn::box_copy(fs),
-                                                          snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::dyn::box_copy(ys), snakehead::dyn::box_copy(fs)})});
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_6 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_4, tmp_5});
+    snakehead::shadow::root<18>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_6});
 }
 
 // dynamic_list_of_tuples.py's top, which the initialisation runs.

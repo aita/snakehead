@@ -1218,8 +1218,7 @@ snakehead::list<snakehead::str> Row::keys()
     // L474: return list(self._names)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(_names)});
+    snakehead::Any tmp_1 = snakehead::dyn::box_list(_names, "list[str]");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(474);
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {tmp_1});
@@ -1429,8 +1428,7 @@ snakehead::Int Row::hash_()
     // L503: return hash(tuple(self._names)) ^ hash(self._data)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(_names)});
+    snakehead::Any tmp_1 = snakehead::dyn::box_list(_names, "list[str]");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(503);
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple", {tmp_1});

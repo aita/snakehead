@@ -903,8 +903,7 @@ void main()
     snakehead::Any tmp_5 = snakehead::box(snakehead::str("ab"));
     snakehead::shadow::root<6>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1})});
+    snakehead::Any tmp_6 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<7>(snk_roots_, tmp_6);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();

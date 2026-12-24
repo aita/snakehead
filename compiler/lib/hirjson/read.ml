@@ -304,8 +304,10 @@ and signature r o = { params = get o "params" (list (param r)); ret = get o "res
 
 and param r j =
   obj j (fun o ->
-      { pname = get o "name" str; pty = get o "type" (ty r); pdefault = get o "default" (opt (expr r)); pvar = get o "var" (var r);
-        pkind = get o "kind" (named "kind of parameter" Format.pkind Format.pkinds) })
+      let p = { pname = get o "name" str; pty = get o "type" (ty r); pdefault = get o "default" (opt (expr r)); pvar = get o "var" (var r);
+                pkind = get o "kind" (named "kind of parameter" Format.pkind Format.pkinds) } in
+      Hashtbl.replace Semantic.Given.read p.pvar.vid (get o "lent" (named "way a list is lent" Format.lent Format.lents));
+      p)
 
 and extern o = { cpp = get o "cpp" str; reenters = get o "reenters" bool; allocates = get o "allocates" bool }
 
@@ -521,7 +523,7 @@ and bkind r j =
       | "frozenset" -> FrozenSetOf
       | "range_last" -> RangeLast
       | "dynamic" -> Dyn (name ())
-      | "dynamic_to" -> DynTo (of_ ())
+      | "dynamic_to" -> let t = of_ () in DynTo (t, get o "lent" (named "way a list is lent" Format.lent Format.lents))
       | "any_box" -> AnyBox
       | "any_is" -> AnyIs (of_ ())
       | "any_get" -> AnyGet (of_ ())
@@ -742,6 +744,7 @@ let reset () =
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
+  Hashtbl.reset Semantic.Given.read;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset (); Hashtbl.reset Semantic.Stdmods.abstract;
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
