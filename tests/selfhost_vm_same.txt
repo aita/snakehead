@@ -45,10 +45,13 @@ bytes_codec_handlers
 bytes_codec_names
 bytes_literals
 bytes_methods
+bytes_translate
 bytes_unions
 c_macro_names
 cachemain
 callable_module_function
+callable_objects
+callable_objects_kinds
 callable_unions
 catch_builtin
 catch_fault_model
@@ -167,6 +170,7 @@ decorplaces
 deep
 default_values_computed
 defaults
+del_module_top
 dict_changed_in_eq
 dict_changed_in_loop
 dict_comp_order
@@ -497,6 +501,7 @@ int_base
 int_big
 int_big_containers
 int_big_conversions
+int_bit_count
 int_bits
 int_comparisons
 int_constants
@@ -596,6 +601,7 @@ masked_shift
 match_classes
 match_closures
 match_flow
+match_object_sequences
 match_or_nested
 match_or_tested
 match_statements
@@ -618,6 +624,7 @@ module_var_paths
 module_var_t
 name_spellings
 named_tuples
+namedtuple_as_object
 names
 names_hidden_by_members
 names_of_classes
@@ -968,6 +975,7 @@ union_family_equal
 union_features
 union_fields
 union_many
+union_methods
 union_nested_fields
 union_operations
 unionalias

@@ -419,7 +419,7 @@ and runtime_raises_ (call : bcpp) =
   let unicode_decode = find "UnicodeDecodeError" and unicode_encode = find "UnicodeEncodeError" in
   match name with
   | "snakehead::parse_int" | "snakehead::parse_float" | "snakehead::chr" | "snakehead::pow_mod"
-  | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
+  | "snakehead::str_maketrans" | "snakehead::str_translate" | "snakehead::bytes_maketrans" | "translate" | "index" | "py_index" | "snakehead::py_index"
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
@@ -1273,7 +1273,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_i64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_i64"; "hash_result"; "int_bit_length"; "int_bit_count"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]

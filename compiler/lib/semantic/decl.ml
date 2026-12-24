@@ -523,6 +523,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
             | A.Expr { desc = A.Constant (A.Str _); _ } when j = 0 -> ()
             | A.Assign ([ { desc = A.Name _; _ } ], _) when enum -> ()   (* members: checked by enum_decl *)
             | A.Pass -> ()
+            | (A.Assign ([ { desc = A.Name "__slots__"; _ } ], _) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, Some _, _)) when not enum -> ()   (* declare_slots *)
             | A.AnnAssign (_, _, None, _) -> ()
             | A.AnnAssign (_, _, Some { desc = A.Call ({ desc = A.Name "field"; _ }, _, kws); _ }, _) ->
               (* dataclasses.field(...): a default made by a function (default_factory: a name or
@@ -746,6 +747,67 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
         Some (cls, c, s)
       | _ -> None) ordered
 
+(* The names of each class's `__slots__ = (...)`, mangled, by module and class. What an object holds stays as it is:
+   what CPython refuses of such a class is refused when compiling (declare_slots, check_slots). *)
+let slots : (string * string, string list) Hashtbl.t = Hashtbl.create 8
+
+let slots_value (s : A.stmt) = match s.s with
+  | A.Assign ([ { desc = A.Name "__slots__"; _ } ], v) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, Some v, _) -> Some v
+  | _ -> None
+
+let declared_slots (c : cls) = let g = generic_of c in Hashtbl.find_opt slots (g.cmod, g.cname)
+
+(* Whether an object of [c] has a __dict__: a class above it, or it, says no slots (typing's Protocol and
+   Generic and abc's ABC do) *)
+let rec has_dict (c : cls) =
+  let g = generic_of c in
+  let bare = g.ckind = CKProtocol || (g.cname = "ABC" && Stdmods.is_std_module g.cmod) in
+  g.chost <> None || g.cbuiltin
+  || (declared_slots g = None && not g.dslots && not bare)
+  || (match g.base with Some b -> has_dict b | None -> false)
+
+let declare_slots (cls : cls) (c : A.classdef) =
+  let key = (cls.cmod, cls.cname) in
+  Hashtbl.remove slots key;
+  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
+  match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
+  | [] -> ()
+  | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
+  | [ (st, v) ] ->
+    if cls.ckind <> CKPlain then error st.sloc "__slots__ in a NamedTuple, a TypedDict or a Protocol is not supported";
+    let name (e : A.expr) = match e.desc with
+      | A.Constant (A.Str n) -> (n, e.loc)
+      | _ -> error e.loc "__slots__ takes a tuple or a list of names written out, or one name" in
+    let names = match v.desc with
+      | A.Tuple xs | A.List xs | A.Set xs -> List.map name xs
+      | _ -> [ name v ] in
+    let identifier n =
+      n <> "" && not (n.[0] >= '0' && n.[0] <= '9')
+      && String.for_all (fun ch -> ch = '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || Char.code ch >= 128) n in
+    let bound = W.assigned_names (List.filter (fun s -> slots_value s = None && (match s.A.s with A.AnnAssign (_, _, None, _) -> false | _ -> true)) c.cbody) in
+    List.iter (fun n -> Hashtbl.replace bound n ()) (W.other_bindings c.cbody);
+    let names = List.map (fun (n, loc) ->
+        if not (identifier n) then error loc "__slots__ must be identifiers (CPython raises TypeError)";
+        if n = "__dict__" || n = "__weakref__" then error loc "%s in __slots__ is not supported yet" n;
+        let m = Syntax.Mangle.mangle cls.cname n in
+        if Hashtbl.mem bound m then error loc "'%s' in __slots__ conflicts with class variable (CPython raises ValueError)" m;
+        m) names in
+    if cls.dslots then error st.sloc "%s already specifies __slots__ (CPython raises TypeError): leave out slots=True or __slots__" cls.cname;
+    Hashtbl.replace slots key names;
+    cls.dslots <- true
+
+(* Once the fields of [c] are known: one that no __slots__ of the class or above it names cannot be assigned *)
+let check_slots (c : cls) =
+  let c = generic_of c in
+  if declared_slots c <> None && not (has_dict c) then
+    List.iter (fun (f : field) ->
+        let named (k : cls) =
+          let g = generic_of k in
+          match declared_slots g with Some ns -> List.mem f.fname ns | None -> g.dslots && List.exists (fun (h : field) -> h.fname = f.fname) g.fields in
+        if not (List.exists named (c :: strict_ancestors c)) then
+          error f.floc "%s is not in the __slots__ of %s: assigning it raises AttributeError ('%s' object has no attribute '%s' and no __dict__ for setting new attributes)"
+            f.fname c.cname c.cname f.fname) c.fields
+
 (* The dataclasses declared with unsafe_hash=True and with kw_only=True. *)
 let dc_unsafe_hash : cls list ref = ref []
 let dc_kw_only : cls list ref = ref []
@@ -880,6 +942,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
             | None -> error k.kloc "** arguments are not supported") kws
       | _ -> error d.loc "unsupported class decorator") c.cdecorators);
+  declare_slots cls c;
   if cls.dorder && not cls.deq then error s.sloc "@dataclass(order=True) needs eq=True (CPython raises ValueError)";
   (* a generated __hash__ (an explicit one wins, class_members): eq and frozen, or unsafe_hash;
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
@@ -1474,6 +1537,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
+      | _ when slots_value s <> None && not (dynamic_now ()) -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
@@ -1590,6 +1654,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
        body; with init=False the body is the class's own, which ensure_fields checks (its
        assignments then write fields that already exist) *)
     cls.fields_done <- not cls.dnoinit;
+    if cls.fields_done then check_slots cls;
     (* an explicit __hash__ wins over the generated one; with unsafe_hash it is CPython's TypeError *)
     if List.exists (fun m -> m.mname = "__hash__") cls.methods then begin
       if List.memq cls !dc_unsafe_hash then error cls.cloc "Cannot overwrite attribute __hash__ in class %s (unsafe_hash=True)" cls.cname;

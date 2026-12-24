@@ -104,6 +104,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | Dyn _ -> fact ~fails:true ~allocates:(Some "runs a dynamic operation, which may do anything") ~level:Heap ~writes:true ~escape:ArgsPassed CForm
   | DynTo _ -> fact ~allocates:nothing ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
   | AnyBox | AnyIs _ -> fact ~allocates:nothing ~escape:ArgsPrinted CForm
+  | AnyGet (TTupleOf _) -> fact ~allocates:(Some "makes a NamedTuple's tuple of an object") ~fails:true ~escape:ArgsPrinted CForm
   | AnyGet _ -> fact ~allocates:nothing ~fails:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
   | Narrow _ -> fact ~allocates:nothing ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
   (* reflection (4.5): never @noalloc (it counts as allocating), may fail, raises nothing;

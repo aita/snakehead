@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file snakehead_slice.cppm ../../stdlib/snakehead_slice.py
+52 9 class slice:
+file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
+25 12 def __init__(self, a: int | None, *rest: int | None) -> None:
+29 13 if len(rest) > 2:
+31 14 raise TypeError(f"slice expected at most 3 arguments, got {len(rest) + 1}")
+34 15 self._start: int | None = a if rest else None
+37 16 self._stop: int | None = rest[0] if rest else a
+39 17 self._step: int | None = rest[1] if len(rest) == 2 else None
+45 21 def start(self) -> int | Any:
+47 22 return self._start
+51 25 def stop(self) -> int | Any:
+53 26 return self._stop
+57 29 def step(self) -> int | Any:
+59 30 return self._step
+63 32 def __repr__(self) -> str:
+68 33 return f"slice({self._start}, {self._stop}, {self._step})"
+74 35 def __eq__(self, other: object) -> bool:
+76 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
+80 40 def indices(self, length: int, /) -> tuple[int, int, int]:
+84 42 step = 1 if self._step is None else self._step
+93 43 if length < 0:
+95 44 raise ValueError("length should not be negative")
+98 45 if step == 0:
+100 46 raise ValueError("slice step cannot be zero")
+103 47 lower = -1 if step < 0 else 0
+104 48 upper = length - 1 if step < 0 else length
+105 49 start = self._start
+107 50 if start is None:
+108 51 first = upper if step < 0 else lower
+109 52 elif start < 0:
+110 53 first = max(start + length, lower)
+112 55 first = min(start, upper)
+114 56 stop = self._stop
+116 57 if stop is None:
+117 58 last = lower if step < 0 else upper
+118 59 elif stop < 0:
+119 60 last = max(stop + length, lower)
+121 62 last = min(stop, upper)
+123 63 return first, last, step
+128 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
+131 67 first, last, step = self.indices(length)
+133 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
+file slice_annotation.cppm slice_annotation.py
+23 4 class Row:
+file slice_annotation.impl.cpp slice_annotation.py
+24 5 def __init__(self, d: list[int]) -> None:
+29 6 self.d = d
+f 25 30 5 __init__
+33 8 def __getitem__(self, k: "slice") -> list[int]:
+39 9 return self.d[k]
+f 34 57 8 __getitem__
+72 12 def main() -> None:
+88 13 r = Row([1, 2, 3])
+93 14 print(r[1:], r[::-1], r[5:])
+128 15 pair = (2, 5)
+131 16 for i in range(*pair):
+154 17 print(i, end=" ")
+160 18 print([j for j in range(*(6, 0, -2))])
+f 73 252 12 main
+255 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+260 21 main()
+f 256 263 1 <module>
+266 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""

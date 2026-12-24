@@ -172,7 +172,7 @@ RESIZES = frozenset(["append", "extend", "insert", "pop", "remove", "clear", "er
 VALUE_ERROR = frozenset(
     [
         "snakehead::parse_int", "snakehead::parse_float", "snakehead::chr", "snakehead::pow_mod", "snakehead::str_maketrans",
-        "snakehead::str_translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
+        "snakehead::str_translate", "snakehead::bytes_maketrans", "translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
         "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",

@@ -1838,6 +1838,7 @@ constexpr NativeEntry native_table[] = {
     {"bytearray.of_ints", NV(x) *r = wbytes(bytearray::of_ints(ints_of(a[0].p))); NE},
     {"bytes.of_view", NV(x) *r = wbytes(bytes(std::string(bview(a[0]).view()))); NE},
     {"bytearray.of_view", NV(x) *r = wbytes(bytearray(std::string(bview(a[0]).view()))); NE},
+    {"bytes.maketrans", NV(x) *r = wbytes(snakehead::bytes_maketrans(bview(a[0]), bview(a[1]))); NE},
     {"bytes.fromhex", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
     {"bytearray.fromhex", NV(x) *r = wbytes(bytearray::fromhex(as_str(a[0]))); NE},
     {"encode_utf8", NV(x) *r = wbytes(snakehead::encode_utf8(as_str(a[0]))); NE},
@@ -1946,6 +1947,8 @@ constexpr NativeEntry native_table[] = {
     {"b.strip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.strip(bview(a[1])) : b.strip()); }); NE},
     {"b.lstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.lstrip(bview(a[1])) : b.lstrip()); }); NE},
     {"b.rstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.rstrip(bview(a[1])) : b.rstrip()); }); NE},
+    {"b.translate", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 3 ? b.translate(bview(a[1]), bview(a[2])) : b.translate(bview(a[1]))); }); NE},
+    {"b.delete_bytes", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.delete_bytes(bview(a[1]))); }); NE},
     {"b.upper", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.upper()); }); NE},
     {"b.lower", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.lower()); }); NE},
     {"b.slice", NV(x) on_bytes(a[0], [&](auto b) {
@@ -2027,6 +2030,7 @@ constexpr NativeEntry native_table[] = {
         *r = wp(out); NE},
     {"int.from_bytes", NV(x) *r = wI(snakehead::int_from_bytes(bview(a[0]), as_str(a[1]), a[2].i != 0)); NE},
     {"int.to_bytes", NV(x) *r = wbytes(snakehead::int_to_bytes(iv(a[0]), iv(a[1]), as_str(a[2]), a[3].i != 0)); NE},
+    {"int.bit_count", NV(x) *r = wI(snakehead::int_bit_count(iv(a[0]))); NE},
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end

@@ -5477,13 +5477,9 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out)
             (void)binary(Op::LShift, out.second, scale, out.second);
     } else if (whole && name == "bit_length")
         out.value = Any::of_int(int_bit_length(int_val(x)));
-    else if (whole && name == "bit_count") {
-        std::int64_t ones = 0;
-        const std::string digits = format_int(abs_int(int_val(x)), "b").text();
-        for (const char c : digits)
-            ones += c == '1';
-        out.value = Any::of_int(ones);
-    } else
+    else if (whole && name == "bit_count")
+        out.value = Any::of_int(int_bit_count(int_val(x)));
+    else
         return false;
     return true;
 }

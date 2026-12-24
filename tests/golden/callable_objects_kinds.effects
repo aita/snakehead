@@ -1,0 +1,24 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[callable_objects_kinds.py]
+Op.__call__: may raise NotImplementedError; noalloc
+Plus.__call__: noraise; may allocate: line 9 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+Times.__call__: noraise; may allocate: line 12 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+Box.__init__: noraise; noalloc
+Box.__call__: noraise; noalloc
+Box.get: noraise; noalloc
+Gen.__call__: noraise; may allocate: line 21 creates a generator, which allocates its frame
+each: noraise; may allocate: line 25 allocates a list
+Dbl.__call__: noraise; may allocate: line 28 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+Dbl.items: noraise; may allocate: line 29 creates a generator, which allocates its frame
+E1.why: noraise; noalloc
+E2.why: noraise; noalloc
+Prop.w: noraise; noalloc
+Prop.items: noraise; may allocate: line 41 creates a generator, which allocates its frame
+g: may raise ValueError; may allocate: line 44 calls Dbl.items, which creates a generator, which allocates its frame (line 29)
+main: may raise RuntimeError, NotImplementedError, KeyError, ValueError; may allocate: line 48 allocates a Plus object (it escapes: passed to a built-in at line 48)
+Gen___call__: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+Dbl_items: noraise; may allocate: line 29 is a generator, whose call allocates its frame
+Prop_items: noraise; may allocate: line 41 is a generator, whose call allocates its frame
+$init: may raise RuntimeError, NotImplementedError, KeyError, ValueError; may allocate: line 65 calls main, which allocates a Plus object (it escapes: passed to a built-in at line 48) (line 48)
+$start: may raise RuntimeError, NotImplementedError, KeyError, ValueError; may allocate: line 3 calls $init, which calls main, which allocates a Plus object (it escapes: passed to a built-in at line 48) (line 48)
