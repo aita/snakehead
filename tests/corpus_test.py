@@ -454,6 +454,21 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
+LIMIT = 600   # seconds for one run of a program: past it, it hangs
+
+
+def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env=env)
+    try:
+        out, err = p.communicate(timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        print(f"HANGS: {' '.join(cmd)}: stopped after {LIMIT} s, having printed:\n{out[-2000:]}\n{err[-2000:]}", flush=True)
+        err += f"\nstopped after {LIMIT} s\n"
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
 def linked_with_lto(exe: str) -> bool:
     """Whether the build of EXE used link-time optimisation: its options as `<program>.inputs`
     beside it records them (the line "opt profile release lto true lld ...")."""
@@ -840,7 +855,7 @@ def main() -> int:
                 sys.stderr.write(b.stderr)
                 continue
             if exe.endswith(".js"):   # WebAssembly: node runs it
-                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
+                r = run_program([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
                     # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
                     # run` turns its wasm offset into the Python line
@@ -848,7 +863,7 @@ def main() -> int:
                 if program in KNOWN_WASM_STDERR:
                     r.stderr = r.stderr.replace(*KNOWN_WASM_STDERR[program])
             else:
-                r = run([exe, *pargs], env=run_env)
+                r = run_program([exe, *pargs], env=run_env)
             # the report: only where both run the same file
             compared = py_file == snakehead_file and (has_report(py.stderr) or has_report(r.stderr))
             py_report = normalize(py.stderr, program_dir, cpython=True) if compared else ""
