@@ -1949,31 +1949,45 @@ class TextIOWrapper(TextIOBase):
     # reading
 
     def _decode(self, data: bytes, final: bool) -> str:
-        """The text of the next bytes, what cannot be decoded yet left in _tail."""
-        if self._tail:
-            data = self._tail + data
-            self._tail = b""
+        """The text of the next bytes, what cannot be decoded yet left in _tail; bytes that are no text leave
+        _tail as it was."""
+        tail = self._tail
+        # (a "\r" held back is a character already: an error counts from the bytes after it)
+        held = self._universal and tail[:1] == b"\r"
+        if tail:
+            data = tail[1:] + data if held else tail + data
+        tail = b""
         if self._starting:
-            if len(data) < 3 and not final and b"\xef\xbb\xbf".startswith(data):
+            if len(data) < 3 and b"\xef\xbb\xbf".startswith(data):
                 self._tail = data
                 return ""
             self._starting = False
             if data.startswith(b"\xef\xbb\xbf"):
                 data = data[3:]
-        n = len(data)
         if not final:
+            n = len(data)
             if self._kind < 2:
                 n = lib.sys_utf8_whole(data, n)
-            if self._universal and n > 0 and data[n - 1] == 13:
-                n -= 1
+            if held and n == 0:
+                self._tail = b"\r" + data
+                return ""
             if n < len(data):
-                self._tail = data[n:]
+                tail = data[n:]
                 data = data[:n]
-        self._raw = data
         if self._plain:
             text = data.decode("utf-8")
         else:
             text = data.decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+        if held:
+            text = "\r" + text
+            data = b"\r" + data
+        if not final and self._universal and text.endswith("\r"):
+            # (off after the decoding: what an error says reads the byte)
+            text = text[:-1]
+            data = data[:-1]
+            tail = b"\r" + tail
+        self._raw = data
+        self._tail = tail
         if self._universal and self._seen != 7:
             self._seen |= _line_ends(text)
         if self._translate and "\r" in text:
@@ -1983,9 +1997,10 @@ class TextIOWrapper(TextIOBase):
     def _more(self) -> bool:
         """The next piece of the buffer decoded, in place of the text there; False at the end."""
         while True:
+            self._text = ""   # (gone where there is an error, as CPython's)
+            self._at = 0
             data = self.buffer._piece(8192)
             self._text = self._decode(data, not data)
-            self._at = 0
             if self._text:
                 return True
             if not data:
@@ -2058,6 +2073,9 @@ class TextIOWrapper(TextIOBase):
             _leave(self)
 
     def _line(self, size: int) -> str:
+        if size == 0 and not self._text:
+            # (CPython reads ahead for no characters too)
+            self._more()
         end = self._line_end(self._at)
         if end > 0 and size < 0:
             line = self._text[self._at : end]
