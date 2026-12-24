@@ -499,8 +499,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `yield` with a range over a computed stop, `__post_init__` in a frozen
-  dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
-  CPython falls back to identity). A float field that is nan makes two dataclasses unequal
+  dataclass. A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
   is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
