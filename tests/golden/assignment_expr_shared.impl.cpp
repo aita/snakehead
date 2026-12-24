@@ -150,7 +150,15 @@ bool chain::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         // L59: yield last.v if (last := items[0]).v == 0 else 9
-        last = items[0];
+        // L59: last := items[0]).v == 0 else 9
+        item_1 = nullptr;
+        if (!items.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 59);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        last = item_1;
         snakehead::shadow::root<1>(snk_roots_, out = last->v == 0 ? last->v : snakehead::Int(9));
         state = 3;
         return true;
@@ -206,6 +214,7 @@ void chain::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->node_2);
     snakehead::trace(t, this->snk_h_v_it_58_13_seq_1);
     snakehead::trace(t, this->snk_h_v_it_58_13_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType chain::gc_type{sizeof(chain), &snakehead::trace_object<chain>, nullptr,
@@ -521,7 +530,11 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
     if (and_1) {
         snakehead::try_(
             [&] {
-                snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, xs[j]));
+                SNK_FRAME(void);
+                // L103: t += xs[j]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(j, item_1), 103);
+                snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
                 snakehead::print(snakehead::exception_str(e), j);

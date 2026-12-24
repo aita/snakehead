@@ -28,7 +28,8 @@ void fails(snakehead::Int k, snakehead::Int big, snakehead::Int zero,
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(k), decltype(big), decltype(zero), decltype(xs),
-              decltype(s), snakehead::Int, snakehead::Int, snakehead::Int);
+              decltype(s), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, big);
     snakehead::shadow::root<2>(snk_roots_, zero);
@@ -69,17 +70,24 @@ void fails(snakehead::Int k, snakehead::Int big, snakehead::Int zero,
         snakehead::shadow::root<4>(snk_roots_, s);
         snakehead::shadow::safe_point();
     } else if (k == 5) {
-        snakehead::print(s, snakehead::own::add<1>(snakehead::len(xs) +
-                xs[7], snakehead::len(s)));
+        // L25: print(s, len(xs) +
+        //            xs[7] +
+        //            len(s))
+        snakehead::Int tmp_1 = snakehead::len(xs);
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
+        snakehead::Int item_1{};
+        SNK_REQUIRE(xs.item(7, item_1), 26);
+        snakehead::shadow::root<6>(snk_roots_, item_1);
+        snakehead::print(s, snakehead::own::add<1>(tmp_1 +
+                item_1, snakehead::len(s)));
         snakehead::shadow::root<4>(snk_roots_, s);
         snakehead::shadow::safe_point();
     } else if (k == 6) {
         // L29: print(s,
         //            1 << (zero - 1))
         snakehead::Int lshift_1{};
-        snakehead::shadow::root<5>(snk_roots_, lshift_1);
         SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), zero - 1, lshift_1), 30);
-        snakehead::shadow::root<5>(snk_roots_, lshift_1);
+        snakehead::shadow::root<7>(snk_roots_, lshift_1);
         snakehead::print(s,
                 snakehead::line_arg(lshift_1));
         snakehead::shadow::root<4>(snk_roots_, s);
@@ -89,9 +97,8 @@ void fails(snakehead::Int k, snakehead::Int big, snakehead::Int zero,
         //            big // zero,
         //            len(s))
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<6>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(big, zero, floordiv_1), 33);
-        snakehead::shadow::root<6>(snk_roots_, floordiv_1);
+        snakehead::shadow::root<8>(snk_roots_, floordiv_1);
         snakehead::print(s,
                 snakehead::line_arg(floordiv_1), snakehead::len(s));
         snakehead::shadow::root<4>(snk_roots_, s);
@@ -100,9 +107,8 @@ void fails(snakehead::Int k, snakehead::Int big, snakehead::Int zero,
         // L36: print(s,
         //            big % zero)
         snakehead::Int mod_1{};
-        snakehead::shadow::root<7>(snk_roots_, mod_1);
         SNK_REQUIRE(snakehead::mod(big, zero, mod_1), 37);
-        snakehead::shadow::root<7>(snk_roots_, mod_1);
+        snakehead::shadow::root<9>(snk_roots_, mod_1);
         snakehead::print(s,
                 snakehead::line_arg(mod_1));
         snakehead::shadow::root<4>(snk_roots_, s);
@@ -155,7 +161,9 @@ void snk_h_top()
                                                                                                                  std::variant<snakehead::Int,
                                                                                                                  std::monostate>{std::in_place_index<1>});
                     SNK_CHECK(49);
-                    std::variant<snakehead::Int, std::monostate> snk_u_1 = extract_tb_1[1]->lineno;
+                    ::snk::traceback::FrameSummary* item_1 = nullptr;
+                    SNK_REQUIRE(extract_tb_1.item(1, item_1), 49);
+                    std::variant<snakehead::Int, std::monostate> snk_u_1 = item_1->lineno;
                     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
                     snakehead::print(::snk::lines_of_operations::k, snk_u,
                                      ::snk::lines_of_operations::union_text_(snk_u_1));

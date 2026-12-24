@@ -106,20 +106,20 @@ f 86 91 24 __init__
 132 34 return "B"
 f 95 134 27 go
 149 40 def run() -> None:
-156 41 print(SHARED[0].go(), SHARED[0].go())
-f 150 166 40 run
-169 44 def main() -> None:
-175 45 y = Y(X(A(5)))
-186 46 print(y.go(), y.go())
-196 47 SHARED.append(y)
-197 48 t = Thread(target=run)
-205 49 t.start()
-207 50 t.join()
-210 51 e = y.x.e
-213 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 170 224 44 main
-227 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-234 37 SHARED: list[Y] = []
-237 55 main()
-f 228 239 1 <module>
-242 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+155 41 print(SHARED[0].go(), SHARED[0].go())
+f 150 174 40 run
+177 44 def main() -> None:
+183 45 y = Y(X(A(5)))
+194 46 print(y.go(), y.go())
+204 47 SHARED.append(y)
+205 48 t = Thread(target=run)
+213 49 t.start()
+215 50 t.join()
+218 51 e = y.x.e
+221 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 178 232 44 main
+235 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+242 37 SHARED: list[Y] = []
+245 55 main()
+f 236 247 1 <module>
+250 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

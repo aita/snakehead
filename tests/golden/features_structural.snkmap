@@ -48,32 +48,32 @@ f 243 255 70 double
 272 85 return "none"
 f 259 273 80 find
 276 88 def main() -> None:
-298 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-318 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-326 91 print([describe(s) for s in shapes])
-342 93 p = Point(1, 2)
-345 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-352 95 print(p._replace(y=9))
-354 96 seen = {p: "a"}
-357 97 print(seen[Point(1, 2)])
-360 99 m: Movie = {"title": "T"}
-363 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-368 101 m["year"] = 2020
-372 102 print(m, len(m), m["year"])
-386 103 o: Options = {"name": "n"}
-389 104 o["verbose"] = True
-392 105 print(o, "verbose" in o)
-395 106 del o["verbose"]
-399 107 print(o)
-403 108 print(m == {"title": "T", "year": 2020})
-407 110 print(speed("fast"), speed("slow"))
-414 111 print(double(4), double("ab"))
-434 112 print(find(1), find(-1, True), find(-1))
-459 114 v: Literal[1, 2] = 2
-461 115 if v == 1:
-462 116 print("one")
-464 117 elif v == 2:
-465 118 print("two")
-f 277 468 88 main
-471 121 main()
-f 472 479 1 <module>
+299 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+319 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+327 91 print([describe(s) for s in shapes])
+343 93 p = Point(1, 2)
+346 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+353 95 print(p._replace(y=9))
+355 96 seen = {p: "a"}
+359 97 print(seen[Point(1, 2)])
+368 99 m: Movie = {"title": "T"}
+371 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+376 101 m["year"] = 2020
+380 102 print(m, len(m), m["year"])
+394 103 o: Options = {"name": "n"}
+397 104 o["verbose"] = True
+400 105 print(o, "verbose" in o)
+403 106 del o["verbose"]
+407 107 print(o)
+411 108 print(m == {"title": "T", "year": 2020})
+415 110 print(speed("fast"), speed("slow"))
+422 111 print(double(4), double("ab"))
+442 112 print(find(1), find(-1, True), find(-1))
+467 114 v: Literal[1, 2] = 2
+469 115 if v == 1:
+470 116 print("one")
+472 117 elif v == 2:
+473 118 print("two")
+f 277 476 88 main
+479 121 main()
+f 480 487 1 <module>

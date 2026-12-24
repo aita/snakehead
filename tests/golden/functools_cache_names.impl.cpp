@@ -182,7 +182,10 @@ snakehead::Int snk_h_cached_h(snakehead::Int snk_h_how, snakehead::str x)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_names::snk_h_hits_h += 1;
         ::snk::functools_cache_names::snk_h_hits_h = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_names::snk_h_hits_h);
-        return ::snk::functools_cache_names::snk_h_cache_h[snk_h_key];
+        // L12: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_names::snk_h_cache_h.item(snk_h_key, item_1), 12);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -253,7 +256,10 @@ SNK_SMALL snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache
     static constexpr snakehead::Function fn_{"g", "functools_cache_names.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return cache[k];
+    // L22: return cache[k]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(cache.item(k, item_1), 22);
+    return item_1;
 }
 
 // L25: def local() -> int:

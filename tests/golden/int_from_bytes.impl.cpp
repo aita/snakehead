@@ -285,7 +285,9 @@ void main()
             }
         }
     }
-    snakehead::print(size, size + 1, snk_h_comp_34_31[-1]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_h_comp_34_31.item(-1, item_1), 34);
+    snakehead::print(size, size + 1, item_1);
     snakehead::shadow::root<31>(snk_roots_, size);
     snakehead::shadow::safe_point();
 }

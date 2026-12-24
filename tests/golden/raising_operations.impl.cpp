@@ -268,7 +268,10 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(fpow_2));
                 snakehead::shadow::safe_point();
             } else if (k == 33) {
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(xs[n]));
+                // L45: r = str(xs[n])
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(n, item_1), 45);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(item_1));
                 snakehead::shadow::safe_point();
             } else if (k == 34) {
                 // L46: r = str(xs[::z])
@@ -286,7 +289,10 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 SNK_CHECK(47);
                 snakehead::shadow::safe_point();
             } else if (k == 36) {
-                snakehead::shadow::root<5>(snk_roots_, r = s[n]);
+                // L48: r = s[n]
+                snakehead::str item_2{};
+                SNK_REQUIRE(s.item(n, item_2), 48);
+                snakehead::shadow::root<5>(snk_roots_, r = item_2);
             } else if (k == 37) {
                 // L49: r = str(ord(s))
                 snakehead::Int tmp_13 = snakehead::ord(s);
@@ -570,7 +576,10 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                         // L95: t = {1: n / 3}[1]
                         double truediv_4{};
                         SNK_REQUIRE(snakehead::truediv(n, 3, truediv_4), 95);
-                        t = snakehead::dict<snakehead::Int, double>{{1, truediv_4}}[1];
+                        double item_1{};
+                        SNK_REQUIRE((snakehead::dict<snakehead::Int, double>{{1, truediv_4}}.item(1, item_1)),
+                                    95);
+                        t = item_1;
                     } else if (k == 6) {
                         // L96: t = (n / 3, 2.0)[1]
                         double truediv_5{};

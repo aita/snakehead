@@ -260,28 +260,28 @@ file threads_reads_dicts.cppm threads_reads_dicts.py
 74 38 def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None:
 80 40 k = r.below(12)
 83 41 key = keys[r.below(len(keys))]
-94 42 if k < 4:
-95 43 d[key] = more[key]
-96 44 elif k == 4:
-97 45 if key in d:
-99 46 del d[key]
-107 47 elif k == 5:
-108 48 d.pop(key, more[key])
-111 49 elif k == 6:
-112 50 if len(d) > 0:
-113 51 d.popitem()
-117 52 elif k == 7:
-118 53 d.update(more)
-121 54 elif k == 8:
-122 55 d.setdefault(key, more[key])
-134 56 elif k == 9 and r.below(4) == 0:
-141 57 d.clear()
-143 58 elif k == 10:
-144 59 d |= more
-147 61 for other in keys[:20]:
-155 62 if other in d:
-157 63 d.pop(other)
-f 76 167 38 change
+96 42 if k < 4:
+98 43 d[key] = more[key]
+103 44 elif k == 4:
+104 45 if key in d:
+106 46 del d[key]
+114 47 elif k == 5:
+116 48 d.pop(key, more[key])
+125 49 elif k == 6:
+126 50 if len(d) > 0:
+127 51 d.popitem()
+131 52 elif k == 7:
+132 53 d.update(more)
+135 54 elif k == 8:
+137 55 d.setdefault(key, more[key])
+155 56 elif k == 9 and r.below(4) == 0:
+162 57 d.clear()
+164 58 elif k == 10:
+165 59 d |= more
+168 61 for other in keys[:20]:
+176 62 if other in d:
+178 63 d.pop(other)
+f 76 188 38 change
 file threads_reads_dicts.impl.cpp threads_reads_dicts.py
 0 150 main()
 24 8 def __init__(self, v: int) -> None:
@@ -367,41 +367,41 @@ f 144 549 70 write
 618 116 if n is not None and n.twice != 2 * n.v:
 619 117 bad.append("node")
 621 118 try:
-623 119 p, q = ALL.pairs[i]
-626 120 if p != i or q != 3 * i:
-627 121 bad.append("pair")
-629 122 f = ALL.floats[name]
-630 123 if f != i + 0.5:
-631 124 bad.append("float")
-633 125 if ALL.by_pair[(i, i + 1)] != 5 * i:
-635 126 bad.append("by pair")
-l 622 637
-639 128 if i < 60 and len(str(e)) == 0:
-640 129 bad.append("key")
-l 638 642
-643 118 try:
-644 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
-648 131 if i >= 60 and (there or BIG + i in ALL.big):
-649 132 bad.append("absent")
-651 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
-652 134 bad.append("length")
-f 553 655 98 read
-658 137 def main() -> None:
-663 138 bads: list[list[str]] = [[] for _ in range(3)]
-680 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-706 140 ts.append(Thread(target=write, args=(700,)))
-717 141 for t in ts:
-722 142 t.start()
-725 143 for t in ts:
-730 144 t.join()
-735 145 for bad in bads:
-740 146 print(len(bad), bad[:3])
-f 659 742 137 main
-745 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-753 24 BIG = 1 << 80
-756 25 ALL = Dicts()
-764 26 DONE = Event()
-f 746 767 1 <module>
-770 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-786 137 def main() -> None:
-791 150 main()
+625 119 p, q = ALL.pairs[i]
+631 120 if p != i or q != 3 * i:
+632 121 bad.append("pair")
+635 122 f = ALL.floats[name]
+639 123 if f != i + 0.5:
+640 124 bad.append("float")
+644 125 if ALL.by_pair[(i, i + 1)] != 5 * i:
+648 126 bad.append("by pair")
+l 622 650
+652 128 if i < 60 and len(str(e)) == 0:
+653 129 bad.append("key")
+l 651 655
+656 118 try:
+657 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
+661 131 if i >= 60 and (there or BIG + i in ALL.big):
+662 132 bad.append("absent")
+664 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
+665 134 bad.append("length")
+f 553 668 98 read
+671 137 def main() -> None:
+676 138 bads: list[list[str]] = [[] for _ in range(3)]
+693 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+719 140 ts.append(Thread(target=write, args=(700,)))
+730 141 for t in ts:
+735 142 t.start()
+738 143 for t in ts:
+743 144 t.join()
+748 145 for bad in bads:
+753 146 print(len(bad), bad[:3])
+f 672 755 137 main
+758 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+766 24 BIG = 1 << 80
+769 25 ALL = Dicts()
+777 26 DONE = Event()
+f 759 780 1 <module>
+783 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+799 137 def main() -> None:
+804 150 main()

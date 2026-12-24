@@ -105,8 +105,10 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<1>(t, xs.unchecked_asked(xs_own_1, i)));
+            // L33: t += xs[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item_proven(xs_own_1, i, item_1), 33);
+            snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
         }
     }
     const bool xs_own_2 = xs.unshared();
@@ -143,8 +145,14 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::root<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
-            xs.set_asked(xs_own_3, i_big_1, xs.unchecked_asked(xs_own_3, i_big_1.value()) + 1);
-            xs.set_asked(xs_own_3, i_big_1, xs.unchecked_asked(xs_own_3, i_big_1.value()) + 1);
+            // L37: xs[i] = xs[i] + 1
+            snakehead::Int item_2{};
+            SNK_REQUIRE(xs.item_proven(xs_own_3, i_big_1.value(), item_2), 37);
+            SNK_REQUIRE(xs.put(i_big_1, item_2 + 1, snakehead::Asked{xs_own_3}), 37);
+            // L38: xs[i] += 1
+            snakehead::Int item_3{};
+            SNK_REQUIRE(xs.item_proven(xs_own_3, i_big_1.value(), item_3), 38);
+            SNK_REQUIRE(xs.put(i_big_1, item_3 + 1, snakehead::Asked{xs_own_3}), 38);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -154,8 +162,14 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
             const std::int64_t i_end_2 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_2; i++) {
                 snakehead::shadow::safe_point();
-                xs.set_asked(xs_own_3, i, xs.unchecked_asked(xs_own_3, i) + 1);
-                xs.set_asked(xs_own_3, i, xs.unchecked_asked(xs_own_3, i) + 1);
+                // L37: xs[i] = xs[i] + 1
+                snakehead::Int item_4{};
+                SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_4), 37);
+                SNK_REQUIRE(xs.put(i, item_4 + 1, snakehead::Asked{xs_own_3}), 37);
+                // L38: xs[i] += 1
+                snakehead::Int item_5{};
+                SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_5), 38);
+                SNK_REQUIRE(xs.put(i, item_5 + 1, snakehead::Asked{xs_own_3}), 38);
             }
         }
     }
@@ -164,8 +178,12 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     while (snakehead::small(k) < xs.size_asked(xs_own_4)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   t = snakehead::own::add<3>(t, xs.at_asked(xs_own_4, k) * xs.at_asked(xs_own_4, -1)));
+        // L41: t += xs[k] * xs[-1]
+        snakehead::Int item_6{};
+        SNK_REQUIRE(xs.item_asked(xs_own_4, k, item_6), 41);
+        snakehead::Int item_7{};
+        SNK_REQUIRE(xs.item_asked(xs_own_4, -1, item_7), 41);
+        snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<3>(t, item_6 * item_7));
         k += 1;
     }
     return t;
@@ -189,7 +207,10 @@ snakehead::Int nested(snakehead::list<Cell*> cells)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            Cell* a = cells.unchecked_asked(cells_own_1, i);
+            // L50: a = cells[i]
+            Cell* item_1 = nullptr;
+            SNK_REQUIRE(cells.item_proven(cells_own_1, i, item_1), 50);
+            Cell* a = item_1;
             snakehead::shadow::root<2>(snk_roots_, a);
             for (std::int64_t j = i + 1; j < n; ) {
                 snakehead::shadow::safe_point();
@@ -197,7 +218,10 @@ snakehead::Int nested(snakehead::list<Cell*> cells)
                 const std::int64_t j_end_1 = snakehead::range_block_end(j, n, 1);
                 for (; j < j_end_1; j++) {
                     snakehead::shadow::safe_point();
-                    Cell* b = cells.unchecked_asked(cells_own_1, j);
+                    // L52: b = cells[j]
+                    Cell* item_2 = nullptr;
+                    SNK_REQUIRE(cells.item_proven(cells_own_1, j, item_2), 52);
+                    Cell* b = item_2;
                     snakehead::store(a, a->v,
                                      snakehead::stored<snakehead::Int>(a, snakehead::load(a->v) + 1));
                     snakehead::shadow::root<1>(snk_roots_,
@@ -245,7 +269,8 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, good);
     snakehead::shadow::root<2>(snk_roots_, bad);
@@ -274,7 +299,12 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                         SNK_SAFEPOINT(65);
                         const std::int64_t i_end_3 = snakehead::range_block_end(i, n, 1);
                         for (; i < i_end_3; i++) {
-                            if (xs.at_asked(xs_own_1, i) != 7) {
+                            // L66: if xs[i] != 7:
+                            //          bad += 1
+                            snakehead::Int item_1{};
+                            SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_1), 66);
+                            snakehead::shadow::root<7>(snk_roots_, item_1);
+                            if (item_1 != 7) {
                                 snakehead::shadow::root<2>(snk_roots_, bad += 1);
                                 snakehead::shadow::safe_point_big(bad);
                                 snakehead::shadow::root<2>(snk_roots_, bad);
@@ -298,7 +328,7 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                         const std::int64_t i_end_4 = snakehead::range_block_end(i, n, 1);
                         for (; i < i_end_4; i++) {
                             snakehead::shadow::safe_point();
-                            xs.set_asked(xs_own_1, i, 7);
+                            SNK_REQUIRE(xs.put(i, 7, snakehead::Asked{xs_own_1}), 73);
                         }
                     }
                 },
@@ -307,7 +337,7 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                 })));
             SNK_PASS
             for (snakehead::Int x : xs.each_asked(xs_own_1)) {
-                snakehead::shadow::root<7>(snk_roots_, x);
+                snakehead::shadow::root<8>(snk_roots_, x);
                 SNK_SAFEPOINT(76);
                 if (x != 7) {
                     snakehead::shadow::root<2>(snk_roots_, bad += 1);
@@ -334,7 +364,12 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                             SNK_SAFEPOINT(65);
                             const std::int64_t i_end_1 = snakehead::range_block_end(i, n, 1);
                             for (; i < i_end_1; i++) {
-                                if (xs.at_asked(xs_own_1, i) != 7) {
+                                // L66: if xs[i] != 7:
+                                //          bad += 1
+                                snakehead::Int item_2{};
+                                SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_2), 66);
+                                snakehead::shadow::root<9>(snk_roots_, item_2);
+                                if (item_2 != 7) {
                                     snakehead::shadow::root<2>(snk_roots_, bad += 1);
                                     snakehead::shadow::safe_point_big(bad);
                                     snakehead::shadow::root<2>(snk_roots_, bad);
@@ -358,7 +393,7 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                             const std::int64_t i_end_2 = snakehead::range_block_end(i, n, 1);
                             for (; i < i_end_2; i++) {
                                 snakehead::shadow::safe_point();
-                                xs.set_asked(xs_own_1, i, 7);
+                                SNK_REQUIRE(xs.put(i, 7, snakehead::Asked{xs_own_1}), 73);
                             }
                         }
                     },
@@ -367,7 +402,7 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                     })));
                 SNK_PASS
                 for (snakehead::Int x : xs.each_asked(xs_own_1)) {
-                    snakehead::shadow::root<7>(snk_roots_, x);
+                    snakehead::shadow::root<8>(snk_roots_, x);
                     SNK_SAFEPOINT(76);
                     if (x != 7) {
                         snakehead::shadow::root<2>(snk_roots_, bad += 1);
@@ -485,7 +520,12 @@ snakehead::Int shares_by_field(snakehead::list<snakehead::Int> own, ::snk::threa
             }
             snakehead::try_(
                 [&] {
-                    if (own[i_big_1] == 7) {
+                    SNK_FRAME(void);
+                    // L110: if own[i] == 7:
+                    //           good += 1
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(own.item(i_big_1, item_1), 110);
+                    if (item_1 == 7) {
                         good += 1;
                     }
                 },
@@ -510,7 +550,12 @@ snakehead::Int shares_by_field(snakehead::list<snakehead::Int> own, ::snk::threa
                 }
                 snakehead::try_(
                     [&] {
-                        if (own[i] == 7) {
+                        SNK_FRAME(void);
+                        // L110: if own[i] == 7:
+                        //           good += 1
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(own.item(i, item_2), 110);
+                        if (item_2 == 7) {
                             good += 1;
                         }
                     },
@@ -573,7 +618,12 @@ snakehead::Int shares_by_call(snakehead::list<snakehead::Int> own, ::snk::thread
             }
             snakehead::try_(
                 [&] {
-                    if (own[i_big_1] == 7) {
+                    SNK_FRAME(void);
+                    // L124: if own[i] == 7:
+                    //           good += 1
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(own.item(i_big_1, item_1), 124);
+                    if (item_1 == 7) {
                         good += 1;
                     }
                 },
@@ -598,7 +648,12 @@ snakehead::Int shares_by_call(snakehead::list<snakehead::Int> own, ::snk::thread
                 }
                 snakehead::try_(
                     [&] {
-                        if (own[i] == 7) {
+                        SNK_FRAME(void);
+                        // L124: if own[i] == 7:
+                        //           good += 1
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(own.item(i, item_2), 124);
+                        if (item_2 == 7) {
                             good += 1;
                         }
                     },
@@ -669,7 +724,12 @@ snakehead::Int shares_by_start(snakehead::list<snakehead::Int> own)
             }
             snakehead::try_(
                 [&] {
-                    if (own[i_big_1] == 7) {
+                    SNK_FRAME(void);
+                    // L140: if own[i] == 7:
+                    //           good += 1
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(own.item(i_big_1, item_1), 140);
+                    if (item_1 == 7) {
                         good += 1;
                     }
                 },
@@ -696,7 +756,12 @@ snakehead::Int shares_by_start(snakehead::list<snakehead::Int> own)
                 }
                 snakehead::try_(
                     [&] {
-                        if (own[i] == 7) {
+                        SNK_FRAME(void);
+                        // L140: if own[i] == 7:
+                        //           good += 1
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(own.item(i, item_2), 140);
+                        if (item_2 == 7) {
                             good += 1;
                         }
                     },
@@ -813,7 +878,12 @@ snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own)
             }
             snakehead::try_(
                 [&] {
-                    if (own[i_big_1] == 7) {
+                    SNK_FRAME(void);
+                    // L165: if own[i] == 7:
+                    //           good += 1
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(own.item(i_big_1, item_1), 165);
+                    if (item_1 == 7) {
                         good += 1;
                     }
                 },
@@ -836,7 +906,12 @@ snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own)
                 }
                 snakehead::try_(
                     [&] {
-                        if (own[i] == 7) {
+                        SNK_FRAME(void);
+                        // L165: if own[i] == 7:
+                        //           good += 1
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(own.item(i, item_2), 165);
+                        if (item_2 == 7) {
                             good += 1;
                         }
                     },
@@ -915,13 +990,16 @@ snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
             SNK_SAFEPOINT(176);
             d.set(i_big_1 % 50, d.get(i_big_1 % 50, 0, snakehead::Asked{d_own_1}) + i_big_1,
                   snakehead::Asked{d_own_1});
-            d.update(i_big_1 % 50, snakehead::aug_add{}, 1, snakehead::Asked{d_own_1});
+            SNK_REQUIRE(d.update(i_big_1 % 50, snakehead::aug_add{}, 1, snakehead::Asked{d_own_1}),
+                        178);
             names.set(snakehead::to_str(i_big_1 % 7),
                       names.get(snakehead::to_str(i_big_1 % 7), 0, snakehead::Asked{names_own_1}) + 1,
                       snakehead::Asked{names_own_1});
             if (d.contains(i_big_1 % 60, snakehead::Asked{d_own_1})) {
-                snakehead::shadow::root<4>(snk_roots_,
-                                           t = snakehead::own::add<3>(t, d.at_asked(snakehead::Asked{d_own_1}, i_big_1 % 60) % 5));
+                // L181: t += d[i % 60] % 5
+                snakehead::Int item_2{};
+                SNK_REQUIRE(d.item_asked(snakehead::Asked{d_own_1}, i_big_1 % 60, item_2), 181);
+                snakehead::shadow::root<4>(snk_roots_, t = snakehead::own::add<3>(t, item_2 % 5));
             }
             if (!d.contains(i_big_1 % 60, snakehead::Asked{d_own_1})) {
                 snakehead::shadow::root<4>(snk_roots_,
@@ -933,8 +1011,10 @@ snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
                                            t = snakehead::own::add<1>(t, snakehead::load(c->v)));
             }
             out_.append(i_big_1, snakehead::Asked{out_own_1});
-            out_.append(d.at_asked(snakehead::Asked{d_own_1}, i_big_1 % 50) % 3,
-                        snakehead::Asked{out_own_1});
+            // L188: out.append(d[i % 50] % 3)
+            snakehead::Int item_3{};
+            SNK_REQUIRE(d.item_asked(snakehead::Asked{d_own_1}, i_big_1 % 50, item_3), 188);
+            out_.append(item_3 % 3, snakehead::Asked{out_own_1});
             // L189: t += out.pop()
             snakehead::Int tmp_1 = out_.pop(snakehead::Asked{out_own_1});
             SNK_CHECK(189);
@@ -957,14 +1037,18 @@ snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
                 d.set(snakehead::Int(i) % 50,
                       d.get(snakehead::Int(i) % 50, 0, snakehead::Asked{d_own_1}) + i,
                       snakehead::Asked{d_own_1});
-                d.update(snakehead::Int(i) % 50, snakehead::aug_add{}, 1,
-                         snakehead::Asked{d_own_1});
+                SNK_REQUIRE(d.update(snakehead::Int(i) % 50, snakehead::aug_add{}, 1, snakehead::Asked{d_own_1}),
+                            178);
                 names.set(snakehead::to_str(snakehead::Int(i) % 7),
                           names.get(snakehead::to_str(snakehead::Int(i) % 7), 0, snakehead::Asked{names_own_1}) + 1,
                           snakehead::Asked{names_own_1});
                 if (d.contains(snakehead::Int(i) % 60, snakehead::Asked{d_own_1})) {
+                    // L181: t += d[i % 60] % 5
+                    snakehead::Int item_5{};
+                    SNK_REQUIRE(d.item_asked(snakehead::Asked{d_own_1}, snakehead::Int(i) % 60, item_5),
+                                181);
                     snakehead::shadow::root<4>(snk_roots_,
-                                               t = snakehead::own::add<3>(t, d.at_asked(snakehead::Asked{d_own_1}, snakehead::Int(i) % 60) % 5));
+                                               t = snakehead::own::add<3>(t, item_5 % 5));
                 }
                 if (!d.contains(snakehead::Int(i) % 60, snakehead::Asked{d_own_1})) {
                     snakehead::shadow::root<4>(snk_roots_,
@@ -976,8 +1060,11 @@ snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
                                                t = snakehead::own::add<1>(t, snakehead::load(c->v)));
                 }
                 out_.append(i, snakehead::Asked{out_own_1});
-                out_.append(d.at_asked(snakehead::Asked{d_own_1}, snakehead::Int(i) % 50) % 3,
-                            snakehead::Asked{out_own_1});
+                // L188: out.append(d[i % 50] % 3)
+                snakehead::Int item_6{};
+                SNK_REQUIRE(d.item_asked(snakehead::Asked{d_own_1}, snakehead::Int(i) % 50, item_6),
+                            188);
+                out_.append(item_6 % 3, snakehead::Asked{out_own_1});
                 // L189: t += out.pop()
                 snakehead::Int tmp_3 = out_.pop(snakehead::Asked{out_own_1});
                 SNK_CHECK(189);

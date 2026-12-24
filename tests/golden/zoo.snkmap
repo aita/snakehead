@@ -60,7 +60,7 @@ file inventory.cppm inventory.py
 198 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
 237 55 def pick[T](xs: list[T], i: int) -> T:
 243 56 return xs[i % len(xs)]
-f 238 246 55 pick
+f 238 248 55 pick
 file inventory.impl.cpp inventory.py
 37 30 def __init__(self, kind: Kind, count: int) -> None:
 42 31 self.kind = kind

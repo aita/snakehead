@@ -36,7 +36,10 @@ SNK_SMALL snakehead::Int Box::get(snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
-    return xs[i] + n;
+    // L27: return xs[i] + self.n
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 27);
+    return item_1 + n;
 }
 
 // L29: def twice(self, i: int) -> int:
@@ -445,7 +448,10 @@ void main()
                     snakehead::shadow::root<18>(snk_roots_, k);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(92);
-                    xs.append(xs[k + 5]);
+                    // L93: xs.append(xs[k + 5])
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(xs.item(k + 5, item_1), 93);
+                    xs.append(item_1);
                 }
             }
             snakehead::shadow::unroot<16>(snk_roots_);
@@ -536,7 +542,11 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            ::snk::std_traceback_frames::main_x = snakehead::stored_global<snakehead::Int>(snakehead::list<snakehead::Int>{1}[3]);
+            SNK_FRAME(void);
+            // L113: main_x = [1][3]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(snakehead::list<snakehead::Int>{1}.item(3, item_1), 113);
+            ::snk::std_traceback_frames::main_x = snakehead::stored_global<snakehead::Int>(item_1);
             ::snk::std_traceback_frames::snk_h_set_main_x = true;
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {

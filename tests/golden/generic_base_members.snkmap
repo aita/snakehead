@@ -44,11 +44,11 @@ f 242 253 64 __init__
 294 72 return old
 f 288 295 69 swap_in
 298 75 def first[T](cs: list[Box[T]]) -> T:
-303 76 return cs[0].item
-f 299 304 75 first
-307 79 def value_or[T](c: Box[T] | None, d: T) -> T:
-312 80 return c.item if c is not None else d
-f 308 313 79 value_or
+304 76 return cs[0].item
+f 299 307 75 first
+310 79 def value_or[T](c: Box[T] | None, d: T) -> T:
+315 80 return c.item if c is not None else d
+f 311 316 79 value_or
 file generic_base_members.impl.cpp generic_base_members.py
 21 30 def set(self, item: int) -> int:
 26 31 self.item = item

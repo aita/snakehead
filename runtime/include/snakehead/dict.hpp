@@ -954,6 +954,14 @@ template <class K>
     // the KeyError's args: (key,), the key itself (any.hpp; a key Any cannot box gives the text)
     fault_staged_args(FaultKind::KeyError, key_args(key));
 }
+// ... left pending
+template <class K>
+SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE void raise_key_of(const K& key)
+{
+    std::string message;
+    report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
+    raise_with_args(FaultKind::KeyError, message.data(), message.size(), key_args(key));
+}
 
 }  // namespace detail
 
@@ -1368,6 +1376,22 @@ class dict_values;
 template <class K, class V>
 class dict_items;
 
+// A dict or a view of one, walked by a loop that ends with the RuntimeError pending where the dict changed
+// meanwhile, and that tests for it after its end: for (auto k : snakehead::raising(d)).
+template <class Iterator>
+struct raising_iterator : Iterator {
+    raising_iterator() = default;
+    raising_iterator(Iterator it) : Iterator(std::move(it)) {}
+    SNAKEHEAD_INLINE bool operator!=(const Iterator&) { return Iterator::raised_or_found(this->step()); }
+};
+template <class R>
+struct raising {
+    R of;
+    explicit raising(R r) : of(std::move(r)) {}
+    auto begin() const { return raising_iterator<decltype(of.begin())>(of.begin()); }
+    auto end() const { return of.end(); }
+};
+
 // The operators of dict::update: each gives the value's own type.
 struct aug_add {
     template <class A, class B>
@@ -1486,6 +1510,28 @@ public:
         return o_->table.entries[static_cast<std::size_t>(at)].value;
     }
 
+    // ... and whether it found it: false with the KeyError pending, or what the key's __hash__ or __eq__
+    // raised (list::item)
+    SNAKEHEAD_INLINE bool item(const K& key, V& out) const { return item_asked({}, key, out); }
+    SNAKEHEAD_INLINE bool item_asked([[maybe_unused]] Asked asked, const K& key, V& out) const
+    {
+        if (!key_fits(key)) [[unlikely]]
+            return false;
+        if constexpr (atomic_operations) {
+            std::optional<V> v = read(key, asked);
+            if (!v) [[unlikely]]
+                return missing(key);
+            out = *std::move(v);
+            return true;
+        } else {
+            const std::int64_t at = o_->table.find(key);
+            if (at < 0) [[unlikely]]
+                return missing(key);
+            out = o_->table.entries[static_cast<std::size_t>(at)].value;
+            return true;
+        }
+    }
+
     // d[key] = value
     SNAKEHEAD_INLINE void set(const K& key, V value, [[maybe_unused]] Asked asked = {}) const
     {
@@ -1500,17 +1546,20 @@ public:
     // the value with x without user code and without an error: an int's, a float's, a str's.
     // What runs here is what may run under the dict's lock (SPEC.md 5.3 T7); any other
     // augmented assignment reads d[key] and stores back with set(), as CPython does.
+    // False: the key is not there, its KeyError pending (item()).
     template <class Op, class X>
-    SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked = {}) const
+    SNAKEHEAD_INLINE bool update(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked = {}) const
     {
         // (two lookups, as CPython makes: a __hash__ runs twice; with threads the one operation T7 promises)
         if constexpr (!detail::plain_key<K> && !atomic_operations) {
-            const V old = (*this)[key];
-            if (!failed())
-                set(key, op(old, x));
-            return;
+            V old = unfilled<V>();
+            if (!item(key, old))
+                return false;
+            set(key, op(old, x));
+            return !failed();
         }
-        check_lookup(key);
+        if (!key_fits(key)) [[unlikely]]
+            return false;
         if constexpr (atomic_operations) {
             bool found = false;
             o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
@@ -1521,15 +1570,16 @@ public:
                 o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
                 found = true;
             }, asked);
-            if (!found && !failed()) [[unlikely]]
-                detail::fault_key(key);
-            return;
+            if (!found) [[unlikely]]
+                return missing(key);
+            return true;
         }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
-            detail::fault_key(key);
+            return missing(key);
         V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
+        return true;
     }
     // d[key] = d.get(key, otherwise) + x in one lookup, for an int's, a float's or a str's + (as
     // update()'s operators)
@@ -1897,6 +1947,25 @@ public:
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
+        // One step in two parts (also for an iterator that keeps this one and puts it back between them):
+        // what the test finds, and the error it is told by, as a fault or left pending (raising() below).
+        enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
+        static SNAKEHEAD_INLINE bool told(Step s)
+        {
+            if (s >= Step::size_changed) [[unlikely]]
+                fault(FaultKind::RuntimeError, change_text(s));
+            return s == Step::found;
+        }
+        static SNAKEHEAD_INLINE bool raised_or_found(Step s)
+        {
+            if (s >= Step::size_changed) [[unlikely]]
+                raise_kind(FaultKind::RuntimeError, change_text(s));
+            return s == Step::found;
+        }
+        static const char* change_text(Step s)
+        {
+            return s == Step::size_changed ? "dictionary changed size during iteration" : "dictionary keys changed during iteration";
+        }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         iterator(DictObject<K, V>* o) : o_(o)
         {
@@ -1905,21 +1974,7 @@ public:
             used_ = left_ = o->table.used;
         }
         // The test and the read are one operation (T7): what the test found is what *it gives.
-        SNAKEHEAD_INLINE bool operator!=(const iterator&)
-        {
-            return told(step());
-        }
-        // The same in two parts, for an iterator that keeps this one and puts it back between them: what
-        // the test finds, and the error it is told by.
-        enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
-        static bool told(Step s)
-        {
-            if (s == Step::size_changed) [[unlikely]]
-                fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
-            if (s == Step::keys_changed) [[unlikely]]
-                fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
-            return s == Step::found;
-        }
+        SNAKEHEAD_INLINE bool operator!=(const iterator&) { return told(step()); }
         using value_type = std::decay_t<decltype(Project{}(std::declval<typename detail::DictTable<K, V>::Entry&>()))>;
         value_type operator*() const { return *std::launder(reinterpret_cast<const value_type*>(at_)); }
         iterator& operator++()
@@ -1962,24 +2017,22 @@ public:
         bool filled_ = false;
 #else
         iterator(DictObject<K, V>* o) : o_(o), i_(o->table.front), used_(o->table.used), left_(o->table.used) {}
-        SNAKEHEAD_INLINE bool operator!=(const iterator&)
+        SNAKEHEAD_INLINE bool operator!=(const iterator&) { return told(step()); }
+        SNAKEHEAD_INLINE Step step()
         {
             const auto& table = o_->table;
-            if (table.used != used_) [[unlikely]] {
-                if (left_ < 0)   // ended by "keys changed", as CPython's (di_dict = NULL)
-                    return false;
-                fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
-            }
+            if (table.used != used_) [[unlikely]]
+                return left_ < 0 ? Step::ended : Step::size_changed;   // (ended by "keys changed", as CPython's: di_dict = NULL)
             while (i_ < table.entries.size() && !table.entries[i_].live)
                 ++i_;
             if (i_ >= table.entries.size())
-                return false;
+                return Step::ended;
             if (left_ == 0) [[unlikely]] {
                 left_ = -1;   // ended: a later step stops
                 i_ = static_cast<std::size_t>(-1);
-                fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
+                return Step::keys_changed;
             }
-            return true;
+            return Step::found;
         }
         decltype(auto) operator*() const { return Project{}(o_->table.entries[i_]); }
         iterator& operator++()
@@ -2049,6 +2102,21 @@ private:
             return raised();
     }
     // The operations of a program with threads, each under the dict's lock (detail::Table::locked).
+    // Whether key may be looked up: a nan may not, its ValueError pending (check_lookup)
+    static SNAKEHEAD_INLINE bool key_fits(const K& key)
+    {
+        if (!detail::holds_nan(key)) [[likely]]
+            return true;
+        raise_kind(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
+        return false;
+    }
+    // key was not found: the KeyError, where its __hash__ or __eq__ left no exception
+    SNAKEHEAD_COLD SNAKEHEAD_NOINLINE static bool missing(const K& key)
+    {
+        if (!failed())
+            detail::raise_key_of(key);
+        return false;
+    }
     SNAKEHEAD_INLINE std::optional<V> read(const K& key, Asked asked) const
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -3394,6 +3462,16 @@ SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, M m)
     if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
     return d[Int(static_cast<std::int64_t>(m))];
+}
+template <class K, class V, class M>
+SNAKEHEAD_INLINE bool item_u64(const dict<K, V>& d, M m, V& out)   // (dict::item)
+{
+    if (!detail::int_holds(m)) [[unlikely]] {
+        const std::string text = std::to_string(m);
+    raise_with_args(FaultKind::KeyError, text.data(), text.size(), key_args(str(std::string_view(text))));
+        return false;
+    }
+    return d.item(Int(static_cast<std::int64_t>(m)), out);
 }
 // d[m] = v of a key read as a u64 that d[m] found (an augmented assignment's store)
 template <class K, class V, class M>

@@ -171,7 +171,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Vec>, snakehead::stack<Vec>,
               snakehead::stack<Shape>, snakehead::stack<Circle>, snakehead::stack<Vec>, Vec*, Vec*,
-              Shape*, snakehead::list<snakehead::Int>, Vec*, snakehead::Int);
+              Shape*, snakehead::list<snakehead::Int>, Vec*);
     snakehead::stack<Vec> vec_obj;
     snakehead::shadow::root<0>(snk_roots_, vec_obj);
     snakehead::stack<Vec> vec_obj_1;
@@ -257,11 +257,12 @@ void main()
     snakehead::shadow::safe_point();
     // L75: print(xs[int(w.y)])
     snakehead::Int tmp_1 = snakehead::to_int(w->y);
-    snakehead::shadow::root<10>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(75);
-    snakehead::print(xs[tmp_1]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(tmp_1, item_1), 75);
     snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
 }
 

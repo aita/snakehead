@@ -48,30 +48,30 @@ f 173 179 47 __hash__
 217 57 BOX.armed = True
 219 58 d[Key(40, "new")] = 7
 223 59 print(len(d), d[Key(40, "new")])
-230 60 e = CLEAR.d
-232 61 for i in range(5):
-239 62 e[Key2(i)] = i
-244 63 CLEAR.armed = True
-246 64 print(e.get(Key2(4), -1), len(e))
-255 65 for i in range(5):
-262 66 e[Key2(i)] = i
-267 67 CLEAR.armed = True
-269 68 e[Key2(3)] = 9
-273 69 print(len(e), [k.n for k in e])
-f 183 289 51 main
-292 76 def signs(s: set[float]) -> list[float]:
-299 77 return sorted(s)
-f 293 300 76 signs
-303 9 BOX = Box()
-321 34 CLEAR = Clear()
-328 72 main()
-330 80 a = {0.0, 1.0}
-332 81 b = {-0.0, 1.0}
-334 82 c = {-0.0}
-336 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-380 84 a &= c
-384 85 print(signs(a))
-389 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-401 87 print(sorted(f))
-f 304 403 1 <module>
-406 9 BOX = Box()
+236 60 e = CLEAR.d
+238 61 for i in range(5):
+245 62 e[Key2(i)] = i
+250 63 CLEAR.armed = True
+252 64 print(e.get(Key2(4), -1), len(e))
+261 65 for i in range(5):
+268 66 e[Key2(i)] = i
+273 67 CLEAR.armed = True
+275 68 e[Key2(3)] = 9
+279 69 print(len(e), [k.n for k in e])
+f 183 295 51 main
+298 76 def signs(s: set[float]) -> list[float]:
+305 77 return sorted(s)
+f 299 306 76 signs
+309 9 BOX = Box()
+327 34 CLEAR = Clear()
+334 72 main()
+336 80 a = {0.0, 1.0}
+338 81 b = {-0.0, 1.0}
+340 82 c = {-0.0}
+342 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+386 84 a &= c
+390 85 print(signs(a))
+395 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+407 87 print(sorted(f))
+f 310 409 1 <module>
+412 9 BOX = Box()

@@ -163,7 +163,6 @@ std::variant<snakehead::Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::v
     if (other.index() == 1) {
         // L46: return us // (other.days * 86400 + other.seconds)
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<5>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::own::floordiv<2>(us, snakehead::own::add<1>((*std::get_if<1>(&other))->days * 86400, (*std::get_if<1>(&other))->seconds), floordiv_1),
                     46);
         snakehead::shadow::root<5>(snk_roots_, floordiv_1);
@@ -173,7 +172,6 @@ std::variant<snakehead::Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::v
     }
     // L47: return timedelta(0, us // other)
     snakehead::Int floordiv_2{};
-    snakehead::shadow::root<6>(snk_roots_, floordiv_2);
     SNK_REQUIRE(snakehead::floordiv(us, *std::get_if<0>(&other), floordiv_2), 47);
     snakehead::shadow::root<6>(snk_roots_, floordiv_2);
     snakehead::shadow::root<1>(snk_roots_, other);

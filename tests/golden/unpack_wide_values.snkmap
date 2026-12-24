@@ -31,18 +31,19 @@ f 92 103 47 nested
 219 65 print(k, m.n, n.a, o.n)
 224 66 q = {1: (Node(9), Pair(NINE, FOUR))}
 230 67 for r, (s, t) in q.items():
-244 68 u = Node(r)
-247 69 print(r, s.n, t.p.b, u.n)
-253 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
-265 71 z = Node(2)
-269 72 print(v.n, w.a, x.b, y, z.n)
-273 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
-294 74 whole = (Node(3), NINE)
-298 75 held = Node(4)
-302 76 print(whole[0].n, whole[1].b, held.n)
-f 107 307 51 main
-310 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
-316 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
-317 79 main()
-f 311 320 1 <module>
-323 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+245 68 u = Node(r)
+248 69 print(r, s.n, t.p.b, u.n)
+253 67 for r, (s, t) in q.items():
+255 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
+267 71 z = Node(2)
+271 72 print(v.n, w.a, x.b, y, z.n)
+275 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
+296 74 whole = (Node(3), NINE)
+300 75 held = Node(4)
+304 76 print(whole[0].n, whole[1].b, held.n)
+f 107 309 51 main
+312 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+318 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
+319 79 main()
+f 313 322 1 <module>
+325 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)

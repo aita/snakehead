@@ -178,8 +178,10 @@ void main()
     snakehead::shadow::safe_point();
     // L33: print(len(zs), zs[0] is None)
     snakehead::Int snk_u_5 = snakehead::len(zs);
-    bool snk_u_6 = zs[0] == nullptr;
+    K* item_1 = nullptr;
+    SNK_REQUIRE(zs.item(0, item_1), 33);
     snakehead::shadow::unroot<12>(snk_roots_);
+    bool snk_u_6 = item_1 == nullptr;
     snakehead::print(snk_u_5, snk_u_6);
     snakehead::shadow::safe_point();
 }

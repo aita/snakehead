@@ -1201,7 +1201,9 @@ void main()
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(next(ts[0]), next(ts[0]), [x for x in ts[1]], next(ts[0]), [x for x in ts[2]])
-    snakehead::Int tmp_5 = snakehead::next_or_stop(ts[0]);
+    snakehead::Iterator<snakehead::Int>* item_1 = nullptr;
+    SNK_REQUIRE(ts.item(0, item_1), 44);
+    snakehead::Int tmp_5 = snakehead::next_or_stop(item_1);
     snakehead::shadow::root<96>(snk_roots_, tmp_5);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
@@ -1214,7 +1216,9 @@ void main()
     snakehead::Int snk_h_v_x_44_36;
     snakehead::shadow::root<99>(snk_roots_, snk_h_v_x_44_36);
     // L44: [x for x in ts[1]], next(ts[0]), [x for x in ts[2]])
-    snakehead::Iterator<snakehead::Int>* generator_12 = ts[1];
+    snakehead::Iterator<snakehead::Int>* item_2 = nullptr;
+    SNK_REQUIRE(ts.item(1, item_2), 44);
+    snakehead::Iterator<snakehead::Int>* generator_12 = item_2;
     snakehead::shadow::root<100>(snk_roots_, generator_12);
     snakehead::try_(
         [&] {
@@ -1243,9 +1247,11 @@ void main()
     snakehead::Int snk_h_v_x_44_69;
     snakehead::shadow::root<103>(snk_roots_, snk_h_v_x_44_69);
     // L44: [x for x in ts[2]])
-    snakehead::Iterator<snakehead::Int>* generator_13 = ts[2];
-    snakehead::shadow::root<104>(snk_roots_, generator_13);
+    snakehead::Iterator<snakehead::Int>* item_3 = nullptr;
+    SNK_REQUIRE(ts.item(2, item_3), 44);
     snakehead::shadow::unroot<95>(snk_roots_);
+    snakehead::Iterator<snakehead::Int>* generator_13 = item_3;
+    snakehead::shadow::root<104>(snk_roots_, generator_13);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1592,9 +1598,11 @@ void main()
     snakehead::shadow::unroot<146>(snk_roots_);
     snakehead::shadow::unroot<145>(snk_roots_);
     SNK_CHECK(54);
-    snakehead::Int snk_u_2 = std::get<0>(snk_h_comp_54_57[0]);
-    snakehead::shadow::root<147>(snk_roots_, snk_u_2);
+    std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> item_4{};
+    SNK_REQUIRE(snk_h_comp_54_57.item(0, item_4), 54);
     snakehead::shadow::unroot<144>(snk_roots_);
+    snakehead::Int snk_u_2 = std::get<0>(item_4);
+    snakehead::shadow::root<147>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_54_84;
     snakehead::shadow::root<148>(snk_roots_, snk_h_comp_54_84);

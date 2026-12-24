@@ -118,18 +118,18 @@ f 1251 1313 116 errors
 1317 132 def derived() -> None:
 1322 134 c = Controls()
 1323 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
-1348 136 for more in (0, 20):
-1356 137 combos += [Combo(["up"]) for _ in range(more)]
-1409 138 best = c.longest(*combos)
-1415 139 print(best is combos[1], best.text() if best is not None else "none")
-1434 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
-1450 141 print(best.text() if best is not None else "none")
-f 1318 1473 132 derived
-1476 144 def main() -> None:
-1481 145 buttons()
-1484 146 constructors()
-1486 147 numbers()
-1488 148 derived()
-1490 149 spreads()
-1492 150 errors()
-f 1477 1494 144 main
+1349 136 for more in (0, 20):
+1357 137 combos += [Combo(["up"]) for _ in range(more)]
+1410 138 best = c.longest(*combos)
+1416 139 print(best is combos[1], best.text() if best is not None else "none")
+1439 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+1463 141 print(best.text() if best is not None else "none")
+f 1318 1488 132 derived
+1491 144 def main() -> None:
+1496 145 buttons()
+1499 146 constructors()
+1501 147 numbers()
+1503 148 derived()
+1505 149 spreads()
+1507 150 errors()
+f 1492 1509 144 main

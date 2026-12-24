@@ -153,7 +153,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::reflect::FieldInfo*>, snakehead::reflect::FieldInfo*);
+              const snakehead::Descriptor*, snakehead::list<snakehead::reflect::FieldInfo*>,
+              snakehead::reflect::FieldInfo*);
     {
         auto&& snk_held_2 = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"x", &snakehead::float_type},
                                                                                           {"y", &snakehead::float_type},
@@ -186,17 +187,22 @@ void main()
     snakehead::print(snakehead::dict<snakehead::str,
                      const snakehead::Descriptor*>{{"a", &snakehead::int_type}, {"b", &snakehead::StrObject::descriptor}, {"c", &snakehead::float_type}});
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::dict<snakehead::str,
-                     const snakehead::Descriptor*>{{"name", &snakehead::StrObject::descriptor}, {"sides", &snakehead::int_type}}["name"] == &snakehead::StrObject::descriptor);
+    // L56: print(get_type_hints(Shape)["name"] is str)
+    const snakehead::Descriptor* item_1 = nullptr;
+    SNK_REQUIRE((snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"name", &snakehead::StrObject::descriptor}, {"sides", &snakehead::int_type}}.item("name", item_1)),
+                56);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::print(item_1 == &snakehead::StrObject::descriptor);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L57: for f in reflect.fields(Point):
     //          print(f.name, f.cls)
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields_of(&Point::descriptor);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     for (snakehead::reflect::FieldInfo* f : tmp_1) {
-        snakehead::shadow::root<3>(snk_roots_, f);
+        snakehead::shadow::root<4>(snk_roots_, f);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         snakehead::print(f->name, f->cls);

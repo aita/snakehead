@@ -413,7 +413,10 @@ void main()
     snakehead::list<snakehead::Int> snk_h_object68_4 = noisy_1->xs;
     snakehead::shadow::root<16>(snk_roots_, snk_h_object68_4);
     std::int64_t snk_h_key68_22 = snakehead::len(h->xs).value() - 1;
-    snakehead::Int snk_h_aug_item68_4 = snk_h_object68_4[snk_h_key68_22];
+    // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_h_object68_4.item(snk_h_key68_22, item_1), 68);
+    snakehead::Int snk_h_aug_item68_4 = item_1;
     snakehead::shadow::root<17>(snk_roots_, snk_h_aug_item68_4);
     // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
     More* more_3 = snakehead::init(more_obj_2.make(), 6);
@@ -484,7 +487,10 @@ void main()
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> grid = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{1}},
                                                                                                                                              {"b", snakehead::list<snakehead::Int>{2}}};
     snakehead::shadow::root<27>(snk_roots_, grid);
-    snakehead::list<snakehead::Int> snk_h_aug_item81_4 = grid["a"];
+    // L81: grid["a"] += Tail([9])
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(grid.item("a", item_2), 81);
+    snakehead::list<snakehead::Int> snk_h_aug_item81_4 = item_2;
     snakehead::shadow::root<28>(snk_roots_, snk_h_aug_item81_4);
     // L81: grid["a"] += Tail([9])
     Tail* tail_3 = snakehead::init(tail_obj_2.make(), snakehead::list<snakehead::Int>{9});

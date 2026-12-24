@@ -87,16 +87,16 @@ f 365 386 89 held
 615 101 try:
 618 102 d: dict[K, int] = {}
 621 103 print(d[K(4)])
-l 616 628
-631 105 print(e2, repr(e2))
-l 629 643
-644 101 try:
-645 106 for n in range(1, 3):
-651 107 for how in range(5):
-658 108 print(n, how, bad(n, how))
-667 109 print([b.n for b in KEPT])
-f 390 683 93 main
-686 58 KEPT: list[Bad] = []
-693 112 main()
-f 687 695 1 <module>
-698 58 KEPT: list[Bad] = []
+l 616 631
+634 105 print(e2, repr(e2))
+l 632 646
+647 101 try:
+648 106 for n in range(1, 3):
+654 107 for how in range(5):
+661 108 print(n, how, bad(n, how))
+670 109 print([b.n for b in KEPT])
+f 390 686 93 main
+689 58 KEPT: list[Bad] = []
+696 112 main()
+f 690 698 1 <module>
+701 58 KEPT: list[Bad] = []

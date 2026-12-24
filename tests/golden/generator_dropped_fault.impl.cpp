@@ -29,7 +29,13 @@ bool indexing::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L11: yield xs[0]
-        out = xs[0];
+        item_1 = snakehead::Int{};
+        if (!xs.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 11);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -49,7 +55,13 @@ void indexing::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"indexing",
                                                               "generator_dropped_fault.py", 9};
     snakehead::print("indexing finally");
-    snakehead::print(xs[3]);
+    // L14: print(xs[3])
+    snakehead::Int item_2{};
+    if (!xs.item(3, item_2)) {
+        snakehead::tb_here(&fn_, 14);
+        return;
+    }
+    snakehead::print(item_2);
     snakehead::print("never");
 }
 
@@ -130,6 +142,7 @@ void indexing::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

@@ -62,7 +62,10 @@ SNK_SMALL snakehead::str Lexer::next()
         return "";
     }
     i += 1;
-    return s[i - 1];
+    // L45: return self.s[self.i - 1]
+    snakehead::str item_1{};
+    SNK_REQUIRE(s.item(i - 1, item_1), 45);
+    return item_1;
 }
 
 // L47: def all(self) -> list[str]:
@@ -202,7 +205,10 @@ snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::safe_point();
     if (and_1) {
-        snakehead::shadow::root<3>(snk_roots_, w = d[k]);
+        // L24: w := d[k]) > 3:
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item(k, item_1), 24);
+        snakehead::shadow::root<3>(snk_roots_, w = item_1);
         and_1 = w > 3;
     }
     if (and_1) {

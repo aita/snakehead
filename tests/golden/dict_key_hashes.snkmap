@@ -29,40 +29,40 @@ f 95 102 30 counts
 105 36 def main() -> None:
 110 37 d: dict[Key, int] = {}
 111 38 keys = [Key(i) for i in range(20)]
-137 39 for i in range(20):
-139 40 d[keys[i]] = i
-141 41 counts("inserted")
-144 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
-157 43 counts("looked up")
-160 44 d[keys[2]] += 1
-162 45 counts("aug")
-164 46 del d[keys[5]]
-167 47 counts("del")
-170 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
-185 49 counts("pop, setdefault")
-187 50 c = d.copy()
-191 51 counts("copy")
-193 52 print(len(c))
-196 53 s = set(keys)
-202 54 counts("set")
-205 55 t = s | {Key(50)}
-212 56 counts("union")
-215 57 print(len(t), len(s & t), len(t - s))
-230 58 counts("ops")
-232 60 LOG.hashes = 0
-233 61 LOG.fail_at = 7
-234 62 f: dict[Key, int] = {}
-236 63 for i in range(12):
-242 64 try:
-246 65 f[Key(i)] = i
-l 243 249
-251 67 print(i, err)
-l 250 252
-253 64 try:
-256 68 LOG.fail_at = -1
-259 69 print(len(f), [q.n for q in f])
-f 106 275 36 main
-278 12 LOG = Log()
-288 72 main()
-f 279 291 1 <module>
-294 12 LOG = Log()
+138 39 for i in range(20):
+141 40 d[keys[i]] = i
+145 41 counts("inserted")
+148 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
+167 43 counts("looked up")
+170 44 d[keys[2]] += 1
+180 45 counts("aug")
+183 46 del d[keys[5]]
+188 47 counts("del")
+191 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
+212 49 counts("pop, setdefault")
+214 50 c = d.copy()
+218 51 counts("copy")
+220 52 print(len(c))
+223 53 s = set(keys)
+229 54 counts("set")
+232 55 t = s | {Key(50)}
+239 56 counts("union")
+242 57 print(len(t), len(s & t), len(t - s))
+257 58 counts("ops")
+259 60 LOG.hashes = 0
+260 61 LOG.fail_at = 7
+261 62 f: dict[Key, int] = {}
+263 63 for i in range(12):
+269 64 try:
+273 65 f[Key(i)] = i
+l 270 276
+278 67 print(i, err)
+l 277 279
+280 64 try:
+283 68 LOG.fail_at = -1
+286 69 print(len(f), [q.n for q in f])
+f 106 302 36 main
+305 12 LOG = Log()
+315 72 main()
+f 306 318 1 <module>
+321 12 LOG = Log()

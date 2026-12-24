@@ -509,13 +509,15 @@ void snk_h_top()
     bool snk_u_18 = snakehead::py_contains(::snk::list_of_containers::uk,
                                            ::snk::list_of_containers::uk.unchecked(0));
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_17 = snakehead::py_index(::snk::list_of_containers::uk,
-                                                ::snk::list_of_containers::uk[2]);
+    std::variant<K*, snakehead::Int> item_1{};
+    SNK_REQUIRE(::snk::list_of_containers::uk.item(2, item_1), 95);
+    snakehead::Int tmp_17 = snakehead::py_index(::snk::list_of_containers::uk, item_1);
     snakehead::shadow::root<24>(snk_roots_, tmp_17);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_19 = snakehead::py_count(::snk::list_of_containers::uk,
-                                                  ::snk::list_of_containers::uk[1]);
+    std::variant<K*, snakehead::Int> item_2{};
+    SNK_REQUIRE(::snk::list_of_containers::uk.item(1, item_2), 95);
+    snakehead::Int snk_u_19 = snakehead::py_count(::snk::list_of_containers::uk, item_2);
     snakehead::shadow::root<25>(snk_roots_, snk_u_19);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_18, tmp_17, snk_u_19);

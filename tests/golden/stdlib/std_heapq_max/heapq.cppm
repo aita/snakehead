@@ -110,7 +110,10 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(heap) != 0 && item < heap.unchecked(0)) {
-        T returnitem = heap[0];
+        // L272: returnitem = heap[0]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(heap.item(0, item_1), 272);
+        T returnitem = item_1;
         snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set_unchecked(0, item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
@@ -155,18 +158,25 @@ namespace snk::heapq {
 template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int startpos,
                                       snakehead::Int pos)
 {
-    T newitem = heap[pos];
+    SNK_LIB_FRAME(void);
+    // L319: newitem = heap[pos]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 319);
+    T newitem = item_1;
     while (pos > startpos) {
         std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
-        T parent = heap[parentpos];
+        // L322: parent = heap[parentpos]
+        T item_2 = snakehead::unfilled<T>();
+        SNK_REQUIRE(heap.item(parentpos, item_2), 322);
+        T parent = item_2;
         if (parent < newitem) {
-            heap.set(pos, parent);
+            SNK_REQUIRE(heap.put(pos, parent), 324);
             pos = snakehead::small(parentpos);
             continue;
         }
         break;
     }
-    heap.set(pos, newitem);
+    SNK_REQUIRE(heap.put(pos, newitem), 328);
 }
 
 // L331: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
@@ -175,18 +185,34 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
     SNK_LIB_FRAME(void);
     std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
-    T newitem = heap[pos];
+    // L334: newitem = heap[pos]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 334);
+    T newitem = item_1;
     snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
-        if (rightpos < snakehead::small(endpos) && !(heap[rightpos] < heap[childpos])) {
+        // L338: if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+        //           childpos = rightpos
+        bool and_1 = rightpos < snakehead::small(endpos);
+        if (and_1) {
+            T item_2 = snakehead::unfilled<T>();
+            SNK_REQUIRE(heap.item(rightpos, item_2), 338);
+            T item_3 = snakehead::unfilled<T>();
+            SNK_REQUIRE(heap.item(childpos, item_3), 338);
+            and_1 = !(item_2 < item_3);
+        }
+        if (and_1) {
             childpos = rightpos;
         }
-        heap.set(pos, heap[childpos]);
+        // L340: heap[pos] = heap[childpos]
+        T item_4 = snakehead::unfilled<T>();
+        SNK_REQUIRE(heap.item(childpos, item_4), 340);
+        SNK_REQUIRE(heap.put(pos, item_4), 340);
         pos = childpos;
         childpos = snakehead::small(2 * pos.value() + 1);
     }
-    heap.set(pos, newitem);
+    SNK_REQUIRE(heap.put(pos, newitem), 343);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
     SNK_CHECK(344);
 }

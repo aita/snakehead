@@ -505,7 +505,9 @@ void removed_between_reads()
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
-    snakehead::Int tmp_1 = xs[-1]->v;
+    Item* item_1 = nullptr;
+    SNK_REQUIRE(xs.item(-1, item_1), 65);
+    snakehead::Int tmp_1 = item_1->v;
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::Int drop_2 = ::snk::hunted::drop(xs,
                                                 snakehead::init_rooted(snakehead::make<Item>(), 4));
@@ -513,7 +515,9 @@ void removed_between_reads()
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::own::add<2>(tmp_1, drop_2 * 100);
-    snakehead::Int tmp_3 = xs[-1]->v * 10000;
+    Item* item_2 = nullptr;
+    SNK_REQUIRE(xs.item(-1, item_2), 65);
+    snakehead::Int tmp_3 = item_2->v * 10000;
     snakehead::Int t = snakehead::own::add<3>(tmp_2, tmp_3);
     snakehead::shadow::root<5>(snk_roots_, t);
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
@@ -685,7 +689,9 @@ void flag_updates()
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
-    target_1.set(1, target_1[1] ^ (Perm::W | Perm::X));
+    Perm item_1{};
+    SNK_REQUIRE(target_1.item(1, item_1), 115);
+    SNK_REQUIRE(target_1.put(1, item_1 ^ (Perm::W | Perm::X)), 115);
     Bits g = Bits::ONE;
     snakehead::shadow::root<3>(snk_roots_, g);
     snakehead::shadow::root<3>(snk_roots_, g = g | Bits::TWO);
@@ -1061,7 +1067,10 @@ void self_holding_dataclass()
     snakehead::shadow::root<3>(snk_roots_, b);
     SNK_CHECK(237);
     bool snk_h_print_arg1_237_4 = eq_1;
-    bool snk_h_print_arg2_237_4 = snakehead::py_contains(b->kids, a->kids[1]);
+    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+    Twig* item_1 = nullptr;
+    SNK_REQUIRE(a->kids.item(1, item_1), 237);
+    bool snk_h_print_arg2_237_4 = snakehead::py_contains(b->kids, item_1);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg3_237_4 = snakehead::py_count(b->kids,
                                                                 snakehead::init_rooted(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()));
@@ -1072,7 +1081,12 @@ void self_holding_dataclass()
                      snk_h_print_arg3_237_4);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_237_4);
     snakehead::shadow::safe_point();
-    b->kids[1]->kids[0]->v = 4;
+    // L238: b.kids[1].kids[0].v = 4
+    Twig* item_2 = nullptr;
+    SNK_REQUIRE(b->kids.item(1, item_2), 238);
+    Twig* item_3 = nullptr;
+    SNK_REQUIRE(item_2->kids.item(0, item_3), 238);
+    item_3->v = 4;
     // L239: print(a == b, a != b)
     bool eq_2 = a->eq_(b);
     snakehead::shadow::root<3>(snk_roots_, b);
@@ -1275,19 +1289,26 @@ SNK_SMALL void negative_literal_index()
     snakehead::shadow::root<0>(snk_roots_, triangle_1);
     SNK_CHECK(277);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_u = triangle_1[-1];
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_1.item(-1, item_1), 277);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(60);
     SNK_CHECK(277);
-    snakehead::Int snk_u_1 = triangle_2[-1][30];
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_2.item(-1, item_2), 277);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(item_2.item(30, item_3), 277);
+    snakehead::shadow::root<2>(snk_roots_, item_3);
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(3);
     SNK_CHECK(277);
-    snakehead::Int snk_u_2 = triangle_3[-2][-1];
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_3.item(-2, item_4), 277);
+    snakehead::Int item_5{};
+    SNK_REQUIRE(item_4.item(-1, item_5), 277);
+    snakehead::print(item_1, item_3, item_5);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::shadow::root<2>(snk_roots_, item_3);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
@@ -1305,19 +1326,26 @@ SNK_SMALL void constant_indexes()
     snakehead::shadow::root<0>(snk_roots_, triangle_1);
     SNK_CHECK(282);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_u = triangle_1[1 + 1];
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_1.item(1 + 1, item_1), 282);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(5);
     SNK_CHECK(282);
-    snakehead::Int snk_u_1 = triangle_2[0 - 1][2 * 2 - 5];
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_2.item(0 - 1, item_2), 282);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(item_2.item(2 * 2 - 5, item_3), 282);
+    snakehead::shadow::root<2>(snk_roots_, item_3);
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(4);
     SNK_CHECK(282);
-    snakehead::Int snk_u_2 = triangle_3[3][-1];
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(triangle_3.item(3, item_4), 282);
+    snakehead::Int item_5{};
+    SNK_REQUIRE(item_4.item(-1, item_5), 282);
+    snakehead::print(item_1, item_3, item_5);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::shadow::root<2>(snk_roots_, item_3);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }

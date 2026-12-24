@@ -58,4 +58,4 @@ f 141 164 46 depth
 249 73 w = Vec(7.0, 8.0)
 253 74 print(w.x, w.length2())
 259 75 print(xs[int(w.y)])
-f 168 266 53 main
+f 168 267 53 main

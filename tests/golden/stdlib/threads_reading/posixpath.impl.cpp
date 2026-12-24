@@ -235,8 +235,24 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
         if (snakehead::len(part) == 0 || part == ".") {
             continue;
         }
-        if (part != ".." || snakehead::len(root) == 0 && snakehead::len(kept) == 0 || snakehead::len(kept) != 0 && kept.at_asked(kept_own_1,
-                                                                                                                                 -1) == "..") {
+        // L196: if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+        //           kept.append(part)
+        //       elif kept:
+        //           kept.pop()
+        bool or_1 = part != "..";
+        if (!or_1) {
+            or_1 = snakehead::len(root) == 0 && snakehead::len(kept) == 0;
+        }
+        if (!or_1) {
+            bool and_1 = snakehead::len(kept) != 0;
+            if (and_1) {
+                snakehead::str item_1{};
+                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 196);
+                and_1 = item_1 == "..";
+            }
+            or_1 = and_1;
+        }
+        if (or_1) {
             kept.append(part, snakehead::Asked{kept_own_1});
         } else if (snakehead::len(kept) != 0) {
             kept.pop(snakehead::Asked{kept_own_1});

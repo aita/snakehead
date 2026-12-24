@@ -9,10 +9,10 @@ file big_displays.impl.cpp big_displays.py
 476 59 pairs: dict[tuple[int, int], int] = {(0, 1): 0, (1, 1): 1, (2, 1): 2, (3, 1): 3, (4, 1): 4, (5,
 621 80 some: set[int] = {0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126,
 926 95 strs: list[str] = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11',
-1239 120 print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
-1246 121 print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
-f 22 1253 25 main
-1256 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
-f 1257 1416 1 <module>
-1438 25 def main() -> None:
-1443 125 main()
+1232 120 print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
+1264 121 print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
+f 22 1274 25 main
+1277 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
+f 1278 1437 1 <module>
+1459 25 def main() -> None:
+1464 125 main()

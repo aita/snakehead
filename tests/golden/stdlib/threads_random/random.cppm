@@ -209,7 +209,9 @@ template <class T> T Random::choice(snakehead::list<T> seq)
     snakehead::shadow::root<0>(snk_roots_, seq);
     snakehead::Int _index_below_1 = _index_below(snakehead::len(seq));
     SNK_CHECK(358);
-    return seq[_index_below_1];
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(seq.item(_index_below_1, item_1), 358);
+    return item_1;
 }
 
 // L360: def shuffle[T](self, x: list[T]) -> None:
@@ -222,11 +224,16 @@ template <class T> void Random::shuffle(snakehead::list<T> x)
     for (std::int64_t i = snakehead::len(x).value() - 1; i > 0; i--) {
         snakehead::Int j = _randbelow(snakehead::small(i + 1));
         SNK_CHECK(364);
-        auto snk_held_5 = std::pair<T, T>{x[j], x[i]};
+        // L365: x[i], x[j] = x[j], x[i]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(x.item(j, item_1), 365);
+        T item_2 = snakehead::unfilled<T>();
+        SNK_REQUIRE(x.item(i, item_2), 365);
+        auto snk_held_5 = std::pair<T, T>{item_1, item_2};
         snakehead::shadow::root<1>(snk_roots_, snk_held_5);
         auto& [snk_h_unpacked365_12_0, snk_h_unpacked365_18_1] = snk_held_5;
-        x.set(i, snk_h_unpacked365_12_0);
-        x.set(j, snk_h_unpacked365_18_1);
+        SNK_REQUIRE(x.put(i, snk_h_unpacked365_12_0), 365);
+        SNK_REQUIRE(x.put(j, snk_h_unpacked365_18_1), 365);
     }
 }
 
@@ -264,7 +271,10 @@ template <class T> snakehead::list<T> Random::sample(snakehead::Iterator<T>* pop
     snakehead::list<snakehead::Int> _sample_indices_1 = _sample_indices(snakehead::len(pool), k);
     SNK_CHECK(370);
     for (snakehead::Int snk_h_v_j_370_15 : _sample_indices_1) {
-        snk_h_comp_370_15.append(pool[snk_h_v_j_370_15]);
+        // L370: [pool[j] for j in self._sample_indices(len(pool), k)]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(pool.item(snk_h_v_j_370_15, item_1), 370);
+        snk_h_comp_370_15.append(item_1);
     }
     return snk_h_comp_370_15;
 }
@@ -346,7 +356,10 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
     snakehead::list<snakehead::Int> _weighted_1 = _weighted(snakehead::len(population), w, c, k);
     SNK_CHECK(377);
     for (snakehead::Int snk_h_v_j_377_15 : _weighted_1) {
-        snk_h_comp_377_15.append(population[snk_h_v_j_377_15]);
+        // L377: [population[j] for j in self._weighted(len(population), w, c, k)]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(population.item(snk_h_v_j_377_15, item_1), 377);
+        snk_h_comp_377_15.append(item_1);
     }
     return snk_h_comp_377_15;
 }

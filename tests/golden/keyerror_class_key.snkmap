@@ -14,31 +14,31 @@ g 55
 79 21 d: dict[A, int] = {}
 80 22 t: dict[tuple[A, int], int] = {}
 81 23 s: set[A] = set()
-89 24 for i in range(5):
-95 25 try:
-98 26 if i == 0:
-99 27 print(u[A(9)])
-100 28 elif i == 1:
-102 29 print(u.pop(B("q")))
-106 30 elif i == 2:
-107 31 print(d[A(3)])
-108 32 elif i == 3:
-109 33 print(t[(A(3), 1)])
-111 35 s.remove(A(5))
-l 96 114
-117 37 print(e, repr(e), len(e.args))
-l 115 125
-126 25 try:
-f 74 129 19 classes
-132 40 def fixed(m: u64, k: dict[int, int]) -> None:
-139 41 try:
-141 42 print(k[m])
-l 140 144
-147 44 print(e, repr(e), len(e.args))
-l 145 161
-163 41 try:
-f 133 165 40 fixed
-168 47 def main() -> None:
-173 48 classes()
-176 49 fixed(u64(12), {})
-f 169 180 47 main
+90 24 for i in range(5):
+96 25 try:
+99 26 if i == 0:
+101 27 print(u[A(9)])
+107 28 elif i == 1:
+109 29 print(u.pop(B("q")))
+113 30 elif i == 2:
+115 31 print(d[A(3)])
+120 32 elif i == 3:
+122 33 print(t[(A(3), 1)])
+128 35 s.remove(A(5))
+l 97 131
+134 37 print(e, repr(e), len(e.args))
+l 132 142
+143 25 try:
+f 74 146 19 classes
+149 40 def fixed(m: u64, k: dict[int, int]) -> None:
+156 41 try:
+160 42 print(k[m])
+l 157 164
+167 44 print(e, repr(e), len(e.args))
+l 165 181
+183 41 try:
+f 150 185 40 fixed
+188 47 def main() -> None:
+193 48 classes()
+196 49 fixed(u64(12), {})
+f 189 200 47 main

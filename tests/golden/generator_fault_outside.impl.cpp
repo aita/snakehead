@@ -454,7 +454,10 @@ void main()
                 snakehead::shadow::root<1>(snk_roots_, s);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(45);
-                snakehead::print("got", s, xs[k]);
+                // L46: print("got", s, xs[k])
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(k, item_1), 46);
+                snakehead::print("got", s, item_1);
                 snakehead::shadow::root<1>(snk_roots_, s);
                 k += 1;
             }

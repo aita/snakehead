@@ -132,8 +132,10 @@ void snk_h_top()
         }
     }
     ::snk::class_constants_body::snk_h_class_AZd_c.append(5);
-    snakehead::print(::snk::class_constants_body::snk_h_class_AZd_d["k"],
-                     ::snk::class_constants_body::snk_h_class_BZd_c,
+    // L26: print(A.d["k"], B.c, B.d)
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(::snk::class_constants_body::snk_h_class_AZd_d.item("k", item_1), 26);
+    snakehead::print(item_1, ::snk::class_constants_body::snk_h_class_BZd_c,
                      ::snk::class_constants_body::snk_h_class_AZd_d);
     snakehead::shadow::safe_point();
 }

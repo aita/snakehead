@@ -856,7 +856,10 @@ snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(194);
-            snakehead::replace(total, snakehead::own::add<1>(total * 10, xs[i_big_1]));
+            // L195: total = total * 10 + xs[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i_big_1, item_1), 195);
+            snakehead::replace(total, snakehead::own::add<1>(total * 10, item_1));
             snakehead::shadow::root<1>(snk_roots_, total);
         }
         snakehead::shadow::safe_point();
@@ -867,7 +870,10 @@ snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::replace(total, snakehead::own::add<1>(total * 10, xs[i]));
+                // L195: total = total * 10 + xs[i]
+                snakehead::Int item_2{};
+                SNK_REQUIRE(xs.item(i, item_2), 195);
+                snakehead::replace(total, snakehead::own::add<1>(total * 10, item_2));
                 snakehead::shadow::root<1>(snk_roots_, total);
             }
         }
@@ -909,8 +915,10 @@ snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<sn
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(201);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, ys[i_big_1]));
+            // L202: total += ys[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(ys.item(i_big_1, item_1), 202);
+            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, item_1));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -920,8 +928,11 @@ snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<sn
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
+                // L202: total += ys[i]
+                snakehead::Int item_2{};
+                SNK_REQUIRE(ys.item(i, item_2), 202);
                 snakehead::shadow::root<1>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, ys[i]));
+                                           total = snakehead::own::add<1>(total, item_2));
             }
         }
     }
@@ -1039,7 +1050,10 @@ SNK_SMALL snakehead::Int first(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"first", "range_proofs.py", 232};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return xs[0] + xs.unchecked(snakehead::len(xs).value() - 1);
+    // L233: return xs[0] + xs[len(xs) - 1]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 233);
+    return item_1 + xs.unchecked(snakehead::len(xs).value() - 1);
 }
 
 // L236: def main() -> None:

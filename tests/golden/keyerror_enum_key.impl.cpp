@@ -26,9 +26,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "keyerror_enum_key.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::frozenset<Col>, snakehead::Int, snakehead::str,
-              snakehead::frozenset<Col>, snakehead::frozenset<Col>, snakehead::Int,
-              snakehead::set<Col>);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::frozenset<Col>,
+              snakehead::frozenset<Col>, snakehead::Int, snakehead::set<Col>);
     ::snk::keyerror_enum_key::de = snakehead::stored_global<snakehead::dict<Col, snakehead::Int>>(snakehead::dict<Col,
                                                                                                   snakehead::Int>());
     snakehead::shadow::safe_point();
@@ -62,21 +61,33 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     if (::snk::keyerror_enum_key::i == 0) {
-                        snakehead::print(::snk::keyerror_enum_key::de[Col::G]);
+                        // L26: print(de[Col.G])
+                        snakehead::Int item_1{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::de.item(Col::G, item_1), 26);
+                        snakehead::print(item_1);
                     } else if (::snk::keyerror_enum_key::i == 1) {
-                        snakehead::print(::snk::keyerror_enum_key::dn[N::A]);
+                        // L28: print(dn[N.A])
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::dn.item(N::A, item_2), 28);
+                        snakehead::print(item_2);
                     } else if (::snk::keyerror_enum_key::i == 2) {
-                        snakehead::print(::snk::keyerror_enum_key::db[true]);
+                        // L30: print(db[True])
+                        snakehead::Int item_3{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::db.item(true, item_3), 30);
+                        snakehead::print(item_3);
                     } else if (::snk::keyerror_enum_key::i == 3) {
                         // L32: print(df[frozenset([Col.G])])
                         snakehead::frozenset<Col> tmp_1 = snakehead::frozenset_of(snakehead::list<Col>{Col::G});
-                        snakehead::shadow::root<0>(snk_roots_, tmp_1);
                         SNK_CHECK(32);
-                        snakehead::print(::snk::keyerror_enum_key::df[tmp_1]);
-                        snakehead::shadow::unroot<0>(snk_roots_);
+                        snakehead::Int item_4{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::df.item(tmp_1, item_4), 32);
+                        snakehead::print(item_4);
                     } else if (::snk::keyerror_enum_key::i == 4) {
-                        snakehead::print(::snk::keyerror_enum_key::dt[std::pair<Col, bool>{Col::R,
-                                                                                           false}]);
+                        // L34: print(dt[(Col.R, False)])
+                        snakehead::Int item_5{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::dt.item(std::pair<Col, bool>{Col::R, false}, item_5),
+                                    34);
+                        snakehead::print(item_5);
                     } else if (::snk::keyerror_enum_key::i == 5) {
                         ::snk::keyerror_enum_key::sc.remove(Col::R);
                         SNK_CHECK(36);
@@ -91,9 +102,13 @@ void snk_h_top()
                     } else if (::snk::keyerror_enum_key::i == 8) {
                         // L42: de[Col.G] += 1
                         Col target_1 = Col::G;
-                        ::snk::keyerror_enum_key::de.update(target_1, snakehead::aug_add{}, 1);
+                        SNK_REQUIRE(::snk::keyerror_enum_key::de.update(target_1, snakehead::aug_add{}, 1),
+                                    42);
                     } else if (::snk::keyerror_enum_key::i == 9) {
-                        snakehead::print(::snk::keyerror_enum_key::ds["a"]);
+                        // L44: print(ds["a"])
+                        snakehead::Int item_7{};
+                        SNK_REQUIRE(::snk::keyerror_enum_key::ds.item("a", item_7), 44);
+                        snakehead::print(item_7);
                     } else if (::snk::keyerror_enum_key::i == 10) {
                         ::snk::keyerror_enum_key::db.erase(false);
                         SNK_CHECK(46);
@@ -107,35 +122,35 @@ void snk_h_top()
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     // L50: print(i, e, repr(e))
                     snakehead::Int snk_h_print_arg0_50_8 = ::snk::keyerror_enum_key::i;
-                    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_50_8);
+                    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_50_8);
                     snakehead::str snk_h_print_arg2_50_8 = snakehead::exception_repr(e);
-                    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_50_8);
+                    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_50_8);
                     snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(e);
                     snakehead::print(snk_h_print_arg0_50_8, snk_h_print_text1_50_8,
                                      snk_h_print_arg2_50_8);
-                    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_50_8);
-                    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_50_8);
-                    snakehead::shadow::unroot<2>(snk_roots_);
+                    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_50_8);
+                    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_50_8);
+                    snakehead::shadow::unroot<1>(snk_roots_);
                 }));
             SNK_PASS
         }
     }
     // L52: fs = frozenset([Col.G])
     snakehead::frozenset<Col> tmp_4 = snakehead::frozenset_of(snakehead::list<Col>{Col::G});
-    snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    snakehead::shadow::root<2>(snk_roots_, tmp_4);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     ::snk::keyerror_enum_key::fs = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_4);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(52);
     ::snk::keyerror_enum_key::s2 = snakehead::stored_global<snakehead::set<Col>>(snakehead::set<Col>{Col::R});
     // L54: t = frozenset({Col.G})
     snakehead::frozenset<Col> tmp_5 = snakehead::frozenset_of(snakehead::set<Col>{Col::G});
-    snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    snakehead::shadow::root<3>(snk_roots_, tmp_5);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     ::snk::keyerror_enum_key::t = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_5);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(54);
     snakehead::print(snakehead::len(::snk::keyerror_enum_key::s2),
                      ::snk::keyerror_enum_key::fs == ::snk::keyerror_enum_key::t,
@@ -145,15 +160,15 @@ void snk_h_top()
     // L56: print(len({fs, t}), set([Col.G]) == {Col.G})
     snakehead::Int snk_u = snakehead::len(snakehead::set<snakehead::frozenset<Col>>{::snk::keyerror_enum_key::fs,
                                                                                     ::snk::keyerror_enum_key::t});
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::set<Col> tmp_6 = snakehead::set_of(snakehead::list<Col>{Col::G});
-    snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snakehead::py_eq(tmp_6, snakehead::set<Col>{Col::G}));
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::root<6>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -123,7 +123,8 @@ void work(snakehead::Int n)
                     }
                 }
             }
-            snakehead::load_global(::snk::heap_figures_threads::LONG).set(f, snakehead::small(f));
+            SNK_REQUIRE(snakehead::load_global(::snk::heap_figures_threads::LONG).put(f, snakehead::small(f)),
+                        27);
             snakehead::load_global(::snk::heap_figures_threads::LONG).insert(0, f);
             snakehead::load_global(::snk::heap_figures_threads::LONG).pop(0);
             SNK_CHECK(29);
@@ -141,7 +142,12 @@ void work(snakehead::Int n)
         snakehead::shadow::root<8>(snk_roots_, snk_h_v_m_32_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        if (!(snakehead::load(snk_h_v_m_32_14->xs)[1] == snakehead::load(snk_h_v_m_32_14->xs)[0] + 1)) {
+        // L32: all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
+        snakehead::Int item_1{};
+        SNK_REQUIRE(snakehead::load(snk_h_v_m_32_14->xs).item(1, item_1), 32);
+        snakehead::Int item_2{};
+        SNK_REQUIRE(snakehead::load(snk_h_v_m_32_14->xs).item(0, item_2), 32);
+        if (!(item_1 == item_2 + 1)) {
             snk_h_comp_32_14 = false;
             break;
         }
@@ -305,7 +311,12 @@ void main()
             snakehead::shadow::root<11>(snk_roots_, snk_h_v_n_52_27);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(52);
-            if (!(snakehead::load(snk_h_v_n_52_27->xs)[1] == snakehead::load(snk_h_v_n_52_27->xs)[0] + 1)) {
+            // L52: all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
+            snakehead::Int item_1{};
+            SNK_REQUIRE(snakehead::load(snk_h_v_n_52_27->xs).item(1, item_1), 52);
+            snakehead::Int item_2{};
+            SNK_REQUIRE(snakehead::load(snk_h_v_n_52_27->xs).item(0, item_2), 52);
+            if (!(item_1 == item_2 + 1)) {
                 snk_h_comp_52_27 = false;
                 break;
             }

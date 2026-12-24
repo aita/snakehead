@@ -231,7 +231,8 @@ void main()
         auto&& snk_held_11 = q.items();
         snakehead::shadow::root<23>(snk_roots_, snk_held_11);
         snakehead::shadow::safe_point();
-        for (std::pair<snakehead::Int, std::pair<Node*, Pair>> snk_held_8 : snk_held_11) {
+        for (std::pair<snakehead::Int, std::pair<Node*,
+             Pair>> snk_held_8 : snakehead::raising(snk_held_11)) {
             snakehead::shadow::root<24>(snk_roots_, snk_held_8);
             snakehead::shadow::safe_point();
             auto& [snk_h_unpacked67_8_0, snk_h_unpacked67_11_1] = snk_held_8;
@@ -249,6 +250,7 @@ void main()
             snakehead::shadow::unroot<27>(snk_roots_);
         }
     }
+    SNK_CHECK(67);
     // L70: v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
     Node* node_5 = snakehead::init(snakehead::make<Node>(), 1);
     snakehead::shadow::root<28>(snk_roots_, node_5);

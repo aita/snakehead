@@ -207,17 +207,24 @@ void main()
                                                                                                                       snakehead::list<V*>{v_3, v_4}}};
     snakehead::shadow::root<5>(snk_roots_, rows);
     // L29: heapq.heapify(rows["a" + ""])
-    snakehead::list<V*> snk_h_part_heap_29_4 = rows[snakehead::str("a") + snakehead::str("")];
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_heap_29_4);
+    // L29: rows["a" + ""])
+    snakehead::list<V*> item_1 = snakehead::unfilled<snakehead::list<V*>>();
+    SNK_REQUIRE(rows.item(snakehead::str("a") + snakehead::str(""), item_1), 29);
+    snakehead::shadow::root<6>(snk_roots_, item_1);
     snakehead::shadow::safe_point();
-    ::snk::heapq::_heapify_objects<V*>(snk_h_part_heap_29_4, lambda_closure_3{});
+    snakehead::list<V*> snk_h_part_heap_29_4 = item_1;
     snakehead::shadow::unroot<6>(snk_roots_);
+    ::snk::heapq::_heapify_objects<V*>(snk_h_part_heap_29_4, lambda_closure_3{});
     SNK_CHECK(29);
     snakehead::NoneType snk_h_part_heap_result_29_4 = nullptr;
     // L30: print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
-    snakehead::Int snk_u_2 = rows["a"][0]->n;
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::list<V*> item_2 = snakehead::unfilled<snakehead::list<V*>>();
+    SNK_REQUIRE(rows.item("a", item_2), 30);
     snakehead::shadow::unroot<5>(snk_roots_);
+    V* item_3 = nullptr;
+    SNK_REQUIRE(item_2.item(0, item_3), 30);
+    snakehead::Int snk_u_2 = item_3->n;
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::list<V*> snk_h_part_heap_30_26 = h->get();
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(30);

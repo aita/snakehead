@@ -182,7 +182,13 @@ bool gen::snk_h_step(snakehead::Int& out)
             }
             a = acc_2;
             // L163: yield a.big[0]
-            snakehead::shadow::root<1>(snk_roots_, out = a->big[0]);
+            item_1 = snakehead::Int{};
+            if (!a->big.item(0, item_1)) {
+                snakehead::tb_here(&fn_, 163);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = item_1);
             state = 2;
             return true;
         case 2:;
@@ -233,6 +239,7 @@ void gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_range_1);
     snakehead::trace(t, this->acc_2);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
@@ -291,7 +298,11 @@ snakehead::Int through_call()
             SNK_CHECK(42);
         }
     }
-    return a->n + a->big[0];
+    // L43: return a.n + a.big[0]
+    snakehead::Int tmp_1 = a->n;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(a->big.item(0, item_1), 43);
+    return tmp_1 + item_1;
 }
 
 // L46: def through_field() -> int:
@@ -300,7 +311,7 @@ snakehead::Int through_field()
     static constexpr snakehead::Function fn_{"through_field", "frame_reuse_shapes.py", 46};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*, snakehead::Int);
     snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
@@ -313,8 +324,12 @@ snakehead::Int through_field()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
+            // L49: a = Acc(a.big[0] + 1, a.big + [i])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(a->big.item(0, item_1), 49);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
             snakehead::shadow::root<1>(snk_roots_,
-                                       a = snakehead::init(snakehead::make<Acc>(), a->big[0] + 1, a->big + snakehead::list<snakehead::Int>{i}));
+                                       a = snakehead::init(snakehead::make<Acc>(), item_1 + 1, a->big + snakehead::list<snakehead::Int>{i}));
             SNK_CHECK(49);
         }
     }
@@ -395,7 +410,11 @@ snakehead::Int in_with()
         });
     }
     SNK_PASS
-    return a->n + a->big[0];
+    // L78: return a.n + a.big[0]
+    snakehead::Int tmp_1 = a->n;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(a->big.item(0, item_1), 78);
+    return tmp_1 + item_1;
 }
 
 // L81: def nested() -> int:
@@ -442,9 +461,11 @@ snakehead::Int nested()
                     snakehead::shadow::unroot<5>(snk_roots_);
                 }
             }
-            snakehead::shadow::root<3>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, a->big[0]));
+            // L89: total += a.big[0]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(a->big.item(0, item_1), 89);
             snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<3>(snk_roots_, total = snakehead::own::add<1>(total, item_1));
         }
     }
     return total;
@@ -471,7 +492,11 @@ snakehead::Int in_while()
                                    a = snakehead::init(snakehead::make<Acc>(), old->n * 3, snakehead::list<snakehead::Int>{old->n}));
         SNK_CHECK(97);
     }
-    return a->n + a->big[0];
+    // L98: return a.n + a.big[0]
+    snakehead::Int tmp_1 = a->n;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(a->big.item(0, item_1), 98);
+    return tmp_1 + item_1;
 }
 
 // L101: def conditional(k: int) -> int:
@@ -507,7 +532,11 @@ snakehead::Int conditional(snakehead::Int k)
             snakehead::shadow::root<2>(snk_roots_, a = value_1);
         }
     }
-    return a->n + a->big[0];
+    // L105: return a.n + a.big[0]
+    snakehead::Int tmp_1 = a->n;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(a->big.item(0, item_1), 105);
+    return tmp_1 + item_1;
 }
 
 // L108: def two_locals() -> int:
@@ -610,7 +639,11 @@ snakehead::Int nested_objects()
             snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
-    return snakehead::own::add<1>(snakehead::own::add<1>(p->left->n * 100, p->k), p->left->big[0]);
+    // L130: return p.left.n * 100 + p.k + p.left.big[0]
+    snakehead::Int tmp_1 = snakehead::own::add<1>(p->left->n * 100, p->k);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(p->left->big.item(0, item_1), 130);
+    return snakehead::own::add<1>(tmp_1, item_1);
 }
 
 // L133: def containers() -> int:
@@ -659,8 +692,11 @@ snakehead::Int containers()
             }
         }
     }
-    return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(xs.unchecked(0) * 100, xs.unchecked(1)), d[3]),
-                                  t);
+    // L145: return xs[0] * 100 + xs[1] + d[3] + t
+    snakehead::Int tmp_1 = snakehead::own::add<1>(xs.unchecked(0) * 100, xs.unchecked(1));
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item(3, item_1), 145);
+    return snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, item_1), t);
 }
 
 // L148: def targets() -> int:
@@ -702,7 +738,10 @@ snakehead::Int targets()
                     snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, a->n));
                 }
             }
-            snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, a->big[0]));
+            // L154: t += a.big[0]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(a->big.item(0, item_1), 154);
+            snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
         }
     }
     return t;

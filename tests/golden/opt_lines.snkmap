@@ -68,7 +68,7 @@ f 40 157 13 one
 178 44 one(k, [1, 2])
 l 176 181
 185 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 182 193
-194 43 try:
-f 161 197 1 <module>
-200 4 import traceback
+l 182 195
+196 43 try:
+f 161 199 1 <module>
+202 4 import traceback

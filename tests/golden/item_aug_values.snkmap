@@ -24,44 +24,44 @@ file item_aug_values.impl.cpp item_aug_values.py
 112 23 d["b"] = 2
 113 24 runs: dict[str, list[int]] = {"r": inner}
 117 25 runs["r"] += [0]
-124 26 tags: dict[str, set[str]] = {"t": {"x"}}
-127 27 alias = tags["t"]
-130 28 tags["t"] |= {"y"}
-137 29 b = bytearray(b"abc")
-140 30 b[0] = 65
-141 31 b[1] += 1
-142 32 ss: list[str] = ["x"]
-144 33 ss[0] += "y"
-146 34 print(fs, d, inner, sorted(alias), b, ss)
-156 35 try:
-159 36 fs[0] /= 0.0
-l 157 162
-164 38 print("ZeroDivisionError", e)
-l 163 166
-168 35 try:
-170 39 try:
-172 40 xs[5] = 1
-l 171 173
-175 42 print("IndexError", e)
-l 174 177
-178 39 try:
-180 43 try:
-182 44 xs[-9] += 1
-l 181 183
-185 46 print("IndexError", e)
-l 184 187
-188 43 try:
-190 47 try:
-192 48 d["zz"] += 1
-l 191 194
-196 50 print("KeyError", e)
-l 195 198
-199 47 try:
-201 51 try:
-203 52 b[2] += 300
-l 202 204
-206 54 print("ValueError", e)
-l 205 208
-209 51 try:
-210 55 print(xs, d, b)
-f 25 218 7 main
+126 26 tags: dict[str, set[str]] = {"t": {"x"}}
+130 27 alias = tags["t"]
+135 28 tags["t"] |= {"y"}
+144 29 b = bytearray(b"abc")
+146 30 b[0] = 65
+149 31 b[1] += 1
+152 32 ss: list[str] = ["x"]
+154 33 ss[0] += "y"
+156 34 print(fs, d, inner, sorted(alias), b, ss)
+166 35 try:
+169 36 fs[0] /= 0.0
+l 167 172
+174 38 print("ZeroDivisionError", e)
+l 173 176
+178 35 try:
+180 39 try:
+183 40 xs[5] = 1
+l 181 184
+186 42 print("IndexError", e)
+l 185 188
+189 39 try:
+191 43 try:
+195 44 xs[-9] += 1
+l 192 198
+200 46 print("IndexError", e)
+l 199 202
+203 43 try:
+205 47 try:
+208 48 d["zz"] += 1
+l 206 210
+212 50 print("KeyError", e)
+l 211 214
+215 47 try:
+217 51 try:
+221 52 b[2] += 300
+l 218 224
+226 54 print("ValueError", e)
+l 225 228
+229 51 try:
+230 55 print(xs, d, b)
+f 25 238 7 main

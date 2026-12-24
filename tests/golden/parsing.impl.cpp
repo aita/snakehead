@@ -180,9 +180,11 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, tmp_4);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_5 = snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]);
-    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::str item_1{};
+    SNK_REQUIRE(words.item(snakehead::len(snakehead::sys::argv), item_1), 34);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::Int tmp_5 = snakehead::parse_int(item_1);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3 + tmp_4, tmp_5);

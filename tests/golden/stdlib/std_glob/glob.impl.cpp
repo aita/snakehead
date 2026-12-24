@@ -479,7 +479,14 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
         SNK_CHECK(119);
         return found;
     }
-    bool hidden = include_hidden || basename.code_at(0) == U'.';
+    // L121: hidden = include_hidden or basename[0] == "."
+    bool or_2 = include_hidden;
+    if (!or_2) {
+        char32_t code_1{};
+        SNK_REQUIRE(basename.code(0, code_1), 121);
+        or_2 = code_1 == U'.';
+    }
+    bool hidden = or_2;
     ::snk::snakehead_pattern::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
                                                                         ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, basename}),
                                                                         false, "");
@@ -498,8 +505,13 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
         snakehead::shadow::root<7>(snk_roots_, snk_h_v_name_123_11);
         // L123: [name for name in _names(dirname, dironly)
         //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
-        bool and_1 = hidden ||
-                snk_h_v_name_123_11[0] != ".";
+        bool or_3 = hidden;
+        if (!or_3) {
+            char32_t code_2{};
+            SNK_REQUIRE(snk_h_v_name_123_11.code(0, code_2), 124);
+            or_3 = code_2 != U'.';
+        }
+        bool and_1 = or_3;
         if (and_1) {
             bool matches_1 = pattern->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
                                                                         snakehead::str>{std::in_place_index<1>, snk_h_v_name_123_11}));
@@ -586,7 +598,17 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
         snakehead::shadow::root<4>(snk_roots_, name);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(137);
-        if (include_hidden || name.code_at(0) != U'.') {
+        // L138: if include_hidden or name[0] != ".":
+        //           path = _join(prefix, name)
+        //           found.append(path)
+        //           _below(found, _join(dirname, name), path, dironly, include_hidden)
+        bool or_1 = include_hidden;
+        if (!or_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(name.code(0, code_1), 138);
+            or_1 = code_1 != U'.';
+        }
+        if (or_1) {
             snakehead::str path = ::snk::glob::_join(prefix, name);
             snakehead::shadow::root<5>(snk_roots_, path);
             found.append(path);
@@ -672,9 +694,9 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
               snakehead::list<snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str, snakehead::shadow::ErasedWide,
-              std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>>,
-              snakehead::str);
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::shadow::ErasedWide, std::pair<snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::Int>>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pat);
     snakehead::shadow::root<1>(snk_roots_, seps);
     snakehead::shadow::root<2>(snk_roots_, value_1);
@@ -769,23 +791,32 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
             snakehead::shadow::root<18>(snk_roots_, s);
         }
     }
-    snakehead::list<snakehead::str> parts = pat.split(used[0]);
-    snakehead::shadow::root<19>(snk_roots_, parts);
+    // L196: parts = pat.split(used[0])
+    snakehead::str item_1{};
+    SNK_REQUIRE(used.item(0, item_1), 196);
+    snakehead::shadow::root<19>(snk_roots_, item_1);
+    snakehead::list<snakehead::str> parts = pat.split(item_1);
+    snakehead::shadow::root<20>(snk_roots_, parts);
+    snakehead::shadow::root<19>(snk_roots_, item_1);
     SNK_CHECK(196);
     std::int64_t last_part_idx = snakehead::len(parts).value() - 1;
     std::int64_t snk_h_count198_21 = 0;
     for (snakehead::str snk_h_counted198_21 : parts) {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_counted198_21);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_counted198_21);
         auto snk_held_32 = std::pair<snakehead::Int, snakehead::str>{snk_h_count198_21,
                                                                      snk_h_counted198_21};
-        snakehead::shadow::root<21>(snk_roots_, snk_held_32);
+        snakehead::shadow::root<22>(snk_roots_, snk_held_32);
         auto& [idx, part] = snk_held_32;
         snk_h_count198_21 += 1;
         if (part == "*") {
             results.append(idx < snakehead::small(last_part_idx) ? one_segment : one_last_segment);
         } else if (recursive && part == "**") {
             if (idx < snakehead::small(last_part_idx)) {
-                if (parts[idx.value() + 1] != "**") {
+                // L203: if parts[idx + 1] != "**":
+                //           results.append(any_segments)
+                snakehead::str item_2{};
+                SNK_REQUIRE(parts.item(idx.value() + 1, item_2), 203);
+                if (item_2 != "**") {
                     results.append(any_segments);
                 }
             } else {
@@ -800,12 +831,12 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
                 std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> translate_part_1 = ::snk::snakehead_pattern::translate_part(part,
                                                                                                                                                         snakehead::format(not_sep, "*"),
                                                                                                                                                         not_sep);
-                snakehead::shadow::root<22>(snk_roots_, translate_part_1);
+                snakehead::shadow::root<23>(snk_roots_, translate_part_1);
                 snakehead::shadow::root<11>(snk_roots_, not_sep);
                 SNK_CHECK(211);
                 results.extend(std::get<0>(translate_part_1));
-                snakehead::shadow::root<22>(snk_roots_, translate_part_1);
-                snakehead::shadow::unroot<22>(snk_roots_);
+                snakehead::shadow::root<23>(snk_roots_, translate_part_1);
+                snakehead::shadow::unroot<23>(snk_roots_);
             }
             if (idx < snakehead::small(last_part_idx)) {
                 results.append(any_sep);
@@ -813,7 +844,7 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
         }
     }
     snakehead::str res = snakehead::str("").join(results);
-    snakehead::shadow::root<23>(snk_roots_, res);
+    snakehead::shadow::root<24>(snk_roots_, res);
     snakehead::shadow::root<16>(snk_roots_, results);
     return snakehead::format("(?s:", res, ")\\z");
 }

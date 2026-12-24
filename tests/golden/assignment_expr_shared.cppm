@@ -56,6 +56,7 @@ struct chain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     Node* node_2 = nullptr;
     snakehead::list<Node*> snk_h_v_it_58_13_seq_1;
     snakehead::iterator_of<snakehead::list<Node*>> snk_h_v_it_58_13_it_1;
+    Node* item_1 = nullptr;
 
     explicit chain(Node* node);
 

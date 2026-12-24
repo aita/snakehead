@@ -200,6 +200,7 @@ struct last_of final : snakehead::Generator<T, snakehead::NoneType, T> {
     T x;
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
+    T item_1;
 
     explicit last_of(snakehead::list<T> xs);
 
@@ -255,7 +256,14 @@ template <class T> bool last_of<T>::snk_h_step(T& out)
         }
         snakehead::shadow::safe_point();
         // L25: return xs[-1]
-        returned = xs[-1];
+        item_1 = snakehead::unfilled<T>();
+        if (!xs.item(-1, item_1)) {
+            snakehead::tb_here(&fn_, 25);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = item_1;
         state = -1;
         return false;
     }
@@ -294,6 +302,7 @@ template <class T> void last_of<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->x_seq_1);
     snakehead::trace(t, this->x_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 template <class T> const snakehead::GcType last_of<T>::gc_type{sizeof(last_of<T>),
@@ -504,6 +513,8 @@ struct pairs final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, 
     std::int64_t i_a_1;
     std::int64_t i_b_1;
     bool i_cut_1;
+    K item_1;
+    V item_2;
 
     pairs(snakehead::list<K> ks, snakehead::list<V> vs);
 
@@ -553,7 +564,19 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
                 return snakehead::raised_out(this);
             }
             // L38: yield (ks[i], vs[i])
-            snakehead::shadow::root<1>(snk_roots_, out = std::pair<K, V>{ks[i], vs[i]});
+            item_1 = snakehead::unfilled<K>();
+            if (!ks.item(i, item_1)) {
+                snakehead::tb_here(&fn_, 38);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            item_2 = snakehead::unfilled<V>();
+            if (!vs.item(i, item_2)) {
+                snakehead::tb_here(&fn_, 38);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = std::pair<K, V>{item_1, item_2});
             state = 1;
             return true;
         case 1:;
@@ -604,6 +627,8 @@ template <class K, class V> void pairs<K, V>::trace_fields(snakehead::Tracer& t)
     snakehead::trace(t, this->i_a_1);
     snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->item_2);
 }
 
 template <class K, class V> const snakehead::GcType pairs<K, V>::gc_type{sizeof(pairs<K, V>),

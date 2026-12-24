@@ -145,7 +145,10 @@ Money* total(snakehead::list<Money*> parts)
     static constexpr snakehead::Function fn_{"total", "operator_raises.py", 36};
     SNK_FRAME(Money*);
     SNK_ENTER();
-    Money* out_ = parts[0];
+    // L37: out = parts[0]
+    Money* item_1 = nullptr;
+    SNK_REQUIRE(parts.item(0, item_1), 37);
+    Money* out_ = item_1;
     SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::shadow::ErasedWide, Money*);
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -185,7 +188,9 @@ void show(snakehead::list<Money*> parts)
             snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::str snk_u_1 = t->unit;
             snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-            Money* _sub_1 = t->operator-(parts[0]);
+            Money* item_1 = nullptr;
+            SNK_REQUIRE(parts.item(0, item_1), 46);
+            Money* _sub_1 = t->operator-(item_1);
             snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(46);
             snakehead::Int snk_u_2 = _sub_1->amount;

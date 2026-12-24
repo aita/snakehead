@@ -82,7 +82,11 @@ snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehe
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
-            result = d[k];
+            SNK_FRAME(void);
+            // L29: return d[k]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 29);
+            result = item_1;
         },
         snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             result = -1;
@@ -100,7 +104,10 @@ SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::
     static constexpr snakehead::Function fn_{"element", "catch_builtin.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return xs[i];
+    // L35: return xs[i]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 35);
+    return item_1;
 }
 
 // L38: def nested(xs: list[int], i: int) -> int:
@@ -173,7 +180,13 @@ snakehead::Int either(snakehead::dict<snakehead::str, snakehead::Int> d,
     snakehead::shadow::root<4>(snk_roots_, result);
     snakehead::try_(
         [&] {
-            snakehead::shadow::root<4>(snk_roots_, result = d[k] + xs[i]);
+            SNK_FRAME(void);
+            // L56: return d[k] + xs[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 56);
+            snakehead::Int item_2{};
+            SNK_REQUIRE(xs.item(i, item_2), 56);
+            snakehead::shadow::root<4>(snk_roots_, result = item_1 + item_2);
         },
         snakehead::except_as<snakehead::LookupError, snakehead::KeyError, snakehead::IndexError>([&](snakehead::LookupError* e) {
             snakehead::print("lookup failed", snakehead::type_attr_name(snakehead::type_of(e)));
@@ -199,7 +212,8 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
     bool returning = false;
     snakehead::try_(
         [&] {
-            xs.set(10, 1);
+            SNK_FRAME(void);
+            SNK_REQUIRE(xs.put(10, 1), 64);
         },
         snakehead::quiet(snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
             result = "bare";
@@ -308,7 +322,11 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
-                    snakehead::shadow::root<1>(snk_roots_, result = xs[5]);
+                    SNK_FRAME(void);
+                    // L97: return xs[5]
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(xs.item(5, item_1), 97);
+                    snakehead::shadow::root<1>(snk_roots_, result = item_1);
                     returning = true;
                 },
                 snakehead::finally([&] {
@@ -349,9 +367,13 @@ snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
             snakehead::shadow::root<2>(snk_roots_, manager_1);
             SNK_CHECK(106);
             if (snakehead::with_(snk_fn_, 106, manager_1, [&](Manager*) {
+                SNK_FRAME(void);
                 snakehead::print("inside");
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_, result = xs[7]);
+                // L108: return xs[7]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(7, item_1), 108);
+                snakehead::shadow::root<1>(snk_roots_, result = item_1);
                 returning = true;
             })) {
                 returning = false;
@@ -384,7 +406,11 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
-                    result = d["missing"];
+                    SNK_FRAME(void);
+                    // L117: return d["missing"]
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(d.item("missing", item_1), 117);
+                    result = item_1;
                     returning = true;
                 },
                 snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {

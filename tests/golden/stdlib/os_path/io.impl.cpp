@@ -5162,7 +5162,21 @@ snakehead::Int TextIOWrapper::_bytes_read()
             low = middle + 1;
         }
     }
-    if (_translate && raw[low - 1] == 13 && snakehead::small(low) < snakehead::len(raw) && raw.unchecked(low) == 10) {
+    // L2190: if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+    //            low += 1
+    bool and_1 = _translate;
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(raw.item(low - 1, item_1), 2190);
+        and_1 = item_1 == 13;
+    }
+    if (and_1) {
+        and_1 = snakehead::small(low) < snakehead::len(raw);
+    }
+    if (and_1) {
+        and_1 = raw.unchecked(low) == 10;
+    }
+    if (and_1) {
         low += 1;
     }
     return snakehead::small(low);

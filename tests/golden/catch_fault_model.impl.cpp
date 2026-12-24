@@ -99,7 +99,11 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
-            result = xs[0];
+            SNK_FRAME(void);
+            // L30: return xs[0]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(0, item_1), 30);
+            result = item_1;
         },
         snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0;
@@ -122,7 +126,7 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k : d) {
+            for (snakehead::Int k : snakehead::raising(d)) {
                 snakehead::shadow::root<1>(snk_roots_, k);
                 SNK_SAFEPOINT(38);
                 if (k < 10) {
@@ -130,6 +134,7 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
                     d.set(k * 10, 0);
                 }
             }
+            SNK_CHECK(38);
         },
         snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             snakehead::print("caught");
@@ -147,7 +152,11 @@ snakehead::Int third(snakehead::list<snakehead::Int> xs)
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
-            result = xs[3];
+            SNK_FRAME(void);
+            // L47: return xs[3]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(3, item_1), 47);
+            result = item_1;
         },
         snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = 0;

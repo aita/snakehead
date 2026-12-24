@@ -146,12 +146,17 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text
     static constexpr snakehead::Function fn_{"parse", "unions.py", 44};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
+    // L45: if text[0] >= "0" and text[0] <= "9":
+    //          return int(text)
+    snakehead::str item_1{};
+    SNK_REQUIRE(text.item(0, item_1), 45);
+    SNK_ROOTS(depth_.context(), decltype(text), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, text);
-    if (text[0] >= "0" && text.unchecked(0) <= "9") {
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    if (item_1 >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
         snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(46);
         snakehead::shadow::safe_point();
@@ -186,7 +191,7 @@ void main()
               std::variant<snakehead::Int, snakehead::str>, snakehead::dict<snakehead::str,
               std::variant<Kind, std::monostate>>, snakehead::str, std::variant<Kind,
               std::monostate>, std::variant<snakehead::Int, std::monostate>,
-              std::variant<snakehead::list<snakehead::Int>, snakehead::str>);
+              std::variant<snakehead::list<snakehead::Int>, snakehead::str>, snakehead::Int);
     snakehead::stack<Point> point_obj;
     snakehead::shadow::root<0>(snk_roots_, point_obj);
     snakehead::stack<Circle> circle_obj;
@@ -314,7 +319,10 @@ void main()
         snakehead::shadow::root<15>(snk_roots_, k);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(91);
-        std::variant<Kind, std::monostate> v = names[k];
+        // L92: v = names[k]
+        std::variant<Kind, std::monostate> item_1{};
+        SNK_REQUIRE(names.item(k, item_1), 92);
+        std::variant<Kind, std::monostate> v = item_1;
         snakehead::shadow::root<16>(snk_roots_, v);
         snakehead::print(k, ::snk::unions::union_text_(v));
         snakehead::shadow::root<15>(snk_roots_, k);
@@ -340,8 +348,15 @@ void main()
                                                                                                                                     snakehead::list<snakehead::Int>{1, 2}};
     snakehead::shadow::root<18>(snk_roots_, q);
     if (q.index() == 0) {
-        snakehead::print((*std::get_if<0>(&q))[snakehead::len(snakehead::sys::argv).value() + 1]);
+        // L100: print(q[len(sys.argv) + 1])
+        snakehead::Int item_2{};
+        SNK_REQUIRE((*std::get_if<0>(&q)).item(snakehead::len(snakehead::sys::argv).value() + 1, item_2),
+                    100);
+        snakehead::shadow::root<19>(snk_roots_, item_2);
         snakehead::shadow::root<18>(snk_roots_, q);
+        snakehead::shadow::safe_point();
+        snakehead::print(item_2);
+        snakehead::shadow::root<19>(snk_roots_, item_2);
         snakehead::shadow::safe_point();
     }
 }

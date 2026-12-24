@@ -47,6 +47,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
     Scope* scope_1 = nullptr;
+    snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

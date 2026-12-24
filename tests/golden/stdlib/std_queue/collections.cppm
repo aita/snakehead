@@ -463,7 +463,11 @@ template <class T> void deque<T>::_fill_left()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(snakehead::load(_right)).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        snakehead::load(_left).append(snakehead::load(_right)[i]);
+        // L93: self._left.append(self._right[i])
+        snakehead::list<T> snk_u = snakehead::load(_left);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_right).item(i, item_1), 93);
+        snk_u.append(item_1);
     }
     snakehead::load(_right).erase_slice(nullptr, n);
     SNK_CHECK(94);
@@ -476,7 +480,11 @@ template <class T> void deque<T>::_fill_right()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(snakehead::load(_left)).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        snakehead::load(_right).append(snakehead::load(_left)[i]);
+        // L100: self._right.append(self._left[i])
+        snakehead::list<T> snk_u = snakehead::load(_right);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_left).item(i, item_1), 100);
+        snk_u.append(item_1);
     }
     snakehead::load(_left).erase_slice(nullptr, n);
     SNK_CHECK(101);
@@ -665,9 +673,15 @@ template <class T> T deque<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
                   170);
     }
     if (i < snakehead::small(n)) {
-        return snakehead::load(_left)[n - 1 - i.value()];
+        // L172: return self._left[n - 1 - i]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_left).item(n - 1 - i.value(), item_1), 172);
+        return item_1;
     }
-    return snakehead::load(_right)[i.value() - n];
+    // L173: return self._right[i - n]
+    T item_2 = snakehead::unfilled<T>();
+    SNK_REQUIRE(snakehead::load(_right).item(i.value() - n, item_2), 173);
+    return item_2;
 }
 
 // L175: def __setitem__(self, i: int, x: T, /) -> None:
@@ -684,9 +698,9 @@ template <class T> void deque<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
                   180);
     }
     if (i < snakehead::small(n)) {
-        snakehead::load(_left).set(n - 1 - i.value(), x);
+        SNK_REQUIRE(snakehead::load(_left).put(n - 1 - i.value(), x), 182);
     } else {
-        snakehead::load(_right).set(i.value() - n, x);
+        SNK_REQUIRE(snakehead::load(_right).put(i.value() - n, x), 184);
     }
 }
 

@@ -1134,7 +1134,10 @@ template <class K, class V> snakehead::dict<K, V> OrderedDict<K, V>::_as_dict()
     snakehead::shadow::root<2>(snk_roots_, _links_1);
     while (_links_1->snk_h_next(snk_h_v_key_576_15)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_576_15);
-        snk_h_comp_576_15.set(snk_h_v_key_576_15, _d[snk_h_v_key_576_15]);
+        // L576: {key: self._d[key] for key in _links(self, self._first, self._state)}
+        V item_1 = snakehead::unfilled<V>();
+        SNK_REQUIRE(_d.item(snk_h_v_key_576_15, item_1), 576);
+        snk_h_comp_576_15.set(snk_h_v_key_576_15, item_1);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_576_15);
     SNK_CHECK(576);
@@ -1201,7 +1204,11 @@ template <class K, class V> bool OrderedDict<K, V>::snk_u_ZuZucontains_Zu(K key)
 // L614: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V OrderedDict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
-    return _d[key];
+    SNK_LIB_FRAME(V);
+    // L615: return self._d[key]
+    V item_1 = snakehead::unfilled<V>();
+    SNK_REQUIRE(_d.item(key, item_1), 615);
+    return item_1;
 }
 
 // L617: def __setitem__(self, key: K, value: V, /) -> None:
@@ -1333,7 +1340,7 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
             auto&& snk_held_2 = (*std::get_if<0>(&_mapping)).items();
             snakehead::shadow::root<6>(snk_roots_, snk_held_2);
             snakehead::shadow::root<1>(snk_roots_, _mapping);
-            for (std::pair<K, V> snk_h_item657_16 : snk_held_2) {
+            for (std::pair<K, V> snk_h_item657_16 : snakehead::raising(snk_held_2)) {
                 snakehead::shadow::root<7>(snk_roots_, snk_h_item657_16);
                 // L657: for key, value in _mapping.items():
                 std::pair<K, V> values_2 = snk_h_item657_16;
@@ -1343,6 +1350,7 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
                 SNK_CHECK(658);
             }
         }
+        SNK_CHECK(657);
     }
 }
 
@@ -1430,7 +1438,11 @@ template <class K, class V> std::pair<K, V> OrderedDict<K, V>::popitem(bool last
 // Raise KeyError if the element does not exist.
 template <class K, class V> void OrderedDict<K, V>::move_to_end(K key, bool last)
 {
-    Link_<K>* link = _map[key];
+    SNK_LIB_FRAME(void);
+    // L706: link = self._map[key]
+    Link_<K>* item_1 = nullptr;
+    SNK_REQUIRE(_map.item(key, item_1), 706);
+    Link_<K>* link = item_1;
     if (snakehead::same_object(link,
                                last ? static_cast<Link_<K>*>(_last) : static_cast<Link_<K>*>(_first))) {
         return;
@@ -1469,7 +1481,10 @@ template <class K, class V> V OrderedDict<K, V>::setdefault(K key, V default_)
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }
-    return _d[key];
+    // L730: return self._d[key]
+    V item_1 = snakehead::unfilled<V>();
+    SNK_REQUIRE(_d.item(key, item_1), 730);
+    return item_1;
 }
 
 // L732: def copy(self) -> "OrderedDict[K, V]":

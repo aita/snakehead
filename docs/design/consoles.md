@@ -70,7 +70,7 @@ What differs:
   depth differs). A function whose own frame is larger than that crashes; a large display of literals no longer
   makes one ([displays.md](displays.md)).
 - **The machine:** no jobs; stdout and stderr are one device, so an error's report stands among the
-  output; a traceback has no source text, and a runtime fault's only the outermost line; mGBA's log ends a message at a NUL character.
+  output; a traceback has no source text; mGBA's log ends a message at a NUL character.
 - **newlib's `pow` and `exp`**: a result may differ from CPython's in the last digit.
 - **The VM's own cases:** four of `tests/vm/cases` do not run on the C++ path on any machine
   (`attribute_reader`, `class_attributes_by_name`, `typed_reads_dynamic`, `yield_into_globals`).

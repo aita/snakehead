@@ -40,7 +40,10 @@ SNK_SMALL snakehead::str Boom::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return snakehead::to_str(snakehead::list<snakehead::Int>{1, 2}[i]);
+    // L107: return str([1, 2][self.i])
+    snakehead::Int item_1{};
+    SNK_REQUIRE((snakehead::list<snakehead::Int>{1, 2}.item(i, item_1)), 107);
+    return snakehead::to_str(item_1);
 }
 
 void Boom::trace_fields(snakehead::Tracer& t) const
@@ -244,7 +247,7 @@ void dict_iteration()
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, seen);
     snakehead::shadow::root<2>(snk_roots_, k);
-    for (snakehead::Int k_item_1 : d) {
+    for (snakehead::Int k_item_1 : snakehead::raising(d)) {
         snakehead::shadow::root<3>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
@@ -256,6 +259,7 @@ void dict_iteration()
             d.set(4, 4);
         }
     }
+    SNK_CHECK(38);
     snakehead::print(seen, d);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, seen);
@@ -269,7 +273,7 @@ void dict_iteration()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k_item_2 : e) {
+            for (snakehead::Int k_item_2 : snakehead::raising(e)) {
                 snakehead::shadow::root<6>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
@@ -281,6 +285,7 @@ void dict_iteration()
                     e.set(5, 5);
                 }
             }
+            SNK_CHECK(48);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             snakehead::print("RuntimeError", snakehead::exception_str(err), got);
@@ -296,13 +301,14 @@ void dict_iteration()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k_item_3 : f) {
+            for (snakehead::Int k_item_3 : snakehead::raising(f)) {
                 snakehead::shadow::root<8>(snk_roots_, k_item_3);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_3);
                 SNK_SAFEPOINT(57);
                 f.set(k + 10, 0);
             }
+            SNK_CHECK(57);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             snakehead::print("RuntimeError", snakehead::exception_str(err));
@@ -320,7 +326,7 @@ void dict_iteration()
         auto&& snk_held_2 = g.values();
         snakehead::shadow::root<11>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (snakehead::Int v : snk_held_2) {
+        for (snakehead::Int v : snakehead::raising(snk_held_2)) {
             snakehead::shadow::root<12>(snk_roots_, v);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(63);
@@ -333,6 +339,7 @@ void dict_iteration()
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::print(vals);
     snakehead::shadow::root<10>(snk_roots_, vals);
     snakehead::shadow::unroot<10>(snk_roots_);

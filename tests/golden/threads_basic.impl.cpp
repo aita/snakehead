@@ -141,9 +141,13 @@ void main()
                      snakehead::load_global(::snk::threads_basic::total));
     snakehead::shadow::safe_point();
     // L24: print(ts[0].name, ts[0].is_alive())
-    snakehead::str snk_u = snakehead::load(ts[0]->name);
-    bool snk_u_1 = ts[0]->is_alive();
+    ::snk::threading::Thread* item_1 = nullptr;
+    SNK_REQUIRE(ts.item(0, item_1), 24);
+    snakehead::str snk_u = snakehead::load(item_1->name);
+    ::snk::threading::Thread* item_2 = nullptr;
+    SNK_REQUIRE(ts.item(0, item_2), 24);
     snakehead::shadow::unroot<1>(snk_roots_);
+    bool snk_u_1 = item_2->is_alive();
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::safe_point();
 }

@@ -66,6 +66,7 @@ let assigns op =
 let root_fn = "snakehead::shadow::root<"
 let unroot_fn = "snakehead::shadow::unroot<"
 let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
+let is_unfilled f = starts "snakehead::unfilled<" f   (* (a temporary that holds nothing yet: Lexpr.unfilled) *)
 let is_root_fn s = starts root_fn s || starts unroot_fn s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
@@ -199,13 +200,13 @@ let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set" ]
+let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set"; "put" ]
 (* those with a form that puts the result in their last argument *)
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set" ]
+let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
 let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 1] = '>' -> String.sub f 0 i | _ -> f
@@ -246,13 +247,13 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   match e with
   | C.Id s -> opaque s
   | C.Line _ | C.Rows _ -> false
-  | C.Call (C.Id f, _) when is_root_fn f -> false
+  | C.Call (C.Id f, _) when is_root_fn f || is_unfilled f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
   | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
-  (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked: Lexpr) *)
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
+  (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked, item: Lexpr) *)
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id ("snakehead::text_has" | "snakehead::item_u64" | "snakehead::raising"), xs) -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -272,10 +273,11 @@ let rec allocates_any (e : C.expr) =
   | C.Line _ -> false
   | C.Rows _ -> true
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
+  | C.Call (C.Id f, []) when is_unfilled f -> false
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id ("snakehead::text_has" | "snakehead::item_u64" | "snakehead::raising"), xs) -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -495,6 +497,8 @@ let hoist (x : C.stmt) : C.stmt list =
   (* (a list asked of before the loop, Lstmt: the list itself is what is held) *)
   | C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) ->
     if made r || let_go r a then bind r (fun r -> { x with st = C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) }) else [ x ]
+  | C.ForEach (t, n, C.Call (C.Id ("snakehead::raising" as f), [ r ]), a) ->
+    if made r || let_go r a then bind r (fun r -> { x with st = C.ForEach (t, n, C.Call (C.Id f, [ r ]), a) }) else [ x ]
   | C.ForEach (t, n, r, a) when made r || let_go r a -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
   (* (its __enter__ may wait, and something else let go of the manager meanwhile; the mark stays on the with) *)
   | C.WithGuard (C.Lined (k, m), t, v, a, c, l) when k = C.mark_enter ->
@@ -800,7 +804,12 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let add v = if v <> "this" && slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
-          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
+          (* an element read into the last argument *)
+          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id "snakehead::item_u64") as g), xs) ->
+            (match g with C.Dot (s, _) -> go s | _ -> ());
+            List.iter go xs;
+            (match List.rev xs with C.Id v :: _ -> add v | _ -> ())
+          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
           | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
             add v;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
@@ -926,10 +935,14 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let rec blk ?held ~later (xs : C.stmt list) =
         let rec go = function
           | [] -> []
-          | (x, gone) :: rest ->
+          | ((x : C.stmt), gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
+            (* (a temporary that the next statement gives its value, tested: stored after that one) *)
+            let given = match (x.st, rest) with
+              | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
+              | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
-            let x = st ~later:after x in
+            let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
             x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }

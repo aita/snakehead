@@ -210,7 +210,10 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     snakehead::shadow::root<1>(snk_roots_, factory);
     if (_d.contains(key) || factory == nullptr) {
         snakehead::shadow::root<0>(snk_roots_, key);
-        return _d[key];
+        // L404: return self._d[key]
+        V item_1 = snakehead::unfilled<V>();
+        SNK_REQUIRE(_d.item(key, item_1), 404);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }

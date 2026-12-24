@@ -517,7 +517,10 @@ SNK_SMALL snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead:
     static constexpr snakehead::Function fn_{"pick", "varargs.py", 59};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return xs[i];
+    // L60: return xs[i]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 60);
+    return item_1;
 }
 
 // L98: def point(x: int, y: int, z: int = 0) -> str:

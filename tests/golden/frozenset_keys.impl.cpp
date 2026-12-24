@@ -52,8 +52,9 @@ void main()
                                                                                                        {static_cast<std::int32_t>(-1), "y"}};
     snakehead::shadow::root<2>(snk_roots_, keys);
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
-    snakehead::str snk_u = keys[static_cast<std::int32_t>(3)];
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::str item_1{};
+    SNK_REQUIRE(keys.item(static_cast<std::int32_t>(3), item_1), 11);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
     snakehead::frozenset<std::int32_t> tmp_1 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(11);
@@ -62,11 +63,11 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
-    snakehead::print(keys, snk_u, tmp_1 == tmp_2);
+    snakehead::print(keys, item_1, tmp_1 == tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
     snakehead::shadow::root<2>(snk_roots_, keys);
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();

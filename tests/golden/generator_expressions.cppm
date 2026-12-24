@@ -96,6 +96,7 @@ struct summer final : snakehead::Generator<snakehead::Int, snakehead::Int, snake
     snakehead::Int v;
     snakehead::Int sent_12;
     snakehead::str show_1;
+    snakehead::Int item_1;
     snakehead::Int v_from_1;
     snakehead::Int v_to_1;
     snakehead::RangeLoop<true> v_range_1;

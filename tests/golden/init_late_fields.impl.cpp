@@ -255,7 +255,10 @@ void main()
             snakehead::shadow::safe_point();
         })));
     SNK_PASS
-    Base* p = seen[1];
+    // L76: p = seen[1]
+    Base* item_1 = nullptr;
+    SNK_REQUIRE(seen.item(1, item_1), 76);
+    Base* p = item_1;
     snakehead::shadow::root<3>(snk_roots_, p);
     snakehead::print(p->name);
     snakehead::shadow::safe_point();
@@ -314,7 +317,10 @@ void main()
             snakehead::shadow::safe_point();
         })));
     SNK_PASS
-    Base* q = seen[2];
+    // L88: q = seen[2]
+    Base* item_2 = nullptr;
+    SNK_REQUIRE(seen.item(2, item_2), 88);
+    Base* q = item_2;
     snakehead::shadow::root<9>(snk_roots_, q);
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,

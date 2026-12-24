@@ -142,7 +142,7 @@ snakehead::str snk_h_cached_show(snakehead::Int snk_h_how, P* p, snakehead::Int 
                                                                                                               p,
                                                                                                               n};
     SNK_ROOTS(snakehead::ctx(), decltype(p), decltype(n), std::tuple<snakehead::Int, P*,
-              snakehead::Int>);
+              snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -150,7 +150,11 @@ snakehead::str snk_h_cached_show(snakehead::Int snk_h_how, P* p, snakehead::Int 
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::functools_cache_objects::snk_h_hits_show += 1;
         ::snk::functools_cache_objects::snk_h_hits_show = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_hits_show);
-        return ::snk::functools_cache_objects::snk_h_cache_show[snk_h_key];
+        // L27: functools.cache
+        snakehead::str item_1{};
+        SNK_REQUIRE(::snk::functools_cache_objects::snk_h_cache_show.item(snk_h_key, item_1), 27);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
@@ -346,7 +350,10 @@ snakehead::list<snakehead::Int> snk_h_cached_edges(snakehead::Int snk_h_how, sna
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_objects::snk_h_hits_edges += 1;
         ::snk::functools_cache_objects::snk_h_hits_edges = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_hits_edges);
-        return ::snk::functools_cache_objects::snk_h_cache_edges[snk_h_key];
+        // L39: functools.cache
+        snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+        SNK_REQUIRE(::snk::functools_cache_objects::snk_h_cache_edges.item(snk_h_key, item_1), 39);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -441,7 +448,10 @@ snakehead::Int snk_h_cached_words(snakehead::Int snk_h_how, std::pair<snakehead:
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::functools_cache_objects::snk_h_hits_words += 1;
         ::snk::functools_cache_objects::snk_h_hits_words = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_hits_words);
-        return ::snk::functools_cache_objects::snk_h_cache_words[snk_h_key];
+        // L44: functools.cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_objects::snk_h_cache_words.item(snk_h_key, item_1), 44);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }

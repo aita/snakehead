@@ -265,7 +265,15 @@ bool summer::snk_h_step(snakehead::Int& out)
         current_1 += sent_6;
         box->n = snakehead::stored<snakehead::Int>(box, current_1);
         operand_3 = box->items;
-        current_2 = operand_3[0];
+        // L54: box.items[0] += yield 7
+        item_1 = snakehead::Int{};
+        if (!operand_3.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 54);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        current_2 = item_1;
         // L54: yield 7
         snakehead::shadow::root<1>(snk_roots_, out = 7);
         state = 7;
@@ -285,7 +293,12 @@ bool summer::snk_h_step(snakehead::Int& out)
         }
         snakehead::shadow::safe_point();
         current_2 += sent_7;
-        operand_3.set(0, current_2);
+        if (!operand_3.put(0, current_2)) {
+            snakehead::tb_here(&fn_, 54);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::print("box", box->n, box->items);
         snakehead::shadow::safe_point();
         // L57: yield 8)}"
@@ -471,6 +484,7 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->sent_12);
     snakehead::trace(t, this->show_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->v_from_1);
     snakehead::trace(t, this->v_to_1);
     snakehead::trace(t, this->v_range_1);
@@ -1077,9 +1091,9 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_8);
     snakehead::shadow::root<9>(snk_roots_, tmp_8);
-    snakehead::shadow::safe_point();
-    box->items.set(0, 500);
+    SNK_REQUIRE(box->items.put(0, 500), 119);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L120: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
     snakehead::shadow::root<10>(snk_roots_, tmp_9);

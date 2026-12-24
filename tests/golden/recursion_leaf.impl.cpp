@@ -51,7 +51,7 @@ SNK_SMALL void Point::put(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     static constexpr snakehead::Function fn_{"put", "recursion_leaf.py", 29};
     SNK_FRAME(void);
     SNK_ENTER_LEAF();
-    xs.set(i, x);
+    SNK_REQUIRE(xs.put(i, x), 30);
     y += 1;
 }
 

@@ -726,7 +726,6 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
         // L262: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<6>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item, floordiv_1),
                     262);
         snakehead::shadow::root<6>(snk_roots_, floordiv_1);
@@ -1263,7 +1262,9 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
             snakehead::shadow::root<7>(snk_roots_, at);
             if (code == "s") {
                 // L389: _write_bytes(out, at, count, _as_bytes(values[i], code))
-                snakehead::bytes _as_bytes_1 = ::snk::struct_::_as_bytes(values[i], code);
+                snakehead::Any item_1{};
+                SNK_REQUIRE(values.item(i, item_1), 389);
+                snakehead::bytes _as_bytes_1 = ::snk::struct_::_as_bytes(item_1, code);
                 SNK_CHECK(389);
                 snakehead::structs::write_bytes(out_, at, count, _as_bytes_1);
                 snakehead::shadow::root<7>(snk_roots_, at);
@@ -1271,7 +1272,9 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                 i += 1;
             } else if (code == "p") {
                 // L392: _write_pascal(out, at, count, _as_bytes(values[i], code))
-                snakehead::bytes _as_bytes_2 = ::snk::struct_::_as_bytes(values[i], code);
+                snakehead::Any item_2{};
+                SNK_REQUIRE(values.item(i, item_2), 392);
+                snakehead::bytes _as_bytes_2 = ::snk::struct_::_as_bytes(item_2, code);
                 SNK_CHECK(392);
                 snakehead::structs::write_pascal(out_, at, count, _as_bytes_2);
                 snakehead::shadow::root<7>(snk_roots_, at);
@@ -1316,7 +1319,10 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
                         snakehead::shadow::root<10>(snk_roots_, k_range_1);
-                        snakehead::Any value = values[i];
+                        // L396: value = values[i]
+                        snakehead::Any item_3{};
+                        SNK_REQUIRE(values.item(i, item_3), 396);
+                        snakehead::Any value = item_3;
                         snakehead::shadow::root<12>(snk_roots_, value);
                         i += 1;
                         if (code == "c") {
@@ -1366,7 +1372,10 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                     }
                 } else {
                     for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                        snakehead::Any value = values[i];
+                        // L396: value = values[i]
+                        snakehead::Any item_4{};
+                        SNK_REQUIRE(values.item(i, item_4), 396);
+                        snakehead::Any value = item_4;
                         snakehead::shadow::root<12>(snk_roots_, value);
                         i += 1;
                         if (code == "c") {

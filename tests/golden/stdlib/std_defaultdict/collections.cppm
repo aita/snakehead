@@ -344,12 +344,16 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
     snakehead::fn<V()> factory = default_factory;
-    SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>);
+    SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>, V);
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::root<1>(snk_roots_, factory);
     if (_d.contains(key) || factory == nullptr) {
         snakehead::shadow::root<0>(snk_roots_, key);
-        return _d[key];
+        // L404: return self._d[key]
+        V item_1 = snakehead::unfilled<V>();
+        SNK_REQUIRE(_d.item(key, item_1), 404);
+        snakehead::shadow::root<2>(snk_roots_, item_1);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }

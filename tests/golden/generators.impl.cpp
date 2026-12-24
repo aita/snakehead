@@ -1351,7 +1351,13 @@ bool indexed::snk_h_step(snakehead::Int& out)
             }
             xs.append(snakehead::small(i));
             // L140: yield xs[i]
-            snakehead::shadow::root<1>(snk_roots_, out = xs[i]);
+            item_1 = snakehead::Int{};
+            if (!xs.item(i, item_1)) {
+                snakehead::tb_here(&fn_, 140);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = item_1);
             state = 1;
             return true;
         case 1:;
@@ -1431,6 +1437,7 @@ void indexed::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i_a_1);
     snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->j_i_1);
 }
 

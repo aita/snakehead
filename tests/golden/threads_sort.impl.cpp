@@ -612,15 +612,22 @@ void main()
     SNK_CHECK(77);
     ::snk::threads_sort::churn(20000);
     SNK_CHECK(78);
-    snakehead::list<Item*> last = snakehead::load(other->lists)[0];
-    snakehead::shadow::root<14>(snk_roots_, last);
+    // L79: last = other.lists[0]
+    snakehead::list<Item*> item_2 = snakehead::unfilled<snakehead::list<Item*>>();
+    SNK_REQUIRE(snakehead::load(other->lists).item(0, item_2), 79);
     snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::list<Item*> last = item_2;
+    snakehead::shadow::root<14>(snk_roots_, last);
     // L80: print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
     snakehead::Int snk_u = snakehead::len(last);
     snakehead::shadow::root<15>(snk_roots_, snk_u);
-    snakehead::str snk_u_1 = snakehead::load(last[0]->word);
+    Item* item_3 = nullptr;
+    SNK_REQUIRE(last.item(0, item_3), 80);
+    snakehead::str snk_u_1 = snakehead::load(item_3->word);
     snakehead::shadow::root<16>(snk_roots_, snk_u_1);
-    snakehead::str snk_u_2 = snakehead::load(last[-1]->word);
+    Item* item_4 = nullptr;
+    SNK_REQUIRE(last.item(-1, item_4), 80);
+    snakehead::str snk_u_2 = snakehead::load(item_4->word);
     snakehead::shadow::root<17>(snk_roots_, snk_u_2);
     bool snk_h_comp_80_50 = true;
     const bool last_own_1 = last.unshared();

@@ -64,7 +64,10 @@ template <class T> T largest(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"largest", "claims_generic.py", 22};
     SNK_FRAME(T);
     SNK_ENTER();
-    T best = xs[0];
+    // L23: best = xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 23);
+    T best = item_1;
     for (T x : xs) {
         SNK_SAFEPOINT(24);
         if (best < x) {

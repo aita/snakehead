@@ -287,7 +287,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, snakehead::stack<Shelf>,
-              snakehead::stack<Derived>, snakehead::stack<Cursor>, P, Box*, Shelf*, Derived*,
+              snakehead::stack<Derived>, snakehead::stack<Cursor>, P, Box*, Shelf*, Box*, Derived*,
               Cursor*);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
@@ -328,28 +328,34 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, s);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    snakehead::print(s->total, s->boxes[2]->size);
+    // L78: print(s.total, s.boxes[2].size)
+    snakehead::Int snk_u = s->total;
+    Box* item_1 = nullptr;
+    SNK_REQUIRE(s->boxes.item(2, item_1), 78);
+    snakehead::shadow::root<7>(snk_roots_, item_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::print(snk_u, item_1->size);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L79: print(Derived(4).twice())
     Derived* derived_1 = snakehead::init(derived_obj.make(), 4);
-    snakehead::shadow::root<7>(snk_roots_, derived_1);
+    snakehead::shadow::root<8>(snk_roots_, derived_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::Int twice_1 = derived_1->twice();
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(79);
     snakehead::print(twice_1);
     snakehead::shadow::safe_point();
     Cursor* c = snakehead::init(cursor_obj.make());
-    snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::root<9>(snk_roots_, c);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     c->move(3);
     SNK_CHECK(81);
     // L82: print(c.move(4))
     snakehead::Int move_1 = c->move(4);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(82);
     snakehead::print(move_1);
     snakehead::shadow::safe_point();

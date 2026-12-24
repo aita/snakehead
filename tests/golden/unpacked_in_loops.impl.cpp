@@ -43,7 +43,9 @@ SNK_SMALL Box* pick(snakehead::list<Box*> boxes, snakehead::Int i)
     SNK_FRAME(Box*);
     SNK_ENTER();
     // L11: return Box(boxes[i].n + 1)
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), boxes[i]->n + 1);
+    Box* item_1 = nullptr;
+    SNK_REQUIRE(boxes.item(i, item_1), 11);
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), item_1->n + 1);
     SNK_CHECK(11);
     return box_1;
 }
@@ -164,7 +166,7 @@ snakehead::Int run(snakehead::Int steps)
             }
             snakehead::shadow::root<2>(snk_roots_,
                                        total = snakehead::own::add<3>(total, snakehead::own::add<2>(snakehead::len(a), p->n * q->n)));
-            boxes.set(step_big_1 % 3, p);
+            SNK_REQUIRE(boxes.put(step_big_1 % 3, p), 32);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -226,7 +228,7 @@ snakehead::Int run(snakehead::Int steps)
                 }
                 snakehead::shadow::root<2>(snk_roots_,
                                            total = snakehead::own::add<3>(total, snakehead::own::add<2>(snakehead::len(a), p->n * q->n)));
-                boxes.set(snakehead::Int(step) % 3, p);
+                SNK_REQUIRE(boxes.put(snakehead::Int(step) % 3, p), 32);
             }
         }
     }

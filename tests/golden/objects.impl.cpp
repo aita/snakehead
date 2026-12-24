@@ -293,7 +293,7 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, snakehead::list<Labelled*>,
               snakehead::shadow::ErasedWide, Segment*, Segment*, snakehead::str,
               snakehead::list<Segment*>, Segment*, std::tuple<snakehead::Int, snakehead::str,
-              double>, std::pair<snakehead::str, Point*>, Vec, snakehead::list<snakehead::Int>);
+              double>, std::pair<snakehead::str, Point*>, Vec);
     snakehead::stack<Square> square_obj;
     snakehead::shadow::root<0>(snk_roots_, square_obj);
     snakehead::stack<Point> point_obj;
@@ -452,9 +452,10 @@ void main()
                                             snakehead::str>{9, "z"})->str_());
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1};
-    snakehead::shadow::root<23>(snk_roots_, xs);
-    snakehead::print(xs[snakehead::len(snakehead::sys::argv).value() + 1]);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    // L86: print(xs[len(sys.argv) + 1])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(snakehead::len(snakehead::sys::argv).value() + 1, item_1), 86);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
 }
 

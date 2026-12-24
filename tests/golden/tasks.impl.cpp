@@ -982,7 +982,14 @@ bool faulting::body_1(snakehead::Awaitable*& out)
             tstate_1 = 0;
             return false;
         }
-        snakehead::print("fault ahead", xs[5]);
+        // L97: print("fault ahead", xs[5])
+        item_1 = snakehead::Int{};
+        if (!xs.item(5, item_1)) {
+            snakehead::tb_here(&fn_, 97);
+            tstate_1 = 0;
+            return false;
+        }
+        snakehead::print("fault ahead", item_1);
     }
     tstate_1 = 0;
     return false;
@@ -1078,6 +1085,7 @@ void faulting::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

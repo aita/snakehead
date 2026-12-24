@@ -512,7 +512,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "declared_types_kept.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Shape>, Grid*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Shape>, Grid*, snakehead::set<snakehead::Int>);
     snakehead::stack<Shape> shape_obj;
     snakehead::shadow::root<0>(snk_roots_, shape_obj);
     // L52: g = Grid(1, 2)
@@ -523,14 +523,28 @@ void snk_h_top()
     ::snk::declared_types_kept::g = snakehead::stored_global<Grid*>(grid_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(52);
-    ::snk::declared_types_kept::g->rows[0].append(5);
+    // L53: g.rows[0].append(5)
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(::snk::declared_types_kept::g->rows.item(0, item_1), 53);
+    item_1.append(5);
     snakehead::print(::snk::declared_types_kept::g->rows);
     snakehead::shadow::safe_point();
     ::snk::declared_types_kept::g->reset(3);
     SNK_CHECK(55);
-    ::snk::declared_types_kept::g->rows[1].append(6);
-    ::snk::declared_types_kept::g->by["2"].append(7);
-    ::snk::declared_types_kept::g->sets[0].add(1);
+    // L56: g.rows[1].append(6)
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(::snk::declared_types_kept::g->rows.item(1, item_2), 56);
+    item_2.append(6);
+    // L57: g.by["2"].append(7)
+    snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(::snk::declared_types_kept::g->by.item("2", item_3), 57);
+    item_3.append(7);
+    // L58: g.sets[0].add(1)
+    snakehead::set<snakehead::Int> item_4 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+    SNK_REQUIRE(::snk::declared_types_kept::g->sets.item(0, item_4), 58);
+    snakehead::shadow::root<2>(snk_roots_, item_4);
+    item_4.add(1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::declared_types_kept::g->rows, ::snk::declared_types_kept::g->by,
                      ::snk::declared_types_kept::g->fs,

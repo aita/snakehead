@@ -47,7 +47,11 @@ void inner(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::try_(
         [&] {
-            snakehead::print(xs[5]);
+            SNK_FRAME(void);
+            // L15: print(xs[5])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(5, item_1), 15);
+            snakehead::print(item_1);
         },
         snakehead::finally([&] {
             snakehead::print("inner cleanup", snakehead::len(xs));

@@ -42,9 +42,9 @@ c 332 368 29 stack
 441 43 xs = [10]
 442 44 k = 0
 444 45 for s in stack():
-457 46 print("got", s, xs[k])
-459 47 k += 1
-l 451 464
-l 465 469
-470 45 for s in stack():
-f 437 471 42 main
+458 46 print("got", s, xs[k])
+462 47 k += 1
+l 451 467
+l 468 472
+473 45 for s in stack():
+f 437 474 42 main

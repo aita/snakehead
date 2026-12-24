@@ -507,7 +507,7 @@ snakehead::list<snakehead::str> n8(snakehead::dict<snakehead::str, std::variant<
     snakehead::list<snakehead::str> out_;
     SNK_ROOTS(depth_.context(), decltype(d), snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, std::variant<snakehead::Int,
-              std::monostate>);
+              std::monostate>, snakehead::Int, std::variant<snakehead::Int, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
@@ -518,15 +518,26 @@ snakehead::list<snakehead::str> n8(snakehead::dict<snakehead::str, std::variant<
             snakehead::shadow::root<3>(snk_roots_, k);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(116);
-            std::variant<snakehead::Int, std::monostate> v = d[k];
+            // L117: v = d[k]
+            std::variant<snakehead::Int, std::monostate> item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 117);
+            std::variant<snakehead::Int, std::monostate> v = item_1;
             snakehead::shadow::root<4>(snk_roots_, v);
             if (v.index() != 1 && *std::get_if<0>(&v) > 1) {
                 snakehead::shadow::root<4>(snk_roots_, v);
                 d.set(k, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                out_.append(snakehead::format(k, snakehead::int_text(*std::get_if<0>(&v)),
-                                              ::snk::narrowing_after_calls::union_text_(d[k])));
-                snakehead::shadow::root<3>(snk_roots_, k);
+                // L120: out.append(f"{k}{v}{d[k]}")
+                snakehead::Int tmp_1 = snakehead::int_text(*std::get_if<0>(&v));
+                snakehead::shadow::root<5>(snk_roots_, tmp_1);
                 snakehead::shadow::root<4>(snk_roots_, v);
+                std::variant<snakehead::Int, std::monostate> item_2{};
+                SNK_REQUIRE(d.item(k, item_2), 120);
+                snakehead::shadow::root<6>(snk_roots_, item_2);
+                out_.append(snakehead::format(k, tmp_1,
+                                              ::snk::narrowing_after_calls::union_text_(item_2)));
+                snakehead::shadow::root<3>(snk_roots_, k);
+                snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<6>(snk_roots_);
             } else {
                 snakehead::shadow::root<4>(snk_roots_, v);
                 if (v.index() != 1 && *std::get_if<0>(&v) != 0) {

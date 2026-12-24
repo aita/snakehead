@@ -152,16 +152,24 @@ void run()
     SNK_FRAME(void);
     SNK_ENTER();
     // L41: print(SHARED[0].go(), SHARED[0].go())
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str go_1 = snakehead::load_global(::snk::threads_match_field::SHARED)[0]->go();
-    snakehead::shadow::root<0>(snk_roots_, go_1);
+    Y* item_1 = nullptr;
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_match_field::SHARED).item(0, item_1), 41);
+    SNK_ROOTS(depth_.context(), Y*, snakehead::str, Y*);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    snakehead::str go_1 = item_1->go();
+    snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    snakehead::str go_2 = snakehead::load_global(::snk::threads_match_field::SHARED)[0]->go();
+    Y* item_2 = nullptr;
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_match_field::SHARED).item(0, item_2), 41);
+    snakehead::shadow::root<2>(snk_roots_, item_2);
+    snakehead::str go_2 = item_2->go();
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(41);
     snakehead::print(go_1, go_2);
-    snakehead::shadow::root<0>(snk_roots_, go_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

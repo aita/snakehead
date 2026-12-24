@@ -1334,6 +1334,8 @@ void raise_kind(FaultKind kind, const char* text, std::size_t size)
     raise(e);
 }
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
+void raise_store_index() { raise_kind(FaultKind::IndexError, "list assignment index out of range"); }
+void raise_index_size() { raise_kind(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer"); }
 void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
@@ -1786,6 +1788,14 @@ void fault_staged(FaultKind kind)
 void fault_staged_args(FaultKind kind, Object* args)
 {
     fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+}
+
+void raise_with_args(FaultKind kind, const char* text, std::size_t size, Object* args)
+{
+    BaseException* e = make_of_kind(kind);
+    e->args_ = stored(e, args);
+    record_fault(e, kind, text, size);
+    raise(e);
 }
 
 void raise_missing_key(const char* key)

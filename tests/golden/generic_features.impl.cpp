@@ -303,10 +303,12 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, result_2);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    snakehead::Int result_3 = c(words[1]);
+    snakehead::str item_1{};
+    SNK_REQUIRE(words.item(1, item_1), 124);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::Int result_3 = c(item_1);
     snakehead::shadow::root<15>(snk_roots_, result_3);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
     snakehead::print(result_2, result_3);

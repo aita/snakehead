@@ -156,23 +156,23 @@ f 22 83 10 order
 107 25 order({"a": ["b"], "b": ["a"]})
 l 105 111
 115 27 print(type(e).__name__, narrow(str, e.args[0]))
-l 112 128
-129 24 try:
-130 28 ts = TopologicalSorter({"x": ["y"]})
-135 29 ts.add("z", "x")
-141 30 for n in ts.static_order():
-151 31 print(narrow(str, n))
-l 144 158
-l 159 163
-166 30 for n in ts.static_order():
-167 32 try:
-170 33 ts.add("late")
-l 168 173
-175 35 print(e)
-l 174 177
-178 32 try:
-f 87 179 22 main
-182 6 from graphlib import CycleError, TopologicalSorter
-f 183 188 1 <module>
-205 22 def main() -> None:
-210 39 main()
+l 112 134
+135 24 try:
+136 28 ts = TopologicalSorter({"x": ["y"]})
+141 29 ts.add("z", "x")
+147 30 for n in ts.static_order():
+157 31 print(narrow(str, n))
+l 150 164
+l 165 169
+172 30 for n in ts.static_order():
+173 32 try:
+176 33 ts.add("late")
+l 174 179
+181 35 print(e)
+l 180 183
+184 32 try:
+f 87 185 22 main
+188 6 from graphlib import CycleError, TopologicalSorter
+f 189 194 1 <module>
+211 22 def main() -> None:
+216 39 main()

@@ -2,27 +2,27 @@ snakehead-sourcemap 1
 file http.cppm ../../stdlib/http/__init__.py
 file http.impl.cpp ../../stdlib/http/__init__.py
 33 234 def phrase(self) -> str:
-35 235 return _PHRASES[self.value]
-39 238 def description(self) -> str:
-41 239 return _DESCRIPTIONS[self.value]
-45 242 def is_informational(self) -> bool:
-48 243 return 100 <= self.value <= 199
-53 246 def is_success(self) -> bool:
-56 247 return 200 <= self.value <= 299
-61 250 def is_redirection(self) -> bool:
-64 251 return 300 <= self.value <= 399
-69 254 def is_client_error(self) -> bool:
-72 255 return 400 <= self.value <= 499
-77 258 def is_server_error(self) -> bool:
-80 259 return 500 <= self.value <= 599
-85 279 def description(self) -> str:
-87 280 return _METHODS[self.value]
-91 275 def __repr__(self) -> str:
-93 276 return "<HTTPMethod." + self.name + ">"
-97 20 _PHRASES: dict[int, str] = {
-166 85 _DESCRIPTIONS: dict[int, str] = {
-236 150 _METHODS: dict[str, str] = {
-253 20 _PHRASES: dict[int, str] = {
+37 235 return _PHRASES[self.value]
+43 238 def description(self) -> str:
+47 239 return _DESCRIPTIONS[self.value]
+53 242 def is_informational(self) -> bool:
+56 243 return 100 <= self.value <= 199
+61 246 def is_success(self) -> bool:
+64 247 return 200 <= self.value <= 299
+69 250 def is_redirection(self) -> bool:
+72 251 return 300 <= self.value <= 399
+77 254 def is_client_error(self) -> bool:
+80 255 return 400 <= self.value <= 499
+85 258 def is_server_error(self) -> bool:
+88 259 return 500 <= self.value <= 599
+93 279 def description(self) -> str:
+97 280 return _METHODS[self.value]
+106 275 def __repr__(self) -> str:
+108 276 return "<HTTPMethod." + self.name + ">"
+112 20 _PHRASES: dict[int, str] = {
+181 85 _DESCRIPTIONS: dict[int, str] = {
+251 150 _METHODS: dict[str, str] = {
+268 20 _PHRASES: dict[int, str] = {
 file std_http.cppm std_http.py
 file std_http.impl.cpp std_http.py
 22 6 def show() -> None:

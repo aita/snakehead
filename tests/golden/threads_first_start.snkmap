@@ -102,87 +102,87 @@ c 59 93 36 counting
 185 22 return top
 f 136 186 18 chain
 188 28 def add(n: int) -> int:
-193 29 seen[0] += n
-194 30 start.n += 1
-196 31 return seen[0] + start.n
-f 189 197 28 add
-206 25 def adder(start: Node) -> Callable[[int], int]:
-211 26 seen = [0]
-212 28 def add(n: int) -> int:
-213 33 return add
-f 207 214 25 adder
-217 54 def listed(value: Node | list[Node] | int) -> list[Node]:
-225 55 return value if isinstance(value, list) else []
-f 219 226 54 listed
-229 58 def length() -> int:
-234 59 n = 0
-235 60 node = TOP
-239 61 while node is not None:
-242 62 n += 1
-243 63 node = node.below
-245 64 return n
-f 230 246 58 length
-249 67 def work(k: int) -> None:
-257 69 for i in range(300):
-263 70 with LOCK:
-269 71 LATER.append(Node(i, TOP))
-274 72 TABLE[(i, str(i))].add(1000 + k)
-276 73 ADD(1)
-278 74 BIG += 1
-280 75 if i % 100 == 0:
-283 76 EITHER = [Node(k), *listed(EITHER)]
-312 77 PAIR[1].more["b"].append(i)
-l 266 313
-315 70 with LOCK:
-316 78 if len(LATER) > 50:
-317 79 with LOCK:
-321 80 LATER.clear()
-l 320 322
-324 79 with LOCK:
-f 250 328 67 work
-332 83 def garbage() -> int:
-338 85 return sum(len([Node(i), Node(i + 1)]) for i in range(20000))
-f 333 361 83 garbage
-364 88 def run(threads: int) -> None:
-369 89 started = [Thread(target=work, args=(k,)) for k in range(threads)]
-434 90 for t in started:
-439 91 t.start()
-442 92 for t in started:
-447 93 t.join()
-f 365 450 88 run
-453 96 def main() -> None:
-458 98 kept = TOP
-464 99 held = PAIR[1].more["b"]
-468 100 print(length(), ADD(1), next(COUNT), len(TABLE), TEXT, BIG % 1000)
-487 101 run(4)
-490 102 print(garbage())
-501 104 length(),
-504 103 print(
-508 106 next(COUNT),
-512 107 sum(len(s) for s in TABLE.values()),
-527 103 print(
+194 29 seen[0] += n
+197 30 start.n += 1
+200 31 return seen[0] + start.n
+f 189 203 28 add
+212 25 def adder(start: Node) -> Callable[[int], int]:
+217 26 seen = [0]
+218 28 def add(n: int) -> int:
+219 33 return add
+f 213 220 25 adder
+223 54 def listed(value: Node | list[Node] | int) -> list[Node]:
+231 55 return value if isinstance(value, list) else []
+f 225 232 54 listed
+235 58 def length() -> int:
+240 59 n = 0
+241 60 node = TOP
+245 61 while node is not None:
+248 62 n += 1
+249 63 node = node.below
+251 64 return n
+f 236 252 58 length
+255 67 def work(k: int) -> None:
+265 69 for i in range(300):
+271 70 with LOCK:
+277 71 LATER.append(Node(i, TOP))
+283 72 TABLE[(i, str(i))].add(1000 + k)
+289 73 ADD(1)
+291 74 BIG += 1
+293 75 if i % 100 == 0:
+296 76 EITHER = [Node(k), *listed(EITHER)]
+326 77 PAIR[1].more["b"].append(i)
+l 274 332
+334 70 with LOCK:
+335 78 if len(LATER) > 50:
+336 79 with LOCK:
+340 80 LATER.clear()
+l 339 341
+343 79 with LOCK:
+f 256 347 67 work
+351 83 def garbage() -> int:
+357 85 return sum(len([Node(i), Node(i + 1)]) for i in range(20000))
+f 352 380 83 garbage
+383 88 def run(threads: int) -> None:
+388 89 started = [Thread(target=work, args=(k,)) for k in range(threads)]
+453 90 for t in started:
+458 91 t.start()
+461 92 for t in started:
+466 93 t.join()
+f 384 469 88 run
+472 96 def main() -> None:
+477 98 kept = TOP
+479 99 held = PAIR[1].more["b"]
+495 100 print(length(), ADD(1), next(COUNT), len(TABLE), TEXT, BIG % 1000)
+514 101 run(4)
+517 102 print(garbage())
 528 104 length(),
-529 106 next(COUNT),
-537 110 print(len(held), sum(held), len(listed(EITHER)))
-552 112 TOP = chain(500)
-557 113 run(2)
-560 114 print(garbage())
-569 116 length(),
-572 115 print(
-573 116 length(),
-574 118 kept.n if kept is not None else -1,
-f 454 578 96 main
-581 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
-591 42 LOCK = Lock()
-594 43 TOP = chain(2000)
-601 44 PAIR: tuple[int, Node] = (1, Node(10))
-609 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
-620 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
-634 47 ADD = adder(Node(30))
-650 48 COUNT = counting(Node(40))
-657 49 TEXT = "text " * 3
-660 50 BIG = 1 << 200
-662 51 LATER: list[Node] = []
-665 122 main()
-f 582 667 1 <module>
-670 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+531 103 print(
+535 106 next(COUNT),
+539 107 sum(len(s) for s in TABLE.values()),
+555 103 print(
+556 104 length(),
+557 106 next(COUNT),
+565 110 print(len(held), sum(held), len(listed(EITHER)))
+580 112 TOP = chain(500)
+585 113 run(2)
+588 114 print(garbage())
+597 116 length(),
+600 115 print(
+601 116 length(),
+602 118 kept.n if kept is not None else -1,
+f 473 606 96 main
+609 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+619 42 LOCK = Lock()
+622 43 TOP = chain(2000)
+629 44 PAIR: tuple[int, Node] = (1, Node(10))
+637 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
+648 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
+662 47 ADD = adder(Node(30))
+678 48 COUNT = counting(Node(40))
+685 49 TEXT = "text " * 3
+688 50 BIG = 1 << 200
+690 51 LATER: list[Node] = []
+693 122 main()
+f 610 695 1 <module>
+698 1 """What the module variables reach before the first thread is started is one thread's own; the first start()

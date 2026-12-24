@@ -191,7 +191,7 @@ void snk_h_top()
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
-              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>);
+              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>, E);
     std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_1 = ::snk::union_containers_typed::a(3);
     snakehead::shadow::root<0>(snk_roots_, a_1);
     SNK_CHECK(70);
@@ -421,8 +421,15 @@ void snk_h_top()
     ::snk::union_containers_typed::bb = snakehead::stored_global<std::variant<snakehead::list<E>, std::monostate>>(b_6);
     SNK_CHECK(86);
     if (::snk::union_containers_typed::bb.index() != 1) {
-        snakehead::print((*std::get_if<0>(&::snk::union_containers_typed::bb))[0],
+        // L88: print(bb[0], bb[0] is E.B)
+        E item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&::snk::union_containers_typed::bb)).item(0, item_1), 88);
+        snakehead::shadow::root<32>(snk_roots_, item_1);
+        snakehead::shadow::safe_point();
+        snakehead::print(item_1,
                          (*std::get_if<0>(&::snk::union_containers_typed::bb)).unchecked(0) == E::B);
+        snakehead::shadow::root<32>(snk_roots_, item_1);
+        snakehead::shadow::unroot<32>(snk_roots_);
         snakehead::shadow::safe_point();
     }
 }

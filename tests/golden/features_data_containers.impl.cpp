@@ -363,9 +363,11 @@ void sets()
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    snakehead::print(m[tmp_1]);
+    snakehead::str item_1{};
+    SNK_REQUIRE(m.item(tmp_1, item_1), 75);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> u = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3,
                                                                                                      4});

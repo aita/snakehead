@@ -14,12 +14,12 @@ f 42 50 17 halved
 57 18 return a / 2
 f 53 58 17 halved
 62 22 def largest[T: (int, float, str)](xs: list[T]) -> T:
-67 23 best = xs[0]
-68 24 for x in xs:
-70 25 if best < x:
-71 26 best = x
-74 27 return best
-f 63 75 22 largest
+68 23 best = xs[0]
+71 24 for x in xs:
+73 25 if best < x:
+74 26 best = x
+77 27 return best
+f 63 78 22 largest
 file claims_generic.impl.cpp claims_generic.py
 0 36 main()
 20 30 def main() -> None:

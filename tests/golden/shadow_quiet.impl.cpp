@@ -654,7 +654,10 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                 snakehead::shadow::root<20>(snk_roots_, x_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(107);
-                Node* other = snakehead::init(snakehead::make<Node>(), row[x_big_1]->tag,
+                // L108: other = Node(row[x].tag, row[x - 1])
+                Node* item_1 = nullptr;
+                SNK_REQUIRE(row.item(x_big_1, item_1), 108);
+                Node* other = snakehead::init(snakehead::make<Node>(), item_1->tag,
                                               row[x_big_1.value() - 1]);
                 snakehead::shadow::root<22>(snk_roots_, other);
                 SNK_CHECK(108);
@@ -672,7 +675,10 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                 const std::int64_t x_end_1 = snakehead::range_block_end(x, x_b_1, 1);
                 for (; x < x_end_1; x++) {
                     snakehead::shadow::safe_point();
-                    Node* other = snakehead::init(snakehead::make<Node>(), row[x]->tag, row[x - 1]);
+                    // L108: other = Node(row[x].tag, row[x - 1])
+                    Node* item_2 = nullptr;
+                    SNK_REQUIRE(row.item(x, item_2), 108);
+                    Node* other = snakehead::init(snakehead::make<Node>(), item_2->tag, row[x - 1]);
                     snakehead::shadow::root<22>(snk_roots_, other);
                     SNK_CHECK(108);
                     row.set_unchecked(x, other);

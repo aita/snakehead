@@ -751,7 +751,11 @@ void main()
     snakehead::Int snk_u_2 = tmp_4->n;
     snakehead::shadow::root<23>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::list<Version*> snk_u = snakehead::list<Version*>{vs[0], vs[1]};
+    Version* item_1 = nullptr;
+    SNK_REQUIRE(vs.item(0, item_1), 73);
+    Version* item_2 = nullptr;
+    SNK_REQUIRE(vs.item(1, item_2), 73);
+    snakehead::list<Version*> snk_u = snakehead::list<Version*>{item_1, item_2};
     snakehead::fn<bool(Version*, Version*)> snk_u_3 = lambda_closure_4{};
     Version* tmp_5 = snakehead::list_min_less(snk_u, snk_u_3);
     snakehead::shadow::root<24>(snk_roots_, tmp_5);
@@ -760,7 +764,11 @@ void main()
     snakehead::Int snk_u_4 = tmp_5->n;
     snakehead::shadow::root<25>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::list<Version*> snk_u_5 = snakehead::list<Version*>{vs[0], vs[1]};
+    Version* item_3 = nullptr;
+    SNK_REQUIRE(vs.item(0, item_3), 73);
+    Version* item_4 = nullptr;
+    SNK_REQUIRE(vs.item(1, item_4), 73);
+    snakehead::list<Version*> snk_u_5 = snakehead::list<Version*>{item_3, item_4};
     snakehead::fn<bool(Version*, Version*)> snk_u_6 = lambda_closure_5{};
     Version* tmp_6 = snakehead::list_max_less(snk_u_5, snk_u_6);
     snakehead::shadow::root<26>(snk_roots_, tmp_6);

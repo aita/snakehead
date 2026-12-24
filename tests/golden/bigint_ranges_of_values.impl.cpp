@@ -58,8 +58,8 @@ void show(snakehead::Int what)
                 if (what == 2) {
                     snakehead::shadow::root<4>(snk_roots_,
                                                b = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
+                    SNK_REQUIRE(b.put(0, big), 12);
                     snakehead::shadow::safe_point();
-                    b.set(0, big);
                 } else if (what == 3) {
                     // L14: print(int("12", big))
                     snakehead::Int tmp_3 = snakehead::parse_int_base("12", big);

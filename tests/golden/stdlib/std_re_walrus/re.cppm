@@ -664,6 +664,7 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
                                                   snakehead::Int pos, snakehead::Int endpos,
                                                   ::snk::re::_engine::State* st)
 {
+    SNK_LIB_FRAME(void);
     this->re = re;
     this->string = snakehead::stored<AnyStr>(this, string);
     this->pos = snakehead::stored<snakehead::Int>(this, pos);
@@ -678,10 +679,46 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
     snakehead::list<std::int64_t> marks = st->marks;
     std::int64_t n = snakehead::fixed_add<std::int64_t>(st->lastmark, static_cast<std::int64_t>(1));
     _count = n;
-    _mark0 = n > 0 ? marks[0] : static_cast<std::int64_t>(-1);
-    _mark1 = n > 1 ? marks[1] : static_cast<std::int64_t>(-1);
-    _mark2 = n > 2 ? marks[2] : static_cast<std::int64_t>(-1);
-    _mark3 = n > 3 ? marks[3] : static_cast<std::int64_t>(-1);
+    // L231: self._mark0: i64 = marks[0] if n > 0 else i64(-1)
+    std::int64_t value_1;
+    if (n > 0) {
+        std::int64_t item_1{};
+        SNK_REQUIRE(marks.item(0, item_1), 231);
+        value_1 = item_1;
+    } else {
+        value_1 = static_cast<std::int64_t>(-1);
+    }
+    _mark0 = value_1;
+    // L232: self._mark1: i64 = marks[1] if n > 1 else i64(-1)
+    std::int64_t value_2;
+    if (n > 1) {
+        std::int64_t item_2{};
+        SNK_REQUIRE(marks.item(1, item_2), 232);
+        value_2 = item_2;
+    } else {
+        value_2 = static_cast<std::int64_t>(-1);
+    }
+    _mark1 = value_2;
+    // L233: self._mark2: i64 = marks[2] if n > 2 else i64(-1)
+    std::int64_t value_3;
+    if (n > 2) {
+        std::int64_t item_3{};
+        SNK_REQUIRE(marks.item(2, item_3), 233);
+        value_3 = item_3;
+    } else {
+        value_3 = static_cast<std::int64_t>(-1);
+    }
+    _mark2 = value_3;
+    // L234: self._mark3: i64 = marks[3] if n > 3 else i64(-1)
+    std::int64_t value_4;
+    if (n > 3) {
+        std::int64_t item_4{};
+        SNK_REQUIRE(marks.item(3, item_4), 234);
+        value_4 = item_4;
+    } else {
+        value_4 = static_cast<std::int64_t>(-1);
+    }
+    _mark3 = value_4;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(re), snakehead::list<std::int64_t>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, re);
@@ -712,8 +749,12 @@ template <class AnyStr> snakehead::Int Match<AnyStr>::_index(std::variant<snakeh
 // L246: def _mark(self, k: int) -> i64:
 template <class AnyStr> std::int64_t Match<AnyStr>::_mark(snakehead::Int k)
 {
+    SNK_LIB_FRAME(std::int64_t);
     if (_count > 4) {
-        return _marks[k];
+        // L248: return self._marks[k]
+        std::int64_t item_1{};
+        SNK_REQUIRE(_marks.item(k, item_1), 248);
+        return item_1;
     }
     return k == 0 ? _mark0 : k == 1 ? _mark1 : k == 2 ? _mark2 : _mark3;
 }
@@ -910,16 +951,17 @@ template <class AnyStr> snakehead::dict<snakehead::str, std::variant<AnyStr, std
     snakehead::shadow::root<0>(snk_roots_, default_);
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
-        auto&& snk_held_22 = re->_names.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_22);
-        for (auto snk_held_21 : snk_held_22) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_21);
-            auto& [name, i] = snk_held_21;
+        auto&& snk_held_20 = re->_names.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_20);
+        for (auto snk_held_19 : snakehead::raising(snk_held_20)) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_19);
+            auto& [name, i] = snk_held_19;
             std::variant<AnyStr, std::monostate> part = _part(i);
             SNK_CHECK(309);
             out_.set(name, part.index() == 1 ? default_ : part);
         }
     }
+    SNK_CHECK(308);
     return out_;
 }
 
@@ -999,7 +1041,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::expand(AnyStr template_)
 template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
 {
     SNK_LIB_FRAME(AnyStr);
-    snakehead::list<AnyStr> out_{t->literals[0]};
+    // L335: out: list[AnyStr] = [t.literals[0]]
+    AnyStr item_1 = snakehead::unfilled<AnyStr>();
+    SNK_REQUIRE(t->literals.item(0, item_1), 335);
+    snakehead::list<AnyStr> out_{item_1};
     // L336: for k in range(len(t.groups)):
     //           part = self._part(t.groups[k])
     //           if part is not None:
@@ -1036,7 +1081,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
                 snakehead::shadow::root<6>(snk_roots_, part);
             }
             snakehead::shadow::unroot<6>(snk_roots_);
-            out_.append(t->literals[k_big_1.value() + 1]);
+            // L340: out.append(t.literals[k + 1])
+            AnyStr item_2 = snakehead::unfilled<AnyStr>();
+            SNK_REQUIRE(t->literals.item(k_big_1.value() + 1, item_2), 340);
+            out_.append(item_2);
         }
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
@@ -1048,7 +1096,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
                 snakehead::shadow::root<6>(snk_roots_, part);
             }
             snakehead::shadow::unroot<6>(snk_roots_);
-            out_.append(t->literals[k + 1]);
+            // L340: out.append(t.literals[k + 1])
+            AnyStr item_3 = snakehead::unfilled<AnyStr>();
+            SNK_REQUIRE(t->literals.item(k + 1, item_3), 340);
+            out_.append(item_3);
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -1125,15 +1176,15 @@ template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    auto snk_held_23 = span(std::variant<snakehead::Int,
+    auto snk_held_21 = span(std::variant<snakehead::Int,
                             snakehead::str>{std::in_place_index<0>, 0});
-    auto& [a, b] = snk_held_23;
+    auto& [a, b] = snk_held_21;
     SNK_CHECK(358);
     // L359: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, std::variant<AnyStr, std::monostate>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_23);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_21);
     snakehead::Int tmp_1 = snakehead::int_text(a);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::Int tmp_2 = snakehead::int_text(b);
@@ -1584,7 +1635,22 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<8>(snk_roots_, i_big_1);
                 snakehead::shadow::root<7>(snk_roots_, i_range_1);
-                if (2 * i_big_1 < st->lastmark && st->marks[2 * i_big_1] >= 0 && st->marks[2 * i_big_1.value() + 1] >= 0) {
+                // L493: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+                //           out.append(_marked(string, st, i))
+                //       else:
+                //           out.append(None)
+                bool and_2 = 2 * i_big_1 < st->lastmark;
+                if (and_2) {
+                    std::int64_t item_1{};
+                    SNK_REQUIRE(st->marks.item(2 * i_big_1, item_1), 493);
+                    and_2 = item_1 >= 0;
+                }
+                if (and_2) {
+                    std::int64_t item_2{};
+                    SNK_REQUIRE(st->marks.item(2 * i_big_1.value() + 1, item_2), 493);
+                    and_2 = item_2 >= 0;
+                }
+                if (and_2) {
                     // L494: out.append(_marked(string, st, i))
                     AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, i_big_1);
                     SNK_CHECK(494);
@@ -1596,7 +1662,22 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                if (snakehead::Int(2) * snakehead::Int(i) < st->lastmark && st->marks[snakehead::Int(2) * snakehead::Int(i)] >= 0 && st->marks[2 * i + 1] >= 0) {
+                // L493: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+                //           out.append(_marked(string, st, i))
+                //       else:
+                //           out.append(None)
+                bool and_3 = snakehead::Int(2) * snakehead::Int(i) < st->lastmark;
+                if (and_3) {
+                    std::int64_t item_3{};
+                    SNK_REQUIRE(st->marks.item(snakehead::Int(2) * snakehead::Int(i), item_3), 493);
+                    and_3 = item_3 >= 0;
+                }
+                if (and_3) {
+                    std::int64_t item_4{};
+                    SNK_REQUIRE(st->marks.item(2 * i + 1, item_4), 493);
+                    and_3 = item_4 >= 0;
+                }
+                if (and_3) {
                     // L494: out.append(_marked(string, st, i))
                     AnyStr _marked_2 = ::snk::re::_marked<AnyStr>(string, st, i);
                     SNK_CHECK(494);
@@ -1705,10 +1786,10 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     if (known != nullptr) {
         return known;
     }
-    auto snk_held_25 = ::snk::re::_parser::parse_template(::snk::re::_decoded<AnyStr>(repl),
+    auto snk_held_23 = ::snk::re::_parser::parse_template(::snk::re::_decoded<AnyStr>(repl),
                                                           _istext, this->groups, _names);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_25);
-    auto& [literals, groups] = snk_held_25;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_23);
+    auto& [literals, groups] = snk_held_23;
     SNK_CHECK(563);
     // L564: t = _Template([_encoded(repl, x) for x in literals], groups)
     snakehead::list<AnyStr> snk_h_comp_564_22;
@@ -1889,11 +1970,25 @@ template <> inline snakehead::str _marked<snakehead::str>(snakehead::str string,
                                                           ::snk::re::_engine::State* st,
                                                           snakehead::Int i)
 {
+    SNK_LIB_FRAME(snakehead::str);
+    // L628: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+    //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+    bool and_1 = 2 * i < st->lastmark;
+    if (and_1) {
+        std::int64_t item_1{};
+        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
+        and_1 = item_1 >= 0;
+    }
+    if (and_1) {
+        std::int64_t item_2{};
+        SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
+        and_1 = item_2 >= 0;
+    }
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(st), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<2>(snk_roots_, i);
-    if (2 * i < st->lastmark && st->marks[2 * i] >= 0 && st->marks[2 * i.value() + 1] >= 0) {
+    if (and_1) {
         return ::snk::re::_cut<snakehead::str>(string,
                                                snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
                                                snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));
@@ -1907,11 +2002,25 @@ template <> inline snakehead::bytes _marked<snakehead::bytes>(snakehead::bytes s
                                                               ::snk::re::_engine::State* st,
                                                               snakehead::Int i)
 {
+    SNK_LIB_FRAME(snakehead::bytes);
+    // L628: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+    //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+    bool and_1 = 2 * i < st->lastmark;
+    if (and_1) {
+        std::int64_t item_1{};
+        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
+        and_1 = item_1 >= 0;
+    }
+    if (and_1) {
+        std::int64_t item_2{};
+        SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
+        and_1 = item_2 >= 0;
+    }
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(st), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<2>(snk_roots_, i);
-    if (2 * i < st->lastmark && st->marks[2 * i] >= 0 && st->marks[2 * i.value() + 1] >= 0) {
+    if (and_1) {
         return ::snk::re::_cut<snakehead::bytes>(string,
                                                  snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
                                                  snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));

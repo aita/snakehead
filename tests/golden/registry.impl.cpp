@@ -53,7 +53,11 @@ SNK_SMALL void bump()
     static constexpr snakehead::Function fn_{"bump", "registry.py", 23};
     SNK_FRAME(void);
     SNK_ENTER_LEAF();
-    ::snk::registry::items.append(snakehead::len(::snk::registry::items) + ::snk::registry::LEVELS[2]);
+    // L24: items.append(len(items) + LEVELS[2])
+    snakehead::Int tmp_1 = snakehead::len(::snk::registry::items);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::registry::LEVELS.item(2, item_1), 24);
+    ::snk::registry::items.append(tmp_1 + item_1);
 }
 
 // registry.py's top, which the initialisation runs.

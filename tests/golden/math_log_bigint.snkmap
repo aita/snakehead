@@ -71,9 +71,9 @@ l 160 162
 181 25 print(f(8.0), f(1000.0))
 188 26 try:
 192 27 print(logs[0](-1.0))
-l 189 197
-199 29 print(e)
-l 198 201
-202 26 try:
-f 49 203 1 <module>
-206 3 import math
+l 189 201
+203 29 print(e)
+l 202 205
+206 26 try:
+f 49 207 1 <module>
+210 3 import math

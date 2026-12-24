@@ -164,7 +164,11 @@ SNK_SMALL snakehead::Int _hex_value(snakehead::Int c)
 bool _must_quote(snakehead::bytes data, snakehead::Int at, snakehead::Int linelen, bool quotetabs,
                  bool istext, bool header)
 {
-    snakehead::Int c = data[at];
+    SNK_LIB_FRAME(bool);
+    // L243: c = data[at]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(data.item(at, item_1), 243);
+    snakehead::Int c = item_1;
     std::int64_t n = snakehead::len(data).value();
     return c > 126 || c == 61 || header && c == 95 || c == 46 && linelen == 0 &&
            (at.value() + 1 == n ||
@@ -181,9 +185,17 @@ SNK_SMALL void _quoted(snakehead::bytearray out_, snakehead::Int c)
     SNK_LIB_FRAME(void);
     out_.append(61);
     SNK_CHECK(253);
-    out_.append(::snk::binascii::HEX_UPPER_[snakehead::rshift(c, snakehead::Int(4))]);
+    // L254: out.append(_HEX_UPPER[c >> 4])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::binascii::HEX_UPPER_.item(snakehead::rshift(c, snakehead::Int(4)), item_1),
+                254);
+    out_.append(item_1);
     SNK_CHECK(254);
-    out_.append(::snk::binascii::HEX_UPPER_[static_cast<std::int64_t>(c.low_bits() & 15ULL)]);
+    // L255: out.append(_HEX_UPPER[c & 15])
+    snakehead::Int item_2{};
+    SNK_REQUIRE(::snk::binascii::HEX_UPPER_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_2),
+                255);
+    out_.append(item_2);
     SNK_CHECK(255);
 }
 
@@ -215,7 +227,14 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::Int first = data.find(snakehead::bytes_literal<"\012">());
-    bool crlf = first > 0 && data[first.value() - 1] == 13;
+    // L270: crlf = first > 0 and data[first - 1] == 13
+    bool and_1 = first > 0;
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(data.item(first.value() - 1, item_1), 270);
+        and_1 = item_1 == 13;
+    }
+    bool crlf = and_1;
     snakehead::bytearray out_ = snakehead::bytearray();
     snakehead::shadow::root<1>(snk_roots_, out_);
     std::int64_t at = 0;

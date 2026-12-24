@@ -1436,6 +1436,8 @@ snakehead::Iterator<snakehead::str>* Environ::snk_u_ZuZuiter_Zu()
 // L182: def __repr__(self) -> str:
 snakehead::str Environ::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
     snakehead::list<snakehead::str> snk_h_comp_183_25;
@@ -1447,13 +1449,14 @@ snakehead::str Environ::repr_()
     {
         auto snk_held_14 = snakehead::load(_data).items();
         snakehead::shadow::root<2>(snk_roots_, snk_held_14);
-        for (auto snk_held_13 : snk_held_14) {
+        for (auto snk_held_13 : snakehead::raising(snk_held_14)) {
             snakehead::shadow::root<3>(snk_roots_, snk_held_13);
             auto& [snk_h_v_key_183_25, snk_h_v_value_183_25] = snk_held_13;
             snk_h_comp_183_25.append(snakehead::format(snakehead::repr(snk_h_v_key_183_25), ": ", snakehead::repr(snk_h_v_value_183_25)),
                                      snakehead::Asked{snk_h_comp_183_25_own_1});
         }
     }
+    SNK_CHECK(183);
     snakehead::str shown = snakehead::str(", ").join(snk_h_comp_183_25);
     snakehead::shadow::root<4>(snk_roots_, shown);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_183_25);
@@ -1550,13 +1553,14 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
     {
         auto snk_held_16 = other.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_16);
-        for (auto snk_held_15 : snk_held_16) {
+        for (auto snk_held_15 : snakehead::raising(snk_held_16)) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_15);
             auto& [key, value] = snk_held_15;
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(219);
         }
     }
+    SNK_CHECK(218);
 }
 
 // L32: def getcwd() -> str:

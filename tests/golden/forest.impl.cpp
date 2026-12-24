@@ -429,7 +429,6 @@ tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
         snakehead::shadow::root<0>(snk_roots_, n);
         SNK_CHECK(107);
         snakehead::Int mod_1{};
-        snakehead::shadow::root<2>(snk_roots_, mod_1);
         SNK_REQUIRE(snakehead::mod(s, child_count_2, mod_1), 107);
         snakehead::shadow::root<2>(snk_roots_, mod_1);
         snakehead::shadow::root<0>(snk_roots_,
@@ -866,8 +865,10 @@ snakehead::Int shrinking()
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(199);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, xs[i_big_1]));
+            // L200: total += xs[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i_big_1, item_1), 200);
+            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, item_1));
             snakehead::host_call(tree::take_last, xs);
             snakehead::shadow::root<0>(snk_roots_, xs);
             SNK_CHECK(201);
@@ -880,8 +881,11 @@ snakehead::Int shrinking()
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
+                // L200: total += xs[i]
+                snakehead::Int item_2{};
+                SNK_REQUIRE(xs.item(i, item_2), 200);
                 snakehead::shadow::root<1>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, xs[i]));
+                                           total = snakehead::own::add<1>(total, item_2));
                 snakehead::host_call(tree::take_last, xs);
                 snakehead::shadow::root<0>(snk_roots_, xs);
                 SNK_CHECK(201);

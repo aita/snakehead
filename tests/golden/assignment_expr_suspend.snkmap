@@ -19,17 +19,17 @@ file assignment_expr_suspend.impl.cpp assignment_expr_suspend.py
 237 23 xs[i] += (i := (yield i))
 261 24 print(xs, i, x)
 264 25 xs[i] = (i := (yield i))
-285 26 print(xs, i)
-c 24 290 8 g
-358 29 it = g()
-366 30 print(next(it))
-373 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
-398 32 print(it.send(v))
-404 33 try:
-407 34 it.send(9)
-l 405 410
-412 36 print("end")
-l 411 414
-415 33 try:
-f 359 416 1 <module>
-419 29 it = g()
+290 26 print(xs, i)
+c 24 295 8 g
+363 29 it = g()
+371 30 print(next(it))
+378 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
+403 32 print(it.send(v))
+409 33 try:
+412 34 it.send(9)
+l 410 415
+417 36 print("end")
+l 416 419
+420 33 try:
+f 364 421 1 <module>
+424 29 it = g()

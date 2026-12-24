@@ -163,8 +163,8 @@ void main()
     SNK_CHECK(38);
     snakehead::print(slots, count_1);
     snakehead::shadow::root<0>(snk_roots_, slots);
+    SNK_REQUIRE(slots.put(1, snakehead::init_rooted(snakehead::make<Node>(), 5)), 39);
     snakehead::shadow::safe_point();
-    slots.set(1, snakehead::init_rooted(snakehead::make<Node>(), 5));
     snakehead::shadow::safe_point();
     // L40: print(slots, count(slots))
     snakehead::Int count_2 = ::snk::comprehension_none::count(slots);
@@ -195,7 +195,7 @@ void main()
     snakehead::list<snakehead::list<Node*>> grid = snk_h_comp_42_36;
     snakehead::shadow::root<3>(snk_roots_, grid);
     snakehead::shadow::unroot<1>(snk_roots_);
-    grid.unchecked(1).set(0, snakehead::init_rooted(snakehead::make<Node>(), 1));
+    SNK_REQUIRE(grid.unchecked(1).put(0, snakehead::init_rooted(snakehead::make<Node>(), 1)), 43);
     snakehead::shadow::safe_point();
     snakehead::print(grid);
     snakehead::shadow::root<3>(snk_roots_, grid);

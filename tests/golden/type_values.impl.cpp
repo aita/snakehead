@@ -166,7 +166,10 @@ SNK_SMALL const snakehead::Descriptor* pick(snakehead::str name)
     SNK_ENTER();
     snakehead::dict<snakehead::str, const snakehead::Descriptor*> table = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"square", &Square::descriptor},
                                                                                                                                         {"line", &Line::descriptor}};
-    return table[name];
+    // L39: return table[name]
+    const snakehead::Descriptor* item_1 = nullptr;
+    SNK_REQUIRE(table.item(name, item_1), 39);
+    return item_1;
 }
 
 // L42: def make(t: type[Shape], n: int) -> Shape:
@@ -215,7 +218,7 @@ void main()
               const snakehead::Descriptor*, Shape*, const snakehead::Descriptor*, Shape*,
               snakehead::str, snakehead::Int, Factory*, snakehead::str,
               const snakehead::Descriptor*, snakehead::Any, const snakehead::Descriptor*,
-              const snakehead::Descriptor*);
+              const snakehead::Descriptor*, const snakehead::Descriptor*);
     snakehead::shadow::root<0>(snk_roots_, kinds);
     for (const snakehead::Descriptor* k : kinds) {
         snakehead::shadow::root<1>(snk_roots_, k);
@@ -318,8 +321,14 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, i);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::type_repr(kinds[0]));
+    // L64: print(kinds[0])
+    const snakehead::Descriptor* item_1 = nullptr;
+    SNK_REQUIRE(kinds.item(0, item_1), 64);
+    snakehead::shadow::root<13>(snk_roots_, item_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(snakehead::type_repr(item_1));
+    snakehead::shadow::root<13>(snk_roots_, item_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::type_attr_name(f->kind), snakehead::type_attr_module(f->kind));
     snakehead::shadow::unroot<7>(snk_roots_);

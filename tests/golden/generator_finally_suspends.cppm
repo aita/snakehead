@@ -50,6 +50,8 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
+    snakehead::Int item_1;
+    snakehead::Int item_2;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -123,6 +125,7 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
+    snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -171,6 +174,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
     snakehead::IndexError* e = nullptr;
+    snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -205,6 +209,8 @@ struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     Scope* scope_1 = nullptr;
+    snakehead::Int item_1;
+    snakehead::Int item_2;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -275,6 +281,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
+    snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -338,6 +345,7 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int r;
+    snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -375,6 +383,8 @@ struct finished_after final : snakehead::Generator<snakehead::Int, snakehead::No
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
+    snakehead::Int item_1;
+    snakehead::Int item_2;
 
     explicit finished_after(snakehead::list<snakehead::Int> xs);
 

@@ -283,7 +283,10 @@ template <class U> U Lists<U>::first()
     static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
     SNK_FRAME(U);
     SNK_ENTER_LEAF();
-    return this->item[0];
+    // L110: return self.item[0]
+    U item_1 = snakehead::unfilled<U>();
+    SNK_REQUIRE(this->item.item(0, item_1), 110);
+    return item_1;
 }
 
 template <class U> void Lists<U>::trace_fields(snakehead::Tracer& t) const

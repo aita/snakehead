@@ -185,15 +185,15 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
         for (; i < i_end_1; i++) {
             if (k == 0) {
                 snakehead::shadow::safe_point();
-                snakehead::load(q->a).set(snakehead::mod64(i, 3),
-                                          snakehead::list<snakehead::Int>{i, i});
+                SNK_REQUIRE(snakehead::load(q->a).put(snakehead::mod64(i, 3), snakehead::list<snakehead::Int>{i, i}),
+                            26);
                 snakehead::load(q->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::store(q, q->p,
                                  snakehead::init_rooted(snakehead::make<P>(), snakehead::small(i), snakehead::small(i), snakehead::list<snakehead::str>{"t"}));
             } else if (k == 1) {
                 snakehead::shadow::safe_point();
-                snakehead::load(r->a).set(snakehead::mod64(i, 3),
-                                          snakehead::list<snakehead::Int>{i, i});
+                SNK_REQUIRE(snakehead::load(r->a).put(snakehead::mod64(i, 3), snakehead::list<snakehead::Int>{i, i}),
+                            30);
                 snakehead::load(r->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::load(snakehead::load(r->p)->tags).append("u");
                 snakehead::load(snakehead::load(r->p)->tags).pop();

@@ -90,7 +90,7 @@ l 445 448
 499 93 one = K(1)
 504 94 uk: list[K | int] = [one, 3, K(1)]
 509 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-525 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
-529 97 print(ut[1] in ut, ut.index(ut[1]))
-f 106 540 1 <module>
-543 14 a = [[1], [2, 3], [1]]
+527 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+531 97 print(ut[1] in ut, ut.index(ut[1]))
+f 106 542 1 <module>
+545 14 a = [[1], [2, 3], [1]]

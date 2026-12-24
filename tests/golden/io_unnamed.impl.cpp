@@ -726,7 +726,10 @@ void loops(snakehead::str path)
                 snakehead::shadow::root<50>(snk_roots_, snk_h_v_line_49_10);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(49);
-                snk_h_comp_49_10.set(snk_h_v_line_49_10[0], snakehead::len(snk_h_v_line_49_10));
+                // L49: {line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in open(path)), free() - before)
+                snakehead::str item_1{};
+                SNK_REQUIRE(snk_h_v_line_49_10.item(0, item_1), 49);
+                snk_h_comp_49_10.set(item_1, snakehead::len(snk_h_v_line_49_10));
             }
             snakehead::shadow::root<50>(snk_roots_, snk_h_v_line_49_10);
             SNK_CHECK(49);

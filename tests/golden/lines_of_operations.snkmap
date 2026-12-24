@@ -34,50 +34,52 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 file lines_of_operations.cppm lines_of_operations.py
 file lines_of_operations.impl.cpp lines_of_operations.py
 24 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-37 7 if k == 0:
-38 8 print("a" + s +
-39 9 str(big) +
-43 11 elif k == 1:
-44 12 print("a", s,
-45 13 repr([big]),
-48 15 elif k == 2:
-49 16 print(s, 1.0 +
-50 17 float(big))
-53 18 elif k == 3:
-56 20 big / 3)
-58 19 print(s,
-59 20 big / 3)
-62 21 elif k == 4:
-65 23 1.0 / zero)
-67 22 print(s,
-68 23 1.0 / zero)
-71 24 elif k == 5:
-72 25 print(s, len(xs) +
-73 26 xs[7] +
-76 28 elif k == 6:
-79 30 1 << (zero - 1))
-83 29 print(s,
-84 30 1 << (zero - 1))
-87 31 elif k == 7:
-91 33 big // zero,
-95 32 print(s,
-96 33 big // zero,
-99 35 elif k == 8:
-102 37 big % zero)
-106 36 print(s,
-107 37 big % zero)
-110 38 elif k == 9:
-115 40 0.0 ** (zero - 1),
-118 39 print(s, [
-119 40 0.0 ** (zero - 1),
-f 26 123 6 fails
-126 3 import traceback
-133 45 for k in range(10):
-141 46 try:
-144 47 fails(k, 10**5000, 0, [1], "s")
-l 142 148
-152 49 print(k, type(e).__name__, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 149 165
-166 46 try:
-f 127 169 1 <module>
-172 3 import traceback
+38 7 if k == 0:
+39 8 print("a" + s +
+40 9 str(big) +
+44 11 elif k == 1:
+45 12 print("a", s,
+46 13 repr([big]),
+49 15 elif k == 2:
+50 16 print(s, 1.0 +
+51 17 float(big))
+54 18 elif k == 3:
+57 20 big / 3)
+59 19 print(s,
+60 20 big / 3)
+63 21 elif k == 4:
+66 23 1.0 / zero)
+68 22 print(s,
+69 23 1.0 / zero)
+72 24 elif k == 5:
+76 25 print(s, len(xs) +
+78 26 xs[7] +
+81 25 print(s, len(xs) +
+82 26 xs[7] +
+85 28 elif k == 6:
+88 30 1 << (zero - 1))
+91 29 print(s,
+92 30 1 << (zero - 1))
+95 31 elif k == 7:
+99 33 big // zero,
+102 32 print(s,
+103 33 big // zero,
+106 35 elif k == 8:
+109 37 big % zero)
+112 36 print(s,
+113 37 big % zero)
+116 38 elif k == 9:
+121 40 0.0 ** (zero - 1),
+124 39 print(s, [
+125 40 0.0 ** (zero - 1),
+f 26 129 6 fails
+132 3 import traceback
+139 45 for k in range(10):
+147 46 try:
+150 47 fails(k, 10**5000, 0, [1], "s")
+l 148 154
+158 49 print(k, type(e).__name__, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 155 173
+174 46 try:
+f 133 177 1 <module>
+180 3 import traceback

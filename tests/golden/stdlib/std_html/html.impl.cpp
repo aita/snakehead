@@ -57,7 +57,10 @@ SNK_SMALL snakehead::str _number(snakehead::Int num)
     snakehead::shadow::root<0>(snk_roots_, num);
     if (::snk::html::_invalid_charrefs.contains(num)) {
         snakehead::shadow::root<0>(snk_roots_, num);
-        return ::snk::html::_invalid_charrefs[num];
+        // L101: return _invalid_charrefs[num]
+        snakehead::str item_1{};
+        SNK_REQUIRE(::snk::html::_invalid_charrefs.item(num, item_1), 101);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, num);
     }
@@ -81,17 +84,25 @@ SNK_SMALL snakehead::str _number(snakehead::Int num)
 // What &s stands for
 snakehead::str _name(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
+    SNK_LIB_FRAME(snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     if (::snk::html::entities::html5.contains(s)) {
         snakehead::shadow::root<0>(snk_roots_, s);
-        return ::snk::html::entities::html5[s];
+        // L112: return _html5[s]
+        snakehead::str item_1{};
+        SNK_REQUIRE(::snk::html::entities::html5.item(s, item_1), 112);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, s);
     }
     for (std::int64_t x = snakehead::len(s).value() - 1; x > 1; x--) {
         if (::snk::html::entities::html5.contains(s.slice(0, x))) {
-            return ::snk::html::entities::html5[s.slice(0, x)] + s.slice(x, snakehead::len(s));
+            // L116: return _html5[s[:x]] + s[x:]
+            snakehead::str item_2{};
+            SNK_REQUIRE(::snk::html::entities::html5.item(s.slice(0, x), item_2), 116);
+            snakehead::shadow::root<1>(snk_roots_, item_2);
+            return item_2 + s.slice(x, snakehead::len(s));
         }
     }
     return "&" + s;
@@ -102,15 +113,22 @@ snakehead::str _name(snakehead::str s)
 std::pair<snakehead::Int, snakehead::Int> _digits(snakehead::str s, snakehead::Int start,
                                                   snakehead::Int base)
 {
+    SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     snakehead::Int num = 0;
     snakehead::Int i = start;
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(base), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(base), snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, base);
     snakehead::shadow::root<2>(snk_roots_, num);
     snakehead::shadow::root<3>(snk_roots_, i);
     while (i < snakehead::len(s)) {
-        snakehead::Int digit = ::snk::html::HEX_.find(s[i].lower());
+        // L128: digit = _HEX.find(s[i].lower())
+        snakehead::str item_1{};
+        SNK_REQUIRE(s.item(i, item_1), 128);
+        snakehead::shadow::root<4>(snk_roots_, item_1);
+        snakehead::Int digit = ::snk::html::HEX_.find(item_1.lower());
+        snakehead::shadow::unroot<4>(snk_roots_);
         if (digit < 0 || digit >= base) {
             break;
         }

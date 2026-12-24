@@ -167,7 +167,10 @@ snakehead::Int wrapper_closure_3::operator()(snakehead::Int n)
         snakehead::shadow::root<0>(snk_roots_, n);
     }
     snakehead::shadow::safe_point();
-    return cache[n];
+    // L37: return cache[n]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(cache.item(n, item_1), 37);
+    return item_1;
 }
 
 void wrapper_closure_3::trace_fields(snakehead::Tracer& t) const

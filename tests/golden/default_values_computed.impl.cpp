@@ -233,8 +233,15 @@ SNK_SMALL snakehead::Int h(snakehead::list<snakehead::Int> xs, snakehead::dict<s
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     xs.append(1);
-    d["a"].append(snakehead::len(xs));
-    return snakehead::small(snakehead::len(xs).value() + snakehead::len(d["a"]).value());
+    // L45: d["a"].append(len(xs))
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(d.item("a", item_1), 45);
+    item_1.append(snakehead::len(xs));
+    // L46: return len(xs) + len(d["a"])
+    snakehead::Int tmp_1 = snakehead::len(xs);
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(d.item("a", item_2), 46);
+    return snakehead::small(tmp_1.value() + snakehead::len(item_2).value());
 }
 
 // L70: def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:

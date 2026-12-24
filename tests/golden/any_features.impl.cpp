@@ -590,7 +590,10 @@ void main()
     snakehead::shadow::root<44>(snk_roots_, m);
     m.set("n", snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
-    m.set("n", m["n"]);
+    // L140: m["n"] = m["n"]
+    snakehead::Any item_1{};
+    SNK_REQUIRE(m.item("n", item_1), 140);
+    m.set("n", item_1);
     snakehead::Any c = m.setdefault("c", snakehead::box(snakehead::str("x")));
     snakehead::shadow::root<45>(snk_roots_, c);
     snakehead::shadow::safe_point();

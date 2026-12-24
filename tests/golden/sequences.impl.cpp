@@ -76,7 +76,10 @@ snakehead::str lambda_closure_1::operator()(snakehead::str w)
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 50};
     SNK_FRAME(snakehead::str);
     SNK_ENTER_LEAF();
-    return w[-1];
+    // L50: w[-1], reverse=True)
+    snakehead::str item_1{};
+    SNK_REQUIRE(w.item(-1, item_1), 50);
+    return item_1;
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
@@ -528,11 +531,13 @@ void main()
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
-    Unit* tmp_25 = snakehead::list_max_by(empty, ::snk::sequences::score, units[0]);
+    Unit* item_1 = nullptr;
+    SNK_REQUIRE(units.item(0, item_1), 61);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    Unit* tmp_25 = snakehead::list_max_by(empty, ::snk::sequences::score, item_1);
     snakehead::shadow::root<38>(snk_roots_, tmp_25);
     snakehead::shadow::root<35>(snk_roots_, empty);
     snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::print(best == nullptr, tmp_25->name);
@@ -641,27 +646,22 @@ void main()
     std::int64_t k = 3;
     // L69: print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
     snakehead::Int ipow_1{};
-    snakehead::shadow::root<45>(snk_roots_, ipow_1);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(k), ipow_1), 69);
     snakehead::shadow::root<45>(snk_roots_, ipow_1);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_2{};
-    snakehead::shadow::root<46>(snk_roots_, ipow_2);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), snakehead::small(k), ipow_2), 69);
     snakehead::shadow::root<46>(snk_roots_, ipow_2);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_3{};
-    snakehead::shadow::root<47>(snk_roots_, ipow_3);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), snakehead::small(k), ipow_3), 69);
     snakehead::shadow::root<47>(snk_roots_, ipow_3);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_4{};
-    snakehead::shadow::root<48>(snk_roots_, ipow_4);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), snakehead::small(k - 3), ipow_4), 69);
     snakehead::shadow::root<48>(snk_roots_, ipow_4);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_5{};
-    snakehead::shadow::root<49>(snk_roots_, ipow_5);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), snakehead::small(k - 3), ipow_5), 69);
     snakehead::shadow::root<49>(snk_roots_, ipow_5);
     snakehead::shadow::safe_point();
@@ -677,7 +677,6 @@ void main()
             snakehead::shadow::safe_point();
             // L72: print(2 ** i)
             snakehead::Int ipow_6{};
-            snakehead::shadow::root<50>(snk_roots_, ipow_6);
             SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(i), ipow_6), 72);
             snakehead::shadow::root<50>(snk_roots_, ipow_6);
             snakehead::print(ipow_6);

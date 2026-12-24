@@ -35,16 +35,21 @@ struct Calc : snakehead::Object {
         static constexpr snakehead::Function fn_{"total", "generic_constrained_methods.py", 17};
         SNK_FRAME(T);
         SNK_ENTER();
-        SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+        // L18: t = xs[0] - xs[0]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(xs.item(0, item_1), 18);
+        SNK_ROOTS(depth_.context(), decltype(xs), T, T, T);
         snakehead::shadow::root<0>(snk_roots_, xs);
-        T t = xs[0] - xs.unchecked(0);
-        snakehead::shadow::root<1>(snk_roots_, t);
+        snakehead::shadow::root<1>(snk_roots_, item_1);
+        T t = item_1 - xs.unchecked(0);
+        snakehead::shadow::root<2>(snk_roots_, t);
+        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
         for (T x : xs) {
-            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::root<3>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
-            snakehead::shadow::root<1>(snk_roots_, t = t + x);
+            snakehead::shadow::root<2>(snk_roots_, t = t + x);
         }
         return t;
     }

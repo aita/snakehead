@@ -610,26 +610,28 @@ void main()
     snakehead::shadow::unroot<20>(snk_roots_);
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
     bool snk_u = shapes.unchecked(0)->eq_(shapes.unchecked(1));
-    Shape* tmp_1 = shapes[0];
-    snakehead::shadow::root<23>(snk_roots_, tmp_1);
+    Shape* item_1 = nullptr;
+    SNK_REQUIRE(shapes.item(0, item_1), 110);
+    snakehead::shadow::root<23>(snk_roots_, item_1);
     Shape* shape_2 = snakehead::init_rooted(shape_obj.make(), "a", 3);
     snakehead::shadow::root<24>(snk_roots_, shape_2);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = tmp_1->eq_(shape_2);
+    bool snk_u_1 = item_1->eq_(shape_2);
     snakehead::shadow::root<24>(snk_roots_, shape_2);
-    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
-    Shape* tmp_2 = shapes[1];
-    snakehead::shadow::root<25>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    Shape* item_2 = nullptr;
+    SNK_REQUIRE(shapes.item(1, item_2), 110);
+    snakehead::shadow::root<25>(snk_roots_, item_2);
     Shape* polygon_2 = snakehead::init_rooted(polygon_obj.make(), "a", 3, "red");
     snakehead::shadow::root<26>(snk_roots_, polygon_2);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool snk_u_2 = tmp_2->eq_(polygon_2);
+    bool snk_u_2 = item_2->eq_(polygon_2);
     snakehead::shadow::root<26>(snk_roots_, polygon_2);
-    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::print(snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::safe_point();
     // L111: print(Shape("a", 3) in shapes)

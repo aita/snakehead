@@ -240,7 +240,9 @@ void main()
             // L70: xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
             snakehead::Int below_1 = rng->below(snakehead::len(xs));
             SNK_CHECK(70);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_sum_of_comp_70_13 += xs[below_1]);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(below_1, item_1), 70);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_sum_of_comp_70_13 += item_1);
         }
     }
     snakehead::print(snk_h_sum_of_comp_70_13, rng->state_);

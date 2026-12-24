@@ -137,7 +137,13 @@ bool Globber_select::snk_h_step(snakehead::str& out)
             state = -1;
             return false;
         }
-        part = parts[at];
+        // L36: part = parts[at]
+        item_1 = snakehead::str{};
+        if (!parts.item(at, item_1)) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        part = item_1;
         at += 1;
         if (part == "**") {
             while (at < snakehead::small(n) && parts[at] == "**") {
@@ -284,6 +290,7 @@ void Globber_select::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->joined);
     snakehead::trace(t, this->or_1);
     snakehead::trace(t, this->lexists_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->inner_1);
     snakehead::trace(t, this->inner_2);
     snakehead::trace(t, this->inner_3);

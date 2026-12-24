@@ -58,7 +58,10 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
     static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 32};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::list<snakehead::Int>{1, 2}[v];
+    // L32: [1, 2][v], reverse=True)
+    snakehead::Int item_1{};
+    SNK_REQUIRE((snakehead::list<snakehead::Int>{1, 2}.item(v, item_1)), 32);
+    return item_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}

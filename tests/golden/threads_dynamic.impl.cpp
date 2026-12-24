@@ -81,14 +81,17 @@ bool whole(snakehead::Any v)
         // L22: a, b = v[0], v[1]
         snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(v, nullptr);
         SNK_CHECK(22);
-        snakehead::Any tmp_4 = tmp_3[0];
-        snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(v, nullptr);
+        snakehead::Any item_1{};
+        SNK_REQUIRE(tmp_3.item(0, item_1), 22);
+        snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_list(v, nullptr);
         SNK_CHECK(22);
-        auto [a, b] = std::pair<snakehead::Any, snakehead::Any>{tmp_4, tmp_5[1]};
+        snakehead::Any item_2{};
+        SNK_REQUIRE(tmp_4.item(1, item_2), 22);
+        auto [a, b] = std::pair<snakehead::Any, snakehead::Any>{item_1, item_2};
         // L23: return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
-        snakehead::list<snakehead::Any> tmp_6 = snakehead::unbox_list(v, nullptr);
+        snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(v, nullptr);
         SNK_CHECK(23);
-        bool and_1 = snakehead::len(tmp_6) == 2;
+        bool and_1 = snakehead::len(tmp_5) == 2;
         if (and_1) {
             and_1 = snakehead::any_is_int(a);
         }
@@ -96,29 +99,29 @@ bool whole(snakehead::Any v)
             and_1 = snakehead::any_is_int(b);
         }
         if (and_1) {
-            snakehead::Int tmp_7 = snakehead::unbox_int(a, nullptr);
+            snakehead::Int tmp_6 = snakehead::unbox_int(a, nullptr);
             SNK_CHECK(23);
-            snakehead::Int tmp_8 = snakehead::unbox_int(b, nullptr);
+            snakehead::Int tmp_7 = snakehead::unbox_int(b, nullptr);
             SNK_CHECK(23);
-            and_1 = tmp_7 == tmp_8;
+            and_1 = tmp_6 == tmp_7;
         }
         return and_1;
     }
     // L24: return isinstance(v, int) and v in (0, 1, 2)
     bool and_2 = snakehead::any_is_int(v);
     if (and_2) {
-        snakehead::Int tmp_9 = snakehead::unbox_int(v, nullptr);
+        snakehead::Int tmp_8 = snakehead::unbox_int(v, nullptr);
         SNK_CHECK(24);
-        bool or_2 = tmp_9 == 0;
+        bool or_2 = tmp_8 == 0;
+        if (!or_2) {
+            snakehead::Int tmp_9 = snakehead::unbox_int(v, nullptr);
+            SNK_CHECK(24);
+            or_2 = tmp_9 == 1;
+        }
         if (!or_2) {
             snakehead::Int tmp_10 = snakehead::unbox_int(v, nullptr);
             SNK_CHECK(24);
-            or_2 = tmp_10 == 1;
-        }
-        if (!or_2) {
-            snakehead::Int tmp_11 = snakehead::unbox_int(v, nullptr);
-            SNK_CHECK(24);
-            or_2 = tmp_11 == 2;
+            or_2 = tmp_10 == 2;
         }
         and_2 = or_2;
     }
@@ -141,7 +144,7 @@ void write(Box* b, snakehead::Int who)
         snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::shadow::root<1>(snk_roots_, who);
         snakehead::store(b, b->value, snakehead::stored<snakehead::Any>(b, v));
-        snakehead::load(b->items).set(snakehead::mod64(i, 4), v);
+        SNK_REQUIRE(snakehead::load(b->items).put(snakehead::mod64(i, 4), v), 31);
         snakehead::load(b->table).set(snakehead::format("k", snakehead::mod64(i, 10)), v);
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::store(b, b->name,
@@ -174,8 +177,9 @@ void read(Box* b, snakehead::list<snakehead::str> bad)
             }
             // L40: if not whole(b.items[i % 4]):
             //          bad.append("items")
-            bool whole_2 = ::snk::threads_dynamic::whole(snakehead::load(b->items)[snakehead::mod64(i,
-                                                                                                    4)]);
+            snakehead::Any item_1{};
+            SNK_REQUIRE(snakehead::load(b->items).item(snakehead::mod64(i, 4), item_1), 40);
+            bool whole_2 = ::snk::threads_dynamic::whole(item_1);
             SNK_CHECK(40);
             if (!whole_2) {
                 bad.append("items");

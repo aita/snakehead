@@ -26,29 +26,29 @@ g 107
 f 114 146 33 make
 162 37 def pick(name: str) -> type[Shape]:
 167 38 table: dict[str, type[Shape]] = {"square": Square, "line": Line}
-169 39 return table[name]
-f 163 170 37 pick
-173 42 def make(t: type[Shape], n: int) -> Shape:
-182 43 return t(n)
-f 174 204 42 make
-207 46 def main() -> None:
-212 47 kinds: list[type[Shape]] = [Square, Line, Shape]
-220 48 for k in kinds:
-226 49 s = k(3)
-251 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
-263 51 print(kinds)
-266 52 f = Factory(Square)
-270 53 print(f.make(4).area(), f.fallback is None)
-276 54 print(f)
-279 55 print(pick("line").__name__, make(Square, 5).area())
-292 56 t: type[Shape] = pick("square")
-295 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
-301 58 a: Any = Square
-304 59 print(a is Square, a is Line)
-309 60 e: type[Color] = Color
-311 61 print(e.__name__)
-315 62 i: type[int] = int
-317 63 print(i.__name__, i)
-321 64 print(kinds[0])
-324 65 print(f.kind.__name__, f.kind.__module__)
-f 208 327 46 main
+170 39 return table[name]
+f 163 173 37 pick
+176 42 def make(t: type[Shape], n: int) -> Shape:
+185 43 return t(n)
+f 177 207 42 make
+210 46 def main() -> None:
+215 47 kinds: list[type[Shape]] = [Square, Line, Shape]
+223 48 for k in kinds:
+229 49 s = k(3)
+254 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
+266 51 print(kinds)
+269 52 f = Factory(Square)
+273 53 print(f.make(4).area(), f.fallback is None)
+279 54 print(f)
+282 55 print(pick("line").__name__, make(Square, 5).area())
+295 56 t: type[Shape] = pick("square")
+298 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
+304 58 a: Any = Square
+307 59 print(a is Square, a is Line)
+312 60 e: type[Color] = Color
+314 61 print(e.__name__)
+318 62 i: type[int] = int
+320 63 print(i.__name__, i)
+325 64 print(kinds[0])
+333 65 print(f.kind.__name__, f.kind.__module__)
+f 211 336 46 main

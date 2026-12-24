@@ -181,8 +181,13 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
             auto snk_held_2 = std::pair<snakehead::Int, snakehead::Int>{below_1, below_2};
             snakehead::shadow::root<10>(snk_roots_, snk_held_2);
             auto& [i, j] = snk_held_2;
-            auto snk_held_3 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[i],
-                                                                                                        sets[j]};
+            // L26: a, b = sets[i], sets[j]
+            snakehead::set<snakehead::Int> item_1 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+            SNK_REQUIRE(sets.item(i, item_1), 26);
+            snakehead::set<snakehead::Int> item_2 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+            SNK_REQUIRE(sets.item(j, item_2), 26);
+            auto snk_held_3 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{item_1,
+                                                                                                        item_2};
             snakehead::shadow::root<11>(snk_roots_, snk_held_3);
             auto& [a, b] = snk_held_3;
             snakehead::Int op = r->below(16);
@@ -350,8 +355,13 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                 auto snk_held_4 = std::pair<snakehead::Int, snakehead::Int>{below_12, below_13};
                 snakehead::shadow::root<26>(snk_roots_, snk_held_4);
                 auto& [i, j] = snk_held_4;
-                auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[i],
-                                                                                                            sets[j]};
+                // L26: a, b = sets[i], sets[j]
+                snakehead::set<snakehead::Int> item_3 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+                SNK_REQUIRE(sets.item(i, item_3), 26);
+                snakehead::set<snakehead::Int> item_4 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+                SNK_REQUIRE(sets.item(j, item_4), 26);
+                auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{item_3,
+                                                                                                            item_4};
                 snakehead::shadow::root<27>(snk_roots_, snk_held_5);
                 auto& [a, b] = snk_held_5;
                 snakehead::Int op = r->below(16);

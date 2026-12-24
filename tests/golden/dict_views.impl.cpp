@@ -573,13 +573,14 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::str k_item_2 : ks) {
+            for (snakehead::str k_item_2 : snakehead::raising(ks)) {
                 snakehead::shadow::root<61>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<7>(snk_roots_, k = k_item_2);
                 SNK_SAFEPOINT(42);
                 d.set("new" + k, 0);
             }
+            SNK_CHECK(42);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             snakehead::print("RuntimeError:", snakehead::exception_str(err));

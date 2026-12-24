@@ -62,7 +62,10 @@ snakehead::Int snk_h_cached_fib(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache::snk_h_hits_fib += 1;
         ::snk::functools_cache::snk_h_hits_fib = snakehead::stored_global<snakehead::Int>(::snk::functools_cache::snk_h_hits_fib);
-        return ::snk::functools_cache::snk_h_cache_fib[snk_h_key];
+        // L7: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache::snk_h_cache_fib.item(snk_h_key, item_1), 7);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -450,7 +453,10 @@ double snk_h_cached_bad(snakehead::Int snk_h_how, double x)
         snakehead::shadow::root<0>(snk_roots_, snk_h_key);
         ::snk::functools_cache::snk_h_hits_bad += 1;
         ::snk::functools_cache::snk_h_hits_bad = snakehead::stored_global<snakehead::Int>(::snk::functools_cache::snk_h_hits_bad);
-        return ::snk::functools_cache::snk_h_cache_bad[snk_h_key];
+        // L29: cache
+        double item_1{};
+        SNK_REQUIRE(::snk::functools_cache::snk_h_cache_bad.item(snk_h_key, item_1), 29);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, snk_h_key);
     }

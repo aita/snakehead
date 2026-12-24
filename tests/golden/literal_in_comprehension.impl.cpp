@@ -53,8 +53,7 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
               snakehead::set<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::set<snakehead::str>,
               snakehead::dict<snakehead::str, snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::dict<snakehead::str,
-              snakehead::str>);
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, n);
     if (c == "a") {
@@ -258,11 +257,19 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
             }
         }
         snakehead::dict<snakehead::str, snakehead::str> by = snk_h_comp_26_57;
-        snakehead::shadow::root<24>(snk_roots_, by);
         snakehead::shadow::unroot<19>(snk_roots_);
         by.set("c", "a");
-        return snakehead::format(both.unchecked(0), both[-1], snakehead::len(some), by["b"],
-                                 by["c"]);
+        // L28: return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
+        snakehead::str tmp_1 = both.unchecked(0);
+        snakehead::str tmp_2 = both[-1];
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::Int tmp_3 = snakehead::len(some);
+        snakehead::shadow::unroot<18>(snk_roots_);
+        snakehead::str item_1{};
+        SNK_REQUIRE(by.item("b", item_1), 28);
+        snakehead::str item_2{};
+        SNK_REQUIRE(by.item("c", item_2), 28);
+        return snakehead::format(tmp_1, tmp_2, tmp_3, item_1, item_2);
     }
     return c;
 }

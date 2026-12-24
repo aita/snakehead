@@ -110,7 +110,10 @@ void counted(snakehead::list<snakehead::str> ws)
             f.set(w, -0.0);
         } else {
             snakehead::shadow::root<6>(snk_roots_, w);
-            f.set(w, f[w] + -0.0);
+            // L33: f[w] += -0.0
+            double item_1{};
+            SNK_REQUIRE(f.item(w, item_1), 33);
+            f.set(w, item_1 + -0.0);
         }
     }
     {
@@ -258,7 +261,7 @@ void stepped()
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
-    for (snakehead::Int k_item_1 : d) {
+    for (snakehead::Int k_item_1 : snakehead::raising(d)) {
         snakehead::shadow::root<5>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
@@ -266,19 +269,21 @@ void stepped()
         d.add_or(k, 0, 1);
         snakehead::shadow::root<2>(snk_roots_, k);
     }
+    SNK_CHECK(70);
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k_item_2 : d) {
+            for (snakehead::Int k_item_2 : snakehead::raising(d)) {
                 snakehead::shadow::root<6>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
                 SNK_SAFEPOINT(74);
                 d.set(k + 10, d.get(k + 10, 0) + 1);
             }
+            SNK_CHECK(74);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print(snakehead::exception_str(e));

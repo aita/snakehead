@@ -82,7 +82,13 @@ bool index_through_finally::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L33: yield xs[0]
-        out = xs[0];
+        item_1 = snakehead::Int{};
+        if (!xs.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 33);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -92,7 +98,13 @@ bool index_through_finally::body_1(snakehead::Int& out)
             return false;
         }
         // L34: yield xs[5]
-        out = xs[5];
+        item_2 = snakehead::Int{};
+        if (!xs.item(5, item_2)) {
+            snakehead::tb_here(&fn_, 34);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_2;
         tstate_1 = 2;
         return true;
     case 2:;
@@ -210,6 +222,8 @@ void index_through_finally::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->item_2);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -430,7 +444,13 @@ bool nested::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L53: yield xs[3]
-        out = xs[3];
+        item_1 = snakehead::Int{};
+        if (!xs.item(3, item_1)) {
+            snakehead::tb_here(&fn_, 53);
+            tstate_2 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_2 = 1;
         return true;
     case 1:;
@@ -547,6 +567,7 @@ void nested::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -574,7 +595,13 @@ bool caught::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L65: yield xs[i]
-        out = xs[i];
+        item_1 = snakehead::Int{};
+        if (!xs.item(i, item_1)) {
+            snakehead::tb_here(&fn_, 65);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -675,6 +702,7 @@ void caught::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -696,7 +724,13 @@ bool with_error::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L73: yield xs[0]
-        out = xs[0];
+        item_1 = snakehead::Int{};
+        if (!xs.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 73);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -706,7 +740,13 @@ bool with_error::body_1(snakehead::Int& out)
             return false;
         }
         // L74: yield xs[9]
-        out = xs[9];
+        item_2 = snakehead::Int{};
+        if (!xs.item(9, item_2)) {
+            snakehead::tb_here(&fn_, 74);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_2;
         tstate_1 = 2;
         return true;
     case 2:;
@@ -804,6 +844,8 @@ void with_error::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->scope_1);
+    snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->item_2);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -988,7 +1030,13 @@ bool looping::body_2(snakehead::Int& out)
                 return false;
             }
             // L88: yield v + xs[v]
-            out = v + xs[v];
+            item_1 = snakehead::Int{};
+            if (!xs.item(v, item_1)) {
+                snakehead::tb_here(&fn_, 88);
+                tstate_2 = 0;
+                return false;
+            }
+            out = v + item_1;
             tstate_2 = 1;
             return true;
         case 1:;
@@ -1095,6 +1143,7 @@ void looping::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->v);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -1203,7 +1252,13 @@ bool delegating_finally::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L102: yield xs[4]
-        out = xs[4];
+        item_1 = snakehead::Int{};
+        if (!xs.item(4, item_1)) {
+            snakehead::tb_here(&fn_, 102);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -1326,6 +1381,7 @@ void delegating_finally::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->r);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -1361,7 +1417,14 @@ bool finished_after::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L109: yield xs[0]
-        snakehead::shadow::root<1>(snk_roots_, out = xs[0]);
+        item_1 = snakehead::Int{};
+        if (!xs.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 109);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = item_1);
         state = 1;
         return true;
     case 1:;
@@ -1372,7 +1435,14 @@ bool finished_after::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         // L110: yield xs[1]
-        snakehead::shadow::root<1>(snk_roots_, out = xs[1]);
+        item_2 = snakehead::Int{};
+        if (!xs.item(1, item_2)) {
+            snakehead::tb_here(&fn_, 110);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = item_2);
         state = 2;
         return true;
     case 2:;
@@ -1415,6 +1485,8 @@ void finished_after::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->item_2);
 }
 
 const snakehead::GcType finished_after::gc_type{sizeof(finished_after),

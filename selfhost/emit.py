@@ -11,7 +11,19 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, TypeAlias
 
-from chars import APOSTROPHE, BACKSLASH, COMMA, OPEN_BRACE, OPEN_PAREN, QUOTE, SPACE, closes, is_ident, opens
+from chars import (
+    APOSTROPHE,
+    BACKSLASH,
+    CLOSE_PAREN,
+    COMMA,
+    OPEN_BRACE,
+    OPEN_PAREN,
+    QUOTE,
+    SPACE,
+    closes,
+    is_ident,
+    opens,
+)
 from cpp import (
     Arrow,
     Bin,
@@ -551,8 +563,8 @@ def init_text(init: Init) -> str:
 
 
 def macro_arg(text: str) -> str:
-    """An argument of a test macro: in parentheses where a comma outside brackets (a template's
-    arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's, or one in a table's rows,
+    """An argument of a test macro: in parentheses where a comma outside parentheses (a template's
+    arguments, `make<Pair<A, B>>()`, a braced list's items) would split it into two of the preprocessor's, or one in a table's rows,
     whose braces are none to it."""
     if BREAK_IN in text:
         return "(" + text + ")"
@@ -569,9 +581,9 @@ def macro_arg(text: str) -> str:
                 quote = False
         elif c == QUOTE:
             quote = True
-        elif opens(c):
+        elif c == OPEN_PAREN:
             depth += 1
-        elif closes(c):
+        elif c == CLOSE_PAREN:
             depth -= 1
         elif c == COMMA and depth == 0:
             return "(" + text + ")"

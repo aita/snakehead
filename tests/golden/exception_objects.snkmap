@@ -59,39 +59,39 @@ f 205 339 47 show
 448 75 show(RuntimeError(ValueError("inner")))
 452 76 show(RuntimeError(KeyError("inner"), 2))
 461 77 e = ValueError(2, "two")
-465 78 first = e.args[0]
-469 79 if isinstance(first, int):
-472 80 print(first + 1)
-484 81 for a in e.args:
-493 82 if isinstance(a, str):
-496 83 print("str arg", a)
-505 84 try:
-509 85 raise Two(3, "y")
-l 506 514
-518 87 print(type(caught).__name__, caught, repr(caught))
-560 88 if isinstance(caught, Two):
-561 89 print(caught.b, len(caught.args))
-l 515 565
-566 84 try:
-567 90 try:
-569 91 {"a": 1}["missing"]
-l 568 570
-573 93 print(k, repr(k), len(k.args))
-l 571 587
-588 90 try:
-589 94 try:
-591 95 [1][5]
-l 590 592
-595 97 print(i, repr(i))
-l 593 607
-608 94 try:
-609 98 zero = len(e.args) - 2
-612 99 try:
-616 100 print(1 // zero)
-l 613 620
-623 102 print(z, repr(z))
-l 621 635
-636 99 try:
-f 343 637 54 main
-640 105 main()
-f 641 648 1 <module>
+466 78 first = e.args[0]
+474 79 if isinstance(first, int):
+477 80 print(first + 1)
+489 81 for a in e.args:
+498 82 if isinstance(a, str):
+501 83 print("str arg", a)
+510 84 try:
+514 85 raise Two(3, "y")
+l 511 519
+523 87 print(type(caught).__name__, caught, repr(caught))
+565 88 if isinstance(caught, Two):
+566 89 print(caught.b, len(caught.args))
+l 520 570
+571 84 try:
+572 90 try:
+576 91 {"a": 1}["missing"]
+l 573 580
+583 93 print(k, repr(k), len(k.args))
+l 581 597
+598 90 try:
+599 94 try:
+603 95 [1][5]
+l 600 606
+609 97 print(i, repr(i))
+l 607 621
+622 94 try:
+623 98 zero = len(e.args) - 2
+626 99 try:
+630 100 print(1 // zero)
+l 627 634
+637 102 print(z, repr(z))
+l 635 649
+650 99 try:
+f 343 651 54 main
+654 105 main()
+f 655 662 1 <module>

@@ -70,7 +70,9 @@ SNK_SMALL void Mover::on_bounce()
     // L32: self.slots[self.hits] += 1
     snakehead::list<snakehead::Int> target_1 = slots;
     snakehead::Int target_2 = hits;
-    target_1.set(target_2, target_1[target_2] + 1);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(target_1.item(target_2, item_1), 32);
+    SNK_REQUIRE(target_1.put(target_2, item_1 + 1), 32);
 }
 
 void Mover::trace_fields(snakehead::Tracer& t) const

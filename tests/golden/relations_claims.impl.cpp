@@ -286,7 +286,11 @@ snakehead::Int caught(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     snakehead::shadow::root<2>(snk_roots_, result);
     snakehead::try_(
         [&] {
-            snakehead::Int first = xs[i];
+            SNK_FRAME(void);
+            // L90: first = xs[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i, item_1), 90);
+            snakehead::Int first = item_1;
             snakehead::shadow::root<2>(snk_roots_, result = first + xs[i]);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -345,8 +349,11 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
             SNK_CHECK(101);
             snakehead::try_(
                 [&] {
-                    snakehead::shadow::root<2>(snk_roots_,
-                                               t = snakehead::own::add<1>(t, ys[i_big_1]));
+                    SNK_FRAME(void);
+                    // L103: t += ys[i]
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(ys.item(i_big_1, item_1), 103);
+                    snakehead::shadow::root<2>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
                 },
                 snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     snakehead::shadow::root<2>(snk_roots_,
@@ -366,8 +373,12 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
                 SNK_CHECK(101);
                 snakehead::try_(
                     [&] {
+                        SNK_FRAME(void);
+                        // L103: t += ys[i]
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(ys.item(i, item_2), 103);
                         snakehead::shadow::root<2>(snk_roots_,
-                                                   t = snakehead::own::add<1>(t, ys[i]));
+                                                   t = snakehead::own::add<1>(t, item_2));
                     },
                     snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         snakehead::shadow::root<2>(snk_roots_,

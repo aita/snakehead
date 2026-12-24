@@ -64,7 +64,13 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     snakehead::shadow::root<3>(snk_roots_, hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        if (x < a[mid]) {
+        // L43: if x < a[mid]:
+        //          end = mid
+        //      else:
+        //          lo = mid + 1
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 43);
+        if (x < item_1) {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
@@ -109,7 +115,13 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     snakehead::shadow::root<3>(snk_roots_, hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        if (a[mid] < x) {
+        // L69: if a[mid] < x:
+        //          lo = mid + 1
+        //      else:
+        //          end = mid
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        if (item_1 < x) {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
@@ -250,7 +262,9 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         //           end = mid
         //       else:
         //           lo = mid + 1
-        bool result_1 = less(x, a[mid]);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 144);
+        bool result_1 = less(x, item_1);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(144);
         if (result_1) {
@@ -293,7 +307,9 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         //           lo = mid + 1
         //       else:
         //           end = mid
-        bool result_1 = less(a[mid], x);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 157);
+        bool result_1 = less(item_1, x);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(157);
         if (result_1) {

@@ -35,8 +35,8 @@ f 63 68 9 triple
 f 76 81 13 helper
 88 26 def lookup(key: str) -> int:
 93 27 table = {"one": 1, "two": 2}
-95 28 return table[key]
-f 89 96 26 lookup
+96 28 return table[key]
+f 89 99 26 lookup
 file colors.cppm colors.py
 file colors.impl.cpp colors.py
 22 15 def mix(a: int, b: int) -> int:

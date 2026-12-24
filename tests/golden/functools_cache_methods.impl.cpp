@@ -262,7 +262,7 @@ snakehead::Int snk_h_cached_GridZd_ways(snakehead::Int snk_h_how, const Grid& sn
                                                                                                                                                   x,
                                                                                                                                                   y};
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(x), decltype(y),
-              std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>);
+              std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_self);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, y);
@@ -271,7 +271,12 @@ snakehead::Int snk_h_cached_GridZd_ways(snakehead::Int snk_h_how, const Grid& sn
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
         ::snk::functools_cache_methods::snk_h_hits_GridZd_ways += 1;
         ::snk::functools_cache_methods::snk_h_hits_GridZd_ways = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_hits_GridZd_ways);
-        return ::snk::functools_cache_methods::snk_h_cache_GridZd_ways[snk_h_key];
+        // L13: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_methods::snk_h_cache_GridZd_ways.item(snk_h_key, item_1),
+                    13);
+        snakehead::shadow::root<4>(snk_roots_, item_1);
+        return item_1;
     } else {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
     }
@@ -458,7 +463,7 @@ snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_s
                                                                                                                     snk_h_self,
                                                                                                                     n};
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(n), std::tuple<snakehead::Int, Node*,
-              snakehead::Int>);
+              snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_self);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -466,7 +471,12 @@ snakehead::Int snk_h_cached_NodeZd_total(snakehead::Int snk_h_how, Node* snk_h_s
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::functools_cache_methods::snk_h_hits_NodeZd_total += 1;
         ::snk::functools_cache_methods::snk_h_hits_NodeZd_total = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_hits_NodeZd_total);
-        return ::snk::functools_cache_methods::snk_h_cache_NodeZd_total[snk_h_key];
+        // L42: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_methods::snk_h_cache_NodeZd_total.item(snk_h_key, item_1),
+                    42);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }

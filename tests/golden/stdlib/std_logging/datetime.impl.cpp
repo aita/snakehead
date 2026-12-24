@@ -970,9 +970,16 @@ snakehead::str snk_h_type_date::ctime()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int weekday = isoweekday();
     SNK_CHECK(1023);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, weekday);
-    return snakehead::format(::snk::datetime::DAYNAMES_[weekday], " ", ::snk::datetime::MONTHNAMES_[_month], " ", snakehead::format_int(
+    // L1024: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
+    //                f"{self._day:2d} 00:00:00 {self._year:04d}")
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1024);
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(_month, item_2), 1024);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    snakehead::shadow::root<1>(snk_roots_, item_2);
+    return snakehead::format(item_1, " ", item_2, " ", snakehead::format_int(
             snakehead::line_arg(_day), "2d"), " 00:00:00 ", snakehead::format_int(_year, "04d"));
 }
 
@@ -2734,10 +2741,17 @@ snakehead::str datetime::ctime()
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int weekday = isoweekday();
     SNK_CHECK(1735);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, weekday);
-    return snakehead::format(::snk::datetime::DAYNAMES_[weekday], " ", ::snk::datetime::MONTHNAMES_[_month], " ", snakehead::format_int(_day,
-                                                                                                                                        "2d"), " ", snakehead::format_int(
+    // L1736: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
+    //                f"{self._hour:02d}:{self._minute:02d}:{self._second:02d} {self._year:04d}")
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1736);
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(_month, item_2), 1736);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    snakehead::shadow::root<1>(snk_roots_, item_2);
+    return snakehead::format(item_1, " ", item_2, " ", snakehead::format_int(_day,
+                                                                             "2d"), " ", snakehead::format_int(
             snakehead::line_arg(_hour), "02d"), ":", snakehead::format_int(_minute,
                                                                            "02d"), ":", snakehead::format_int(_second, "02d"), " ", snakehead::format_int(_year, "04d"));
 }
@@ -3418,17 +3432,25 @@ SNK_SMALL snakehead::Int _days_before_year(snakehead::Int year)
 // year, month -> number of days in that month in that year.
 SNK_SMALL snakehead::Int _days_in_month(snakehead::Int year, snakehead::Int month)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (month == 2 && ::snk::datetime::_is_leap(year)) {
         return 29;
     }
-    return ::snk::datetime::DAYS_IN_MONTH_[month];
+    // L94: return _DAYS_IN_MONTH[month]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_1), 94);
+    return item_1;
 }
 
 // L97: def _days_before_month(year: int, month: int) -> int:
 // year, month -> number of days in year preceding first day of month.
 SNK_SMALL snakehead::Int _days_before_month(snakehead::Int year, snakehead::Int month)
 {
-    return ::snk::datetime::DAYS_BEFORE_MONTH_[month] +
+    SNK_LIB_FRAME(snakehead::Int);
+    // L99: return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 99);
+    return item_1 +
            (month > 2 && ::snk::datetime::_is_leap(year) ? snakehead::Int(1) : snakehead::Int(0));
 }
 
@@ -3477,12 +3499,18 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd(snakehead::I
     }
     bool leapyear = n1 == 3 && (n4 != 24 || n100 == 3);
     std::int64_t month = snakehead::rshift64(n.value() + 50, 5);
-    snakehead::Int preceding = ::snk::datetime::DAYS_BEFORE_MONTH_[month] +
+    // L125: preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 125);
+    snakehead::Int preceding = item_1 +
                                (month > 2 && leapyear ? snakehead::Int(1) : snakehead::Int(0));
     if (preceding > n) {
         month -= 1;
+        // L128: preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
+        snakehead::Int item_2{};
+        SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_2), 128);
         preceding = snakehead::own::sub<3>(preceding,
-                                           ::snk::datetime::DAYS_IN_MONTH_[month] + (month == 2 && leapyear ? snakehead::Int(1) : snakehead::Int(0)));
+                                           item_2 + (month == 2 && leapyear ? snakehead::Int(1) : snakehead::Int(0)));
     }
     n -= preceding;
     return {year, month, n + 1};
@@ -3682,14 +3710,12 @@ std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
     if (e > 0) {
         // L223: return n * 2 ** e, 1
         snakehead::Int ipow_1{};
-        snakehead::shadow::root<2>(snk_roots_, ipow_1);
         SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), e, ipow_1), 223);
         snakehead::shadow::root<2>(snk_roots_, ipow_1);
         return {snakehead::own::mul<2>(n, ipow_1), 1};
     }
     // L224: return n, 2 ** -e
     snakehead::Int ipow_2{};
-    snakehead::shadow::root<3>(snk_roots_, ipow_2);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), -e, ipow_2), 224);
     snakehead::shadow::root<3>(snk_roots_, ipow_2);
     return {n, ipow_2};
@@ -4247,26 +4273,30 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
             out_.append(_number_21);
         } else if (ch == "a") {
             // L443: out.append(_text(_DAYNAMES[weekday + 1], flag, width))
-            snakehead::str _text_3 = ::snk::datetime::_text(::snk::datetime::DAYNAMES_[weekday + 1],
-                                                            flag, width);
+            snakehead::str item_1{};
+            SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday + 1, item_1), 443);
+            snakehead::str _text_3 = ::snk::datetime::_text(item_1, flag, width);
             SNK_CHECK(443);
             out_.append(_text_3);
         } else if (ch == "A") {
             // L445: out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
-            snakehead::str _text_4 = ::snk::datetime::_text(::snk::datetime::FULL_DAYNAMES_[weekday + 1],
-                                                            flag, width);
+            snakehead::str item_2{};
+            SNK_REQUIRE(::snk::datetime::FULL_DAYNAMES_.item(weekday + 1, item_2), 445);
+            snakehead::str _text_4 = ::snk::datetime::_text(item_2, flag, width);
             SNK_CHECK(445);
             out_.append(_text_4);
         } else if (ch == "b" || ch == "h") {
             // L447: out.append(_text(_MONTHNAMES[month], flag, width))
-            snakehead::str _text_5 = ::snk::datetime::_text(::snk::datetime::MONTHNAMES_[month],
-                                                            flag, width);
+            snakehead::str item_3{};
+            SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(month, item_3), 447);
+            snakehead::str _text_5 = ::snk::datetime::_text(item_3, flag, width);
             SNK_CHECK(447);
             out_.append(_text_5);
         } else if (ch == "B") {
             // L449: out.append(_text(_FULL_MONTHNAMES[month], flag, width))
-            snakehead::str _text_6 = ::snk::datetime::_text(::snk::datetime::FULL_MONTHNAMES_[month],
-                                                            flag, width);
+            snakehead::str item_4{};
+            SNK_REQUIRE(::snk::datetime::FULL_MONTHNAMES_.item(month, item_4), 449);
+            snakehead::str _text_6 = ::snk::datetime::_text(item_4, flag, width);
             SNK_CHECK(449);
             out_.append(_text_6);
         } else if (ch == "p") {
@@ -4552,7 +4582,10 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<5>(snk_roots_, i);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
-            snakehead::str c = s[i];
+            // L542: c = s[i]
+            snakehead::str item_1{};
+            SNK_REQUIRE(s.item(i, item_1), 542);
+            snakehead::str c = item_1;
             snakehead::shadow::root<6>(snk_roots_, c);
             if (!snakehead::text_has("0123456789", c)) {
                 // L544: raise ValueError("Invalid isoformat string")
@@ -4581,10 +4614,41 @@ snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr)
     if (len_dtstr == 7) {
         return 7;
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(dtstr));
+    // L554: if dtstr[4] == "-":
+    //           if dtstr[5] == "W":
+    //               if len_dtstr < 8:
+    //                   raise ValueError("Invalid isoformat string")
+    //               if len_dtstr > 8 and dtstr[8] == "-":
+    //                   if len_dtstr == 9:
+    //                       raise ValueError("Invalid isoformat string")
+    //                   if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
+    //                       return 8
+    //                   return 10
+    //               # YYYY-Www (8)
+    //               return 8
+    //           # YYYY-MM-DD (10)
+    //           return 10
+    char32_t code_1{};
+    SNK_REQUIRE(dtstr.code(4, code_1), 554);
+    SNK_ROOTS(snakehead::ctx(), decltype(dtstr), char32_t, char32_t);
     snakehead::shadow::root<0>(snk_roots_, dtstr);
-    if (dtstr.code_at(4) == U'-') {
-        if (dtstr.code_at(5) == U'W') {
+    snakehead::shadow::root<1>(snk_roots_, code_1);
+    if (code_1 == U'-') {
+        // L555: if dtstr[5] == "W":
+        //           if len_dtstr < 8:
+        //               raise ValueError("Invalid isoformat string")
+        //           if len_dtstr > 8 and dtstr[8] == "-":
+        //               if len_dtstr == 9:
+        //                   raise ValueError("Invalid isoformat string")
+        //               if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
+        //                   return 8
+        //               return 10
+        //           # YYYY-Www (8)
+        //           return 8
+        char32_t code_2{};
+        snakehead::shadow::root<2>(snk_roots_, code_2);
+        SNK_REQUIRE(dtstr.code(5, code_2), 555);
+        if (code_2 == U'W') {
             if (len_dtstr < 8) {
                 // L557: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
@@ -4698,7 +4762,7 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
         // L621: comps[comp] = _digits(tstr, pos, 2)
         snakehead::Int _digits_1 = ::snk::datetime::_digits(tstr, snakehead::small(pos), 2);
         SNK_CHECK(621);
-        comps.set(comp, _digits_1);
+        SNK_REQUIRE(comps.put(comp, _digits_1), 621);
         pos += 2;
         if (comp == 0) {
             has_sep = tstr.slice(pos, pos + 1) == ":";
@@ -4739,8 +4803,18 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
     for (std::int64_t k = count; k < 6; k++) {
         value *= 10;
     }
-    comps.set(3, value);
-    while (pos < len_str && snakehead::text_has("0123456789", tstr.code_at(pos))) {
+    SNK_REQUIRE(comps.put(3, value), 645);
+    // L646: while pos < len_str and tstr[pos] in "0123456789":
+    //           pos += 1
+    while (true) {
+        bool and_1 = pos < len_str;
+        if (and_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(tstr.code(pos, code_1), 646);
+            and_1 = snakehead::text_has("0123456789", code_1);
+        }
+        if (!and_1)
+            break;
         pos += 1;
     }
     return {comps, pos < len_str};
@@ -4780,10 +4854,19 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
                   664);
     }
-    auto snk_held_31 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{comps[0],
-                                                                                                  comps[1],
-                                                                                                  comps[2],
-                                                                                                  comps[3]};
+    // L665: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(comps.item(0, item_1), 665);
+    snakehead::Int item_2{};
+    SNK_REQUIRE(comps.item(1, item_2), 665);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(comps.item(2, item_3), 665);
+    snakehead::Int item_4{};
+    SNK_REQUIRE(comps.item(3, item_4), 665);
+    auto snk_held_31 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{item_1,
+                                                                                                  item_2,
+                                                                                                  item_3,
+                                                                                                  item_4};
     snakehead::shadow::root<2>(snk_roots_, snk_held_31);
     auto& [hour, minute, second, microsecond] = snk_held_31;
     bool next_day = false;
@@ -4807,7 +4890,21 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
     } else if (tz_pos > 0) {
         snakehead::str tzstr = tstr.slice(tz_pos, snakehead::len(tstr));
         snakehead::shadow::root<4>(snk_roots_, tzstr);
-        if (snakehead::len(tzstr) == 0 || snakehead::len(tzstr) == 1 || snakehead::len(tzstr) == 3 || tstr.code_at(tz_pos - 1) == U'Z') {
+        // L679: if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
+        //           raise ValueError("Invalid isoformat string")
+        bool or_1 = snakehead::len(tzstr) == 0;
+        if (!or_1) {
+            or_1 = snakehead::len(tzstr) == 1;
+        }
+        if (!or_1) {
+            or_1 = snakehead::len(tzstr) == 3;
+        }
+        if (!or_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(tstr.code(tz_pos - 1, code_1), 679);
+            or_1 = code_1 == U'Z';
+        }
+        if (or_1) {
             // L680: raise ValueError("Invalid isoformat string")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
                       680);
@@ -4825,12 +4922,21 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
                       683);
         }
-        auto snk_held_32 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{offs[0],
-                                                                                                      offs[1],
-                                                                                                      offs[2],
-                                                                                                      offs[3]};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_32);
+        // L684: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
+        snakehead::Int item_5{};
+        SNK_REQUIRE(offs.item(0, item_5), 684);
+        snakehead::Int item_6{};
+        SNK_REQUIRE(offs.item(1, item_6), 684);
+        snakehead::Int item_7{};
+        SNK_REQUIRE(offs.item(2, item_7), 684);
+        snakehead::Int item_8{};
+        SNK_REQUIRE(offs.item(3, item_8), 684);
         snakehead::shadow::unroot<5>(snk_roots_);
+        auto snk_held_32 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{item_5,
+                                                                                                      item_6,
+                                                                                                      item_7,
+                                                                                                      item_8};
+        snakehead::shadow::root<6>(snk_roots_, snk_held_32);
         auto& [th, tm, ts, tus] = snk_held_32;
         if (bad_hour) {
             // L686: raise ValueError(_HOUR_24)

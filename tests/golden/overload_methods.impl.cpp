@@ -65,7 +65,6 @@ SNK_SMALL std::variant<Delta*, double> Delta::operator/(std::variant<Delta*, sna
     }
     // L23: return Delta(self.days // other)
     snakehead::Int floordiv_1{};
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(days, *std::get_if<1>(&other), floordiv_1), 23);
     snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     snakehead::shadow::root<0>(snk_roots_, other);

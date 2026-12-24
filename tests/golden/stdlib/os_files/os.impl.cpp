@@ -1356,7 +1356,15 @@ bool walk::snk_h_step(std::tuple<snakehead::str, snakehead::list<snakehead::str>
                 i = values_2.first;
                 entry = values_2.second;
                 snk_h_count343_24 += 1;
-                if (kinds.code_at(i) == U'f') {
+                // L344: if kinds[i] == "f":   # (most are: no DirEntry for them)
+                //           files.append(entry)
+                //           continue
+                code_1 = char32_t{};
+                if (!kinds.code(i, code_1)) {
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                if (code_1 == U'f') {
                     files.append(entry);
                     continue;
                 }
@@ -1531,6 +1539,7 @@ void walk::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_counted343_24_seq_1);
     snakehead::trace(t, this->snk_h_counted343_24_it_1);
     snakehead::trace(t, this->values_2);
+    snakehead::trace(t, this->code_1);
     snakehead::trace(t, this->direntry_1);
     snakehead::trace(t, this->is_dir_1);
     snakehead::trace(t, this->and_1);
@@ -1667,7 +1676,10 @@ DirEntry* ScandirIterator::snk_u_ZuZunext_Zu()
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 244);
     }
     _next += 1;
-    return _entries[_next - 1];
+    // L246: return self._entries[self._next - 1]
+    DirEntry* item_1 = nullptr;
+    SNK_REQUIRE(_entries.item(_next - 1, item_1), 246);
+    return item_1;
 }
 
 // L248: def close(self) -> None:
@@ -2022,7 +2034,8 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::list<DirEntry*>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (path.index() == 2) {
@@ -2069,18 +2082,30 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_269_27_big_1);
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_269_27_range_1);
             // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-            DirEntry* direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
-                                                          names.unchecked(snk_h_v_i_269_27_big_1.value()),
-                                                          kinds[snk_h_v_i_269_27_big_1]);
+            snakehead::str name_1 = names.unchecked(snk_h_v_i_269_27_big_1.value());
+            snakehead::shadow::root<9>(snk_roots_, name_1);
+            snakehead::str item_1{};
+            SNK_REQUIRE(kinds.item(snk_h_v_i_269_27_big_1, item_1), 269);
+            snakehead::shadow::root<10>(snk_roots_, item_1);
+            DirEntry* direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), p, name_1,
+                                                          item_1);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(269);
             snk_h_comp_269_27.append(direntry_1);
         }
     } else {
         for (std::int64_t snk_h_v_i_269_27 = snk_h_v_i_269_27_a_1; snk_h_v_i_269_27 < snk_h_v_i_269_27_b_1; snk_h_v_i_269_27++) {
             // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-            DirEntry* direntry_2 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
-                                                          names.unchecked(snk_h_v_i_269_27),
-                                                          kinds[snk_h_v_i_269_27]);
+            snakehead::str name = names.unchecked(snk_h_v_i_269_27);
+            snakehead::shadow::root<11>(snk_roots_, name);
+            snakehead::str item_2{};
+            SNK_REQUIRE(kinds.item(snk_h_v_i_269_27, item_2), 269);
+            snakehead::shadow::root<12>(snk_roots_, item_2);
+            DirEntry* direntry_2 = snakehead::init_rooted(snakehead::make<DirEntry>(), p, name,
+                                                          item_2);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(269);
             snk_h_comp_269_27.append(direntry_2);
         }

@@ -104,7 +104,10 @@ template <> snakehead::Int Acc<snakehead::Int>::sum2()
     static constexpr snakehead::Function fn_{"sum2", "generic_class_constrained.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int t = items[0] * 2;
+    // L35: t = self.items[0] * 2
+    snakehead::Int item_1{};
+    SNK_REQUIRE(items.item(0, item_1), 35);
+    snakehead::Int t = item_1 * 2;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, t);
     {
@@ -128,7 +131,10 @@ template <> double Acc<double>::sum2()
     static constexpr snakehead::Function fn_{"sum2", "generic_class_constrained.py", 34};
     SNK_FRAME(double);
     SNK_ENTER();
-    double t = items[0] * 2.0;
+    // L35: t = self.items[0] * 2
+    double item_1{};
+    SNK_REQUIRE(items.item(0, item_1), 35);
+    double t = item_1 * 2.0;
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     {
         auto&& snk_held_4 = items.slice(1,

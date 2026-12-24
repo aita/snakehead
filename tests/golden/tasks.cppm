@@ -301,6 +301,7 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     mockcore::Sleep* sleep_1 = nullptr;
+    snakehead::Int item_1;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

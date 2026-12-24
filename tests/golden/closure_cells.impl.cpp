@@ -352,7 +352,10 @@ snakehead::Int fib_closure_5::operator()(snakehead::Int k)
     snakehead::shadow::root<0>(snk_roots_, k);
     if (memo.contains(k)) {
         snakehead::shadow::root<0>(snk_roots_, k);
-        return memo[k];
+        // L59: return memo[k]
+        snakehead::Int item_1{};
+        SNK_REQUIRE(memo.item(k, item_1), 59);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, k);
     }
@@ -730,10 +733,14 @@ void main()
     SNK_CHECK(159);
     snakehead::print(assigned_inside_1);
     snakehead::shadow::safe_point();
-    snakehead::print(seen, total->value, seen[total->value]);
+    // L160: print(seen, total, seen[total])
+    snakehead::Int snk_u = total->value;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(seen.item(total->value, item_1), 160);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(seen, snk_u, item_1);
     snakehead::shadow::root<25>(snk_roots_, seen);
     snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

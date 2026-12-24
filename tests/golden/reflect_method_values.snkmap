@@ -29,5 +29,5 @@ l 124 128
 l 129 132
 133 25 try:
 137 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-167 30 print(handlers["n"]())
-f 111 176 22 main
+166 30 print(handlers["n"]())
+f 111 178 22 main

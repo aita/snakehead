@@ -402,7 +402,7 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_135_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, words);
@@ -415,38 +415,48 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     } else if (snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
     words.unchecked(1) == "the" || snakehead::len(words) == 2 &&
     words.unchecked(0) == "take") {
-        snakehead::str item = snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
-                              words.unchecked(1) == "the" ? words.unchecked(2) : words[1];
-        snakehead::shadow::root<2>(snk_roots_, item);
+        // L140: ["take", "the", item] | ["take", item]:
+        snakehead::str value_1;
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        if (snakehead::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the") {
+            snakehead::shadow::root<2>(snk_roots_, value_1 = words.unchecked(2));
+        } else {
+            snakehead::str item_1{};
+            SNK_REQUIRE(words.item(1, item_1), 140);
+            snakehead::shadow::root<2>(snk_roots_, value_1 = item_1);
+        }
+        snakehead::str item = value_1;
+        snakehead::shadow::root<3>(snk_roots_, item);
+        snakehead::shadow::unroot<2>(snk_roots_);
         return "taking " + item;
     } else if (snakehead::len(words) >= 1 && words.unchecked(0) == "drop") {
         snakehead::list<snakehead::str> items = words.slice(1,
                                                             snakehead::int_constant<std::int64_t{9223372036854775807}>());
-        snakehead::shadow::root<3>(snk_roots_, items);
+        snakehead::shadow::root<4>(snk_roots_, items);
         snakehead::shadow::safe_point();
         return "dropping " + snakehead::str(", ").join(items);
     } else {
         if (snakehead::len(words) >= 2) {
             snakehead::str first = words.unchecked(0);
-            snakehead::shadow::root<4>(snk_roots_, first);
+            snakehead::shadow::root<5>(snk_roots_, first);
             snakehead::list<snakehead::str> middle = words.slice(1, -1);
-            snakehead::shadow::root<5>(snk_roots_, middle);
+            snakehead::shadow::root<6>(snk_roots_, middle);
             snakehead::shadow::safe_point();
             snakehead::str last = words[-1];
-            snakehead::shadow::root<6>(snk_roots_, last);
+            snakehead::shadow::root<7>(snk_roots_, last);
             if (snakehead::len(middle) > 1) {
                 snk_h_matched_135_4 = true;
                 return snakehead::format(first, " ... ", last, " (", snakehead::len(middle),
                                          " between)");
             }
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
         if (!snk_h_matched_135_4) {
             if (snakehead::len(words) == 1) {
                 snakehead::str only = words.unchecked(0);
-                snakehead::shadow::root<7>(snk_roots_, only);
+                snakehead::shadow::root<8>(snk_roots_, only);
                 return "just " + only;
             } else {
                 return snakehead::format(snakehead::len(words), " words");
@@ -586,8 +596,14 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, w);
     if (d.contains("width") && d.contains("height")) {
-        snakehead::shadow::root<1>(snk_roots_, w = d["width"]);
-        snakehead::Int h = d["height"];
+        // L192: w, "height": h, **others}:
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item("width", item_1), 192);
+        snakehead::shadow::root<1>(snk_roots_, w = item_1);
+        // L192: h, **others}:
+        snakehead::Int item_2{};
+        SNK_REQUIRE(d.item("height", item_2), 192);
+        snakehead::Int h = item_2;
         snakehead::shadow::root<2>(snk_roots_, h);
         snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_192_13;
         snakehead::shadow::root<3>(snk_roots_, snk_h_comp_192_13);
@@ -595,7 +611,7 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
             auto&& snk_held_3 = d.items();
             snakehead::shadow::root<4>(snk_roots_, snk_held_3);
             snakehead::shadow::safe_point();
-            for (auto snk_held_2 : snk_held_3) {
+            for (auto snk_held_2 : snakehead::raising(snk_held_3)) {
                 snakehead::shadow::root<5>(snk_roots_, snk_held_2);
                 auto& [snk_h_rest_key_192_13, snk_h_rest_value_192_13] = snk_held_2;
                 SNK_SAFEPOINT(192);
@@ -605,17 +621,31 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
                 }
             }
         }
+        SNK_CHECK(192);
         snakehead::dict<snakehead::str, snakehead::Int> others = snk_h_comp_192_13;
         snakehead::shadow::root<6>(snk_roots_, others);
         snakehead::shadow::unroot<3>(snk_roots_);
         return snakehead::format(w, "x", h, " and ", snakehead::len(others), " more");
-    } else if (d.contains("width") && d["width"] == 0) {
-        return "no width";
-    } else if (d.contains("width")) {
-        snakehead::shadow::root<1>(snk_roots_, w = d["width"]);
-        return snakehead::format("width ", w);
     } else {
-        return snakehead::format(snakehead::len(d), " other settings");
+        // L194: {"width": 0}:
+        bool and_1 = d.contains("width");
+        snakehead::shadow::safe_point();
+        if (and_1) {
+            snakehead::Int item_3{};
+            SNK_REQUIRE(d.item("width", item_3), 194);
+            and_1 = item_3 == 0;
+        }
+        if (and_1) {
+            return "no width";
+        } else if (d.contains("width")) {
+            // L196: w}:
+            snakehead::Int item_4{};
+            SNK_REQUIRE(d.item("width", item_4), 196);
+            snakehead::shadow::root<1>(snk_roots_, w = item_4);
+            return snakehead::format("width ", w);
+        } else {
+            return snakehead::format(snakehead::len(d), " other settings");
+        }
     }
 }
 

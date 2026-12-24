@@ -89,8 +89,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L23: print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
-              ::snk::graphlib::TopologicalSorter*, snakehead::Any,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::Any,
+              snakehead::str, ::snk::graphlib::TopologicalSorter*, snakehead::Any,
               ::snk::graphlib::TopologicalSorter_static_order*);
     snakehead::list<snakehead::str> order_1 = ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
                                                                          snakehead::Any>{{"D", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("B")), snakehead::box(snakehead::str("C"))})}, {"C", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}});
@@ -115,21 +115,27 @@ void main()
             snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
             snakehead::shadow::root<1>(snk_roots_, snk_u);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_1 = snakehead::narrow_any_str(snakehead::exception_args(e)[0]);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::Any item_1{};
+            SNK_REQUIRE(snakehead::exception_args(e).item(0, item_1), 27);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::narrow_any_str(item_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(27);
             snakehead::shadow::safe_point();
             snakehead::print(snk_u, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, snk_u);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     ::snk::graphlib::TopologicalSorter* ts = snakehead::init_rooted(snakehead::make<::snk::graphlib::TopologicalSorter>(),
                                                                     snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"x", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("y"))})}}));
-    snakehead::shadow::root<3>(snk_roots_, ts);
+    snakehead::shadow::root<4>(snk_roots_, ts);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     ts->add(snakehead::box(snakehead::str("z")),
@@ -137,32 +143,32 @@ void main()
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::Any n;
-    snakehead::shadow::root<4>(snk_roots_, n);
+    snakehead::shadow::root<5>(snk_roots_, n);
     ::snk::graphlib::TopologicalSorter_static_order* TopologicalSorter_static_order_1 = snakehead::make<::snk::graphlib::TopologicalSorter_static_order>(ts);
-    snakehead::shadow::root<5>(snk_roots_, TopologicalSorter_static_order_1);
+    snakehead::shadow::root<6>(snk_roots_, TopologicalSorter_static_order_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (TopologicalSorter_static_order_1->snk_h_next(n)) {
-                snakehead::shadow::root<4>(snk_roots_, n);
+                snakehead::shadow::root<5>(snk_roots_, n);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(30);
                 // L31: print(narrow(str, n))
                 snakehead::str tmp_2 = snakehead::narrow_any_str(n);
-                snakehead::shadow::root<4>(snk_roots_, n);
+                snakehead::shadow::root<5>(snk_roots_, n);
                 SNK_CHECK(31);
                 snakehead::print(tmp_2);
             }
-            snakehead::shadow::root<4>(snk_roots_, n);
+            snakehead::shadow::root<5>(snk_roots_, n);
             SNK_CHECK(30);
         },
         snakehead::finally([&] {
             snakehead::close_generator(TopologicalSorter_static_order_1);
-            snakehead::shadow::root<5>(snk_roots_, TopologicalSorter_static_order_1);
+            snakehead::shadow::root<6>(snk_roots_, TopologicalSorter_static_order_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {

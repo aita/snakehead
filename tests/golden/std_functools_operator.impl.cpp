@@ -340,7 +340,10 @@ void main()
     snakehead::print(stored);
     snakehead::shadow::root<20>(snk_roots_, stored);
     snakehead::shadow::safe_point();
-    ::snk::operator_::setitem<snakehead::Int>(stored, 0, stored[1]);
+    // L51: operator.setitem(stored, 0, stored[1])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(stored.item(1, item_1), 51);
+    ::snk::operator_::setitem<snakehead::Int>(stored, 0, item_1);
     SNK_CHECK(51);
     snakehead::print(stored);
     snakehead::shadow::root<20>(snk_roots_, stored);

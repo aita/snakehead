@@ -422,9 +422,9 @@ void the_match()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_29 = snakehead::list<snakehead::Int>{5, -1};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_29);
-        for (snakehead::Int bad : snk_held_29) {
+        auto&& snk_held_27 = snakehead::list<snakehead::Int>{5, -1};
+        snakehead::shadow::root<9>(snk_roots_, snk_held_27);
+        for (snakehead::Int bad : snk_held_27) {
             snakehead::shadow::root<10>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
@@ -967,7 +967,7 @@ void patterns()
               ::snk::re::Pattern<snakehead::str>*, ::snk::re::Pattern<snakehead::bytes>*,
               ::snk::re::Pattern<snakehead::str>*, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::dict<::snk::re::Pattern<snakehead::str>*,
-              snakehead::Int>, ::snk::re::Pattern<snakehead::str>*);
+              snakehead::Int>, snakehead::Int, snakehead::Int, ::snk::re::Pattern<snakehead::str>*);
     ::snk::re::Pattern<snakehead::str>* p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                snakehead::str>{std::in_place_index<1>, "a b # c"},
                                                                                enum_value_(::snk::re::X | ::snk::re::I));
@@ -1063,24 +1063,33 @@ void patterns()
                                                                                                                                                    1}};
     snakehead::shadow::root<15>(snk_roots_, d);
     d.set(q, 2);
-    snakehead::print(snakehead::len(d), d[p]);
+    // L75: print(len(d), d[p])
+    snakehead::Int snk_u = snakehead::len(d);
+    snakehead::shadow::root<16>(snk_roots_, snk_u);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item(p, item_1), 75);
+    snakehead::shadow::root<17>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, item_1);
+    snakehead::shadow::root<17>(snk_roots_, item_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     ::snk::re::purge();
     // L77: print(re.compile("a b # c", re.X | re.I) == p)
     ::snk::re::Pattern<snakehead::str>* compile_4 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                        snakehead::str>{std::in_place_index<1>, "a b # c"},
                                                                                        enum_value_(::snk::re::X | ::snk::re::I));
-    snakehead::shadow::root<16>(snk_roots_, compile_4);
+    snakehead::shadow::root<18>(snk_roots_, compile_4);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::asked<false>(compile_4, p,
                                              [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));
-    snakehead::shadow::root<16>(snk_roots_, compile_4);
+    snakehead::shadow::root<18>(snk_roots_, compile_4);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -1122,7 +1131,7 @@ void errors()
               std::variant<snakehead::Int, std::monostate>, snakehead::str,
               std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str);
     {
-        auto&& snk_held_30 = [] {
+        auto&& snk_held_28 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "(",
                 "a**",
@@ -1136,8 +1145,8 @@ void errors()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_30);
-        for (snakehead::str bad : snk_held_30) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_28);
+        for (snakehead::str bad : snk_held_28) {
             snakehead::shadow::root<1>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);

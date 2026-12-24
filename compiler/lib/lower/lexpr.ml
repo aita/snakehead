@@ -400,6 +400,30 @@ let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
   else if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
   else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
 
+(* The temporary [t] that a test's operation gives its value: declared with none, which of a container is no
+   object (snakehead::unfilled), as T{} makes a new one. *)
+let unfilled (ty : ty) t =
+  let rec makes = function
+    | TList _ | TDict _ | TSet _ | TFrozenSet _ | TByteArray | TTupleOf _ | TVar _ -> true
+    | TTuple ts | TUnion ts -> List.exists makes ts
+    | TMaybe t | TOptional t -> makes t
+    | _ -> false in
+  let c = cty ty in
+  C.s (C.Decl (c, t, if makes ty then C.Eq (C.Call (C.Id ("snakehead::unfilled<" ^ c ^ ">"), []))
+                     else if String.ends_with ~suffix:"*" c then C.Eq (C.Id "nullptr")
+                     else C.Brace []))
+
+(* xs[i] and d[k] read into [out], and whether there is one (list::item, dict::item). *)
+let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
+  (* (a key that is an object may have a __hash__ and an __eq__ of the program's) *)
+  let runs c = match l.ty with TDict (k, _) when Semantic.Effects.classes_in k <> [] && Shadow.enabled () -> C.Lined (C.mark_bulk, c) | _ -> c in
+  match asked fx l with
+  | _ when u64 -> C.Call (C.Id "snakehead::item_u64", [ cl; ci; out ])
+  | Some own when (match l.ty with TDict _ -> true | _ -> false) -> runs (C.Call (C.Dot (cl, "item_asked"), [ asked_arg own; ci; out ]))
+  | Some own when An.unchecked_unshared l -> C.Call (C.Dot (cl, "item_proven"), [ C.Id own; unchecked_arg ci k; out ])
+  | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
+  | None -> runs (C.Call (C.Dot (cl, "item"), [ ci; out ]))
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -435,6 +459,9 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+(* ... and whether there is such an element (list::put); [own]: the answer asked for before the loop *)
+let put_at ?own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
+  C.Call (C.Dot (cl, "put"), [ ci; cv ] @ match own with Some own -> [ asked_arg own ] | None -> [])
 let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
 let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
@@ -792,11 +819,28 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
+(* The s[i] that are only compared with a character ([compared_codes], set where their comparison is
+   lowered, before they are), and the temporaries that hold the code point of one (tested_read) *)
+let compared_codes : unit An.Phys.t = An.Phys.create 16
+let code_temps : (string, unit) Hashtbl.t = Hashtbl.create 16
+let only_compared (x : expr) (with_ : expr) =
+  match (x.e, with_.e) with
+  | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | _ -> ()
+(* ... or looked for in a literal (builtin_call's Contains) *)
+let only_looked_for (callee : callee) (args : expr list) =
+  match (callee, args) with
+  | Builtin { bk = Contains _; _ }, [ { e = Str s; _ }; ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ]
+    when (not (String.contains s '\000')) && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | _ -> ()
+
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
    only compared with a character, no str is made for it. None for another expression, and for
    one held in a temporary. *)
-let code_of_index (x : expr) (c : C.expr) =
+let rec code_of_index (x : expr) (c : C.expr) =
   match (x.e, c) with
+  | Index _, C.Id t when Hashtbl.mem code_temps t -> Some c   (* (tested: tested_read) *)
+  | _, C.Lined (_, c) -> code_of_index x c
   | Index ({ ty = TStr; _ }, _), C.Index (s, i) -> Some (C.Call (C.Dot (s, "code_at"), [ i ]))
   | Index ({ ty = TStr; _ }, _), C.Call (C.Dot (s, "unchecked"), [ i ]) -> Some (C.Call (C.Dot (s, "code_unchecked"), [ i ]))
   | _ -> None
@@ -1554,6 +1598,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | _ -> internal "line %d: %s on a u64 (the checker gives an int comparison only)" e.loc.line (cmp_text op) in
     (pre, C.Call (C.Id ("snakehead::" ^ f), [ ca; cb ]), KNone)
   | Compare (op, a, b) ->
+    if op = Syntax.Ast.Eq || op = NotEq then (only_compared a b; only_compared b a);
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
@@ -1693,10 +1738,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
               C.s (C.If (cc, pa @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, ca))) ], pb @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, cb))) ])) ],
        C.Id t, int_k e)
     end
-  | Index (l, i) when u64_key l i <> None ->
-    let m = Option.get (u64_key l i) in
-    let pre, cs = seq fx sx [ (l, "", false); (m, "", false) ] in
-    (pre, C.Call (C.Id "snakehead::getitem_u64", cs), int_k e)
   | Index (l, i) ->
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
@@ -1935,6 +1976,19 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
     (test pre (field_test o obj f), field_read fx o obj f, int_k e)
+  | Index (l, i) ->
+    (* the element read into a temporary, or, where it is only compared with a character, its code
+       point *)
+    let key = u64_key l i in
+    let pre, xs = seq_k fx sx [ (l, "", false); (Option.value key ~default:i, "", false) ] in
+    let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
+    let coded = An.Phys.mem compared_codes e in
+    (* (the container's element: the expression's own type may be a wider one) *)
+    let elem = match l.ty with TList t | TTupleOf t | TArray t | TDict (_, t) -> t | _ -> e.ty in
+    let t = fresh_temp fx (if coded then "code" else "item") in
+    if coded then Hashtbl.replace code_temps t ();
+    let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
+    (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
@@ -2092,6 +2146,7 @@ and table fx sx (e : expr) : C.expr =
 (* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
    the check of a call that can raise (checked_call). *)
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
+  only_looked_for callee args;
   match callee with
   | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)

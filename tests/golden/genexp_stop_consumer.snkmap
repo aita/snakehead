@@ -126,40 +126,40 @@ l 556 571
 l 572 577
 580 68 case 6:
 582 69 return str(sum(d[h] for h in hs))
-l 585 595
-l 596 601
-604 70 case 7:
-606 71 return str(sum(1 for h in hs if h in hs[1:]))
-l 608 622
-l 623 628
-631 72 case 8:
-633 73 return str(len({h for h in hs}))
-644 75 return "end"
-f 358 646 54 runs
-649 78 def main() -> None:
-661 79 with swallow():
-667 80 stop()
-l 665 669
-670 79 with swallow():
-671 81 g = gen()
-674 82 print(next(g), g.throw(StopIteration()))
-690 83 for how in ["none", "hash", "eq", "bool", "check"]:
-697 84 for k in range(10):
-704 85 hs = [H(0, "none"), H(1, how), H(2, how)]
-712 86 try:
-716 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
-l 713 727
-729 89 print(how, k, "stop")
-l 728 731
-733 91 print(how, k, "runtime", e)
-l 732 735
-737 93 print(how, k, "key")
-l 736 739
-741 86 try:
-747 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-770 95 print(z is None)
-f 650 773 78 main
-776 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-781 98 main()
-f 777 784 1 <module>
-787 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+l 585 597
+l 598 603
+606 70 case 7:
+608 71 return str(sum(1 for h in hs if h in hs[1:]))
+l 610 624
+l 625 630
+633 72 case 8:
+635 73 return str(len({h for h in hs}))
+646 75 return "end"
+f 358 648 54 runs
+651 78 def main() -> None:
+663 79 with swallow():
+669 80 stop()
+l 667 671
+672 79 with swallow():
+673 81 g = gen()
+676 82 print(next(g), g.throw(StopIteration()))
+692 83 for how in ["none", "hash", "eq", "bool", "check"]:
+699 84 for k in range(10):
+706 85 hs = [H(0, "none"), H(1, how), H(2, how)]
+714 86 try:
+718 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
+l 715 729
+731 89 print(how, k, "stop")
+l 730 733
+735 91 print(how, k, "runtime", e)
+l 734 737
+739 93 print(how, k, "key")
+l 738 741
+743 86 try:
+749 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+772 95 print(z is None)
+f 652 775 78 main
+778 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+783 98 main()
+f 779 786 1 <module>
+789 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

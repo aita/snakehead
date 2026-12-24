@@ -114,9 +114,15 @@ template <class T> T Shelf<T>::snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
     SNK_FRAME(T);
     SNK_ENTER_LEAF();
     if (i.index() == 0) {
-        return items[*std::get_if<0>(&i)];
+        // L73: return self.items[i]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(items.item(*std::get_if<0>(&i), item_1), 73);
+        return item_1;
     }
-    return items[snakehead::len(*std::get_if<1>(&i))];
+    // L74: return self.items[len(i)]
+    T item_2 = snakehead::unfilled<T>();
+    SNK_REQUIRE(items.item(snakehead::len(*std::get_if<1>(&i)), item_2), 74);
+    return item_2;
 }
 
 template <class T> void Shelf<T>::trace_fields(snakehead::Tracer& t) const

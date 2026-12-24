@@ -444,7 +444,7 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(seed), decltype(bad), snakehead::stack<Random>, Random*,
-              snakehead::Int, Node*, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::Int, Node*, snakehead::Int, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, Node*, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide);
@@ -474,14 +474,28 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 SNK_CHECK(115);
                 snakehead::Int i = below_1 - 40;
                 snakehead::shadow::root<6>(snk_roots_, i);
-                if (snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->small)[i] % 7 != 0) {
+                // L116: if ALL.small[i] % 7 != 0:
+                //           bad.append("small")
+                snakehead::Int item_1{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->small).item(i, item_1),
+                            116);
+                if (item_1 % 7 != 0) {
                     bad.append("small", snakehead::Asked{bad_own_1});
                 }
-                if (snakehead::own::mod<1>(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->big)[i] - snakehead::load_global(::snk::threads_reads::BIG),
+                // L118: if (ALL.big[i] - BIG) % 7 != 0:
+                //           bad.append("big")
+                snakehead::Int item_2{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->big).item(i, item_2),
+                            118);
+                if (snakehead::own::mod<1>(item_2 - snakehead::load_global(::snk::threads_reads::BIG),
                                            snakehead::Int(7)) != 0) {
                     bad.append("big", snakehead::Asked{bad_own_1});
                 }
-                double f = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->floats)[i];
+                // L120: f = ALL.floats[i]
+                double item_3{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->floats).item(i, item_3),
+                            120);
+                double f = item_3;
                 // L121: if f - int(f) != 0.5:
                 //           bad.append("float")
                 snakehead::Int tmp_1 = snakehead::to_int(f);
@@ -489,24 +503,57 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 if (f - snakehead::to_float(tmp_1) != 0.5) {
                     bad.append("float", snakehead::Asked{bad_own_1});
                 }
-                snakehead::list<snakehead::str> a = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->texts)[i].split(":");
+                // L123: a = ALL.texts[i].split(":")
+                snakehead::str item_4{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->texts).item(i, item_4),
+                            123);
+                snakehead::shadow::root<7>(snk_roots_, item_4);
+                snakehead::list<snakehead::str> a = item_4.split(":");
+                snakehead::shadow::unroot<7>(snk_roots_);
                 SNK_CHECK(123);
-                if (snakehead::len(a) != 2 || a[0] != a[1]) {
+                // L124: if len(a) != 2 or a[0] != a[1]:
+                //           bad.append("text")
+                bool or_1 = snakehead::len(a) != 2;
+                if (!or_1) {
+                    snakehead::str item_5{};
+                    SNK_REQUIRE(a.item(0, item_5), 124);
+                    snakehead::str item_6{};
+                    SNK_REQUIRE(a.item(1, item_6), 124);
+                    or_1 = item_5 != item_6;
+                }
+                if (or_1) {
                     bad.append("text", snakehead::Asked{bad_own_1});
                 }
-                snakehead::shadow::root<5>(snk_roots_,
-                                           n = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->nodes)[i]);
+                // L126: n = ALL.nodes[i]
+                Node* item_7 = nullptr;
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->nodes).item(i, item_7),
+                            126);
+                snakehead::shadow::root<5>(snk_roots_, n = item_7);
                 if (snakehead::load(n->twice) != 2 * snakehead::load(n->v)) {
                     bad.append("node", snakehead::Asked{bad_own_1});
                 }
-                auto snk_held_5 = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->pairs)[i];
-                snakehead::shadow::root<7>(snk_roots_, snk_held_5);
+                // L129: p, q = ALL.pairs[i]
+                std::pair<snakehead::Int, snakehead::Int> item_8{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->pairs).item(i, item_8),
+                            129);
+                auto snk_held_5 = item_8;
+                snakehead::shadow::root<8>(snk_roots_, snk_held_5);
                 auto& [p, q] = snk_held_5;
                 if (q != 3 * p) {
                     bad.append("pair", snakehead::Asked{bad_own_1});
                 }
-                snakehead::list<snakehead::Int> xs = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->inner)[i];
-                if (xs[1] != xs[0] + 1) {
+                // L132: xs = ALL.inner[i]
+                snakehead::list<snakehead::Int> item_9 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->inner).item(i, item_9),
+                            132);
+                snakehead::list<snakehead::Int> xs = item_9;
+                // L133: if xs[1] != xs[0] + 1:
+                //           bad.append("inner")
+                snakehead::Int item_10{};
+                SNK_REQUIRE(xs.item(1, item_10), 133);
+                snakehead::Int item_11{};
+                SNK_REQUIRE(xs.item(0, item_11), 133);
+                if (item_10 != item_11 + 1) {
                     bad.append("inner", snakehead::Asked{bad_own_1});
                 }
             },
@@ -519,9 +566,9 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
         if (static_cast<std::int64_t>(reads.low_bits() & 15ULL) == 0) {
             {
                 auto snk_held_6 = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->nodes);
-                snakehead::shadow::root<8>(snk_roots_, snk_held_6);
+                snakehead::shadow::root<9>(snk_roots_, snk_held_6);
                 for (Node* n_item_1 : snk_held_6) {
-                    snakehead::shadow::root<9>(snk_roots_, n_item_1);
+                    snakehead::shadow::root<10>(snk_roots_, n_item_1);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<5>(snk_roots_, n = n_item_1);
                     SNK_SAFEPOINT(140);
@@ -532,9 +579,9 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
             }
             {
                 auto snk_held_7 = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->big);
-                snakehead::shadow::root<10>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<11>(snk_roots_, snk_held_7);
                 for (snakehead::Int b : snk_held_7) {
-                    snakehead::shadow::root<11>(snk_roots_, b);
+                    snakehead::shadow::root<12>(snk_roots_, b);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(143);
                     if (snakehead::own::mod<1>(b - snakehead::load_global(::snk::threads_reads::BIG),
@@ -544,19 +591,19 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 }
             }
             snakehead::Int snk_h_count146_24 = 0;
-            snakehead::shadow::root<12>(snk_roots_, snk_h_count146_24);
+            snakehead::shadow::root<13>(snk_roots_, snk_h_count146_24);
             {
                 auto snk_held_8 = snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->texts);
-                snakehead::shadow::root<13>(snk_roots_, snk_held_8);
+                snakehead::shadow::root<14>(snk_roots_, snk_held_8);
                 for (snakehead::str snk_h_counted146_24 : snk_held_8) {
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_counted146_24);
+                    snakehead::shadow::root<15>(snk_roots_, snk_h_counted146_24);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(146);
                     auto snk_held_9 = std::pair<snakehead::Int, snakehead::str>{snk_h_count146_24,
                                                                                 snk_h_counted146_24};
-                    snakehead::shadow::root<15>(snk_roots_, snk_held_9);
+                    snakehead::shadow::root<16>(snk_roots_, snk_held_9);
                     auto& [k, s] = snk_held_9;
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_count146_24 += 1);
+                    snakehead::shadow::root<13>(snk_roots_, snk_h_count146_24 += 1);
                     if (!s.contains(":") || k > 900) {
                         bad.append("text of a loop", snakehead::Asked{bad_own_1});
                     }

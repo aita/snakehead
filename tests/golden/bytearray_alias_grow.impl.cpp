@@ -56,7 +56,10 @@ snakehead::Int grow(snakehead::bytearray ba)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
             snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
-            n += ba[i_big_1].value();
+            // L13: n += ba[i]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(ba.item(i_big_1, item_1), 13);
+            n += item_1.value();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -67,7 +70,10 @@ snakehead::Int grow(snakehead::bytearray ba)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
-                n += ba[i].value();
+                // L13: n += ba[i]
+                snakehead::Int item_2{};
+                SNK_REQUIRE(ba.item(i, item_2), 13);
+                n += item_2.value();
             }
         }
     }

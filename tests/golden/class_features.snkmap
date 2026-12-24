@@ -60,9 +60,9 @@ f 207 214 62 __repr__
 426 84 seen[Key(1, "a")] = "again"
 430 85 seen[Key(2, "b")] = "other"
 434 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-454 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-460 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-474 89 m = Money(1234)
-477 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-507 91 items.remove(Item("pear", []))
-f 226 519 66 main
+456 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
+462 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+476 89 m = Money(1234)
+479 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+509 91 items.remove(Item("pear", []))
+f 226 521 66 main

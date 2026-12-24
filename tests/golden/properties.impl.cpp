@@ -138,7 +138,10 @@ SNK_SMALL snakehead::Int Counter::last()
     static constexpr snakehead::Function fn_{"last", "properties.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return items[-1];
+    // L43: return self.items[-1]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(items.item(-1, item_1), 43);
+    return item_1;
 }
 
 void Counter::trace_fields(snakehead::Tracer& t) const

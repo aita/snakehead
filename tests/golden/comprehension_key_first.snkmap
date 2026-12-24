@@ -11,9 +11,9 @@ f 22 28 5 say
 271 13 print({"a": [say(6, i) for i in range(k)] for k in [1]})
 340 14 try:
 344 15 print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
-l 341 383
-385 17 print(e)
-l 384 387
-388 14 try:
-f 32 389 1 <module>
-392 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
+l 341 382
+384 17 print(e)
+l 383 386
+387 14 try:
+f 32 388 1 <module>
+391 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})

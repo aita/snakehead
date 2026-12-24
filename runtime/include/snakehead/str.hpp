@@ -83,6 +83,25 @@ public:
     SNAKEHEAD_INLINE str operator[](Int index) const { return unchecked(place(index)); }
     str unchecked(std::int64_t i) const;
     // The code point itself, where s[i] is only compared: s[i] == "(" makes no str
+    // (as list's item(); and the code point alone, for a comparison)
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, str& out) const
+    {
+        std::int64_t i;
+        if (!find_place(index, i)) [[unlikely]]
+            return false;
+        out = unchecked(i);
+        return true;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool code(I index, char32_t& out) const
+    {
+        std::int64_t i;
+        if (!find_place(index, i)) [[unlikely]]
+            return false;
+        out = code_unchecked(i);
+        return true;
+    }
     SNAKEHEAD_INLINE char32_t code_at(Int index) const { return code_unchecked(place(index)); }
     SNAKEHEAD_INLINE char32_t code_unchecked(std::int64_t i) const
     {
@@ -278,6 +297,20 @@ private:
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault(FaultKind::IndexError, "string index out of range");
         return i;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool find_place(I index, std::int64_t& i) const
+    {
+        const std::int64_t n = size().value();
+        if (!detail::index_fits(index, i)) [[unlikely]]
+            return false;
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            raise_kind(FaultKind::IndexError, "string index out of range");
+            return false;
+        }
+        return true;
     }
     char32_t code_past_ascii(std::int64_t i) const;   // (of a str that is not all ASCII)
     inline bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
@@ -815,6 +848,20 @@ SNAKEHEAD_INLINE void check_key(float v)
     if (v != v) [[unlikely]]
         fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
 }
+// Whether a key or element is a nan, alone or in a tuple: what check_key refuses, for an operation that
+// says whether it failed
+namespace detail {
+template <class K>
+SNAKEHEAD_INLINE bool holds_nan(const K& k)
+{
+    if constexpr (std::is_floating_point_v<K>)
+        return k != k;
+    else if constexpr (requires { std::tuple_size<K>::value; })
+        return std::apply([](const auto&... xs) { return (holds_nan(xs) || ...); }, k);
+    else
+        return false;
+}
+}  // namespace detail
 // A key about to be looked up, not stored: the same, but for dynamic code's keys (AnyKey), whose
 // nan is found nowhere, as no table holds one.
 template <class K>

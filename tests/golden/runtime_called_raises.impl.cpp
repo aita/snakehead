@@ -601,8 +601,10 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L158: print(ks[0], end="; ")
-    snakehead::str _str_2 = ks[0]->str_();
+    K* item_1 = nullptr;
+    SNK_REQUIRE(ks.item(0, item_1), 158);
     snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::str _str_2 = item_1->str_();
     SNK_CHECK(158);
     snakehead::print_with(" ", "; ", _str_2);
     snakehead::shadow::safe_point();

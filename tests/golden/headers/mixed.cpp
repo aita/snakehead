@@ -257,7 +257,10 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
     static constexpr snakehead::Function fn_{"minmax", "mixed.py", 53};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
-    snakehead::Int lo = xs[0];
+    // L54: lo = xs[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 54);
+    snakehead::Int lo = item_1;
     snakehead::Int hi = xs.unchecked(0);
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(56);
@@ -279,7 +282,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), Item*, Item*, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, ::snk::mixed::evens*, snakehead::list<Item*>);
+              snakehead::Int, snakehead::Int, ::snk::mixed::evens*, snakehead::list<Item*>,
+              snakehead::Int, Item*);
     Item* a = ::snk::mixed::make(3, 2.5, 7);
     snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(73);
@@ -381,7 +385,15 @@ void main()
         SNK_SAFEPOINT(99);
         s += it->weight;
     }
-    snakehead::print("items", snakehead::len(items), s, items[-1]->str_());
+    // L101: print("items", len(items), s, items[-1])
+    snakehead::Int snk_u = snakehead::len(items);
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    Item* item_1 = nullptr;
+    SNK_REQUIRE(items.item(-1, item_1), 101);
+    snakehead::shadow::root<13>(snk_roots_, item_1);
+    snakehead::print("items", snk_u, s, item_1->str_());
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
     snakehead::shadow::unroot<11>(snk_roots_);

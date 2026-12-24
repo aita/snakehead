@@ -181,7 +181,6 @@ snakehead::Int Delta::snk_u_ZuZufloordiv_Zu(std::variant<Delta*, snakehead::Int,
         snakehead::shadow::root<1>(snk_roots_, other);
         // L41: return self.days // other.days
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<2>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(days, (*std::get_if<0>(&other))->days, floordiv_1), 41);
         snakehead::shadow::root<2>(snk_roots_, floordiv_1);
         snakehead::shadow::root<1>(snk_roots_, other);
@@ -358,7 +357,13 @@ SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int> k) co
     static constexpr snakehead::Function fn_{"__rmatmul__", "operators_reflected.py", 82};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return snakehead::to_float(k[0]) * x + snakehead::to_float(k[1]) * y;
+    // L83: return k[0] * self.x + k[1] * self.y
+    snakehead::Int item_1{};
+    SNK_REQUIRE(k.item(0, item_1), 83);
+    double tmp_1 = snakehead::to_float(item_1) * x;
+    snakehead::Int item_2{};
+    SNK_REQUIRE(k.item(1, item_2), 83);
+    return tmp_1 + snakehead::to_float(item_2) * y;
 }
 
 void Vec::trace_fields(snakehead::Tracer& t) const

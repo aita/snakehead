@@ -238,9 +238,12 @@ snakehead::Int early(snakehead::list<snakehead::Int> xs)
     snakehead::shadow::root<2>(snk_roots_, q);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L86: q = xs[(i := n + 1)]
             i = n.value() + 1;
-            snakehead::shadow::root<2>(snk_roots_, q = xs[i]);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i, item_1), 86);
+            snakehead::shadow::root<2>(snk_roots_, q = item_1);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print(snakehead::exception_str(e), i);
@@ -639,8 +642,10 @@ void main()
     // L156: dd["b"] = (dd := {"z": 0})["z"]
     snakehead::shadow::root<30>(snk_roots_, dd = snakehead::dict<snakehead::str,
                                 snakehead::Int>{{"z", 0}});
-    snakehead::Int snk_h_held_value156_14 = dd["z"];
+    snakehead::Int item_1{};
+    SNK_REQUIRE(dd.item("z", item_1), 156);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::Int snk_h_held_value156_14 = item_1;
     dd.set("b", snk_h_held_value156_14);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(dd);

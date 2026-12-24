@@ -67,6 +67,6 @@ f 147 154 66 o
 414 85 print(x[0] + 1, x[1])
 419 86 bb = b(1)
 423 87 if bb is not None:
-424 88 print(bb[0], bb[0] is E.B)
-f 158 428 1 <module>
-431 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
+425 88 print(bb[0], bb[0] is E.B)
+f 158 435 1 <module>
+438 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])

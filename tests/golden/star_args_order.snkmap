@@ -72,10 +72,10 @@ f 260 349 65 keywords
 594 85 print(row.with_(*names, grow(row.cells, "k")), row.cells)
 616 86 print(Row(*names, last=grow(names, "l")).cells == names)
 632 87 print(Wide(names).cells[-2:], names[-1])
-646 88 keywords(names[:2])
-649 89 for i in range(3):
-657 90 if len(join(*names, grow(names, str(i)))) > 40:
-674 91 print(i, join(*names, grow(names, "m")).count("m"))
-f 353 694 73 main
-697 94 main()
-f 698 705 1 <module>
+647 88 keywords(names[:2])
+650 89 for i in range(3):
+658 90 if len(join(*names, grow(names, str(i)))) > 40:
+675 91 print(i, join(*names, grow(names, "m")).count("m"))
+f 353 695 73 main
+698 94 main()
+f 699 706 1 <module>

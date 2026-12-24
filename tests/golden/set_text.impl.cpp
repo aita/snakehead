@@ -195,7 +195,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::set<snakehead::Int>> snk_h_comp_49_33;
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_49_33);
-    for (snakehead::Int snk_h_v_k_49_33 : d) {
+    for (snakehead::Int snk_h_v_k_49_33 : snakehead::raising(d)) {
         snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_49_33);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(49);
@@ -203,6 +203,7 @@ void main()
                              snakehead::set<snakehead::Int>{snk_h_v_k_49_33, snk_h_v_k_49_33 + 1});
     }
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(49);
     snakehead::print(tmp_5, tmp_6, snk_h_comp_49_33);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_49_33);
     snakehead::shadow::root<9>(snk_roots_, tmp_5);

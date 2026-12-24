@@ -1229,7 +1229,10 @@ snakehead::str _random_name()
     snakehead::bytes urandom_1 = ::snk::os::urandom(8);
     SNK_CHECK(49);
     for (snakehead::Int snk_h_v_b_49_19 : urandom_1) {
-        snk_h_comp_49_19.append(characters[snakehead::mod64(snk_h_v_b_49_19.value(), 37)]);
+        // L49: [characters[b % 37] for b in os.urandom(8)])
+        snakehead::str item_1{};
+        SNK_REQUIRE(characters.item(snakehead::mod64(snk_h_v_b_49_19.value(), 37), item_1), 49);
+        snk_h_comp_49_19.append(item_1);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(snk_h_comp_49_19);

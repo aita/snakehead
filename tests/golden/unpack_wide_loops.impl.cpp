@@ -227,7 +227,7 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
         snakehead::shadow::safe_point();
         for (std::pair<snakehead::str, std::tuple<snakehead::str, snakehead::str, snakehead::str,
              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-             snakehead::Int, snakehead::Int>> snk_h_item32_8 : snk_held_3) {
+             snakehead::Int, snakehead::Int>> snk_h_item32_8 : snakehead::raising(snk_held_3)) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_item32_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
@@ -253,13 +253,14 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
             snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
+    SNK_CHECK(32);
     {
         auto&& snk_held_4 = d.items();
         snakehead::shadow::root<8>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (std::pair<snakehead::str, std::tuple<snakehead::str, snakehead::str, snakehead::str,
              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-             snakehead::Int, snakehead::Int>> snk_held_2 : snk_held_4) {
+             snakehead::Int, snakehead::Int>> snk_held_2 : snakehead::raising(snk_held_4)) {
             snakehead::shadow::root<9>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             auto& [snk_h_unpacked34_8_0, snk_h_unpacked34_11_1] = snk_held_2;
@@ -278,6 +279,7 @@ snakehead::list<snakehead::str> with_ctx(snakehead::dict<snakehead::str, std::tu
             snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
+    SNK_CHECK(34);
     return out_;
 }
 
@@ -806,10 +808,11 @@ void snk_h_top()
     snakehead::shadow::root<39>(snk_roots_, tmp_2);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> snk_u_2 = tmp_2[0];
+    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> item_1{};
+    SNK_REQUIRE(tmp_2.item(0, item_1), 60);
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::print(::snk::unpack_wide_loops::a, ::snk::unpack_wide_loops::b, s_10, snk_u_1,
-                     snk_u_2);
+                     item_1);
     snakehead::shadow::root<36>(snk_roots_, s_10);
     snakehead::shadow::root<38>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<36>(snk_roots_);

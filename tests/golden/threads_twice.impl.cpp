@@ -528,10 +528,10 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*,
-              snakehead::shadow::ErasedWide, snakehead::set<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::set<snakehead::Int>,
               snakehead::set<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<std::pair<snakehead::Int,
-              snakehead::Int>>*, snakehead::shadow::ErasedWide);
+              snakehead::Int>>*, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, nums);
     snakehead::shadow::root<1>(snk_roots_, floats);
     snakehead::shadow::root<2>(snk_roots_, bad);
@@ -648,9 +648,17 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
             bool and_1 = snakehead::len(snakehead::sorted(nums, false)) != 0;
             snakehead::shadow::root<0>(snk_roots_, nums);
             if (and_1) {
-                snakehead::Int tmp_6 = snakehead::sorted(nums + snakehead::list<snakehead::Int>{1},
-                                                         false)[0];
-                and_1 = !(1 <= tmp_6 && tmp_6 <= 100);
+                bool chain_1 = false;
+                snakehead::Int item_1{};
+                SNK_REQUIRE(snakehead::sorted(nums + snakehead::list<snakehead::Int>{1}, false).item(0, item_1),
+                            110);
+                snakehead::shadow::root<16>(snk_roots_, item_1);
+                snakehead::Int tmp_6 = item_1;
+                chain_1 = 1 <= tmp_6;
+                if (chain_1) {
+                    chain_1 = tmp_6 <= 100;
+                }
+                and_1 = !chain_1;
             }
             if (and_1) {
                 snakehead::shadow::root<2>(snk_roots_,
@@ -671,20 +679,20 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 //          if not 1 <= n <= 100:
                 //              bad += 1
                 snakehead::set<snakehead::Int> tmp_7 = snakehead::set_of(nums);
-                snakehead::shadow::root<16>(snk_roots_, tmp_7);
+                snakehead::shadow::root<17>(snk_roots_, tmp_7);
                 snakehead::shadow::root<0>(snk_roots_, nums);
                 SNK_CHECK(98);
                 snakehead::frozenset<snakehead::Int> tmp_8 = snakehead::frozenset_of(nums);
                 snakehead::shadow::root<0>(snk_roots_, nums);
                 SNK_CHECK(98);
                 snakehead::set<snakehead::Int> tmp_9 = snakehead::set_of(tmp_8);
-                snakehead::shadow::root<17>(snk_roots_, tmp_9);
+                snakehead::shadow::root<18>(snk_roots_, tmp_9);
                 SNK_CHECK(98);
                 {
                     auto snk_held_7 = (tmp_7 | tmp_9).sorted();
-                    snakehead::shadow::root<18>(snk_roots_, snk_held_7);
+                    snakehead::shadow::root<19>(snk_roots_, snk_held_7);
                     for (snakehead::Int n_item_1 : snk_held_7) {
-                        snakehead::shadow::root<19>(snk_roots_, n_item_1);
+                        snakehead::shadow::root<20>(snk_roots_, n_item_1);
                         snakehead::shadow::safe_point();
                         snakehead::shadow::root<7>(snk_roots_, n = n_item_1);
                         SNK_SAFEPOINT(98);
@@ -694,13 +702,13 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                         }
                     }
                 }
-                snakehead::shadow::unroot<16>(snk_roots_);
                 snakehead::shadow::unroot<17>(snk_roots_);
+                snakehead::shadow::unroot<18>(snk_roots_);
                 // L101: for n in reversed(nums):
                 //           if not 1 <= n <= 100:
                 //               bad += 1
                 snakehead::Iterator<snakehead::Int>* generator_1 = snakehead::reversed_list(nums);
-                snakehead::shadow::root<20>(snk_roots_, generator_1);
+                snakehead::shadow::root<21>(snk_roots_, generator_1);
                 snakehead::shadow::root<0>(snk_roots_, nums);
                 while (generator_1->next(n)) {
                     snakehead::shadow::root<7>(snk_roots_, n);
@@ -712,7 +720,7 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                     }
                 }
                 snakehead::shadow::root<7>(snk_roots_, n);
-                snakehead::shadow::unroot<20>(snk_roots_);
+                snakehead::shadow::unroot<21>(snk_roots_);
                 SNK_CHECK(101);
                 std::pair<snakehead::Int, snakehead::Int> snk_h_item104_12;
                 snakehead::shadow::root<13>(snk_roots_, snk_h_item104_12);
@@ -721,14 +729,14 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 //               bad += 1
                 snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_2 = snakehead::zip_iter(snakehead::iter_list(nums),
                                                                                                                   snakehead::iter_list(nums));
-                snakehead::shadow::root<21>(snk_roots_, generator_2);
+                snakehead::shadow::root<22>(snk_roots_, generator_2);
                 snakehead::shadow::root<0>(snk_roots_, nums);
                 while (generator_2->next(snk_h_item104_12)) {
                     snakehead::shadow::root<13>(snk_roots_, snk_h_item104_12);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(104);
                     auto snk_held_8 = snk_h_item104_12;
-                    snakehead::shadow::root<22>(snk_roots_, snk_held_8);
+                    snakehead::shadow::root<23>(snk_roots_, snk_held_8);
                     auto& [a, b] = snk_held_8;
                     if (!(1 <= a && a <= 100 && (1 <= b && b <= 100))) {
                         snakehead::shadow::root<2>(snk_roots_,
@@ -736,7 +744,7 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                     }
                 }
                 snakehead::shadow::root<13>(snk_roots_, snk_h_item104_12);
-                snakehead::shadow::unroot<21>(snk_roots_);
+                snakehead::shadow::unroot<22>(snk_roots_);
                 snakehead::shadow::unroot<13>(snk_roots_);
                 SNK_CHECK(104);
                 // L107: s = sum(floats, 0.0) + math.fsum(floats)
@@ -763,9 +771,17 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 bool and_2 = snakehead::len(snakehead::sorted(nums, false)) != 0;
                 snakehead::shadow::root<0>(snk_roots_, nums);
                 if (and_2) {
-                    snakehead::Int tmp_12 = snakehead::sorted(nums + snakehead::list<snakehead::Int>{1},
-                                                              false)[0];
-                    and_2 = !(1 <= tmp_12 && tmp_12 <= 100);
+                    bool chain_2 = false;
+                    snakehead::Int item_2{};
+                    SNK_REQUIRE(snakehead::sorted(nums + snakehead::list<snakehead::Int>{1}, false).item(0, item_2),
+                                110);
+                    snakehead::shadow::root<24>(snk_roots_, item_2);
+                    snakehead::Int tmp_12 = item_2;
+                    chain_2 = 1 <= tmp_12;
+                    if (chain_2) {
+                        chain_2 = tmp_12 <= 100;
+                    }
+                    and_2 = !chain_2;
                 }
                 if (and_2) {
                     snakehead::shadow::root<2>(snk_roots_,
@@ -974,15 +990,18 @@ void lambda_closure_0::operator()()
             {
                 auto snk_held_10 = snk_h_v_held_145_46.values();
                 snakehead::shadow::root<3>(snk_roots_, snk_held_10);
-                for (Value* snk_h_v_each_145_46 : snk_held_10) {
+                for (Value* snk_h_v_each_145_46 : snakehead::raising(snk_held_10)) {
                     snakehead::shadow::root<4>(snk_roots_, snk_h_v_each_145_46);
                     SNK_SAFEPOINT(145);
-                    snakehead::shadow::root<0>(snk_roots_,
-                                               snk_h_sum_of_comp_145_46 += snakehead::load(snk_h_v_each_145_46->xs)[-1]);
+                    // L145: each.xs[-1] for held in HELD for each in held.values())))]
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(snakehead::load(snk_h_v_each_145_46->xs).item(-1, item_1), 145);
+                    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_145_46 += item_1);
                     snakehead::shadow::safe_point_big(snk_h_sum_of_comp_145_46);
                     snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_145_46);
                 }
             }
+            SNK_CHECK(145);
         }
     }
     snakehead::print(snk_h_sum_of_comp_145_46);

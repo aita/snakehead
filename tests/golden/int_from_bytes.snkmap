@@ -33,6 +33,6 @@ l 229 232
 235 32 header = b"\x00\x00\x01\x02rest"
 238 33 size = int.from_bytes(header[:4], "big")
 243 34 print(size, size + 1, list(range(size))[-1])
-f 40 291 16 main
-294 37 main()
-f 295 302 1 <module>
+f 40 293 16 main
+296 37 main()
+f 297 304 1 <module>

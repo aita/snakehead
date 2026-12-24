@@ -497,7 +497,10 @@ void main()
     ::snk::aug_narrowed_container::olist(std::variant<snakehead::list<snakehead::Int>,
                                          std::monostate>{std::in_place_index<0>, xs});
     SNK_CHECK(98);
-    snakehead::list<snakehead::Any> ys{snakehead::box(xs[0])};
+    // L99: ys: list[Any] = [xs[0]]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 99);
+    snakehead::list<snakehead::Any> ys{snakehead::box(item_1)};
     snakehead::shadow::root<4>(snk_roots_, ys);
     snakehead::shadow::safe_point();
     ::snk::aug_narrowed_container::anys(snakehead::box(ys));

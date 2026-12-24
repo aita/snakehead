@@ -328,6 +328,22 @@ is narrowed), and OSError's `[Errno n]` text.
   of a local not assigned yet (`free_var`, NameError, which `Effects` now names) raise and
   return.
 
+- *The elements* (R2's steps 1 and 2): an element of a list, a `tuple[T, ...]`, a str, a bytes, a
+  bytearray, an array or a dict, read by an index or a key that is not proven to be there, is read into
+  a temporary by `item(i, out)`, tested at once (`snakehead::Int item{}; SNK_REQUIRE(xs.item(i, item),
+  13);`), and stored by `put(i, value)`, tested too; `d[k] += x` in one lookup by `update()`. An index
+  past 64 bits, a byte out of range and a nan as a key leave their errors the same way. `s[i]` compared
+  with a character reads its code point (`code(i, out)`), and an index proven in range keeps
+  `unchecked`, with no test. The temporary of a container is declared by `snakehead::unfilled<T>()`, no
+  object, as `T{}` would make one. `Effects.element_tested` says which elements, and both the lowering and
+  `Cpp_shape.needs_pre` read it. A loop over a dict that its body or another thread may change walks
+  `snakehead::raising(d)`, which ends the loop with the RuntimeError ("changed size") pending, tested
+  after the loop (`Effects.loop_may_change`).
+  Measured (instructions, x86-64, clang, release; before and after): `bench/host_frames`' tiles 810,970
+  and 835,709 a frame (+3.1%: the same checks, but a slow path that returns leaves fewer values in
+  registers), lcg -2.0%, entities -1.0%, churn +0.2%, pool 0.0%; `bench/relations/index.py` +0.5%,
+  `bench/shadow_stack/interp.py` +1.6%, words -0.9%.
+
 Not yet: `check_step` (a slice's zero step) waits for R2 with the containers. Three stay
 faults, uncatchable, as none of them is seen by `Effects` as raising yet: a module variable
 the top may leave unassigned (`module_var`), the fields a dataclass's generated methods read
@@ -339,9 +355,9 @@ The counts are a script's, by name, and so approximate.
 
 | Kind | Where | Sites | What a pending exception needs there |
 |---|---|---|---|
-| Containers | `list.hpp` | 22 | `xs[i]`, `xs.set` and `x op= y` of an element have **no test after them today**: the fused form in a temporary (`SNK_REQUIRE(xs.at(i, out), line)`), written by the lowering as `floordiv` is. `pop`, `erase`, `remove`, `index`, `insert`, the slices, `min` and `max` are tested already (`SNK_CHECK`): only the runtime changes. |
-| | `dict.hpp` | 33 | The same: `d[k]`, `d.update(k, op, x)` and the `_u64` forms need the tested form, the methods have it. `for k in d` ("changed size"): the iterator ends the loop with the error pending, and the lowering tests after the loop. The lookups of keys with the program's `__hash__` and `__eq__` leave those errors pending already. |
-| Text | `str.hpp`, `str.cpp` | 30 | `s[i]` and a slice's zero step need the tested form; the methods are tested. `repeat_overflows`, `request_bytes` and `check_request` are asked before an allocation: they return whether to go on. |
+| Containers | `list.hpp` | 22 | The elements are tested (above); `xs[i]` and `set` still jump for the VM and the runtime's own code. `pop`, `erase`, `remove`, `index`, `insert`, the slices, `min` and `max` are tested already (`SNK_CHECK`): only the runtime changes. |
+| | `dict.hpp` | 33 | The same: the elements and the loops are tested; the methods have a test, and the runtime's own walks of a dict (a view's iterator) keep the jump. |
+| Text | `str.hpp`, `str.cpp` | 30 | A slice's zero step needs the tested form; the methods are tested. `repeat_overflows`, `request_bytes` and `check_request` are asked before an allocation: they return whether to go on. |
 | Bytes | `bytes.hpp`, `bytes.cpp` | 17 | As the list; and `byte_of`, which is called for an argument, before the operation. |
 | Integers | `int.hpp`, `bigint.cpp` | 14 | `value()`, `index()` and `repeat_count()` of an int past 64 bits jump out of whatever converts one, inside any operation above: the operation converts first, with a form that says whether it fits, and returns. This is the kind that is easy to miss, as no name at the call says that it can fail. |
 | Dynamic code | `dynamic.cpp`, `dynamic_str.cpp`, `dynamic.hpp` | 276 | 117 are `type_error`. Each helper returns `Any{}` or false with the error pending, and **each caller inside the file tests**, several calls deep; the generated code tests its call of `dyn::` already. |
@@ -352,9 +368,8 @@ The counts are a script's, by name, and so approximate.
 (`errors.hpp`), `region_step` (`generators.hpp`), `cleanup_on_fault`, and in a program with threads the
 list of the locks a jump lets go (`HeldLocks`). The host entries keep theirs, for `fatal()` alone.
 
-*Order.* (1) A list's, tuple's, str's and bytes' element, read and stored, with the lowering's form and
-the port of the effects pass; measure here, as this is the only step on a hot path. (2) A dict's
-element, and the loops over a dict or a set. (3) The conversions of an int, operation by operation, and the
+*Order.* (1) A list's, tuple's, str's and bytes' element, read and stored, and (2) a dict's element, and the
+loops over a dict: done (above). (3) The conversions of an int, operation by operation, and the
 slices. (4) The rest of the containers' and the text's methods, where only the runtime changes. (5) Dynamic code.
 (6) The VM's natives. (7) The records, `HeldLocks`, `fault()`.
 

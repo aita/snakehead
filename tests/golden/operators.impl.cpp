@@ -325,7 +325,10 @@ void main()
         snakehead::shadow::root<24>(snk_roots_, snk_h_v_w_47_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(47);
-        snk_h_comp_47_15.add(snk_h_v_w_47_15[0]);
+        // L47: {w[0] for w in words}
+        snakehead::str item_1{};
+        SNK_REQUIRE(snk_h_v_w_47_15.item(0, item_1), 47);
+        snk_h_comp_47_15.add(item_1);
     }
     snakehead::set<snakehead::str> initials = snk_h_comp_47_15;
     snakehead::shadow::root<25>(snk_roots_, initials);
@@ -336,7 +339,7 @@ void main()
         auto&& snk_held_5 = ages.items();
         snakehead::shadow::root<27>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
-        for (auto snk_held_4 : snk_held_5) {
+        for (auto snk_held_4 : snakehead::raising(snk_held_5)) {
             snakehead::shadow::root<28>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_48_13, snk_h_v_v_48_13] = snk_held_4;
@@ -351,6 +354,7 @@ void main()
             snakehead::shadow::unroot<29>(snk_roots_);
         }
     }
+    SNK_CHECK(48);
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = snk_h_comp_48_13;
     snakehead::shadow::root<30>(snk_roots_, nested);
     snakehead::shadow::unroot<26>(snk_roots_);

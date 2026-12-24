@@ -96,6 +96,8 @@ void fault_stage(const char* text, std::size_t size);
 // The same with the exception's args made by the caller (a ListObject<Any>, the tuple): the staged
 // text is still the report's message. dict.hpp's fault_key passes (key,).
 [[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
+// ... left pending: an exception of the kind with these args, whose text is kept as text
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_with_args(FaultKind kind, const char* text, std::size_t size, Object* args);
 // A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's,
 // raised (pending).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
@@ -135,6 +137,11 @@ template <class Build>
 // the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
 // result out of range (OverflowError, CPython's errno form, as fault_float_range's).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
+// The element reads and stores that say whether they failed (item(), put()): a list's index past either
+// end, read and stored, and an int past 64 bits as an index.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_error();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_store_index();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_size();
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_float_range();

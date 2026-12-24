@@ -643,14 +643,22 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
         snakehead::shadow::root<12>(snk_roots_, b);
         snakehead::shadow::safe_point();
     }
-    if (d.contains("a") && d["a"] == 1) {
+    // L102: {"a": 1, **rest}:
+    bool and_1 = d.contains("a");
+    snakehead::shadow::safe_point();
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item("a", item_1), 102);
+        and_1 = item_1 == 1;
+    }
+    if (and_1) {
         snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_102_13;
         snakehead::shadow::root<13>(snk_roots_, snk_h_comp_102_13);
         {
             auto&& snk_held_4 = d.items();
             snakehead::shadow::root<14>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
-            for (auto snk_held_3 : snk_held_4) {
+            for (auto snk_held_3 : snakehead::raising(snk_held_4)) {
                 snakehead::shadow::root<15>(snk_roots_, snk_held_3);
                 auto& [snk_h_rest_key_102_13, snk_h_rest_value_102_13] = snk_held_3;
                 SNK_SAFEPOINT(102);
@@ -660,6 +668,7 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
                 }
             }
         }
+        SNK_CHECK(102);
         snakehead::dict<snakehead::str, snakehead::Int> rest = snk_h_comp_102_13;
         snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::print("rest", rest);
@@ -668,7 +677,6 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
         snakehead::print("no a");
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     // L106: print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value)
     snakehead::str _key_value_1 = ::snk::hidden_names::_key_value();
     SNK_CHECK(106);

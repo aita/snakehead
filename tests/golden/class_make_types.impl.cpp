@@ -822,8 +822,8 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), Tag*, Text*, snakehead::shadow::ErasedWide, Tag*,
               snakehead::shadow::ErasedWide, std::variant<snakehead::Int, snakehead::str,
               std::monostate>, snakehead::str, snakehead::shadow::ErasedWide, Tag*, Bird*, Tag*,
-              Tag*, Tag*, snakehead::str, Tag*, Problem*, Named*, snakehead::shadow::ErasedWide,
-              Problem*, Problem*);
+              Tag*, Tag*, Tag*, snakehead::str, Tag*, Tag*, Problem*, Named*,
+              snakehead::shadow::ErasedWide, Problem*, Problem*);
     snakehead::shadow::root<0>(snk_roots_, tag_1);
     Text* text_1 = snakehead::init_rooted(snakehead::make<Text>(), "t", nullptr, 5);
     snakehead::shadow::root<1>(snk_roots_, text_1);
@@ -873,14 +873,16 @@ void snk_h_top()
         }
     }
     // L78: print(tried(kinds[0], None), tried(kinds[2], None))
-    snakehead::str tried_2 = ::snk::class_make_types::tried(::snk::class_make_types::kinds[0],
-                                                            std::variant<snakehead::Int,
+    Tag* item_1 = nullptr;
+    SNK_REQUIRE(::snk::class_make_types::kinds.item(0, item_1), 78);
+    snakehead::str tried_2 = ::snk::class_make_types::tried(item_1, std::variant<snakehead::Int,
                                                             snakehead::str,
                                                             std::monostate>{std::in_place_index<2>});
     snakehead::shadow::root<6>(snk_roots_, tried_2);
     SNK_CHECK(78);
-    snakehead::str tried_3 = ::snk::class_make_types::tried(::snk::class_make_types::kinds[2],
-                                                            std::variant<snakehead::Int,
+    Tag* item_2 = nullptr;
+    SNK_REQUIRE(::snk::class_make_types::kinds.item(2, item_2), 78);
+    snakehead::str tried_3 = ::snk::class_make_types::tried(item_2, std::variant<snakehead::Int,
                                                             snakehead::str,
                                                             std::monostate>{std::in_place_index<2>});
     SNK_CHECK(78);
@@ -931,51 +933,59 @@ void snk_h_top()
         }
     }
     // L82: print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
-    Tag* scaled_1 = ::snk::class_make_types::kinds[0]->scaled(3);
-    snakehead::shadow::root<12>(snk_roots_, scaled_1);
-    SNK_CHECK(82);
-    snakehead::str show_3 = scaled_1->show();
-    snakehead::shadow::root<13>(snk_roots_, show_3);
+    Tag* item_3 = nullptr;
+    SNK_REQUIRE(::snk::class_make_types::kinds.item(0, item_3), 82);
+    snakehead::shadow::root<12>(snk_roots_, item_3);
+    Tag* scaled_1 = item_3->scaled(3);
+    snakehead::shadow::root<13>(snk_roots_, scaled_1);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(82);
-    Tag* scaled_2 = ::snk::class_make_types::kinds[2]->scaled(3);
-    snakehead::shadow::root<14>(snk_roots_, scaled_2);
+    snakehead::str show_3 = scaled_1->show();
+    snakehead::shadow::root<14>(snk_roots_, show_3);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(82);
+    Tag* item_4 = nullptr;
+    SNK_REQUIRE(::snk::class_make_types::kinds.item(2, item_4), 82);
+    snakehead::shadow::root<15>(snk_roots_, item_4);
+    Tag* scaled_2 = item_4->scaled(3);
+    snakehead::shadow::root<16>(snk_roots_, scaled_2);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(82);
     snakehead::str show_4 = scaled_2->show();
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(82);
     snakehead::print(show_3, show_4);
-    snakehead::shadow::root<13>(snk_roots_, show_3);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, show_3);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     // L83: problems: list[Problem] = [Problem("p"), Named("n")]
     Problem* problem_1 = snakehead::exception_with<Problem>(snakehead::box(snakehead::str("p")));
-    snakehead::shadow::root<15>(snk_roots_, problem_1);
+    snakehead::shadow::root<17>(snk_roots_, problem_1);
     snakehead::shadow::safe_point();
     Named* named_1 = snakehead::init_rooted(snakehead::make<Named>(), "n");
-    snakehead::shadow::root<16>(snk_roots_, named_1);
+    snakehead::shadow::root<18>(snk_roots_, named_1);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     ::snk::class_make_types::problems = snakehead::stored_global<snakehead::list<Problem*>>(snakehead::list<Problem*>{problem_1,
                                                                                                                       named_1});
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     {
         auto&& snk_held_4 = ::snk::class_make_types::problems;
-        snakehead::shadow::root<17>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<19>(snk_roots_, snk_held_4);
         for (Problem* p_item_1 : snk_held_4) {
-            snakehead::shadow::root<18>(snk_roots_, p_item_1);
+            snakehead::shadow::root<20>(snk_roots_, p_item_1);
             snakehead::shadow::safe_point();
             ::snk::class_make_types::p = p_item_1;
             SNK_SAFEPOINT(84);
             ::snk::class_make_types::snk_h_set_p = true;
             // L85: print(repr(p.of("x")))
             Problem* of_1 = ::snk::class_make_types::p->of("x");
-            snakehead::shadow::root<19>(snk_roots_, of_1);
+            snakehead::shadow::root<21>(snk_roots_, of_1);
             SNK_CHECK(85);
             snakehead::print(snakehead::exception_repr(of_1));
-            snakehead::shadow::root<19>(snk_roots_, of_1);
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::root<21>(snk_roots_, of_1);
+            snakehead::shadow::unroot<21>(snk_roots_);
         }
     }
 }

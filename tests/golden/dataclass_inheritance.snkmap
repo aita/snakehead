@@ -76,8 +76,8 @@ f 480 497 92 show
 594 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
 599 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
 612 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-636 111 print(Shape("a", 3) in shapes)
-646 112 root = Node(1)
-649 113 leaf = Leaf(2, root, 0.5)
-654 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 501 667 96 main
+638 111 print(Shape("a", 3) in shapes)
+648 112 root = Node(1)
+651 113 leaf = Leaf(2, root, 0.5)
+656 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 501 669 96 main

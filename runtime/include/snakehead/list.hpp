@@ -16,6 +16,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 #endif
 
@@ -72,7 +73,36 @@ bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b)
 namespace detail {
 // A container handle made from its heap object (list::of_object, dict::of_object).
 struct Adopt {};
+template <class T>
+struct Unfilled {
+    static SNAKEHEAD_INLINE T make()
+    {
+        if constexpr (requires { T(T::of_object(nullptr)); })
+            return T(T::of_object(nullptr));
+        else
+            return T{};
+    }
+};
+template <class... Ts>
+struct Unfilled<std::tuple<Ts...>> {
+    static SNAKEHEAD_INLINE std::tuple<Ts...> make() { return {Unfilled<Ts>::make()...}; }
+};
+template <class A, class B>
+struct Unfilled<std::pair<A, B>> {
+    static SNAKEHEAD_INLINE std::pair<A, B> make() { return {Unfilled<A>::make(), Unfilled<B>::make()}; }
+};
+template <class T, class... Ts>
+struct Unfilled<std::variant<T, Ts...>> {
+    static SNAKEHEAD_INLINE std::variant<T, Ts...> make() { return std::variant<T, Ts...>(std::in_place_index<0>, Unfilled<T>::make()); }
+};
 }  // namespace detail
+// The value of a variable of type T until an operation gives it one (list::item): a container with no
+// object, where T{} makes one.
+template <class T>
+SNAKEHEAD_INLINE T unfilled()
+{
+    return detail::Unfilled<T>::make();
+}
 
 template <class T>
 struct ListObject : Object {
@@ -277,25 +307,36 @@ public:
     // made what the loop around it computes be kept in memory.)
     SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
     {
+        T out = unfilled<T>();
+        if (!find_shared(at, out)) [[unlikely]]
+            fault_index(at, 0);
+        return out;
+    }
+    // Its element at `at` into out; false where it has none
+    bool find_shared(std::int64_t at, T& out) const
+    {
         std::int64_t n;
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::one_word<typename Slot::type>) {
             alignas(typename Slot::type) unsigned char bytes[sizeof(typename Slot::type)];
             const Read r = read_unlocked<true>(at, n, bytes);
-            if (r == Read::found) [[likely]]
-                return Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(bytes)));
+            if (r == Read::found) [[likely]] {
+                out = Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(bytes)));
+                return true;
+            }
             if (r == Read::outside) [[unlikely]]
-                fault_index(at, n);
+                return false;
         }
 #endif
         {
             const LockedRead hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]]
-                return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                return false;
+            out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
         }
-        fault_index(at, n);
+        return true;
     }
 
     // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
@@ -307,19 +348,71 @@ public:
     }
     SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, Asked asked = {}) const
     {
-        std::int64_t n;
-        {
-            (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
-            const Locked hold(o_, asked);
-            n = static_cast<std::int64_t>(o_->items.size());
-            const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
-                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
-                o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
-                return;
-            }
+        if (!store_element(at, std::move(value), asked)) [[unlikely]]
+            fault_store_index(at, 0);
+    }
+    SNAKEHEAD_INLINE bool store_element(std::int64_t at, T value, Asked asked) const
+    {
+        (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
+        const Locked hold(o_, asked);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const std::int64_t i = at < 0 ? at + n : at;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            return false;
+        detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+        o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
+        return true;
+    }
+
+    // xs[i] and xs[i] = v that say whether they failed, with the IndexError pending: what the compiler
+    // writes, tested at once (SNK_REQUIRE), so that the error has its line in the traceback.
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, T& out) const { return item_asked(!detail::shared_now(o_), index, out); }
+    template <class I>
+    SNAKEHEAD_INLINE bool item_asked(bool unshared, I index, T& out) const
+    {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return false;
+        if constexpr (atomic_operations)
+            if (!unshared) [[unlikely]]
+                return itself().item_shared(at, out);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const std::int64_t i = at < 0 ? at + n : at;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            raise_index_error();
+            return false;
         }
-        fault_store_index(at, n);
+        out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        return true;
+    }
+    // (an index proven in range, as long as no other thread changes the list: unchecked_asked)
+    SNAKEHEAD_INLINE bool item_proven(bool unshared, std::int64_t at, T& out) const
+    {
+        if (!unshared) [[unlikely]]
+            return itself().item_shared(at, out);
+        out = Slot::get(o_->items[static_cast<std::size_t>(at)]);
+        return true;
+    }
+    SNAKEHEAD_NOINLINE bool item_shared(std::int64_t at, T& out) const
+    {
+        if (!find_shared(at, out)) [[unlikely]] {
+            raise_index_error();
+            return false;
+        }
+        return true;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool put(I index, T value, Asked asked = {}) const
+    {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return false;
+        if (!store_element(at, std::move(value), asked)) [[unlikely]] {
+            raise_store_index();
+            return false;
+        }
+        return true;
     }
 
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
@@ -1500,6 +1593,22 @@ public:
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault(FaultKind::IndexError, "tuple index out of range");
         return this->unchecked(i);
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, T& out) const   // (as list's)
+    {
+        const std::int64_t n = this->size().value();
+        std::int64_t i;
+        if (!detail::index_fits(index, i)) [[unlikely]]
+            return false;
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            raise_kind(FaultKind::IndexError, "tuple index out of range");
+            return false;
+        }
+        out = this->unchecked(i);
+        return true;
     }
 
     // t + u and t * n: a new tuple (list's + and *, kept a tuple_of)

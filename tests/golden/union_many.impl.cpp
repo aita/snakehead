@@ -841,7 +841,7 @@ void main()
     SNK_ROOTS(depth_.context(), std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
               N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
               snakehead::dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-              N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, snakehead::str>);
+              N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, snakehead::str>, snakehead::str);
     std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> a = std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
                                                                                                                                                                                                                                                               snakehead::init_rooted(snakehead::make<N3>(), std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<17>, snakehead::init_rooted(snakehead::make<N7>(), std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>}, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})}, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})};
     snakehead::shadow::root<0>(snk_roots_, a);
@@ -864,11 +864,17 @@ void main()
                                           N9*>{std::in_place_index<13>, snakehead::init_rooted(snakehead::make<N3>(), std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<18>, snakehead::init_rooted(snakehead::make<N8>(), std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>}, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})}, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})});
     SNK_CHECK(137);
     snakehead::shadow::safe_point();
-    snakehead::print(same_1, same_2,
-                     names[std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>, snakehead::init_rooted(snakehead::make<N19>(), std::visit([](const auto& x) { return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a), std::visit([](const auto& x) { return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a))}],
-                     names.contains(a));
+    snakehead::str item_1{};
+    SNK_REQUIRE(names.item(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>, snakehead::init_rooted(snakehead::make<N19>(), std::visit([](const auto& x) { return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a), std::visit([](const auto& x) { return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a))}, item_1),
+                137);
     snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    snakehead::print(same_1, same_2, item_1, names.contains(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }

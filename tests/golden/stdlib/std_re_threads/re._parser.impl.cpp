@@ -86,9 +86,10 @@ void SubPattern::dump(snakehead::Int level)
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(level), snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, Item*, snakehead::Int, snakehead::list<Item*>, Item*,
-              snakehead::str, snakehead::list<SubPattern*>, SubPattern*, SubPattern*, SubPattern*,
-              SubPattern*, SubPattern*);
+              snakehead::shadow::ErasedWide, Item*, snakehead::Int, snakehead::str,
+              snakehead::list<Item*>, Item*, snakehead::str, snakehead::str,
+              snakehead::list<SubPattern*>, SubPattern*, SubPattern*, SubPattern*, SubPattern*,
+              SubPattern*);
     snakehead::shadow::root<0>(snk_roots_, level);
     snakehead::list<snakehead::str> names = ::snk::re::_constants::opnames();
     snakehead::shadow::root<1>(snk_roots_, names);
@@ -102,30 +103,38 @@ void SubPattern::dump(snakehead::Int level)
             SNK_SAFEPOINT(255);
             snakehead::Int op = snakehead::load(item->op);
             snakehead::shadow::root<4>(snk_roots_, op);
-            snakehead::print_with(" ", "", level * snakehead::str("  ") + names[op]);
+            // L257: print(level * "  " + names[op], end="")
+            snakehead::str item_1{};
+            SNK_REQUIRE(names.item(op, item_1), 257);
+            snakehead::shadow::root<5>(snk_roots_, item_1);
+            snakehead::print_with(" ", "", level * snakehead::str("  ") + item_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
             if (op == ::snk::re::_constants::IN_) {
                 snakehead::print();
                 const bool names_own_1 = names.unshared();
                 // L261: for a in item.get_items():
                 //           print((level + 1) * "  " + names[a.op], _shown(a))
                 snakehead::list<Item*> get_items_1 = item->get_items();
-                snakehead::shadow::root<5>(snk_roots_, get_items_1);
+                snakehead::shadow::root<6>(snk_roots_, get_items_1);
                 SNK_CHECK(261);
                 for (Item* a : get_items_1) {
-                    snakehead::shadow::root<6>(snk_roots_, a);
+                    snakehead::shadow::root<7>(snk_roots_, a);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(261);
                     // L262: print((level + 1) * "  " + names[a.op], _shown(a))
-                    snakehead::str snk_u = (level + 1) * snakehead::str("  ") + names.at_asked(names_own_1,
-                                                                                               snakehead::load(a->op));
-                    snakehead::shadow::root<7>(snk_roots_, snk_u);
+                    snakehead::str item_2{};
+                    SNK_REQUIRE(names.item_asked(names_own_1, snakehead::load(a->op), item_2), 262);
+                    snakehead::shadow::root<8>(snk_roots_, item_2);
+                    snakehead::str snk_u = (level + 1) * snakehead::str("  ") + item_2;
+                    snakehead::shadow::root<9>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<8>(snk_roots_);
                     snakehead::str _shown_1 = ::snk::re::_parser::_shown(a);
                     SNK_CHECK(262);
                     snakehead::print(snk_u, _shown_1);
-                    snakehead::shadow::root<7>(snk_roots_, snk_u);
-                    snakehead::shadow::unroot<7>(snk_roots_);
+                    snakehead::shadow::root<9>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<9>(snk_roots_);
                 }
-                snakehead::shadow::unroot<5>(snk_roots_);
+                snakehead::shadow::unroot<6>(snk_roots_);
             } else if (op == ::snk::re::_constants::BRANCH) {
                 snakehead::print();
                 bool first = true;
@@ -135,10 +144,10 @@ void SubPattern::dump(snakehead::Int level)
                 //           first = False
                 //           p.dump(level + 1)
                 snakehead::list<SubPattern*> get_branches_1 = item->get_branches();
-                snakehead::shadow::root<8>(snk_roots_, get_branches_1);
+                snakehead::shadow::root<10>(snk_roots_, get_branches_1);
                 SNK_CHECK(266);
                 for (SubPattern* p : get_branches_1) {
-                    snakehead::shadow::root<9>(snk_roots_, p);
+                    snakehead::shadow::root<11>(snk_roots_, p);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(266);
                     if (!first) {
@@ -148,32 +157,32 @@ void SubPattern::dump(snakehead::Int level)
                     p->dump(level + 1);
                     SNK_CHECK(270);
                 }
-                snakehead::shadow::unroot<8>(snk_roots_);
+                snakehead::shadow::unroot<10>(snk_roots_);
             } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
                 snakehead::print("", snakehead::load(item->arg));
                 // L273: item.get_sub().dump(level + 1)
                 SubPattern* get_sub_1 = item->get_sub();
-                snakehead::shadow::root<10>(snk_roots_, get_sub_1);
+                snakehead::shadow::root<12>(snk_roots_, get_sub_1);
                 SNK_CHECK(273);
                 get_sub_1->dump(level + 1);
-                snakehead::shadow::unroot<10>(snk_roots_);
+                snakehead::shadow::unroot<12>(snk_roots_);
                 SNK_CHECK(273);
                 SubPattern* item_no = snakehead::load(item->other);
-                snakehead::shadow::root<11>(snk_roots_, item_no);
+                snakehead::shadow::root<13>(snk_roots_, item_no);
                 if (item_no != nullptr && snakehead::len(snakehead::load(item_no->data)) > 0) {
                     snakehead::print(level * snakehead::str("  ") + "ELSE");
                     item_no->dump(level + 1);
                     SNK_CHECK(277);
                 }
-                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::unroot<13>(snk_roots_);
             } else if (op == ::snk::re::_constants::ATOMIC_GROUP) {
                 snakehead::print();
                 // L280: item.get_sub().dump(level + 1)
                 SubPattern* get_sub_2 = item->get_sub();
-                snakehead::shadow::root<12>(snk_roots_, get_sub_2);
+                snakehead::shadow::root<14>(snk_roots_, get_sub_2);
                 SNK_CHECK(280);
                 get_sub_2->dump(level + 1);
-                snakehead::shadow::unroot<12>(snk_roots_);
+                snakehead::shadow::unroot<14>(snk_roots_);
                 SNK_CHECK(280);
             } else if (::snk::re::_parser::_is_repeat(op) ||
             op == ::snk::re::_constants::SUBPATTERN || op == ::snk::re::_constants::ASSERT ||
@@ -190,10 +199,10 @@ void SubPattern::dump(snakehead::Int level)
                 }
                 // L288: item.get_sub().dump(level + 1)
                 SubPattern* get_sub_3 = item->get_sub();
-                snakehead::shadow::root<13>(snk_roots_, get_sub_3);
+                snakehead::shadow::root<15>(snk_roots_, get_sub_3);
                 SNK_CHECK(288);
                 get_sub_3->dump(level + 1);
-                snakehead::shadow::unroot<13>(snk_roots_);
+                snakehead::shadow::unroot<15>(snk_roots_);
                 SNK_CHECK(288);
             } else if (op == ::snk::re::_constants::FAILURE) {
                 snakehead::print();
@@ -316,12 +325,18 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                 snakehead::shadow::safe_point_big(hi);
                 snakehead::shadow::root<2>(snk_roots_, hi);
             } else if (op == ::snk::re::_constants::GROUPREF) {
-                snakehead::shadow::root<1>(snk_roots_,
-                                           lo = lo + snakehead::load(snakehead::load(state_)->groupwidths_lo)[snakehead::load(item->arg)]);
+                // L327: lo = lo + self.state.groupwidths_lo[item.arg]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(snakehead::load(snakehead::load(state_)->groupwidths_lo).item(snakehead::load(item->arg), item_1),
+                            327);
+                snakehead::shadow::root<1>(snk_roots_, lo = lo + item_1);
                 snakehead::shadow::safe_point_big(lo);
                 snakehead::shadow::root<1>(snk_roots_, lo);
-                snakehead::shadow::root<2>(snk_roots_,
-                                           hi = hi + snakehead::load(snakehead::load(state_)->groupwidths_hi)[snakehead::load(item->arg)]);
+                // L328: hi = hi + self.state.groupwidths_hi[item.arg]
+                snakehead::Int item_2{};
+                SNK_REQUIRE(snakehead::load(snakehead::load(state_)->groupwidths_hi).item(snakehead::load(item->arg), item_2),
+                            328);
+                snakehead::shadow::root<2>(snk_roots_, hi = hi + item_2);
                 snakehead::shadow::safe_point_big(hi);
                 snakehead::shadow::root<2>(snk_roots_, hi);
             } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
@@ -408,37 +423,44 @@ void Tokenizer::_advance()
         return;
     }
     char_room = 0;
-    snakehead::str char_ = snakehead::load(string)[index];
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::str,
+    // L378: char = self.string[index]
+    snakehead::str item_1{};
+    SNK_REQUIRE(snakehead::load(string).item(index, item_1), 378);
+    snakehead::str char_ = item_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::str, snakehead::str,
               std::variant<snakehead::bytes, snakehead::str>, std::variant<snakehead::bytes,
               snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, index);
-    snakehead::shadow::root<2>(snk_roots_, char_);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::shadow::root<3>(snk_roots_, char_);
     if (char_ == "\\") {
         snakehead::shadow::root<1>(snk_roots_, index += 1);
         if (index >= snakehead::len(snakehead::load(string))) {
             // L382: pattern: str | bytes = self.string if self.istext else self.string.encode("latin-1")
             std::variant<snakehead::bytes, snakehead::str> value_1;
-            snakehead::shadow::root<3>(snk_roots_, value_1);
+            snakehead::shadow::root<4>(snk_roots_, value_1);
             if (snakehead::load(istext)) {
-                snakehead::shadow::root<3>(snk_roots_, value_1 = std::variant<snakehead::bytes,
+                snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::bytes,
                                            snakehead::str>{std::in_place_index<1>, snakehead::load(string)});
             } else {
                 snakehead::bytes tmp_1 = snakehead::encode_latin1(snakehead::load(string));
                 SNK_CHECK(382);
-                snakehead::shadow::root<3>(snk_roots_, value_1 = std::variant<snakehead::bytes,
+                snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::bytes,
                                            snakehead::str>{std::in_place_index<0>, tmp_1});
             }
             std::variant<snakehead::bytes, snakehead::str> pattern = value_1;
-            snakehead::shadow::root<4>(snk_roots_, pattern);
+            snakehead::shadow::root<5>(snk_roots_, pattern);
             // L383: raise PatternError("bad escape (end of pattern)", pattern, len(self.string) - 1)
             SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), "bad escape (end of pattern)", std::visit([](const auto& x) { return std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, snakehead::len(snakehead::load(string)).value() - 1}),
                       383);
         }
-        snakehead::shadow::root<2>(snk_roots_,
-                                   char_ = snakehead::own::append(char_, char_room, snakehead::load(string)[index]));
-        snakehead::shadow::root<2>(snk_roots_, char_);
+        // L384: char += self.string[index]
+        snakehead::str item_2{};
+        SNK_REQUIRE(snakehead::load(string).item(index, item_2), 384);
+        snakehead::shadow::root<3>(snk_roots_,
+                                   char_ = snakehead::own::append(char_, char_room, item_2));
+        snakehead::shadow::root<3>(snk_roots_, char_);
     }
     snakehead::store(this, this->index, snakehead::small(index.value() + 1));
     snakehead::store(this, next, snakehead::stored<std::variant<snakehead::str,
@@ -775,7 +797,13 @@ bool Item::same(Item* o)
                 snakehead::shadow::root<5>(snk_roots_, i_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(153);
-                if (!snakehead::same_object(mine[i_big_1], theirs[i_big_1])) {
+                // L154: if mine[i] is not theirs[i]:
+                //           return False
+                SubPattern* item_1 = nullptr;
+                SNK_REQUIRE(mine.item(i_big_1, item_1), 154);
+                SubPattern* item_2 = nullptr;
+                SNK_REQUIRE(theirs.item(i_big_1, item_2), 154);
+                if (!snakehead::same_object(item_1, item_2)) {
                     return false;
                 }
             }
@@ -785,7 +813,13 @@ bool Item::same(Item* o)
                 SNK_SAFEPOINT(153);
                 const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
                 for (; i < i_end_1; i++) {
-                    if (!snakehead::same_object(mine[i], theirs[i])) {
+                    // L154: if mine[i] is not theirs[i]:
+                    //           return False
+                    SubPattern* item_3 = nullptr;
+                    SNK_REQUIRE(mine.item(i, item_3), 154);
+                    SubPattern* item_4 = nullptr;
+                    SNK_REQUIRE(theirs.item(i, item_4), 154);
+                    if (!snakehead::same_object(item_3, item_4)) {
                         return false;
                     }
                 }
@@ -922,14 +956,22 @@ void State::closegroup(snakehead::Int gid, SubPattern* p)
     snakehead::shadow::root<2>(snk_roots_, snk_held_3);
     auto& [lo, hi] = snk_held_3;
     SNK_CHECK(221);
-    snakehead::load(groupwidths_lo).set(gid, lo);
-    snakehead::load(groupwidths_hi).set(gid, hi);
+    SNK_REQUIRE(snakehead::load(groupwidths_lo).put(gid, lo), 222);
+    SNK_REQUIRE(snakehead::load(groupwidths_hi).put(gid, hi), 223);
 }
 
 // L225: def checkgroup(self, gid: int) -> bool:
 bool State::checkgroup(snakehead::Int gid)
 {
-    return gid < groups() && snakehead::load(groupwidths_lo)[gid] >= 0;
+    SNK_LIB_FRAME(bool);
+    // L226: return gid < self.groups() and self.groupwidths_lo[gid] >= 0
+    bool and_1 = gid < groups();
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(snakehead::load(groupwidths_lo).item(gid, item_1), 226);
+        and_1 = item_1 >= 0;
+    }
+    return and_1;
 }
 
 // L228: def checklookbehindgroup(self, gid: int, source: "Tokenizer") -> None:
@@ -1120,7 +1162,7 @@ bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int, Item*, Item*);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
@@ -1140,7 +1182,14 @@ bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
             SNK_SAFEPOINT(185);
             // L186: if not a[i].same(b[i]):
             //           return False
-            bool same_1 = a[i_big_1]->same(b[i_big_1]);
+            Item* item_1 = nullptr;
+            SNK_REQUIRE(a.item(i_big_1, item_1), 186);
+            Item* self_1 = item_1;
+            snakehead::shadow::root<6>(snk_roots_, self_1);
+            Item* item_2 = nullptr;
+            SNK_REQUIRE(b.item(i_big_1, item_2), 186);
+            bool same_1 = self_1->same(item_2);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(186);
             if (!same_1) {
                 return false;
@@ -1156,7 +1205,14 @@ bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
                 snakehead::shadow::safe_point();
                 // L186: if not a[i].same(b[i]):
                 //           return False
-                bool same_2 = a[i]->same(b[i]);
+                Item* item_3 = nullptr;
+                SNK_REQUIRE(a.item(i, item_3), 186);
+                Item* self_2 = item_3;
+                snakehead::shadow::root<7>(snk_roots_, self_2);
+                Item* item_4 = nullptr;
+                SNK_REQUIRE(b.item(i, item_4), 186);
+                bool same_2 = self_2->same(item_4);
+                snakehead::shadow::unroot<7>(snk_roots_);
                 SNK_CHECK(186);
                 if (!same_2) {
                     return false;
@@ -1194,11 +1250,12 @@ SNK_SMALL snakehead::Int _times(snakehead::Int width, snakehead::Int count)
 // str() of the av of a pair without a subpattern.
 snakehead::str _shown(Item* item)
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Int op = snakehead::load(item->op);
     if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::NEGATE) {
         return "None";
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(item), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(item), snakehead::Int, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, item);
     snakehead::shadow::root<1>(snk_roots_, op);
     if (op == ::snk::re::_constants::RANGE) {
@@ -1206,10 +1263,18 @@ snakehead::str _shown(Item* item)
                                  ")");
     }
     if (op == ::snk::re::_constants::AT) {
-        return ::snk::re::_constants::atnames()[snakehead::load(item->arg)];
+        // L357: return atnames()[item.arg]
+        snakehead::str item_1{};
+        SNK_REQUIRE(::snk::re::_constants::atnames().item(snakehead::load(item->arg), item_1), 357);
+        snakehead::shadow::root<2>(snk_roots_, item_1);
+        return item_1;
     }
     if (op == ::snk::re::_constants::CATEGORY) {
-        return ::snk::re::_constants::chnames()[snakehead::load(item->arg)];
+        // L359: return chnames()[item.arg]
+        snakehead::str item_2{};
+        SNK_REQUIRE(::snk::re::_constants::chnames().item(snakehead::load(item->arg), item_2), 359);
+        snakehead::shadow::root<3>(snk_roots_, item_2);
+        return item_2;
     }
     return snakehead::to_str(snakehead::load(item->arg));
 }
@@ -1348,7 +1413,10 @@ Item* _class_escape(Tokenizer* source, snakehead::str escape)
 {
     SNK_LIB_FRAME(Item*);
     std::uint64_t escape_room = 0;
-    snakehead::str c = escape[1];
+    // L497: c = escape[1]
+    snakehead::str item_1{};
+    SNK_REQUIRE(escape.item(1, item_1), 497);
+    snakehead::str c = item_1;
     snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);
     if (char_ >= 0) {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
@@ -1432,7 +1500,10 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
 {
     SNK_LIB_FRAME(Item*);
     std::uint64_t escape_room = 0;
-    snakehead::str c = escape[1];
+    // L521: c = escape[1]
+    snakehead::str item_1{};
+    SNK_REQUIRE(escape.item(1, item_1), 521);
+    snakehead::str c = item_1;
     SNK_ROOTS(snakehead::ctx(), decltype(source), decltype(escape), decltype(state_),
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, source);
@@ -1493,8 +1564,23 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
             snakehead::shadow::root<1>(snk_roots_,
                                        escape = snakehead::own::append(escape, escape_room, take_1));
             snakehead::shadow::root<1>(snk_roots_, escape);
-            if (snakehead::text_has("01234567",
-                                    escape.code_unchecked(1)) && snakehead::text_has("01234567", escape.code_at(2)) && source->next_in("01234567")) {
+            // L539: if escape[1] in OCTDIGITS and escape[2] in OCTDIGITS and source.next_in(OCTDIGITS):
+            //           # got three octal digits; this is an octal escape
+            //           escape += source.take()
+            //           value = int(escape[1:], 8)
+            //           if value > 0o377:
+            //               raise _octal_error(source, escape)
+            //           return Item(LITERAL, value)
+            bool and_1 = snakehead::text_has("01234567", escape.code_unchecked(1));
+            if (and_1) {
+                char32_t code_1{};
+                SNK_REQUIRE(escape.code(2, code_1), 539);
+                and_1 = snakehead::text_has("01234567", code_1);
+            }
+            if (and_1) {
+                and_1 = source->next_in("01234567");
+            }
+            if (and_1) {
                 // L541: escape += source.take()
                 snakehead::str take_2 = source->take();
                 SNK_CHECK(541);
@@ -1639,7 +1725,10 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     if (snakehead::len(items) == 1) {
-        return items[0];
+        // L583: return items[0]
+        SubPattern* item_1 = nullptr;
+        SNK_REQUIRE(items.item(0, item_1), 583);
+        return item_1;
     }
     SubPattern* subpattern = snakehead::init(snakehead::make<SubPattern>(), state_,
                                              snakehead::list<Item*>());
@@ -1660,7 +1749,13 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         if (!_common_prefix_1)
             break;
         SNK_SAFEPOINT(588);
-        snakehead::load(subpattern->data).append(snakehead::load(items[0]->data)[0]);
+        // L591: subpattern.data.append(items[0].data[0])
+        snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);
+        SubPattern* item_2 = nullptr;
+        SNK_REQUIRE(items.item(0, item_2), 591);
+        Item* item_3 = nullptr;
+        SNK_REQUIRE(snakehead::load(item_2->data).item(0, item_3), 591);
+        snk_u.append(item_3);
         for (SubPattern* p_item_1 : items) {
             snakehead::shadow::root<6>(snk_roots_, p_item_1);
             snakehead::shadow::safe_point();
@@ -1681,7 +1776,10 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
             snk_h_broke597_4 = true;
             break;
         }
-        Item* item = snakehead::load(p->data)[0];
+        // L600: item = p.data[0]
+        Item* item_4 = nullptr;
+        SNK_REQUIRE(snakehead::load(p->data).item(0, item_4), 600);
+        Item* item = item_4;
         snakehead::shadow::root<9>(snk_roots_, item);
         if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
             snakehead::shadow::safe_point();
@@ -1695,7 +1793,9 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
             if (and_1) {
                 snakehead::list<Item*> get_items_1 = item->get_items();
                 SNK_CHECK(603);
-                and_1 = snakehead::load(get_items_1[0]->op) != ::snk::re::_constants::NEGATE;
+                Item* item_5 = nullptr;
+                SNK_REQUIRE(get_items_1.item(0, item_5), 603);
+                and_1 = snakehead::load(item_5->op) != ::snk::re::_constants::NEGATE;
             }
             if (and_1) {
                 snakehead::shadow::safe_point();
@@ -1713,16 +1813,16 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     snakehead::shadow::unroot<5>(snk_roots_);
     if (!snk_h_broke597_4) {
         // L610: subpattern.data.append(Item(IN, items=_uniq(charset)))
-        snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);
-        snakehead::shadow::root<10>(snk_roots_, snk_u);
-        Item* snk_u_1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
+        snakehead::list<Item*> snk_u_1 = snakehead::load(subpattern->data);
+        snakehead::shadow::root<10>(snk_roots_, snk_u_1);
+        Item* snk_u_2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
                                         0, std::variant<snakehead::list<Item*>,
                                         std::monostate>{std::in_place_index<0>, ::snk::re::_parser::_uniq(charset)},
                                         nullptr, nullptr, std::variant<snakehead::list<SubPattern*>,
                                         std::monostate>{std::in_place_index<1>},
                                         std::variant<snakehead::list<snakehead::Int>,
                                         std::monostate>{std::in_place_index<1>});
-        snk_u.append(snk_u_1);
+        snk_u_1.append(snk_u_2);
         return subpattern;
     }
     snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
@@ -1741,11 +1841,20 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
 bool _common_prefix(snakehead::list<SubPattern*> items)
 {
     SNK_LIB_FRAME(bool);
-    if (snakehead::len(snakehead::load(items[0]->data)) == 0) {
+    // L618: if not items[0].data:
+    //           return False
+    SubPattern* item_1 = nullptr;
+    SNK_REQUIRE(items.item(0, item_1), 618);
+    if (snakehead::len(snakehead::load(item_1->data)) == 0) {
         return false;
     }
-    Item* prefix = snakehead::load(items[0]->data)[0];
-    SNK_ROOTS(snakehead::ctx(), decltype(items), Item*, SubPattern*);
+    // L620: prefix = items[0].data[0]
+    SubPattern* item_2 = nullptr;
+    SNK_REQUIRE(items.item(0, item_2), 620);
+    Item* item_3 = nullptr;
+    SNK_REQUIRE(snakehead::load(item_2->data).item(0, item_3), 620);
+    Item* prefix = item_3;
+    SNK_ROOTS(snakehead::ctx(), decltype(items), Item*, SubPattern*, Item*);
     snakehead::shadow::root<0>(snk_roots_, items);
     snakehead::shadow::root<1>(snk_roots_, prefix);
     for (SubPattern* p : items) {
@@ -1754,7 +1863,11 @@ bool _common_prefix(snakehead::list<SubPattern*> items)
         //           return False
         bool or_1 = snakehead::len(snakehead::load(p->data)) == 0;
         if (!or_1) {
-            bool same_1 = snakehead::load(p->data)[0]->same(prefix);
+            Item* item_4 = nullptr;
+            SNK_REQUIRE(snakehead::load(p->data).item(0, item_4), 622);
+            snakehead::shadow::root<3>(snk_roots_, item_4);
+            bool same_1 = item_4->same(prefix);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(622);
             or_1 = !same_1;
         }
@@ -1771,8 +1884,8 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
     SNK_LIB_FRAME(Item*);
     snakehead::list<Item*> members;
     SNK_ROOTS(snakehead::ctx(), decltype(source), decltype(here), snakehead::list<Item*>,
-              std::variant<snakehead::str, std::monostate>, Item*, std::variant<snakehead::str,
-              std::monostate>, Item*);
+              std::variant<snakehead::str, std::monostate>, Item*, char32_t,
+              std::variant<snakehead::str, std::monostate>, Item*, char32_t);
     snakehead::shadow::root<0>(snk_roots_, source);
     snakehead::shadow::root<1>(snk_roots_, here);
     snakehead::shadow::root<2>(snk_roots_, members);
@@ -1795,14 +1908,20 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             break;
         } else {
             snakehead::shadow::root<3>(snk_roots_, this_);
-            if ((*std::get_if<0>(&this_)).code_at(0) == U'\\') {
-                snakehead::shadow::root<3>(snk_roots_, this_);
+            // L638: elif this[0] == "\\":
+            //           code1 = _class_escape(source, this)
+            //       else:
+            //           code1 = Item(LITERAL, ord(this))
+            char32_t code_1{};
+            snakehead::shadow::root<5>(snk_roots_, code_1);
+            SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 638);
+            snakehead::shadow::root<3>(snk_roots_, this_);
+            if (code_1 == U'\\') {
                 snakehead::shadow::root<4>(snk_roots_,
                                            code1 = ::snk::re::_parser::_class_escape(source, *std::get_if<0>(&this_)));
                 snakehead::shadow::root<3>(snk_roots_, this_);
                 SNK_CHECK(639);
             } else {
-                snakehead::shadow::root<3>(snk_roots_, this_);
                 // L641: code1 = Item(LITERAL, ord(this))
                 snakehead::Int tmp_1 = snakehead::ord(*std::get_if<0>(&this_));
                 snakehead::shadow::root<3>(snk_roots_, this_);
@@ -1810,6 +1929,7 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 snakehead::shadow::root<4>(snk_roots_,
                                            code1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr, nullptr, std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}));
             }
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
         // L642: if source.match("-"):
         //           # potential range
@@ -1838,7 +1958,7 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
         SNK_CHECK(642);
         if (match_1) {
             std::variant<snakehead::str, std::monostate> that = source->get();
-            snakehead::shadow::root<5>(snk_roots_, that);
+            snakehead::shadow::root<6>(snk_roots_, that);
             SNK_CHECK(644);
             if (that.index() == 1) {
                 // L646: raise source.error("unterminated character set", source.tell() - here)
@@ -1848,12 +1968,14 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 SNK_RAISE(error_2, 646);
             }
             if (*std::get_if<0>(&that) == "]") {
-                snakehead::shadow::root<5>(snk_roots_, that);
+                snakehead::shadow::root<6>(snk_roots_, that);
                 if (snakehead::load(code1->op) == ::snk::re::_constants::IN_) {
                     // L649: code1 = code1.get_items()[0]
                     snakehead::list<Item*> get_items_1 = code1->get_items();
                     SNK_CHECK(649);
-                    snakehead::shadow::root<4>(snk_roots_, code1 = get_items_1[0]);
+                    Item* item_1 = nullptr;
+                    SNK_REQUIRE(get_items_1.item(0, item_1), 649);
+                    snakehead::shadow::root<4>(snk_roots_, code1 = item_1);
                 }
                 members.append(code1);
                 members.append(snakehead::init(snakehead::make<Item>(),
@@ -1866,35 +1988,42 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                                                std::monostate>{std::in_place_index<1>}));
                 break;
             } else {
-                snakehead::shadow::root<5>(snk_roots_, that);
+                snakehead::shadow::root<6>(snk_roots_, that);
             }
             Item* code2;
-            if ((*std::get_if<0>(&that)).code_at(0) == U'\\') {
-                snakehead::shadow::root<5>(snk_roots_, that);
-                snakehead::shadow::root<6>(snk_roots_,
+            // L653: if that[0] == "\\":
+            //           code2 = _class_escape(source, that)
+            //       else:
+            //           code2 = Item(LITERAL, ord(that))
+            char32_t code_2{};
+            snakehead::shadow::root<8>(snk_roots_, code_2);
+            SNK_REQUIRE((*std::get_if<0>(&that)).code(0, code_2), 653);
+            snakehead::shadow::root<6>(snk_roots_, that);
+            if (code_2 == U'\\') {
+                snakehead::shadow::root<7>(snk_roots_,
                                            code2 = ::snk::re::_parser::_class_escape(source, *std::get_if<0>(&that)));
-                snakehead::shadow::root<5>(snk_roots_, that);
+                snakehead::shadow::root<6>(snk_roots_, that);
                 SNK_CHECK(654);
             } else {
-                snakehead::shadow::root<5>(snk_roots_, that);
                 // L656: code2 = Item(LITERAL, ord(that))
                 snakehead::Int tmp_2 = snakehead::ord(*std::get_if<0>(&that));
-                snakehead::shadow::root<5>(snk_roots_, that);
+                snakehead::shadow::root<6>(snk_roots_, that);
                 SNK_CHECK(656);
-                snakehead::shadow::root<6>(snk_roots_,
+                snakehead::shadow::root<7>(snk_roots_,
                                            code2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr, nullptr, std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}));
             }
+            snakehead::shadow::unroot<8>(snk_roots_);
             if (snakehead::load(code1->op) != ::snk::re::_constants::LITERAL || snakehead::load(code2->op) != ::snk::re::_constants::LITERAL || snakehead::load(code2->arg) < snakehead::load(code1->arg)) {
                 // L658: raise source.error(f"bad character range {this}-{that}",
                 //                          len(this) + 1 + len(that))
                 ::snk::re::_constants::PatternError* error_3 = source->error(snakehead::format("bad character range ", *std::get_if<0>(&this_), "-", *std::get_if<0>(&that)),
                                                                              snakehead::small(snakehead::len(*std::get_if<0>(&this_)).value() + 1 + snakehead::len(*std::get_if<0>(&that)).value()));
                 snakehead::shadow::root<3>(snk_roots_, this_);
-                snakehead::shadow::root<5>(snk_roots_, that);
+                snakehead::shadow::root<6>(snk_roots_, that);
                 SNK_CHECK(658);
                 SNK_RAISE(error_3, 658);
             }
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             members.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::RANGE, 0,
                                            snakehead::load(code1->arg), snakehead::load(code2->arg),
                                            std::variant<snakehead::list<Item*>,
@@ -1903,13 +2032,15 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                                            std::monostate>{std::in_place_index<1>},
                                            std::variant<snakehead::list<snakehead::Int>,
                                            std::monostate>{std::in_place_index<1>}));
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
         } else {
             if (snakehead::load(code1->op) == ::snk::re::_constants::IN_) {
                 // L663: code1 = code1.get_items()[0]
                 snakehead::list<Item*> get_items_2 = code1->get_items();
                 SNK_CHECK(663);
-                snakehead::shadow::root<4>(snk_roots_, code1 = get_items_2[0]);
+                Item* item_2 = nullptr;
+                SNK_REQUIRE(get_items_2.item(0, item_2), 663);
+                snakehead::shadow::root<4>(snk_roots_, code1 = item_2);
             }
             members.append(code1);
         }
@@ -1919,10 +2050,24 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::root<2>(snk_roots_, members = ::snk::re::_parser::_uniq(members));
-    if (snakehead::len(members) == 1 && snakehead::load(members[0]->op) == ::snk::re::_constants::LITERAL) {
+    // L668: if len(members) == 1 and members[0].op == LITERAL:
+    //           # optimization
+    //           if negate:
+    //               return Item(NOT_LITERAL, members[0].arg)
+    //           return members[0]
+    bool and_1 = snakehead::len(members) == 1;
+    if (and_1) {
+        Item* item_3 = nullptr;
+        SNK_REQUIRE(members.item(0, item_3), 668);
+        and_1 = snakehead::load(item_3->op) == ::snk::re::_constants::LITERAL;
+    }
+    if (and_1) {
         if (negate) {
+            // L671: return Item(NOT_LITERAL, members[0].arg)
+            Item* item_4 = nullptr;
+            SNK_REQUIRE(members.item(0, item_4), 671);
             return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::NOT_LITERAL,
-                                   snakehead::load(members[0]->arg), 0, 0,
+                                   snakehead::load(item_4->arg), 0, 0,
                                    std::variant<snakehead::list<Item*>,
                                    std::monostate>{std::in_place_index<1>}, nullptr, nullptr,
                                    std::variant<snakehead::list<SubPattern*>,
@@ -1930,7 +2075,10 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                                    std::variant<snakehead::list<snakehead::Int>,
                                    std::monostate>{std::in_place_index<1>});
         }
-        return members[0];
+        // L672: return members[0]
+        Item* item_5 = nullptr;
+        SNK_REQUIRE(members.item(0, item_5), 672);
+        return item_5;
     }
     if (negate) {
         members.insert(0,
@@ -2059,14 +2207,25 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         }
         snakehead::shadow::unroot<8>(snk_roots_);
     }
-    if (snakehead::len(snakehead::load(subpattern->data)) == 0 || snakehead::load(snakehead::load(subpattern->data)[-1]->op) == ::snk::re::_constants::AT) {
+    // L714: if not subpattern.data or subpattern.data[-1].op == AT:
+    //           raise source.error("nothing to repeat", source.tell() - here + len(this))
+    bool or_1 = snakehead::len(snakehead::load(subpattern->data)) == 0;
+    if (!or_1) {
+        Item* item_1 = nullptr;
+        SNK_REQUIRE(snakehead::load(subpattern->data).item(-1, item_1), 714);
+        or_1 = snakehead::load(item_1->op) == ::snk::re::_constants::AT;
+    }
+    if (or_1) {
         // L715: raise source.error("nothing to repeat", source.tell() - here + len(this))
         ::snk::re::_constants::PatternError* error_2 = source->error("nothing to repeat",
                                                                      snakehead::own::add<1>(source->tell() - here, snakehead::len(this_)));
         SNK_CHECK(715);
         SNK_RAISE(error_2, 715);
     }
-    Item* last = snakehead::load(subpattern->data)[-1];
+    // L716: last = subpattern.data[-1]
+    Item* item_2 = nullptr;
+    SNK_REQUIRE(snakehead::load(subpattern->data).item(-1, item_2), 716);
+    Item* last = item_2;
     snakehead::shadow::root<9>(snk_roots_, last);
     if (::snk::re::_parser::_is_repeat(snakehead::load(last->op))) {
         // L718: raise source.error("multiple repeat", source.tell() - here + len(this))
@@ -2115,8 +2274,8 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
             op = ::snk::re::_constants::MAX_REPEAT;
         }
     }
-    snakehead::load(subpattern->data).set(-1,
-                                          snakehead::init(snakehead::make<Item>(), snakehead::small(op), 0, lo, hi, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, item, nullptr, std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}));
+    SNK_REQUIRE(snakehead::load(subpattern->data).put(-1, snakehead::init(snakehead::make<Item>(), snakehead::small(op), 0, lo, hi, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, item, nullptr, std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>})),
+                732);
 }
 
 // L735: def _repetition(digits: str) -> int:
@@ -2153,7 +2312,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(source), decltype(state_), decltype(nested), SubPattern*,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, snakehead::list<Item*>, snakehead::list<Item*>,
+              std::monostate>, char32_t, snakehead::list<Item*>, snakehead::list<Item*>,
               snakehead::list<Item*>, snakehead::Int, std::variant<snakehead::str, std::monostate>,
               snakehead::Int, snakehead::Int, SubPattern*, std::variant<snakehead::str,
               std::monostate>, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
@@ -2211,201 +2370,375 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                 snakehead::shadow::root<4>(snk_roots_, this_);
             }
         }
-        if ((*std::get_if<0>(&this_)).code_at(0) == U'\\') {
-            snakehead::shadow::root<4>(snk_roots_, this_);
+        // L768: if this[0] == "\\":
+        //           subpattern.data.append(_escape(source, this, state))
+        //
+        //       elif this not in SPECIAL_CHARS:
+        //           subpattern.data.append(Item(LITERAL, ord(this)))
+        //
+        //       elif this == "[":
+        //           subpattern.data.append(_parse_set(source, source.tell() - 1))
+        //
+        //       elif this in REPEAT_CHARS:
+        //           _parse_repeat(source, state, subpattern, this)
+        //
+        //       elif this == ".":
+        //           subpattern.data.append(Item(ANY))
+        //
+        //       elif this == "(":
+        //           start = source.tell() - 1
+        //           capture = True
+        //           atomic = False
+        //           name: str | None = None
+        //           add_flags = 0
+        //           del_flags = 0
+        //           if source.match("?"):
+        //               # options
+        //               char = source.get()
+        //               if char is None:
+        //                   raise source.error("unexpected end of pattern")
+        //               if char == "P":
+        //                   # python extensions
+        //                   if source.match("<"):
+        //                       # named group: skip forward to end of name
+        //                       groupname = source.getuntil(">", "group name")
+        //                       source.checkgroupname(groupname, 1)
+        //                       name = groupname
+        //                   elif source.match("="):
+        //                       # named backreference
+        //                       refname = source.getuntil(")", "group name")
+        //                       source.checkgroupname(refname, 1)
+        //                       gid = state.groupdict.get(refname, 0)
+        //                       if gid == 0:
+        //                           raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
+        //                       if not state.checkgroup(gid):
+        //                           raise source.error("cannot refer to an open group", len(refname) + 1)
+        //                       state.checklookbehindgroup(gid, source)
+        //                       subpattern.data.append(Item(GROUPREF, gid))
+        //                       continue
+        //
+        //                   else:
+        //                       char = source.get()
+        //                       if char is None:
+        //                           raise source.error("unexpected end of pattern")
+        //                       raise source.error("unknown extension ?P" + char, len(char) + 2)
+        //               elif char == ":":
+        //                   # non-capturing group
+        //                   capture = False
+        //               elif char == "#":
+        //                   # comment
+        //                   while True:
+        //                       if source.next is None:
+        //                           raise source.error("missing ), unterminated comment",
+        //                                              source.tell() - start)
+        //                       if source.get() == ")":
+        //                           break
+        //                   continue
+        //
+        //               elif char == "=" or char == "!" or char == "<":
+        //                   # lookahead assertions
+        //                   direction = 1
+        //                   lookbehindgroups = -1
+        //                   if char == "<":
+        //                       char = source.get()
+        //                       if char is None:
+        //                           raise source.error("unexpected end of pattern")
+        //                       if char != "=" and char != "!":
+        //                           raise source.error("unknown extension ?<" + char, len(char) + 2)
+        //                       direction = -1   # lookbehind
+        //                       lookbehindgroups = state.lookbehindgroups
+        //                       if lookbehindgroups < 0:
+        //                           state.lookbehindgroups = state.groups()
+        //                   p = _parse_sub(source, state, verbose, nested + 1)
+        //                   if direction < 0:
+        //                       if lookbehindgroups < 0:
+        //                           state.lookbehindgroups = -1
+        //                   if not source.match(")"):
+        //                       raise source.error("missing ), unterminated subpattern",
+        //                                          source.tell() - start)
+        //                   if char == "=":
+        //                       subpattern.data.append(Item(ASSERT, direction, sub=p))
+        //                   elif p.data:
+        //                       subpattern.data.append(Item(ASSERT_NOT, direction, sub=p))
+        //                   else:
+        //                       subpattern.data.append(Item(FAILURE))
+        //                   continue
+        //
+        //               elif char == "(":
+        //                   # conditional backreference group
+        //                   subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
+        //                   continue
+        //
+        //               elif char == ">":
+        //                   # non-capturing, atomic group
+        //                   capture = False
+        //                   atomic = True
+        //               elif char in FLAG_LETTERS or char == "-":
+        //                   # flags
+        //                   flags = _parse_flags(source, state, char)
+        //                   if flags is None:   # global flags
+        //                       if not first or subpattern.data:
+        //                           raise source.error("global flags not at the start "
+        //                                              "of the expression",
+        //                                              source.tell() - start)
+        //                       verbose = state.flags & SRE_FLAG_VERBOSE != 0
+        //                       continue
+        //
+        //                   add_flags, del_flags = flags
+        //                   capture = False
+        //               else:
+        //                   raise source.error("unknown extension ?" + char, len(char) + 1)
+        //
+        //           # parse group contents
+        //           group = 0
+        //           if capture:
+        //               try:
+        //                   group = state.opengroup(name)
+        //               except PatternError as err:
+        //                   raise source.error(err.msg, (0 if name is None else len(name)) + 1) from None
+        //           sub_verbose = ((verbose or add_flags & SRE_FLAG_VERBOSE != 0) and
+        //                          del_flags & SRE_FLAG_VERBOSE == 0)
+        //           p = _parse_sub(source, state, sub_verbose, nested + 1)
+        //           if not source.match(")"):
+        //               raise source.error("missing ), unterminated subpattern", source.tell() - start)
+        //           if group != 0:
+        //               state.closegroup(group, p)
+        //           if atomic:
+        //               subpattern.data.append(Item(ATOMIC_GROUP, sub=p))
+        //           else:
+        //               subpattern.data.append(Item(SUBPATTERN, group, add_flags, del_flags, sub=p))
+        //
+        //       elif this == "^":
+        //           subpattern.data.append(Item(AT, AT_BEGINNING))
+        //
+        //       else:   # "$"
+        //           subpattern.data.append(Item(AT, AT_END))
+        char32_t code_1{};
+        snakehead::shadow::root<6>(snk_roots_, code_1);
+        SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 768);
+        snakehead::shadow::root<4>(snk_roots_, this_);
+        if (code_1 == U'\\') {
             // L769: subpattern.data.append(_escape(source, this, state))
             snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
+            snakehead::shadow::root<7>(snk_roots_, snk_u);
             Item* _escape_1 = ::snk::re::_parser::_escape(source, *std::get_if<0>(&this_), state_);
             snakehead::shadow::root<4>(snk_roots_, this_);
             SNK_CHECK(769);
             snk_u.append(_escape_1);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+        } else if (!snakehead::text_has(".\\[{()*+?^$|", *std::get_if<0>(&this_))) {
+            snakehead::shadow::root<4>(snk_roots_, this_);
+            // L772: subpattern.data.append(Item(LITERAL, ord(this)))
+            snakehead::list<Item*> snk_u_1 = snakehead::load(subpattern->data);
+            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+            snakehead::Int tmp_1 = snakehead::ord(*std::get_if<0>(&this_));
+            snakehead::shadow::root<4>(snk_roots_, this_);
+            SNK_CHECK(772);
+            snk_u_1.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
+                                           tmp_1, 0, 0, std::variant<snakehead::list<Item*>,
+                                           std::monostate>{std::in_place_index<1>}, nullptr,
+                                           nullptr, std::variant<snakehead::list<SubPattern*>,
+                                           std::monostate>{std::in_place_index<1>},
+                                           std::variant<snakehead::list<snakehead::Int>,
+                                           std::monostate>{std::in_place_index<1>}));
+            snakehead::shadow::unroot<8>(snk_roots_);
         } else {
             snakehead::shadow::root<4>(snk_roots_, this_);
-            if (!snakehead::text_has(".\\[{()*+?^$|", *std::get_if<0>(&this_))) {
+            if (*std::get_if<0>(&this_) == "[") {
                 snakehead::shadow::root<4>(snk_roots_, this_);
-                // L772: subpattern.data.append(Item(LITERAL, ord(this)))
-                snakehead::list<Item*> snk_u_1 = snakehead::load(subpattern->data);
-                snakehead::shadow::root<7>(snk_roots_, snk_u_1);
-                snakehead::Int tmp_1 = snakehead::ord(*std::get_if<0>(&this_));
-                snakehead::shadow::root<4>(snk_roots_, this_);
-                SNK_CHECK(772);
-                snk_u_1.append(snakehead::init(snakehead::make<Item>(),
-                                               ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
-                                               std::variant<snakehead::list<Item*>,
-                                               std::monostate>{std::in_place_index<1>}, nullptr,
-                                               nullptr, std::variant<snakehead::list<SubPattern*>,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<snakehead::list<snakehead::Int>,
-                                               std::monostate>{std::in_place_index<1>}));
-                snakehead::shadow::unroot<7>(snk_roots_);
+                // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
+                snakehead::list<Item*> snk_u_2 = snakehead::load(subpattern->data);
+                snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+                Item* _parse_set_1 = ::snk::re::_parser::_parse_set(source, source->tell() - 1);
+                SNK_CHECK(775);
+                snk_u_2.append(_parse_set_1);
+                snakehead::shadow::unroot<9>(snk_roots_);
             } else {
                 snakehead::shadow::root<4>(snk_roots_, this_);
-                if (*std::get_if<0>(&this_) == "[") {
+                if (snakehead::text_has("*+?{", *std::get_if<0>(&this_))) {
                     snakehead::shadow::root<4>(snk_roots_, this_);
-                    // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
-                    snakehead::list<Item*> snk_u_2 = snakehead::load(subpattern->data);
-                    snakehead::shadow::root<8>(snk_roots_, snk_u_2);
-                    Item* _parse_set_1 = ::snk::re::_parser::_parse_set(source, source->tell() - 1);
-                    SNK_CHECK(775);
-                    snk_u_2.append(_parse_set_1);
-                    snakehead::shadow::unroot<8>(snk_roots_);
+                    ::snk::re::_parser::_parse_repeat(source, state_, subpattern,
+                                                      *std::get_if<0>(&this_));
+                    snakehead::shadow::root<4>(snk_roots_, this_);
+                    SNK_CHECK(778);
                 } else {
                     snakehead::shadow::root<4>(snk_roots_, this_);
-                    if (snakehead::text_has("*+?{", *std::get_if<0>(&this_))) {
+                    if (*std::get_if<0>(&this_) == ".") {
                         snakehead::shadow::root<4>(snk_roots_, this_);
-                        ::snk::re::_parser::_parse_repeat(source, state_, subpattern,
-                                                          *std::get_if<0>(&this_));
-                        snakehead::shadow::root<4>(snk_roots_, this_);
-                        SNK_CHECK(778);
+                        snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                 ::snk::re::_constants::ANY,
+                                                                                 0, 0, 0,
+                                                                                 std::variant<snakehead::list<Item*>,
+                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                 nullptr, nullptr,
+                                                                                 std::variant<snakehead::list<SubPattern*>,
+                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                 std::variant<snakehead::list<snakehead::Int>,
+                                                                                 std::monostate>{std::in_place_index<1>}));
                     } else {
                         snakehead::shadow::root<4>(snk_roots_, this_);
-                        if (*std::get_if<0>(&this_) == ".") {
+                        if (*std::get_if<0>(&this_) == "(") {
                             snakehead::shadow::root<4>(snk_roots_, this_);
-                            snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                     ::snk::re::_constants::ANY,
-                                                                                     0, 0, 0,
-                                                                                     std::variant<snakehead::list<Item*>,
-                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                     nullptr,
-                                                                                     nullptr,
-                                                                                     std::variant<snakehead::list<SubPattern*>,
-                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                     std::variant<snakehead::list<snakehead::Int>,
-                                                                                     std::monostate>{std::in_place_index<1>}));
-                        } else {
-                            snakehead::shadow::root<4>(snk_roots_, this_);
-                            if (*std::get_if<0>(&this_) == "(") {
-                                snakehead::shadow::root<4>(snk_roots_, this_);
-                                snakehead::Int start = source->tell() - 1;
-                                snakehead::shadow::root<9>(snk_roots_, start);
-                                bool capture = true;
-                                bool atomic = false;
-                                std::variant<snakehead::str, std::monostate> name = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                                snakehead::shadow::root<10>(snk_roots_, name);
-                                snakehead::Int add_flags = 0;
-                                snakehead::shadow::root<11>(snk_roots_, add_flags);
-                                snakehead::Int del_flags = 0;
-                                snakehead::shadow::root<12>(snk_roots_, del_flags);
-                                SubPattern* p;
-                                // L790: if source.match("?"):
-                                //           # options
-                                //           char = source.get()
-                                //           if char is None:
-                                //               raise source.error("unexpected end of pattern")
-                                //           if char == "P":
-                                //               # python extensions
-                                //               if source.match("<"):
-                                //                   # named group: skip forward to end of name
-                                //                   groupname = source.getuntil(">", "group name")
-                                //                   source.checkgroupname(groupname, 1)
-                                //                   name = groupname
-                                //               elif source.match("="):
-                                //                   # named backreference
-                                //                   refname = source.getuntil(")", "group name")
-                                //                   source.checkgroupname(refname, 1)
-                                //                   gid = state.groupdict.get(refname, 0)
-                                //                   if gid == 0:
-                                //                       raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
-                                //                   if not state.checkgroup(gid):
-                                //                       raise source.error("cannot refer to an open group", len(refname) + 1)
-                                //                   state.checklookbehindgroup(gid, source)
-                                //                   subpattern.data.append(Item(GROUPREF, gid))
-                                //                   continue
-                                //
-                                //               else:
-                                //                   char = source.get()
-                                //                   if char is None:
-                                //                       raise source.error("unexpected end of pattern")
-                                //                   raise source.error("unknown extension ?P" + char, len(char) + 2)
-                                //           elif char == ":":
-                                //               # non-capturing group
-                                //               capture = False
-                                //           elif char == "#":
-                                //               # comment
-                                //               while True:
-                                //                   if source.next is None:
-                                //                       raise source.error("missing ), unterminated comment",
-                                //                                          source.tell() - start)
-                                //                   if source.get() == ")":
-                                //                       break
-                                //               continue
-                                //
-                                //           elif char == "=" or char == "!" or char == "<":
-                                //               # lookahead assertions
-                                //               direction = 1
-                                //               lookbehindgroups = -1
-                                //               if char == "<":
-                                //                   char = source.get()
-                                //                   if char is None:
-                                //                       raise source.error("unexpected end of pattern")
-                                //                   if char != "=" and char != "!":
-                                //                       raise source.error("unknown extension ?<" + char, len(char) + 2)
-                                //                   direction = -1   # lookbehind
-                                //                   lookbehindgroups = state.lookbehindgroups
-                                //                   if lookbehindgroups < 0:
-                                //                       state.lookbehindgroups = state.groups()
-                                //               p = _parse_sub(source, state, verbose, nested + 1)
-                                //               if direction < 0:
-                                //                   if lookbehindgroups < 0:
-                                //                       state.lookbehindgroups = -1
-                                //               if not source.match(")"):
-                                //                   raise source.error("missing ), unterminated subpattern",
-                                //                                      source.tell() - start)
-                                //               if char == "=":
-                                //                   subpattern.data.append(Item(ASSERT, direction, sub=p))
-                                //               elif p.data:
-                                //                   subpattern.data.append(Item(ASSERT_NOT, direction, sub=p))
-                                //               else:
-                                //                   subpattern.data.append(Item(FAILURE))
-                                //               continue
-                                //
-                                //           elif char == "(":
-                                //               # conditional backreference group
-                                //               subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
-                                //               continue
-                                //
-                                //           elif char == ">":
-                                //               # non-capturing, atomic group
-                                //               capture = False
-                                //               atomic = True
-                                //           elif char in FLAG_LETTERS or char == "-":
-                                //               # flags
-                                //               flags = _parse_flags(source, state, char)
-                                //               if flags is None:   # global flags
-                                //                   if not first or subpattern.data:
-                                //                       raise source.error("global flags not at the start "
-                                //                                          "of the expression",
-                                //                                          source.tell() - start)
-                                //                   verbose = state.flags & SRE_FLAG_VERBOSE != 0
-                                //                   continue
-                                //
-                                //               add_flags, del_flags = flags
-                                //               capture = False
-                                //           else:
-                                //               raise source.error("unknown extension ?" + char, len(char) + 1)
-                                bool match_1 = source->match("?");
-                                SNK_CHECK(790);
-                                if (match_1) {
-                                    std::variant<snakehead::str, std::monostate> char_ = source->get();
-                                    snakehead::shadow::root<14>(snk_roots_, char_);
-                                    SNK_CHECK(792);
-                                    if (char_.index() == 1) {
-                                        // L794: raise source.error("unexpected end of pattern")
-                                        ::snk::re::_constants::PatternError* error_1 = source->error("unexpected end of pattern",
-                                                                                                     0);
-                                        SNK_CHECK(794);
-                                        SNK_RAISE(error_1, 794);
-                                    }
-                                    if (*std::get_if<0>(&char_) == "P") {
-                                        snakehead::shadow::root<14>(snk_roots_, char_);
-                                        // L797: if source.match("<"):
-                                        //           # named group: skip forward to end of name
-                                        //           groupname = source.getuntil(">", "group name")
-                                        //           source.checkgroupname(groupname, 1)
-                                        //           name = groupname
-                                        //       elif source.match("="):
+                            snakehead::Int start = source->tell() - 1;
+                            snakehead::shadow::root<10>(snk_roots_, start);
+                            bool capture = true;
+                            bool atomic = false;
+                            std::variant<snakehead::str, std::monostate> name = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+                            snakehead::shadow::root<11>(snk_roots_, name);
+                            snakehead::Int add_flags = 0;
+                            snakehead::shadow::root<12>(snk_roots_, add_flags);
+                            snakehead::Int del_flags = 0;
+                            snakehead::shadow::root<13>(snk_roots_, del_flags);
+                            SubPattern* p;
+                            // L790: if source.match("?"):
+                            //           # options
+                            //           char = source.get()
+                            //           if char is None:
+                            //               raise source.error("unexpected end of pattern")
+                            //           if char == "P":
+                            //               # python extensions
+                            //               if source.match("<"):
+                            //                   # named group: skip forward to end of name
+                            //                   groupname = source.getuntil(">", "group name")
+                            //                   source.checkgroupname(groupname, 1)
+                            //                   name = groupname
+                            //               elif source.match("="):
+                            //                   # named backreference
+                            //                   refname = source.getuntil(")", "group name")
+                            //                   source.checkgroupname(refname, 1)
+                            //                   gid = state.groupdict.get(refname, 0)
+                            //                   if gid == 0:
+                            //                       raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
+                            //                   if not state.checkgroup(gid):
+                            //                       raise source.error("cannot refer to an open group", len(refname) + 1)
+                            //                   state.checklookbehindgroup(gid, source)
+                            //                   subpattern.data.append(Item(GROUPREF, gid))
+                            //                   continue
+                            //
+                            //               else:
+                            //                   char = source.get()
+                            //                   if char is None:
+                            //                       raise source.error("unexpected end of pattern")
+                            //                   raise source.error("unknown extension ?P" + char, len(char) + 2)
+                            //           elif char == ":":
+                            //               # non-capturing group
+                            //               capture = False
+                            //           elif char == "#":
+                            //               # comment
+                            //               while True:
+                            //                   if source.next is None:
+                            //                       raise source.error("missing ), unterminated comment",
+                            //                                          source.tell() - start)
+                            //                   if source.get() == ")":
+                            //                       break
+                            //               continue
+                            //
+                            //           elif char == "=" or char == "!" or char == "<":
+                            //               # lookahead assertions
+                            //               direction = 1
+                            //               lookbehindgroups = -1
+                            //               if char == "<":
+                            //                   char = source.get()
+                            //                   if char is None:
+                            //                       raise source.error("unexpected end of pattern")
+                            //                   if char != "=" and char != "!":
+                            //                       raise source.error("unknown extension ?<" + char, len(char) + 2)
+                            //                   direction = -1   # lookbehind
+                            //                   lookbehindgroups = state.lookbehindgroups
+                            //                   if lookbehindgroups < 0:
+                            //                       state.lookbehindgroups = state.groups()
+                            //               p = _parse_sub(source, state, verbose, nested + 1)
+                            //               if direction < 0:
+                            //                   if lookbehindgroups < 0:
+                            //                       state.lookbehindgroups = -1
+                            //               if not source.match(")"):
+                            //                   raise source.error("missing ), unterminated subpattern",
+                            //                                      source.tell() - start)
+                            //               if char == "=":
+                            //                   subpattern.data.append(Item(ASSERT, direction, sub=p))
+                            //               elif p.data:
+                            //                   subpattern.data.append(Item(ASSERT_NOT, direction, sub=p))
+                            //               else:
+                            //                   subpattern.data.append(Item(FAILURE))
+                            //               continue
+                            //
+                            //           elif char == "(":
+                            //               # conditional backreference group
+                            //               subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
+                            //               continue
+                            //
+                            //           elif char == ">":
+                            //               # non-capturing, atomic group
+                            //               capture = False
+                            //               atomic = True
+                            //           elif char in FLAG_LETTERS or char == "-":
+                            //               # flags
+                            //               flags = _parse_flags(source, state, char)
+                            //               if flags is None:   # global flags
+                            //                   if not first or subpattern.data:
+                            //                       raise source.error("global flags not at the start "
+                            //                                          "of the expression",
+                            //                                          source.tell() - start)
+                            //                   verbose = state.flags & SRE_FLAG_VERBOSE != 0
+                            //                   continue
+                            //
+                            //               add_flags, del_flags = flags
+                            //               capture = False
+                            //           else:
+                            //               raise source.error("unknown extension ?" + char, len(char) + 1)
+                            bool match_1 = source->match("?");
+                            SNK_CHECK(790);
+                            if (match_1) {
+                                std::variant<snakehead::str, std::monostate> char_ = source->get();
+                                snakehead::shadow::root<15>(snk_roots_, char_);
+                                SNK_CHECK(792);
+                                if (char_.index() == 1) {
+                                    // L794: raise source.error("unexpected end of pattern")
+                                    ::snk::re::_constants::PatternError* error_1 = source->error("unexpected end of pattern",
+                                                                                                 0);
+                                    SNK_CHECK(794);
+                                    SNK_RAISE(error_1, 794);
+                                }
+                                if (*std::get_if<0>(&char_) == "P") {
+                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                    // L797: if source.match("<"):
+                                    //           # named group: skip forward to end of name
+                                    //           groupname = source.getuntil(">", "group name")
+                                    //           source.checkgroupname(groupname, 1)
+                                    //           name = groupname
+                                    //       elif source.match("="):
+                                    //           # named backreference
+                                    //           refname = source.getuntil(")", "group name")
+                                    //           source.checkgroupname(refname, 1)
+                                    //           gid = state.groupdict.get(refname, 0)
+                                    //           if gid == 0:
+                                    //               raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
+                                    //           if not state.checkgroup(gid):
+                                    //               raise source.error("cannot refer to an open group", len(refname) + 1)
+                                    //           state.checklookbehindgroup(gid, source)
+                                    //           subpattern.data.append(Item(GROUPREF, gid))
+                                    //           continue
+                                    //
+                                    //       else:
+                                    //           char = source.get()
+                                    //           if char is None:
+                                    //               raise source.error("unexpected end of pattern")
+                                    //           raise source.error("unknown extension ?P" + char, len(char) + 2)
+                                    bool match_2 = source->match("<");
+                                    SNK_CHECK(797);
+                                    if (match_2) {
+                                        snakehead::str groupname = source->getuntil(">",
+                                                                                    "group name");
+                                        snakehead::shadow::root<16>(snk_roots_, groupname);
+                                        SNK_CHECK(799);
+                                        source->checkgroupname(groupname, 1);
+                                        SNK_CHECK(800);
+                                        snakehead::shadow::root<11>(snk_roots_,
+                                                                    name = std::variant<snakehead::str,
+                                                                    std::monostate>{std::in_place_index<0>, groupname});
+                                        snakehead::shadow::unroot<16>(snk_roots_);
+                                    } else {
+                                        // L802: elif source.match("="):
                                         //           # named backreference
                                         //           refname = source.getuntil(")", "group name")
                                         //           source.checkgroupname(refname, 1)
@@ -2423,212 +2756,192 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                         //           if char is None:
                                         //               raise source.error("unexpected end of pattern")
                                         //           raise source.error("unknown extension ?P" + char, len(char) + 2)
-                                        bool match_2 = source->match("<");
-                                        SNK_CHECK(797);
-                                        if (match_2) {
-                                            snakehead::str groupname = source->getuntil(">",
-                                                                                        "group name");
-                                            snakehead::shadow::root<15>(snk_roots_, groupname);
-                                            SNK_CHECK(799);
-                                            source->checkgroupname(groupname, 1);
-                                            SNK_CHECK(800);
-                                            snakehead::shadow::root<10>(snk_roots_,
-                                                                        name = std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, groupname});
-                                            snakehead::shadow::unroot<15>(snk_roots_);
-                                        } else {
-                                            // L802: elif source.match("="):
-                                            //           # named backreference
-                                            //           refname = source.getuntil(")", "group name")
-                                            //           source.checkgroupname(refname, 1)
-                                            //           gid = state.groupdict.get(refname, 0)
-                                            //           if gid == 0:
-                                            //               raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
-                                            //           if not state.checkgroup(gid):
-                                            //               raise source.error("cannot refer to an open group", len(refname) + 1)
-                                            //           state.checklookbehindgroup(gid, source)
-                                            //           subpattern.data.append(Item(GROUPREF, gid))
-                                            //           continue
-                                            //
-                                            //       else:
-                                            //           char = source.get()
-                                            //           if char is None:
-                                            //               raise source.error("unexpected end of pattern")
-                                            //           raise source.error("unknown extension ?P" + char, len(char) + 2)
-                                            bool match_3 = source->match("=");
-                                            SNK_CHECK(802);
-                                            if (match_3) {
-                                                snakehead::str refname = source->getuntil(")",
-                                                                                          "group name");
-                                                snakehead::shadow::root<16>(snk_roots_, refname);
-                                                SNK_CHECK(804);
-                                                source->checkgroupname(refname, 1);
-                                                SNK_CHECK(805);
-                                                snakehead::Int gid = snakehead::load(state_->groupdict).get(refname,
-                                                                                                            0);
-                                                snakehead::shadow::root<17>(snk_roots_, gid);
-                                                snakehead::shadow::root<16>(snk_roots_, refname);
-                                                if (gid == 0) {
-                                                    // L808: raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
-                                                    ::snk::re::_constants::PatternError* error_2 = source->error(snakehead::format("unknown group name ", snakehead::repr(refname)),
-                                                                                                                 snakehead::small(snakehead::len(refname).value() + 1));
-                                                    snakehead::shadow::root<16>(snk_roots_,
-                                                                                refname);
-                                                    SNK_CHECK(808);
-                                                    SNK_RAISE(error_2, 808);
-                                                }
-                                                // L809: if not state.checkgroup(gid):
-                                                //           raise source.error("cannot refer to an open group", len(refname) + 1)
-                                                bool checkgroup_1 = state_->checkgroup(gid);
-                                                SNK_CHECK(809);
-                                                if (!checkgroup_1) {
-                                                    // L810: raise source.error("cannot refer to an open group", len(refname) + 1)
-                                                    ::snk::re::_constants::PatternError* error_3 = source->error("cannot refer to an open group",
-                                                                                                                 snakehead::small(snakehead::len(refname).value() + 1));
-                                                    SNK_CHECK(810);
-                                                    SNK_RAISE(error_3, 810);
-                                                }
-                                                snakehead::shadow::unroot<16>(snk_roots_);
-                                                state_->checklookbehindgroup(gid, source);
-                                                SNK_CHECK(811);
-                                                snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                                         ::snk::re::_constants::GROUPREF,
-                                                                                                         gid,
-                                                                                                         0,
-                                                                                                         0,
-                                                                                                         std::variant<snakehead::list<Item*>,
-                                                                                                         std::monostate>{std::in_place_index<1>},
-                                                                                                         nullptr,
-                                                                                                         nullptr,
-                                                                                                         std::variant<snakehead::list<SubPattern*>,
-                                                                                                         std::monostate>{std::in_place_index<1>},
-                                                                                                         std::variant<snakehead::list<snakehead::Int>,
-                                                                                                         std::monostate>{std::in_place_index<1>}));
-                                                continue;
-                                            } else {
-                                                snakehead::shadow::root<14>(snk_roots_,
-                                                                            char_ = source->get());
-                                                SNK_CHECK(816);
-                                                if (char_.index() == 1) {
-                                                    // L818: raise source.error("unexpected end of pattern")
-                                                    ::snk::re::_constants::PatternError* error_4 = source->error("unexpected end of pattern",
-                                                                                                                 0);
-                                                    SNK_CHECK(818);
-                                                    SNK_RAISE(error_4, 818);
-                                                }
-                                                // L819: raise source.error("unknown extension ?P" + char, len(char) + 2)
-                                                ::snk::re::_constants::PatternError* error_5 = source->error("unknown extension ?P" + *std::get_if<0>(&char_),
-                                                                                                             snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 2));
-                                                snakehead::shadow::root<14>(snk_roots_, char_);
-                                                SNK_CHECK(819);
-                                                SNK_RAISE(error_5, 819);
+                                        bool match_3 = source->match("=");
+                                        SNK_CHECK(802);
+                                        if (match_3) {
+                                            snakehead::str refname = source->getuntil(")",
+                                                                                      "group name");
+                                            snakehead::shadow::root<17>(snk_roots_, refname);
+                                            SNK_CHECK(804);
+                                            source->checkgroupname(refname, 1);
+                                            SNK_CHECK(805);
+                                            snakehead::Int gid = snakehead::load(state_->groupdict).get(refname,
+                                                                                                        0);
+                                            snakehead::shadow::root<18>(snk_roots_, gid);
+                                            snakehead::shadow::root<17>(snk_roots_, refname);
+                                            if (gid == 0) {
+                                                // L808: raise source.error(f"unknown group name {refname!r}", len(refname) + 1)
+                                                ::snk::re::_constants::PatternError* error_2 = source->error(snakehead::format("unknown group name ", snakehead::repr(refname)),
+                                                                                                             snakehead::small(snakehead::len(refname).value() + 1));
+                                                snakehead::shadow::root<17>(snk_roots_, refname);
+                                                SNK_CHECK(808);
+                                                SNK_RAISE(error_2, 808);
                                             }
-                                        }
-                                    } else {
-                                        snakehead::shadow::root<14>(snk_roots_, char_);
-                                        if (*std::get_if<0>(&char_) == ":") {
-                                            snakehead::shadow::root<14>(snk_roots_, char_);
-                                            capture = false;
+                                            // L809: if not state.checkgroup(gid):
+                                            //           raise source.error("cannot refer to an open group", len(refname) + 1)
+                                            bool checkgroup_1 = state_->checkgroup(gid);
+                                            SNK_CHECK(809);
+                                            if (!checkgroup_1) {
+                                                // L810: raise source.error("cannot refer to an open group", len(refname) + 1)
+                                                ::snk::re::_constants::PatternError* error_3 = source->error("cannot refer to an open group",
+                                                                                                             snakehead::small(snakehead::len(refname).value() + 1));
+                                                SNK_CHECK(810);
+                                                SNK_RAISE(error_3, 810);
+                                            }
+                                            snakehead::shadow::unroot<17>(snk_roots_);
+                                            state_->checklookbehindgroup(gid, source);
+                                            SNK_CHECK(811);
+                                            snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                                     ::snk::re::_constants::GROUPREF,
+                                                                                                     gid,
+                                                                                                     0,
+                                                                                                     0,
+                                                                                                     std::variant<snakehead::list<Item*>,
+                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                     nullptr,
+                                                                                                     nullptr,
+                                                                                                     std::variant<snakehead::list<SubPattern*>,
+                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                     std::variant<snakehead::list<snakehead::Int>,
+                                                                                                     std::monostate>{std::in_place_index<1>}));
+                                            continue;
                                         } else {
-                                            snakehead::shadow::root<14>(snk_roots_, char_);
-                                            if (*std::get_if<0>(&char_) == "#") {
-                                                snakehead::shadow::root<14>(snk_roots_, char_);
-                                                while (true) {
-                                                    snakehead::shadow::safe_point();
-                                                    SNK_SAFEPOINT(825);
-                                                    if (snakehead::load(source->next).index() == 1) {
-                                                        // L827: raise source.error("missing ), unterminated comment",
-                                                        //                          source.tell() - start)
-                                                        ::snk::re::_constants::PatternError* error_6 = source->error("missing ), unterminated comment",
-                                                                                                                     source->tell() - start);
-                                                        SNK_CHECK(827);
-                                                        SNK_RAISE(error_6, 827);
+                                            snakehead::shadow::root<15>(snk_roots_,
+                                                                        char_ = source->get());
+                                            SNK_CHECK(816);
+                                            if (char_.index() == 1) {
+                                                // L818: raise source.error("unexpected end of pattern")
+                                                ::snk::re::_constants::PatternError* error_4 = source->error("unexpected end of pattern",
+                                                                                                             0);
+                                                SNK_CHECK(818);
+                                                SNK_RAISE(error_4, 818);
+                                            }
+                                            // L819: raise source.error("unknown extension ?P" + char, len(char) + 2)
+                                            ::snk::re::_constants::PatternError* error_5 = source->error("unknown extension ?P" + *std::get_if<0>(&char_),
+                                                                                                         snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 2));
+                                            snakehead::shadow::root<15>(snk_roots_, char_);
+                                            SNK_CHECK(819);
+                                            SNK_RAISE(error_5, 819);
+                                        }
+                                    }
+                                } else {
+                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                    if (*std::get_if<0>(&char_) == ":") {
+                                        snakehead::shadow::root<15>(snk_roots_, char_);
+                                        capture = false;
+                                    } else {
+                                        snakehead::shadow::root<15>(snk_roots_, char_);
+                                        if (*std::get_if<0>(&char_) == "#") {
+                                            snakehead::shadow::root<15>(snk_roots_, char_);
+                                            while (true) {
+                                                snakehead::shadow::safe_point();
+                                                SNK_SAFEPOINT(825);
+                                                if (snakehead::load(source->next).index() == 1) {
+                                                    // L827: raise source.error("missing ), unterminated comment",
+                                                    //                          source.tell() - start)
+                                                    ::snk::re::_constants::PatternError* error_6 = source->error("missing ), unterminated comment",
+                                                                                                                 source->tell() - start);
+                                                    SNK_CHECK(827);
+                                                    SNK_RAISE(error_6, 827);
+                                                }
+                                                // L829: if source.get() == ")":
+                                                //           break
+                                                std::variant<snakehead::str, std::monostate> get_1 = source->get();
+                                                SNK_CHECK(829);
+                                                if (get_1 == std::variant<snakehead::str,
+                                                    std::monostate>{std::in_place_index<0>, ")"}) {
+                                                    break;
+                                                }
+                                            }
+                                            continue;
+                                        } else {
+                                            snakehead::shadow::root<15>(snk_roots_, char_);
+                                            if (*std::get_if<0>(&char_) == "=" || *std::get_if<0>(&char_) == "!" || *std::get_if<0>(&char_) == "<") {
+                                                snakehead::shadow::root<15>(snk_roots_, char_);
+                                                std::int64_t direction = 1;
+                                                snakehead::Int lookbehindgroups = -1;
+                                                snakehead::shadow::root<19>(snk_roots_,
+                                                                            lookbehindgroups);
+                                                if (*std::get_if<0>(&char_) == "<") {
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                    snakehead::shadow::root<15>(snk_roots_,
+                                                                                char_ = source->get());
+                                                    SNK_CHECK(838);
+                                                    if (char_.index() == 1) {
+                                                        // L840: raise source.error("unexpected end of pattern")
+                                                        ::snk::re::_constants::PatternError* error_7 = source->error("unexpected end of pattern",
+                                                                                                                     0);
+                                                        SNK_CHECK(840);
+                                                        SNK_RAISE(error_7, 840);
                                                     }
-                                                    // L829: if source.get() == ")":
-                                                    //           break
-                                                    std::variant<snakehead::str, std::monostate> get_1 = source->get();
-                                                    SNK_CHECK(829);
-                                                    if (get_1 == std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<0>, ")"}) {
-                                                        break;
+                                                    if (*std::get_if<0>(&char_) != "=" && *std::get_if<0>(&char_) != "!") {
+                                                        snakehead::shadow::root<15>(snk_roots_,
+                                                                                    char_);
+                                                        // L842: raise source.error("unknown extension ?<" + char, len(char) + 2)
+                                                        ::snk::re::_constants::PatternError* error_8 = source->error("unknown extension ?<" + *std::get_if<0>(&char_),
+                                                                                                                     snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 2));
+                                                        snakehead::shadow::root<15>(snk_roots_,
+                                                                                    char_);
+                                                        SNK_CHECK(842);
+                                                        SNK_RAISE(error_8, 842);
+                                                    } else {
+                                                        snakehead::shadow::root<15>(snk_roots_,
+                                                                                    char_);
+                                                    }
+                                                    direction = -1;
+                                                    snakehead::shadow::root<19>(snk_roots_,
+                                                                                lookbehindgroups = snakehead::load(state_->lookbehindgroups));
+                                                    if (lookbehindgroups < 0) {
+                                                        snakehead::store(state_,
+                                                                         state_->lookbehindgroups,
+                                                                         snakehead::stored<snakehead::Int>(state_, state_->groups()));
+                                                    }
+                                                } else {
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                }
+                                                snakehead::shadow::root<14>(snk_roots_,
+                                                                            p = ::snk::re::_parser::_parse_sub(source, state_, verbose, nested + 1));
+                                                SNK_CHECK(847);
+                                                if (direction < 0) {
+                                                    if (lookbehindgroups < 0) {
+                                                        snakehead::store(state_,
+                                                                         state_->lookbehindgroups,
+                                                                         snakehead::stored<snakehead::Int>(state_, -1));
                                                     }
                                                 }
-                                                continue;
-                                            } else {
-                                                snakehead::shadow::root<14>(snk_roots_, char_);
-                                                if (*std::get_if<0>(&char_) == "=" || *std::get_if<0>(&char_) == "!" || *std::get_if<0>(&char_) == "<") {
-                                                    snakehead::shadow::root<14>(snk_roots_, char_);
-                                                    std::int64_t direction = 1;
-                                                    snakehead::Int lookbehindgroups = -1;
-                                                    snakehead::shadow::root<18>(snk_roots_,
-                                                                                lookbehindgroups);
-                                                    if (*std::get_if<0>(&char_) == "<") {
-                                                        snakehead::shadow::root<14>(snk_roots_,
-                                                                                    char_);
-                                                        snakehead::shadow::root<14>(snk_roots_,
-                                                                                    char_ = source->get());
-                                                        SNK_CHECK(838);
-                                                        if (char_.index() == 1) {
-                                                            // L840: raise source.error("unexpected end of pattern")
-                                                            ::snk::re::_constants::PatternError* error_7 = source->error("unexpected end of pattern",
-                                                                                                                         0);
-                                                            SNK_CHECK(840);
-                                                            SNK_RAISE(error_7, 840);
-                                                        }
-                                                        if (*std::get_if<0>(&char_) != "=" && *std::get_if<0>(&char_) != "!") {
-                                                            snakehead::shadow::root<14>(snk_roots_,
-                                                                                        char_);
-                                                            // L842: raise source.error("unknown extension ?<" + char, len(char) + 2)
-                                                            ::snk::re::_constants::PatternError* error_8 = source->error("unknown extension ?<" + *std::get_if<0>(&char_),
-                                                                                                                         snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 2));
-                                                            snakehead::shadow::root<14>(snk_roots_,
-                                                                                        char_);
-                                                            SNK_CHECK(842);
-                                                            SNK_RAISE(error_8, 842);
-                                                        } else {
-                                                            snakehead::shadow::root<14>(snk_roots_,
-                                                                                        char_);
-                                                        }
-                                                        direction = -1;
-                                                        snakehead::shadow::root<18>(snk_roots_,
-                                                                                    lookbehindgroups = snakehead::load(state_->lookbehindgroups));
-                                                        if (lookbehindgroups < 0) {
-                                                            snakehead::store(state_,
-                                                                             state_->lookbehindgroups,
-                                                                             snakehead::stored<snakehead::Int>(state_, state_->groups()));
-                                                        }
-                                                    } else {
-                                                        snakehead::shadow::root<14>(snk_roots_,
-                                                                                    char_);
-                                                    }
-                                                    snakehead::shadow::root<13>(snk_roots_,
-                                                                                p = ::snk::re::_parser::_parse_sub(source, state_, verbose, nested + 1));
-                                                    SNK_CHECK(847);
-                                                    if (direction < 0) {
-                                                        if (lookbehindgroups < 0) {
-                                                            snakehead::store(state_,
-                                                                             state_->lookbehindgroups,
-                                                                             snakehead::stored<snakehead::Int>(state_, -1));
-                                                        }
-                                                    }
-                                                    // L851: if not source.match(")"):
-                                                    //           raise source.error("missing ), unterminated subpattern",
-                                                    //                              source.tell() - start)
-                                                    bool match_4 = source->match(")");
-                                                    SNK_CHECK(851);
-                                                    if (!match_4) {
-                                                        // L852: raise source.error("missing ), unterminated subpattern",
-                                                        //                          source.tell() - start)
-                                                        ::snk::re::_constants::PatternError* error_9 = source->error("missing ), unterminated subpattern",
-                                                                                                                     source->tell() - start);
-                                                        SNK_CHECK(852);
-                                                        SNK_RAISE(error_9, 852);
-                                                    }
-                                                    if (*std::get_if<0>(&char_) == "=") {
-                                                        snakehead::shadow::root<14>(snk_roots_,
-                                                                                    char_);
+                                                // L851: if not source.match(")"):
+                                                //           raise source.error("missing ), unterminated subpattern",
+                                                //                              source.tell() - start)
+                                                bool match_4 = source->match(")");
+                                                SNK_CHECK(851);
+                                                if (!match_4) {
+                                                    // L852: raise source.error("missing ), unterminated subpattern",
+                                                    //                          source.tell() - start)
+                                                    ::snk::re::_constants::PatternError* error_9 = source->error("missing ), unterminated subpattern",
+                                                                                                                 source->tell() - start);
+                                                    SNK_CHECK(852);
+                                                    SNK_RAISE(error_9, 852);
+                                                }
+                                                if (*std::get_if<0>(&char_) == "=") {
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                    snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                                             ::snk::re::_constants::ASSERT,
+                                                                                                             snakehead::small(direction),
+                                                                                                             0,
+                                                                                                             0,
+                                                                                                             std::variant<snakehead::list<Item*>,
+                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                             p,
+                                                                                                             nullptr,
+                                                                                                             std::variant<snakehead::list<SubPattern*>,
+                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                             std::variant<snakehead::list<snakehead::Int>,
+                                                                                                             std::monostate>{std::in_place_index<1>}));
+                                                } else {
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                    if (snakehead::len(snakehead::load(p->data)) != 0) {
                                                         snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                                                 ::snk::re::_constants::ASSERT,
+                                                                                                                 ::snk::re::_constants::ASSERT_NOT,
                                                                                                                  snakehead::small(direction),
                                                                                                                  0,
                                                                                                                  0,
@@ -2641,253 +2954,230 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                                                                                  std::variant<snakehead::list<snakehead::Int>,
                                                                                                                  std::monostate>{std::in_place_index<1>}));
                                                     } else {
-                                                        snakehead::shadow::root<14>(snk_roots_,
-                                                                                    char_);
-                                                        if (snakehead::len(snakehead::load(p->data)) != 0) {
-                                                            snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                                                     ::snk::re::_constants::ASSERT_NOT,
-                                                                                                                     snakehead::small(direction),
-                                                                                                                     0,
-                                                                                                                     0,
-                                                                                                                     std::variant<snakehead::list<Item*>,
-                                                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                                                     p,
-                                                                                                                     nullptr,
-                                                                                                                     std::variant<snakehead::list<SubPattern*>,
-                                                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                                                     std::variant<snakehead::list<snakehead::Int>,
-                                                                                                                     std::monostate>{std::in_place_index<1>}));
-                                                        } else {
-                                                            snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                                                     ::snk::re::_constants::FAILURE,
-                                                                                                                     0,
-                                                                                                                     0,
-                                                                                                                     0,
-                                                                                                                     std::variant<snakehead::list<Item*>,
-                                                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                                                     nullptr,
-                                                                                                                     nullptr,
-                                                                                                                     std::variant<snakehead::list<SubPattern*>,
-                                                                                                                     std::monostate>{std::in_place_index<1>},
-                                                                                                                     std::variant<snakehead::list<snakehead::Int>,
-                                                                                                                     std::monostate>{std::in_place_index<1>}));
-                                                        }
+                                                        snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                                                 ::snk::re::_constants::FAILURE,
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 std::variant<snakehead::list<Item*>,
+                                                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                                                 nullptr,
+                                                                                                                 nullptr,
+                                                                                                                 std::variant<snakehead::list<SubPattern*>,
+                                                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                                                 std::variant<snakehead::list<snakehead::Int>,
+                                                                                                                 std::monostate>{std::in_place_index<1>}));
                                                     }
+                                                }
+                                                continue;
+                                            } else {
+                                                snakehead::shadow::root<15>(snk_roots_, char_);
+                                                if (*std::get_if<0>(&char_) == "(") {
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                    // L864: subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
+                                                    snakehead::list<Item*> snk_u_3 = snakehead::load(subpattern->data);
+                                                    snakehead::shadow::root<20>(snk_roots_,
+                                                                                snk_u_3);
+                                                    Item* _parse_conditional_1 = ::snk::re::_parser::_parse_conditional(source,
+                                                                                                                        state_,
+                                                                                                                        verbose,
+                                                                                                                        nested,
+                                                                                                                        start);
+                                                    SNK_CHECK(864);
+                                                    snk_u_3.append(_parse_conditional_1);
+                                                    snakehead::shadow::unroot<20>(snk_roots_);
                                                     continue;
                                                 } else {
-                                                    snakehead::shadow::root<14>(snk_roots_, char_);
-                                                    if (*std::get_if<0>(&char_) == "(") {
-                                                        snakehead::shadow::root<14>(snk_roots_,
+                                                    snakehead::shadow::root<15>(snk_roots_, char_);
+                                                    if (*std::get_if<0>(&char_) == ">") {
+                                                        snakehead::shadow::root<15>(snk_roots_,
                                                                                     char_);
-                                                        // L864: subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
-                                                        snakehead::list<Item*> snk_u_3 = snakehead::load(subpattern->data);
-                                                        snakehead::shadow::root<19>(snk_roots_,
-                                                                                    snk_u_3);
-                                                        Item* _parse_conditional_1 = ::snk::re::_parser::_parse_conditional(source,
-                                                                                                                            state_,
-                                                                                                                            verbose,
-                                                                                                                            nested,
-                                                                                                                            start);
-                                                        SNK_CHECK(864);
-                                                        snk_u_3.append(_parse_conditional_1);
-                                                        snakehead::shadow::unroot<19>(snk_roots_);
-                                                        continue;
+                                                        capture = false;
+                                                        atomic = true;
                                                     } else {
-                                                        snakehead::shadow::root<14>(snk_roots_,
+                                                        snakehead::shadow::root<15>(snk_roots_,
                                                                                     char_);
-                                                        if (*std::get_if<0>(&char_) == ">") {
-                                                            snakehead::shadow::root<14>(snk_roots_,
+                                                        if (snakehead::text_has("iLmsxau",
+                                                                                *std::get_if<0>(&char_)) || *std::get_if<0>(&char_) == "-") {
+                                                            snakehead::shadow::root<15>(snk_roots_,
                                                                                         char_);
-                                                            capture = false;
-                                                            atomic = true;
-                                                        } else {
-                                                            snakehead::shadow::root<14>(snk_roots_,
+                                                            std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> flags = ::snk::re::_parser::_parse_flags(source,
+                                                                                                                                                                             state_,
+                                                                                                                                                                             *std::get_if<0>(&char_));
+                                                            snakehead::shadow::root<21>(snk_roots_,
+                                                                                        flags);
+                                                            snakehead::shadow::root<15>(snk_roots_,
                                                                                         char_);
-                                                            if (snakehead::text_has("iLmsxau",
-                                                                                    *std::get_if<0>(&char_)) || *std::get_if<0>(&char_) == "-") {
-                                                                snakehead::shadow::root<14>(snk_roots_,
-                                                                                            char_);
-                                                                std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> flags = ::snk::re::_parser::_parse_flags(source,
-                                                                                                                                                                                 state_,
-                                                                                                                                                                                 *std::get_if<0>(&char_));
-                                                                snakehead::shadow::root<20>(snk_roots_,
-                                                                                            flags);
-                                                                snakehead::shadow::root<14>(snk_roots_,
-                                                                                            char_);
-                                                                SNK_CHECK(873);
-                                                                if (flags.index() == 1) {
-                                                                    if (!first || snakehead::len(snakehead::load(subpattern->data)) != 0) {
-                                                                        // L876: raise source.error("global flags not at the start "
-                                                                        //                          "of the expression",
-                                                                        //                          source.tell() - start)
-                                                                        ::snk::re::_constants::PatternError* error_10 = source->error("global flags not at the start of the expression",
-                                                                                                                                      source->tell() - start);
-                                                                        SNK_CHECK(876);
-                                                                        SNK_RAISE(error_10, 876);
-                                                                    }
-                                                                    verbose = static_cast<std::int64_t>(snakehead::load(state_->flags).low_bits() & 64ULL) != 0;
-                                                                    continue;
+                                                            SNK_CHECK(873);
+                                                            if (flags.index() == 1) {
+                                                                if (!first || snakehead::len(snakehead::load(subpattern->data)) != 0) {
+                                                                    // L876: raise source.error("global flags not at the start "
+                                                                    //                          "of the expression",
+                                                                    //                          source.tell() - start)
+                                                                    ::snk::re::_constants::PatternError* error_10 = source->error("global flags not at the start of the expression",
+                                                                                                                                  source->tell() - start);
+                                                                    SNK_CHECK(876);
+                                                                    SNK_RAISE(error_10, 876);
                                                                 }
-                                                                // L882: add_flags, del_flags = flags
-                                                                std::pair<snakehead::Int, snakehead::Int> values_1 = *std::get_if<0>(&flags);
-                                                                snakehead::shadow::root<20>(snk_roots_,
-                                                                                            flags);
-                                                                snakehead::shadow::unroot<20>(snk_roots_);
-                                                                snakehead::shadow::root<11>(snk_roots_,
-                                                                                            add_flags = values_1.first);
-                                                                snakehead::shadow::root<12>(snk_roots_,
-                                                                                            del_flags = values_1.second);
-                                                                capture = false;
-                                                            } else {
-                                                                snakehead::shadow::root<14>(snk_roots_,
-                                                                                            char_);
-                                                                // L885: raise source.error("unknown extension ?" + char, len(char) + 1)
-                                                                ::snk::re::_constants::PatternError* error_11 = source->error("unknown extension ?" + *std::get_if<0>(&char_),
-                                                                                                                              snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 1));
-                                                                snakehead::shadow::root<14>(snk_roots_,
-                                                                                            char_);
-                                                                SNK_CHECK(885);
-                                                                SNK_RAISE(error_11, 885);
+                                                                verbose = static_cast<std::int64_t>(snakehead::load(state_->flags).low_bits() & 64ULL) != 0;
+                                                                continue;
                                                             }
+                                                            // L882: add_flags, del_flags = flags
+                                                            std::pair<snakehead::Int, snakehead::Int> values_1 = *std::get_if<0>(&flags);
+                                                            snakehead::shadow::root<21>(snk_roots_,
+                                                                                        flags);
+                                                            snakehead::shadow::unroot<21>(snk_roots_);
+                                                            snakehead::shadow::root<12>(snk_roots_,
+                                                                                        add_flags = values_1.first);
+                                                            snakehead::shadow::root<13>(snk_roots_,
+                                                                                        del_flags = values_1.second);
+                                                            capture = false;
+                                                        } else {
+                                                            snakehead::shadow::root<15>(snk_roots_,
+                                                                                        char_);
+                                                            // L885: raise source.error("unknown extension ?" + char, len(char) + 1)
+                                                            ::snk::re::_constants::PatternError* error_11 = source->error("unknown extension ?" + *std::get_if<0>(&char_),
+                                                                                                                          snakehead::small(snakehead::len(*std::get_if<0>(&char_)).value() + 1));
+                                                            snakehead::shadow::root<15>(snk_roots_,
+                                                                                        char_);
+                                                            SNK_CHECK(885);
+                                                            SNK_RAISE(error_11, 885);
                                                         }
                                                     }
                                                 }
                                             }
                                         }
                                     }
-                                    snakehead::shadow::unroot<14>(snk_roots_);
                                 }
-                                snakehead::Int group = 0;
-                                snakehead::shadow::root<21>(snk_roots_, group);
-                                if (capture) {
-                                    snakehead::try_(
-                                        [&] {
-                                            SNK_LIB_FRAME(void);
-                                            // L891: group = state.opengroup(name)
-                                            snakehead::Int opengroup_1 = state_->opengroup(name);
-                                            SNK_CHECK(891);
-                                            snakehead::shadow::root<21>(snk_roots_,
-                                                                        group = opengroup_1);
-                                        },
-                                        snakehead::except<::snk::re::_constants::PatternError>([&](::snk::re::_constants::PatternError* err) {
-                                            SNK_LIB_FRAME(void);
-                                            // L893: raise source.error(err.msg, (0 if name is None else len(name)) + 1) from None
-                                            ::snk::re::_constants::PatternError* error_12 = source->error(snakehead::load(err->msg),
-                                                                                                          snakehead::small((name.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&name))).value() + 1));
-                                            snakehead::shadow::root<10>(snk_roots_, name);
-                                            SNK_CHECK(893);
-                                            SNK_RAISE(snakehead::with_cause(error_12, nullptr),
-                                                      893);
-                                        }));
-                                    SNK_PASS
-                                }
-                                snakehead::shadow::unroot<10>(snk_roots_);
-                                bool sub_verbose = (verbose || static_cast<std::int64_t>(add_flags.low_bits() & 64ULL) != 0) && static_cast<std::int64_t>(del_flags.low_bits() & 64ULL) == 0;
-                                snakehead::shadow::root<13>(snk_roots_,
-                                                            p = ::snk::re::_parser::_parse_sub(source, state_, sub_verbose, nested + 1));
-                                SNK_CHECK(896);
-                                // L897: if not source.match(")"):
-                                //           raise source.error("missing ), unterminated subpattern", source.tell() - start)
-                                bool match_5 = source->match(")");
-                                SNK_CHECK(897);
-                                if (!match_5) {
-                                    // L898: raise source.error("missing ), unterminated subpattern", source.tell() - start)
-                                    ::snk::re::_constants::PatternError* error_13 = source->error("missing ), unterminated subpattern",
-                                                                                                  source->tell() - start);
-                                    SNK_CHECK(898);
-                                    SNK_RAISE(error_13, 898);
-                                }
-                                if (group != 0) {
-                                    state_->closegroup(group, p);
-                                    SNK_CHECK(900);
-                                }
-                                if (atomic) {
-                                    snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                             ::snk::re::_constants::ATOMIC_GROUP,
-                                                                                             0, 0,
-                                                                                             0,
-                                                                                             std::variant<snakehead::list<Item*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             p,
-                                                                                             nullptr,
-                                                                                             std::variant<snakehead::list<SubPattern*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             std::variant<snakehead::list<snakehead::Int>,
-                                                                                             std::monostate>{std::in_place_index<1>}));
-                                } else {
-                                    snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                             ::snk::re::_constants::SUBPATTERN,
-                                                                                             group,
-                                                                                             add_flags,
-                                                                                             del_flags,
-                                                                                             std::variant<snakehead::list<Item*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             p,
-                                                                                             nullptr,
-                                                                                             std::variant<snakehead::list<SubPattern*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             std::variant<snakehead::list<snakehead::Int>,
-                                                                                             std::monostate>{std::in_place_index<1>}));
-                                }
-                                snakehead::shadow::unroot<13>(snk_roots_);
+                                snakehead::shadow::unroot<15>(snk_roots_);
+                            }
+                            snakehead::Int group = 0;
+                            snakehead::shadow::root<22>(snk_roots_, group);
+                            if (capture) {
+                                snakehead::try_(
+                                    [&] {
+                                        SNK_LIB_FRAME(void);
+                                        // L891: group = state.opengroup(name)
+                                        snakehead::Int opengroup_1 = state_->opengroup(name);
+                                        SNK_CHECK(891);
+                                        snakehead::shadow::root<22>(snk_roots_,
+                                                                    group = opengroup_1);
+                                    },
+                                    snakehead::except<::snk::re::_constants::PatternError>([&](::snk::re::_constants::PatternError* err) {
+                                        SNK_LIB_FRAME(void);
+                                        // L893: raise source.error(err.msg, (0 if name is None else len(name)) + 1) from None
+                                        ::snk::re::_constants::PatternError* error_12 = source->error(snakehead::load(err->msg),
+                                                                                                      snakehead::small((name.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&name))).value() + 1));
+                                        snakehead::shadow::root<11>(snk_roots_, name);
+                                        SNK_CHECK(893);
+                                        SNK_RAISE(snakehead::with_cause(error_12, nullptr), 893);
+                                    }));
+                                SNK_PASS
+                            }
+                            snakehead::shadow::unroot<11>(snk_roots_);
+                            bool sub_verbose = (verbose || static_cast<std::int64_t>(add_flags.low_bits() & 64ULL) != 0) && static_cast<std::int64_t>(del_flags.low_bits() & 64ULL) == 0;
+                            snakehead::shadow::root<14>(snk_roots_,
+                                                        p = ::snk::re::_parser::_parse_sub(source, state_, sub_verbose, nested + 1));
+                            SNK_CHECK(896);
+                            // L897: if not source.match(")"):
+                            //           raise source.error("missing ), unterminated subpattern", source.tell() - start)
+                            bool match_5 = source->match(")");
+                            SNK_CHECK(897);
+                            if (!match_5) {
+                                // L898: raise source.error("missing ), unterminated subpattern", source.tell() - start)
+                                ::snk::re::_constants::PatternError* error_13 = source->error("missing ), unterminated subpattern",
+                                                                                              source->tell() - start);
+                                SNK_CHECK(898);
+                                SNK_RAISE(error_13, 898);
+                            }
+                            if (group != 0) {
+                                state_->closegroup(group, p);
+                                SNK_CHECK(900);
+                            }
+                            if (atomic) {
+                                snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                         ::snk::re::_constants::ATOMIC_GROUP,
+                                                                                         0, 0, 0,
+                                                                                         std::variant<snakehead::list<Item*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         p, nullptr,
+                                                                                         std::variant<snakehead::list<SubPattern*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         std::variant<snakehead::list<snakehead::Int>,
+                                                                                         std::monostate>{std::in_place_index<1>}));
+                            } else {
+                                snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                         ::snk::re::_constants::SUBPATTERN,
+                                                                                         group,
+                                                                                         add_flags,
+                                                                                         del_flags,
+                                                                                         std::variant<snakehead::list<Item*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         p, nullptr,
+                                                                                         std::variant<snakehead::list<SubPattern*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         std::variant<snakehead::list<snakehead::Int>,
+                                                                                         std::monostate>{std::in_place_index<1>}));
+                            }
+                            snakehead::shadow::unroot<14>(snk_roots_);
+                        } else {
+                            snakehead::shadow::root<4>(snk_roots_, this_);
+                            if (*std::get_if<0>(&this_) == "^") {
+                                snakehead::shadow::root<4>(snk_roots_, this_);
+                                snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                         ::snk::re::_constants::AT,
+                                                                                         ::snk::re::_constants::AT_BEGINNING,
+                                                                                         0, 0,
+                                                                                         std::variant<snakehead::list<Item*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         nullptr,
+                                                                                         nullptr,
+                                                                                         std::variant<snakehead::list<SubPattern*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         std::variant<snakehead::list<snakehead::Int>,
+                                                                                         std::monostate>{std::in_place_index<1>}));
                             } else {
                                 snakehead::shadow::root<4>(snk_roots_, this_);
-                                if (*std::get_if<0>(&this_) == "^") {
-                                    snakehead::shadow::root<4>(snk_roots_, this_);
-                                    snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                             ::snk::re::_constants::AT,
-                                                                                             ::snk::re::_constants::AT_BEGINNING,
-                                                                                             0, 0,
-                                                                                             std::variant<snakehead::list<Item*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             nullptr,
-                                                                                             nullptr,
-                                                                                             std::variant<snakehead::list<SubPattern*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             std::variant<snakehead::list<snakehead::Int>,
-                                                                                             std::monostate>{std::in_place_index<1>}));
-                                } else {
-                                    snakehead::shadow::root<4>(snk_roots_, this_);
-                                    snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
-                                                                                             ::snk::re::_constants::AT,
-                                                                                             ::snk::re::_constants::AT_END,
-                                                                                             0, 0,
-                                                                                             std::variant<snakehead::list<Item*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             nullptr,
-                                                                                             nullptr,
-                                                                                             std::variant<snakehead::list<SubPattern*>,
-                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                             std::variant<snakehead::list<snakehead::Int>,
-                                                                                             std::monostate>{std::in_place_index<1>}));
-                                }
+                                snakehead::load(subpattern->data).append(snakehead::init(snakehead::make<Item>(),
+                                                                                         ::snk::re::_constants::AT,
+                                                                                         ::snk::re::_constants::AT_END,
+                                                                                         0, 0,
+                                                                                         std::variant<snakehead::list<Item*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         nullptr,
+                                                                                         nullptr,
+                                                                                         std::variant<snakehead::list<SubPattern*>,
+                                                                                         std::monostate>{std::in_place_index<1>},
+                                                                                         std::variant<snakehead::list<snakehead::Int>,
+                                                                                         std::monostate>{std::in_place_index<1>}));
                             }
                         }
                     }
                 }
             }
         }
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::list<Item*> data;
-    snakehead::shadow::root<22>(snk_roots_, data);
+    snakehead::shadow::root<23>(snk_roots_, data);
     {
         auto snk_held_7 = snakehead::load(subpattern->data);
-        snakehead::shadow::root<23>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<24>(snk_roots_, snk_held_7);
         for (Item* item : snk_held_7) {
-            snakehead::shadow::root<24>(snk_roots_, item);
+            snakehead::shadow::root<25>(snk_roots_, item);
             SNK_SAFEPOINT(914);
             if (snakehead::load(item->op) == ::snk::re::_constants::SUBPATTERN && snakehead::load(item->arg) == 0 && snakehead::load(item->lo) == 0 && snakehead::load(item->hi) == 0) {
                 snakehead::shadow::safe_point();
                 // L916: data.extend(item.get_sub().data)
                 SubPattern* get_sub_1 = item->get_sub();
-                snakehead::shadow::root<25>(snk_roots_, get_sub_1);
+                snakehead::shadow::root<26>(snk_roots_, get_sub_1);
                 SNK_CHECK(916);
                 data.extend(snakehead::load(get_sub_1->data));
-                snakehead::shadow::unroot<25>(snk_roots_);
+                snakehead::shadow::unroot<26>(snk_roots_);
             } else {
                 snakehead::shadow::safe_point();
                 data.append(item);
@@ -3243,7 +3533,8 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(flags), Tokenizer*, State*, SubPattern*,
               snakehead::Int, std::variant<snakehead::str, std::monostate>,
               snakehead::shadow::ErasedWide, snakehead::Int, std::variant<snakehead::bytes,
-              snakehead::str>, std::variant<snakehead::bytes, snakehead::str>);
+              snakehead::str>, std::variant<snakehead::bytes, snakehead::str>, snakehead::str,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, flags);
     Tokenizer* source = snakehead::init_rooted(snakehead::make<Tokenizer>(), string, istext);
@@ -3285,7 +3576,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     {
         auto snk_held_8 = snakehead::load(state_->grouprefpos);
         snakehead::shadow::root<7>(snk_roots_, snk_held_8);
-        for (snakehead::Int g : snk_held_8) {
+        for (snakehead::Int g : snakehead::raising(snk_held_8)) {
             snakehead::shadow::root<8>(snk_roots_, g);
             if (g >= state_->groups()) {
                 // L1051: pattern: str | bytes = string if istext else string.encode("latin-1")
@@ -3304,7 +3595,13 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
                 std::variant<snakehead::bytes, snakehead::str> pattern = value_2;
                 snakehead::shadow::root<10>(snk_roots_, pattern);
                 // L1052: raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
-                SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), snakehead::format("invalid group reference ", g), std::visit([](const auto& x) { return std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, snakehead::load(state_->grouprefpos)[g]}),
+                snakehead::str msg = snakehead::format("invalid group reference ", g);
+                snakehead::shadow::root<11>(snk_roots_, msg);
+                snakehead::shadow::root<8>(snk_roots_, g);
+                snakehead::Int item_1{};
+                SNK_REQUIRE(snakehead::load(state_->grouprefpos).item(g, item_1), 1052);
+                snakehead::shadow::root<12>(snk_roots_, item_1);
+                SNK_RAISE(snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), msg, std::visit([](const auto& x) { return std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, item_1}),
                           1052);
             }
         }
@@ -3312,6 +3609,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(1049);
     if (static_cast<std::int64_t>(flags.low_bits() & 128ULL) != 0) {
         p->dump(0);
         SNK_CHECK(1055);
@@ -3333,8 +3631,9 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
     SNK_ROOTS(snakehead::ctx(), decltype(source), decltype(groups), decltype(groupindex),
               Tokenizer*, snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, std::variant<snakehead::str, std::monostate>,
-              snakehead::str, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int);
+              char32_t, snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::str, char32_t,
+              snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, source);
     snakehead::shadow::root<1>(snk_roots_, groups);
     snakehead::shadow::root<2>(snk_roots_, groupindex);
@@ -3355,19 +3654,29 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
         if (this_.index() == 1) {
             break;
         }
-        if ((*std::get_if<0>(&this_)).code_at(0) != U'\\') {
-            snakehead::shadow::root<7>(snk_roots_, this_);
+        // L1074: if this[0] != "\\":
+        //            literal.append(this)
+        //            continue
+        char32_t code_1{};
+        snakehead::shadow::root<8>(snk_roots_, code_1);
+        SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 1074);
+        snakehead::shadow::root<7>(snk_roots_, this_);
+        if (code_1 != U'\\') {
             literal.append(*std::get_if<0>(&this_));
             snakehead::shadow::root<7>(snk_roots_, this_);
             continue;
-        } else {
-            snakehead::shadow::root<7>(snk_roots_, this_);
         }
-        snakehead::str c = (*std::get_if<0>(&this_))[1];
-        snakehead::shadow::root<8>(snk_roots_, c);
+        snakehead::shadow::unroot<8>(snk_roots_);
+        // L1077: c = this[1]
+        snakehead::str item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&this_)).item(1, item_1), 1077);
+        snakehead::shadow::root<9>(snk_roots_, item_1);
         snakehead::shadow::root<7>(snk_roots_, this_);
+        snakehead::str c = item_1;
+        snakehead::shadow::root<10>(snk_roots_, c);
+        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::Int index = -1;
-        snakehead::shadow::root<9>(snk_roots_, index);
+        snakehead::shadow::root<11>(snk_roots_, index);
         std::int64_t pos = 0;
         if (c == "g") {
             // L1081: if not s.match("<"):
@@ -3381,50 +3690,50 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 SNK_RAISE(error_1, 1082);
             }
             snakehead::str name = s->getuntil(">", "group name");
-            snakehead::shadow::root<10>(snk_roots_, name);
+            snakehead::shadow::root<12>(snk_roots_, name);
             SNK_CHECK(1083);
             pos = snakehead::len(name).value() + 1;
             if (!(name.isdecimal_() && name.isascii_())) {
                 s->checkgroupname(name, 1);
                 SNK_CHECK(1086);
-                snakehead::shadow::root<9>(snk_roots_, index = groupindex.get(name, -1));
-                snakehead::shadow::root<10>(snk_roots_, name);
+                snakehead::shadow::root<11>(snk_roots_, index = groupindex.get(name, -1));
+                snakehead::shadow::root<12>(snk_roots_, name);
                 if (index < 0) {
                     // L1089: raise IndexError(f"unknown group name {name!r}")
                     SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::format("unknown group name ", snakehead::repr(name)))),
                               1089);
                 }
             } else {
-                snakehead::shadow::root<9>(snk_roots_,
-                                           index = ::snk::re::_parser::_group_number(s, name));
+                snakehead::shadow::root<11>(snk_roots_,
+                                            index = ::snk::re::_parser::_group_number(s, name));
                 SNK_CHECK(1091);
             }
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
         } else if (c == "0") {
             if (s->next_in("01234567")) {
                 // L1094: this += s.take()
                 snakehead::str take_1 = s->take();
-                snakehead::shadow::root<11>(snk_roots_, take_1);
+                snakehead::shadow::root<13>(snk_roots_, take_1);
                 SNK_CHECK(1094);
                 snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_1});
                 snakehead::shadow::root<7>(snk_roots_, this_);
-                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::unroot<13>(snk_roots_);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
                     snakehead::str take_2 = s->take();
-                    snakehead::shadow::root<12>(snk_roots_, take_2);
+                    snakehead::shadow::root<14>(snk_roots_, take_2);
                     SNK_CHECK(1096);
                     snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
                                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_2});
                     snakehead::shadow::root<7>(snk_roots_, this_);
-                    snakehead::shadow::unroot<12>(snk_roots_);
+                    snakehead::shadow::unroot<14>(snk_roots_);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
             snakehead::Int tmp_1 = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                              8);
-            snakehead::shadow::root<13>(snk_roots_, tmp_1);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
             snakehead::shadow::root<7>(snk_roots_, this_);
             SNK_CHECK(1097);
             snakehead::str tmp_2 = snakehead::chr(static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));
@@ -3435,27 +3744,44 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             if (s->next_in("0123456789")) {
                 // L1101: this += s.take()
                 snakehead::str take_3 = s->take();
-                snakehead::shadow::root<14>(snk_roots_, take_3);
+                snakehead::shadow::root<16>(snk_roots_, take_3);
                 SNK_CHECK(1101);
                 snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_3});
                 snakehead::shadow::root<7>(snk_roots_, this_);
-                snakehead::shadow::unroot<14>(snk_roots_);
-                if (snakehead::text_has("01234567",
-                                        c) && snakehead::text_has("01234567", (*std::get_if<0>(&this_)).code_at(2)) && s->next_in("01234567")) {
+                snakehead::shadow::unroot<16>(snk_roots_);
+                // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
+                //            this += s.take()
+                //            isoctal = True
+                //            value = int(this[1:], 8)
+                //            if value > 0o377:
+                //                raise _octal_error(s, this)
+                //            literal.append(chr(value))
+                bool and_1 = snakehead::text_has("01234567", c);
+                if (and_1) {
+                    char32_t code_2{};
+                    snakehead::shadow::root<17>(snk_roots_, code_2);
+                    SNK_REQUIRE((*std::get_if<0>(&this_)).code(2, code_2), 1102);
                     snakehead::shadow::root<7>(snk_roots_, this_);
+                    and_1 = snakehead::text_has("01234567", code_2);
+                    snakehead::shadow::unroot<17>(snk_roots_);
+                }
+                if (and_1) {
+                    and_1 = s->next_in("01234567");
+                }
+                if (and_1) {
                     // L1103: this += s.take()
                     snakehead::str take_4 = s->take();
-                    snakehead::shadow::root<15>(snk_roots_, take_4);
+                    snakehead::shadow::root<18>(snk_roots_, take_4);
                     SNK_CHECK(1103);
                     snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
                                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_4});
                     snakehead::shadow::root<7>(snk_roots_, this_);
-                    snakehead::shadow::unroot<15>(snk_roots_);
+                    snakehead::shadow::unroot<18>(snk_roots_);
                     isoctal = true;
                     snakehead::Int value = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                                      8);
-                    snakehead::shadow::root<16>(snk_roots_, value);
+                    snakehead::shadow::root<19>(snk_roots_, value);
                     snakehead::shadow::root<7>(snk_roots_, this_);
                     SNK_CHECK(1105);
                     if (value > 255) {
@@ -3468,16 +3794,14 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                     }
                     // L1108: literal.append(chr(value))
                     snakehead::str tmp_3 = snakehead::chr(value);
-                    snakehead::shadow::root<16>(snk_roots_, value);
+                    snakehead::shadow::root<19>(snk_roots_, value);
                     SNK_CHECK(1108);
                     literal.append(tmp_3);
-                } else {
-                    snakehead::shadow::root<7>(snk_roots_, this_);
                 }
             }
             if (!isoctal) {
-                snakehead::shadow::root<9>(snk_roots_,
-                                           index = snakehead::parse_int((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())));
+                snakehead::shadow::root<11>(snk_roots_,
+                                            index = snakehead::parse_int((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())));
                 snakehead::shadow::root<7>(snk_roots_, this_);
                 SNK_CHECK(1110);
                 pos = snakehead::len(*std::get_if<0>(&this_)).value() - 1;
@@ -3485,11 +3809,11 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             }
         } else {
             snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);
-            snakehead::shadow::root<17>(snk_roots_, char_);
+            snakehead::shadow::root<20>(snk_roots_, char_);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 snakehead::str tmp_4 = snakehead::chr(char_);
-                snakehead::shadow::root<17>(snk_roots_, char_);
+                snakehead::shadow::root<20>(snk_roots_, char_);
                 SNK_CHECK(1115);
                 snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
                                            std::monostate>{std::in_place_index<0>, tmp_4});
@@ -3505,14 +3829,14 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             literal.append(*std::get_if<0>(&this_));
             snakehead::shadow::root<7>(snk_roots_, this_);
         }
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<7>(snk_roots_);
         if (index >= 0) {
             if (index > groups) {
                 // L1121: raise s.error(f"invalid group reference {index}", pos)
                 ::snk::re::_constants::PatternError* error_3 = s->error(snakehead::format("invalid group reference ", index),
                                                                         snakehead::small(pos));
-                snakehead::shadow::root<9>(snk_roots_, index);
+                snakehead::shadow::root<11>(snk_roots_, index);
                 SNK_CHECK(1121);
                 SNK_RAISE(error_3, 1121);
             }

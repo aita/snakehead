@@ -1018,8 +1018,14 @@ class Effects:
                 return may_change(y)
             case Field(o, f):
                 return self.checked_field(o, f)
+            case Index(Expr(ty=TList() | TStr() | TTupleOf() | TBytes() | TByteArray() | TArray() | TDict()), _):
+                return True
             case _:
                 return False
+
+    def loop_may_change(self, x: Expr, body: list[Stmt]) -> bool:
+        """Whether a loop over x may find its dict changed: by its body, or by another thread."""
+        return iterates_dict(x) and (self.threads or may_write_dict(body))
 
     def has_checked_read(self, x: Expr) -> bool:
         if id(x) not in self.checked_reads:
@@ -1201,7 +1207,7 @@ class Effects:
                 return self.err("IndexError", "KeyError")
             case Unpack(_, Expr(ty=TList())):
                 return self.err("ValueError")
-            case ForList(_, x, b) if iterates_dict(x) and may_write_dict(b):
+            case ForList(_, x, b) if self.loop_may_change(x, b):
                 return self.err("RuntimeError")
             case _:
                 return []
@@ -1269,8 +1275,8 @@ class Effects:
         if s.id in self.polling or self.any_fails(stmt_exprs(s)):
             return True
         match s.s:
-            case ForList(_, x, b) if iterates_dict(x):
-                return self.block_fails(b) or may_write_dict(b)
+            case ForList(_, x, b) if self.loop_may_change(x, b):
+                return True
             case ForIter(_, g, b):
                 match g.e:
                     case Call(CFunc(f), _):

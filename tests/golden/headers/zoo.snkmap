@@ -60,7 +60,7 @@ file inventory.hpp inventory.py
 196 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
 235 55 def pick[T](xs: list[T], i: int) -> T:
 241 56 return xs[i % len(xs)]
-f 236 244 55 pick
+f 236 246 55 pick
 file inventory.cpp inventory.py
 28 30 def __init__(self, kind: Kind, count: int) -> None:
 33 31 self.kind = kind

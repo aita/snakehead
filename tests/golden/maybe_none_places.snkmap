@@ -26,32 +26,32 @@ f 155 160 41 get
 f 177 183 30 setname
 186 45 def main() -> None:
 201 46 d = {K(1, None): "none", K(1, "a"): "a"}
-205 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
-209 48 n = N(1, None)
-214 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-231 50 t: D = {"t": None, "n": 1}
-234 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
-239 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
-263 53 print(NAME)
-265 54 setname("x")
-268 55 print(NAME.upper(), len(NAME))
-278 56 b: Base = Sub()
-282 57 print(b.get().upper())
-288 58 try:
-292 59 print(Base().get().upper())
-l 289 300
-302 61 print(e)
-l 301 304
-305 58 try:
-306 62 if NAME is not None:
-308 63 print(NAME + "!")
-324 64 x: str | Any = "q"
-327 65 x = None
-329 66 if x is None:
-330 67 x = "w"
-333 68 print(x.upper())
-f 187 337 45 main
-340 27 NAME: str | Any = None
-f 341 347 1 <module>
-369 45 def main() -> None:
-374 72 main()
+206 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
+221 48 n = N(1, None)
+226 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
+243 50 t: D = {"t": None, "n": 1}
+246 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
+251 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
+275 53 print(NAME)
+277 54 setname("x")
+280 55 print(NAME.upper(), len(NAME))
+290 56 b: Base = Sub()
+294 57 print(b.get().upper())
+300 58 try:
+304 59 print(Base().get().upper())
+l 301 312
+314 61 print(e)
+l 313 316
+317 58 try:
+318 62 if NAME is not None:
+320 63 print(NAME + "!")
+338 64 x: str | Any = "q"
+341 65 x = None
+343 66 if x is None:
+344 67 x = "w"
+347 68 print(x.upper())
+f 187 351 45 main
+354 27 NAME: str | Any = None
+f 355 361 1 <module>
+383 45 def main() -> None:
+388 72 main()

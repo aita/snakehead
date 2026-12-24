@@ -278,7 +278,7 @@ bool of_values::snk_h_step(Node*& out)
     case 0:
         n_seq_1 = snakehead::load(b->d).values();
         snakehead::shadow::safe_point();
-        n_it_1 = n_seq_1.begin();
+        n_it_1 = snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>>(n_seq_1).begin();
         snakehead::shadow::safe_point();
         while (n_it_1 != n_seq_1.end()) {
             snakehead::shadow::safe_point();
@@ -302,6 +302,12 @@ bool of_values::snk_h_step(Node*& out)
             }
         }
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -366,7 +372,7 @@ bool of_items::snk_h_step(Node*& out)
     case 0:
         snk_h_item40_8_seq_1 = snakehead::load(b->d).items();
         snakehead::shadow::safe_point();
-        snk_h_item40_8_it_1 = snk_h_item40_8_seq_1.begin();
+        snk_h_item40_8_it_1 = snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>>(snk_h_item40_8_seq_1).begin();
         snakehead::shadow::safe_point();
         while (snk_h_item40_8_it_1 != snk_h_item40_8_seq_1.end()) {
             snakehead::shadow::safe_point();
@@ -394,6 +400,12 @@ bool of_items::snk_h_step(Node*& out)
             }
         }
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 40);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -460,7 +472,8 @@ void replace()
         // L49: BOX.xs[k % 20] = Node(k)
         Node* node_1 = snakehead::init(snakehead::make<Node>(), k);
         SNK_CHECK(49);
-        snakehead::load(snakehead::load_global(::snk::threads_walks::BOX)->xs).set(k % 20, node_1);
+        SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_walks::BOX)->xs).put(k % 20, node_1),
+                    49);
         // L50: BOX.d[k % 20] = Node(k)
         Node* node_2 = snakehead::init(snakehead::make<Node>(), k);
         SNK_CHECK(50);
@@ -635,7 +648,7 @@ void shorten()
                     Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(1000 + i),
                                                  xs);
                     SNK_CHECK(95);
-                    xs.set(i, key_1);
+                    SNK_REQUIRE(xs.put(i, key_1), 95);
                     // L96: xs.append(Key(2000 + i, xs))
                     Key* key_2 = snakehead::init(snakehead::make<Key>(), snakehead::small(2000 + i),
                                                  xs);

@@ -52,8 +52,17 @@ snakehead::str Walker::where()
     static constexpr snakehead::Function fn_{"where", "tables.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(snakehead::int_text(at.x), ",", snakehead::int_text(at.y), " ",
-                             ::snk::tables::NAMES[0], " ", ::snk::tables::SCALE);
+    // L34: return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::Int tmp_1 = snakehead::int_text(at.x);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_2 = snakehead::int_text(at.y);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::tables::NAMES.item(0, item_1), 34);
+    return snakehead::format(tmp_1, ",", tmp_2, " ", item_1, " ", ::snk::tables::SCALE);
 }
 
 // L37: def area() -> int:
@@ -62,8 +71,11 @@ SNK_SMALL snakehead::Int area()
     static constexpr snakehead::Function fn_{"area", "tables.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::own::add<1>(std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES),
-                                  ::snk::tables::_hidden[0]);
+    // L38: return SIZES[0] * SIZES[1] + _hidden[0]
+    snakehead::Int tmp_1 = std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::tables::_hidden.item(0, item_1), 38);
+    return snakehead::own::add<1>(tmp_1, item_1);
 }
 
 // L41: def counted() -> int:

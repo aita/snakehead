@@ -474,21 +474,21 @@ void texts()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_held_read85_40 = s;
-    snakehead::str snk_u = snk_h_held_read85_40[x];
-    snakehead::shadow::root<20>(snk_roots_, snk_u);
+    snakehead::str item_1{};
+    SNK_REQUIRE(snk_h_held_read85_40.item(x, item_1), 85);
+    snakehead::shadow::root<20>(snk_roots_, item_1);
     snakehead::str snk_h_held_read85_46 = s;
     snakehead::shadow::root<21>(snk_roots_, snk_h_held_read85_46);
     snakehead::str snk_h_held_read85_56 = s;
+    snakehead::shadow::root<22>(snk_roots_, snk_h_held_read85_56);
     snakehead::shadow::root<14>(snk_roots_, s = "z");
-    snakehead::str snk_u_1 = snk_h_held_read85_46.replace(snk_h_held_read85_56, s + s) + s;
-    snakehead::shadow::root<22>(snk_roots_, snk_u_1);
+    snakehead::print(tmp_5 + tmp_6, item_1,
+                     snk_h_held_read85_46.replace(snk_h_held_read85_56, s + s) + s);
+    snakehead::shadow::root<20>(snk_roots_, item_1);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_held_read85_56);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_5 + tmp_6, snk_u, snk_u_1);
-    snakehead::shadow::root<20>(snk_roots_, snk_u);
-    snakehead::shadow::root<22>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
@@ -515,9 +515,9 @@ void texts()
     snakehead::list<snakehead::Int> snk_h_walrus89_17{7};
     snakehead::shadow::root<27>(snk_roots_, snk_h_walrus89_17);
     snakehead::shadow::root<25>(snk_roots_, xs = snk_h_walrus89_17);
-    snakehead::list<snakehead::Int> snk_u_2 = snk_h_held_read89_10.slice(snakehead::len(snk_h_walrus89_17),
-                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<28>(snk_roots_, snk_u_2);
+    snakehead::list<snakehead::Int> snk_u = snk_h_held_read89_10.slice(snakehead::len(snk_h_walrus89_17),
+                                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    snakehead::shadow::root<28>(snk_roots_, snk_u);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -530,14 +530,14 @@ void texts()
     snakehead::shadow::safe_point();
     snakehead::shadow::root<25>(snk_roots_, xs = snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_u_3 = tmp_7 + xs + xs;
-    snakehead::shadow::root<31>(snk_roots_, snk_u_3);
+    snakehead::list<snakehead::Int> snk_u_1 = tmp_7 + xs + xs;
+    snakehead::shadow::root<31>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, snk_u_3);
-    snakehead::shadow::root<28>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<31>(snk_roots_, snk_u_3);
+    snakehead::print(snk_u, snk_u_1);
+    snakehead::shadow::root<28>(snk_roots_, snk_u);
+    snakehead::shadow::root<31>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -672,9 +672,11 @@ void stores()
     std::int64_t snk_h_held_read111_12 = i;
     snakehead::Int snk_h_held_index111_12 = snk_h_held_read111_12;
     // L111: h.items[i] += (i := 0) + len(h.items)
-    snakehead::Int old_3 = snk_h_held_object111_4[snk_h_held_index111_12];
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_h_held_object111_4.item(snk_h_held_index111_12, item_1), 111);
     i = 0;
-    snk_h_held_object111_4.set(snk_h_held_index111_12, old_3 + (i + snakehead::len(h->items)));
+    SNK_REQUIRE(snk_h_held_object111_4.put(snk_h_held_index111_12, item_1 + (i + snakehead::len(h->items))),
+                111);
     snakehead::print(h->items, i);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -686,9 +688,10 @@ void stores()
     std::int64_t snk_h_held_read114_6 = i;
     snakehead::Int snk_h_held_index114_6 = snakehead::Int(snk_h_held_read114_6) + 1;
     // L114: d[i + 1] += (i := 1)
-    snakehead::Int old_4 = snk_h_held_object114_4[snk_h_held_index114_6];
+    snakehead::Int item_2{};
+    SNK_REQUIRE(snk_h_held_object114_4.item(snk_h_held_index114_6, item_2), 114);
     i = 1;
-    snk_h_held_object114_4.set(snk_h_held_index114_6, old_4 + i);
+    snk_h_held_object114_4.set(snk_h_held_index114_6, item_2 + i);
     // L115: d[i] = (i := 2)
     i = 2;
     snakehead::Int snk_h_held_value115_12 = i;

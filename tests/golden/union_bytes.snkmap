@@ -13,32 +13,32 @@ f 36 52 22 put
 68 3 def show(x: bytes | None) -> str:
 73 4 if x is None:
 74 5 return "none"
-78 6 return f"{x!r} {len(x)} {x[0]}"
-f 69 80 3 show
-83 9 def many(x: bytes | str | int | None) -> str:
-91 10 if isinstance(x, bytes):
-93 11 return "b" + x.decode()
-100 12 if isinstance(x, str):
-101 13 return "s" + x
-103 14 return str(x)
-f 85 104 9 many
-107 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
-119 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
-123 29 v = d.get(b"a")
-125 30 if v is not None:
-126 31 print(v[0], len(v))
-131 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
-149 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
-191 34 h = H()
-195 35 print(h.data, h.buf)
-198 36 h.put(b"xy")
-201 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
-206 38 xs: list[bytes | None] = [b"1", None, b""]
-210 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
-227 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
-230 41 w = e.get(1)
-232 42 if w is not None:
-233 43 w.append(33)
-237 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
-f 108 242 1 <module>
-245 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+79 6 return f"{x!r} {len(x)} {x[0]}"
+f 69 89 3 show
+92 9 def many(x: bytes | str | int | None) -> str:
+100 10 if isinstance(x, bytes):
+102 11 return "b" + x.decode()
+109 12 if isinstance(x, str):
+110 13 return "s" + x
+112 14 return str(x)
+f 94 113 9 many
+116 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+128 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
+132 29 v = d.get(b"a")
+134 30 if v is not None:
+136 31 print(v[0], len(v))
+145 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
+163 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
+205 34 h = H()
+209 35 print(h.data, h.buf)
+212 36 h.put(b"xy")
+215 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
+220 38 xs: list[bytes | None] = [b"1", None, b""]
+224 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
+241 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
+244 41 w = e.get(1)
+246 42 if w is not None:
+247 43 w.append(33)
+251 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
+f 117 256 1 <module>
+259 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}

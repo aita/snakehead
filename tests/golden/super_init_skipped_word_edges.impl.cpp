@@ -1456,7 +1456,11 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             }
         }
     }
-    return {snakehead::len(names), names[0], names[-1]};
+    // L537: return (len(names), names[0], names[-1])
+    snakehead::Int tmp_6 = snakehead::len(names);
+    snakehead::str item_1{};
+    SNK_REQUIRE(names.item(0, item_1), 537);
+    return {tmp_6, item_1, names[-1]};
 }
 
 // L540: def main() -> None:

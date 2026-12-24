@@ -25,14 +25,19 @@ SNK_SMALL snakehead::str grade(snakehead::Int score)
     static constexpr snakehead::Function fn_{"grade", "std_bisect.py", 7};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::Int i = ::snk::bisect::bisect<snakehead::Int>(snakehead::list<snakehead::Int>{60, 70, 80, 90},
                                                              score, 0, std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<0>(snk_roots_, i);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    return snakehead::str("FDCBA")[i];
+    // L10: return "FDCBA"[i]
+    snakehead::str item_1{};
+    SNK_REQUIRE(snakehead::str("FDCBA").item(i, item_1), 10);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    return item_1;
 }
 
 // L13: def main() -> None:

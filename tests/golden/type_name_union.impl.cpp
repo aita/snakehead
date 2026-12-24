@@ -262,7 +262,10 @@ snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
     while (true) {
-        std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_66_15 = xs[n];
+        // L66: type(xs[n]).__name__ == "int" and n + 1 < len(xs):
+        std::variant<snakehead::Int, snakehead::str> item_1{};
+        SNK_REQUIRE(xs.item(n, item_1), 66);
+        std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_66_15 = item_1;
         snakehead::str snk_h_part_type_name_66_15;
         if (snk_h_part_typed_66_15.index() == 0) {
             snk_h_part_type_name_66_15 = "int";

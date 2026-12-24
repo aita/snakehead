@@ -212,7 +212,10 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
                 }
                 if (resolved.contains(newpath)) {
                     snakehead::shadow::root<10>(snk_roots_, newpath);
-                    snakehead::shadow::root<6>(snk_roots_, path = resolved[newpath]);
+                    // L248: path = resolved[newpath]
+                    snakehead::str item_1{};
+                    SNK_REQUIRE(resolved.item(newpath, item_1), 248);
+                    snakehead::shadow::root<6>(snk_roots_, path = item_1);
                     continuing = true;
                     return;
                 } else {

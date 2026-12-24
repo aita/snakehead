@@ -568,7 +568,10 @@ void snk_h_top()
     snakehead::print(snk_h_print_text0_49_0, snk_h_print_text1_49_0, snk_h_print_text2_49_0);
     snakehead::shadow::safe_point();
     // L54: print(jobs[0], len(jobs))
-    Job* snk_h_print_arg0_54_0 = ::snk::std_heapq_objects::jobs[0];
+    // L54: print(jobs[0], len(jobs))
+    Job* item_1 = nullptr;
+    SNK_REQUIRE(::snk::std_heapq_objects::jobs.item(0, item_1), 54);
+    Job* snk_h_print_arg0_54_0 = item_1;
     std::int64_t snk_h_print_arg1_54_0 = snakehead::len(::snk::std_heapq_objects::jobs).value();
     snakehead::str snk_h_print_text0_54_0 = snk_h_print_arg0_54_0->str_();
     SNK_CHECK(54);

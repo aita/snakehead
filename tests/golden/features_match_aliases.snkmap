@@ -47,49 +47,49 @@ f 109 175 60 shape
 209 86 return "?"
 f 179 211 74 seq
 214 89 def mapping(d: dict[str, int]) -> str:
-223 91 case {"kind": 1, **rest}:
-243 92 return "kind1 " + str(len(rest))
-244 93 case {"kind": k}:
-246 94 return "kind " + str(k)
-248 96 return "none"
-f 215 250 89 mapping
-253 99 def pair(v: Pair) -> str:
-258 100 match v:
-262 101 case (0, 0):
-263 102 return "origin"
-267 103 case (x, 0):
-269 104 return "x-axis " + str(x)
-273 105 case (0, y):
-275 106 return "y-axis " + str(y)
-277 107 case (x, y):
-279 108 return "point " + str(x) + "," + str(y)
-f 254 283 99 pair
-286 111 def mode(m: Mode) -> int:
-291 113 case "fast":
-292 114 return 1
-293 115 case "slow":
-294 116 return 0
-296 118 return -1
-f 287 298 111 mode
-301 121 def main() -> None:
-323 122 print([classify(n) for n in [0, 1, 2, 7, -3]])
-343 123 print([color(c) for c in Color])
-364 124 print(shape(Circle(Point(0, 0), 5)), shape(Circle(Point(2, 3), 1)))
-381 125 print(shape(Rect(4, 4)), shape(Rect(2, 5)))
-398 126 print(seq([]), seq([7]), seq([1, 2, 3]), seq([1, 2]))
-421 127 print(mapping({"kind": 1, "a": 2}), mapping({"kind": 5}), mapping({}))
-443 128 print(pair((0, 0)), pair((4, 0)), pair((0, 9)), pair((3, 7)))
-467 129 print(mode("fast"), mode("slow"))
-473 131 match (1, "a"):
-476 132 case (1, letter):
-478 133 print("tuple", letter)
-481 135 print("other")
-485 137 v: int | str = 5
-488 139 case int() as n:
-493 140 print("int", n + 1)
-496 141 case str() as s:
-500 142 print("str", s.upper())
-505 144 print(LIMIT)
-f 302 507 121 main
-510 147 main()
-f 511 518 1 <module>
+224 91 case {"kind": 1, **rest}:
+252 92 return "kind1 " + str(len(rest))
+253 93 case {"kind": k}:
+258 94 return "kind " + str(k)
+260 96 return "none"
+f 215 262 89 mapping
+265 99 def pair(v: Pair) -> str:
+270 100 match v:
+274 101 case (0, 0):
+275 102 return "origin"
+279 103 case (x, 0):
+281 104 return "x-axis " + str(x)
+285 105 case (0, y):
+287 106 return "y-axis " + str(y)
+289 107 case (x, y):
+291 108 return "point " + str(x) + "," + str(y)
+f 266 295 99 pair
+298 111 def mode(m: Mode) -> int:
+303 113 case "fast":
+304 114 return 1
+305 115 case "slow":
+306 116 return 0
+308 118 return -1
+f 299 310 111 mode
+313 121 def main() -> None:
+335 122 print([classify(n) for n in [0, 1, 2, 7, -3]])
+355 123 print([color(c) for c in Color])
+376 124 print(shape(Circle(Point(0, 0), 5)), shape(Circle(Point(2, 3), 1)))
+393 125 print(shape(Rect(4, 4)), shape(Rect(2, 5)))
+410 126 print(seq([]), seq([7]), seq([1, 2, 3]), seq([1, 2]))
+433 127 print(mapping({"kind": 1, "a": 2}), mapping({"kind": 5}), mapping({}))
+455 128 print(pair((0, 0)), pair((4, 0)), pair((0, 9)), pair((3, 7)))
+479 129 print(mode("fast"), mode("slow"))
+485 131 match (1, "a"):
+488 132 case (1, letter):
+490 133 print("tuple", letter)
+493 135 print("other")
+497 137 v: int | str = 5
+500 139 case int() as n:
+505 140 print("int", n + 1)
+508 141 case str() as s:
+512 142 print("str", s.upper())
+517 144 print(LIMIT)
+f 314 519 121 main
+522 147 main()
+f 523 530 1 <module>

@@ -4,17 +4,20 @@ file fault_continuation_line.cppm fault_continuation_line.py
 file fault_continuation_line.impl.cpp fault_continuation_line.py
 0 25 main()
 18 6 def pick(xs: list[int], i: int) -> int:
-23 7 return (xs[0] +
-24 8 xs[1] +
-25 9 xs[i])
-f 19 26 6 pick
-29 12 def main() -> None:
-34 13 xs = [1, 2, 3]
-35 14 a = 1
-36 15 b = 2
-39 16 print("start",
-40 17 xs[2],
-41 18 a // b)
-45 19 print(pick(xs,
-50 21 print(pick(xs, 7))
-f 30 55 12 main
+26 7 return (xs[0] +
+28 8 xs[1] +
+30 9 xs[i])
+32 7 return (xs[0] +
+33 8 xs[1] +
+34 9 xs[i])
+f 19 35 6 pick
+38 12 def main() -> None:
+43 13 xs = [1, 2, 3]
+44 14 a = 1
+45 15 b = 2
+48 16 print("start",
+49 17 xs[2],
+50 18 a // b)
+54 19 print(pick(xs,
+59 21 print(pick(xs, 7))
+f 39 64 12 main

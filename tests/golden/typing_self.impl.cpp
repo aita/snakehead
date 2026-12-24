@@ -456,7 +456,13 @@ bool File_lines::body_1(snakehead::str& out)
             return false;
         }
         // L96: yield inner.log[-1]
-        out = inner->log[-1];
+        item_1 = snakehead::str{};
+        if (!inner->log.item(-1, item_1)) {
+            snakehead::tb_here(&fn_, 96);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -567,6 +573,7 @@ void File_lines::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->inner);
     snakehead::trace(t, this->file_1);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

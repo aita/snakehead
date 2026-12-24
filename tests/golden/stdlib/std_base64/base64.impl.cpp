@@ -227,19 +227,49 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
             snakehead::shadow::root<5>(snk_roots_, i_range_1);
-            std::int64_t c = snakehead::lshift64(s.unchecked(i_big_1.value()).value(),
-                                                 32) | snakehead::lshift64(s[i_big_1.value() + 1].value(), 24) | snakehead::lshift64(s[i_big_1.value() + 2].value(), 16) | snakehead::lshift64(s[i_big_1.value() + 3].value(), 8) | s[i_big_1.value() + 4].value();
+            // L81: c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
+            std::int64_t tmp_1 = snakehead::lshift64(s.unchecked(i_big_1.value()).value(), 32);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(s.item(i_big_1.value() + 1, item_1), 81);
+            std::int64_t tmp_2 = tmp_1 | snakehead::lshift64(item_1.value(), 24);
+            snakehead::Int item_2{};
+            SNK_REQUIRE(s.item(i_big_1.value() + 2, item_2), 81);
+            std::int64_t tmp_3 = tmp_2 | snakehead::lshift64(item_2.value(), 16);
+            snakehead::Int item_3{};
+            SNK_REQUIRE(s.item(i_big_1.value() + 3, item_3), 81);
+            std::int64_t tmp_4 = tmp_3 | snakehead::lshift64(item_3.value(), 8);
+            snakehead::Int item_4{};
+            SNK_REQUIRE(s.item(i_big_1.value() + 4, item_4), 81);
+            std::int64_t c = tmp_4 | item_4.value();
             for (std::int64_t shift = 35; shift > -1; shift += -5) {
-                encoded.append(alphabet[snakehead::rshift64(c, shift) & 31]);
+                // L83: encoded.append(alphabet[(c >> shift) & 31])
+                snakehead::Int item_5{};
+                SNK_REQUIRE(alphabet.item(snakehead::rshift64(c, shift) & 31, item_5), 83);
+                encoded.append(item_5);
                 SNK_CHECK(83);
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i += 5) {
-            std::int64_t c = snakehead::lshift64(s.unchecked(i).value(),
-                                                 32) | snakehead::lshift64(s[i + 1].value(), 24) | snakehead::lshift64(s[i + 2].value(), 16) | snakehead::lshift64(s[i + 3].value(), 8) | s[i + 4].value();
+            // L81: c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
+            std::int64_t tmp_5 = snakehead::lshift64(s.unchecked(i).value(), 32);
+            snakehead::Int item_6{};
+            SNK_REQUIRE(s.item(i + 1, item_6), 81);
+            std::int64_t tmp_6 = tmp_5 | snakehead::lshift64(item_6.value(), 24);
+            snakehead::Int item_7{};
+            SNK_REQUIRE(s.item(i + 2, item_7), 81);
+            std::int64_t tmp_7 = tmp_6 | snakehead::lshift64(item_7.value(), 16);
+            snakehead::Int item_8{};
+            SNK_REQUIRE(s.item(i + 3, item_8), 81);
+            std::int64_t tmp_8 = tmp_7 | snakehead::lshift64(item_8.value(), 8);
+            snakehead::Int item_9{};
+            SNK_REQUIRE(s.item(i + 4, item_9), 81);
+            std::int64_t c = tmp_8 | item_9.value();
             for (std::int64_t shift = 35; shift > -1; shift += -5) {
-                encoded.append(alphabet[snakehead::rshift64(c, shift) & 31]);
+                // L83: encoded.append(alphabet[(c >> shift) & 31])
+                snakehead::Int item_10{};
+                SNK_REQUIRE(alphabet.item(snakehead::rshift64(c, shift) & 31, item_10), 83);
+                encoded.append(item_10);
                 SNK_CHECK(83);
             }
         }
@@ -269,11 +299,11 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
         for (; i_range_2.next(i_big_2); ) {
             snakehead::shadow::root<10>(snk_roots_, i_big_2);
             snakehead::shadow::root<9>(snk_roots_, i_range_2);
-            encoded.set(i_big_2, 61);
+            SNK_REQUIRE(encoded.put(i_big_2, 61), 87);
         }
     } else {
         for (std::int64_t i = i_a_2; i < i_b_2; i++) {
-            encoded.set(i, 61);
+            SNK_REQUIRE(encoded.put(i, 61), 87);
         }
     }
     return snakehead::bytes::of_view(encoded);
@@ -296,7 +326,10 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
     snakehead::shadow::root<3>(snk_roots_, rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 32; i++) {
-        rev.set_unchecked(alphabet[i].value(), snakehead::small(i));
+        // L94: rev[alphabet[i]] = i
+        snakehead::Int item_1{};
+        SNK_REQUIRE(alphabet.item(i, item_1), 94);
+        rev.set_unchecked(item_1.value(), snakehead::small(i));
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (snakehead::mod64(snakehead::len(s).value(), 8) != 0) {
@@ -660,38 +693,88 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
-            std::int64_t word = snakehead::lshift64(b.unchecked(i_big_1.value()).value(),
-                                                    24) | snakehead::lshift64(b[i_big_1.value() + 1].value(), 16) | snakehead::lshift64(b[i_big_1.value() + 2].value(), 8) | b[i_big_1.value() + 3].value();
-            out_.append(::snk::base64::_b85alphabet[snakehead::floordiv64(word, 52200625)]);
+            // L183: word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
+            std::int64_t tmp_1 = snakehead::lshift64(b.unchecked(i_big_1.value()).value(), 24);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(b.item(i_big_1.value() + 1, item_1), 183);
+            std::int64_t tmp_2 = tmp_1 | snakehead::lshift64(item_1.value(), 16);
+            snakehead::Int item_2{};
+            SNK_REQUIRE(b.item(i_big_1.value() + 2, item_2), 183);
+            std::int64_t tmp_3 = tmp_2 | snakehead::lshift64(item_2.value(), 8);
+            snakehead::Int item_3{};
+            SNK_REQUIRE(b.item(i_big_1.value() + 3, item_3), 183);
+            std::int64_t word = tmp_3 | item_3.value();
+            // L184: out.append(_b85alphabet[word // 52200625])
+            snakehead::Int item_4{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::floordiv64(word, 52200625), item_4),
+                        184);
+            out_.append(item_4);
             SNK_CHECK(184);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 614125),
-                                                                     85)]);
+            // L185: out.append(_b85alphabet[word // 614125 % 85])
+            snakehead::Int item_5{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 614125), 85), item_5),
+                        185);
+            out_.append(item_5);
             SNK_CHECK(185);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 7225),
-                                                                     85)]);
+            // L186: out.append(_b85alphabet[word // 7225 % 85])
+            snakehead::Int item_6{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 7225), 85), item_6),
+                        186);
+            out_.append(item_6);
             SNK_CHECK(186);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 85),
-                                                                     85)]);
+            // L187: out.append(_b85alphabet[word // 85 % 85])
+            snakehead::Int item_7{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 85), 85), item_7),
+                        187);
+            out_.append(item_7);
             SNK_CHECK(187);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(word, 85)]);
+            // L188: out.append(_b85alphabet[word % 85])
+            snakehead::Int item_8{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(word, 85), item_8), 188);
+            out_.append(item_8);
             SNK_CHECK(188);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i += 4) {
-            std::int64_t word = snakehead::lshift64(b.unchecked(i).value(),
-                                                    24) | snakehead::lshift64(b[i + 1].value(), 16) | snakehead::lshift64(b[i + 2].value(), 8) | b[i + 3].value();
-            out_.append(::snk::base64::_b85alphabet[snakehead::floordiv64(word, 52200625)]);
+            // L183: word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
+            std::int64_t tmp_4 = snakehead::lshift64(b.unchecked(i).value(), 24);
+            snakehead::Int item_9{};
+            SNK_REQUIRE(b.item(i + 1, item_9), 183);
+            std::int64_t tmp_5 = tmp_4 | snakehead::lshift64(item_9.value(), 16);
+            snakehead::Int item_10{};
+            SNK_REQUIRE(b.item(i + 2, item_10), 183);
+            std::int64_t tmp_6 = tmp_5 | snakehead::lshift64(item_10.value(), 8);
+            snakehead::Int item_11{};
+            SNK_REQUIRE(b.item(i + 3, item_11), 183);
+            std::int64_t word = tmp_6 | item_11.value();
+            // L184: out.append(_b85alphabet[word // 52200625])
+            snakehead::Int item_12{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::floordiv64(word, 52200625), item_12),
+                        184);
+            out_.append(item_12);
             SNK_CHECK(184);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 614125),
-                                                                     85)]);
+            // L185: out.append(_b85alphabet[word // 614125 % 85])
+            snakehead::Int item_13{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 614125), 85), item_13),
+                        185);
+            out_.append(item_13);
             SNK_CHECK(185);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 7225),
-                                                                     85)]);
+            // L186: out.append(_b85alphabet[word // 7225 % 85])
+            snakehead::Int item_14{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 7225), 85), item_14),
+                        186);
+            out_.append(item_14);
             SNK_CHECK(186);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(snakehead::floordiv64(word, 85),
-                                                                     85)]);
+            // L187: out.append(_b85alphabet[word // 85 % 85])
+            snakehead::Int item_15{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(snakehead::floordiv64(word, 85), 85), item_15),
+                        187);
+            out_.append(item_15);
             SNK_CHECK(187);
-            out_.append(::snk::base64::_b85alphabet[snakehead::mod64(word, 85)]);
+            // L188: out.append(_b85alphabet[word % 85])
+            snakehead::Int item_16{};
+            SNK_REQUIRE(::snk::base64::_b85alphabet.item(snakehead::mod64(word, 85), item_16), 188);
+            out_.append(item_16);
             SNK_CHECK(188);
         }
     }
@@ -719,7 +802,10 @@ snakehead::bytes b85decode(snakehead::bytes b)
     snakehead::shadow::root<1>(snk_roots_, rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 85; i++) {
-        rev.set_unchecked(::snk::base64::_b85alphabet[i].value(), snakehead::small(i));
+        // L199: rev[_b85alphabet[i]] = i
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::base64::_b85alphabet.item(i, item_1), 199);
+        rev.set_unchecked(item_1.value(), snakehead::small(i));
     }
     std::int64_t padding = snakehead::mod64(-snakehead::len(b).value(), 5);
     snakehead::shadow::root<0>(snk_roots_, b = b + snakehead::bytes_literal<"~">() * padding);
@@ -786,7 +872,10 @@ snakehead::bytes b85decode(snakehead::bytes b)
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     snakehead::shadow::root<10>(snk_roots_, k_range_1);
-                    snakehead::Int v = rev.unchecked(b[k_big_1].value());
+                    // L206: v = rev[b[k]]
+                    snakehead::Int item_2{};
+                    SNK_REQUIRE(b.item(k_big_1, item_2), 206);
+                    snakehead::Int v = rev.unchecked(item_2.value());
                     snakehead::shadow::root<12>(snk_roots_, v);
                     if (v < 0) {
                         // L208: raise ValueError(f"bad base85 character at position {k}")
@@ -813,7 +902,10 @@ snakehead::bytes b85decode(snakehead::bytes b)
             snakehead::replace(acc, snakehead::Int(0));
             snakehead::shadow::root<3>(snk_roots_, acc);
             for (std::int64_t k = i; k < i + 5; k++) {
-                snakehead::Int v = rev.unchecked(b[k].value());
+                // L206: v = rev[b[k]]
+                snakehead::Int item_3{};
+                SNK_REQUIRE(b.item(k, item_3), 206);
+                snakehead::Int v = rev.unchecked(item_3.value());
                 snakehead::shadow::root<12>(snk_roots_, v);
                 if (v < 0) {
                     // L208: raise ValueError(f"bad base85 character at position {k}")

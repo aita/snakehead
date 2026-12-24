@@ -146,7 +146,10 @@ SNK_SMALL snakehead::str lookup(snakehead::dict<std::variant<snakehead::Int, sna
     static constexpr snakehead::Function fn_{"lookup", "features_generics_unions.py", 80};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return d[k];
+    // L81: return d[k]
+    snakehead::str item_1{};
+    SNK_REQUIRE(d.item(k, item_1), 81);
+    return item_1;
 }
 
 // L84: def main() -> None:

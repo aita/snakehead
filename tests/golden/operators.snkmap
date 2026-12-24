@@ -40,10 +40,10 @@ f 101 115 17 flags
 299 45 print(lengths, pairs, names, grid, halves)
 309 46 squares_of = {w: len(w) for w in words if w != "fig"}
 322 47 initials = {w[0] for w in words}
-333 48 nested = {k: [v * i for i in range(3)] for k, v in ages.items()}
-357 49 mods = {x % 3 for x in range(10)}
-366 50 print(squares_of, sorted(initials), nested, len(mods))
-374 51 assert len(words) == 3, "three words"
-380 52 assert x > 0
-385 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
-f 119 390 21 main
+336 48 nested = {k: [v * i for i in range(3)] for k, v in ages.items()}
+361 49 mods = {x % 3 for x in range(10)}
+370 50 print(squares_of, sorted(initials), nested, len(mods))
+378 51 assert len(words) == 3, "three words"
+384 52 assert x > 0
+389 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
+f 119 394 21 main

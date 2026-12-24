@@ -4810,7 +4810,6 @@ snakehead::bytes BufferedReader::_piece(snakehead::Int n)
                 //            self._took(len(more))
                 //            return more
                 snakehead::Int mod_1{};
-                snakehead::shadow::root<3>(snk_roots_, mod_1);
                 SNK_REQUIRE(snakehead::mod(snakehead::load(_size), n, mod_1), 1033);
                 snakehead::shadow::root<3>(snk_roots_, mod_1);
                 if (mod_1 != 0) {
@@ -5304,7 +5303,6 @@ snakehead::bytes BufferedRandom::_some(snakehead::Int n, snakehead::Int unit)
             FileIO* self_1 = snakehead::load(raw);
             snakehead::shadow::root<6>(snk_roots_, self_1);
             snakehead::Int floordiv_1{};
-            snakehead::shadow::root<7>(snk_roots_, floordiv_1);
             SNK_REQUIRE(snakehead::own::floordiv<1>(n - have, unit, floordiv_1), 1274);
             snakehead::shadow::root<7>(snk_roots_, floordiv_1);
             snakehead::shadow::root<5>(snk_roots_,
@@ -7062,7 +7060,21 @@ snakehead::Int TextIOWrapper::_bytes_read()
             low = middle + 1;
         }
     }
-    if (snakehead::load(_translate) && raw[low - 1] == 13 && snakehead::small(low) < snakehead::len(raw) && raw.unchecked(low) == 10) {
+    // L2190: if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+    //            low += 1
+    bool and_1 = snakehead::load(_translate);
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(raw.item(low - 1, item_1), 2190);
+        and_1 = item_1 == 13;
+    }
+    if (and_1) {
+        and_1 = snakehead::small(low) < snakehead::len(raw);
+    }
+    if (and_1) {
+        and_1 = raw.unchecked(low) == 10;
+    }
+    if (and_1) {
         low += 1;
     }
     return snakehead::small(low);
@@ -7498,7 +7510,10 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("newlines: the text has line ends of several kinds, which str | None cannot hold here"))),
                   1788);
     }
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, found[0]};
+    // L1789: return found[0]
+    snakehead::str item_1{};
+    SNK_REQUIRE(found.item(0, item_1), 1789);
+    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_1};
 }
 
 // L1792: def _check_newline(newline: str | None) -> None:

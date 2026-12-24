@@ -638,8 +638,9 @@ void main()
     snakehead::shadow::root<40>(snk_roots_, snk_u);
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_1 = names[-1];
-    snakehead::print(snk_u, snk_u_1);
+    snakehead::str item_1{};
+    SNK_REQUIRE(names.item(-1, item_1), 87);
+    snakehead::print(snk_u, item_1);
     snakehead::shadow::root<40>(snk_roots_, snk_u);
     snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::safe_point();

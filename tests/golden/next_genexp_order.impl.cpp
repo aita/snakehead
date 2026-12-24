@@ -120,7 +120,14 @@ bool fail_gen::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::root<1>(snk_roots_, out = fail_list_1[n]);
+        item_1 = snakehead::Int{};
+        if (!fail_list_1.item(n, item_1)) {
+            snakehead::tb_here(&fn_, 41);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = item_1);
         state = 1;
         return true;
     case 1:;
@@ -164,6 +171,7 @@ void fail_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->fail_list_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType fail_gen::gc_type{sizeof(fail_gen), &snakehead::trace_object<fail_gen>,

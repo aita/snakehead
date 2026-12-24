@@ -297,9 +297,12 @@ void main()
     SNK_CHECK(113);
     snakehead::print(snk_u, snk_u_1, snk_u_2, area_1);
     snakehead::shadow::safe_point();
-    Shape* first = scene->all[0];
-    snakehead::shadow::root<9>(snk_roots_, first);
+    // L114: first: Shape = scene.all[0]
+    Shape* item_1 = nullptr;
+    SNK_REQUIRE(scene->all.item(0, item_1), 114);
     snakehead::shadow::unroot<7>(snk_roots_);
+    Shape* first = item_1;
+    snakehead::shadow::root<9>(snk_roots_, first);
     // L115: print(label(first), describe(first))
     snakehead::str label_3 = ::snk::protocols::label<Shape*>(first);
     snakehead::shadow::root<10>(snk_roots_, label_3);

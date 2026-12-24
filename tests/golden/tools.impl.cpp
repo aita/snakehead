@@ -92,7 +92,10 @@ SNK_SMALL snakehead::Int lookup(snakehead::str key)
     SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> table = snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1},
                                                                                                             {"two", 2}};
-    return table[key];
+    // L28: return table[key]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(table.item(key, item_1), 28);
+    return item_1;
 }
 
 }  // namespace snk::tools

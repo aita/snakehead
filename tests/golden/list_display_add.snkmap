@@ -30,10 +30,10 @@ f 111 119 21 g
 197 42 h.xs = [B("q")] + h.xs
 201 43 d: dict[str, list[A | B]] = {"k": []}
 206 44 d["k"] += [B("v")]
-213 45 zs: list[tuple[str, int | None]] = []
-217 46 zs += [("a", None)]
-222 47 zs = zs + [("b", 1)]
-226 48 fl: list[float] = [1.5] + [2.5]
-228 49 print(h.xs, d, zs, fl)
-f 123 231 1 <module>
-234 25 xs: list[A | B] = [A(0)]
+215 45 zs: list[tuple[str, int | None]] = []
+219 46 zs += [("a", None)]
+224 47 zs = zs + [("b", 1)]
+228 48 fl: list[float] = [1.5] + [2.5]
+230 49 print(h.xs, d, zs, fl)
+f 123 233 1 <module>
+236 25 xs: list[A | B] = [A(0)]

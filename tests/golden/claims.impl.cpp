@@ -171,14 +171,20 @@ snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
         snakehead::Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             SNK_SAFEPOINT(67);
-            s = snakehead::max_of<snakehead::Int>(s, xs[i_big_1]);
+            // L68: s = max(s, xs[i])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i_big_1, item_1), 68);
+            s = snakehead::max_of<snakehead::Int>(s, item_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
             SNK_SAFEPOINT(67);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                s = snakehead::max_of<snakehead::Int>(s, xs[i]);
+                // L68: s = max(s, xs[i])
+                snakehead::Int item_2{};
+                SNK_REQUIRE(xs.item(i, item_2), 68);
+                s = snakehead::max_of<snakehead::Int>(s, item_2);
             }
         }
     }
@@ -218,7 +224,15 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
     std::int64_t found = 0;
     for (snakehead::str k : keys) {
         SNK_SAFEPOINT(82);
-        if (d.contains(k) && d[k] > 0) {
+        // L83: if k in d and d[k] > 0:
+        //          found += 1
+        bool and_1 = d.contains(k);
+        if (and_1) {
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 83);
+            and_1 = item_1 > 0;
+        }
+        if (and_1) {
             found += 1;
         }
     }
@@ -244,7 +258,12 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
         SNK_SAFEPOINT(92);
         snakehead::try_(
             [&] {
-                snakehead::shadow::root<2>(snk_roots_, found = snakehead::own::add<1>(found, d[k]));
+                SNK_FRAME(void);
+                // L94: found += d[k]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(d.item(k, item_1), 94);
+                snakehead::shadow::root<2>(snk_roots_,
+                                           found = snakehead::own::add<1>(found, item_1));
             },
             snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             })));

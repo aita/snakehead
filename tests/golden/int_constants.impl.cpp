@@ -466,14 +466,20 @@ SNK_SMALL snakehead::list<bool> cmps(snakehead::Int n, snakehead::list<snakehead
     static constexpr snakehead::Function fn_{"cmps", "int_constants.py", 107};
     SNK_FRAME(snakehead::list<bool>);
     SNK_ENTER();
+    // L108: return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2), n != MID, xs[0] == TOP]
     SNK_ROOTS(depth_.context(), decltype(n), decltype(xs), decltype(d));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, d);
-    return snakehead::list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP,
-                                 xs.contains(snakehead::int_constant<TOP>()),
-                                 d.contains(snakehead::int_constant<TOP>()), n == 1 || n == 2,
-                                 n != MID, xs[0] == TOP};
+    bool tmp_1 = xs.contains(snakehead::int_constant<TOP>());
+    snakehead::shadow::safe_point();
+    bool tmp_2 = d.contains(snakehead::int_constant<TOP>());
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 108);
+    return snakehead::list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP, tmp_1, tmp_2,
+                                 n == 1 || n == 2, n != MID, item_1 == TOP};
 }
 
 // L111: def getters(d: dict[int, int]) -> int:
@@ -514,9 +520,9 @@ SNK_SMALL bool held(C* c, snakehead::list<snakehead::Int> xs)
     SNK_ENTER_LEAF();
     c->n = snakehead::stored<snakehead::Int>(c,
                                              snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    xs.set(0,
-           ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-    xs.set(1, snakehead::int_constant<std::int64_t{-4611686018427387905}>());
+    SNK_REQUIRE(xs.put(0, ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
+                122);
+    SNK_REQUIRE(xs.put(1, snakehead::int_constant<std::int64_t{-4611686018427387905}>()), 123);
     return c->n < TOP || xs.unchecked(1) < LOW;
 }
 

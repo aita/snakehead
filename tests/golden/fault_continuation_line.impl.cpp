@@ -20,9 +20,18 @@ SNK_SMALL snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int
     static constexpr snakehead::Function fn_{"pick", "fault_continuation_line.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return snakehead::own::add<1>(xs[0] +
-            xs[1],
-            snakehead::line_arg(xs[i]));
+    // L7: return (xs[0] +
+    //             xs[1] +
+    //             xs[i])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 7);
+    snakehead::Int item_2{};
+    SNK_REQUIRE(xs.item(1, item_2), 8);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(xs.item(i, item_3), 9);
+    return snakehead::own::add<1>(item_1 +
+            item_2,
+            snakehead::line_arg(item_3));
 }
 
 // L12: def main() -> None:

@@ -89,6 +89,16 @@ SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
         fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
     return static_cast<std::uint8_t>(v.value());
 }
+// ... false with the ValueError pending
+SNAKEHEAD_INLINE bool byte_fits(Int v, std::uint8_t& byte)
+{
+    if (!is_byte(v)) [[unlikely]] {
+        raise_kind(FaultKind::ValueError, "byte must be in range(0, 256)");
+        return false;
+    }
+    byte = static_cast<std::uint8_t>(v.value());
+    return true;
+}
 
 
 // A fault found by an out-of-line part (a decoding error, an int in a list that is no byte):
@@ -342,6 +352,22 @@ public:
             fault(FaultKind::IndexError, "index out of range");
         return unchecked(i);
     }
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
+    {
+        const std::int64_t n = size().value();
+        std::int64_t i;
+        if (!detail::index_fits(index, i)) [[unlikely]]
+            return false;
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            raise_kind(FaultKind::IndexError, "index out of range");
+            return false;
+        }
+        out = unchecked(i);
+        return true;
+    }
     inline Int unchecked(std::int64_t i) const { return o_->data()[i]; }
 
     // for x in b: each byte as an int
@@ -499,6 +525,48 @@ public:
         fault(FaultKind::IndexError, "bytearray index out of range");
     }
     inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's, and put() below)
+    {
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
+        {
+            const Locked hold(o_);
+            const std::int64_t i = position(given);
+            if (i >= 0) [[likely]] {
+                out = o_->items[static_cast<std::size_t>(i)];
+                return true;
+            }
+        }
+        raise_kind(FaultKind::IndexError, "bytearray index out of range");
+        return false;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool put(I index, Int value) const
+    {
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
+        bool in_range = false;
+        {
+            const Locked hold(o_);
+            in_range = position(given) >= 0;
+        }
+        if (in_range) [[likely]] {
+            std::uint8_t b;
+            if (!detail::byte_fits(value, b)) [[unlikely]]
+                return false;
+            const LockedWrite hold(o_);
+            const std::int64_t i = position(given);
+            in_range = i >= 0;
+            if (in_range) [[likely]]
+                o_->items[static_cast<std::size_t>(i)] = b;
+        }
+        if (!in_range) [[unlikely]]
+            raise_kind(FaultKind::IndexError, "bytearray index out of range");
+        return in_range;
+    }
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {

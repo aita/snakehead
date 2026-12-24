@@ -53,7 +53,7 @@ f 161 167 49 __init__
 234 60 h = Holder()
 238 61 h.m @= b
 245 62 h.ms[1] @= h.m
-254 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
-f 184 263 54 main
-266 66 main()
-f 267 274 1 <module>
+257 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
+f 184 266 54 main
+269 66 main()
+f 270 277 1 <module>

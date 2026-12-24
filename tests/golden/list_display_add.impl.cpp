@@ -203,7 +203,9 @@ void snk_h_top()
                                                                                                                                  B*>>>{{"k", snakehead::list<std::variant<A, B*>>()}});
     snakehead::shadow::safe_point();
     // L44: d["k"] += [B("v")]
-    snakehead::list<std::variant<A, B*>> old_1 = ::snk::list_display_add::d["k"];
+    snakehead::list<std::variant<A, B*>> item_1 = snakehead::unfilled<snakehead::list<std::variant<A, B*>>>();
+    SNK_REQUIRE(::snk::list_display_add::d.item("k", item_1), 44);
+    snakehead::list<std::variant<A, B*>> old_1 = item_1;
     snakehead::shadow::root<5>(snk_roots_, old_1);
     snakehead::shadow::root<5>(snk_roots_, old_1 += snakehead::list<std::variant<A,
                                B*>>{std::variant<A, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "v")}});

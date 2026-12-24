@@ -90,40 +90,40 @@ f 24 29 27 __init__
 42 32 return "W"
 f 33 43 30 __repr__
 58 12 def grow() -> None:
-63 13 while not STOP[0]:
-66 14 TABLE.append(1)
-67 15 if len(TABLE) > 3000:
-68 16 del TABLE[8:]
-f 59 72 12 grow
-75 19 def start() -> None:
-81 20 if not STARTED:
-82 21 t = Thread(target=grow)
-90 22 STARTED.append(t)
-91 23 t.start()
-f 76 94 19 start
-97 35 def work(ws: list[W]) -> int:
-102 36 xs = TABLE
-103 37 bad = 0
-107 38 for i in range(200000):
-113 39 if i == 1000 and repr(ws) != "[W]":
-115 40 bad += 1
-119 41 xs[0] = i
-120 42 if xs[0] != i:
-121 43 bad += 1
-125 44 return bad
-f 98 126 35 work
-129 47 def main() -> None:
-134 48 w = W(1)
-140 49 print(work([w]))
-148 50 STOP[0] = True
-149 51 for t in STARTED:
-156 52 t.join()
-160 53 print(len(STARTED))
-f 130 162 47 main
-165 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
-172 7 TABLE: list[int] = [0] * 8
-175 8 STOP: list[bool] = [False]
-177 9 STARTED: list[Thread] = []
-180 56 main()
-f 166 182 1 <module>
-185 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+67 13 while not STOP[0]:
+75 14 TABLE.append(1)
+76 15 if len(TABLE) > 3000:
+77 16 del TABLE[8:]
+f 59 81 12 grow
+84 19 def start() -> None:
+90 20 if not STARTED:
+91 21 t = Thread(target=grow)
+99 22 STARTED.append(t)
+100 23 t.start()
+f 85 103 19 start
+106 35 def work(ws: list[W]) -> int:
+111 36 xs = TABLE
+112 37 bad = 0
+116 38 for i in range(200000):
+122 39 if i == 1000 and repr(ws) != "[W]":
+124 40 bad += 1
+128 41 xs[0] = i
+131 42 if xs[0] != i:
+134 43 bad += 1
+138 44 return bad
+f 107 139 35 work
+142 47 def main() -> None:
+147 48 w = W(1)
+153 49 print(work([w]))
+160 50 STOP[0] = True
+162 51 for t in STARTED:
+169 52 t.join()
+173 53 print(len(STARTED))
+f 143 175 47 main
+178 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+185 7 TABLE: list[int] = [0] * 8
+188 8 STOP: list[bool] = [False]
+190 9 STARTED: list[Thread] = []
+193 56 main()
+f 179 195 1 <module>
+198 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a

@@ -412,7 +412,10 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int i)
     static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 98};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return xs[i];
+    // L98: xs[i]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 98);
+    return item_1;
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer& t) const

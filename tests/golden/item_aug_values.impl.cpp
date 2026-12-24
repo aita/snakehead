@@ -87,7 +87,7 @@ void main()
     snakehead::shadow::safe_point();
     ll.set_unchecked(0, old_1);
     snakehead::shadow::unroot<7>(snk_roots_);
-    ll.set(1, snakehead::list<snakehead::Int>{7, 8});
+    SNK_REQUIRE(ll.put(1, snakehead::list<snakehead::Int>{7, 8}), 16);
     // L17: ll[0] *= 2
     snakehead::list<snakehead::Int> old_2 = ll.unchecked(0);
     snakehead::shadow::root<8>(snk_roots_, old_2);
@@ -107,14 +107,16 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                          1}};
     snakehead::shadow::root<10>(snk_roots_, d);
-    d.update("a", snakehead::aug_add{}, 41);
+    SNK_REQUIRE(d.update("a", snakehead::aug_add{}, 41), 22);
     snakehead::shadow::safe_point();
     d.set("b", 2);
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> runs = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"r",
                                                                                                                                               inner}};
     snakehead::shadow::root<11>(snk_roots_, runs);
     // L25: runs["r"] += [0]
-    snakehead::list<snakehead::Int> old_3 = runs["r"];
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(runs.item("r", item_2), 25);
+    snakehead::list<snakehead::Int> old_3 = item_2;
     snakehead::shadow::root<12>(snk_roots_, old_3);
     snakehead::shadow::root<12>(snk_roots_, old_3 += snakehead::list<snakehead::Int>{0});
     snakehead::shadow::safe_point();
@@ -124,10 +126,15 @@ void main()
     snakehead::dict<snakehead::str, snakehead::set<snakehead::str>> tags = snakehead::dict<snakehead::str, snakehead::set<snakehead::str>>{{"t",
                                                                                                                                             snakehead::set<snakehead::str>{"x"}}};
     snakehead::shadow::root<13>(snk_roots_, tags);
-    snakehead::set<snakehead::str> alias = tags["t"];
+    // L27: alias = tags["t"]
+    snakehead::set<snakehead::str> item_3 = snakehead::unfilled<snakehead::set<snakehead::str>>();
+    SNK_REQUIRE(tags.item("t", item_3), 27);
+    snakehead::set<snakehead::str> alias = item_3;
     snakehead::shadow::root<14>(snk_roots_, alias);
     // L28: tags["t"] |= {"y"}
-    snakehead::set<snakehead::str> old_4 = tags["t"];
+    snakehead::set<snakehead::str> item_4 = snakehead::unfilled<snakehead::set<snakehead::str>>();
+    SNK_REQUIRE(tags.item("t", item_4), 28);
+    snakehead::set<snakehead::str> old_4 = item_4;
     snakehead::shadow::root<15>(snk_roots_, old_4);
     snakehead::shadow::root<15>(snk_roots_, old_4 |= snakehead::set<snakehead::str>{"y"});
     snakehead::shadow::safe_point();
@@ -136,9 +143,12 @@ void main()
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<16>(snk_roots_, b);
+    SNK_REQUIRE(b.put(0, 65), 30);
     snakehead::shadow::safe_point();
-    b.set(0, 65);
-    b.set(1, b[1] + 1);
+    // L31: b[1] += 1
+    snakehead::Int item_5{};
+    SNK_REQUIRE(b.item(1, item_5), 31);
+    SNK_REQUIRE(b.put(1, item_5 + 1), 31);
     snakehead::list<snakehead::str> ss{"x"};
     snakehead::shadow::root<17>(snk_roots_, ss);
     ss.set_unchecked(0, ss.unchecked(0) + "y");
@@ -169,7 +179,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            xs.set(5, 1);
+            SNK_FRAME(void);
+            SNK_REQUIRE(xs.put(5, 1), 40);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print("IndexError", snakehead::exception_str(e));
@@ -179,7 +190,11 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            xs.set(-9, xs[-9] + 1);
+            SNK_FRAME(void);
+            // L44: xs[-9] += 1
+            snakehead::Int item_6{};
+            SNK_REQUIRE(xs.item(-9, item_6), 44);
+            SNK_REQUIRE(xs.put(-9, item_6 + 1), 44);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print("IndexError", snakehead::exception_str(e));
@@ -189,7 +204,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            d.update("zz", snakehead::aug_add{}, 1);
+            SNK_FRAME(void);
+            SNK_REQUIRE(d.update("zz", snakehead::aug_add{}, 1), 48);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -200,7 +216,11 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            b.set(2, b[2] + 300);
+            SNK_FRAME(void);
+            // L52: b[2] += 300
+            snakehead::Int item_8{};
+            SNK_REQUIRE(b.item(2, item_8), 52);
+            SNK_REQUIRE(b.put(2, item_8 + 300), 52);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));

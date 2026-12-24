@@ -1167,7 +1167,13 @@ void faulty::finally_1()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
     snakehead::print("faulty finally", snakehead::len(sink->payloads));
-    snakehead::print(sink->payloads[99]->name);
+    // L130: print(sink.payloads[99].name)
+    Payload* item_1 = nullptr;
+    if (!sink->payloads.item(99, item_1)) {
+        snakehead::tb_here(&fn_, 130);
+        return;
+    }
+    snakehead::print(item_1->name);
     snakehead::print("never");
 }
 

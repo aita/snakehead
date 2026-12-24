@@ -51,10 +51,14 @@ void main()
             snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
-    snakehead::print(snakehead::len(::snk::html::entities::html5),
-                     snakehead::len(::snk::html::entities::name2codepoint),
-                     ::snk::html::entities::codepoint2name[233],
-                     ::snk::html::entities::entitydefs["eacute"]);
+    // L20: print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
+    snakehead::Int snk_u = snakehead::len(::snk::html::entities::html5);
+    snakehead::Int snk_u_1 = snakehead::len(::snk::html::entities::name2codepoint);
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::html::entities::codepoint2name.item(233, item_1), 20);
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::html::entities::entitydefs.item("eacute", item_2), 20);
+    snakehead::print(snk_u, snk_u_1, item_1, item_2);
     snakehead::shadow::safe_point();
 }
 

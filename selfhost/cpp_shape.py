@@ -420,8 +420,6 @@ class Shape:
                 return self.call(x, c, [without_u64(y) for y in args], order)
             case ToFloat(y) if u64_unread(y) is not None:
                 return self.needs_pre(without_u64(y))  # rounded once
-            case Index(Expr(ty=TDict()) as d, Expr(ty=TInt()) as k) if u64_unread(k) is not None:
-                return self.seq([d, without_u64(k)])
             case _:
                 return self.effects.op_tested(x) or self.untested(x)
 

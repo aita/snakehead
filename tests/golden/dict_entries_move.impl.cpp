@@ -33,7 +33,7 @@ void churn(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int n)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            for (snakehead::Int k : d) {
+            for (snakehead::Int k : snakehead::raising(d)) {
                 snakehead::shadow::root<3>(snk_roots_, k);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(8);
@@ -46,6 +46,7 @@ void churn(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int n)
                 SNK_CHECK(12);
                 d.set(k + n, k);
             }
+            SNK_CHECK(8);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print(snakehead::exception_str(e));
@@ -80,7 +81,7 @@ void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int tim
                 auto&& snk_held_2 = d.items();
                 snakehead::shadow::root<2>(snk_roots_, snk_held_2);
                 snakehead::shadow::safe_point();
-                for (auto snk_held_1 : snk_held_2) {
+                for (auto snk_held_1 : snakehead::raising(snk_held_2)) {
                     snakehead::shadow::root<3>(snk_roots_, snk_held_1);
                     snakehead::shadow::safe_point();
                     auto& [k, v] = snk_held_1;
@@ -136,6 +137,7 @@ void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int tim
                     }
                 }
             }
+            SNK_CHECK(22);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print(n, snakehead::exception_str(e));
@@ -294,7 +296,7 @@ void snk_h_top()
             {
                 auto&& snk_held_4 = ::snk::dict_entries_move::one;
                 snakehead::shadow::root<9>(snk_roots_, snk_held_4);
-                for (snakehead::Int k_item_1 : snk_held_4) {
+                for (snakehead::Int k_item_1 : snakehead::raising(snk_held_4)) {
                     snakehead::shadow::root<10>(snk_roots_, k_item_1);
                     snakehead::shadow::safe_point();
                     ::snk::dict_entries_move::k = k_item_1;
@@ -311,6 +313,7 @@ void snk_h_top()
                                                       ::snk::dict_entries_move::b);
                 }
             }
+            SNK_CHECK(50);
         }
     }
     snakehead::print(::snk::dict_entries_move::one);

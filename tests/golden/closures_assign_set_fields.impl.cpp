@@ -94,12 +94,15 @@ void act_closure_0::operator()()
     h->s = snakehead::stored<snakehead::set<K*>>(h,
                                                  snakehead::set<K*>{k_1, k_2, k_3, k_4, k_5, k_6, k_7});
     // L27: G[0] ^= o
-    snakehead::set<K*> old_1 = ::snk::closures_assign_set_fields::G[0];
+    snakehead::set<K*> item_1 = snakehead::unfilled<snakehead::set<K*>>();
+    SNK_REQUIRE(::snk::closures_assign_set_fields::G.item(0, item_1), 27);
+    snakehead::set<K*> old_1 = item_1;
     SNK_ROOTS(depth_.context(), snakehead::set<K*>);
     snakehead::shadow::root<0>(snk_roots_, old_1);
     snakehead::shadow::root<0>(snk_roots_, old_1 ^= o);
+    SNK_REQUIRE(::snk::closures_assign_set_fields::G.put(0, old_1), 27);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::closures_assign_set_fields::G.set(0, old_1);
 }
 
 void act_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -114,7 +117,8 @@ void f(snakehead::Int op)
     static constexpr snakehead::Function fn_{"f", "closures_assign_set_fields.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(op), H*, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), decltype(op), H*, snakehead::fn<void()>, snakehead::Int,
+              snakehead::set<K*>);
     snakehead::shadow::root<0>(snk_roots_, op);
     H* h = snakehead::init_rooted(snakehead::make<H>());
     snakehead::shadow::root<1>(snk_roots_, h);
@@ -132,10 +136,17 @@ void f(snakehead::Int op)
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    snakehead::print(op, snakehead::len(h->s),
-                     snakehead::len(::snk::closures_assign_set_fields::G[0]));
-    snakehead::shadow::root<0>(snk_roots_, op);
+    // L30: print(op, len(h.s), len(G[0]))
+    snakehead::Int snk_u = snakehead::len(h->s);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::set<K*> item_1 = snakehead::unfilled<snakehead::set<K*>>();
+    SNK_REQUIRE(::snk::closures_assign_set_fields::G.item(0, item_1), 30);
+    snakehead::shadow::root<4>(snk_roots_, item_1);
+    snakehead::print(op, snk_u, snakehead::len(item_1));
+    snakehead::shadow::root<0>(snk_roots_, op);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }

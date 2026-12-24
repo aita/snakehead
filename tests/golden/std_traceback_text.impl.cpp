@@ -184,13 +184,14 @@ void chained()
     static constexpr snakehead::Function fn_{"chained", "std_traceback_text.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::dict<snakehead::str, snakehead::Int> e0;
-            snakehead::shadow::root<0>(snk_roots_, e0);
-            snakehead::print(e0["x"]);
-            snakehead::shadow::unroot<0>(snk_roots_);
+            // L55: print(e0["x"])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(e0.item("x", item_1), 55);
+            snakehead::print(item_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -387,9 +388,10 @@ void main()
     SNK_PASS
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::dict<snakehead::str, snakehead::Int> d;
             snakehead::shadow::root<12>(snk_roots_, d);
-            d.update("a", snakehead::aug_add{}, 1);
+            SNK_REQUIRE(d.update("a", snakehead::aug_add{}, 1), 91);
             snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::safe_point();
         },

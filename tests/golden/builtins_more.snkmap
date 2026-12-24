@@ -187,22 +187,22 @@ f 1159 2272 113 iterators
 2334 176 print(sorted(a.union(b)), sorted(a.intersection(b)), sorted(a.difference(b)), a.issubset(a | b), a.issuperset(b))
 2336 177 d: dict[frozenset[int], str] = {a: "a", b: "b"}
 2341 178 print(d[frozenset([3, 1, 2])], frozenset([4, 3]) in d, len(d))
-2362 179 s: set[frozenset[str]] = set()
-2365 180 s.add(frozenset(["x", "y"]))
-2375 181 s.add(frozenset(["y", "x"]))
-2385 182 print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
-2448 183 if frozenset(x for x in [1] if x > 1):
-2469 184 print("never")
-2473 185 print(bool(a), frozenset(a) == a)
-f 2276 2476 171 frozensets
-2479 188 def main() -> None:
-2484 189 rounding()
-2487 190 arithmetic()
-2490 191 text()
-2492 192 hashing()
-2494 193 classes()
-2496 194 iterators()
-2498 195 generator_values()
-2500 196 frozensets()
-2503 197 print(pow(4, -1, 8))
-f 2480 2510 188 main
+2363 179 s: set[frozenset[str]] = set()
+2366 180 s.add(frozenset(["x", "y"]))
+2376 181 s.add(frozenset(["y", "x"]))
+2386 182 print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
+2449 183 if frozenset(x for x in [1] if x > 1):
+2470 184 print("never")
+2474 185 print(bool(a), frozenset(a) == a)
+f 2276 2477 171 frozensets
+2480 188 def main() -> None:
+2485 189 rounding()
+2488 190 arithmetic()
+2491 191 text()
+2493 192 hashing()
+2495 193 classes()
+2497 194 iterators()
+2499 195 generator_values()
+2501 196 frozensets()
+2504 197 print(pow(4, -1, 8))
+f 2481 2511 188 main

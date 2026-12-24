@@ -114,7 +114,10 @@ void snk_h_top()
     SNK_CHECK(43);
     target_2.set_unchecked(0, old_3 + rebind_list_1);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(::snk::global_aug_order::gl[0]);
+    // L44: print(gl[0])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::global_aug_order::gl.item(0, item_1), 44);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
 }
 

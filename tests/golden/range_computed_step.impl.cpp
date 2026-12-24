@@ -594,7 +594,6 @@ void snk_h_top()
             }
             // L56: [i * i for i in range(a, b, k)],
             snakehead::Int floordiv_1{};
-            snakehead::shadow::root<15>(snk_roots_, floordiv_1);
             SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_56_24 - snk_h_part_range_start_56_24, snk_h_part_range_step_56_24), snk_h_part_range_step_56_24 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_56_24, floordiv_1),
                         56);
             snakehead::shadow::root<15>(snk_roots_, floordiv_1);
@@ -884,7 +883,6 @@ void snk_h_top()
     // L62: for i in range(big, big * 3, big):
     //          print(i)
     snakehead::Int floordiv_3{};
-    snakehead::shadow::root<43>(snk_roots_, floordiv_3);
     SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_62_9 - snk_h_part_range_start_62_9, snk_h_part_range_step_62_9), snk_h_part_range_step_62_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_62_9, floordiv_3),
                 62);
     snakehead::shadow::root<43>(snk_roots_, floordiv_3);

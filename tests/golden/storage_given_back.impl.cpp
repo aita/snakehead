@@ -310,7 +310,10 @@ void one_char(snakehead::str z)
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::str a = s[0];
+    // L67: a = s[0]
+    snakehead::str item_1{};
+    SNK_REQUIRE(s.item(0, item_1), 67);
+    snakehead::str a = item_1;
     snakehead::shadow::root<2>(snk_roots_, a);
     snakehead::str b = s.slice(-1, snakehead::len(s));
     snakehead::shadow::root<3>(snk_roots_, b);
@@ -326,7 +329,10 @@ void one_char(snakehead::str z)
     snakehead::shadow::root<1>(snk_roots_, s = snakehead::own::append(s, s_room, "é"));
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    snakehead::str d = s[1];
+    // L73: d = s[1]
+    snakehead::str item_2{};
+    SNK_REQUIRE(s.item(1, item_2), 73);
+    snakehead::str d = item_2;
     snakehead::shadow::root<5>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, s = snakehead::own::append(s, s_room, "y"));
     snakehead::shadow::root<1>(snk_roots_, s);

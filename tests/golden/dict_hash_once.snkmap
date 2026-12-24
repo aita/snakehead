@@ -33,21 +33,21 @@ f 95 109 26 shown
 140 37 print("store", shown(log))
 148 38 s = Sum()
 153 39 s.total += d[k]
-156 40 print("read", s.total, shown(log))
-164 41 d[k] += 1
-166 42 print("in place", d[k], shown(log))
-174 43 print("equal key", d[Key(3, log)], shown(log))
-184 44 print("same hash", Key(103, log) in d, shown(log))
-197 45 print("other hash", Key(11, log) in d, shown(log))
-209 46 for i in range(20, 60):
-216 47 d[Key(i, log)] = i
-222 48 print("grown", len(d), shown(log))
-230 49 print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
-247 50 print(d.get(Key(5, log), -1), d.pop(k), shown(log))
-264 51 del d[Key(20, log)]
-270 52 print(len(d), shown(log))
-278 53 pairs: dict[tuple[int, str], int] = {(i, str(i)): i for i in range(30)}
-290 54 print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
-303 55 none: dict[Key, int] = {}
-306 56 print("empty", k in none, shown(log))
-f 113 316 32 main
+161 40 print("read", s.total, shown(log))
+170 41 d[k] += 1
+176 42 print("in place", d[k], shown(log))
+186 43 print("equal key", d[Key(3, log)], shown(log))
+198 44 print("same hash", Key(103, log) in d, shown(log))
+211 45 print("other hash", Key(11, log) in d, shown(log))
+223 46 for i in range(20, 60):
+230 47 d[Key(i, log)] = i
+236 48 print("grown", len(d), shown(log))
+244 49 print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
+261 50 print(d.get(Key(5, log), -1), d.pop(k), shown(log))
+278 51 del d[Key(20, log)]
+284 52 print(len(d), shown(log))
+292 53 pairs: dict[tuple[int, str], int] = {(i, str(i)): i for i in range(30)}
+304 54 print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
+318 55 none: dict[Key, int] = {}
+321 56 print("empty", k in none, shown(log))
+f 113 331 32 main

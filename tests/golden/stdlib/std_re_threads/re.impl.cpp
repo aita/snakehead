@@ -357,7 +357,10 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                 snakehead::shadow::unroot<7>(snk_roots_);
             }
         } else {
-            out_.append(snakehead::load(template_->literals)[0]);
+            // L542: out.append(template.literals[0])
+            snakehead::str item_1{};
+            SNK_REQUIRE(snakehead::load(template_->literals).item(0, item_1), 542);
+            out_.append(item_1);
             const bool out_own_1 = out_.unshared();
             // L543: for k in range(len(template.groups)):
             //           i = template.groups[k]
@@ -387,7 +390,10 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     snakehead::shadow::root<10>(snk_roots_, k_range_1);
-                    snakehead::Int i = snakehead::load(template_->groups)[k_big_1];
+                    // L544: i = template.groups[k]
+                    snakehead::Int item_2{};
+                    SNK_REQUIRE(snakehead::load(template_->groups).item(k_big_1, item_2), 544);
+                    snakehead::Int i = item_2;
                     snakehead::shadow::root<12>(snk_roots_, i);
                     if (i == 0) {
                         out_.append(::snk::re::_cut<snakehead::str>(string, snakehead::fixed_sub<std::int64_t>(snakehead::load(st->start), snakehead::load(st->begin)), snakehead::fixed_sub<std::int64_t>(snakehead::load(st->ptr), snakehead::load(st->begin))),
@@ -399,12 +405,18 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                         SNK_CHECK(548);
                         out_.append(_marked_1, snakehead::Asked{out_own_1});
                     }
-                    out_.append(snakehead::load(template_->literals)[k_big_1.value() + 1],
-                                snakehead::Asked{out_own_1});
+                    // L549: out.append(template.literals[k + 1])
+                    snakehead::str item_3{};
+                    SNK_REQUIRE(snakehead::load(template_->literals).item(k_big_1.value() + 1, item_3),
+                                549);
+                    out_.append(item_3, snakehead::Asked{out_own_1});
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    snakehead::Int i = snakehead::load(template_->groups)[k];
+                    // L544: i = template.groups[k]
+                    snakehead::Int item_4{};
+                    SNK_REQUIRE(snakehead::load(template_->groups).item(k, item_4), 544);
+                    snakehead::Int i = item_4;
                     snakehead::shadow::root<12>(snk_roots_, i);
                     if (i == 0) {
                         out_.append(::snk::re::_cut<snakehead::str>(string, snakehead::fixed_sub<std::int64_t>(snakehead::load(st->start), snakehead::load(st->begin)), snakehead::fixed_sub<std::int64_t>(snakehead::load(st->ptr), snakehead::load(st->begin))),
@@ -416,8 +428,10 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                         SNK_CHECK(548);
                         out_.append(_marked_2, snakehead::Asked{out_own_1});
                     }
-                    out_.append(snakehead::load(template_->literals)[k + 1],
-                                snakehead::Asked{out_own_1});
+                    // L549: out.append(template.literals[k + 1])
+                    snakehead::str item_5{};
+                    SNK_REQUIRE(snakehead::load(template_->literals).item(k + 1, item_5), 549);
+                    out_.append(item_5, snakehead::Asked{out_own_1});
                 }
             }
         }
@@ -518,7 +532,10 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                 snakehead::shadow::unroot<7>(snk_roots_);
             }
         } else {
-            out_.append(snakehead::load(template_->literals)[0]);
+            // L542: out.append(template.literals[0])
+            snakehead::bytes item_1{};
+            SNK_REQUIRE(snakehead::load(template_->literals).item(0, item_1), 542);
+            out_.append(item_1);
             const bool out_own_1 = out_.unshared();
             // L543: for k in range(len(template.groups)):
             //           i = template.groups[k]
@@ -548,7 +565,10 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     snakehead::shadow::root<10>(snk_roots_, k_range_1);
-                    snakehead::Int i = snakehead::load(template_->groups)[k_big_1];
+                    // L544: i = template.groups[k]
+                    snakehead::Int item_2{};
+                    SNK_REQUIRE(snakehead::load(template_->groups).item(k_big_1, item_2), 544);
+                    snakehead::Int i = item_2;
                     snakehead::shadow::root<12>(snk_roots_, i);
                     if (i == 0) {
                         out_.append(::snk::re::_cut<snakehead::bytes>(string, snakehead::fixed_sub<std::int64_t>(snakehead::load(st->start), snakehead::load(st->begin)), snakehead::fixed_sub<std::int64_t>(snakehead::load(st->ptr), snakehead::load(st->begin))),
@@ -561,12 +581,18 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                         SNK_CHECK(548);
                         out_.append(_marked_1, snakehead::Asked{out_own_1});
                     }
-                    out_.append(snakehead::load(template_->literals)[k_big_1.value() + 1],
-                                snakehead::Asked{out_own_1});
+                    // L549: out.append(template.literals[k + 1])
+                    snakehead::bytes item_3{};
+                    SNK_REQUIRE(snakehead::load(template_->literals).item(k_big_1.value() + 1, item_3),
+                                549);
+                    out_.append(item_3, snakehead::Asked{out_own_1});
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    snakehead::Int i = snakehead::load(template_->groups)[k];
+                    // L544: i = template.groups[k]
+                    snakehead::Int item_4{};
+                    SNK_REQUIRE(snakehead::load(template_->groups).item(k, item_4), 544);
+                    snakehead::Int i = item_4;
                     snakehead::shadow::root<12>(snk_roots_, i);
                     if (i == 0) {
                         out_.append(::snk::re::_cut<snakehead::bytes>(string, snakehead::fixed_sub<std::int64_t>(snakehead::load(st->start), snakehead::load(st->begin)), snakehead::fixed_sub<std::int64_t>(snakehead::load(st->ptr), snakehead::load(st->begin))),
@@ -579,8 +605,10 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                         SNK_CHECK(548);
                         out_.append(_marked_2, snakehead::Asked{out_own_1});
                     }
-                    out_.append(snakehead::load(template_->literals)[k + 1],
-                                snakehead::Asked{out_own_1});
+                    // L549: out.append(template.literals[k + 1])
+                    snakehead::bytes item_5{};
+                    SNK_REQUIRE(snakehead::load(template_->literals).item(k + 1, item_5), 549);
+                    out_.append(item_5, snakehead::Asked{out_own_1});
                 }
             }
         }
@@ -646,7 +674,7 @@ snakehead::str _flags_text(snakehead::Int flags)
     snakehead::list<snakehead::str> names;
     const bool names_own_1 = names.unshared();
     {
-        auto snk_held_30 = [] {
+        auto snk_held_28 = [] {
             static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
                 {2, "re.IGNORECASE"},
                 {4, "re.LOCALE"},
@@ -659,8 +687,8 @@ snakehead::str _flags_text(snakehead::Int flags)
             };
             return snakehead::of_rows<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(snk_rows_);
         }();
-        for (auto snk_held_29 : snk_held_30) {
-            auto& [value, name] = snk_held_29;
+        for (auto snk_held_27 : snk_held_28) {
+            auto& [value, name] = snk_held_27;
             if ((flags & value) != 0) {
                 names.append(name, snakehead::Asked{names_own_1});
                 flags = flags & snakehead::Int(value ^ -1);

@@ -217,7 +217,6 @@ snakehead::str zero(snakehead::Int n)
                             snakehead::str tmp_1 = snakehead::to_str(floordiv_1);
                             snakehead::shadow::root<6>(snk_roots_, tmp_1);
                             snakehead::Int mod_1{};
-                            snakehead::shadow::root<7>(snk_roots_, mod_1);
                             SNK_REQUIRE(snakehead::mod(a_big_1, snakehead::small(b), mod_1), 66);
                             snakehead::shadow::root<7>(snk_roots_, mod_1);
                             snakehead::shadow::root<1>(snk_roots_,
@@ -251,7 +250,6 @@ snakehead::str zero(snakehead::Int n)
                                 snakehead::str tmp_2 = snakehead::to_str(floordiv_2);
                                 snakehead::shadow::root<8>(snk_roots_, tmp_2);
                                 snakehead::Int mod_2{};
-                                snakehead::shadow::root<9>(snk_roots_, mod_2);
                                 SNK_REQUIRE(snakehead::mod(a, snakehead::small(b), mod_2), 66);
                                 snakehead::shadow::root<9>(snk_roots_, mod_2);
                                 snakehead::shadow::root<1>(snk_roots_,
@@ -333,7 +331,6 @@ snakehead::str negative_count(snakehead::Int n)
                             snakehead::str tmp_1 = snakehead::to_str(lshift_1);
                             snakehead::shadow::root<6>(snk_roots_, tmp_1);
                             snakehead::Int rshift_1{};
-                            snakehead::shadow::root<7>(snk_roots_, rshift_1);
                             SNK_REQUIRE(snakehead::rshift(a_big_1, snakehead::small(c), rshift_1),
                                         77);
                             snakehead::shadow::root<7>(snk_roots_, rshift_1);
@@ -368,7 +365,6 @@ snakehead::str negative_count(snakehead::Int n)
                                 snakehead::str tmp_2 = snakehead::to_str(lshift_2);
                                 snakehead::shadow::root<8>(snk_roots_, tmp_2);
                                 snakehead::Int rshift_2{};
-                                snakehead::shadow::root<9>(snk_roots_, rshift_2);
                                 SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::small(c), rshift_2),
                                             77);
                                 snakehead::shadow::root<9>(snk_roots_, rshift_2);

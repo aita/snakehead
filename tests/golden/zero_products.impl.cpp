@@ -44,7 +44,10 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"total", "zero_products.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int t = xs[0] * 0;
+    // L11: t = xs[0] * 0
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 11);
+    snakehead::Int t = item_1 * 0;
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);

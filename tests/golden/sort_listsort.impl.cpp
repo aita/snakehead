@@ -224,7 +224,9 @@ double lambda_closure_0::operator()(snakehead::str s)
     // L85: keys[names.index(s)]))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(85);
-    return keys[tmp_1];
+    double item_1{};
+    SNK_REQUIRE(keys.item(tmp_1, item_1), 85);
+    return item_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -241,7 +243,9 @@ double lambda_closure_1::operator()(snakehead::str s)
     // L86: keys[names.index(s)], reverse=True))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(86);
-    return keys[tmp_1];
+    double item_1{};
+    SNK_REQUIRE(keys.item(tmp_1, item_1), 86);
+    return item_1;
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
@@ -255,7 +259,10 @@ double lambda_closure_2::operator()(snakehead::Int i)
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 88};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return keys[i];
+    // L88: keys[i])
+    double item_1{};
+    SNK_REQUIRE(keys.item(i, item_1), 88);
+    return item_1;
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
@@ -517,7 +524,10 @@ double lambda_closure_8::operator()(snakehead::Int i)
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 113};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return xs->value[i];
+    // L113: xs[i])
+    double item_1{};
+    SNK_REQUIRE(xs->value.item(i, item_1), 113);
+    return item_1;
 }
 
 void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
@@ -530,7 +540,10 @@ double lambda_closure_9::operator()(snakehead::Int i)
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 116};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return xs->value[i];
+    // L116: xs[i], reverse=True)
+    double item_1{};
+    SNK_REQUIRE(xs->value.item(i, item_1), 116);
+    return item_1;
 }
 
 void lambda_closure_9::trace_fields(snakehead::Tracer& t) const

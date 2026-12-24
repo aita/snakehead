@@ -341,10 +341,9 @@ SNK_SMALL snakehead::str get_item()
     snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1, 2};
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(77);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, big_1);
-    return snakehead::to_str(tmp_1[big_1]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(tmp_1.item(big_1, item_1), 77);
+    return snakehead::to_str(item_1);
 }
 
 // L80: def get_char() -> str:
@@ -356,9 +355,14 @@ SNK_SMALL snakehead::str get_char()
     // L81: return "abc"[-big(1)]
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(81);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::str item_1{};
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, big_1);
-    return snakehead::str("abc")[-big_1];
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    SNK_REQUIRE(snakehead::str("abc").item(-big_1, item_1), 81);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    return item_1;
 }
 
 // L84: def get_byte() -> str:
@@ -368,14 +372,16 @@ SNK_SMALL snakehead::str get_byte()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L85: return str(b"abc"[-big(1)])
-    SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::bytes);
     snakehead::bytes tmp_1 = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
-    snakehead::shadow::root<1>(snk_roots_, big_1);
     SNK_CHECK(85);
-    return snakehead::to_str(tmp_1[-big_1]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(tmp_1.item(-big_1, item_1), 85);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    return snakehead::to_str(item_1);
 }
 
 // L88: def set_item() -> str:
@@ -388,7 +394,7 @@ SNK_SMALL snakehead::str set_item()
     // L90: xs[big(1)] = 5
     snakehead::Int big_1 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(90);
-    xs.set(big_1, 5);
+    SNK_REQUIRE(xs.put(big_1, 5), 90);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     return snakehead::str(repr_text(xs));

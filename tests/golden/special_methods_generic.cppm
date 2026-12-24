@@ -158,7 +158,7 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 62};
     SNK_FRAME(V);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), V);
+    SNK_ROOTS(depth_.context(), decltype(k), V, V);
     snakehead::shadow::root<0>(snk_roots_, k);
     if (!d.contains(k)) {
         snakehead::shadow::root<0>(snk_roots_, k);
@@ -173,7 +173,13 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
         snakehead::shadow::root<0>(snk_roots_, k);
     }
     snakehead::shadow::safe_point();
-    return d[k];
+    // L65: return self.d[k]
+    V item_1 = snakehead::unfilled<V>();
+    SNK_REQUIRE(d.item(k, item_1), 65);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return item_1;
 }
 
 // L67: def __setitem__(self, k: K, v: V) -> None:
@@ -361,7 +367,10 @@ template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
     SNK_FRAME(T);
     SNK_ENTER_LEAF();
-    return xs[i];
+    // L32: return self.xs[i]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(i, item_1), 32);
+    return item_1;
 }
 
 // L34: def __setitem__(self, i: int, x: T) -> None:
@@ -370,7 +379,7 @@ template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
     SNK_FRAME(void);
     SNK_ENTER_LEAF();
-    xs.set(i, x);
+    SNK_REQUIRE(xs.put(i, x), 35);
 }
 
 // L37: def __contains__(self, x: T) -> bool:

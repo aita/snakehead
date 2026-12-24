@@ -56,11 +56,11 @@ file operator_.cppm ../../stdlib/operator.py
 228 158 i += 1
 231 159 raise ValueError("sequence.index(x): x not in sequence")
 237 162 def getitem[T](a: list[T], b: int, /) -> T:
-239 164 return a[b]
-244 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-246 169 a[b] = c
-251 172 def delitem[T](a: list[T], b: int, /) -> None:
-254 174 del a[b]
+241 164 return a[b]
+248 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+251 169 a[b] = c
+256 172 def delitem[T](a: list[T], b: int, /) -> None:
+259 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
 33 106 def invert(a: int, /) -> int:
 35 108 return ~a
@@ -164,7 +164,7 @@ l 152 156
 335 48 print(stored)
 338 49 operator.delitem(stored, 1)
 340 50 print(stored)
-343 51 operator.setitem(stored, 0, stored[1])
-345 52 print(stored)
-350 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
-f 38 378 10 main
+344 51 operator.setitem(stored, 0, stored[1])
+348 52 print(stored)
+353 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+f 38 381 10 main

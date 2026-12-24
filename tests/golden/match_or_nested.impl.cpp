@@ -889,7 +889,10 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
     snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_123_13);
     snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_123_13);
     if (d.contains("a")) {
-        snakehead::list<snakehead::Int> snk_h_part_value_123_19 = d["a"];
+        // L123: [x, y]} | {"b": [y, x]}:
+        snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+        SNK_REQUIRE(d.item("a", item_1), 123);
+        snakehead::list<snakehead::Int> snk_h_part_value_123_19 = item_1;
         if (snakehead::len(snk_h_part_value_123_19) == 2) {
             snakehead::shadow::root<2>(snk_roots_,
                                        snk_h_part_capture_x_123_13 = snk_h_part_value_123_19.unchecked(0));
@@ -901,7 +904,10 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
     snakehead::shadow::safe_point();
     if (!snk_h_matched_alt_123_13) {
         if (d.contains("b")) {
-            snakehead::list<snakehead::Int> snk_h_part_value_123_35 = d["b"];
+            // L123: [y, x]}:
+            snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+            SNK_REQUIRE(d.item("b", item_2), 123);
+            snakehead::list<snakehead::Int> snk_h_part_value_123_35 = item_2;
             if (snakehead::len(snk_h_part_value_123_35) == 2) {
                 snakehead::shadow::root<3>(snk_roots_,
                                            snk_h_part_capture_y_123_13 = snk_h_part_value_123_35.unchecked(0));
@@ -925,7 +931,10 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
         snakehead::Int snk_h_part_capture_x_125_13;
         snakehead::shadow::root<5>(snk_roots_, snk_h_part_capture_x_125_13);
         if (d.contains("a")) {
-            snakehead::list<snakehead::Int> snk_h_part_value_125_19 = d["a"];
+            // L125: [x]} | {"b": [x], "c": _} if x > 5:
+            snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+            SNK_REQUIRE(d.item("a", item_3), 125);
+            snakehead::list<snakehead::Int> snk_h_part_value_125_19 = item_3;
             if (snakehead::len(snk_h_part_value_125_19) == 1) {
                 snakehead::shadow::root<5>(snk_roots_,
                                            snk_h_part_capture_x_125_13 = snk_h_part_value_125_19.unchecked(0));
@@ -935,7 +944,10 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
         snakehead::shadow::safe_point();
         if (!snk_h_matched_alt_125_13) {
             if (d.contains("b") && d.contains("c")) {
-                snakehead::list<snakehead::Int> snk_h_part_value_125_32 = d["b"];
+                // L125: [x], "c": _} if x > 5:
+                snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                SNK_REQUIRE(d.item("b", item_4), 125);
+                snakehead::list<snakehead::Int> snk_h_part_value_125_32 = item_4;
                 if (snakehead::len(snk_h_part_value_125_32) == 1) {
                     snakehead::shadow::root<5>(snk_roots_,
                                                snk_h_part_capture_x_125_13 = snk_h_part_value_125_32.unchecked(0));
@@ -956,13 +968,19 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
             snakehead::list<snakehead::Int> snk_h_part_capture_rest_127_13;
             snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13);
             if (d.contains("c")) {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13 = d["c"]);
+                // L127: rest} | {"d": [_, *rest]}:
+                snakehead::list<snakehead::Int> item_5 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                SNK_REQUIRE(d.item("c", item_5), 127);
+                snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13 = item_5);
                 snk_h_matched_alt_127_13 = true;
             }
             snakehead::shadow::safe_point();
             if (!snk_h_matched_alt_127_13) {
                 if (d.contains("d")) {
-                    snakehead::list<snakehead::Int> snk_h_part_value_127_33 = d["d"];
+                    // L127: [_, *rest]}:
+                    snakehead::list<snakehead::Int> item_6 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                    SNK_REQUIRE(d.item("d", item_6), 127);
+                    snakehead::list<snakehead::Int> snk_h_part_value_127_33 = item_6;
                     snakehead::shadow::root<7>(snk_roots_, snk_h_part_value_127_33);
                     if (snakehead::len(snk_h_part_value_127_33) >= 1) {
                         snakehead::shadow::root<6>(snk_roots_,

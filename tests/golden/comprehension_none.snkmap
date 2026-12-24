@@ -19,7 +19,7 @@ f 135 140 32 twice
 143 36 def main() -> None:
 157 37 slots = make(3)
 162 38 print(slots, count(slots))
-167 39 slots[1] = Node(5)
+166 39 slots[1] = Node(5)
 170 40 print(slots, count(slots))
 176 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
 198 43 grid[1][0] = Node(1)

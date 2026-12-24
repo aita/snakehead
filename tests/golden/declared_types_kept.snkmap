@@ -44,13 +44,13 @@ f 383 388 26 area
 504 49 print(x + "!")
 f 406 507 30 loops
 510 52 g = Grid(1, 2)
-526 53 g.rows[0].append(5)
-527 54 print(g.rows)
-529 55 g.reset(3)
-531 56 g.rows[1].append(6)
-532 57 g.by["2"].append(7)
-533 58 g.sets[0].add(1)
-535 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
-540 60 loops(None, 5, Shape())
-f 511 546 1 <module>
-549 52 g = Grid(1, 2)
+527 53 g.rows[0].append(5)
+530 54 print(g.rows)
+532 55 g.reset(3)
+535 56 g.rows[1].append(6)
+539 57 g.by["2"].append(7)
+543 58 g.sets[0].add(1)
+549 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+554 60 loops(None, 5, Shape())
+f 511 560 1 <module>
+563 52 g = Grid(1, 2)

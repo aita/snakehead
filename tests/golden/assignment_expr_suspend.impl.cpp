@@ -281,7 +281,12 @@ bool g::snk_h_step(snakehead::Int& out)
         // L25: xs[i] = (i := (yield i))
         i = sent_10;
         snk_h_held_value25_13 = i;
-        xs.set(i, snk_h_held_value25_13);
+        if (!xs.put(i, snk_h_held_value25_13)) {
+            snakehead::tb_here(&fn_, 25);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::print(xs, i);
         snakehead::shadow::safe_point();
     }

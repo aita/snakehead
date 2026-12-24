@@ -156,7 +156,10 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
     if (break_long_words && space_left > 0) {
         snakehead::Int end = space_left;
         snakehead::shadow::root<3>(snk_roots_, end);
-        snakehead::str chunk = reversed_chunks[-1];
+        // L204: chunk = reversed_chunks[-1]
+        snakehead::str item_1{};
+        SNK_REQUIRE(reversed_chunks.item(-1, item_1), 204);
+        snakehead::str chunk = item_1;
         snakehead::shadow::root<4>(snk_roots_, chunk);
         if (break_on_hyphens && snakehead::len(chunk) > space_left) {
             snakehead::Int hyphen = chunk.rfind("-", 0, space_left);
@@ -395,13 +398,33 @@ SNK_SMALL bool _is_word_punct(snakehead::str c)
 // where the two or more hyphens at i end, if a word character follows them; else 0
 snakehead::Int _dashes_then_word(snakehead::str text, snakehead::Int i)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int j = i;
     std::int64_t n = snakehead::len(text).value();
-    while (j < snakehead::small(n) && text.code_at(j) == U'-') {
+    // L48: while j < n and text[j] == "-":
+    //          j += 1
+    while (true) {
+        bool and_1 = j < snakehead::small(n);
+        if (and_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(text.code(j, code_1), 48);
+            and_1 = code_1 == U'-';
+        }
+        if (!and_1)
+            break;
         j += 1;
     }
-    return j - i >= 2 && j < snakehead::small(n) &&
-           ::snk::textwrap::_is_word(text[j]) ? j : snakehead::Int(0);
+    // L50: return j if j - i >= 2 and j < n and _is_word(text[j]) else 0
+    bool and_2 = j - i >= 2;
+    if (and_2) {
+        and_2 = j < snakehead::small(n);
+    }
+    if (and_2) {
+        snakehead::str item_1{};
+        SNK_REQUIRE(text.item(j, item_1), 50);
+        and_2 = ::snk::textwrap::_is_word(item_1);
+    }
+    return and_2 ? j : snakehead::Int(0);
 }
 
 // L53: def _hyphen_break(text: str, j: int) -> bool:
@@ -409,17 +432,56 @@ snakehead::Int _dashes_then_word(snakehead::str text, snakehead::Int i)
 // hyphen, letter), and two after it (or letter, hyphen, letter)
 bool _hyphen_break(snakehead::str text, snakehead::Int j)
 {
-    bool before = j >= 2 && ::snk::textwrap::_is_letter(text[j - 2]) &&
-                  ::snk::textwrap::_is_letter(text[j.value() - 1]) || j >= 3 &&
-    ::snk::textwrap::_is_letter(
-            snakehead::line_arg(text[j - 3])) && text.code_at(j.value() -
-            2) == U'-' && ::snk::textwrap::_is_letter(text[j.value() - 1]);
+    SNK_LIB_FRAME(bool);
+    // L56: before = (j >= 2 and _is_letter(text[j - 2]) and _is_letter(text[j - 1])) or (
+    //          j >= 3 and _is_letter(text[j - 3]) and text[j - 2] == "-" and _is_letter(text[j - 1]))
+    bool and_1 = j >= 2;
+    if (and_1) {
+        snakehead::str item_1{};
+        SNK_REQUIRE(text.item(j - 2, item_1), 56);
+        and_1 = ::snk::textwrap::_is_letter(item_1);
+    }
+    if (and_1) {
+        snakehead::str item_2{};
+        SNK_REQUIRE(text.item(j.value() - 1, item_2), 56);
+        and_1 = ::snk::textwrap::_is_letter(item_2);
+    }
+    bool or_1 = and_1;
+    if (!or_1) {
+        bool and_2 = j >= 3;
+        if (and_2) {
+            snakehead::str item_3{};
+            SNK_REQUIRE(text.item(j - 3, item_3), 57);
+            and_2 = ::snk::textwrap::_is_letter(
+                    snakehead::line_arg(item_3));
+        }
+        if (and_2) {
+            char32_t code_1{};
+            SNK_REQUIRE(text.code(j.value() - 2, code_1), 57);
+            and_2 = code_1 == U'-';
+        }
+        if (and_2) {
+            snakehead::str item_4{};
+            SNK_REQUIRE(text.item(j.value() - 1, item_4), 57);
+            and_2 = ::snk::textwrap::_is_letter(item_4);
+        }
+        or_1 = and_2;
+    }
+    bool before = or_1;
     if (!before) {
         return false;
     }
     snakehead::Int k = j + 1;
     std::int64_t n = snakehead::len(text).value();
-    if (k >= snakehead::small(n) || !::snk::textwrap::_is_letter(text[k])) {
+    // L62: if k >= n or not _is_letter(text[k]):
+    //          return False
+    bool or_2 = k >= snakehead::small(n);
+    if (!or_2) {
+        snakehead::str item_5{};
+        SNK_REQUIRE(text.item(k, item_5), 62);
+        or_2 = !::snk::textwrap::_is_letter(item_5);
+    }
+    if (or_2) {
         return false;
     }
     k += 1;
@@ -436,7 +498,13 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
     SNK_LIB_FRAME(snakehead::Int);
     std::int64_t n = snakehead::len(text).value();
     snakehead::Int j = i + 1;
-    if (snakehead::text_has("\t\n\013\014\r ", text.code_at(i))) {
+    // L74: if text[i] in _whitespace:
+    //          while j < n and text[j] in _whitespace:
+    //              j += 1
+    //          return j
+    char32_t code_1{};
+    SNK_REQUIRE(text.code(i, code_1), 74);
+    if (snakehead::text_has("\t\n\013\014\r ", code_1)) {
         while (j < snakehead::small(n) && snakehead::text_has("\t\n\013\014\r ", text.code_at(j))) {
             j += 1;
         }
@@ -447,7 +515,20 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, j);
     if (hyphens) {
-        if (i != 0 && text.code_at(i) == U'-' && ::snk::textwrap::_is_word_punct(text[i.value() - 1])) {
+        // L80: if i and text[i] == "-" and _is_word_punct(text[i - 1]):
+        //          end = _dashes_then_word(text, i)
+        //          if end:
+        //              return end
+        bool and_1 = i != 0;
+        if (and_1) {
+            and_1 = text.code_at(i) == U'-';
+        }
+        if (and_1) {
+            snakehead::str item_1{};
+            SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);
+            and_1 = ::snk::textwrap::_is_word_punct(item_1);
+        }
+        if (and_1) {
             snakehead::Int end = ::snk::textwrap::_dashes_then_word(text, i);
             SNK_CHECK(81);
             if (end != 0) {
@@ -460,24 +541,24 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
         if (hyphens) {
             // L87: if text[j] == "-" and _hyphen_break(text, j):
             //          return j + 1
-            bool and_1 = text.code_at(j) == U'-';
-            if (and_1) {
+            bool and_2 = text.code_at(j) == U'-';
+            if (and_2) {
                 bool _hyphen_break_1 = ::snk::textwrap::_hyphen_break(text, j);
                 SNK_CHECK(87);
-                and_1 = _hyphen_break_1;
+                and_2 = _hyphen_break_1;
             }
-            if (and_1) {
+            if (and_2) {
                 return snakehead::small(j.value() + 1);
             }
             // L89: if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
             //          return j
-            bool and_2 = ::snk::textwrap::_is_word_punct(text[j.value() - 1]);
-            if (and_2) {
+            bool and_3 = ::snk::textwrap::_is_word_punct(text[j.value() - 1]);
+            if (and_3) {
                 snakehead::Int _dashes_then_word_1 = ::snk::textwrap::_dashes_then_word(text, j);
                 SNK_CHECK(89);
-                and_2 = _dashes_then_word_1 != 0;
+                and_3 = _dashes_then_word_1 != 0;
             }
-            if (and_2) {
+            if (and_3) {
                 return j;
             }
         }

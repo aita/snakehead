@@ -163,7 +163,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::traceback::snk_h_init();
-    SNK_ROOTS(depth_.context(), snakehead::list<::snk::traceback::FrameSummary*>);
+    SNK_ROOTS(depth_.context(), ::snk::traceback::FrameSummary*);
     for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
@@ -185,10 +185,12 @@ void snk_h_top()
                     snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
                                                                                                                  std::variant<snakehead::Int,
                                                                                                                  std::monostate>{std::in_place_index<1>});
-                    snakehead::shadow::root<0>(snk_roots_, extract_tb_1);
                     SNK_CHECK(46);
+                    ::snk::traceback::FrameSummary* item_1 = nullptr;
+                    SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);
+                    snakehead::shadow::root<0>(snk_roots_, item_1);
                     snakehead::print(::snk::opt_lines::k,
-                                     ::snk::opt_lines::union_text_(extract_tb_1[1]->lineno));
+                                     ::snk::opt_lines::union_text_(item_1->lineno));
                     snakehead::shadow::unroot<0>(snk_roots_);
                 }));
             SNK_PASS

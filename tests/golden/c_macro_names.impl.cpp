@@ -112,7 +112,11 @@ SNK_SMALL snakehead::Int Based_::snk_u_Zuraise(snakehead::Int snk_u_Zuinline)
     static constexpr snakehead::Function fn_{"_raise", "c_macro_names.py", 50};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return snakehead::own::add<1>(snk_u_Zuasm + snk_u_Zuinline, snk_u_Zuexcept[0]);
+    // L51: return self._asm + _inline + self._except[0]
+    snakehead::Int tmp_1 = snk_u_Zuasm + snk_u_Zuinline;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_u_Zuexcept.item(0, item_1), 51);
+    return snakehead::own::add<1>(tmp_1, item_1);
 }
 
 void Based_::trace_fields(snakehead::Tracer& t) const

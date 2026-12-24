@@ -403,7 +403,7 @@ void main()
               Deep*, MyErr*, K*, Own*, SK*, Own*, K*, MyErr*, snakehead::Exception*,
               snakehead::list<snakehead::BaseException*>, snakehead::BaseException*, snakehead::str,
               snakehead::str, snakehead::str, snakehead::list<MyErr*>, MyErr*, snakehead::str,
-              snakehead::dict<K*, snakehead::Int>, K*, snakehead::str, snakehead::str,
+              snakehead::dict<K*, snakehead::Int>, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, Bad*);
     snakehead::shadow::root<0>(snk_roots_, k_1);
     snakehead::KeyError* tmp_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(k_1));
@@ -619,11 +619,14 @@ void main()
             snakehead::shadow::root<40>(snk_roots_, d);
             // L103: print(d[K(4)])
             K* k_9 = snakehead::init(snakehead::make<K>(), 4);
-            snakehead::shadow::root<41>(snk_roots_, k_9);
             SNK_CHECK(103);
-            snakehead::print(d[k_9]);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k_9, item_1), 103);
+            snakehead::shadow::root<41>(snk_roots_, item_1);
             snakehead::shadow::unroot<40>(snk_roots_);
-            snakehead::shadow::unroot<41>(snk_roots_);
+            snakehead::shadow::safe_point();
+            snakehead::print(item_1);
+            snakehead::shadow::root<41>(snk_roots_, item_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e2) {

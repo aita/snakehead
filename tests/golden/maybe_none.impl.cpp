@@ -555,7 +555,9 @@ void errors(snakehead::Int x)
                         SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
                                     119);
                         snakehead::shadow::root<1>(snk_roots_, t);
-                        snakehead::print(snakehead::not_none(t)[0]);
+                        snakehead::str item_1{};
+                        SNK_REQUIRE(snakehead::not_none(t).item(0, item_1), 119);
+                        snakehead::print(item_1);
                     } else if (k == 8) {
                         // L121: print(t[1:])
                         SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
@@ -666,8 +668,10 @@ void errors(snakehead::Int x)
                         SNK_REQUIRE(snakehead::not_none_or(words_1, "'NoneType' object is not subscriptable"),
                                     144);
                         snakehead::shadow::root<10>(snk_roots_, words_1);
-                        snakehead::print(snakehead::not_none(words_1)[0]);
+                        snakehead::str item_2{};
+                        SNK_REQUIRE(snakehead::not_none(words_1).item(0, item_2), 144);
                         snakehead::shadow::unroot<10>(snk_roots_);
+                        snakehead::print(item_2);
                     } else if (k == 19) {
                         // L146: print(sorted(words(x), reverse=True))
                         std::variant<snakehead::list<snakehead::str>, std::monostate> words_2 = ::snk::maybe_none::words(x);
@@ -709,7 +713,9 @@ void errors(snakehead::Int x)
                         SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
                                     154);
                         snakehead::shadow::root<1>(snk_roots_, t);
-                        snakehead::Int tmp_4 = snakehead::ord(snakehead::not_none(t)[0]);
+                        snakehead::str item_3{};
+                        SNK_REQUIRE(snakehead::not_none(t).item(0, item_3), 154);
+                        snakehead::Int tmp_4 = snakehead::ord(item_3);
                         SNK_CHECK(154);
                         snakehead::print(tmp_4);
                     } else if (k == 24) {
@@ -750,8 +756,10 @@ void errors(snakehead::Int x)
                         SNK_REQUIRE(snakehead::not_none_or(n, "list indices must be integers or slices, not NoneType"),
                                     166);
                         snakehead::shadow::root<2>(snk_roots_, n);
-                        snakehead::print(tmp_5[snakehead::not_none(n)]);
+                        snakehead::Int item_4{};
+                        SNK_REQUIRE(tmp_5.item(snakehead::not_none(n), item_4), 166);
                         snakehead::shadow::unroot<13>(snk_roots_);
+                        snakehead::print(item_4);
                     } else if (k == 30) {
                         // L168: print(sum(range(n)))
                         snakehead::Int snk_h_sum_of_comp_168_26 = 0;
@@ -813,7 +821,6 @@ void errors(snakehead::Int x)
                                     170);
                         snakehead::shadow::root<2>(snk_roots_, n);
                         snakehead::Int lshift_1{};
-                        snakehead::shadow::root<19>(snk_roots_, lshift_1);
                         SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::not_none(n), lshift_1),
                                     170);
                         snakehead::shadow::root<19>(snk_roots_, lshift_1);
@@ -851,8 +858,10 @@ void errors(snakehead::Int x)
                         snakehead::shadow::root<21>(snk_roots_, tmp_6);
                         SNK_REQUIRE(snakehead::not_none_key(t), 176);
                         snakehead::shadow::root<1>(snk_roots_, t);
-                        snakehead::print(tmp_6[snakehead::not_none(t)]);
+                        snakehead::Int item_5{};
+                        SNK_REQUIRE(tmp_6.item(snakehead::not_none(t), item_5), 176);
                         snakehead::shadow::unroot<21>(snk_roots_);
+                        snakehead::print(item_5);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::AttributeError, snakehead::KeyError>([&](snakehead::Exception* e) {
@@ -1046,10 +1055,11 @@ void main()
         }
     }
     // L213: print(d["a"].upper(), d.get("b"))
-    std::variant<snakehead::str, std::monostate> value_1 = d["a"];
-    snakehead::shadow::root<10>(snk_roots_, value_1);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "upper"), 213);
-    snakehead::print(snakehead::not_none(value_1).upper(),
+    std::variant<snakehead::str, std::monostate> item_1{};
+    SNK_REQUIRE(d.item("a", item_1), 213);
+    snakehead::shadow::root<10>(snk_roots_, item_1);
+    SNK_REQUIRE(snakehead::not_none_attr_ok(item_1, "upper"), 213);
+    snakehead::print(snakehead::not_none(item_1).upper(),
                      ::snk::maybe_none::union_text_(d.get("b", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})));
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();

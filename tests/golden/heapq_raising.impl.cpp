@@ -255,13 +255,13 @@ void tried(snakehead::str what)
                                              std::variant<snakehead::Int,
                                              std::monostate>{std::in_place_index<0>, 0});
                 SNK_CHECK(49);
-                heap.set(0, job_2);
+                SNK_REQUIRE(heap.put(0, job_2), 49);
                 // L50: heap[4] = Job("bad", None)
                 Job* job_3 = snakehead::init(snakehead::make<Job>(), "bad",
                                              std::variant<snakehead::Int,
                                              std::monostate>{std::in_place_index<1>});
                 SNK_CHECK(50);
-                heap.set(4, job_3);
+                SNK_REQUIRE(heap.put(4, job_3), 50);
                 // L51: print(heapq.heappop(heap).name)
                 Job* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Job*>(heap,
                                                                                lambda_closure_1{});
@@ -276,7 +276,7 @@ void tried(snakehead::str what)
                                              std::variant<snakehead::Int,
                                              std::monostate>{std::in_place_index<1>});
                 SNK_CHECK(53);
-                heap.set(5, job_4);
+                SNK_REQUIRE(heap.put(5, job_4), 53);
                 // L54: print(heapq.heapreplace(heap, Job("new", 7)).name)
                 Job* job_5 = snakehead::init(snakehead::make<Job>(), "new",
                                              std::variant<snakehead::Int,
@@ -455,8 +455,10 @@ void grown(snakehead::str how, snakehead::Int n)
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    ::snk::heapq_raising::held[1]->how = snakehead::stored<snakehead::str>(::snk::heapq_raising::held[1],
-                                                                           how);
+    // L72: held[1].how = how
+    Grows* item_1 = nullptr;
+    SNK_REQUIRE(::snk::heapq_raising::held.item(1, item_1), 72);
+    item_1->how = snakehead::stored<snakehead::str>(item_1, how);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -507,8 +509,10 @@ void grown(snakehead::str how, snakehead::Int n)
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    ::snk::heapq_raising::held[0]->how = snakehead::stored<snakehead::str>(::snk::heapq_raising::held[0],
-                                                                           how);
+    // L78: held[0].how = how
+    Grows* item_2 = nullptr;
+    SNK_REQUIRE(::snk::heapq_raising::held.item(0, item_2), 78);
+    item_2->how = snakehead::stored<snakehead::str>(item_2, how);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::try_(
         [&] {

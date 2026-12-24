@@ -204,7 +204,7 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -269,8 +269,8 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
                     snk_h_len_of_comp_52_99 += 1;
                 }
             }
-            out_.set_asked(out_own_1, k,
-                           snakehead::own::add<1>(tmp_1, snakehead::small(snk_h_len_of_comp_52_99)));
+            SNK_REQUIRE(out_.put(k, snakehead::own::add<1>(tmp_1, snakehead::small(snk_h_len_of_comp_52_99)), snakehead::Asked{out_own_1}),
+                        52);
             // L53: assert sorted([w for w in WORDS])[0] == "a"
             snakehead::list<snakehead::str> snk_h_comp_53_22;
             snakehead::shadow::root<12>(snk_roots_, snk_h_comp_53_22);
@@ -287,20 +287,24 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
                 }
             }
             snk_h_comp_53_22.sort(false);
-            if (!(snk_h_comp_53_22[0] == "a")) {
+            snakehead::str item_1{};
+            SNK_REQUIRE(snk_h_comp_53_22.item(0, item_1), 53);
+            snakehead::shadow::root<15>(snk_roots_, item_1);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            if (!(item_1 == "a")) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                 SNK_CHECK(53);
             }
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
             // L54: assert c.shown().startswith("counter: 1 ")
             snakehead::str shown_1 = c->shown();
-            snakehead::shadow::root<15>(snk_roots_, shown_1);
+            snakehead::shadow::root<16>(snk_roots_, shown_1);
             SNK_CHECK(54);
             if (!shown_1.startswith("counter: 1 ")) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                 SNK_CHECK(54);
             }
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
         }
     }
 }
@@ -439,8 +443,11 @@ void main()
             snakehead::shadow::root<13>(snk_roots_, snk_h_v_w_67_58);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(67);
-            snk_h_comp_67_58.append(snakehead::load(c->weights)[std::pair<snakehead::Int, snakehead::str>{snakehead::len(snk_h_v_w_67_58), snk_h_v_w_67_58}],
-                                    snakehead::Asked{snk_h_comp_67_58_own_1});
+            // L67: [c.weights[len(w), w] for w in ("a", "b", "c")])
+            double item_1{};
+            SNK_REQUIRE(snakehead::load(c->weights).item(std::pair<snakehead::Int, snakehead::str>{snakehead::len(snk_h_v_w_67_58), snk_h_v_w_67_58}, item_1),
+                        67);
+            snk_h_comp_67_58.append(item_1, snakehead::Asked{snk_h_comp_67_58_own_1});
         }
     }
     snakehead::print(snk_u, snk_u_1, snk_h_comp_67_58);

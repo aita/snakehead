@@ -9,4 +9,4 @@ def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -
 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, RecursionError, RuntimeError; may allocate
 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RecursionError, RuntimeError; may allocate
 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RecursionError, RuntimeError; may allocate
-cpp-interface 94e8712843e57fe96135735116a2066d
+cpp-interface 4edb89f243f299fb5e397f26aadcd185

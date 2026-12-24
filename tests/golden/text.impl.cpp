@@ -210,8 +210,11 @@ void main()
                                        snakehead::format_float(3.5, "08.2f"), "] [",
                                        snakehead::format_int(-7, "#06x"), "]"));
     snakehead::shadow::safe_point();
-    snakehead::print(s[snakehead::len(snakehead::sys::argv).value() + 100]);
+    // L29: print(s[len(sys.argv) + 100])
+    snakehead::str item_1{};
+    SNK_REQUIRE(s.item(snakehead::len(snakehead::sys::argv).value() + 100, item_1), 29);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
 }
 

@@ -198,7 +198,6 @@ void main()
     snakehead::Int calls_2 = ::snk::masked_shift::calls(log, 4);
     SNK_CHECK(54);
     snakehead::Int lshift_masked_1{};
-    snakehead::shadow::root<8>(snk_roots_, lshift_masked_1);
     SNK_REQUIRE(snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295}, lshift_masked_1),
                 54);
     snakehead::shadow::root<8>(snk_roots_, lshift_masked_1);

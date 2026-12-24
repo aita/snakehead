@@ -58,7 +58,13 @@ bool steps::body_2(snakehead::str& out)
     switch (tstate_2) {
     case 0:
         // L15: yield str({"a": 1}[w])
-        out = snakehead::to_str(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}[w]);
+        item_1 = snakehead::Int{};
+        if (!snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}.item(w, item_1)) {
+            snakehead::tb_here(&fn_, 15);
+            tstate_2 = 0;
+            return false;
+        }
+        out = snakehead::to_str(item_1);
         tstate_2 = 1;
         return true;
     case 1:;
@@ -205,6 +211,7 @@ void steps::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->w_seq_1);
     snakehead::trace(t, this->w_it_1);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);

@@ -444,15 +444,16 @@ SNK_SMALL void Box::init_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L124: self.n = xs[0] + grow_list(xs)
-    snakehead::Int tmp_1 = xs[0];
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 124);
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
     snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     snakehead::shadow::root<2>(snk_roots_, grow_list_1);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    n = snakehead::stored<snakehead::Int>(this, tmp_1 + grow_list_1);
+    n = snakehead::stored<snakehead::Int>(this, item_1 + grow_list_1);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -495,14 +496,15 @@ SNK_SMALL void FromOrder::init_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L134: super().__init__(xs[0] + grow_list(xs))
-    snakehead::Int tmp_1 = xs[0];
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 134);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
     snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     snakehead::shadow::root<1>(snk_roots_, grow_list_1);
     SNK_CHECK(134);
     snakehead::shadow::safe_point();
-    Counted::init_(tmp_1 + grow_list_1);
+    Counted::init_(item_1 + grow_list_1);
     SNK_CHECK(134);
     snakehead::shadow::safe_point();
 }

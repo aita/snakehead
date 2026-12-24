@@ -34,24 +34,24 @@ f 25 61 7 ops
 172 42 print(
 180 48 d = {5: "x", 40: "y", 72: "z", 8: "w", 16: "q", 24: "e"}
 188 49 print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
-214 50 f = frozenset([3, 40, 8, 16, 24, 1])
-231 54 set(f),
-236 55 frozenset({9, 8, 7}),
-242 56 f | frozenset([2]),
-246 51 print(
-247 56 f | frozenset([2]),
-251 57 f - frozenset([3]),
-255 51 print(
-256 54 set(f),
-257 55 frozenset({9, 8, 7}),
-258 57 f - frozenset([3]),
-266 59 e: frozenset[int] = frozenset()
-271 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
-295 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
-319 62 u: set[int | str | None] = {1, "a", None}
-330 63 print(u, {10**30, 2**64, -(10**25)})
-335 64 n = 5
-336 65 print({n, 6, 7, 8, 29}, {5, 6, 7, 8, 29}, {1 + 4, 6, 7, 8, 29})
-f 65 340 20 main
-343 68 main()
-f 344 351 1 <module>
+215 50 f = frozenset([3, 40, 8, 16, 24, 1])
+232 54 set(f),
+237 55 frozenset({9, 8, 7}),
+243 56 f | frozenset([2]),
+247 51 print(
+248 56 f | frozenset([2]),
+252 57 f - frozenset([3]),
+256 51 print(
+257 54 set(f),
+258 55 frozenset({9, 8, 7}),
+259 57 f - frozenset([3]),
+267 59 e: frozenset[int] = frozenset()
+272 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
+296 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
+320 62 u: set[int | str | None] = {1, "a", None}
+331 63 print(u, {10**30, 2**64, -(10**25)})
+336 64 n = 5
+337 65 print({n, 6, 7, 8, 29}, {5, 6, 7, 8, 29}, {1 + 4, 6, 7, 8, 29})
+f 65 341 20 main
+344 68 main()
+f 345 352 1 <module>

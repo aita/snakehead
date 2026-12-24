@@ -61,11 +61,18 @@ void fail(snakehead::Int k)
         SNK_RAISE(snakehead::exception_with<Odd>(snakehead::box(1.5), snakehead::Any()), 20);
     }
     if (k == 5) {
-        snakehead::print(snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}["it's"]);
+        // L22: print({"x": 1}["it's"])
+        snakehead::Int item_1{};
+        SNK_REQUIRE((snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}.item("it's", item_1)),
+                    22);
+        snakehead::print(item_1);
         snakehead::shadow::safe_point();
     }
     if (k == 6) {
-        snakehead::print(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}}[2]);
+        // L24: print({1: 1}[2])
+        snakehead::Int item_2{};
+        SNK_REQUIRE((snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}}.item(2, item_2)), 24);
+        snakehead::print(item_2);
         snakehead::shadow::safe_point();
     }
     if (k == 7) {

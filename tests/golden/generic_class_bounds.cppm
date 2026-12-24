@@ -132,7 +132,10 @@ template <class S> S Gallery<S>::biggest()
     static constexpr snakehead::Function fn_{"biggest", "generic_class_bounds.py", 39};
     SNK_FRAME(S);
     SNK_ENTER();
-    S best = items[0];
+    // L40: best = self.items[0]
+    S item_1 = snakehead::unfilled<S>();
+    SNK_REQUIRE(items.item(0, item_1), 40);
+    S best = item_1;
     for (S s : items) {
         SNK_SAFEPOINT(41);
         // L42: if s.area() > best.area():

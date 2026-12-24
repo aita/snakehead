@@ -633,7 +633,7 @@ void text()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
-              snakehead::str, snakehead::Int, snakehead::list<snakehead::str>);
+              snakehead::str, snakehead::Int);
     ::snk::io_mixed::start();
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
@@ -703,10 +703,10 @@ void text()
         // L95: print(f.readlines()[-1])
         snakehead::list<snakehead::str> readlines_1 = f->readlines(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<0>, -1});
-        snakehead::shadow::root<4>(snk_roots_, readlines_1);
         SNK_CHECK(95);
-        snakehead::print(readlines_1[-1]);
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::str item_1{};
+        SNK_REQUIRE(readlines_1.item(-1, item_1), 95);
+        snakehead::print(item_1);
         snakehead::shadow::safe_point();
     });
     SNK_PASS

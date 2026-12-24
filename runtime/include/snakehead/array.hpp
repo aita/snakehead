@@ -215,6 +215,50 @@ public:
             fault(FaultKind::IndexError, "array index out of range");
         return detail::array_value<T>(o_->code, bits);
     }
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, T& out) const   // (as list's, and put() below)
+    {
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
+        bool there = false;
+        std::uint64_t bits = 0;
+        {
+            const Locked hold(o_);
+            const std::int64_t i = position(given);
+            there = i >= 0;
+            if (there) [[likely]]
+                bits = detail::array_load(o_, i);
+        }
+        if (!there) [[unlikely]] {
+            raise_kind(FaultKind::IndexError, "array index out of range");
+            return false;
+        }
+        out = detail::array_value<T>(o_->code, bits);
+        return true;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool put(I index, T value) const
+    {
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
+        detail::ArrayFault f;
+        const std::uint64_t bits = detail::array_bits(o_->code, value, f);
+        bool there = false;
+        {
+            const LockedWrite hold(o_);
+            const std::int64_t i = position(given);
+            there = i >= 0;
+            if (there && f.why == nullptr) [[likely]]
+                detail::array_save(o_->items.begin(), o_->shift, i, bits);
+        }
+        if (!there) [[unlikely]]
+            f = {"array assignment index out of range", FaultKind::IndexError};
+        if (f.why != nullptr) [[unlikely]]
+            raise_kind(f.kind, f.why);
+        return f.why == nullptr;
+    }
     // a[i] = v: the index checked, then the value
     SNAKEHEAD_INLINE void set(Int index, T value) const
     {

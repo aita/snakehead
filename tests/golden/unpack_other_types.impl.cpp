@@ -141,7 +141,10 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
     n = values_2.second;
     x = snakehead::to_float(snk_h_unpacked41_4_0);
     snakehead::print(x > 1, n);
-    auto [snk_h_unpacked43_4_0, t] = xs[0];
+    // L43: s, t = xs[0]
+    std::pair<snakehead::Int, snakehead::str> item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 43);
+    auto [snk_h_unpacked43_4_0, t] = item_1;
     s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, snk_h_unpacked43_4_0};
     snakehead::print(*std::get_if<0>(&s), t);
     auto [snk_h_unpacked45_4_0, snk_h_unpacked45_7_1] = std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>>{"k",

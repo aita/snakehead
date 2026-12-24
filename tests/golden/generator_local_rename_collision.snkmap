@@ -5,20 +5,20 @@ file generator_local_rename_collision.impl.cpp generator_local_rename_collision.
 32 11 yield str(int(w))
 c 25 50 8 steps
 61 15 yield str({"a": 1}[w])
-c 54 73 8 steps
-90 9 for w in words:
-103 10 try:
-113 13 yield "value " + str(e)
-124 10 try:
-130 14 try:
-139 17 e_1 = KeyError("mine")
-141 18 yield "key " + str(e) + " " + str(e_1)
-152 14 try:
-c 77 161 8 steps
-223 21 def main() -> None:
-229 22 for s in steps(["1", "a", "b"]):
-239 23 print(s)
-245 22 for s in steps(["1", "a", "b"]):
-f 224 247 21 main
-250 26 main()
-f 251 258 1 <module>
+c 54 79 8 steps
+96 9 for w in words:
+109 10 try:
+119 13 yield "value " + str(e)
+130 10 try:
+136 14 try:
+145 17 e_1 = KeyError("mine")
+147 18 yield "key " + str(e) + " " + str(e_1)
+158 14 try:
+c 83 167 8 steps
+230 21 def main() -> None:
+236 22 for s in steps(["1", "a", "b"]):
+246 23 print(s)
+252 22 for s in steps(["1", "a", "b"]):
+f 231 254 21 main
+257 26 main()
+f 258 265 1 <module>

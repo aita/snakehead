@@ -12,10 +12,10 @@ f 108 131 31 measure
 f 136 161 35 units
 164 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
 171 42 return (xs[0].size(), xs[0].unit)
-f 166 174 41 first
-177 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-184 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-f 179 192 45 larger
+f 166 176 41 first
+179 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
+186 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
+f 181 196 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
 18 7 def __init__(self, items: list[int]) -> None:
 23 8 self.items = items

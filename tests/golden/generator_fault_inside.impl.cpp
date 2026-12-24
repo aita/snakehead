@@ -142,7 +142,13 @@ bool inner::body_3(snakehead::Int& out)
     switch (tstate_3) {
     case 0:
         // L26: yield xs[i]
-        out = xs[i];
+        item_1 = snakehead::Int{};
+        if (!xs.item(i, item_1)) {
+            snakehead::tb_here(&fn_, 26);
+            tstate_3 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_3 = 1;
         return true;
     case 1:;
@@ -247,6 +253,7 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->scope_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

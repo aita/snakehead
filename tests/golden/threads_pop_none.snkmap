@@ -285,14 +285,14 @@ f 44 79 16 take
 155 44 for t in ts:
 160 45 t.join()
 172 47 sum([out[0] for out in outs]),
-182 48 sum([out[1] for out in outs]),
-193 46 print(
-f 83 200 34 main
-203 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-210 11 NUMBERS: dict[int, int] = {}
-214 12 NODES: dict[str, Node] = {}
-218 13 MORE: dict[str, Node | None] = {"none": None}
-f 204 221 1 <module>
-224 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-240 34 def main() -> None:
-245 56 main()
+185 48 sum([out[1] for out in outs]),
+199 46 print(
+f 83 206 34 main
+209 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+216 11 NUMBERS: dict[int, int] = {}
+220 12 NODES: dict[str, Node] = {}
+224 13 MORE: dict[str, Node | None] = {"none": None}
+f 210 227 1 <module>
+230 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+246 34 def main() -> None:
+251 56 main()

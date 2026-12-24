@@ -2344,16 +2344,17 @@ void frozensets()
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
     SNK_CHECK(178);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_2 = d[tmp_4];
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::str item_1{};
+    SNK_REQUIRE(d.item(tmp_4, item_1), 178);
+    snakehead::shadow::root<7>(snk_roots_, item_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{4,
                                                                                                          3});
     snakehead::shadow::root<8>(snk_roots_, tmp_5);
     SNK_CHECK(178);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, d.contains(tmp_5), snakehead::len(d));
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::print(item_1, d.contains(tmp_5), snakehead::len(d));
+    snakehead::shadow::root<7>(snk_roots_, item_1);
     snakehead::shadow::root<8>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -2382,8 +2383,8 @@ void frozensets()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     // L182: print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
-    snakehead::Int snk_u_3 = snakehead::len(s);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_3);
+    snakehead::Int snk_u_2 = snakehead::len(s);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::list<snakehead::str> snk_h_comp_182_27;
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_182_27);
@@ -2432,13 +2433,13 @@ void frozensets()
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(182);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_u_4 = tmp_10.sorted();
-    snakehead::shadow::root<22>(snk_roots_, snk_u_4);
+    snakehead::list<snakehead::Int> snk_u_3 = tmp_10.sorted();
+    snakehead::shadow::root<22>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_3, tmp_8 == tmp_9, snk_u_4);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<22>(snk_roots_, snk_u_4);
+    snakehead::print(snk_u_2, tmp_8 == tmp_9, snk_u_3);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);

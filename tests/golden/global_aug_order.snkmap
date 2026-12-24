@@ -25,6 +25,6 @@ f 66 72 37 rebind_list
 105 32 print(gv.v)
 107 34 gl: list[int] = [10]
 109 43 gl[0] += rebind_list()
-117 44 print(gl[0])
-f 76 119 1 <module>
-122 10 gx: int = 10
+118 44 print(gl[0])
+f 76 122 1 <module>
+125 10 gx: int = 10

@@ -234,7 +234,8 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     SNK_ENTER();
     // L52: total = sum(xs, 0.0) + sum(n for _, n in words)
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(words), snakehead::Int,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              std::pair<snakehead::str, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, words);
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
@@ -252,8 +253,18 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     }
     double tmp_2 = snakehead::to_float(snk_h_sum_of_comp_52_30);
     double total = tmp_1 + tmp_2;
-    return snakehead::format(snakehead::len(xs), " ", snakehead::len(words), " ",
-                             snakehead::fixed(total, 1), " ", std::get<0>(words[-1]), " ", LIMIT);
+    // L53: return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+    snakehead::Int tmp_3 = snakehead::len(xs);
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Int tmp_4 = snakehead::len(words);
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    std::pair<snakehead::str, snakehead::Int> item_1{};
+    SNK_REQUIRE(words.item(-1, item_1), 53);
+    snakehead::shadow::root<6>(snk_roots_, item_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    return snakehead::format(tmp_3, " ", tmp_4, " ", snakehead::fixed(total, 1), " ",
+                             std::get<0>(item_1), " ", LIMIT);
 }
 
 // L56: def nothing(n: int) -> None:
@@ -414,11 +425,12 @@ void main()
             Tally* tmp_3 = b->result();
             snakehead::shadow::root<14>(snk_roots_, tmp_3);
             SNK_CHECK(72);
-            snakehead::Int snk_u_1 = tmp_3->parts[-1];
-            snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-            snakehead::print(snk_u, snk_u_1);
+            snakehead::Int item_1{};
+            SNK_REQUIRE(tmp_3->parts.item(-1, item_1), 72);
+            snakehead::shadow::root<15>(snk_roots_, item_1);
+            snakehead::print(snk_u, item_1);
+            snakehead::shadow::root<15>(snk_roots_, item_1);
             snakehead::shadow::root<13>(snk_roots_, snk_u);
-            snakehead::shadow::root<15>(snk_roots_, snk_u_1);
             snakehead::shadow::safe_point();
             for (snakehead::Future<snakehead::Int>* c : cs) {
                 snakehead::shadow::root<16>(snk_roots_, c);
@@ -474,9 +486,9 @@ void main()
             snakehead::print("nothing", e->done());
             snakehead::shadow::safe_point();
             // L85: print(a.done(), b.done())
-            bool snk_u_2 = a->done();
-            bool snk_u_3 = b->done();
-            snakehead::print(snk_u_2, snk_u_3);
+            bool snk_u_1 = a->done();
+            bool snk_u_2 = b->done();
+            snakehead::print(snk_u_1, snk_u_2);
             snakehead::shadow::safe_point();
             // L86: f = ex.submit(collatz, 27, 10)
             snakehead::Future<snakehead::Int>* tmp_7 = snakehead::submit_job(ex,

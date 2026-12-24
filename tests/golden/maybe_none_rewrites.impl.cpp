@@ -658,9 +658,9 @@ void snk_h_top()
             ::snk::maybe_none_rewrites::k = k_i_1;
             ::snk::maybe_none_rewrites::snk_h_set_k = true;
             {
-                auto&& snk_held_28 = snakehead::list<snakehead::Int>{1, -1};
-                snakehead::shadow::root<0>(snk_roots_, snk_held_28);
-                for (snakehead::Int x_item_1 : snk_held_28) {
+                auto&& snk_held_26 = snakehead::list<snakehead::Int>{1, -1};
+                snakehead::shadow::root<0>(snk_roots_, snk_held_26);
+                for (snakehead::Int x_item_1 : snk_held_26) {
                     snakehead::shadow::root<1>(snk_roots_, x_item_1);
                     snakehead::shadow::safe_point();
                     ::snk::maybe_none_rewrites::x = x_item_1;

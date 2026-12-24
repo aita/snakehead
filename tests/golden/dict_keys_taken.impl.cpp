@@ -20,7 +20,10 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str k)
     static constexpr snakehead::Function fn_{"<lambda>", "dict_keys_taken.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return d[k];
+    // L6: d[k]))
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item(k, item_1), 6);
+    return item_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const

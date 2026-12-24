@@ -78,9 +78,9 @@ f 215 228 90 total
 283 111 print(total(scene.all), describe(scene.main))
 289 112 g = grow(c)
 292 113 print(g.name, c.name, c.r, g.area())
-300 114 first: Shape = scene.all[0]
-304 115 print(label(first), describe(first))
-315 116 print(safe_area(Fragile()), safe_area(sq))
-328 117 shapes: list[Shape] = [Square(1.0), Fragile()]
-336 118 print(safe_area(shapes[1]), len(shapes))
-f 232 341 104 main
+301 114 first: Shape = scene.all[0]
+307 115 print(label(first), describe(first))
+318 116 print(safe_area(Fragile()), safe_area(sq))
+331 117 shapes: list[Shape] = [Square(1.0), Fragile()]
+339 118 print(safe_area(shapes[1]), len(shapes))
+f 232 344 104 main

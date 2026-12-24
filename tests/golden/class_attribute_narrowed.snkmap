@@ -80,10 +80,10 @@ f 361 366 5 $get0_ready
 685 75 x.next = y
 691 74 for x, y in zip(nodes, nodes[1:]):
 693 76 print(nodes[0].total())
-697 87 t = Temp()
-699 88 t.value += 1.0
-712 89 t.unit = "F"
-714 90 u = Temp()
-716 91 print(t, u, t.unit == u.unit)
-f 370 757 1 <module>
-760 6 next: "Node | None" = None
+701 87 t = Temp()
+703 88 t.value += 1.0
+716 89 t.unit = "F"
+718 90 u = Temp()
+720 91 print(t, u, t.unit == u.unit)
+f 370 761 1 <module>
+764 6 next: "Node | None" = None

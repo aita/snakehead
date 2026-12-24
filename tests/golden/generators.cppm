@@ -398,6 +398,7 @@ struct indexed final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     std::int64_t i_a_1;
     std::int64_t i_b_1;
     bool i_cut_1;
+    snakehead::Int item_1;
     std::int64_t j_i_1;
 
     explicit indexed(snakehead::list<snakehead::Int> xs);

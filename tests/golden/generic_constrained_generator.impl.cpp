@@ -236,7 +236,14 @@ bool labelled<snakehead::Int>::snk_h_step(snakehead::Int& out)
         }
         snakehead::shadow::safe_point();
         // L18: return xs[0]
-        returned = xs_1[0];
+        item_1 = snakehead::Int{};
+        if (!xs_1.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = item_1;
         state = -1;
         return false;
     }
@@ -275,6 +282,7 @@ void labelled<snakehead::Int>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->x_seq_1);
     snakehead::trace(t, this->x_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType labelled<snakehead::Int>::gc_type{sizeof(labelled<snakehead::Int>),
@@ -328,7 +336,14 @@ bool labelled<double>::snk_h_step(double& out)
         }
         snakehead::shadow::safe_point();
         // L18: return xs[0]
-        returned = xs_2[0];
+        item_1 = double{};
+        if (!xs_2.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = item_1;
         state = -1;
         return false;
     }
@@ -367,6 +382,7 @@ void labelled<double>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x_1);
     snakehead::trace(t, this->x_1_seq_1);
     snakehead::trace(t, this->x_1_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType labelled<double>::gc_type{sizeof(labelled<double>),

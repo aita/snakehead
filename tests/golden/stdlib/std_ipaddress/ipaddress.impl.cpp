@@ -1296,7 +1296,9 @@ snakehead::Int _v6_from_string(snakehead::str text)
                 snakehead::shadow::root<7>(snk_roots_, i);
                 snakehead::shadow::root<11>(snk_roots_, i_range_1);
                 // L357: value = value << 16 | _parse_hextet(parts[i])
-                snakehead::Int _parse_hextet_1 = ::snk::ipaddress::_parse_hextet(parts[i]);
+                snakehead::str item_1{};
+                SNK_REQUIRE(parts.item(i, item_1), 357);
+                snakehead::Int _parse_hextet_1 = ::snk::ipaddress::_parse_hextet(item_1);
                 SNK_CHECK(357);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_1));
@@ -1316,7 +1318,9 @@ snakehead::Int _v6_from_string(snakehead::str text)
                 snakehead::shadow::root<7>(snk_roots_, i);
                 snakehead::shadow::root<12>(snk_roots_, i_range_2);
                 // L360: value = value << 16 | _parse_hextet(parts[i])
-                snakehead::Int _parse_hextet_2 = ::snk::ipaddress::_parse_hextet(parts[i]);
+                snakehead::str item_2{};
+                SNK_REQUIRE(parts.item(i, item_2), 360);
+                snakehead::Int _parse_hextet_2 = ::snk::ipaddress::_parse_hextet(item_2);
                 SNK_CHECK(360);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_2));

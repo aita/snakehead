@@ -154,8 +154,10 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
             [&] {
                 SNK_FRAME(void);
                 // L47: v = 10 // xs[i]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(i, item_1), 47);
                 snakehead::Int floordiv_1{};
-                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), xs[i], floordiv_1), 47);
+                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), item_1, floordiv_1), 47);
                 v = floordiv_1.value();
                 breaking = true;
             },

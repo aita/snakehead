@@ -33,7 +33,11 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::try_(
         [&] {
-            snakehead::print(d[std::pair<snakehead::Int, snakehead::Int>{2, 1}]);
+            SNK_FRAME(void);
+            // L8: print(d[(2, 1)])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(std::pair<snakehead::Int, snakehead::Int>{2, 1}, item_1), 8);
+            snakehead::print(item_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -52,7 +56,12 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, d3);
     snakehead::try_(
         [&] {
-            snakehead::print(d3[std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}]);
+            SNK_FRAME(void);
+            // L14: print(d3[(1, "b", False)])
+            snakehead::Int item_2{};
+            SNK_REQUIRE(d3.item(std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}, item_2),
+                        14);
+            snakehead::print(item_2);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {

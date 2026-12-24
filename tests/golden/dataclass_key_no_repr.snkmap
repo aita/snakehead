@@ -15,13 +15,13 @@ f 39 45 12 __eq__
 g 67
 86 22 def main() -> None:
 92 23 d = {P(K(1), 1): 1}
-101 24 try:
-105 25 print(d[P(K(2), 1)])
-l 102 111
-113 27 print("KeyError")
-l 112 115
-116 24 try:
-118 28 print(d[P(K(1), 1)])
-f 87 125 22 main
-128 31 main()
-f 129 136 1 <module>
+102 24 try:
+106 25 print(d[P(K(2), 1)])
+l 103 117
+119 27 print("KeyError")
+l 118 121
+122 24 try:
+124 28 print(d[P(K(1), 1)])
+f 87 136 22 main
+139 31 main()
+f 140 147 1 <module>

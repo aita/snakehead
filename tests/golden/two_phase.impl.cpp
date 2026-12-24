@@ -405,8 +405,10 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, grid_2);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
-    snakehead::print(grid_2->cells[4]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(grid_2->cells.item(4, item_1), 88);
     snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::print(item_1);
     snakehead::shadow::safe_point();
 }
 

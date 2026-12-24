@@ -1766,6 +1766,26 @@ SNAKEHEAD_INLINE T proven_count(T v, int line)
     return v;
 }
 
+namespace detail {
+// The place an index names, a machine integer as it is; false for an int past 64 bits, its IndexError
+// pending (Int::index() of the forms that say whether they failed: list::item and the others)
+template <std::signed_integral I>
+SNAKEHEAD_INLINE bool index_fits(I index, std::int64_t& at)
+{
+    at = index;
+    return true;
+}
+SNAKEHEAD_INLINE bool index_fits(Int index, std::int64_t& at)
+{
+    if (!index.is_small()) [[unlikely]] {
+        raise_index_size();
+        return false;
+    }
+    at = index.index();
+    return true;
+}
+}  // namespace detail
+
 }  // namespace snakehead
 
 // The int's size for the linker: a name that says it, which the runtime defines (core.cpp) and each object of

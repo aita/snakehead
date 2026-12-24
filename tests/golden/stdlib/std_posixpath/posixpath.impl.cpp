@@ -109,8 +109,9 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::str> p)
 {
+    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, char32_t);
     snakehead::shadow::root<0>(snk_roots_, name);
     std::int64_t start = name.rfind("/").value() + 1;
     snakehead::Int dot = name.rfind(".");
@@ -118,9 +119,15 @@ std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead
     if (dot >= snakehead::small(start)) {
         std::int64_t i = start;
         while (snakehead::small(i) < dot) {
-            if (name.code_at(i) != U'.') {
+            // L84: if name[i] != ".":
+            //          return name[:dot], name[dot:]
+            char32_t code_1{};
+            snakehead::shadow::root<2>(snk_roots_, code_1);
+            SNK_REQUIRE(name.code(i, code_1), 84);
+            if (code_1 != U'.') {
                 return {name.slice(0, dot), name.slice(dot, snakehead::len(name))};
             }
+            snakehead::shadow::unroot<2>(snk_roots_);
             i += 1;
         }
     }

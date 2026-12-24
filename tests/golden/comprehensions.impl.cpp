@@ -637,7 +637,7 @@ void main()
         auto&& snk_held_6 = d.items();
         snakehead::shadow::root<31>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
-        for (auto snk_held_5 : snk_held_6) {
+        for (auto snk_held_5 : snakehead::raising(snk_held_6)) {
             snakehead::shadow::root<32>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_57_13, snk_h_v_v_57_13] = snk_held_5;
@@ -645,6 +645,7 @@ void main()
             snk_h_comp_57_13.set(snk_h_v_k_57_13, snakehead::len(snk_h_v_v_57_13));
         }
     }
+    SNK_CHECK(57);
     snakehead::print(d, snk_h_comp_57_13);
     snakehead::shadow::root<29>(snk_roots_, d);
     snakehead::shadow::root<30>(snk_roots_, snk_h_comp_57_13);

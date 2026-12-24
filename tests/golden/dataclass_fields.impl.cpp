@@ -484,8 +484,11 @@ void main()
     a->add(snakehead::init_rooted(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    a->items[0]->weight = 2.5;
-    a->slots.set(0, 5);
+    // L113: a.items[0].weight = 2.5
+    Item* item_1 = nullptr;
+    SNK_REQUIRE(a->items.item(0, item_1), 113);
+    item_1->weight = 2.5;
+    SNK_REQUIRE(a->slots.put(0, 5), 114);
     a->tags.add("red");
     snakehead::shadow::safe_point();
     a->counts.set("rope", 1);

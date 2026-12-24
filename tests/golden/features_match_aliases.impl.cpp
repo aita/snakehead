@@ -216,18 +216,26 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
     static constexpr snakehead::Function fn_{"mapping", "features_match_aliases.py", 89};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L91: {"kind": 1, **rest}:
     SNK_ROOTS(depth_.context(), decltype(d), snakehead::dict<snakehead::str, snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::str, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, d);
-    if (d.contains("kind") && d["kind"] == 1) {
+    bool and_1 = d.contains("kind");
+    snakehead::shadow::safe_point();
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item("kind", item_1), 91);
+        and_1 = item_1 == 1;
+    }
+    if (and_1) {
         snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_91_13;
         snakehead::shadow::root<1>(snk_roots_, snk_h_comp_91_13);
         {
             auto&& snk_held_2 = d.items();
             snakehead::shadow::root<2>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
-            for (auto snk_held_1 : snk_held_2) {
+            for (auto snk_held_1 : snakehead::raising(snk_held_2)) {
                 snakehead::shadow::root<3>(snk_roots_, snk_held_1);
                 auto& [snk_h_rest_key_91_13, snk_h_rest_value_91_13] = snk_held_1;
                 SNK_SAFEPOINT(91);
@@ -237,12 +245,16 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
                 }
             }
         }
+        SNK_CHECK(91);
         snakehead::dict<snakehead::str, snakehead::Int> rest = snk_h_comp_91_13;
         snakehead::shadow::root<4>(snk_roots_, rest);
         snakehead::shadow::unroot<1>(snk_roots_);
         return snakehead::format("kind1 ", snakehead::len(rest));
     } else if (d.contains("kind")) {
-        snakehead::Int k = d["kind"];
+        // L93: k}:
+        snakehead::Int item_2{};
+        SNK_REQUIRE(d.item("kind", item_2), 93);
+        snakehead::Int k = item_2;
         return snakehead::format("kind ", k);
     } else {
         return "none";

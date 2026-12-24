@@ -69,7 +69,10 @@ std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int>
     static constexpr snakehead::Function fn_{"bounds", "locals.py", 27};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
-    snakehead::Int lo = xs[0];
+    // L28: lo = xs[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 28);
+    snakehead::Int lo = item_1;
     snakehead::Int hi = xs.unchecked(0);
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(30);

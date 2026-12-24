@@ -352,7 +352,6 @@ void snk_h_top()
                     SNK_SAFEPOINT(15);
                     // L15: {1 // k: [say(7, i) for i in range(2)] for k in [0]})
                     snakehead::Int floordiv_1{};
-                    snakehead::shadow::root<37>(snk_roots_, floordiv_1);
                     SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snk_h_v_k_15_10, floordiv_1),
                                 15);
                     snakehead::shadow::root<37>(snk_roots_, floordiv_1);

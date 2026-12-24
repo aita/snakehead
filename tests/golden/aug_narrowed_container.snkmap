@@ -84,16 +84,16 @@ f 404 436 74 rebound
 493 96 field(h)
 495 97 xs = [1]
 497 98 olist(xs)
-500 99 ys: list[Any] = [xs[0]]
-503 100 anys(ys)
-507 101 ds: dict[str, Any] = {}
-509 102 anys(ds)
-513 103 bs = bytearray(b"m")
-516 104 anys(bs)
-520 105 print(xs, len(ys), len(ds), bs)
-528 106 b = bytearray(b"0")
-532 107 print(rebound(b), b)
-541 108 print(x, sorted(s), d)
-f 440 548 82 main
-551 111 main()
-f 552 559 1 <module>
+501 99 ys: list[Any] = [xs[0]]
+506 100 anys(ys)
+510 101 ds: dict[str, Any] = {}
+512 102 anys(ds)
+516 103 bs = bytearray(b"m")
+519 104 anys(bs)
+523 105 print(xs, len(ys), len(ds), bs)
+531 106 b = bytearray(b"0")
+535 107 print(rebound(b), b)
+544 108 print(x, sorted(s), d)
+f 440 551 82 main
+554 111 main()
+f 555 562 1 <module>

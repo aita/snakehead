@@ -731,7 +731,6 @@ snakehead::list<snakehead::Int> f5(snakehead::Int k)
                     SNK_FRAME(void);
                     // L100: c = Node(10 // (i - 2))
                     snakehead::Int floordiv_1{};
-                    snakehead::shadow::root<8>(snk_roots_, floordiv_1);
                     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(10), i_big_1 - 2, floordiv_1),
                                 100);
                     snakehead::shadow::root<8>(snk_roots_, floordiv_1);
@@ -759,7 +758,6 @@ snakehead::list<snakehead::Int> f5(snakehead::Int k)
                         SNK_FRAME(void);
                         // L100: c = Node(10 // (i - 2))
                         snakehead::Int floordiv_2{};
-                        snakehead::shadow::root<9>(snk_roots_, floordiv_2);
                         SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(10), snakehead::Int(i) - 2, floordiv_2),
                                     100);
                         snakehead::shadow::root<9>(snk_roots_, floordiv_2);

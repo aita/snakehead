@@ -461,12 +461,15 @@ void main()
             snakehead::tuple_of<snakehead::Any> tmp_1 = snakehead::unbox_tuple(p, nullptr);
             snakehead::shadow::root<24>(snk_roots_, p);
             SNK_CHECK(65);
-            snakehead::Any tmp_2 = tmp_1[0];
-            snakehead::shadow::root<25>(snk_roots_, tmp_2);
-            snakehead::tuple_of<snakehead::Any> tmp_3 = snakehead::unbox_tuple(p, nullptr);
+            snakehead::Any item_1{};
+            SNK_REQUIRE(tmp_1.item(0, item_1), 65);
+            snakehead::shadow::root<25>(snk_roots_, item_1);
+            snakehead::tuple_of<snakehead::Any> tmp_2 = snakehead::unbox_tuple(p, nullptr);
             snakehead::shadow::root<24>(snk_roots_, p);
             SNK_CHECK(65);
-            auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_2, tmp_3[1]};
+            snakehead::Any item_2{};
+            SNK_REQUIRE(tmp_2.item(1, item_2), 65);
+            auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{item_1, item_2};
             snakehead::shadow::root<26>(snk_roots_, snk_held_1);
             snakehead::shadow::unroot<25>(snk_roots_);
             auto& [a, b] = snk_held_1;
@@ -519,10 +522,14 @@ void main()
     snakehead::shadow::root<33>(snk_roots_, d);
     snakehead::shadow::safe_point();
     // L69: print(kind(d["b"]), kind(d["t"]))
-    snakehead::str kind_16 = ::snk::any_bytes_tuples::kind(d["b"]);
+    snakehead::Any item_3{};
+    SNK_REQUIRE(d.item("b", item_3), 69);
+    snakehead::str kind_16 = ::snk::any_bytes_tuples::kind(item_3);
     snakehead::shadow::root<34>(snk_roots_, kind_16);
     SNK_CHECK(69);
-    snakehead::str kind_17 = ::snk::any_bytes_tuples::kind(d["t"]);
+    snakehead::Any item_4{};
+    SNK_REQUIRE(d.item("t", item_4), 69);
+    snakehead::str kind_17 = ::snk::any_bytes_tuples::kind(item_4);
     SNK_CHECK(69);
     snakehead::print(kind_16, kind_17);
     snakehead::shadow::root<34>(snk_roots_, kind_16);
@@ -531,7 +538,10 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::narrow_any_bytes(d["t"]);
+            // L71: narrow(bytes, d["t"])
+            snakehead::Any item_5{};
+            SNK_REQUIRE(d.item("t", item_5), 71);
+            snakehead::narrow_any_bytes(item_5);
             SNK_CHECK(71);
             snakehead::shadow::safe_point();
         },

@@ -24,5 +24,5 @@ file text.impl.cpp text.py
 169 26 print(f"[{x}] [{x:12}] [{2.0:.3}] [{1234.5:.3}] [{0.5:%}] [{1234567.891:,.2f}] [{-0.0:.1f}] [{float('inf'):F}]")
 201 27 print(f"[{'ab':>5}] [{'ab':*^7}] [{'abcdef':.3}] [{'ab':<4}|] [{True:>5}] [{False:d}] [{True}]")
 208 28 print(f"[{'x':é^5}] [{12:=+6}] [{3.5:08.2f}] [{-7:#06x}]")
-213 29 print(s[len(sys.argv) + 100])
-f 24 216 8 main
+214 29 print(s[len(sys.argv) + 100])
+f 24 219 8 main

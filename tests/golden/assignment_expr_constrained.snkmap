@@ -26,17 +26,17 @@ f 117 137 11 joined
 146 19 return (x, u, (x := x + x))
 f 141 154 18 pair
 158 22 def positive[T: (int, float)](xs: list[T]) -> T:
-163 23 total = xs[0]
-168 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
-176 25 total = total + last + (last := total) + last
-181 26 return total
-f 159 182 22 positive
-184 22 def positive[T: (int, float)](xs: list[T]) -> T:
-189 23 total = xs[0]
-194 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
-202 25 total = total + last + (last := total) + last
-207 26 return total
-f 185 208 22 positive
+164 23 total = xs[0]
+171 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
+179 25 total = total + last + (last := total) + last
+184 26 return total
+f 159 185 22 positive
+187 22 def positive[T: (int, float)](xs: list[T]) -> T:
+193 23 total = xs[0]
+200 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
+208 25 total = total + last + (last := total) + last
+213 26 return total
+f 188 214 22 positive
 file assignment_expr_constrained.impl.cpp assignment_expr_constrained.py
 0 47 main()
 22 30 def __init__(self, x: T) -> None:

@@ -93,13 +93,12 @@ struct Labeler : snakehead::Object {
         static constexpr snakehead::Function fn_{"pick", "generic_features.py", 104};
         SNK_FRAME(T);
         SNK_ENTER();
-        SNK_ROOTS(depth_.context(), decltype(xs), decltype(i), snakehead::shadow::ErasedWide);
-        snakehead::shadow::root<0>(snk_roots_, xs);
-        snakehead::shadow::root<1>(snk_roots_, i);
-        auto snk_held_1 = tag<T>(xs[i]);
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
-        snakehead::shadow::unroot<0>(snk_roots_);
+        // L105: label, v = self.tag(xs[i])
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(xs.item(i, item_1), 105);
+        SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+        auto snk_held_1 = tag<T>(item_1);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         auto& [label, v] = snk_held_1;
         SNK_CHECK(105);
@@ -115,7 +114,10 @@ template <class S> S largest(snakehead::list<S> shapes)
     static constexpr snakehead::Function fn_{"largest", "generic_features.py", 34};
     SNK_FRAME(S);
     SNK_ENTER();
-    S best = shapes[0];
+    // L35: best = shapes[0]
+    S item_1 = snakehead::unfilled<S>();
+    SNK_REQUIRE(shapes.item(0, item_1), 35);
+    S best = item_1;
     for (S s : shapes) {
         SNK_SAFEPOINT(36);
         // L37: if s.area() > best.area():
@@ -216,7 +218,10 @@ template <class T> T first(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"first", "generic_features.py", 70};
     SNK_FRAME(T);
     SNK_ENTER_LEAF();
-    return xs[0];
+    // L71: return xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 71);
+    return item_1;
 }
 
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:

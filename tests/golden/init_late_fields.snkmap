@@ -60,29 +60,29 @@ l 247 252
 254 75 print("refused")
 l 253 256
 257 72 try:
-258 76 p = seen[1]
-260 77 print(p.name)
-262 78 if isinstance(p, Child):
-264 79 print(p.early, p.late)   # set by describe() before the raise
-274 80 p.grow(7)
-277 81 print(p.late, p.items)
-291 82 p.late += 1
-296 83 print(p.late)
-305 84 try:
-308 85 Child(seen, True)
-l 306 311
-313 87 print("refused again")
-l 312 315
-316 84 try:
-317 88 q = seen[2]
-319 89 if isinstance(q, Child):
-320 90 setattr(q, "items", [4, 2])
-323 91 print(q.items)
-332 92 o = Shortened(seen, False)
-337 93 print(o.extra)
-342 94 s = Shortened(seen, True)
-346 95 s.extra = 9
-348 96 print(s.extra)
-353 97 g = Grand(seen)
-358 98 print(g.early, g.late, g.depth, len(seen))
-f 216 372 66 main
+259 76 p = seen[1]
+263 77 print(p.name)
+265 78 if isinstance(p, Child):
+267 79 print(p.early, p.late)   # set by describe() before the raise
+277 80 p.grow(7)
+280 81 print(p.late, p.items)
+294 82 p.late += 1
+299 83 print(p.late)
+308 84 try:
+311 85 Child(seen, True)
+l 309 314
+316 87 print("refused again")
+l 315 318
+319 84 try:
+321 88 q = seen[2]
+325 89 if isinstance(q, Child):
+326 90 setattr(q, "items", [4, 2])
+329 91 print(q.items)
+338 92 o = Shortened(seen, False)
+343 93 print(o.extra)
+348 94 s = Shortened(seen, True)
+352 95 s.extra = 9
+354 96 print(s.extra)
+359 97 g = Grand(seen)
+364 98 print(g.early, g.late, g.depth, len(seen))
+f 216 378 66 main

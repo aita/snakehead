@@ -74,14 +74,14 @@ f 202 221 59 first_word
 361 82 print(maybe, {"k": mixed})
 365 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
 368 84 tags[2] = Color.BLUE
-369 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
-377 86 seen: set[str | int | None] = {1, "a", None}
-388 87 seen.add(1)
-391 88 seen.add("b")
-395 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
-401 90 h = Holder(Spot(1))
-405 91 print(isinstance(h.p, int), Holder(2).p)
-413 92 if a.next is not None:
-414 93 a.unlink()
-417 94 print(a.next.name)
-f 225 421 66 main
+370 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
+389 86 seen: set[str | int | None] = {1, "a", None}
+400 87 seen.add(1)
+403 88 seen.add("b")
+407 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
+413 90 h = Holder(Spot(1))
+417 91 print(isinstance(h.p, int), Holder(2).p)
+425 92 if a.next is not None:
+426 93 a.unlink()
+429 94 print(a.next.name)
+f 225 433 66 main

@@ -93,7 +93,10 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (d.contains(k)) {
-        return d[k];
+        // L39: return d[k]
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item(k, item_1), 39);
+        return item_1;
     }
     // L40: raise KeyError(k)
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(k)), 40);

@@ -660,8 +660,14 @@ void main()
     SNK_PASS
     reader->join(std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(93);
-    snakehead::print(snakehead::load(reader->whole), snakehead::len(snakehead::load(reader->lines)),
-                     snakehead::load(reader->lines)[0], snakehead::load(reader->lines)[-1]);
+    // L94: print(reader.whole, len(reader.lines), reader.lines[0], reader.lines[-1])
+    snakehead::bytes snk_u_3 = snakehead::load(reader->whole);
+    snakehead::Int snk_u_4 = snakehead::len(snakehead::load(reader->lines));
+    snakehead::str item_1{};
+    SNK_REQUIRE(snakehead::load(reader->lines).item(0, item_1), 94);
+    snakehead::str item_2{};
+    SNK_REQUIRE(snakehead::load(reader->lines).item(-1, item_2), 94);
+    snakehead::print(snk_u_3, snk_u_4, item_1, item_2);
     snakehead::shadow::safe_point();
     snakehead::list<Own*> snk_h_comp_96_10;
     snakehead::shadow::root<22>(snk_roots_, snk_h_comp_96_10);

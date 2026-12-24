@@ -56,7 +56,10 @@ SNK_SMALL snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::In
     static constexpr snakehead::Function fn_{"index", "function_values_in_comprehension.py", 8};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return xs[n];
+    // L9: return xs[n]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(n, item_1), 9);
+    return item_1;
 }
 
 // L12: def parse(text: str) -> int:

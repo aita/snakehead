@@ -207,14 +207,15 @@ snakehead::str lambda_closure_0::operator()(Item* x)
     // L35: table[x.rank % len(table)] + str(junk(2))
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(x->rank, snakehead::len(table), mod_1), 35);
-    snakehead::str tmp_1 = table[mod_1];
+    snakehead::str item_1{};
+    SNK_REQUIRE(table.item(mod_1, item_1), 35);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
     snakehead::Int junk_1 = ::snk::key_collects::junk(2);
     snakehead::shadow::root<1>(snk_roots_, junk_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    return snakehead::format(tmp_1, junk_1);
+    return snakehead::format(item_1, junk_1);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -432,20 +433,25 @@ snakehead::Int rounds(snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, xs);
             SNK_CHECK(68);
             // L69: total += len(xs[0].name) + ys[0].rank + min(ys, key=text_key).rank + max(xs, key=text_key).rank
-            snakehead::Int tmp_1 = snakehead::len(xs[0]->name) + ys[0]->rank;
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
-            Item* tmp_2 = snakehead::list_min_by(ys, ::snk::key_collects::text_key);
+            Item* item_1 = nullptr;
+            SNK_REQUIRE(xs.item(0, item_1), 69);
+            snakehead::Int tmp_1 = snakehead::len(item_1->name);
+            Item* item_2 = nullptr;
+            SNK_REQUIRE(ys.item(0, item_2), 69);
+            snakehead::Int tmp_2 = tmp_1 + item_2->rank;
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            Item* tmp_3 = snakehead::list_min_by(ys, ::snk::key_collects::text_key);
             SNK_CHECK(69);
-            snakehead::Int tmp_3 = tmp_2->rank;
-            snakehead::Int tmp_4 = snakehead::own::add<1>(tmp_1, tmp_3);
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
-            Item* tmp_5 = snakehead::list_max_by(xs, ::snk::key_collects::text_key);
+            snakehead::Int tmp_4 = tmp_3->rank;
+            snakehead::Int tmp_5 = snakehead::own::add<1>(tmp_2, tmp_4);
+            snakehead::shadow::root<7>(snk_roots_, tmp_5);
+            Item* tmp_6 = snakehead::list_max_by(xs, ::snk::key_collects::text_key);
             snakehead::shadow::root<5>(snk_roots_, xs);
             snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(69);
-            snakehead::Int tmp_6 = tmp_5->rank;
+            snakehead::Int tmp_7 = tmp_6->rank;
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<3>(total, snakehead::own::add<1>(tmp_4, tmp_6)));
+                                       total = snakehead::own::add<3>(total, snakehead::own::add<1>(tmp_5, tmp_7)));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -465,20 +471,25 @@ snakehead::Int rounds(snakehead::Int n)
                 snakehead::shadow::root<5>(snk_roots_, xs);
                 SNK_CHECK(68);
                 // L69: total += len(xs[0].name) + ys[0].rank + min(ys, key=text_key).rank + max(xs, key=text_key).rank
-                snakehead::Int tmp_7 = snakehead::len(xs[0]->name) + ys[0]->rank;
-                snakehead::shadow::root<8>(snk_roots_, tmp_7);
-                Item* tmp_8 = snakehead::list_min_by(ys, ::snk::key_collects::text_key);
+                Item* item_3 = nullptr;
+                SNK_REQUIRE(xs.item(0, item_3), 69);
+                snakehead::Int tmp_8 = snakehead::len(item_3->name);
+                Item* item_4 = nullptr;
+                SNK_REQUIRE(ys.item(0, item_4), 69);
+                snakehead::Int tmp_9 = tmp_8 + item_4->rank;
+                snakehead::shadow::root<8>(snk_roots_, tmp_9);
+                Item* tmp_10 = snakehead::list_min_by(ys, ::snk::key_collects::text_key);
                 SNK_CHECK(69);
-                snakehead::Int tmp_9 = tmp_8->rank;
-                snakehead::Int tmp_10 = snakehead::own::add<1>(tmp_7, tmp_9);
-                snakehead::shadow::root<9>(snk_roots_, tmp_10);
-                Item* tmp_11 = snakehead::list_max_by(xs, ::snk::key_collects::text_key);
+                snakehead::Int tmp_11 = tmp_10->rank;
+                snakehead::Int tmp_12 = snakehead::own::add<1>(tmp_9, tmp_11);
+                snakehead::shadow::root<9>(snk_roots_, tmp_12);
+                Item* tmp_13 = snakehead::list_max_by(xs, ::snk::key_collects::text_key);
                 snakehead::shadow::root<5>(snk_roots_, xs);
                 snakehead::shadow::unroot<5>(snk_roots_);
                 SNK_CHECK(69);
-                snakehead::Int tmp_12 = tmp_11->rank;
+                snakehead::Int tmp_14 = tmp_13->rank;
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<3>(total, snakehead::own::add<1>(tmp_10, tmp_12)));
+                                           total = snakehead::own::add<3>(total, snakehead::own::add<1>(tmp_12, tmp_14)));
             }
         }
     }

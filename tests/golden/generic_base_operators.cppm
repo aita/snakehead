@@ -108,7 +108,10 @@ template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
     static constexpr snakehead::Function fn_{"__getitem__", "generic_base_operators.py", 21};
     SNK_FRAME(T);
     SNK_ENTER_LEAF();
-    return xs[i];
+    // L22: return self.xs[i]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(i, item_1), 22);
+    return item_1;
 }
 
 // L24: def __contains__(self, x: object) -> bool:

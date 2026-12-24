@@ -211,7 +211,10 @@ snakehead::Int Bag::snk_u_ZuZugetitem_Zu(snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("get", i);
-    return xs[i];
+    // L16: return self.xs[i]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 16);
+    return item_1;
 }
 
 // L18: def __setitem__(self, i: int, v: int) -> None:
@@ -221,7 +224,7 @@ void Bag::snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("set", i, v);
-    xs.set(i, v);
+    SNK_REQUIRE(xs.put(i, v), 20);
 }
 
 // L22: def __delitem__(self, i: int) -> None:

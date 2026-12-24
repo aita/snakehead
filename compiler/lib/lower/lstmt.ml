@@ -310,16 +310,18 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
     let cv, cl, ci = (fst (int_value fx.place x (List.nth xks 0)), List.nth xs 1, List.nth xs 2) in
-    (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
+    (* a list's put(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
+      | TList _ when Semantic.Effects.element_tested l -> require_stmt fx sx (put_at ?own:(asked fx l) cl ci cv)
+      | TByteArray | TArray _ -> require_stmt fx sx (put_at cl ci cv)
+      | _ -> C.s @@ match l.ty with
       | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
       | TList _ -> set_unchecked_at l cl ci ki cv
-      | TByteArray | TArray _ -> set_at cl ci cv
       | _ ->
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
-    split pre [ C.s store ]
+    split pre [ store ]
   (* a cache's count: the read, the addition and the store are one operation *)
   | AugLocal (v, Syntax.Ast.Add, _) when Syntax.Threads.atomic_fields () && v.vglobal <> None && Syntax.Memo.is_count v.vname ->
     split [] [ C.s (C.ExprS (C.Call (C.Id "snakehead::count_lookup", [ C.Id (var_id v) ]))) ]
@@ -409,25 +411,32 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | _ -> None in
       if name <> None && key = None && simple && equal_ty x.ty elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
-    let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else match asked fx l with
+    let pre_read, read =
+      if Semantic.Effects.element_tested l then begin
+        let t = fresh_temp fx "item" in
+        ([ unfilled elem t; require_stmt fx sx (item_at fx l cl ci ki ~u64:(key <> None) (C.Id t)) ], C.Id t)
+      end else
+      ([], match asked fx l with
         | Some own when not unchecked -> asked_at l own cl ci ki
-        | _ -> if (match l.ty with TList _ | TByteArray -> true | _ -> false) then index_at l i cl ci ki else C.Index (cl, ci) in
+        | _ -> if (match l.ty with TList _ | TByteArray -> true | _ -> false) then index_at l i cl ci ki else C.Index (cl, ci)) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
       split (pre @ pre' @ pre_v)
-        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), ([ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ] @ match asked fx l with Some own -> [ asked_arg own ] | None -> [])))) ]
+        [ require_stmt fx sx (C.Call (C.Dot (cl, "update"), ([ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ] @ match asked fx l with Some own -> [ asked_arg own ] | None -> []))) ]
     | None ->
     if by_value then begin
       let write v =
-        if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
-        else if unchecked then set_unchecked_at l cl ci ki v
+        if key <> None then C.s (C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ])))
+        else if unchecked then C.s (set_unchecked_at l cl ci ki v)
         else match (asked fx l, l.ty) with
-          | Some own, TDict _ -> C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ]))
-          | Some own, _ -> set_asked_at own cl ci v
-          | None, _ -> set_at cl ci v in
-      aug fx sx s ~read ~write read target_h op x (pre @ pre') split
+          | Some own, TDict _ -> C.s (C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ])))
+          | None, TDict _ -> C.s (set_at cl ci v)
+          | own, TList _ when Semantic.Effects.element_tested l -> require_stmt fx sx (put_at ?own cl ci v)
+          | Some own, _ -> C.s (set_asked_at own cl ci v)
+          | None, TList _ -> C.s (set_at cl ci v)
+          | None, _ -> require_stmt fx sx (put_at cl ci v) in
+      aug fx sx s ~read ~read_first:(pre_read <> []) ~write_stmt:write read target_h op x (pre @ pre' @ pre_read) split
     end else aug fx sx s read target_h op x (pre @ pre') split
     end
   | Unpack (vs, x) when Eager.is_parallel s && fx.gen = None
@@ -521,6 +530,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
     let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
+    (* a dict that may change meanwhile: the loop ends with the RuntimeError pending, tested after it *)
+    let raising = Semantic.Effects.loop_may_change l b in
+    let after = if raising then [ check_stmt fx sx ] else [] in
+    let ranged c = if raising then C.Call (C.Id "snakehead::raising", [ c ]) else c in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if fx.gen <> None then begin
       (* the container and its iterator are fields: next() resumes inside the loop *)
@@ -535,11 +548,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | Call (Builtin { bk = EnumAll en; _ }, _, _) -> Printf.sprintf "decltype(enum_members_(%s{}))" (enum_cpp en)
         | _ -> cty l.ty in
       split pre
-        [ C.s (C.Decl (t, seq, C.Eq cl));
-          C.s (C.Decl ("snakehead::iterator_of<" ^ t ^ ">", it, C.Eq (C.Call (C.Dot (C.Id seq, "begin"), []))));
+        ([ C.s (C.Decl (t, seq, C.Eq cl));
+          C.s (C.Decl ((if raising then "snakehead::iterator_of<snakehead::raising<" ^ t ^ ">>" else "snakehead::iterator_of<" ^ t ^ ">"),
+                       it, C.Eq (C.Call (C.Dot ((if raising then C.Call (C.Id ("snakehead::raising<" ^ t ^ ">"), [ C.Id seq ]) else C.Id seq), "begin"), []))));
           C.s (C.While (C.Bin ("!=", C.Id it, C.Call (C.Dot (C.Id seq, "end"), [])),
                         C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Un ("*", C.Id it))))
                         :: C.s (C.ExprS (C.Un ("++", C.Id it))) :: body)) ]
+         @ after)
     end else
     (* `for k, v in ...`: the hidden loop variable unpacked first becomes a structured binding *)
     let unpacked = match b with
@@ -554,20 +569,20 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       let names = "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]" in
-      split pre [ C.s (
+      split pre (C.s (
         if wide_parts v.vty then
           let t = Shadow.fresh_held () in
-          C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
-        else C.ForEach ("auto", names, cl, body)) ]
+          C.ForEach (cty v.vty, t, ranged cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
+        else C.ForEach ("auto", names, ranged cl, body)) :: after)
     | None ->
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       let elem_ty = match v.vty with
         | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
-      if header then split pre [ C.s (C.ForEach (elem_ty, v.cname_, cl, body)) ]
+      if header then split pre (C.s (C.ForEach (elem_ty, v.cname_, ranged cl, body)) :: after)
       else begin
         let it = fresh fx (v.cname_ ^ "_item") in
-        split pre [ C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) ]
+        split pre (C.s (C.ForEach (cty v.vty, it, ranged cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
       end)
   | ForIter (v, g, b) when direct_gen g = None -> lfor_value fx sx s v g b
   | ForIter (v, g, b) when fx.gen <> None && has_yield b && gen_closes (iterated g) -> lgen_for_closing fx sx s v (snd (Option.get (direct_gen g))) b
@@ -708,10 +723,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
 
 (* x op= v, keeping Python's order: the target is read before the value is
    evaluated, which matters when the value writes the heap. *)
-and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
+and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
   let source = Option.value read ~default:target in
   (* the store of the new value: an assignment to the target, or a container's set() *)
-  let assign v = match write with Some w -> C.s (w v) | None -> C.s (C.ExprS (C.Bin ("=", target, v))) in
+  let write = match write with Some w -> Some (fun v -> C.s (w v)) | None -> write_stmt in
+  let assign v = match write with Some w -> w v | None -> C.s (C.ExprS (C.Bin ("=", target, v))) in
   let pre_v, cx =
     match x.e with
     | Call (c, args, order) when raises_call x ->
@@ -722,8 +738,8 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
   in
   (* (a value evaluated in statements of its own, which may raise: an index out of range or a key
      that is missing raises before it) *)
-  let reorder = aug_reorder target_h x
-                || (pre_v <> [] && (match target_h.e with Index _ -> Semantic.Effects.expr_fails target_h | _ -> false)) in
+  let reorder = (not read_first) && (aug_reorder target_h x
+                || (pre_v <> [] && (match target_h.e with Index _ -> Semantic.Effects.expr_fails target_h | _ -> false))) in
   let float = target_h.ty = TFloat in
   let fixed = match target_h.ty with TFixed k when fixed_int_ty target_h.ty -> Some k | _ -> None in
   (* a shift's count is an int, of any size: past 64 bits it is past every width *)

@@ -162,7 +162,7 @@ void snk_h_top()
               snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, Base*, const snakehead::Descriptor*,
-              snakehead::str, P*, snakehead::Int);
+              const snakehead::Descriptor*, snakehead::str, P*, snakehead::Int);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
@@ -224,8 +224,12 @@ void snk_h_top()
             SNK_SAFEPOINT(66);
             Base* snk_h_tcall_value_66_25;
             // L66: [registry[k]().hi() for k in sorted(registry)], order)
-            const snakehead::Descriptor* snk_h_tcall_type_66_25 = ::snk::decorators_classes::registry[snk_h_v_k_66_24];
-            snakehead::shadow::root<14>(snk_roots_, snk_h_tcall_type_66_25);
+            // L66: registry[k]().hi() for k in sorted(registry)], order)
+            const snakehead::Descriptor* item_1 = nullptr;
+            SNK_REQUIRE(::snk::decorators_classes::registry.item(snk_h_v_k_66_24, item_1), 66);
+            snakehead::shadow::root<14>(snk_roots_, item_1);
+            const snakehead::Descriptor* snk_h_tcall_type_66_25 = item_1;
+            snakehead::shadow::root<15>(snk_roots_, snk_h_tcall_type_66_25);
             if (snk_h_tcall_type_66_25 == &A::descriptor) {
                 snakehead::shadow::root<13>(snk_roots_, snk_h_tcall_value_66_25 = a_obj.make());
             } else if (snk_h_tcall_type_66_25 == &B::descriptor) {
@@ -240,6 +244,7 @@ void snk_h_top()
                           66);
             }
             snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::str hi_1 = snk_h_tcall_value_66_25->hi();
             snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(66);
@@ -256,21 +261,21 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L67: print(A().hi(), P(2), P().x)
     snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
-    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_67_0);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_67_0);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     P* snk_h_print_arg1_67_0 = snakehead::init_rooted(p_obj.make(), 2);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_67_0);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_67_0);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg2_67_0 = snakehead::init_rooted(p_obj_1.make(), 1)->x;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg2_67_0);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_67_0);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_67_0 = snk_h_print_arg1_67_0->str_();
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::print(snk_h_print_arg0_67_0, snk_h_print_text1_67_0, snk_h_print_arg2_67_0);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_67_0);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg2_67_0);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_67_0);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_67_0);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

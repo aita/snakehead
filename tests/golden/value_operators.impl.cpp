@@ -243,7 +243,10 @@ void main()
     h->m = snk_h_aug_item61_4;
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<M> snk_h_object62_4 = h->ms;
-    M snk_h_aug_item62_4 = snk_h_object62_4[1];
+    // L62: h.ms[1] @= h.m
+    M item_1{};
+    SNK_REQUIRE(snk_h_object62_4.item(1, item_1), 62);
+    M snk_h_aug_item62_4 = item_1;
     snakehead::shadow::root<4>(snk_roots_, snk_h_aug_item62_4);
     snakehead::shadow::root<4>(snk_roots_,
                                snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));

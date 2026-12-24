@@ -712,6 +712,9 @@ let rec may_write_dict body =
       || (match s.s with With _ -> true | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
+(* Whether the loop `for v in x: body` may find its dict changed: by its body, or by another thread *)
+let loop_may_change (x : expr) body = iterates_dict x && (!Syntax.Threads.on || may_write_dict body)
+
 (* A field read through a check: it may be read before it is set (Unset). *)
 let checked (o : expr) (f : field) = checked_read o f.fname
 
@@ -786,10 +789,18 @@ let optional_global (e : expr) =
   | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
   | _ -> false
 
+(* An element of the container [l] read or stored where the index or the key may not be there: the
+   runtime's forms that say so (list::item, put and the others). *)
+let element_tested (l : expr) =
+  match l.ty with
+  | TList _ | TStr | TTupleOf _ | TBytes | TByteArray | TArray _ | TDict _ -> not (index_ok l)
+  | _ -> false
+
 (* An operation whose failure the lowering tests where it is, before its value is read
    (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
    union's member, a union narrowed, not None, a subclass), an overload's result, a field read
-   that may find it unset. Lexpr.tested_read and Cpp_shape.needs_pre both read it. *)
+   that may find it unset, an element read by an index or a key that is not proven to be there.
+   Lexpr.tested_read and Cpp_shape.needs_pre both read it. *)
 let op_tested (e : expr) =
   arith_tested e
   ||
@@ -800,6 +811,7 @@ let op_tested (e : expr) =
   | UnionCast x when may_change x -> true
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
+  | Index (l, _) -> element_tested l
   | _ -> false
 
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
@@ -978,7 +990,7 @@ let stmt_op_raises (s : stmt) =
     | TArray _ -> [ index_error; overflow ]
     | _ -> [ index_error; key_error ])
   | Unpack (_, { ty = TList _; _ }) -> [ value_error ]   (* not as many items as names *)
-  | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
+  | ForList (_, x, b) when loop_may_change x b -> [ runtime_error ]   (* it changed size meanwhile *)
   | _ -> []
 
 (* The truth of what an __exit__ of dynamic code returned, which its with asks when an exception
@@ -1100,7 +1112,8 @@ and stmt_fails (s : stmt) =
   || List.exists expr_fails (stmt_exprs s)
   ||
   match s.s with
-  | ForList (_, x, b) when iterates_dict x -> block_fails b || may_write_dict b
+  | ForList (_, x, b) when loop_may_change x b -> true
+  | ForList (_, _, b) -> block_fails b
   | ForIter (_, g, b) -> block_fails b || (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | Yield (_, Some v) -> not (holds_none v.vty)

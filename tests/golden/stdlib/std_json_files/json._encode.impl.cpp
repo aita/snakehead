@@ -426,7 +426,10 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_188_20);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(188);
-                snk_h_comp_188_20.set(snk_h_v_k_188_20, items[snk_h_v_k_188_20]);
+                // L188: {k: items[k] for k in sorted(items)}
+                snakehead::Any item_1{};
+                SNK_REQUIRE(items.item(snk_h_v_k_188_20, item_1), 188);
+                snk_h_comp_188_20.set(snk_h_v_k_188_20, item_1);
             }
         }
         snakehead::shadow::root<0>(snk_roots_, items = snk_h_comp_188_20);
@@ -436,7 +439,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         auto&& snk_held_12 = items.items();
         snakehead::shadow::root<9>(snk_roots_, snk_held_12);
         snakehead::shadow::safe_point();
-        for (auto snk_held_11 : snk_held_12) {
+        for (auto snk_held_11 : snakehead::raising(snk_held_12)) {
             snakehead::shadow::root<10>(snk_roots_, snk_held_11);
             snakehead::shadow::safe_point();
             auto& [k, v] = snk_held_11;
@@ -454,6 +457,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(189);
     if (indent.index() != 1) {
         out_.append("\n" + *std::get_if<0>(&indent) * level);
         snakehead::shadow::root<4>(snk_roots_, indent);
@@ -469,6 +473,7 @@ namespace snk::json::_encode {
 // L27: def _escape(c: int) -> str:
 snakehead::str _escape(snakehead::Int c)
 {
+    SNK_LIB_FRAME(snakehead::str);
     if (c == 34) {
         return "\\\"";
     }
@@ -490,13 +495,20 @@ snakehead::str _escape(snakehead::Int c)
     if (c == 8) {
         return "\\b";
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(c));
-    snakehead::shadow::root<0>(snk_roots_, c);
-    return snakehead::format("\\u",
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(12))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(c.low_bits() & 15ULL)]);
+    // L42: return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(12))) & 15ULL), item_1),
+                42);
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL), item_2),
+                42);
+    snakehead::str item_3{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL), item_3),
+                42);
+    snakehead::str item_4{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_4),
+                42);
+    return snakehead::format("\\u", item_1, item_2, item_3, item_4);
 }
 
 // L45: def _plain(s: str) -> bool:

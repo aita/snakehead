@@ -1321,7 +1321,6 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         snakehead::shadow::root<1>(snk_roots_, a = a_item_2);
         // L705: q = r // gcd(r, a)
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<4>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(r, ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a}), floordiv_1),
                     705);
         snakehead::shadow::root<4>(snk_roots_, floordiv_1);
@@ -1585,7 +1584,18 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
             snakehead::Int j = snakehead::small(snakehead::mod64(p_big_1.value() - (first % p_big_1).value(),
                                                                  p_big_1.value()));
             while (e > 0) {
-                while (e > 0 && factors[j] % p_big_1 == 0) {
+                // L773: while e > 0 and factors[j] % p == 0:
+                //           factors[j] //= p
+                //           e -= 1
+                while (true) {
+                    bool and_1 = e > 0;
+                    if (and_1) {
+                        snakehead::Int item_1{};
+                        SNK_REQUIRE(factors.item(j, item_1), 773);
+                        and_1 = item_1 % p_big_1 == 0;
+                    }
+                    if (!and_1)
+                        break;
                     factors.set_unchecked(j.value(),
                                           snakehead::floordiv(factors.unchecked(j.value()), snakehead::Int(p_big_1)));
                     snakehead::shadow::root<10>(snk_roots_,
@@ -1614,7 +1624,18 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
             snakehead::Int j = snakehead::small(snakehead::mod64(p - (first % snakehead::small(p)).value(),
                                                                  p));
             while (e > 0) {
-                while (e > 0 && factors[j] % snakehead::small(p) == 0) {
+                // L773: while e > 0 and factors[j] % p == 0:
+                //           factors[j] //= p
+                //           e -= 1
+                while (true) {
+                    bool and_2 = e > 0;
+                    if (and_2) {
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(factors.item(j, item_2), 773);
+                        and_2 = item_2 % snakehead::small(p) == 0;
+                    }
+                    if (!and_2)
+                        break;
                     factors.set_unchecked(j.value(),
                                           snakehead::floordiv(factors.unchecked(j.value()), snakehead::Int(p)));
                     snakehead::shadow::root<10>(snk_roots_,

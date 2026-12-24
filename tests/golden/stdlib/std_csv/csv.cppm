@@ -267,7 +267,10 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
         snakehead::shadow::root<9>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<8>(snk_roots_, name);
-            snakehead::str value = rowdict[name];
+            // L320: value = rowdict[name]
+            snakehead::str item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 320);
+            snakehead::str value = item_1;
             snakehead::shadow::root<10>(snk_roots_, value);
             snakehead::shadow::root<9>(snk_roots_, text = value);
             is_str = ::snk::csv::_is_str(snakehead::box(value));
@@ -351,7 +354,10 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
         snakehead::shadow::root<9>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<8>(snk_roots_, name);
-            snakehead::Int value = rowdict[name];
+            // L320: value = rowdict[name]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 320);
+            snakehead::Int value = item_1;
             snakehead::shadow::root<10>(snk_roots_, value);
             snakehead::shadow::root<9>(snk_roots_, text = snakehead::to_str(value));
             snakehead::shadow::root<10>(snk_roots_, value);
@@ -435,7 +441,10 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
         snakehead::shadow::root<9>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<8>(snk_roots_, name);
-            double value = rowdict[name];
+            // L320: value = rowdict[name]
+            double item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 320);
+            double value = item_1;
             snakehead::shadow::root<9>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {
@@ -516,7 +525,10 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
         snakehead::shadow::root<9>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<8>(snk_roots_, name);
-            bool value = rowdict[name];
+            // L320: value = rowdict[name]
+            bool item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 320);
+            bool value = item_1;
             snakehead::shadow::root<9>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {

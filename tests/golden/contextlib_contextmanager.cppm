@@ -323,6 +323,7 @@ struct _contextmanager_first final : snakehead::Generator<T, snakehead::NoneType
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<T> items;
+    T item_1;
 
     explicit _contextmanager_first(snakehead::list<T> items);
 
@@ -358,7 +359,14 @@ template <class T> bool _contextmanager_first<T>::snk_h_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         // L85: yield items[0]
-        snakehead::shadow::root<1>(snk_roots_, out = items[0]);
+        item_1 = snakehead::unfilled<T>();
+        if (!items.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 85);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = item_1);
         state = 1;
         return true;
     case 1:;
@@ -401,6 +409,7 @@ template <class T> void _contextmanager_first<T>::trace_fields(snakehead::Tracer
 {
     snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->items);
+    snakehead::trace(t, this->item_1);
 }
 
 template <class T> const snakehead::GcType _contextmanager_first<T>::gc_type{sizeof(_contextmanager_first<T>),

@@ -33,18 +33,18 @@ g 116
 202 42 s.discard(b)
 205 43 print(len(s))
 208 44 d = {a: 1}
-210 45 print(b in d, d[b], d.get(b), len(d))
-214 46 d[b] = 2
-215 47 print(len(d), d[a])
-218 48 xs = [a, c]
-221 49 print(b in xs, xs.index(b), xs.count(b))
-240 50 xs.remove(b)
-245 51 print(len(xs), xs[0].v)
-248 52 n1 = Ne(1)
-252 53 n2 = Ne(1)
-257 54 print(n1 != n2, n1 == n2)
-270 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-285 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 135 292 35 main
-295 59 main()
-f 296 303 1 <module>
+211 45 print(b in d, d[b], d.get(b), len(d))
+223 46 d[b] = 2
+225 47 print(len(d), d[a])
+236 48 xs = [a, c]
+239 49 print(b in xs, xs.index(b), xs.count(b))
+258 50 xs.remove(b)
+264 51 print(len(xs), xs[0].v)
+272 52 n1 = Ne(1)
+276 53 n2 = Ne(1)
+281 54 print(n1 != n2, n1 == n2)
+294 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+309 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 135 316 35 main
+319 59 main()
+f 320 327 1 <module>

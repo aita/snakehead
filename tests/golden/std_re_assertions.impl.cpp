@@ -81,12 +81,12 @@ void main()
             snakehead::shadow::root<7>(snk_roots_, a);
             snakehead::shadow::root<5>(snk_roots_, sub);
             {
-                auto&& snk_held_28 = snakehead::list<snakehead::str>{a + "\\w", a, "\\w" + a,
+                auto&& snk_held_26 = snakehead::list<snakehead::str>{a + "\\w", a, "\\w" + a,
                                                                      snakehead::format("(?:", a, "(\\w))+"),
                                                                      snakehead::format(a, a, ".")};
-                snakehead::shadow::root<8>(snk_roots_, snk_held_28);
+                snakehead::shadow::root<8>(snk_roots_, snk_held_26);
                 snakehead::shadow::root<7>(snk_roots_, a);
-                for (snakehead::str whole : snk_held_28) {
+                for (snakehead::str whole : snk_held_26) {
                     snakehead::shadow::root<9>(snk_roots_, whole);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(13);
@@ -197,9 +197,9 @@ void main()
         for (; groups < groups_end_1; groups++) {
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_29 = snakehead::list<snakehead::str>{"", "(z)?"};
-                snakehead::shadow::root<18>(snk_roots_, snk_held_29);
-                for (snakehead::str last : snk_held_29) {
+                auto&& snk_held_27 = snakehead::list<snakehead::str>{"", "(z)?"};
+                snakehead::shadow::root<18>(snk_roots_, snk_held_27);
+                for (snakehead::str last : snk_held_27) {
                     snakehead::shadow::root<19>(snk_roots_, last);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(23);
@@ -208,10 +208,10 @@ void main()
                     snakehead::shadow::root<19>(snk_roots_, last);
                     SNK_CHECK(24);
                     {
-                        auto&& snk_held_30 = snakehead::list<snakehead::str>{"a-é-c-d-=z",
+                        auto&& snk_held_28 = snakehead::list<snakehead::str>{"a-é-c-d-=z",
                                                                              "-b---=", "="};
-                        snakehead::shadow::root<20>(snk_roots_, snk_held_30);
-                        for (snakehead::str text_item_2 : snk_held_30) {
+                        snakehead::shadow::root<20>(snk_roots_, snk_held_28);
+                        for (snakehead::str text_item_2 : snk_held_28) {
                             snakehead::shadow::root<21>(snk_roots_, text_item_2);
                             snakehead::shadow::safe_point();
                             snakehead::shadow::root<4>(snk_roots_, text = text_item_2);

@@ -128,8 +128,8 @@ snakehead::str go(snakehead::Int k)
     SNK_ENTER();
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_others::count>());
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::Exception*, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, E*,
-              const snakehead::Descriptor*);
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, E*,
+              const snakehead::Descriptor*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(snakehead::exception_with<E>(snakehead::box(snakehead::str("m"))));
     snakehead::shadow::safe_point();
@@ -162,26 +162,29 @@ snakehead::str go(snakehead::Int k)
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list", "list|NoneType"),
                     46);
-        snakehead::Int snk_h_print_arg3_46_8 = (*std::get_if<0>(&::snk::global_narrowed_others::xs))[0];
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_46_8);
+        snakehead::Int item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&::snk::global_narrowed_others::xs)).item(0, item_1), 46);
+        snakehead::shadow::root<4>(snk_roots_, item_1);
         snakehead::shadow::safe_point();
+        snakehead::Int snk_h_print_arg3_46_8 = item_1;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg3_46_8);
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                     46);
         snakehead::str snk_h_print_arg4_46_8 = (*std::get_if<0>(&::snk::global_narrowed_others::s)).upper();
-        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_46_8);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg4_46_8);
         snakehead::shadow::safe_point();
         snakehead::str snk_h_print_text1_46_8 = snakehead::exception_str(snk_h_print_arg1_46_8);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_46_8);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_46_8);
         snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_46_8);
         snakehead::shadow::safe_point();
         snakehead::print(snk_h_print_arg0_46_8, snk_h_print_text1_46_8, snk_h_print_arg2_46_8,
                          snk_h_print_arg3_46_8, snk_h_print_arg4_46_8);
         snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_46_8);
         snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_46_8);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_46_8);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_46_8);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_46_8);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg3_46_8);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg4_46_8);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_46_8);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_others::clear();
         SNK_CHECK(47);
@@ -191,7 +194,7 @@ snakehead::str go(snakehead::Int k)
                         49);
             snakehead::shadow::safe_point();
             snakehead::Int tmp_1 = snakehead::next_or_stop(snakehead::not_none(::snk::global_narrowed_others::it));
-            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
             SNK_CHECK(49);
             snakehead::shadow::safe_point();
             return snakehead::to_str(tmp_1);
@@ -204,27 +207,31 @@ snakehead::str go(snakehead::Int k)
                         51);
             snakehead::shadow::safe_point();
             const snakehead::Descriptor* snk_h_tcall_type_51_24 = snakehead::not_none(::snk::global_narrowed_others::ty);
-            snakehead::shadow::root<9>(snk_roots_, snk_h_tcall_type_51_24);
+            snakehead::shadow::root<10>(snk_roots_, snk_h_tcall_type_51_24);
             if (snk_h_tcall_type_51_24 == &E::descriptor) {
-                snakehead::shadow::root<8>(snk_roots_,
+                snakehead::shadow::root<9>(snk_roots_,
                                            snk_h_tcall_value_51_24 = snakehead::make<E>());
             } else {
                 // L51: ty()).__name__
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from E that this call does not know (calling a type[E] makes the program's classes known where it is checked)"))),
                           51);
             }
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             return snakehead::type_attr_name(snakehead::type_of(snk_h_tcall_value_51_24));
         }
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
         if (k == 3) {
             // L53: return str(xs[0])
             SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list", "list|NoneType"),
                         53);
-            return snakehead::to_str((*std::get_if<0>(&::snk::global_narrowed_others::xs))[0]);
+            snakehead::Int item_2{};
+            SNK_REQUIRE((*std::get_if<0>(&::snk::global_narrowed_others::xs)).item(0, item_2), 53);
+            snakehead::shadow::root<11>(snk_roots_, item_2);
+            snakehead::shadow::safe_point();
+            return snakehead::to_str(item_2);
         }
         // L54: return s.upper()
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str", "str|NoneType"),

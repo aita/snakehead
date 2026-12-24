@@ -36,11 +36,12 @@ SNK_SMALL void main()
     // L12: print(say(1) + ys[5])
     snakehead::Int say_1 = ::snk::fault_order::say(1);
     SNK_CHECK(12);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, ys);
-    snakehead::shadow::root<1>(snk_roots_, say_1);
-    snakehead::print(say_1 + ys[5]);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(ys.item(5, item_1), 12);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, say_1);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::print(say_1 + item_1);
     snakehead::shadow::safe_point();
 }
 

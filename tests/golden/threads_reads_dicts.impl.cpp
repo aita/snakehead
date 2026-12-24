@@ -620,18 +620,31 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
         }
         snakehead::try_(
             [&] {
-                auto snk_held_10 = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->pairs)[i];
+                SNK_FRAME(void);
+                // L119: p, q = ALL.pairs[i]
+                std::pair<snakehead::Int, snakehead::Int> item_1{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->pairs).item(i, item_1),
+                            119);
+                auto snk_held_10 = item_1;
                 snakehead::shadow::root<9>(snk_roots_, snk_held_10);
                 auto& [p, q] = snk_held_10;
                 if (p != i || q != 3 * i) {
                     bad.append("pair");
                 }
-                double f = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->floats)[name];
+                // L122: f = ALL.floats[name]
+                double item_2{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->floats).item(name, item_2),
+                            122);
+                double f = item_2;
                 if (f != snakehead::to_float(i) + 0.5) {
                     bad.append("float");
                 }
-                if (snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->by_pair)[std::pair<snakehead::Int, snakehead::Int>{i,
-                                                                                                                                                i + 1}] != 5 * i) {
+                // L125: if ALL.by_pair[(i, i + 1)] != 5 * i:
+                //           bad.append("by pair")
+                snakehead::Int item_3{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->by_pair).item(std::pair<snakehead::Int, snakehead::Int>{i, i + 1}, item_3),
+                            125);
+                if (item_3 != 5 * i) {
                     bad.append("by pair");
                 }
             },

@@ -356,7 +356,7 @@ SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, d);
-    d.update(a * b, snakehead::aug_add{}, 1);
+    SNK_REQUIRE(d.update(a * b, snakehead::aug_add{}, 1), 72);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

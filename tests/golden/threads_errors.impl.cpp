@@ -148,7 +148,8 @@ void divide(snakehead::list<snakehead::str> out_, snakehead::Int n)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::try_(
         [&] {
-            out_.set(1000, "x");
+            SNK_FRAME(void);
+            SNK_REQUIRE(out_.put(1000, "x"), 19);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             out_.append(snakehead::format(snakehead::int_text(total), " ",

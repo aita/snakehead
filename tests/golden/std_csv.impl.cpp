@@ -718,7 +718,8 @@ void dicts()
               snakehead::Iterator<snakehead::dict<snakehead::str, snakehead::str>>*,
               snakehead::dict<snakehead::str, snakehead::str>, snakehead::dict<snakehead::str,
               snakehead::str>, snakehead::Iterator<snakehead::dict<snakehead::str,
-              snakehead::str>>*, Out*, ::snk::csv::DictWriter*, ::snk::csv::DictWriter*);
+              snakehead::str>>*, snakehead::str, snakehead::str, snakehead::str, Out*,
+              ::snk::csv::DictWriter*, ::snk::csv::DictWriter*);
     snakehead::stack<::snk::csv::DictWriter> dictwriter_obj;
     snakehead::shadow::root<0>(snk_roots_, dictwriter_obj);
     snakehead::stack<::snk::csv::DictWriter> dictwriter_obj_1;
@@ -769,14 +770,30 @@ void dicts()
         snakehead::shadow::root<4>(snk_roots_, row);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(66);
-        snakehead::print(row["name"], row["age"], snakehead::repr(row["city"]));
+        // L67: print(row["name"], row["age"], repr(row["city"]))
+        snakehead::str item_1{};
+        SNK_REQUIRE(row.item("name", item_1), 67);
+        snakehead::shadow::root<6>(snk_roots_, item_1);
+        snakehead::str item_2{};
+        SNK_REQUIRE(row.item("age", item_2), 67);
+        snakehead::shadow::root<7>(snk_roots_, item_2);
+        snakehead::str item_3{};
+        SNK_REQUIRE(row.item("city", item_3), 67);
+        snakehead::shadow::root<8>(snk_roots_, item_3);
+        snakehead::print(item_1, item_2, snakehead::repr(item_3));
+        snakehead::shadow::root<6>(snk_roots_, item_1);
+        snakehead::shadow::root<7>(snk_roots_, item_2);
+        snakehead::shadow::root<8>(snk_roots_, item_3);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
     }
     snakehead::shadow::root<4>(snk_roots_, row);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(66);
     Out* out_ = snakehead::init_rooted(snakehead::make<Out>());
-    snakehead::shadow::root<6>(snk_roots_, out_);
+    snakehead::shadow::root<9>(snk_roots_, out_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     ::snk::csv::DictWriter* w = snakehead::init_rooted(dictwriter_obj.make(),
@@ -799,7 +816,7 @@ void dicts()
                                                        std::monostate>{std::in_place_index<1>},
                                                        std::variant<bool,
                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<7>(snk_roots_, w);
+    snakehead::shadow::root<10>(snk_roots_, w);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     w->writeheader();
@@ -842,16 +859,16 @@ void dicts()
                                                        std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONNUMERIC},
                                                        std::variant<bool,
                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<8>(snk_roots_, n);
+    snakehead::shadow::root<11>(snk_roots_, n);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     n->writerow<snakehead::Int>(snakehead::dict<snakehead::str,
                                 snakehead::Int>{{"k", 1}, {"v", 2}, {"w", 3}});
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(78);
     snakehead::print(out_->parts);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

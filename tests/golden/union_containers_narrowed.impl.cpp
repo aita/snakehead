@@ -80,13 +80,19 @@ SNK_SMALL snakehead::Int ints(std::variant<snakehead::dict<snakehead::Int, snake
     static constexpr snakehead::Function fn_{"ints", "union_containers_narrowed.py", 17};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d));
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() != 1) {
         (*std::get_if<0>(&d)).set(5, 6);
         snakehead::shadow::root<0>(snk_roots_, d);
         snakehead::shadow::safe_point();
-        return (*std::get_if<0>(&d))[1] + snakehead::len(*std::get_if<0>(&d));
+        // L20: return d[1] + len(d)
+        snakehead::Int item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&d)).item(1, item_1), 20);
+        snakehead::shadow::root<0>(snk_roots_, d);
+        snakehead::shadow::root<1>(snk_roots_, item_1);
+        snakehead::shadow::safe_point();
+        return item_1 + snakehead::len(*std::get_if<0>(&d));
     }
     return -1;
 }
@@ -98,11 +104,16 @@ SNK_SMALL snakehead::Int strs(std::variant<snakehead::dict<snakehead::str, snake
     static constexpr snakehead::Function fn_{"strs", "union_containers_narrowed.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d));
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() == 0) {
-        return (*std::get_if<0>(&d))["a"] +
-               snakehead::list_sum((*std::get_if<0>(&d)).values_view().list());
+        // L26: return d["a"] + sum(d.values())
+        snakehead::Int item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&d)).item("a", item_1), 26);
+        snakehead::shadow::root<0>(snk_roots_, d);
+        snakehead::shadow::root<1>(snk_roots_, item_1);
+        snakehead::shadow::safe_point();
+        return item_1 + snakehead::list_sum((*std::get_if<0>(&d)).values_view().list());
     }
     return *std::get_if<1>(&d);
 }
@@ -118,7 +129,10 @@ SNK_SMALL snakehead::Int objects(std::variant<A*, snakehead::dict<snakehead::str
         snakehead::Int x = (*std::get_if<0>(&d))->x;
         return x;
     } else if (d.index() == 1) {
-        return (*std::get_if<1>(&d))["a"]->x;
+        // L35: return d["a"].x
+        A* item_1 = nullptr;
+        SNK_REQUIRE((*std::get_if<1>(&d)).item("a", item_1), 35);
+        return item_1->x;
     } else {
         return 0;
     }
@@ -130,7 +144,7 @@ A* first(std::variant<snakehead::dict<snakehead::Int, A*>, std::monostate> d)
     static constexpr snakehead::Function fn_{"first", "union_containers_narrowed.py", 40};
     SNK_FRAME(A*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::shadow::ErasedWide, A*);
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() == 1) {
         return snakehead::init_rooted(snakehead::make<A>(), 0);
@@ -147,7 +161,13 @@ A* first(std::variant<snakehead::dict<snakehead::Int, A*>, std::monostate> d)
             }
         }
     }
-    return (*std::get_if<0>(&d))[1];
+    // L46: return d[1]
+    A* item_1 = nullptr;
+    SNK_REQUIRE((*std::get_if<0>(&d)).item(1, item_1), 46);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    return item_1;
 }
 
 // L49: def by_class(d: dict[A, int] | B | int) -> int:
@@ -157,10 +177,17 @@ SNK_SMALL snakehead::Int by_class(std::variant<B*, snakehead::dict<A*, snakehead
     static constexpr snakehead::Function fn_{"by_class", "union_containers_narrowed.py", 49};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d));
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d.index() == 1) {
-        return (*std::get_if<1>(&d))[snakehead::init_rooted(snakehead::make<A>(), 1)];
+        // L51: return d[A(1)]
+        snakehead::Int item_1{};
+        SNK_REQUIRE((*std::get_if<1>(&d)).item(snakehead::init_rooted(snakehead::make<A>(), 1), item_1),
+                    51);
+        snakehead::shadow::root<0>(snk_roots_, d);
+        snakehead::shadow::root<1>(snk_roots_, item_1);
+        snakehead::shadow::safe_point();
+        return item_1;
     }
     if (d.index() == 0) {
         return -(*std::get_if<0>(&d))->x;
@@ -178,12 +205,19 @@ SNK_SMALL bool two(std::variant<snakehead::dict<bool, snakehead::Int>, std::mono
     if (d.index() == 1) {
         return false;
     }
-    SNK_ROOTS(depth_.context(), decltype(d), decltype(e));
+    // L60: return d[True] == 1 and e == {A(1): 2}
+    snakehead::Int item_1{};
+    SNK_ROOTS(depth_.context(), decltype(d), decltype(e), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, e);
-    return (*std::get_if<0>(&d))[true] == 1 && snakehead::py_eq(e, std::variant<snakehead::dict<A*,
-                                                                snakehead::Int>,
-                                                                std::monostate>{std::in_place_index<0>, snakehead::dict<A*, snakehead::Int>{{snakehead::init_rooted(snakehead::make<A>(), 1), 2}}});
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    SNK_REQUIRE((*std::get_if<0>(&d)).item(true, item_1), 60);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return item_1 == 1 && snakehead::py_eq(e, std::variant<snakehead::dict<A*, snakehead::Int>,
+                                           std::monostate>{std::in_place_index<0>, snakehead::dict<A*, snakehead::Int>{{snakehead::init_rooted(snakehead::make<A>(), 1), 2}}});
 }
 
 // L63: def grown(s: set[int] | None) -> int:
@@ -274,7 +308,10 @@ SNK_SMALL snakehead::Int pair(std::variant<std::pair<snakehead::dict<snakehead::
         return 0;
     }
     auto [d, n] = *std::get_if<0>(&t);
-    return d["a"] + n;
+    // L104: return d["a"] + n
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item("a", item_1), 104);
+    return item_1 + n;
 }
 
 // L107: def pair_or_str(t: tuple[dict[int, int] | None, int] | str) -> int:
@@ -287,7 +324,16 @@ SNK_SMALL snakehead::Int pair_or_str(std::variant<snakehead::str,
     SNK_ENTER();
     if (t.index() == 1) {
         auto [d, n] = *std::get_if<1>(&t);
-        return d.index() == 1 ? n : (*std::get_if<0>(&d))[1] + n;
+        // L110: return n if d is None else d[1] + n
+        snakehead::Int value_1;
+        if (d.index() == 1) {
+            value_1 = n;
+        } else {
+            snakehead::Int item_1{};
+            SNK_REQUIRE((*std::get_if<0>(&d)).item(1, item_1), 110);
+            value_1 = item_1 + n;
+        }
+        return value_1;
     }
     return -1;
 }
@@ -301,7 +347,12 @@ SNK_SMALL snakehead::Int of_dicts(std::variant<snakehead::Int,
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (t.index() == 1) {
-        return (*std::get_if<1>(&t))[0][1];
+        // L116: return t[0][1]
+        snakehead::dict<snakehead::Int, snakehead::Int> item_1 = snakehead::unfilled<snakehead::dict<snakehead::Int, snakehead::Int>>();
+        SNK_REQUIRE((*std::get_if<1>(&t)).item(0, item_1), 116);
+        snakehead::Int item_2{};
+        SNK_REQUIRE(item_1.item(1, item_2), 116);
+        return item_2;
     }
     return *std::get_if<0>(&t);
 }

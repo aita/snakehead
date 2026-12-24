@@ -316,16 +316,25 @@ void attempt(snakehead::Int k, snakehead::Int n)
     snakehead::shadow::safe_point();
     auto& [b, ba] = snk_held_4;
     if (k == 0) {
-        snakehead::print(s[n]);
+        // L40: print(s[n])
+        snakehead::str item_1{};
+        SNK_REQUIRE(s.item(n, item_1), 40);
+        snakehead::print(item_1);
         snakehead::shadow::safe_point();
     } else if (k == 1) {
-        snakehead::print(t[n]);
+        // L42: print(t[n])
+        snakehead::str item_2{};
+        SNK_REQUIRE(t.item(n, item_2), 42);
+        snakehead::print(item_2);
         snakehead::shadow::safe_point();
     } else if (k == 2) {
-        snakehead::print(xs[n]);
+        // L44: print(xs[n])
+        snakehead::Int item_3{};
+        SNK_REQUIRE(xs.item(n, item_3), 44);
+        snakehead::print(item_3);
         snakehead::shadow::safe_point();
     } else if (k == 3) {
-        xs.set(n, 4);
+        SNK_REQUIRE(xs.put(n, 4), 46);
     } else if (k == 4) {
         xs.erase(n);
         snakehead::shadow::root<1>(snk_roots_, n);
@@ -346,15 +355,21 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::safe_point();
     } else if (k == 7) {
-        snakehead::print(b[n]);
+        // L54: print(b[n])
+        snakehead::Int item_4{};
+        SNK_REQUIRE(b.item(n, item_4), 54);
+        snakehead::print(item_4);
         snakehead::shadow::safe_point();
     } else if (k == 8) {
-        snakehead::print(ba[n]);
+        // L56: print(ba[n])
+        snakehead::Int item_5{};
+        SNK_REQUIRE(ba.item(n, item_5), 56);
+        snakehead::print(item_5);
         snakehead::shadow::safe_point();
     } else if (k == 9) {
-        ba.set(n, 4);
+        SNK_REQUIRE(ba.put(n, 4), 58);
     } else if (k == 10) {
-        ba.set(0, n);
+        SNK_REQUIRE(ba.put(0, n), 60);
     } else if (k == 11) {
         ba.erase(n);
         snakehead::shadow::root<1>(snk_roots_, n);
@@ -543,7 +558,10 @@ void attempt(snakehead::Int k, snakehead::Int n)
         snakehead::shadow::root<3>(snk_roots_, xs);
         snakehead::shadow::safe_point();
     } else if (k == 39) {
-        xs.set(n, xs[n] + 1);
+        // L120: xs[n] += 1
+        snakehead::Int item_6{};
+        SNK_REQUIRE(xs.item(n, item_6), 120);
+        SNK_REQUIRE(xs.put(n, item_6 + 1), 120);
     } else if (k == 40) {
         ba.remove(n);
         snakehead::shadow::root<1>(snk_roots_, n);

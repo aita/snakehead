@@ -1529,13 +1529,14 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
     {
         auto&& snk_held_16 = other.items();
         snakehead::shadow::root<1>(snk_roots_, snk_held_16);
-        for (auto snk_held_15 : snk_held_16) {
+        for (auto snk_held_15 : snakehead::raising(snk_held_16)) {
             snakehead::shadow::root<2>(snk_roots_, snk_held_15);
             auto& [key, value] = snk_held_15;
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(219);
         }
     }
+    SNK_CHECK(218);
 }
 
 // L32: def getcwd() -> str:

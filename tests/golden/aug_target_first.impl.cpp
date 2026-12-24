@@ -39,7 +39,8 @@ void main()
                                                         snakehead::list<snakehead::Int>{2}};
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
               double>, snakehead::list<snakehead::list<snakehead::Int>>, snakehead::str,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, ds);
     snakehead::shadow::root<2>(snk_roots_, ys);
@@ -59,39 +60,50 @@ void main()
                     SNK_FRAME(void);
                     if (n < 2) {
                         // L15: xs[i] *= xs.index(99)
-                        snakehead::Int old_1 = xs[i];
-                        snakehead::shadow::root<4>(snk_roots_, old_1);
+                        snakehead::Int item_1{};
+                        SNK_REQUIRE(xs.item(i, item_1), 15);
+                        snakehead::shadow::root<4>(snk_roots_, item_1);
                         snakehead::Int tmp_1 = xs.index(99);
                         SNK_CHECK(15);
-                        xs.set(i, old_1 * tmp_1);
+                        SNK_REQUIRE(xs.put(i, item_1 * tmp_1), 15);
                     } else if (n < 4) {
                         // L17: xs[i] += none(xs)
-                        snakehead::Int old_2 = xs[i];
+                        snakehead::Int item_2{};
+                        SNK_REQUIRE(xs.item(i, item_2), 17);
                         snakehead::Int none_1 = ::snk::aug_target_first::none(xs);
                         SNK_CHECK(17);
-                        xs.set(i, old_2 + none_1);
+                        SNK_REQUIRE(xs.put(i, item_2 + none_1), 17);
                     } else if (n < 6) {
                         // L19: ds[k] += float("no")
-                        double old_3 = ds[k];
+                        double item_3{};
+                        SNK_REQUIRE(ds.item(k, item_3), 19);
                         double tmp_2 = snakehead::parse_float("no");
                         SNK_CHECK(19);
-                        ds.set(k, old_3 + tmp_2);
+                        ds.set(k, item_3 + tmp_2);
                     } else if (n < 8) {
                         // L21: ys[i] += ys[7]
-                        snakehead::list<snakehead::Int> old_4 = ys[i];
-                        snakehead::shadow::root<5>(snk_roots_, old_4);
-                        snakehead::shadow::root<5>(snk_roots_, old_4 += ys[7]);
-                        ys.set(i, old_4);
+                        snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                        SNK_REQUIRE(ys.item(i, item_4), 21);
+                        snakehead::list<snakehead::Int> old_1 = item_4;
+                        snakehead::shadow::root<5>(snk_roots_, old_1);
+                        snakehead::list<snakehead::Int> item_5 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+                        SNK_REQUIRE(ys.item(7, item_5), 21);
+                        snakehead::shadow::root<6>(snk_roots_, item_5);
+                        snakehead::shadow::root<5>(snk_roots_, old_1 += item_5);
+                        snakehead::shadow::unroot<6>(snk_roots_);
+                        SNK_REQUIRE(ys.put(i, old_1), 21);
                         snakehead::shadow::unroot<5>(snk_roots_);
                     } else {
                         // L23: xs[i] //= int("x") % 7
-                        snakehead::Int old_5 = xs[i];
-                        snakehead::shadow::root<6>(snk_roots_, old_5);
+                        snakehead::Int item_6{};
+                        SNK_REQUIRE(xs.item(i, item_6), 23);
+                        snakehead::shadow::root<7>(snk_roots_, item_6);
                         snakehead::Int tmp_3 = snakehead::parse_int("x");
                         SNK_CHECK(23);
                         snakehead::Int r_1{};
-                        SNK_REQUIRE(snakehead::floordiv(old_5, snakehead::Int(tmp_3 % 7), r_1), 23);
-                        xs.set(i, r_1);
+                        SNK_REQUIRE(snakehead::floordiv(item_6, snakehead::Int(tmp_3 % 7), r_1),
+                                    23);
+                        SNK_REQUIRE(xs.put(i, r_1), 23);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::IndexError, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception* e) {

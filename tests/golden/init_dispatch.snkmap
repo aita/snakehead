@@ -91,33 +91,33 @@ f 397 402 108 kind
 f 420 425 113 kind
 441 123 def __init__(self, xs: list[int]) -> None:
 447 124 self.n = xs[0] + grow_list(xs)
-f 442 456 123 __init__
-471 128 def __init__(self, n: int) -> None:
-476 129 self.n = n
-f 472 477 128 __init__
-492 133 def __init__(self, xs: list[int]) -> None:
-498 134 super().__init__(xs[0] + grow_list(xs))
-f 493 508 133 __init__
-526 138 def __init__(self, xs: list[int]) -> None:
-532 139 super().__init__(len([x for x in xs]))
-f 527 540 138 __init__
-559 35 def grow(k: int) -> int:
-565 36 return self.scale() * k
-f 560 568 35 grow
-571 24 def label_of(w: "Widget") -> str:
-577 25 return "widget of " + w.kind()
-f 572 582 24 label_of
-585 117 def grow_list(xs: list[int]) -> int:
-590 118 xs.append(1)
-591 119 return len(xs)
-f 586 592 117 grow_list
-595 142 def main() -> None:
-635 143 print(Derived().name, Base().name)
-652 144 big = BigWidget(3)
-656 145 plain = Widget(3)
-660 146 print(big.label, big.size, plain.label, plain.size)
-665 147 print(Special().text, Named().text)
-683 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-704 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
-731 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-f 596 757 142 main
+f 442 457 123 __init__
+472 128 def __init__(self, n: int) -> None:
+477 129 self.n = n
+f 473 478 128 __init__
+493 133 def __init__(self, xs: list[int]) -> None:
+499 134 super().__init__(xs[0] + grow_list(xs))
+f 494 510 133 __init__
+528 138 def __init__(self, xs: list[int]) -> None:
+534 139 super().__init__(len([x for x in xs]))
+f 529 542 138 __init__
+561 35 def grow(k: int) -> int:
+567 36 return self.scale() * k
+f 562 570 35 grow
+573 24 def label_of(w: "Widget") -> str:
+579 25 return "widget of " + w.kind()
+f 574 584 24 label_of
+587 117 def grow_list(xs: list[int]) -> int:
+592 118 xs.append(1)
+593 119 return len(xs)
+f 588 594 117 grow_list
+597 142 def main() -> None:
+637 143 print(Derived().name, Base().name)
+654 144 big = BigWidget(3)
+658 145 plain = Widget(3)
+662 146 print(big.label, big.size, plain.label, plain.size)
+667 147 print(Special().text, Named().text)
+685 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
+706 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
+733 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
+f 598 759 142 main

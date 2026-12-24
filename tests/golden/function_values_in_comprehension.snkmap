@@ -11,32 +11,32 @@ f 19 24 17 __init__
 34 21 return self.work()
 f 28 39 20 run
 54 8 def index(xs: list[int], n: int) -> int:
-59 9 return xs[n]
-f 55 60 8 index
-63 12 def parse(text: str) -> int:
-69 13 return int(text)
-f 64 72 12 parse
-75 24 def result(task: Task) -> str:
-84 25 try:
-88 26 return str(task.run())
-l 85 95
-97 28 return "no item"
-l 96 98
-100 30 return "no number"
+60 9 return xs[n]
+f 55 63 8 index
+66 12 def parse(text: str) -> int:
+72 13 return int(text)
+f 67 75 12 parse
+78 24 def result(task: Task) -> str:
+87 25 try:
+91 26 return str(task.run())
+l 88 98
+100 28 return "no item"
 l 99 101
-102 25 try:
-f 76 104 24 result
-106 35 tasks = [Task(lambda: index(xs, 2))]
-f 107 115 35 <lambda>
-122 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-f 123 131 36 <lambda>
-f 139 147 36 <lambda>
-f 152 160 36 <lambda>
-165 33 def main() -> None:
-170 34 xs = [4, 5]
-172 35 tasks = [Task(lambda: index(xs, 2))]
-176 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-209 37 print([result(t) for t in tasks])
-f 166 225 33 main
-228 40 main()
-f 229 236 1 <module>
+103 30 return "no number"
+l 102 104
+105 25 try:
+f 79 107 24 result
+109 35 tasks = [Task(lambda: index(xs, 2))]
+f 110 118 35 <lambda>
+125 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+f 126 134 36 <lambda>
+f 142 150 36 <lambda>
+f 155 163 36 <lambda>
+168 33 def main() -> None:
+173 34 xs = [4, 5]
+175 35 tasks = [Task(lambda: index(xs, 2))]
+179 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+212 37 print([result(t) for t in tasks])
+f 169 228 33 main
+231 40 main()
+f 232 239 1 <module>

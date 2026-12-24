@@ -10,7 +10,7 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 47 9 print(bytearray([-big]))
 58 10 elif what == 2:
 59 11 b = bytearray(b"ab")
-62 12 b[0] = big
+61 12 b[0] = big
 63 13 elif what == 3:
 65 14 print(int("12", big))
 73 15 elif what == 4:

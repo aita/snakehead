@@ -15,26 +15,26 @@ f 40 59 13 __init__
 74 25 def act() -> None:
 80 26 h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
 97 27 G[0] ^= o
-f 75 103 25 act
-112 21 def f(op: int) -> None:
-119 22 h = H()
-124 23 o = {K(3), K(4)}
-129 25 def act() -> None:
-131 29 act()
-135 30 print(op, len(h.s), len(G[0]))
-f 113 141 21 f
-143 36 def act() -> None:
-149 37 h.d = {K(8): 8}
-f 144 153 36 act
-161 33 def j() -> None:
-167 34 h = H()
-171 36 def act() -> None:
-173 39 act()
-177 40 print(len(h.d))
-f 162 180 33 j
-183 4 ACT: list[Callable[[], None]] = []
-191 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
-200 43 f(1)
-202 44 j()
-f 184 204 1 <module>
-207 4 ACT: list[Callable[[], None]] = []
+f 75 106 25 act
+115 21 def f(op: int) -> None:
+123 22 h = H()
+128 23 o = {K(3), K(4)}
+133 25 def act() -> None:
+135 29 act()
+140 30 print(op, len(h.s), len(G[0]))
+f 116 152 21 f
+154 36 def act() -> None:
+160 37 h.d = {K(8): 8}
+f 155 164 36 act
+172 33 def j() -> None:
+178 34 h = H()
+182 36 def act() -> None:
+184 39 act()
+188 40 print(len(h.d))
+f 173 191 33 j
+194 4 ACT: list[Callable[[], None]] = []
+202 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
+211 43 f(1)
+213 44 j()
+f 195 215 1 <module>
+218 4 ACT: list[Callable[[], None]] = []

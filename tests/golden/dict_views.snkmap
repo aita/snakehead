@@ -56,30 +56,31 @@ l 556 560
 573 41 try:
 576 42 for k in ks:
 581 43 d["new" + k] = 0
-l 574 583
-585 45 print("RuntimeError:", err)
-l 584 587
-588 41 try:
-589 46 try:
-596 47 for k, v in zip(ks, vs):
-613 48 del d[k]
-l 603 618
-l 619 623
-626 47 for k, v in zip(ks, vs):
-l 590 627
-630 50 print("RuntimeError:", err, len(d))
-l 628 638
-641 46 try:
-642 51 try:
-647 52 for k in reversed(d.keys()):
-657 53 d.pop(k)
-l 651 662
-l 663 667
-668 52 for k in reversed(d.keys()):
-l 643 669
-672 55 print("RuntimeError:", err, len(d))
-l 670 680
-681 51 try:
-f 40 682 4 main
-685 58 main()
-f 686 693 1 <module>
+583 42 for k in ks:
+l 574 584
+586 45 print("RuntimeError:", err)
+l 585 588
+589 41 try:
+590 46 try:
+597 47 for k, v in zip(ks, vs):
+614 48 del d[k]
+l 604 619
+l 620 624
+627 47 for k, v in zip(ks, vs):
+l 591 628
+631 50 print("RuntimeError:", err, len(d))
+l 629 639
+642 46 try:
+643 51 try:
+648 52 for k in reversed(d.keys()):
+658 53 d.pop(k)
+l 652 663
+l 664 668
+669 52 for k in reversed(d.keys()):
+l 644 670
+673 55 print("RuntimeError:", err, len(d))
+l 671 681
+682 51 try:
+f 40 683 4 main
+686 58 main()
+f 687 694 1 <module>

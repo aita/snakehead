@@ -240,7 +240,9 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
     // L56: return xs[i % len(xs)]
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(i, snakehead::len(xs), mod_1), 56);
-    return xs[mod_1];
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(mod_1, item_1), 56);
+    return item_1;
 }
 
 // L59: @noalloc

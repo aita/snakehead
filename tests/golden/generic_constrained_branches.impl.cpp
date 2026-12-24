@@ -22,7 +22,9 @@ template <> snakehead::Int Text<snakehead::str>::code(snakehead::Int i)
     SNK_ENTER();
     snakehead::str s = this->s;
     // L20: return ord(s[i])
-    snakehead::Int tmp_1 = snakehead::ord(s[i]);
+    snakehead::str item_1{};
+    SNK_REQUIRE(s.item(i, item_1), 20);
+    snakehead::Int tmp_1 = snakehead::ord(item_1);
     SNK_CHECK(20);
     return tmp_1;
 }
@@ -34,7 +36,10 @@ template <> snakehead::Int Text<snakehead::bytes>::code(snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
     snakehead::bytes s = this->s;
-    return s[i];
+    // L19: return s[i]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(s.item(i, item_1), 19);
+    return item_1;
 }
 
 // L52: def main() -> None:

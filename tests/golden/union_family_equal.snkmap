@@ -45,10 +45,10 @@ f 153 172 44 maybe
 570 59 seen[make(5, 1)] = "same"
 574 60 seen[make(5, 2)] = "other"
 578 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
-601 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
-617 63 xs = [make(4, 1), make(5, 2)]
-626 64 ys = [make(5, 1), make(4, 2)]
-634 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-f 176 660 50 main
-663 68 main()
-f 664 671 1 <module>
+603 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
+619 63 xs = [make(4, 1), make(5, 2)]
+628 64 ys = [make(5, 1), make(4, 2)]
+636 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
+f 176 662 50 main
+665 68 main()
+f 666 673 1 <module>

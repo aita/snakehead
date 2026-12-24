@@ -89,21 +89,21 @@ f 322 544 74 texts
 661 109 xs[i], xs[i - 1] = i, (i := 2)
 668 110 print(xs, i)
 670 111 h.items[i] += (i := 0) + len(h.items)
-678 112 print(h.items, i)
-681 113 d = {1: 1, 2: 2}
-684 114 d[i + 1] += (i := 1)
-693 115 d[i] = (i := 2)
-697 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
-707 117 n = 0
-709 118 for v in range(i, (i := 5)):
-719 119 n += v
-724 120 print(n, i)
-f 548 727 92 stores
-730 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-765 60 comps([1, 2, 3])
-767 61 make(1).v = num(2)
-775 62 make(3).v += num(4)
-784 123 texts()
-786 124 stores()
-f 731 788 1 <module>
-791 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+680 112 print(h.items, i)
+683 113 d = {1: 1, 2: 2}
+686 114 d[i + 1] += (i := 1)
+696 115 d[i] = (i := 2)
+700 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
+710 117 n = 0
+712 118 for v in range(i, (i := 5)):
+722 119 n += v
+727 120 print(n, i)
+f 548 730 92 stores
+733 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+768 60 comps([1, 2, 3])
+770 61 make(1).v = num(2)
+778 62 make(3).v += num(4)
+787 123 texts()
+789 124 stores()
+f 734 791 1 <module>
+794 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

@@ -45,25 +45,25 @@ f 71 136 28 nested
 149 45 while True:
 153 46 try:
 157 47 v = 10 // xs[i]
-160 48 break
-l 154 161
-164 50 print(e)
-165 51 i += 1
-l 162 166
-169 53 v = -1
-170 54 break
-l 167 171
-173 56 print("tried", i)
-l 172 175
-176 46 try:
-181 57 return str(v)
-f 140 182 43 guarded
-185 60 while True:
-197 61 top = halve(40)
-201 62 if top < 5:
-202 63 break
-206 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-227 66 print(nested(9), "/", nested(1))
-237 67 print(guarded([0, 0, 5]), guarded([0]))
-f 186 248 1 <module>
-251 60 while True:
+162 48 break
+l 154 163
+166 50 print(e)
+167 51 i += 1
+l 164 168
+171 53 v = -1
+172 54 break
+l 169 173
+175 56 print("tried", i)
+l 174 177
+178 46 try:
+183 57 return str(v)
+f 140 184 43 guarded
+187 60 while True:
+199 61 top = halve(40)
+203 62 if top < 5:
+204 63 break
+208 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
+229 66 print(nested(9), "/", nested(1))
+239 67 print(guarded([0, 0, 5]), guarded([0]))
+f 188 250 1 <module>
+253 60 while True:

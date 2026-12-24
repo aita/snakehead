@@ -48,7 +48,10 @@ template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakeh
     static constexpr snakehead::Function fn_{"total", "generic_partial_constrained.py", 14};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int t = xs[0] * 2;
+    // L15: t = xs[0] * 2
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 15);
+    snakehead::Int t = item_1 * 2;
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
@@ -66,7 +69,10 @@ template <class U> inline double snk_h_total_mono(snakehead::list<double> xs, U 
     static constexpr snakehead::Function fn_{"total", "generic_partial_constrained.py", 14};
     SNK_FRAME(double);
     SNK_ENTER();
-    double t = xs[0] * 2.0;
+    // L15: t = xs[0] * 2
+    double item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 15);
+    double t = item_1 * 2.0;
     for (double x : xs) {
         SNK_SAFEPOINT(16);
         t = t + x;
@@ -188,7 +194,10 @@ template <> inline snakehead::Int withargs<snakehead::Int>(snakehead::Int x,
     static constexpr snakehead::Function fn_{"withargs", "generic_partial_constrained.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return snakehead::own::add<1>(x * 2, rest[0]);
+    // L36: return x * 2 + rest[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(rest.item(0, item_1), 36);
+    return snakehead::own::add<1>(x * 2, item_1);
 }
 
 template <> inline double withargs<double>(double x, snakehead::tuple_of<snakehead::Int> rest)
@@ -196,7 +205,10 @@ template <> inline double withargs<double>(double x, snakehead::tuple_of<snakehe
     static constexpr snakehead::Function fn_{"withargs", "generic_partial_constrained.py", 35};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return x * 2.0 + snakehead::to_float(rest[0]);
+    // L36: return x * 2 + rest[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(rest.item(0, item_1), 36);
+    return x * 2.0 + snakehead::to_float(item_1);
 }
 
 template <class T, class U> void append_twice(T x, U y, snakehead::list<T> out_);

@@ -547,14 +547,19 @@ snakehead::Int _space(snakehead::str s, snakehead::Int end)
     }
     // L65: while end < size and s[end] in WHITESPACE_STR:
     //          end += 1
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(end));
+    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(end), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, end);
     while (true) {
         bool and_1 = end < snakehead::small(size);
         if (and_1) {
+            snakehead::str item_1{};
+            SNK_REQUIRE(s.item(end, item_1), 65);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
             bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                                      {snakehead::box(s[end]), ::snk::json::decoder::WHITESPACE_STR}));
+                                                                      {snakehead::box(item_1), ::snk::json::decoder::WHITESPACE_STR}));
+            snakehead::shadow::root<2>(snk_roots_, item_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(65);
             and_1 = tmp_1;
         }

@@ -124,7 +124,10 @@ snakehead::Int fails(snakehead::Int n)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("no ", n))),
                   23);
     }
-    return snakehead::list<snakehead::Int>{1, 2}[n + 5];
+    // L24: return [1, 2][n + 5]
+    snakehead::Int item_1{};
+    SNK_REQUIRE((snakehead::list<snakehead::Int>{1, 2}.item(n + 5, item_1)), 24);
+    return item_1;
 }
 
 // L27: def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:

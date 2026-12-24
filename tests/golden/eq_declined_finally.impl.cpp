@@ -469,9 +469,9 @@ void main()
     SNK_ENTER();
     // L99: a: list[K] = [L(None), L(None)]
     SNK_ROOTS(depth_.context(), L*, L*, snakehead::list<K*>, Tried*, Tried*, Tried*,
-              snakehead::list<K*>, Told*, Told*, snakehead::list<K*>, Caught*, Caught*,
-              snakehead::list<K*>, Late*, Late*, snakehead::list<K*>, Branch*, Branch*, K*,
-              snakehead::list<K*>);
+              snakehead::list<K*>, Told*, Told*, snakehead::list<K*>, K*, K*, K*, Caught*, Caught*,
+              snakehead::list<K*>, Late*, Late*, snakehead::list<K*>, K*, K*, K*, K*, Branch*,
+              Branch*, K*, snakehead::list<K*>);
     L* l_1 = snakehead::init_rooted(snakehead::make<L>(), std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<0>(snk_roots_, l_1);
@@ -551,28 +551,40 @@ void main()
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
-    bool eq_6 = snakehead::asked<false>(u[0], u[1],
+    K* item_1 = nullptr;
+    SNK_REQUIRE(u.item(0, item_1), 104);
+    snakehead::shadow::root<10>(snk_roots_, item_1);
+    K* item_2 = nullptr;
+    SNK_REQUIRE(u.item(1, item_2), 104);
+    snakehead::shadow::root<11>(snk_roots_, item_2);
+    bool eq_6 = snakehead::asked<false>(item_1, item_2,
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<10>(snk_roots_, item_1);
+    snakehead::shadow::root<11>(snk_roots_, item_2);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_5, eq_6, snakehead::py_contains(u, u[0]));
+    K* item_3 = nullptr;
+    SNK_REQUIRE(u.item(0, item_3), 104);
+    snakehead::shadow::root<12>(snk_roots_, item_3);
+    snakehead::print(eq_5, eq_6, snakehead::py_contains(u, item_3));
+    snakehead::shadow::root<12>(snk_roots_, item_3);
     snakehead::shadow::root<9>(snk_roots_, u);
     snakehead::shadow::safe_point();
     // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = snakehead::init_rooted(snakehead::make<Caught>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<10>(snk_roots_, caught_1);
+    snakehead::shadow::root<13>(snk_roots_, caught_1);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
     Caught* caught_2 = snakehead::init_rooted(snakehead::make<Caught>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 2});
-    snakehead::shadow::root<11>(snk_roots_, caught_2);
+    snakehead::shadow::root<14>(snk_roots_, caught_2);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
     snakehead::list<K*> c{caught_1, caught_2};
-    snakehead::shadow::root<12>(snk_roots_, c);
+    snakehead::shadow::root<15>(snk_roots_, c);
     // L106: print(c[0] == c[1], c[0] != c[1])
     bool eq_7 = snakehead::asked<false>(c.unchecked(0), c.unchecked(1),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -587,52 +599,68 @@ void main()
     // L107: f: list[K] = [Late(None), Late(1)]
     Late* late_1 = snakehead::init_rooted(snakehead::make<Late>(), std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<13>(snk_roots_, late_1);
+    snakehead::shadow::root<16>(snk_roots_, late_1);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     Late* late_2 = snakehead::init_rooted(snakehead::make<Late>(), std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<14>(snk_roots_, late_2);
+    snakehead::shadow::root<17>(snk_roots_, late_2);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::list<K*> f{late_1, late_2};
-    snakehead::shadow::root<15>(snk_roots_, f);
+    snakehead::shadow::root<18>(snk_roots_, f);
     // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
     bool eq_8 = snakehead::asked<false>(f.unchecked(0), f.unchecked(0),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    bool eq_9 = snakehead::asked<false>(f[0], f[1],
+    K* item_4 = nullptr;
+    SNK_REQUIRE(f.item(0, item_4), 108);
+    snakehead::shadow::root<19>(snk_roots_, item_4);
+    K* item_5 = nullptr;
+    SNK_REQUIRE(f.item(1, item_5), 108);
+    snakehead::shadow::root<20>(snk_roots_, item_5);
+    bool eq_9 = snakehead::asked<false>(item_4, item_5,
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<19>(snk_roots_, item_4);
+    snakehead::shadow::root<20>(snk_roots_, item_5);
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    bool ne_4 = snakehead::asked<true>(f[1], f.unchecked(1),
+    K* item_6 = nullptr;
+    SNK_REQUIRE(f.item(1, item_6), 108);
+    snakehead::shadow::root<21>(snk_roots_, item_6);
+    bool ne_4 = snakehead::asked<true>(item_6, f.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+    snakehead::shadow::root<21>(snk_roots_, item_6);
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_8, eq_9, ne_4, snakehead::py_contains(f, f[1]));
-    snakehead::shadow::root<15>(snk_roots_, f);
+    K* item_7 = nullptr;
+    SNK_REQUIRE(f.item(1, item_7), 108);
+    snakehead::shadow::root<22>(snk_roots_, item_7);
+    snakehead::print(eq_8, eq_9, ne_4, snakehead::py_contains(f, item_7));
+    snakehead::shadow::root<18>(snk_roots_, f);
+    snakehead::shadow::root<22>(snk_roots_, item_7);
     snakehead::shadow::safe_point();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = snakehead::init_rooted(snakehead::make<Branch>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<16>(snk_roots_, branch_1);
+    snakehead::shadow::root<23>(snk_roots_, branch_1);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     Branch* branch_2 = snakehead::init_rooted(snakehead::make<Branch>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 7});
-    snakehead::shadow::root<17>(snk_roots_, branch_2);
+    snakehead::shadow::root<24>(snk_roots_, branch_2);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     K* k_1 = snakehead::init_rooted(snakehead::make<K>(), std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<18>(snk_roots_, k_1);
+    snakehead::shadow::root<25>(snk_roots_, k_1);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     snakehead::list<K*> b{branch_1, branch_2, k_1};
-    snakehead::shadow::root<19>(snk_roots_, b);
+    snakehead::shadow::root<26>(snk_roots_, b);
     // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
     bool eq_10 = snakehead::asked<false>(b.unchecked(0), b.unchecked(1),
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -649,18 +677,25 @@ void main()
     bool ne_5 = snakehead::asked<true>(b.unchecked(0), b.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);

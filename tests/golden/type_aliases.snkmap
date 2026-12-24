@@ -43,17 +43,17 @@ f 107 112 58 mode_name
 133 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
 138 65 g: Grid = {(0, 0): 1}
 142 66 g[(1, 2)] = 3
-143 67 print(g[(1, 2)], len(g))
-147 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
-168 69 print(show(3), show("x"))
-180 70 bs: Boxes = [Box(1), Box(2)]
-187 71 print(sum(b.item for b in bs))
-201 72 names: Named = {"s": Ship("s")}
-206 73 print(names["s"].name, mode_name("run"))
-211 74 o: Optional[int] = None
-213 75 u: Union[int, None] = 4
-216 76 print(o, u)
-220 77 w: Other = None
-222 78 k: Tally = 3
-224 79 print(w is None, k + 1, describe(first([Ship("z")])))
-f 116 233 62 main
+144 67 print(g[(1, 2)], len(g))
+152 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
+173 69 print(show(3), show("x"))
+185 70 bs: Boxes = [Box(1), Box(2)]
+192 71 print(sum(b.item for b in bs))
+206 72 names: Named = {"s": Ship("s")}
+211 73 print(names["s"].name, mode_name("run"))
+218 74 o: Optional[int] = None
+220 75 u: Union[int, None] = 4
+223 76 print(o, u)
+227 77 w: Other = None
+229 78 k: Tally = 3
+231 79 print(w is None, k + 1, describe(first([Ship("z")])))
+f 116 240 62 main

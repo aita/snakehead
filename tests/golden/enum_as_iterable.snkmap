@@ -46,66 +46,66 @@ file itertools.cppm ../../stdlib/itertools.py
 633 468 for prod in result:
 639 469 yield _as_tuple(*prod)
 713 525 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-785 526 n = len(pool)
-786 527 if r > n:
-787 528 return
-790 529 indices = [i for i in range(r)]
-805 530 yield _as_tuple(*[pool[i] for i in indices])
-822 531 while True:
-823 532 found = -1
-824 533 for i in reversed(range(r)):
-828 534 if indices[i] != i + n - r:
-829 535 found = i
-830 536 break
-833 537 if found < 0:
-834 538 return
-837 539 indices[found] += 1
-840 540 for j in range(found + 1, r):
-847 541 indices[j] = indices[j - 1] + 1
-850 542 yield _as_tuple(*[pool[i] for i in indices])
-939 41 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-941 42 return items
-958 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-963 313 count = len(args)
-969 314 if count < 1:
-971 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-974 316 if count > 3:
-976 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-979 318 start: int | None = None if count == 1 else args[0]
-981 319 stop: int | None = args[0] if count == 1 else args[1]
-983 320 step: int | None = None if count < 3 else args[2]
-985 321 if stop is not None and stop < 0:
-987 323 if stop == -1:
-990 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-996 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1001 326 first = 0 if start is None else start
-1004 327 by = 1 if step is None else step
-1007 328 if first < 0:
-1009 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1012 330 if by < 1:
-1014 331 raise ValueError("Step for islice() must be a positive integer or None.")
-1020 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1030 358 def _advance[T](it: Iterator[T]) -> bool:
-1036 359 for _ in it:
-1042 360 return True
-1045 359 for _ in it:
-1046 361 return False
-1050 364 def _take[T](it: Iterator[T]) -> list[T]:
-1056 365 for x in it:
-1062 366 return [x]
-1067 365 for x in it:
-1068 367 return []
-1089 433 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-1098 448 if repeat < 0:
-1100 449 raise ValueError("repeat argument cannot be negative")
-1103 450 pools: list[list[T]] = []
-1105 451 for it in iterables:
-1108 452 pools.append([x for x in it])
-1126 453 return _product(pools, repeat)
-1133 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1141 520 if r < 0:
-1143 521 raise ValueError("r must be non-negative")
-1147 522 return _combinations([x for x in iterable], r)
+789 526 n = len(pool)
+790 527 if r > n:
+791 528 return
+794 529 indices = [i for i in range(r)]
+809 530 yield _as_tuple(*[pool[i] for i in indices])
+832 531 while True:
+833 532 found = -1
+834 533 for i in reversed(range(r)):
+841 534 if indices[i] != i + n - r:
+847 535 found = i
+848 536 break
+851 537 if found < 0:
+852 538 return
+855 539 indices[found] += 1
+858 540 for j in range(found + 1, r):
+866 541 indices[j] = indices[j - 1] + 1
+877 542 yield _as_tuple(*[pool[i] for i in indices])
+976 41 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+978 42 return items
+995 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+1000 313 count = len(args)
+1006 314 if count < 1:
+1008 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+1011 316 if count > 3:
+1013 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1016 318 start: int | None = None if count == 1 else args[0]
+1018 319 stop: int | None = args[0] if count == 1 else args[1]
+1020 320 step: int | None = None if count < 3 else args[2]
+1022 321 if stop is not None and stop < 0:
+1024 323 if stop == -1:
+1027 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1033 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1038 326 first = 0 if start is None else start
+1041 327 by = 1 if step is None else step
+1044 328 if first < 0:
+1046 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1049 330 if by < 1:
+1051 331 raise ValueError("Step for islice() must be a positive integer or None.")
+1057 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1067 358 def _advance[T](it: Iterator[T]) -> bool:
+1073 359 for _ in it:
+1079 360 return True
+1082 359 for _ in it:
+1083 361 return False
+1087 364 def _take[T](it: Iterator[T]) -> list[T]:
+1093 365 for x in it:
+1099 366 return [x]
+1104 365 for x in it:
+1105 367 return []
+1126 433 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+1135 448 if repeat < 0:
+1137 449 raise ValueError("repeat argument cannot be negative")
+1140 450 pools: list[list[T]] = []
+1142 451 for it in iterables:
+1145 452 pools.append([x for x in it])
+1163 453 return _product(pools, repeat)
+1170 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1178 520 if r < 0:
+1180 521 raise ValueError("r must be non-negative")
+1184 522 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 59 58 n = start
 60 59 while True:

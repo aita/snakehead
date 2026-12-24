@@ -22,40 +22,40 @@ file heapq.cppm ../../stdlib/heapq.py
 98 262 return returnitem
 106 265 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
 112 271 if heap and item < heap[0]:
-113 272 returnitem = heap[0]
-115 273 heap[0] = item
-116 274 _siftup_max(heap, 0)
-118 275 return returnitem
-120 276 return item
-125 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
-128 281 n = len(heap)
-131 282 for i in reversed(range(n // 2)):
-145 283 _siftup_max(heap, i)
-155 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-158 319 newitem = heap[pos]
-159 320 while pos > startpos:
-160 321 parentpos = (pos - 1) >> 1
-161 322 parent = heap[parentpos]
-162 323 if parent < newitem:
-163 324 heap[pos] = parent
-164 325 pos = parentpos
-165 326 continue
-167 327 break
-169 328 heap[pos] = newitem
-173 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
-176 332 endpos = len(heap)
-177 333 startpos = pos
-178 334 newitem = heap[pos]
-179 335 childpos = 2 * pos + 1
-180 336 while childpos < endpos:
-181 337 rightpos = childpos + 1
-182 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-183 339 childpos = rightpos
-185 340 heap[pos] = heap[childpos]
-186 341 pos = childpos
-187 342 childpos = 2 * pos + 1
-189 343 heap[pos] = newitem
-190 344 _siftdown_max(heap, startpos, pos)
+114 272 returnitem = heap[0]
+118 273 heap[0] = item
+119 274 _siftup_max(heap, 0)
+121 275 return returnitem
+123 276 return item
+128 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
+131 281 n = len(heap)
+134 282 for i in reversed(range(n // 2)):
+148 283 _siftup_max(heap, i)
+158 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+163 319 newitem = heap[pos]
+166 320 while pos > startpos:
+167 321 parentpos = (pos - 1) >> 1
+169 322 parent = heap[parentpos]
+172 323 if parent < newitem:
+173 324 heap[pos] = parent
+174 325 pos = parentpos
+175 326 continue
+177 327 break
+179 328 heap[pos] = newitem
+183 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+186 332 endpos = len(heap)
+187 333 startpos = pos
+189 334 newitem = heap[pos]
+192 335 childpos = 2 * pos + 1
+193 336 while childpos < endpos:
+194 337 rightpos = childpos + 1
+197 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+206 339 childpos = rightpos
+209 340 heap[pos] = heap[childpos]
+212 341 pos = childpos
+213 342 childpos = 2 * pos + 1
+215 343 heap[pos] = newitem
+216 344 _siftdown_max(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq_max.cppm std_heapq_max.py
 0 37 main()
