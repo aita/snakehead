@@ -392,7 +392,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
-  | "snakehead::truediv_u64_int" -> [ zero_division ]
+  | "snakehead::truediv_u64_int" | "snakehead::truediv_wide" -> [ zero_division ]
   | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits" ->
     [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
@@ -725,7 +725,7 @@ let op_tested (e : expr) =
   arith_tested e
   ||
   match e.e with
-  | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
+  | Widen { ty = TFixed k; _ } when past_int k -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
   | UnionGet (x, _) when may_change x -> true
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true
   | UnionCast x when may_change x -> true
@@ -756,7 +756,7 @@ let op_raises (e : expr) =
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local _ when optional_global e -> [ type_error ]
-  | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
+  | Widen { ty = TFixed k; _ } when past_int k && not !Syntax.Int_mode.bigint -> [ overflow ]   (* past the int's bits *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
   | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
@@ -1010,7 +1010,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
   | Local _ when optional_global e -> true
-  | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
+  | Widen { ty = TFixed k; _ } when past_int k && not !Syntax.Int_mode.bigint -> true   (* past the int's bits: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
   | NotNone _ -> true   (* None again: AttributeError or TypeError *)
@@ -1168,7 +1168,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_i64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]

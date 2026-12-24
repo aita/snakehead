@@ -57,16 +57,16 @@ const snakehead::Descriptor error::descriptor{"struct.error", &snakehead::Except
                                               snakehead::ancestors<snakehead::BaseException,
                                               snakehead::Exception>};
 
-// L235: def __init__(self, format: str) -> None:
+// L237: def __init__(self, format: str) -> None:
 SNK_SMALL void Struct::init_(snakehead::str format)
 {
     SNK_LIB_FRAME(void);
     this->format = snakehead::stored<snakehead::str>(this, format);
-    // L237: self.size = calcsize(format)
+    // L239: self.size = calcsize(format)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int calcsize_1 = ::snk::struct_::calcsize(format);
-    SNK_CHECK(237);
+    SNK_CHECK(239);
     size = snakehead::stored<snakehead::Int>(this, calcsize_1);
 }
 
@@ -87,19 +87,19 @@ const snakehead::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct
 
 namespace snk::struct_ {
 
-// L94: def _native_long() -> int:
+// L95: def _native_long() -> int:
 SNK_SMALL snakehead::Int _native_long()
 {
     return snakehead::structs::native_long();
 }
 
-// L98: def _native_pointer() -> int:
+// L99: def _native_pointer() -> int:
 SNK_SMALL snakehead::Int _native_pointer()
 {
     return snakehead::structs::native_pointer();
 }
 
-// L178: def _item_size(code: str, native: bool) -> int:
+// L179: def _item_size(code: str, native: bool) -> int:
 // the size of one item of code (0: no such code here)
 snakehead::Int _item_size(snakehead::str code, bool native)
 {
@@ -128,7 +128,7 @@ snakehead::Int _item_size(snakehead::str code, bool native)
 
 namespace snk::struct_ {
 
-// L195: def calcsize(format: str, /) -> int:
+// L196: def calcsize(format: str, /) -> int:
 // Return size in bytes of the struct described by the format string.
 snakehead::Int calcsize(snakehead::str format)
 {
@@ -143,7 +143,7 @@ snakehead::Int calcsize(snakehead::str format)
     snakehead::Int size = 0;
     snakehead::Int count;
     SNK_ROOTS(snakehead::ctx(), decltype(format), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, format);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, size);
@@ -158,34 +158,36 @@ snakehead::Int calcsize(snakehead::str format)
         snakehead::replace(count, snakehead::Int(1));
         snakehead::shadow::root<3>(snk_roots_, count);
         if (snakehead::text_has("0123456789", c)) {
-            // L211: count = ord(c) - ord("0")
+            // L212: count = ord(c) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(c);
-            SNK_CHECK(211);
+            SNK_CHECK(212);
             snakehead::Int tmp_2 = snakehead::ord("0");
-            SNK_CHECK(211);
+            SNK_CHECK(212);
             snakehead::replace(count, snakehead::Int(tmp_1.value() - tmp_2.value()));
             snakehead::shadow::root<3>(snk_roots_, count);
             while (i < snakehead::small(n) && snakehead::text_has("0123456789",
                                                                   format.code_at(i))) {
-                // L213: count = count * 10 + ord(format[i]) - ord("0")
+                // L214: digit = ord(format[i]) - ord("0")
                 snakehead::Int tmp_3 = snakehead::ord(format[i]);
-                SNK_CHECK(213);
-                snakehead::Int tmp_4 = snakehead::own::add<1>(count * 10, tmp_3);
-                snakehead::Int tmp_5 = snakehead::ord("0");
-                SNK_CHECK(213);
-                snakehead::replace(count, snakehead::own::sub<1>(tmp_4, tmp_5));
-                snakehead::shadow::root<3>(snk_roots_, count);
-                if (count > MAX_) {
-                    // L215: raise error("total struct size too long")
+                SNK_CHECK(214);
+                snakehead::Int tmp_4 = snakehead::ord("0");
+                SNK_CHECK(214);
+                std::int64_t digit = tmp_3.value() - tmp_4.value();
+                if (count > snakehead::own::floordiv<1>(snakehead::Int::from_i128(snakehead::i128(MAX_) - digit),
+                                                        snakehead::Int(10))) {
+                    // L216: raise error("total struct size too long")
                     SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("total struct size too long"))),
-                              215);
+                              216);
                 }
+                snakehead::replace(count,
+                                   snakehead::own::add<1>(count * 10, snakehead::small(digit)));
+                snakehead::shadow::root<3>(snk_roots_, count);
                 snakehead::shadow::root<1>(snk_roots_, i += 1);
             }
             if (i >= snakehead::small(n)) {
-                // L218: raise error("repeat count given without format specifier")
+                // L220: raise error("repeat count given without format specifier")
                 SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("repeat count given without format specifier"))),
-                          218);
+                          220);
             }
             snakehead::shadow::root<4>(snk_roots_, c = format[i]);
             snakehead::shadow::root<1>(snk_roots_, i += 1);
@@ -194,24 +196,31 @@ snakehead::Int calcsize(snakehead::str format)
         snakehead::shadow::root<5>(snk_roots_, item);
         snakehead::shadow::unroot<4>(snk_roots_);
         if (item == 0) {
-            // L223: raise error("bad char in struct format")
+            // L225: raise error("bad char in struct format")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("bad char in struct format"))),
-                      223);
+                      225);
         }
         if (native && item > 1) {
-            // L225: size = (size + item - 1) // item * item
+            // L227: size = (size + item - 1) // item * item
             snakehead::Int floordiv_1{};
             SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(size + item, snakehead::Int(1)), item, floordiv_1),
-                        225);
+                        227);
             snakehead::replace(size, snakehead::own::mul<1>(floordiv_1, item));
             snakehead::shadow::root<2>(snk_roots_, size);
         }
-        snakehead::shadow::root<2>(snk_roots_, size = snakehead::own::add<3>(size, count * item));
-        if (size > MAX_) {
-            // L228: raise error("total struct size too long")
+        // L228: if count > (_MAX - size) // item:
+        //           raise error("total struct size too long")
+        snakehead::Int floordiv_2{};
+        snakehead::shadow::root<6>(snk_roots_, floordiv_2);
+        SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item, floordiv_2),
+                    228);
+        snakehead::shadow::root<6>(snk_roots_, floordiv_2);
+        if (count > floordiv_2) {
+            // L229: raise error("total struct size too long")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("total struct size too long"))),
-                      228);
+                      229);
         }
+        snakehead::shadow::root<2>(snk_roots_, size = snakehead::own::add<3>(size, count * item));
     }
     return size;
 }

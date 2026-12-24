@@ -13,26 +13,26 @@ line 15, in of_the_least: x: none (at most -1); `x` is a parameter of plain int 
 line 15, in of_the_least: max(x // -1, 0): none (at least 0); `x` is a parameter of plain int
 line 15, in of_the_least: x // -1: none; `x` is a parameter of plain int
 line 15, in of_the_least: x: none (at most -1); `x` is a parameter of plain int (by a fact)
-line 21, in products: local y: none; `y = x * x` on line 21 has none: it may leave 64 bits, where an int wraps (--no-bigint)
-line 21, in products: x * x: none; it may leave 64 bits, where an int wraps (--no-bigint)
+line 21, in products: local y: none; `y = x * x` on line 21 has none: it may leave 64 bits, where an int wraps (--int 64)
+line 21, in products: x * x: none; it may leave 64 bits, where an int wraps (--int 64)
 line 21, in products: x: [0, 2**40]; tagged (by a fact)
 line 21, in products: x: [0, 2**40]; tagged (by a fact)
 line 22, in products: local z: [0, 2**60]; 64 bits
 line 22, in products: x * 2**20: [0, 2**60]; 64 bits
 line 22, in products: x: [0, 2**40]; tagged (by a fact)
-line 23, in products: min(y, 5) + min(z, 5) + (x << 30) + (x << 20) + x**2: none; it may leave 64 bits, where an int wraps (--no-bigint)
-line 23, in products: min(y, 5) + min(z, 5) + (x << 30) + (x << 20): none; it may leave 64 bits, where an int wraps (--no-bigint)
-line 23, in products: min(y, 5) + min(z, 5) + (x << 30): none; it may leave 64 bits, where an int wraps (--no-bigint)
-line 23, in products: min(y, 5) + min(z, 5): none; it may leave 64 bits, where an int wraps (--no-bigint)
-line 23, in products: min(y, 5): none (at most 5); it may leave 64 bits, where an int wraps (--no-bigint)
+line 23, in products: min(y, 5) + min(z, 5) + (x << 30) + (x << 20) + x**2: none; it may leave 64 bits, where an int wraps (--int 64)
+line 23, in products: min(y, 5) + min(z, 5) + (x << 30) + (x << 20): none; it may leave 64 bits, where an int wraps (--int 64)
+line 23, in products: min(y, 5) + min(z, 5) + (x << 30): none; it may leave 64 bits, where an int wraps (--int 64)
+line 23, in products: min(y, 5) + min(z, 5): none; it may leave 64 bits, where an int wraps (--int 64)
+line 23, in products: min(y, 5): none (at most 5); it may leave 64 bits, where an int wraps (--int 64)
 line 23, in products: min(z, 5): [0, 5]; 64 bits
-line 23, in products: x << 30: none; it may leave 64 bits, where an int wraps (--no-bigint)
+line 23, in products: x << 30: none; it may leave 64 bits, where an int wraps (--int 64)
 line 23, in products: x: [0, 2**40]; tagged (by a fact)
 line 23, in products: x << 20: [0, 2**60]; 64 bits
 line 23, in products: x: [0, 2**40]; tagged (by a fact)
-line 23, in products: x**2: none; it may leave 64 bits, where an int wraps (--no-bigint)
+line 23, in products: x**2: none; it may leave 64 bits, where an int wraps (--int 64)
 line 23, in products: x: [0, 2**40]; tagged (by a fact)
-line 28, in counted: local a: none; the sum its counts give may leave 64 bits, where an int wraps (--no-bigint)
+line 28, in counted: local a: none; the sum its counts give may leave 64 bits, where an int wraps (--int 64)
 line 29, in counted: local b: [0, 2**62]; 64 bits (rule 3)
 line 30, in counted: local i: [0, 3]; 64 bits
 line 31, in counted: a += 2**62: none; `a` has no range
@@ -50,7 +50,7 @@ line 39, in kept: x & 0xFF: [0, 255]; 64 bits
 line 39, in kept: x % 7: [0, 6]; 64 bits
 line 39, in kept: x >> 3: none; `x` is a parameter of plain int
 line 39, in kept: b % 10: [2, 2]; 64 bits
-line 43, in unsigned: abs(n): none; it may leave 64 bits, where an int wraps (--no-bigint)
+line 43, in unsigned: abs(n): none; it may leave 64 bits, where an int wraps (--int 64)
 line 47, in main: one_bound(2**63 - 1): none; `one_bound(2**63 - 1)` is a call's result of plain int
 line 47, in main: of_the_least(-5): none; `of_the_least(-5)` is a call's result of plain int
 line 47, in main: products(3): none; `products(3)` is a call's result of plain int

@@ -102,7 +102,7 @@ void report_pauses();
 // -- what threading.py is written on --
 
 // A word of a Python object used as the state of a wait: an int field of it.
-using Word = std::atomic<std::int64_t>;
+using Word = std::atomic<std::conditional_t<snakehead::detail::word_bits == 32, std::int32_t, std::int64_t>>;
 inline Word& word_of(Int& field) noexcept
 {
     static_assert(sizeof(Word) == sizeof(Int) && alignof(Word) == alignof(Int));

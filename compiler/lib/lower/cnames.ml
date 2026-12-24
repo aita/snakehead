@@ -44,6 +44,9 @@ let need h = Hashtbl.replace includes h ()
 
 (* what taking a tuple of type [t] apart needs, where the module does not name the type: another
    module's function gave it *)
+(* The machine integer that holds an int the compiler proves a range of: a range() counter, a constant *)
+let raw_int () = need "cstdint"; if Syntax.Int_mode.narrow () then "std::int32_t" else "std::int64_t"
+
 let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
 
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
@@ -309,9 +312,9 @@ let field_ty (t : ty) =
   | TClass c | TOptional (TClass c) when is_member_field t -> "snakehead::member<" ^ cls_cpp c ^ ">"
   | _ -> cty t
 
-(* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
+(* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
-  if v.raw then (need "cstdint"; "std::int64_t")
+  if v.raw then raw_int ()
   else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
@@ -395,7 +398,8 @@ let bytes_literal s =
   C.Call (C.Id (Printf.sprintf "snakehead::bytes_literal<%s>" (Buffer.contents b)), [])
 
 let int_literal n =
-  if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
+  if Syntax.Int_mode.narrow () && n = -2147483648L then "(-2147483647 - 1)"
+  else if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
   else if n = Int64.min_int then
     (* C++ has no literal of it: -9223372036854775808 negates a literal beyond int64 *)
     (need "cstdint"; "(-std::int64_t{9223372036854775807} - 1)")

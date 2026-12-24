@@ -178,10 +178,14 @@ void seed(Int seed_value)
     // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
     Int a = seed_value < Int(0) ? -seed_value : seed_value;
     std::vector<std::uint32_t> key;
+#if SNAKEHEAD_INT_BITS == 32
+    key.push_back(static_cast<std::uint32_t>(a.value()));
+#else
     do {
         key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
         a = rshift(a, Int(32));
     } while (a != Int(0));
+#endif
 #if defined(SNAKEHEAD_THREADS)
     std::lock_guard<snakehead::os::mutex> hold(generator_lock);
 #endif
@@ -193,7 +197,7 @@ Int word()
 #if defined(SNAKEHEAD_THREADS)
     std::lock_guard<snakehead::os::mutex> hold(generator_lock);
 #endif
-    return Int(static_cast<std::int64_t>(generator.next()));
+    return Int::wrapped(static_cast<std::int64_t>(generator.next()));
 }
 
 Int entropy()
@@ -214,7 +218,7 @@ Int entropy()
     std::uint64_t x = wall + (tick << 32) + n * 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
-    return Int(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
+    return Int::wrapped(static_cast<std::int64_t>((x ^ (x >> 31)) >> 1));
 }
 
 double random()
@@ -241,7 +245,7 @@ double perf_counter()
 Int perf_counter_ns()
 {
     using clock = std::chrono::steady_clock;
-    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+    return Int::fit(static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count()));
 }
 
 double time()
@@ -253,7 +257,7 @@ double time()
 Int time_ns()
 {
     using clock = std::chrono::system_clock;
-    return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+    return Int::fit(static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count()));
 }
 
 #if !defined(SNAKEHEAD_MCU)

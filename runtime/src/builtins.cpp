@@ -135,13 +135,39 @@ bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t
 
 // -- hash ----------------------------------------------------------------------------------
 
+// _Py_HashDouble (Python/pyhash.c) on a 32-bit machine: the exact value modulo 2**31 - 1. (On a 64-bit one:
+// snk_hash_double.)
+int detail::hash_double_32(double v)
+{
+    constexpr std::uint32_t modulus = 0x7fffffff;
+    if (std::isinf(v))
+        return v > 0 ? 314159 : -314159;
+    int e;
+    double m = std::frexp(std::fabs(v), &e);
+    std::uint32_t x = 0;
+    while (m != 0.0) {
+        x = ((x << 28) & modulus) | x >> 3;
+        m *= 268435456.0;   // 2 ** 28
+        e -= 28;
+        const auto y = static_cast<std::uint32_t>(m);
+        m -= y;
+        x += y;
+        if (x >= modulus)
+            x -= modulus;
+    }
+    e = e >= 0 ? e % 31 : 30 - (-1 - e) % 31;
+    x = ((x << e) & modulus) | x >> (31 - e);
+    const int h = v < 0 ? -static_cast<int>(x) : static_cast<int>(x);
+    return h == -1 ? -2 : h;
+}
+
 std::int64_t detail::hash_text(const str& s)
 {
     const std::string_view text = s.view();
     return snk_hash_text(text.data(), text.size());
 }
 
-Int hash_str(const str& s) { return detail::hash_text(s); }
+Int hash_str(const str& s) { return detail::hash_seen(detail::hash_text(s)); }
 
 #if SNAKEHEAD_BIGINT
 namespace detail {
