@@ -365,12 +365,13 @@ struct ListOf {
     }
     static void set(Object* of, std::size_t i, const Any& x) { at(of).set(Int(static_cast<std::int64_t>(i)), given_item<OrNone, T>(x)); }
     static void append(Object* of, const Any& x) { at(of).append(given_item<OrNone, T>(x)); }
-    static void assign(Object* of, const list<Any>& xs)
+    static void erase(Object* of, Bound lo, Bound hi, Int step) { at(of).erase_slice(lo, hi, step); }
+    static void splice(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs)
     {
         list<T> now;
         for (const Any& x : xs)
             now.append(given_item<OrNone, T>(x));
-        at(of).set_slice(nullptr, nullptr, Int(1), now);
+        at(of).set_slice(lo, hi, step, now);
     }
 };
 template <bool OrNone, class T>
@@ -378,9 +379,9 @@ constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
     if constexpr (ItemOfAny<T>)
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::fits, &L::set, &L::append, &L::assign};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice};
     else
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, nullptr, nullptr, nullptr, nullptr};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();

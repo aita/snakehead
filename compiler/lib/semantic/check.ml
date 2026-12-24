@@ -574,7 +574,9 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
   let y = check_expr fs b in
-  let x = check_expr fs a in
+  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys) *)
+  let held = match expected with Some (TList t) when dynamic_now () && op = A.Mult && t <> TAny && list_display a -> expected | _ -> None in
+  let x = check_expr fs ?expected:held a in
   let flag = match (x.ty, y.ty) with TEnum en, _ | _, TEnum en -> is_flag en | _ -> false in
   match op with
   | A.BitOr | A.BitAnd | A.BitXor when flag -> flag_binop loc op x y
@@ -758,6 +760,12 @@ and dyn_slice_bounds fs loc lo hi st =
   List.map (function
       | None -> mk None_ TNone loc
       | Some (b : A.expr) -> as_bound (check_any fs b)) [ lo; hi; st ]
+
+(* a typed list of dynamic code as the Any that holds it, where a bound of the slice changed is an Any *)
+and sliced_by_any fs loc (l : expr) bounds =
+  if dynamic_now () && (match l.ty with TList _ -> true | _ -> false) && dyn_boxable [ l ]
+     && List.exists (function Some b -> (check_expr fs b).ty = TAny | None -> false) bounds then to_any loc l
+  else l
 
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
@@ -2473,6 +2481,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   (* dynamic code compares the Anys of a list or a tuple *)
   let c' = match c'.ty with
     | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
+    | TList _ when dyn_any [ x ] && dyn_boxable [ c' ] -> to_any c.loc c'
     | TTuple (_ :: _) when dyn_boxable [ x; c' ] -> to_any c.loc c'
     | TStr when mixed_now () && dyn_any [ x ] -> to_any c.loc c'
     | _ -> c' in
@@ -5732,6 +5741,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     | (TInt | TFloat | TBool) when dynamic_now () && attr <> "bit_length" -> to_any loc b
     (* and it compares the Anys of a list *)
     | TList TAny when dynamic_now () && List.mem attr [ "index"; "count"; "remove" ] -> to_any loc b
+    | TList _ when dynamic_now () && List.mem attr [ "index"; "count"; "remove" ] && dyn_boxable [ b ]
+                   && List.exists (fun a -> (check_expr fs a).ty = TAny) args -> to_any loc b
     | _ -> b in
   match b.ty with
   | TEnum en when List.mem attr en.estatics ->
@@ -7809,6 +7820,9 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     if value.ty = TNone then error loc "the type of %s is unknown: annotate it (x: T | None = None)" name;
     let v = new_var name value.ty in
     Hashtbl.replace fs.vars name v;
+    (* (buf = self.buf, the only thing buf is: its list is the one whose type the field's hint gives) *)
+    if mixed_now () && (match value.ty with TList _ -> true | _ -> false) && hinted_value value
+       && W.binding_sites fs.body_ast name = 1 && not (Hashtbl.mem fs.cells name) then note_var v;
     if Hashtbl.mem fs.cells name then box fs loc v;
     (v, value)
 
@@ -8107,7 +8121,7 @@ and reuse_instance key : ty option =
           Implicit.order := i :: !Implicit.order;
           if kept then Hashtbl.replace Implicit.instances i.key i) insts;
       List.iter (fun k -> Hashtbl.replace Implicit.called k ()) e.e_called;
-      List.iter (fun ((c : cls), f) -> c.fields <- c.fields @ [ f ]) fields;
+      List.iter (fun ((c : cls), f) -> c.fields <- c.fields @ [ f ]; note_replayed (generic_of c).cmod f) fields;
       List.iter (fun (c : cls) -> c.fields_done <- true) done_;
       set_counters e.e_counters;
       (* the module the instance's check returned to *)
@@ -8959,7 +8973,15 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
       error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
     match r.e with Arith (_, _, v') -> v' | Operator (_, _, _, _, v') -> v' | _ -> v
   in
+  (* xs += v of a typed list with an Any (or a list of them): the list changed in place, as dynamic code does *)
+  let by_reference = dynamic_now () && (match (op, v.ty) with (A.Add | A.Mult), TAny | A.Add, TList TAny -> true | _ -> false) in
+  let typed_list (t : expr) = match t.ty with TList e -> e <> TAny && dyn_boxable [ t ] | _ -> false in
   match target.desc with
+  | A.Name n when by_reference && (match lookup_local fs n with Some var -> typed_list (local_expr fs var target.loc) | None -> false) ->
+    let t = local_expr fs (Option.get (lookup_local fs n)) target.loc in
+    one (ExprStmt (dyn ("i" ^ dyn_binop op) TAny loc [ to_any loc t; to_any loc v ]))
+  | A.Attribute _ when by_reference && (let t = check_expr_ fs target in typed_list t && (match t.e with Field _ -> true | _ -> false)) ->
+    one (ExprStmt (dyn ("i" ^ dyn_binop op) TAny loc [ to_any loc (check_expr_ fs target); to_any loc v ]))
   | A.Name n when dynamic_now () && (match lookup_local fs n with Some var -> var.vty = TAny | None -> false) ->
     (* x += v of an Any: x = x op v, a list, a set or a dict changed in place as CPython's *)
     let var = Option.get (lookup_local fs n) in
@@ -10414,7 +10436,7 @@ and check_assert fs loc (test : A.expr) (msg : A.expr option) =
 (* del xs[a:b] and del xs[a:b:c] *)
 and del_slice fs loc (v : A.expr) lo hi st =
   let one s = [ mk_stmt s loc ] in
-  let l = check_expr fs v in
+  let l = sliced_by_any fs loc (check_expr fs v) [ lo; hi; st ] in
   match l.ty with
   | TAny when dynamic_now () -> one (ExprStmt (dyn "delslice" TNone loc (l :: dyn_slice_bounds fs loc lo hi st)))
   | TList _ ->
@@ -11226,7 +11248,15 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
 and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   (* xs[a:b] = ys, xs[a:b:c] = ys: ys first, then xs and the bounds, as CPython evaluates them *)
-  let l = check_expr fs v in
+  let l = sliced_by_any fs loc (check_expr fs v) [ lo; hi; st ] in
+  (* (a value of Anys goes into a typed list by reference, each tested as it is stored) *)
+  let l = match l.ty with
+    | TList t when dynamic_now () && t <> TAny && dyn_boxable [ l ] ->
+      (match into_elements l (fun () -> expect_ty value.loc ~target:l.ty (check_expr fs ~expected:l.ty value)) with
+       | { e = Call (Builtin { bk = DynTo _; _ }, _, _); _ } -> to_any loc l
+       | _ -> l
+       | exception Syntax.Diag.Error _ -> Anys.suspect := None; to_any loc l)
+    | _ -> l in
   match l.ty with
   | TAny when dynamic_now () ->
     let x = as_bound (check_any fs value) in

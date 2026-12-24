@@ -217,26 +217,36 @@ Word item_for(const FieldListW* f, Word x)
         throw_text<TypeError>("a " + type_text(f->im, f->t) + " takes no " + any_type_name(x) + " (typed code holds the list, whose hint gives its items' type)");
     return out;
 }
-// A change of a typed list, by f of a list of Anys with its items, which go back into it
+// xs (Anys) in place of a slice of the typed list v
+void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Word>& xs)
+{
+    const auto* typed = static_cast<const FieldListW*>(v.p);
+    list<Word> back;   // (typed words, kept by the items they are of)
+    hold_raw(back);
+    for (const Word x : xs)
+        back.append(item_for(typed, x));
+    visit_list(typed->of, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        list<T> now;
+        for (const Word x : back)
+            now.append(from_w<T>(x));
+        l.set_slice(lo, hi, step, now);
+    });
+}
+void erase_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step)
+{
+    visit_list(static_cast<const FieldListW*>(v.p)->of, [&](auto l) { l.erase_slice(lo, hi, step); });
+}
+// A change of a whole typed list, by f of a list of Anys with its items, which go back into it
 template <class F>
 Word change_typed(Word v, F&& f)
 {
-    const auto* typed = static_cast<const FieldListW*>(v.p);
     list<Word> items;
     const std::int64_t n = list_size(v.p);
     for (std::int64_t i = 0; i < n; i++)
         items.append(typed_ref_item(v.p, i));
     const Word r = f(wp(items.object()));
-    list<Word> back;   // (typed words, kept by the items they are of)
-    hold_raw(back);
-    for (const Word x : items)
-        back.append(item_for(typed, x));
-    visit_list(typed->of, [&](auto l) {
-        using T = std::remove_cvref_t<decltype(l.pop())>;
-        l.clear();
-        for (const Word x : back)
-            l.append(from_w<T>(x));
-    });
+    splice_typed(v, nullptr, nullptr, Int(1), items);
     return r;
 }
 
@@ -2316,7 +2326,9 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
         return;
     }
     if (is_field_list(v)) {
-        (void)change_typed(v, [&](Word l) { return dyn_setslice(l, lo, hi, st, x), wp(nullptr); });
+        const Int step = slice_step(st);
+        const snakehead::Bound a = slice_bound(lo), b = slice_bound(hi);
+        splice_typed(v, a, b, step, list_at<Word>(dyn_aslist(x).p));
         return;
     }
     if (is_bytes_w(v)) {
@@ -2339,7 +2351,7 @@ void dyn_delitem(Word v, Word key)
         if (i < 0 || i >= n)
             throw_text<IndexError>("list assignment index out of range");
         if (is_field_list(v))
-            (void)change_typed(v, [&](Word l) { return list_at<Word>(l.p).erase(Int(i)), wp(nullptr); });
+            erase_typed(v, snakehead::Bound(Int(i)), snakehead::Bound(Int(i + 1)), Int(1));
         else
             visit_list(v.p, [&](auto l) { l.erase(Int(i)); });
         return;
@@ -2370,7 +2382,7 @@ void dyn_delslice(Word v, Word lo, Word hi, Word st)
         const Int step = slice_step(st);
         const snakehead::Bound a = slice_bound(lo), b = slice_bound(hi);
         if (is_field_list(v))
-            (void)change_typed(v, [&](Word l) { return list_at<Word>(l.p).erase_slice(a, b, step), wp(nullptr); });
+            erase_typed(v, a, b, step);
         else
             visit_list(v.p, [&](auto l) { l.erase_slice(a, b, step); });
         return;
@@ -3337,6 +3349,30 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "append" && n == 2 && kws.empty()) {
             const auto* f = static_cast<const FieldListW*>(v.p);
             list_append(f->of, item_for(f, args[1]));
+            return wp(nullptr);
+        }
+        const std::int64_t size = list_size(v.p);
+        if (name == "extend" && n == 2 && kws.empty() && any_kind(args[1]) == A_OBJ && is_list_object(args[1].p)) {
+            splice_typed(v, snakehead::Bound(Int(size)), nullptr, Int(1), list_at<Word>(any_list_of(args[1].p)));
+            return wp(nullptr);
+        }
+        if (name == "insert" && n == 3 && kws.empty() && any_kind(args[1]) == A_INT) {
+            const snakehead::Bound at = slice_bound(args[1]);
+            list<Word> one;
+            one.append(args[2]);
+            splice_typed(v, at, at, Int(1), one);
+            return wp(nullptr);
+        }
+        if (name == "pop" && kws.empty() && (n == 1 || (n == 2 && anyw::is_int48(args[1])))) {
+            const std::int64_t i = n == 1 ? -1 : position_of(args[1]), at = i < 0 ? i + size : i;
+            if (at >= 0 && at < size) {
+                const Word x = typed_ref_item(v.p, at);
+                erase_typed(v, snakehead::Bound(Int(at)), snakehead::Bound(Int(at + 1)), Int(1));
+                return x;
+            }
+        }
+        if (name == "clear" && n == 1 && kws.empty()) {
+            erase_typed(v, nullptr, nullptr, Int(1));
             return wp(nullptr);
         }
         if (snakehead::dyn::changes_list(name))

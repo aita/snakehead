@@ -1468,6 +1468,7 @@ std::int64_t seq_size(const Any& a)
         return static_cast<std::int64_t>(field_list(a)->kind->size(field_list(a)->of));
     return list_of(a).size().value();
 }
+bool is_index(const Any& a) { return a.type() == &int_type && a.int_value().is_small(); }
 // x as an item of the typed list a, or the TypeError
 const Any& item_for(const Any& a, const Any& x)
 {
@@ -1478,7 +1479,21 @@ const Any& item_for(const Any& a, const Any& x)
         type_error(std::string("a ") + f->text + " takes no " + type_name(x) + " (typed code holds the list, whose hint gives its items' type)");
     return x;
 }
-// A change of a typed list, by f of a list of Anys with its items, which go back into it
+// xs in place of a slice of the typed list a
+void splice(const Any& a, Bound lo, Bound hi, Int step, const list<Any>& xs)
+{
+    const FieldList* const f = field_list(a);
+    if (f->kind->fits == nullptr)
+        refuse_field_list("a change");
+    for (const Any& x : xs)
+        (void)item_for(a, x);
+    f->kind->splice(f->of, lo, hi, step, xs);
+}
+void erase_at(const Any& a, std::int64_t i)
+{
+    field_list(a)->kind->erase(field_list(a)->of, Bound(Int(i)), Bound(Int(i + 1)), Int(1));
+}
+// A change of a whole typed list, by f of a list of Anys with its items, which go back into it
 template <class F>
 Any change_typed(const Any& a, F&& f)
 {
@@ -1489,9 +1504,7 @@ Any change_typed(const Any& a, F&& f)
     const Any r = f(box(items));
     if (raised())
         return r;
-    for (const Any& x : items)
-        (void)item_for(a, x);
-    typed->kind->assign(typed->of, items);
+    splice(a, nullptr, nullptr, Int(1), items);
     return r;
 }
 dict<str, Any> sdict_of(const Any& a) { return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object())); }
@@ -3856,6 +3869,27 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             f->kind->append(f->of, item_for(self, args[0]));
             return Any();
         }
+        const std::int64_t size = seq_size(self);
+        if (name == "extend" && n == 1 && is_seq(args[0])) {
+            splice(self, Bound(Int(size)), nullptr, Int(1), list_of(args[0]).stable());
+            return Any();
+        }
+        if (name == "insert" && n == 2 && is_index(args[0])) {
+            const Bound at(args[0].int_value());
+            splice(self, at, at, Int(1), list<Any>{args[1]});
+            return Any();
+        }
+        if (name == "pop" && (n == 0 || (n == 1 && is_index(args[0])))) {
+            const std::int64_t i = n == 0 ? -1 : args[0].int_value().value(), at = i < 0 ? i + size : i;
+            if (Any x; at >= 0 && at < size && field_list(self)->kind->read(field_list(self)->of, static_cast<std::size_t>(at), x)) {
+                erase_at(self, at);
+                return x;
+            }
+        }
+        if (name == "clear" && n == 0) {
+            field_list(self)->kind->erase(field_list(self)->of, nullptr, nullptr, Int(1));
+            return Any();
+        }
         return change_typed(self, [&](const Any& l) { return list_method(l, name, args, n); });
     }
     list<Any> l = list_of(self);
@@ -5549,10 +5583,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                 no_item_assignment(x[0]);
             type_error(quoted(x[0]) + " object does not support slice assignment");
         }
-        if (is_field_list(x[0]))
-            return change_typed(x[0], [&](const Any& l) { return eval(op, name, {l, x[1], x[2], x[3], x[4]}); });
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
+        if (is_field_list(x[0])) {
+            splice(x[0], lo, hi, step, is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]));
+            return Any();
+        }
         list_of(x[0]).set_slice(lo, hi, step, is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]));   // (a list is read where it is)
         return Any();
     }
@@ -5564,9 +5600,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (!is_list(x[0]))
             type_error(quoted(x[0]) + " object does not support item deletion");
-        if (is_field_list(x[0]))
-            return change_typed(x[0], [&](const Any& l) { return eval(op, name, {l, x[1], x[2], x[3]}); });
         const Int step = slice_step(x[3]);
+        if (is_field_list(x[0])) {
+            const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
+            field_list(x[0])->kind->erase(field_list(x[0])->of, lo, hi, step);
+            return Any();
+        }
         list_of(x[0]).erase_slice(slice_bound(x[1]), slice_bound(x[2]), step);
         return Any();
     }
@@ -5580,7 +5619,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             if (is_field_list(x[0]))
-                return change_typed(x[0], [&](const Any& t) { return list_of(t).erase(Int(i)), Any(); });
+                return erase_at(x[0], i), Any();
             list_of(x[0]).erase(Int(i));
             return Any();
         }
@@ -5717,8 +5756,6 @@ bool items_here(const Any& a)
 {
     return a.type() == &tuple_type || (a.type() == list_desc() && !snakehead::detail::shared_now(a.object_unchecked()));
 }
-
-bool is_index(const Any& a) { return a.type() == &int_type && a.int_value().is_small(); }
 
 // The answers made so far, by the class and the name: chains that only grow, at their heads
 constexpr std::size_t answer_chains = 1024;   // (a power of two)
@@ -6032,6 +6069,14 @@ Any getitem_other(Any a, Any key)
 
 void setitem_other(Any a, Any key, Any v)
 {
+    if (is_field_list(a) && is_index(key)) {
+        const FieldList* const f = field_list(a);
+        const std::int64_t k = key.int_value().value(), n = static_cast<std::int64_t>(f->kind->size(f->of)), i = k < 0 ? k + n : k;
+        if (i >= 0 && i < n && f->kind->fits != nullptr && f->kind->fits(v)) [[likely]] {
+            f->kind->set(f->of, static_cast<std::size_t>(i), v);
+            return;
+        }
+    }
     if (a.type() == list_desc() && is_index(key)) {
         const list<Any> l = list_of(a);
         std::int64_t i = key.int_value().value();

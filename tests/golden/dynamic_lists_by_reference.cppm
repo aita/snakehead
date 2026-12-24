@@ -82,21 +82,21 @@ void bad(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a);
 
 // L72: lambda v:
 struct lambda_closure_0 {
-    snakehead::Any operator()(snakehead::Any v);
+    snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L70: def srt(l):
 struct srt_closure_1 {
-    void operator()(snakehead::Any l);
+    void operator()(snakehead::list<snakehead::Int> l);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L77: def walk(l):
 struct walk_closure_2 {
-    snakehead::Any operator()(snakehead::Any l);
+    snakehead::Int operator()(snakehead::list<snakehead::Int> l);
 
     void trace_fields(snakehead::Tracer&) const;
 };

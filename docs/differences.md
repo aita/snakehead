@@ -128,7 +128,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes no change at all from
+  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
   Still copied, so that a change of the one does not reach the other, and no error says so: a list of
   dynamic code passed where a hint says `list[int]`, and a `list[int]` in a tuple that becomes an `Any`.

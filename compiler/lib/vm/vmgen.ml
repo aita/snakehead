@@ -588,7 +588,7 @@ let rec type_index loc (t : ty) : int =
   intern !img.types key (fun () -> d)
 
 (* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
-   where one has something typed inside, else any Any *)
+   where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
 and any_of loc (ts : ty list) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
@@ -596,7 +596,7 @@ and any_of loc (ts : ty list) =
     | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
     | t -> [ t ] in
   let ts = List.concat_map flat ts in
-  if not (List.exists typed_inside ts) then DAny
+  if not (List.exists (fun t -> typed_inside t || (match t with TList e -> base_ty e <> TAny | _ -> false)) ts) then DAny
   else begin
     let item t = let d = any_of loc [ t ] in intern_any d in
     DAnyOf (List.filter_map (fun t ->

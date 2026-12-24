@@ -89,7 +89,8 @@ let coarse = ref false
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let reset_names () = trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -262,7 +263,6 @@ let rec sub (e : A.expr) = e :: List.concat_map sub (W.children e)
    module's top. An Any there makes the other an Any in any case, one step of a run each; a chain of them is
    followed at once. (Not of a name that an isinstance() of its function may narrow.) *)
 let flow : (key, key) Hashtbl.t = Hashtbl.create 64
-let flow_of = ref (-1)   (* of how many trees *)
 
 (* Whether a body yields, its nested functions left out *)
 let rec yields (body : A.stmt list) =
@@ -271,6 +271,29 @@ let rec yields (body : A.stmt list) =
       | _ ->
         List.exists (fun e -> List.exists (fun (e : A.expr) -> match e.desc with A.Yield _ | A.YieldFrom _ -> true | _ -> false) (sub e)) (W.own_exprs s)
         || List.exists yields (W.blocks s)) body
+
+(* The names that have a hint, which stays: a field, where each class that assigns one of that name has it *)
+let hinted : (key, unit) Hashtbl.t = Hashtbl.create 16
+let bare_fields () =
+  let bare = Hashtbl.create 16 in
+  let rec walk (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let given = Hashtbl.create 8 and with_hint = Hashtbl.create 8 in
+      let field (t : A.expr) into = match t.desc with A.Attribute ({ desc = A.Name _; _ }, x) -> Hashtbl.replace into x () | _ -> () in
+      let rec of_method (s : A.stmt) =
+        (match s.s with
+         | A.AnnAssign (t, _, _, _) -> field t with_hint; List.iter (fun n -> Hashtbl.replace with_hint n ()) (W.target_names t)
+         | A.Assign (ts, _) -> List.iter (fun t -> List.iter (fun e -> field e given) (sub t)) ts
+         | A.For (t, _, _, _) | A.AugAssign (t, _, _) -> List.iter (fun e -> field e given) (sub t)
+         | A.With (items, _) -> List.iter (fun (w : A.withitem) -> Option.iter (fun t -> List.iter (fun e -> field e given) (sub t)) w.optional_vars) items
+         | A.FunctionDef f -> List.iter of_method f.body
+         | _ -> ());
+        List.iter (List.iter of_method) (W.blocks s) in
+      List.iter of_method c.cbody;
+      Hashtbl.iter (fun x () -> if not (Hashtbl.mem with_hint x) then Hashtbl.replace bare x ()) given
+    | _ -> List.iter (List.iter walk) (W.blocks s) in
+  Hashtbl.iter (fun _ (_, (m : A.module_)) -> List.iter walk m.body) trees;
+  bare
 
 let find_flow () =
   Hashtbl.reset flow;
@@ -282,7 +305,7 @@ let find_flow () =
                 | Some (_, m) when List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f == fn.f | _ -> false) m.body ->
                   Hashtbl.replace tops (fn.path, fn.f.fname) fn
                 | _ -> ()) all;
-  let hinted : (key, unit) Hashtbl.t = Hashtbl.create 16 in
+  Hashtbl.reset hinted;
   let edge a b = if a <> b && not (Hashtbl.mem hinted b) && not (List.mem b (Hashtbl.find_all flow a)) then Hashtbl.add flow a b in
   let rec hints path cls fns (s : A.stmt) = match s.s with
     | A.AnnAssign (t, _, _, _) -> List.iter (fun k -> Hashtbl.replace hinted k ()) (targets path fns t @ (if cls then List.map (fun n -> Field n) (W.target_names t) else []))
@@ -351,9 +374,9 @@ let find_flow () =
         List.iter stmt body in
       scope None [] (Hashtbl.create 1) m.body) trees
 
-let () = goes_to := (fun k ->
-    if !flow_of <> Hashtbl.length trees then find_flow ();
-    Hashtbl.find_all flow k)
+let up_to_date () = if !flow_of <> Hashtbl.length trees then find_flow ()
+let () = goes_to := (fun k -> up_to_date (); Hashtbl.find_all flow k)
+let has_hint k = up_to_date (); Hashtbl.mem hinted k && (match k with Field x -> not (Hashtbl.mem (bare_fields ()) x) | _ -> true)
 
 
 (* what an expression reads: names, fields; the functions it names, called or as values *)
@@ -454,7 +477,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         |> fun steps -> steps @ [ whole_; callees all here; callees all es ] @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     let builtin = function Global (p, n) -> (match Hashtbl.find_opt trees p with Some (_, m) -> not (Hashtbl.mem (W.assigned_names m.body) n) | None -> true) | _ -> false in
-    let clean ks = List.filter (fun k -> keep k && not (builtin k)) ks in
+    let clean ks = List.filter (fun k -> keep k && not (builtin k) && not (has_hint k)) ks in
     List.exists (fun ks -> add (clean ks)) steps || not (!running || !went_on) && all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg)
 
 (* The function at [l] of [file], that no call the checker sees reaches: what calls it gives it anything *)

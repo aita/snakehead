@@ -172,11 +172,12 @@ struct ListKind {
     std::size_t (*size)(Object* of);
     bool (*read)(Object* of, std::size_t i, Any& out);   // item i as it is now; false past the end
     Any (*slice)(Object* of, Bound lo, Bound hi, Int step);      // a list[Any] of its own
-    // null where dynamic code cannot change it yet (a list of tuples)
+    void (*erase)(Object* of, Bound lo, Bound hi, Int step);
+    // null where dynamic code cannot make an item of it yet (a list of tuples)
     bool (*fits)(const Any& x);
     void (*set)(Object* of, std::size_t i, const Any& x);
     void (*append)(Object* of, const Any& x);
-    void (*assign)(Object* of, const list<Any>& xs);   // xs, which all fit, in place of its items
+    void (*splice)(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs);   // xs, which all fit, in place of a slice
 };
 // A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
 // reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and

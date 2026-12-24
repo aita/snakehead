@@ -160,6 +160,8 @@ by copying. A copy that anything else can see is a wrong program. So:
    the list and how to read and write its items (`snakehead::FieldList`), and the runtime reads an item by boxing it
    and writes one by converting it.
    A value of another type is a TypeError that says so (CPython has none: a documented difference, and a loud one).
+   A slice, an insertion or a removal touches its own items only. `buf = self.buf`, the only thing `buf` is, counts as
+   written too.
    About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
 4. The same for dicts and sets, whose keys keep the hash they have.
 
@@ -176,7 +178,12 @@ same at a loop's head for names the loop does not assign, or assigns only from o
 for each parameter that is always an int, and called a copy of themselves with those hints. The frame rate did not change (64 a
 second with and without, on a busy machine). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
 the ints beside them do not make faster. What did help was in the runtime: a slice replaced where it is, and the trace of a long list
-of numbers, 77 to 105 frames/s. So the entries wait until a list's element type is tested with them.
+of numbers, 77 to 105 frames/s.
+
+**With the lists' element types too**, by hand again: the pixels, the textures and the palette `list[int]`, and hints on every
+parameter of the six functions that draw. The three inner loops then take 15% of the time where they took 27%, and the whole gains
+5%: what is left is the collector (a quarter), clearing and copying buffers, and the checksum of the test. So testing element types at
+an entry is not built either; a program that wants it writes the hint on the list.
 
 A second body is made only where the typed one has a loop or an operation the types make faster, and while the
 function is under a size limit, since code size is itself a cost here.

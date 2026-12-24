@@ -2308,7 +2308,7 @@ let search_dirs ~(project : Project.t) source =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset ();
-  Hashtbl.reset parsed_files; last_reach := None;
+  Hashtbl.reset parsed_files; last_reach := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
@@ -2352,7 +2352,8 @@ and dynamic_copies () =
   let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
-        List.iter (fun (f : field) -> if hidden f.fty && reached f.fname then
+        (* (a field with a hint keeps its type: a list goes by reference) *)
+        List.iter (fun (f : field) -> if hidden f.fty && not (Types.hinted_field c f) && reached f.fname then
                       Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
                       Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods

@@ -888,7 +888,10 @@ let note_param (v : var) (x : Syntax.Ast.arg) =
 let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
   | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
   | _ -> ()
-let note_field md (f : field) = Hashtbl.replace hinted_fields (md, f.floc, f.fname) ()
+(* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
+let hinted_sites : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
+let note_field md (f : field) = List.iter (fun t -> Hashtbl.replace t (md, f.floc, f.fname) ()) [ hinted_fields; hinted_sites ]
+let note_replayed md (f : field) = if Hashtbl.mem hinted_sites (md, f.floc, f.fname) then note_field md f
 let hinted_var (v : var) = Hashtbl.mem hinted_vars v.vid
 let hinted_field (c : cls) (f : field) = match field_owner c f.fname with
   | Some g -> Hashtbl.mem hinted_fields (g.cmod, f.floc, f.fname)

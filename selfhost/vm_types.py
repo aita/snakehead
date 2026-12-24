@@ -842,14 +842,22 @@ def flat_union(g: Gen, t: Ty, out: list[Ty]) -> None:
             out.append(t)
 
 
+def is_typed_list(t: Ty) -> bool:
+    match t:
+        case TList(e):
+            return base_ty(e) != ANY
+        case _:
+            return False
+
+
 def any_of(g: Gen, members: list[Ty], line: int) -> int:
     """An Any that holds one of `members`: the types of its lists, dicts and tuples (held as ones of
-    Anys) where one has something typed inside, else any Any."""
+    Anys) where one has something typed inside or is a typed list, else any Any."""
     ts: list[Ty] = []
     for m in members:
         flat_union(g, m, ts)
     im = g.image
-    if not any(typed_inside(g, t) for t in ts):
+    if not any(typed_inside(g, t) or is_typed_list(t) for t in ts):
         return im.add_type("a", [13])
     out: list[int] = []
     for t in ts:

@@ -214,6 +214,8 @@ dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
 dynamic_type_values
+dynamic_typed_list_changes
+dynamic_typed_list_places
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
 dyneq
@@ -753,6 +755,7 @@ type_checking_reads
 type_values
 typechecking
 typed_dicts
+typesonly
 typing_cast
 typing_self
 typing_self_more
