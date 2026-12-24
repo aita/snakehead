@@ -79,6 +79,31 @@ l 362 367
 385 400 _counter_lock = Lock()
 387 401 _counter: int = 0
 391 30 TIMEOUT_MAX: float = 9223372036.0
+file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
+31 29 class float_info:
+file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
+26 36 def __init__(self) -> None:
+28 37 self.max = 1.7976931348623157e308
+29 38 self.max_exp = 1024
+30 39 self.max_10_exp = 308
+31 40 self.min = 2.2250738585072014e-308
+32 41 self.min_exp = -1021
+33 42 self.min_10_exp = -307
+34 43 self.dig = 15
+35 44 self.mant_dig = 53
+36 45 self.epsilon = 2.220446049250313e-16
+37 46 self.radix = 2
+38 47 self.rounds = 1
+42 49 def __repr__(self) -> str:
+47 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+48 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+49 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+81 21 def _platform() -> str: ...
+91 24 _sys_platform: str = _platform()
+95 25 _sys_byteorder: str = "little"
+97 26 _sys_maxunicode: int = 0x10FFFF
+98 55 _sys_float_info = float_info()
+103 24 _sys_platform: str = _platform()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1344 34 def fspath(path: StrPath) -> str:
@@ -1731,31 +1756,6 @@ l 8055 8062
 8200 2527 _stdout: TextIOWrapper | None = None
 8201 2528 _stderr: TextIOWrapper | None = None
 8205 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
-31 29 class float_info:
-file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
-26 36 def __init__(self) -> None:
-28 37 self.max = 1.7976931348623157e308
-29 38 self.max_exp = 1024
-30 39 self.max_10_exp = 308
-31 40 self.min = 2.2250738585072014e-308
-32 41 self.min_exp = -1021
-33 42 self.min_10_exp = -307
-34 43 self.dig = 15
-35 44 self.mant_dig = 53
-36 45 self.epsilon = 2.220446049250313e-16
-37 46 self.radix = 2
-38 47 self.rounds = 1
-42 49 def __repr__(self) -> str:
-47 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-48 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-49 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-81 21 def _platform() -> str: ...
-91 24 _sys_platform: str = _platform()
-95 25 _sys_byteorder: str = "little"
-97 26 _sys_maxunicode: int = 0x10FFFF
-98 55 _sys_float_info = float_info()
-103 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1345 21 EPERM = lib.sys_errno(0)
@@ -2731,51 +2731,51 @@ l 784 786
 847 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 856 185 _made: Final[list[_BuiltIn]] = []
 file threads_log_file.cppm threads_log_file.py
-0 44 main()
+0 46 main()
 file threads_log_file.impl.cpp threads_log_file.py
-0 44 main()
-30 13 def work(k: int) -> None:
-37 14 for i in range(EACH):
-62 15 log.info("m", k=k, i=i, pad="x" * (i % 40))
-93 14 for i in range(EACH):
-97 15 log.info("m", k=k, i=i, pad="x" * (i % 40))
-f 31 125 13 work
-128 18 def main() -> None:
-173 19 with tempfile.TemporaryDirectory() as d:
-188 20 path = os.path.join(d, "t.log")
-194 21 log.configure(sink=log.File(path, max_bytes=4000, keep=100))
-209 22 threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
-280 23 for t in threads:
-285 24 t.start()
-288 25 for t in threads:
-293 26 t.join()
-297 27 log.configure(sink=log.stderr())
-309 28 seen: set[tuple[int, int]] = set()
-311 29 lines = 0
-313 30 large = 0
-323 31 for name in os.listdir(d):
-333 32 large += os.path.getsize(os.path.join(d, name)) > 4000
-346 33 with open(os.path.join(d, name), encoding="utf-8") as f:
-371 34 for line in f:
-377 35 lines += 1
-379 36 values = line[line.index('"k":') + 4:line.index(',"pad"')]
-389 37 k, i = values.split(',"i":')
-408 38 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
-410 39 seen.add((int(k), int(i)))
-426 34 for line in f:
-l 366 427
-429 33 with open(os.path.join(d, name), encoding="utf-8") as f:
-437 40 print(lines, len(seen), large, len(os.listdir(d)) > 10)
-l 185 449
-450 19 with tempfile.TemporaryDirectory() as d:
-f 129 451 18 main
-454 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-462 3 import os
-464 4 import tempfile
-466 7 from snakehead import log
-468 9 THREADS = 4
-469 10 EACH = 150
-f 455 470 1 <module>
-473 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-489 18 def main() -> None:
-494 44 main()
+0 46 main()
+31 14 def work(k: int) -> None:
+38 15 for i in range(EACH):
+63 16 log.info("m", k=k, i=i, pad="x" * (i % 40))
+94 15 for i in range(EACH):
+98 16 log.info("m", k=k, i=i, pad="x" * (i % 40))
+f 32 126 14 work
+129 19 def main() -> None:
+174 21 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+190 22 path = os.path.join(d, "t.log")
+196 23 log.configure(sink=log.File(path, max_bytes=4000, keep=100))
+211 24 threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
+282 25 for t in threads:
+287 26 t.start()
+290 27 for t in threads:
+295 28 t.join()
+299 29 log.configure(sink=log.stderr())
+311 30 seen: set[tuple[int, int]] = set()
+313 31 lines = 0
+315 32 large = 0
+325 33 for name in os.listdir(d):
+335 34 large += os.path.getsize(os.path.join(d, name)) > 4000
+348 35 with open(os.path.join(d, name), encoding="utf-8") as f:
+373 36 for line in f:
+379 37 lines += 1
+381 38 values = line[line.index('"k":') + 4:line.index(',"pad"')]
+391 39 k, i = values.split(',"i":')
+410 40 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
+412 41 seen.add((int(k), int(i)))
+428 36 for line in f:
+l 368 429
+431 35 with open(os.path.join(d, name), encoding="utf-8") as f:
+439 42 print(lines, len(seen), large, len(os.listdir(d)) > 10)
+l 187 451
+452 21 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+f 130 453 19 main
+456 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+465 3 import os
+467 5 import tempfile
+469 8 from snakehead import log
+471 10 THREADS = 4
+472 11 EACH = 150
+f 457 473 1 <module>
+476 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+492 19 def main() -> None:
+497 46 main()

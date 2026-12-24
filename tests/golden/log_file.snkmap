@@ -1,4 +1,29 @@
 snakehead-sourcemap 1
+file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
+31 29 class float_info:
+file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
+26 36 def __init__(self) -> None:
+28 37 self.max = 1.7976931348623157e308
+29 38 self.max_exp = 1024
+30 39 self.max_10_exp = 308
+31 40 self.min = 2.2250738585072014e-308
+32 41 self.min_exp = -1021
+33 42 self.min_10_exp = -307
+34 43 self.dig = 15
+35 44 self.mant_dig = 53
+36 45 self.epsilon = 2.220446049250313e-16
+37 46 self.radix = 2
+38 47 self.rounds = 1
+42 49 def __repr__(self) -> str:
+47 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+48 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+49 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+81 21 def _platform() -> str: ...
+91 24 _sys_platform: str = _platform()
+94 25 _sys_byteorder: str = "little"
+95 26 _sys_maxunicode: int = 0x10FFFF
+96 55 _sys_float_info = float_info()
+100 24 _sys_platform: str = _platform()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1319 34 def fspath(path: StrPath) -> str:
@@ -1655,31 +1680,6 @@ l 7940 7947
 8085 2527 _stdout: TextIOWrapper | None = None
 8086 2528 _stderr: TextIOWrapper | None = None
 8090 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
-31 29 class float_info:
-file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
-26 36 def __init__(self) -> None:
-28 37 self.max = 1.7976931348623157e308
-29 38 self.max_exp = 1024
-30 39 self.max_10_exp = 308
-31 40 self.min = 2.2250738585072014e-308
-32 41 self.min_exp = -1021
-33 42 self.min_10_exp = -307
-34 43 self.dig = 15
-35 44 self.mant_dig = 53
-36 45 self.epsilon = 2.220446049250313e-16
-37 46 self.radix = 2
-38 47 self.rounds = 1
-42 49 def __repr__(self) -> str:
-47 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-48 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-49 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-81 21 def _platform() -> str: ...
-91 24 _sys_platform: str = _platform()
-94 25 _sys_byteorder: str = "little"
-95 26 _sys_maxunicode: int = 0x10FFFF
-96 55 _sys_float_info = float_info()
-100 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1320 21 EPERM = lib.sys_errno(0)
@@ -2744,113 +2744,117 @@ l 967 969
 1055 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 1070 185 _made: Final[list[_BuiltIn]] = []
 file log_file.cppm log_file.py
-0 99 main()
-26 30 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
+0 106 main()
+26 31 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
 file log_file.impl.cpp log_file.py
-0 99 main()
-31 9 def shown(path: str) -> None:
-48 10 with open(path, encoding="utf-8") as f:
-75 11 for line in f:
-81 12 if line.startswith("{"):
-83 13 line = "{" + line[line.index(",") + 1:]
-88 14 elif line[2] == ":":
-89 15 line = line[13:]
-91 16 print(os.path.basename(path), line, end="")
-97 11 for line in f:
-l 70 98
-99 10 with open(path, encoding="utf-8") as f:
-f 32 100 9 shown
-102 30 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
-f 103 116 30 <lambda>
-121 19 def kinds(d: str) -> None:
-135 20 path = os.path.join(d, "a.log")
-143 21 with open(path, "w", encoding="utf-8") as f:
-164 22 f.write("{,before}\n")
-l 161 166
-167 21 with open(path, "w", encoding="utf-8") as f:
-169 23 log.configure(sink=log.tee((log.INFO, log.File(path)), (log.ERROR, log.File(os.path.join(d, "b.log"), text=True))))
-197 24 log.info("one", n=1, name="é\n")
-219 25 try:
-223 26 raise ValueError("no")
-l 220 225
-228 28 log.error("two", error=e)
-l 226 249
-250 25 try:
-252 30 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
-268 31 log.warning("three")
-288 32 shown(path)
-290 33 shown(os.path.join(d, "b.log"))
-f 122 295 19 kinds
-298 36 def sizes(d: str) -> None:
-313 37 path = os.path.join(d, "r.log")
-320 38 log.configure(sink=log.File(path, max_bytes=400, keep=2))
-334 39 for i in range(12):
-340 40 log.info("m", i=i, pad="x" * 60)
-365 41 log.info("longer than all of it", pad="y" * 500)
-391 42 log.info("after")
-412 43 print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
-435 44 for name in ("r.log.2", "r.log.1", "r.log"):
-444 45 with open(os.path.join(d, name), encoding="utf-8") as f:
-466 46 print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
-l 462 503
-504 45 with open(os.path.join(d, name), encoding="utf-8") as f:
-f 299 507 36 sizes
-510 49 def moved(d: str) -> None:
-523 50 path = os.path.join(d, "m.log")
-530 51 log.configure(sink=log.File(path))
-543 52 log.info("first")
-563 53 os.rename(path, path + ".old")
-569 54 log.info("into the file that was moved")
-591 55 log.configure(sink=log.File(path))
-604 56 log.info("into a new one")
-624 57 shown(path + ".old")
-627 58 shown(path)
-629 59 here = os.getcwd()
-632 60 os.chdir(d)
-636 61 log.configure(sink=log.File("rel.log", max_bytes=1))
-649 62 os.chdir(here)
-653 63 log.info("a")
-673 64 log.info("b")
-693 65 shown(os.path.join(d, "rel.log.1"))
-698 66 shown(os.path.join(d, "rel.log"))
-f 511 703 49 moved
-706 69 def fails(d: str) -> None:
-718 70 for path in (os.path.join(d, "none", "x.log"), d, "a\0b"):
-729 71 try:
-732 72 log.File(path)
-l 730 734
-736 74 print(type(e).__name__, str(e).replace(d, "D"))
-l 735 739
-740 71 try:
-743 75 try:
-746 76 log.File(os.path.join(d, "x"), keep=0)
-l 744 749
-751 78 print(e)
-l 750 753
-754 75 try:
-756 79 print(os.path.exists(os.path.join(d, "x")))
-762 81 path = os.path.join(d, "s.log")
-764 82 os.makedirs(os.path.join(path + ".1", "full"))
-770 83 log.configure(sink=log.File(path, max_bytes=1, keep=1))
-783 84 log.info("a")
-803 85 log.info("b")
-823 86 shown(path)
-f 707 825 69 fails
-828 89 def main() -> None:
-843 90 with tempfile.TemporaryDirectory() as d:
-858 91 kinds(d)
-860 92 sizes(d)
-862 93 moved(d)
-864 94 fails(d)
-867 95 log.configure(sink=log.stderr())
-l 855 878
-879 90 with tempfile.TemporaryDirectory() as d:
-f 829 880 89 main
-883 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-889 3 import os
-892 4 import tempfile
-894 6 from snakehead import log
-f 884 896 1 <module>
-899 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-913 89 def main() -> None:
-918 99 main()
+0 106 main()
+32 10 def shown(path: str) -> None:
+49 11 with open(path, encoding="utf-8") as f:
+76 12 for line in f:
+82 13 if line.startswith("{"):
+84 14 line = "{" + line[line.index(",") + 1:]
+89 15 elif line[2] == ":":
+90 16 line = line[13:]
+92 17 print(os.path.basename(path), line, end="")
+98 12 for line in f:
+l 71 99
+100 11 with open(path, encoding="utf-8") as f:
+f 33 101 10 shown
+103 31 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
+f 104 117 31 <lambda>
+122 20 def kinds(d: str) -> None:
+136 21 path = os.path.join(d, "a.log")
+144 22 with open(path, "w", encoding="utf-8") as f:
+165 23 f.write("{,before}\n")
+l 162 167
+168 22 with open(path, "w", encoding="utf-8") as f:
+170 24 log.configure(sink=log.tee((log.INFO, log.File(path)), (log.ERROR, log.File(os.path.join(d, "b.log"), text=True))))
+198 25 log.info("one", n=1, name="é\n")
+220 26 try:
+224 27 raise ValueError("no")
+l 221 226
+229 29 log.error("two", error=e)
+l 227 250
+251 26 try:
+253 31 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
+269 32 log.warning("three")
+289 33 shown(path)
+291 34 shown(os.path.join(d, "b.log"))
+f 123 296 20 kinds
+299 37 def sizes(d: str) -> None:
+314 38 path = os.path.join(d, "r.log")
+321 39 log.configure(sink=log.File(path, max_bytes=400, keep=2))
+335 40 for i in range(12):
+341 41 log.info("m", i=i, pad="x" * 60)
+366 42 log.info("longer than all of it", pad="y" * 500)
+392 43 log.info("after")
+413 44 print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
+436 45 for name in ("r.log.2", "r.log.1", "r.log"):
+445 46 with open(os.path.join(d, name), encoding="utf-8") as f:
+467 47 print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
+l 463 504
+505 46 with open(os.path.join(d, name), encoding="utf-8") as f:
+f 300 508 37 sizes
+511 50 def moved(d: str) -> None:
+521 51 path = os.path.join(d, "m.log")
+529 52 log.configure(sink=log.File(path))
+542 53 log.info("first")
+562 54 os.rename(path, path + ".old")
+568 55 log.info("into the file that was moved")
+590 56 log.configure(sink=log.File(path))
+603 57 log.info("into a new one")
+623 58 shown(path + ".old")
+626 59 shown(path)
+f 512 628 50 moved
+631 62 def relative(d: str) -> None:
+640 63 here = os.getcwd()
+644 64 os.chdir(d)
+648 65 log.configure(sink=log.File("rel.log", max_bytes=1))
+661 66 os.chdir(here)
+665 67 log.info("a")
+685 68 log.info("b")
+705 69 shown(os.path.join(d, "rel.log.1"))
+710 70 shown(os.path.join(d, "rel.log"))
+f 632 715 62 relative
+718 73 def fails(d: str) -> None:
+730 74 for path in (os.path.join(d, "none", "x.log"), d, "a\0b"):
+741 75 try:
+744 76 log.File(path)
+l 742 746
+748 78 print(type(e).__name__, str(e).replace(repr(d)[1:-1], "D"))
+l 747 751
+752 75 try:
+755 79 try:
+758 80 log.File(os.path.join(d, "x"), keep=0)
+l 756 761
+763 82 print(e)
+l 762 765
+766 79 try:
+768 83 print(os.path.exists(os.path.join(d, "x")))
+774 85 path = os.path.join(d, "s.log")
+776 86 os.makedirs(os.path.join(path + ".1", "full"))
+782 87 log.configure(sink=log.File(path, max_bytes=1, keep=1))
+795 88 log.info("a")
+815 89 log.info("b")
+835 90 shown(path)
+f 719 837 73 fails
+840 93 def main() -> None:
+857 95 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+873 96 kinds(d)
+875 97 sizes(d)
+877 98 if sys.platform != "win32":
+878 99 moved(d)
+881 100 relative(d)
+883 101 fails(d)
+886 102 log.configure(sink=log.stderr())
+l 870 897
+898 95 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+f 841 899 93 main
+902 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+910 3 import os
+912 5 import tempfile
+914 7 from snakehead import log
+f 903 916 1 <module>
+919 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+933 93 def main() -> None:
+938 106 main()

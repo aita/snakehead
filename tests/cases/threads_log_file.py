@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
 import os
+import sys
 import tempfile
 import threading
 
@@ -16,7 +17,8 @@ def work(k: int) -> None:
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory() as d:
+    # (Windows removes and renames no open file, and a log's stay open: docs/design/log.md)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
         path = os.path.join(d, "t.log")
         log.configure(sink=log.File(path, max_bytes=4000, keep=100))
         threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
