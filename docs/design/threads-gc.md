@@ -96,6 +96,28 @@ calls user code, after which T7 already makes it read its state again.
 
 **Generators.** Bound to their thread and never promoted. A dropped one is closed where 0.2 closes it.
 
+**The two ends of a wait, without the lock.** A wait of the runtime makes its thread *blocked*, and each call of C is to
+be one, some of a few nanoseconds. Under the World's lock the two ends took 13 ns alone and 308 ns with a second thread
+doing the same; now 18 ns both (a mutex of a process with one thread is cheaper than an atomic operation), and 1.3 ns
+where threads were never used. The thread's state is an atomic word of its record: running, stopped, blocked (what it
+holds is in roots), unrooted (it is not) or claimed (blocked, and another thread marks its region).
+
+- *Entering:* the state is exchanged for blocked or unrooted; then `stopping` is read. If a stop is under way, the
+  lock is taken and the one who waits is told, or the stop withdrawn.
+- *Leaving:* a compare-exchange from blocked to running; then `stopping` is read. If the exchange failed (claimed) or a
+  stop is under way, the lock is taken, **the state put back to blocked**, and the thread waits until neither is so.
+- *Asking for a stop:* `stopping` is written, then each state read. *Claiming:* a compare-exchange from blocked to
+  claimed, under the lock.
+
+All of these are sequentially consistent. Of a thread that leaves and one that asks, one sees the other: either the asker
+reads running and waits, or it read blocked before the exchange, so that `stopping` was written before that too, and the
+leaver finds it. In between the leaver is running by its state and has touched nothing, so the collection that counted
+it as blocked is right to go on. What the collection or the claim wrote in the region is seen by the leaver through
+`stopping` or the state, which they write last.
+
+`tests/stop_model_test.py` goes through every interleaving of a worker that waits twice, a helper that claims and a
+stopper, and through seven protocols with one line left out, each of which it finds wrong.
+
 ## 4. Where a thread can stop
 
 0.2's safe points are only in functions that may allocate. A long loop that allocates nothing would
