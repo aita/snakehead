@@ -397,7 +397,7 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     # (bigmemtest gives a test its size: 5147 where no memory limit is set, as here)
-    "zlib": Suite(["test_zlib.py"], changes=[
+    "zlib": Suite(["test_zlib.py"], keep={"random"}, changes=[
         (r"(?m)^zlib = import_helper\..*$", "import zlib\n\n_1G = 1 << 30\n_4G = 4 << 30"),
         (r"(?ms)^requires_\w+ = .*?(?=^\S)", ""), (r"(?m)^HW_ACCELERATED = .*$", "HW_ACCELERATED = False"),
         (r"(?m)^    @bigmemtest\(.*\)\n(    def \w+\(self, size)\)", r"\1=5147)"),
@@ -489,7 +489,6 @@ SUITES: dict[str, Suite] = {
         (r"\(BaseTest\)", "(unittest.TestCase)"),
         (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
         "TestOpen.*": "gzip.open() (its file class is not written yet)", "TestCommandLine.*": "the command line",
-        "TestGzip.test_issue112346": "struct.unpack()",
         **{f"TestGzip.test_{t}": "GzipFile (its file class is not written yet)" for t in (
             "write", "write_read_with_pathlike_file", "write_memoryview", "write_bytearray", "write_array", "write_incompatible_type", "read",
             "read1", "readinto", "readinto1", "read_large", "io_on_closed_object", "append", "many_append", "exclusive_write", "buffered_reader",
@@ -582,7 +581,7 @@ class Pieces:
         **dict.fromkeys(["FormatTest.test_decimal_from_float_argument_type", "UsabilityTest.test_as_tuple", "UsabilityTest.test_as_integer_ratio", "UsabilityTest.test_implicit_context", "UsabilityTest.test_conversions_from_int", "PythonAPItests.test_create_decimal_from_float", "Coverage.test_radix"], "a method that is not there yet"),
         "ArithmeticOperatorsTest.test_powering": "** is not there yet",
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_round", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
@@ -606,7 +605,6 @@ class Pieces:
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_overlap": "a list passed to a typed Iterable[float] parameter (math.fsum)",
         "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
@@ -1116,10 +1114,10 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "path_realpath"
         ).split()},
         **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_pardir realpath_deep_recursion commonpath"
+            "realpath_curdir realpath_pardir realpath_deep_recursion"
         ).split()},
         **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "commonprefix exists_fd"
+            "exists_fd"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1148,7 +1146,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
         ).split()},
         **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "commonprefix exists_fd"
+            "exists_fd"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1176,9 +1174,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"GlobTests.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "glob_empty_pattern"
         ).split()},
-        **{f"GlobTests.test_{t}": "a form dynamic code does not have" for t in (
-            "glob_directory_with_trailing_slash glob_bytes_directory_with_trailing_slash glob_many_open_files"
-        ).split()},
         **{f"GlobTests.test_{t}": "does not run under CPython as cut here" for t in (
             "glob_magic_in_drive escape_windows"
         ).split()},
@@ -1187,9 +1182,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"GlobTests.test_{t}": "needs warnings" for t in (
             "glob0 glob1"
-        ).split()},
-        **{f"GlobTests.test_{t}": RE for t in (
-            "translate_matching"
         ).split()},
         **{f"GlobTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "translate_seps"
