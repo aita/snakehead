@@ -1994,6 +1994,7 @@ int run_main(void (*body)(), int argc, char** argv)
 
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
+    detail::stand_alone = true;
     init_argv(argc, argv);
 #if defined(SNAKEHEAD_THREADS)
     threading::open_main();

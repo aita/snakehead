@@ -146,18 +146,25 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_log" ]
 
 (* The names of the snakehead module that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
 let heap_names = [ "HeapInfo"; "heap_info"; "collect_for" ]
+
+(* `from snakehead import log` is an import of this module under that name, `from snakehead.log import x` one from it. *)
+let log_module = Log_calls.log_module
 let rec heap_imports (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "snakehead", names, 0) ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
-        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some "snakehead", rest, 0) } ] else [])
+        let logs, rest = List.partition (fun (a : A.alias) -> a.aname = "log") rest in
+        List.map (fun (a : A.alias) ->
+            { s with s = A.Import [ { a with aname = log_module; asname = Some (Option.value a.asname ~default:"log") } ] }) logs
+        @ (if rest <> [] || (ours = [] && logs = []) then [ { s with s = A.ImportFrom (Some "snakehead", rest, 0) } ] else [])
         @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
+      | A.ImportFrom (Some "snakehead.log", names, 0) -> [ { s with s = A.ImportFrom (Some log_module, names, 0) } ]
       | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = heap_imports f.body } } ]
       | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = heap_imports c.cbody } } ]
       | _ -> [ Syntax.Ast_walk.map_blocks heap_imports s ]) body
@@ -2430,6 +2437,7 @@ let rec load_program ?(again = false) ?(project : Project.t = Project.empty) sou
 
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
+  Log_calls.reset ();
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
   closing := []; not_there := [];
@@ -2508,6 +2516,7 @@ and load_program_once ~again ~project source : program =
   let reached = reach st root in
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
+      Hashtbl.replace Log_calls.places u.cname (u.pyname, u.rel, u.path);
       if u != root then Hashtbl.replace mod_pynames u.cname u.pyname) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the

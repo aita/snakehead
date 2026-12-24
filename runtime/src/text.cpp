@@ -270,6 +270,18 @@ void write_text(std::FILE* stream, const std::string& text)
     to_sink(sink, data, stream, lines);
 }
 
+bool detail::stand_alone = false;
+
+void detail::write_whole(bool err, std::string_view text)
+{
+    std::lock_guard<snakehead::os::mutex> hold(output_lock);
+#if defined(__EMSCRIPTEN__)
+    snakehead_write_bytes(err ? 2 : 1, text.data(), static_cast<int>(text.size()));
+#else
+    std::fwrite(text.data(), 1, text.size(), err ? stderr : stdout);
+#endif
+}
+
 void flush_partial_lines()
 {
     LineSink sink = nullptr;

@@ -738,7 +738,7 @@ let rec holds_any = function
 
 let note_held_texts (bodies : stmt list list) =
   let is_exc (c : cls) = subclass c Exceptions.base_exc in
-  let held = ref [] and any = ref false in
+  let held = ref [] and any = ref false and boxed = ref [] and logs = ref false in
   let arg (x : expr) =
     let x = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> x in
     if holds_any x.ty then any := true else List.iter (fun c -> if not (List.memq c !held) then held := c :: !held) (classes_in x.ty) in
@@ -747,11 +747,15 @@ let note_held_texts (bodies : stmt list list) =
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
     | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
+    | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
     | _ -> () in
   let rec block b = List.iter (iter_stmt (fun s ->
       (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
       List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
   List.iter block bodies;
+  if !logs then List.iter arg !boxed;
   held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (subclass k) !held)) !all_classes;
   held_texts := List.concat_map (fun (k : cls) -> List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !held_classes
 

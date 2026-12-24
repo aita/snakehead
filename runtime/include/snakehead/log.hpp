@@ -1,0 +1,483 @@
+// SPDX-License-Identifier: MIT
+// snakehead.log (docs/design/log.md): what a log call of compiled code becomes, and a host's API for
+// its records. stdlib/_snakehead_log.py is the module a program sees; it holds everything that
+// calls the program's own functions. Here is the rest: whether a call's level is wanted, the
+// values of a record converted from any type, the redaction, the lines, and the built-in sinks.
+//
+//     if (snakehead::log::on<"app", 20>()) {
+//         auto made = snakehead::log::emit("app", 20, "loaded", "path items", "app.py", 12, "load", path, n);
+//         ...   // a sink of the program's is to see it: made holds the values
+//     }
+#pragma once
+
+#include "any.hpp"
+#include "dict.hpp"
+#include "list.hpp"
+#include "os.hpp"
+#include "str.hpp"
+
+#ifndef SNAKEHEAD_IN_MODULE
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
+#endif
+
+#ifndef SNAKEHEAD_EXPORT
+#define SNAKEHEAD_EXPORT
+#endif
+
+SNAKEHEAD_EXPORT namespace snakehead::log {
+
+// (no ERROR: a macro of <windows.h>)
+inline constexpr int level_debug = 10, level_info = 20, level_warning = 30, level_error = 40, level_critical = 50;
+
+// -- whether a record is wanted -----------------------------------------------------------------
+
+// The records of one level under one logger's name, as calls of the program make them. `on`: 0 none
+// is wanted, 1 each is, 2 not known yet (the first call finds out). Every configure() sets it again.
+struct Site {
+    std::atomic<std::uint8_t> on{2};
+    const char* name;   // "": calls on a Logger, whose name is known when they run
+    int level;
+    Site* next = nullptr;
+};
+
+// A logger's name as a template argument.
+template <std::size_t N>
+struct Name {
+    char text[N];
+    consteval Name(const char (&s)[N])
+    {
+        for (std::size_t i = 0; i < N; ++i)
+            text[i] = s[i];
+    }
+};
+
+template <Name Logger, int Level>
+inline constinit Site site{{2}, Logger.text, Level, nullptr};
+
+SNAKEHEAD_COLD bool settle(Site& s);   // registers it, sets its byte, and gives it
+
+// Whether a record of this level is wanted: of the logger's name, or with "" of any name.
+template <Name Logger, int Level>
+SNAKEHEAD_INLINE bool on()
+{
+    Site& s = site<Logger, Level>;
+    const std::uint8_t v = s.on.load(std::memory_order_relaxed);
+    if (v == 0) [[likely]]
+        return false;
+    return v == 1 || settle(s);
+}
+
+// -- values -------------------------------------------------------------------------------------
+
+// A text of generated code: a literal, or a str.
+struct Text {
+    const char* data;
+    std::size_t size;
+    Text(const char* s) : data(s), size(std::string_view(s).size()) {}
+    Text(std::string_view s) : data(s.data()), size(s.size()) {}
+    Text(const str& s) : Text(s.view()) {}
+    std::string_view view() const { return {data, size}; }
+};
+
+// The same with a name or a level known only when the program runs.
+bool wanted(Text logger, Int level);
+
+// A record's value (docs/design/log.md, section 3): data, no object. The texts and the items are
+// the program's, or in the Store of the record.
+struct Value {
+    enum class Kind : std::uint8_t {
+        none,
+        boolean,
+        integer,
+        digits,    // an int past 64 bits: its digits, a text
+        real,
+        text,
+        list,      // size items
+        dict,      // size keys, each followed by its value
+    };
+    Kind kind = Kind::none;
+    bool b = false;
+    std::uint32_t size = 0;
+    union {
+        std::int64_t i = 0;
+        double f;
+        const char* s;
+        Value* items;
+    };
+
+    static Value of(bool v)
+    {
+        Value x;
+        x.kind = Kind::boolean;
+        x.b = v;
+        return x;
+    }
+    static Value of(std::int64_t v)
+    {
+        Value x;
+        x.kind = Kind::integer;
+        x.i = v;
+        return x;
+    }
+    static Value of(double v)
+    {
+        Value x;
+        x.kind = Kind::real;
+        x.f = v;
+        return x;
+    }
+    static Value of(std::string_view v, Kind k = Kind::text)
+    {
+        Value x;
+        x.kind = k;
+        x.size = static_cast<std::uint32_t>(v.size());
+        x.s = v.data();
+        return x;
+    }
+    std::string_view text() const { return {s, size}; }
+};
+
+// What a record's converted values are kept in until it is written: a piece of the stack first.
+class Store {
+public:
+    Store() = default;
+    Store(const Store&) = delete;
+    Store& operator=(const Store&) = delete;
+    ~Store();
+    std::string_view copy(std::string_view s);
+    Value* values(std::size_t n);
+
+private:
+    void* take(std::size_t size);
+    struct Piece {
+        Piece* next;
+    };
+    Piece* more_ = nullptr;
+    char* at_ = here_;
+    std::size_t left_ = sizeof here_;
+    alignas(std::max_align_t) char here_[512];
+};
+
+// The lists, dicts and exceptions a conversion is inside of: one met again is "<cycle>".
+struct Path {
+    const void* object;
+    const Path* outer;
+    bool holds(const void* o) const
+    {
+        for (const Path* p = this; p != nullptr; p = p->outer)
+            if (p->object == o)
+                return true;
+        return false;
+    }
+};
+
+class Convert {
+public:
+    explicit Convert(Store& store) : store(store) {}
+    Store& store;
+    const Path* path = nullptr;
+
+    Value integer(Int v);
+    Value text(std::string_view s) { return Value::of(store.copy(s)); }
+    // an object by its repr(); what that raises becomes "<repr failed: ValueError: ...>"
+    Value shown(void (*make)(const void* from, std::string& out), const void* from);
+    // an object of the module datetime by its str(), made ISO 8601 (or a timedelta's seconds)
+    Value moment(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from);
+    Value exception(const BaseException* e, int depth = 0);
+    Value any(const Any& a);
+    Value member(std::string_view repr);   // an Enum's, from its repr(): Color.RED
+};
+
+// Items gathered before their number is known (a list may change while an item's __repr__ runs).
+class Items {
+public:
+    void add(const Value& v)
+    {
+        if (size_ == room_)
+            grow();
+        items_[size_++] = v;
+    }
+    Value done(Store& store, Value::Kind kind) const;   // kept in the store
+    Items() = default;
+    Items(const Items&) = delete;
+    Items& operator=(const Items&) = delete;
+    ~Items()
+    {
+        if (items_ != here_)
+            delete[] items_;
+    }
+
+private:
+    void grow();
+    Value here_[8];
+    Value* items_ = here_;
+    std::size_t size_ = 0, room_ = 8;
+};
+
+const Descriptor* moment_class(const Descriptor* d);   // datetime's date, time, datetime or timedelta that d is; or null
+
+template <class T>
+struct IsList : std::false_type {};
+template <class T>
+struct IsList<list<T>> : std::true_type {};
+template <class T>
+struct IsList<tuple_of<T>> : std::true_type {};
+template <class T>
+struct IsDict : std::false_type {};
+template <class V>
+struct IsDict<dict<str, V>> : std::true_type {};
+template <class T>
+struct IsTuple : std::false_type {};
+template <class... Ts>
+struct IsTuple<std::tuple<Ts...>> : std::true_type {};
+template <class A, class B>
+struct IsTuple<std::pair<A, B>> : std::true_type {};
+template <class T>
+struct IsUnion : std::false_type {};
+template <class... Ts>
+struct IsUnion<std::variant<Ts...>> : std::true_type {};
+
+// A value of any type the compiler lets a log call take, as a record keeps it.
+template <class T>
+Value value(Convert& c, const T& x)
+{
+    if constexpr (std::is_same_v<T, bool>) {
+        return Value::of(x);
+    } else if constexpr (std::is_same_v<T, Int>) {
+        return c.integer(x);
+    } else if constexpr (std::is_same_v<T, std::uint64_t>) {
+        return c.integer(Int(x));
+    } else if constexpr (std::is_integral_v<T>) {
+        return Value::of(static_cast<std::int64_t>(x));
+    } else if constexpr (std::is_floating_point_v<T>) {
+        return Value::of(static_cast<double>(x));
+    } else if constexpr (std::is_same_v<T, str>) {
+        return Value::of(x.view());
+    } else if constexpr (std::is_array_v<T>) {
+        return Value::of(std::string_view(x, std::extent_v<T> - 1));   // a literal
+    } else if constexpr (std::is_same_v<T, std::monostate> || std::is_same_v<T, NoneType> || std::is_same_v<T, std::nullptr_t>) {
+        return Value();
+    } else if constexpr (std::is_same_v<T, Any>) {
+        return c.any(x);
+    } else if constexpr (IsUnion<T>::value) {
+        return std::visit([&](const auto& held) { return value(c, held); }, x);
+    } else if constexpr (IsList<T>::value) {
+        if (c.path != nullptr && c.path->holds(x.object()))
+            return c.text("<cycle>");
+        const Path here{x.object(), c.path};
+        c.path = &here;
+        Items items;
+        if constexpr (requires { x.at_now(std::int64_t{0}); }) {
+            for (std::int64_t i = 0;; ++i) {   // (an item's own __repr__ may change the list)
+                const auto item = x.at_now(i);
+                if (!item)
+                    break;
+                items.add(value(c, *item));
+            }
+        } else {
+            for (const auto& item : x)
+                items.add(value(c, item));
+        }
+        c.path = here.outer;
+        return items.done(c.store, Value::Kind::list);
+    } else if constexpr (IsTuple<T>::value) {
+        Items items;
+        std::apply([&](const auto&... xs) { (items.add(value(c, xs)), ...); }, x);
+        return items.done(c.store, Value::Kind::list);
+    } else if constexpr (IsDict<T>::value) {
+        if (c.path != nullptr && c.path->holds(x.object()))
+            return c.text("<cycle>");
+        const Path here{x.object(), c.path};
+        c.path = &here;
+        Items items;
+        const T held = x.stable();   // (as print walks one)
+        for (auto [k, v] : held.items()) {
+            items.add(Value::of(k.view()));
+            items.add(value(c, v));
+        }
+        c.path = here.outer;
+        return items.done(c.store, Value::Kind::dict);
+    } else if constexpr (std::is_enum_v<T>) {
+        return c.member(repr_text(x));
+    } else if constexpr (std::is_pointer_v<T> && std::is_base_of_v<BaseException, std::remove_cv_t<std::remove_pointer_t<T>>>) {
+        return x == nullptr ? Value() : c.exception(x);
+    } else if constexpr (std::is_pointer_v<T> && std::is_base_of_v<Object, std::remove_cv_t<std::remove_pointer_t<T>>>) {
+        if (x == nullptr)
+            return Value();
+        if constexpr (requires { x->str_(); })
+            if (const Descriptor* d = moment_class(descriptor_of(x)); d != nullptr)
+                return c.moment(d, [](const void* p, std::string& out) { out = str_text(*static_cast<const T*>(p)); }, &x);
+        return c.shown([](const void* p, std::string& out) { out = repr_text(*static_cast<const T*>(p)); }, &x);
+    } else {
+        return c.shown([](const void* p, std::string& out) { out = repr_text(*static_cast<const T*>(p)); }, &x);
+    }
+}
+
+// -- a record -----------------------------------------------------------------------------------
+
+// A record's values by their keys, the first of a key winning; a value under a key of the redact
+// list becomes "***", at any depth.
+class Values {
+public:
+    explicit Values(Store& store) : store_(store) {}
+    void add(std::string_view key, const Value& v);
+    void add_all(const Value& dict);
+    std::size_t size() const { return size_; }
+    std::string_view key(std::size_t i) const { return items_[2 * i].text(); }
+    const Value& value(std::size_t i) const { return items_[2 * i + 1]; }
+    Value dict() const;
+
+private:
+    Store& store_;
+    Value here_[24];
+    Value* items_ = here_;
+    std::size_t size_ = 0, room_ = 12;
+};
+
+struct Record {
+    std::int64_t time_ns;
+    std::int64_t level;
+    std::string_view logger, msg, file, func, span, trace_id, span_id;
+    std::int64_t line;
+    std::int64_t thread;
+    bool main_thread;
+    const Values* values;
+};
+
+// Converted values as the program's Record keeps them, and back.
+dict<str, Any> to_dict(const Value& v);
+
+// What the compiler's call hands over, before the values.
+class Call {
+public:
+    Call(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func)
+        : values_(store_), convert_(store_), logger_(logger), msg_(msg), file_(file), func_(func), keys_(keys.view()),
+          level_(level.value()), line_(line.value())
+    {
+    }
+    template <class T>
+    void add(const T& x)
+    {
+        const std::size_t end = keys_.find(' ');
+        values_.add(keys_.substr(0, end), value(convert_, x));
+        keys_.remove_prefix(end == std::string_view::npos ? keys_.size() : end + 1);
+    }
+    void bound(const dict<str, Any>& d) { values_.add_all(value(convert_, d)); }
+    // the record written, where only built-in sinks want it; else its values
+    std::variant<dict<str, Any>, std::monostate> finish();
+    bool dropped() const;   // made while this thread's sink handles a record
+
+private:
+    Store store_;
+    Values values_;
+    Convert convert_;
+    Text logger_, msg_, file_, func_;
+    std::string_view keys_;
+    std::int64_t level_, line_;
+};
+
+template <class... Ts>
+std::variant<dict<str, Any>, std::monostate> emit(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func, const Ts&... xs)
+{
+    Call call(logger, level, msg, keys, file, line, func);
+    if (call.dropped())
+        return std::monostate{};
+    {
+        const Unrooted runtime_frame;   // (an object's __repr__ may run)
+        (call.add(xs), ...);
+    }
+    return call.finish();
+}
+
+// The same on a Logger, whose own values come after the call's.
+template <class... Ts>
+std::variant<dict<str, Any>, std::monostate> emit_bound(const dict<str, Any>& bound, Text logger, Int level, Text msg, Text keys, Text file, Int line,
+                                                        Text func, const Ts&... xs)
+{
+    Call call(logger, level, msg, keys, file, line, func);
+    if (call.dropped())
+        return std::monostate{};
+    {
+        const Unrooted runtime_frame;
+        (call.add(xs), ...);
+        call.bound(bound);
+    }
+    return call.finish();
+}
+
+// bind(**values), logger(name, **values), r.with_values(**values): the values converted, not redacted.
+template <class... Ts>
+dict<str, Any> converted(Text keys, const Ts&... xs)
+{
+    Store store;
+    Convert c(store);
+    Items items;
+    {
+        const Unrooted runtime_frame;
+        std::string_view left = keys.view();
+        [[maybe_unused]] const auto one = [&](const auto& x) {
+            const std::size_t end = left.find(' ');
+            items.add(Value::of(left.substr(0, end)));
+            items.add(value(c, x));
+            left.remove_prefix(end == std::string_view::npos ? left.size() : end + 1);
+        };
+        (one(xs), ...);
+    }
+    return to_dict(items.done(store, Value::Kind::dict));
+}
+
+// -- what stdlib/_snakehead_log.py calls ----------------------------------------------------------
+
+dict<str, Any> clean(const dict<str, Any>& values);   // converted again (a program may have put anything in) and redacted
+void set_level(Int level);
+void set_levels(Text spec);      // "app.db=10,app=20"; replaces what an earlier configure() gave
+void set_redact(Text keys);      // the keys in lower case, a newline after each
+void set_values(const dict<str, Any>& values);
+// A plan of built-in sinks: a number, the same for the same plan. kind 1: stderr(), 2: Text, 3: Json
+Int plan(Int kind, Int stream, bool color, bool time);
+Int tee_plan(Text parts);        // "10:3 40:1": a level and a plan each
+// Where records go: those below `low` to the plan (0: nowhere), the others to the program's sink
+void set_route(Int plan, Int low);        // of the process
+void push_route(Int plan, Int low);       // of this thread, for a `with`
+void pop_route();
+bool enter_sink();               // false where this thread's sink is handling a record already
+void leave_sink();
+void complain(Int kind, Text text);   // one line on stderr, the first time for each kind
+bool same(const Object* a, const Object* b);
+template <class R, class... A>
+bool same_function(const fn<R(A...)>& a, const fn<R(A...)>& b) { return a.object() == b.object(); }
+Int now();
+Int thread();                    // threading.get_ident(), 1 in a program without threads
+// A record of the program's written by a plan, or as a line of text (kind 2) or JSON (3)
+void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func, Int thread, Text span,
+           Text trace_id, Text span_id);
+str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func,
+           Int thread, Text span, Text trace_id, Text span_id);
+
+// What the VM uses, whose values are not C++'s: the parts of emit()
+std::string line_of(int kind, bool color, bool time, const Record& r);
+
+// Set while a job runs on this thread: its records go to built-in sinks only.
+class InJob {
+public:
+    InJob();
+    ~InJob();
+    InJob(const InJob&) = delete;
+    InJob& operator=(const InJob&) = delete;
+
+private:
+    bool before_;
+};
+
+}  // namespace snakehead::log

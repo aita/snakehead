@@ -70,6 +70,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <io.h>   // _isatty (log.cpp)
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
@@ -129,6 +130,7 @@ extern "C++" {
 #include "../src/math.cpp"
 #include "../src/ffi.cpp"
 #include "../src/jobs.cpp"
+#include "../src/log.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
 #include "../src/reflect.cpp"

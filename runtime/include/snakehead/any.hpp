@@ -505,6 +505,7 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 using DynamicReprFn = bool (*)(std::string& out, const Any& a);
 void set_dynamic_repr(DynamicReprFn f);
 std::string any_repr_alone(const Any& a);   // any_repr_text() without it
+std::string any_object_str(const Any& a);   // str() of an object of a class the compiler registered, else its repr()
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);

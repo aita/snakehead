@@ -1542,6 +1542,7 @@ and check_name fs loc n =
         plain_params loc n f.fsig.params;
         host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
           (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
+      | Some (GFunc f) when Log_calls.is_function f -> Log_calls.no_value loc ("log." ^ f.name)
       | Some (GFunc f) when (f.generator = None || dynamic_now ()) && f.extern = None ->
         plain_params loc n f.fsig.params;
         let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
@@ -2039,6 +2040,7 @@ and field_access fs loc (b : expr) attr =
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
+        if Log_calls.is_method m then Log_calls.no_value loc (m.mcls.cname ^ "." ^ attr);
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
         if method_overloads c m <> None then error loc "the overloaded method %s.%s as a value is not supported yet: call it" c.cname attr;
         plain_params loc attr m.msig.params;
@@ -5754,6 +5756,10 @@ and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs 
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
   match global_of fs n with
+  | Some (GFunc fn) when Log_calls.is_log_module fn.fmod && List.mem fn.name [ "Text"; "Json" ] && log_std fs args <> None ->
+    (* Text(sys.stdout): the stream as stdlib/_snakehead_log.py knows it *)
+    call_global fs ?expected loc n (Option.get (log_std fs args)) kws
+  | Some (GFunc fn) when Log_calls.is_function fn -> log_call fs loc { A.desc = A.Name n; loc } fn.name None args kws
   | Some (GEnum en) -> (
     match simple_args fs loc n args kws 1 with
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
@@ -6239,10 +6245,131 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
+  | Some m when Log_calls.is_method m -> log_call fs loc f attr (Some (b, c)) args kws
   | Some m when meth_variants c m <> [] ->
     variant_call loc attr (m :: meth_variants c m) (fun (o : meth) ->
         if o == m then own_method_call fs loc f b c (Some m) attr args kws else object_method_call fs loc f b c o.mname args kws)
   | found -> own_method_call fs loc f b c found attr args kws
+
+(* The arguments of log.Text() or log.Json() where the first is sys.stdout or sys.stderr, which are no values here *)
+and log_std fs (args : A.expr list) =
+  match args with
+  | ({ desc = A.Attribute ({ desc = A.Name m; _ }, ("stdout" | "stderr" as s)); _ } as a) :: rest
+    when lookup_local fs m = None && global_of fs m = Some (GModule MSys) ->
+    let std = Names.hidden "log_std" in
+    Option.iter (Hashtbl.replace fs.menv.globals std) (Hashtbl.find_opt (module_menv fs Log_calls.log_module).globals "_std");
+    Some ({ a with desc = A.Call (A.mk (A.Name std) a.loc, [ A.mk (A.Constant (A.Int (if s = "stdout" then "1" else "2"))) a.loc ], []) } :: rest)
+  | _ -> None
+
+(* A call of snakehead.log's that takes `**values` (Log_calls; docs/design/log.md, section 4): [what] of the module,
+   or of the Logger or Record [recv]. What it logs is evaluated first, as CPython does, but for what evaluating
+   later cannot tell; then the level is tested, and the values are converted and written inside the test:
+
+     if on("app", 20):
+         made = emit("app", 20, msg, "path items", "app.py", 12, "load", path, n)
+         if made is not None: _deliver(made, ...)    # a sink of the program's is to see it *)
+and log_call fs loc (f : A.expr) what recv args kws =
+  let shown = match recv with Some (_, c) when c.cname = "Record" -> what | _ -> what in
+  let keyed = Log_calls.keywords shown kws in
+  let rec plain (x : expr) = match x.e with
+    | Local v -> (not v.boxed) && v.vglobal = None && not (module_var fs v)
+    | Self | Int _ | Float _ | Bool _ | Str _ | None_ | EnumMember _ -> true
+    | ListLit xs | Call (Builtin { bk = AnyBox | DictLit; _ }, xs, _) -> List.for_all plain xs
+    | _ -> false in
+  let held = ref [] in
+  let hold k (x : expr) =
+    if plain x then x
+    else begin
+      let v, s = hold_hidden fs loc ("log_" ^ k) loc x in
+      v.cname_ <- Log_calls.held_cpp k loc;
+      held := s :: !held;
+      mk (Local v) x.ty x.loc
+    end in
+  let given n = List.iteri (fun i (a : A.expr) ->
+      match a.desc with
+      | A.Starred _ -> error a.loc "* in a call of log.%s() is not supported" shown
+      | _ -> if i >= n then error loc "log.%s() takes %d positional argument%s and values by keyword (%d given)" shown n (if n = 1 then "" else "s") (List.length args)) args;
+    if List.length args < n then error loc "log.%s() takes %d positional argument%s (%d given)" shown n (if n = 1 then "" else "s") (List.length args) in
+  let text (a : A.expr) = expect_ty a.loc ~target:TStr (check_expr fs ~expected:TStr a) in
+  let number (a : A.expr) = expect_ty a.loc ~target:TInt (check_expr fs ~expected:TInt a) in
+  (* a display holds values of any type, each as it is: [1, 2.5] is no list of floats here. One of what an
+     Any cannot hold (an Enum's members) is of its items' type, as elsewhere. A tuple's display is a list's,
+     as a record keeps it *)
+  let rec data (a : A.expr) = match a.desc with
+    | A.Tuple xs | A.List xs -> { a with desc = A.List (List.map data xs) }
+    | A.Dict (ks, vs) -> { a with desc = A.Dict (ks, List.map data vs) }
+    | _ -> a in
+  let value (a : A.expr) =
+    let a = data a in
+    match a.desc with
+    | A.List _ | A.Dict _ ->
+      (try check_expr fs ~expected:TAny a with Syntax.Diag.Error _ as e -> (try check_expr fs a with Syntax.Diag.Error _ -> raise e))
+    | _ -> check_expr fs a in
+  let values () = List.map (fun (k, (a : A.expr)) ->
+      let x = as_bound (value a) in
+      Log_calls.check_value a.loc ~show:(fun t -> printable_check ~as_repr:true a.loc t) x.ty;
+      hold k x) keyed in
+  let str_ s = mk (Str s) TStr loc and int_ n = mk (Int n) TInt loc in
+  let keys = str_ (String.concat " " (List.map fst keyed)) in
+  let any_dict = TDict (TStr, TAny) in
+  let rt ?(allocates = nothing) name ty xs =
+    call_rt (runtime ~allocates ~level:Heap ~escape:ArgsPrinted (CFunc ("snakehead::log::" ^ name))) ty loc xs in
+  let own name = match Hashtbl.find_opt (module_menv fs Log_calls.log_module).globals name with
+    | Some (GFunc g) -> g
+    | _ -> error loc "internal error: stdlib/_snakehead_log.py has no %s" name in
+  let call_own name xs = let g = own name in mk (Call (Func g, xs, List.init (List.length xs) Fun.id)) g.fsig.ret loc in
+  let converted xs = rt ~allocates:(Some "converts log values into a dict, which allocates") "converted" any_dict (keys :: xs) in
+  (* (a Comp's value is read after its statements: in a local, as a comprehension's list is) *)
+  let result (x : expr) =
+    if !held = [] then x
+    else begin
+      let v, s = hold_hidden fs loc "log_made" loc x in
+      mk (Comp (List.rev (s :: !held), v)) x.ty loc
+    end in
+  let name = str_ (Log_calls.logger_of !cur_mod) in
+  let field (b : expr) c n = match find_field c n with
+    | Some fd -> mk (Field (b, c, fd)) (member_ty c fd.fty) loc
+    | None -> error loc "internal error: stdlib/_snakehead_log.py has no field %s" n in
+  let recv = Option.map (fun ((b : expr), c) -> ensure_fields fs.menv c ~reader:fs; (hold "logger" b, c)) recv in
+  let on level = rt "on" TBool [ (if recv = None then name else str_ ""); int_ level ] in
+  match (what, recv) with
+  | "enabled", None ->
+    given 1;
+    if kws <> [] then error loc "log.enabled() takes no keyword arguments";
+    let x = number (List.hd args) in
+    (match x.e with
+     | Int n when Int64.compare n (-1000000L) > 0 && Int64.compare n 1000000L < 0 -> on n
+     | _ -> rt "wanted" TBool [ name; x ])
+  | "bind", None -> given 0; let xs = values () in result (call_own "_logger" [ name; converted xs ])
+  | "logger", None -> given 1; let n = hold "name" (text (List.hd args)) in let xs = values () in result (call_own "_logger" [ n; converted xs ])
+  | ("bind" | "with_values"), Some (b, c) ->
+    given 0;
+    let xs = values () in
+    let m = Option.get (find_method c ("_" ^ what)) in
+    result (mk (Call (Method m, [ b; converted xs ], [ 0; 1 ])) m.msig.ret loc)
+  | _ ->
+    let level, test = match List.assoc_opt what Log_calls.levels with
+      | Some n -> given 1; (int_ n, fun name -> match recv with None -> on n | Some _ -> mk (And [ on n; rt "wanted" TBool [ name; int_ n ] ]) TBool loc)
+      | None -> given 2; let l = hold "level" (number (List.hd args)) in (l, fun name -> rt "wanted" TBool [ name; l ]) in
+    let msg = hold "msg" (text (List.nth args (List.length args - 1))) in
+    let xs = values () in
+    let name = match recv with None -> name | Some (b, c) -> field b c "_name" in
+    let place = [ str_ (Log_calls.file_of !cur_mod); int_ (Int64.of_int (Log_calls.line_of f loc)); str_ (Log_calls.func_at !cur_mod loc) ] in
+    let made_ty = Types.union_ty loc [ (loc, any_dict); (loc, TNone) ] in
+    let allocates = Some "writes a log record, which allocates and may run a sink" in
+    let emitted = match recv with
+      | None -> rt ~allocates "emit" made_ty ([ name; level; msg; keys ] @ place @ xs)
+      | Some (b, c) -> rt ~allocates "emit_bound" made_ty ([ field b c "_values"; name; level; msg; keys ] @ place @ xs) in
+    let made, s = hold_hidden fs loc "log_values" loc emitted in
+    made.cname_ <- Log_calls.made_cpp loc;
+    let k = match made_ty with TUnion ts -> Option.get (List.find_index (fun t -> t <> TNone) ts) | _ -> 0 in
+    let local = mk (Local made) made_ty loc in
+    let handed = match made_ty with TUnion _ -> mk (UnionGet (local, k)) any_dict loc | _ -> mk (NotNone (local, Passed)) any_dict loc in
+    let deliver = mk_stmt (ExprStmt (call_own "_deliver" ([ handed; name; level; msg ] @ place))) loc in
+    let written = mk_stmt (If (test name, [ s; mk_stmt (If (mk (IsNone (local, false)) TBool loc, [ deliver ], [])) loc ], [])) loc in
+    (* (as a lambda's body it is an expression, which gives None: a local that is never read stands for it) *)
+    let v, mark = hold_hidden fs loc Log_calls.mark loc (mk (Bool false) TBool loc) in
+    mk (Comp (mark :: List.rev !held @ [ written ], v)) TNone loc
 
 (* The call of the method itself, [found] by the name [attr], where no overload of it is a def of its own *)
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
@@ -8816,7 +8943,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call (({ desc = A.Name "print"; _ } as f), args, kws); loc = ploc }
     when builtin_name fs "print" && List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
     flushed_print fs loc f ploc args kws
-  | A.Expr e -> one (ExprStmt (check_expr fs e))
+  | A.Expr e -> (
+    match check_expr fs e with
+    | { e = Comp (_ :: written, v); _ } when Log_calls.is_mark v.vname -> written   (* a log call's test and call (log_call) *)
+    | x -> one (ExprStmt x))
   | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
     let v = Hidden.stored value.loc in

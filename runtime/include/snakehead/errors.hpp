@@ -106,8 +106,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
 
 // The text of a message for the report, which make() writes into out from the value at from; what
 // CPython's report says where making it raises ("<exception str() failed>"), as nothing is raised
-// here.
-SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out);
+// here. With `raised`, the exception itself instead (null where there was none; `out` is then
+// unchanged): an Exception alone, as `except Exception`: a KeyboardInterrupt or a SystemExit goes on.
+SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out,
+                                BaseException** raised = nullptr);
 
 // A fault whose message is built as a std::string (or anything with data() and size()) by
 // build(): the message is copied out and destroyed before the fault's longjmp, which must
