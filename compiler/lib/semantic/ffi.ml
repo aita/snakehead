@@ -340,6 +340,12 @@ let may_call_back () = !read_called_by_c <> None || List.exists defines_callback
 let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
+(* Whether the header defines [f]'s name as a macro (a constant of the C translation unit's): then a call
+   goes through a function of that unit's, [macro_c], which calls it by its name, as cffi's C does,
+   and not to what a library has under the name *)
+let is_macro_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_is_macro_%s_%s" (mangle m) f.name
+let macro_c (f : Cdef.fn) = "snakehead_ffi_macro_" ^ f.name
+
 (* The C function that gives a constant's value, where the cdef leaves it to the header *)
 let const_c (m : cmod) (c : Cdef.const) = Printf.sprintf "snakehead_ffi_const_%s_%s" (mangle m) c.cname
 
@@ -541,8 +547,27 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
         p "unsigned long long %s(int* negative) { *negative = (%s) < 0; return (unsigned long long)((%s) | 0); }
 "
           (const_c m c) c.cname c.cname) m.consts;
+  (* a function the header defines as a macro (deflateInit): called by its name. In a looked-up
+     module on ELF alone, where the link takes the library for what the macro calls (Build) *)
+  if looked_up m then p "#if !defined(_WIN32) && !defined(__APPLE__)
+#define SNAKEHEAD_FFI_MACROS
+#endif
+"
+  else p "#define SNAKEHEAD_FFI_MACROS
+";
   List.iter (fun (f : Cdef.fn) ->
+      let params = List.mapi (fun i t -> Cdef.declare_as ~cpp:false t (Printf.sprintf "a%d" i)) f.args in
+      p "#if defined(SNAKEHEAD_FFI_MACROS) && defined(%s)
+static %s(%s) { %s%s(%s); }
+const unsigned char %s = 1;
+#else
+const unsigned char %s = 0;
+" f.name (Cdef.declare_as ~cpp:false f.ret (macro_c f))
+        (match params with [] -> "void" | ps -> String.concat ", " ps)
+        (if f.ret.d = Cdef.Void then "" else "return ") f.name
+        (String.concat ", " (List.mapi (fun i _ -> Printf.sprintf "a%d" i) f.args)) (is_macro_c m f) (is_macro_c m f);
       p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
+#endif
 "
         f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants m f)))
         file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
@@ -592,8 +617,14 @@ const void* const %s = (const void*)&%s;
     p "
 /* the functions, linked */
 ";
-    List.iter (fun (f : Cdef.fn) -> p "%s = (%s)&%s;
-" (fn_type ~cpp:false f ("const " ^ slot_c m f)) (fn_type ~cpp:false f "") f.name) m.fns
+    List.iter (fun (f : Cdef.fn) ->
+        let slot = fn_type ~cpp:false f ("const " ^ slot_c m f) in
+        p "#if defined(%s)
+%s = &%s;
+#else
+%s = (%s)&%s;
+#endif
+" f.name slot (macro_c f) slot (fn_type ~cpp:false f "") f.name) m.fns
   end
   else begin
     p "
@@ -637,10 +668,16 @@ const void* const %s = (const void*)&%s;
     List.iter (fun (f : Cdef.fn) ->
         let r = "snakehead_ffi_ref_" ^ f.name in
         let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
+        let slot = fn_type ~cpp:false f ("const " ^ slot_c m f) in
+        p "#if defined(SNAKEHEAD_FFI_MACROS) && defined(%s)
+%s = &%s;
+#else
+" f.name slot (macro_c f);
         p "static %s %s(%s) __attribute__((weakref(\"%s\")));
 " (spell f.ret) r args f.name;
         p "%s = &%s;
-" (fn_type ~cpp:false f ("const " ^ slot_c m f)) r) m.fns;
+#endif
+" slot r) m.fns;
     p "#endif
 "
   end;

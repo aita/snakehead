@@ -916,10 +916,18 @@ print(lib.tiny_add(1, 2))
   `/alternatename` pulls it from a `.lib` already. One stand-in per function name in
   a program (the linker takes one `/alternatename` per symbol), defined by the first looked-up
   module that declares it, whose name its message carries. x64 only (x86 decorates C names).
-  `set_source`'s code calling a library function is not supported in a looked-up module: the
-  library is not linked. On Linux that does not link; on Windows (a follow-up) the call reaches
-  the stand-in, which reports the AttributeError but returns 0, so the C code goes on with 0
-  until the wrapper returns and the fault is raised. A failed check of the C translation unit is
+- **A function the header defines as a macro** (zlib's `deflateInit`) is called by its name, as cffi's
+  C does: the C translation unit has a function of its own that calls it (`macro_c`), and the
+  library is not asked for the name. For what the macro calls, and for `set_source`'s own code that
+  calls the library, the link is given each library with `--as-needed` (`Toolchain.link_command`): a
+  program that has no such call depends on none of them, as before. A program that has one is linked
+  with the library, so the system's loader finds it before the program starts: a file copied next to
+  the executable by the library's own name (its `SONAME`, which has to be the file's), and a name where
+  the C compiler found it. ELF only: elsewhere a macro is not callable in a looked-up module (its C
+  does not compile), and `set_source`'s code that calls the library does not link; on Windows (a
+  follow-up) the call reaches the stand-in, which reports the AttributeError but returns 0, so the C
+  code goes on with 0 until the wrapper returns and the fault is raised. A linked module (WebAssembly,
+  or no `libraries=`) calls macros everywhere. A failed check of the C translation unit is
   reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
   build file's line (a follow-up: say so in the build's own words).
 - **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
@@ -1089,7 +1097,7 @@ print(lib.tiny_add(1, 2))
   above, looked up) print the same as CPython; `tiny.py` still runs after it is moved with its
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
-  C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
+  C runtime's `abs`) prints the same as CPython; `macros.py` (macros, and C code that calls the library) too; `pointers.py` and `pointer_errors.py` (cdata,
   and what it raises), `constants.py`, `structs.py`, `hints.py` (a cdata's hint in
   every place) and `callbacks.py` (with what its exceptions print) too, all but
   the errors and the constants again with a collection at every safe point and freed

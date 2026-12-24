@@ -30,7 +30,7 @@ def decompress(data: bytes, size: int) -> bytes:
 def compress_pieces(pieces: list[bytes], room: int) -> bytes:
     """The pieces as one stream, written out `room` bytes at a time."""
     stream = ffi.new("z_stream *")
-    check(lib.deflateInit_(stream, lib.Z_BEST_COMPRESSION, lib.zlibVersion(), ffi.sizeof("z_stream")))
+    check(lib.deflateInit(stream, lib.Z_BEST_COMPRESSION))
     out = bytearray()
     buffer = ffi.new("Bytef[]", room)
     try:

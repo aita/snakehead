@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""zlib as a cffi module, _zlib. (deflateInit() and inflateInit() are macros of zlib.h: the functions
-they call are declared.)"""
+"""zlib as a cffi module, _zlib. (deflateInit() is a macro of zlib.h, declared as the function it
+stands for.)"""
 from cffi import FFI
 
 ffibuilder = FFI()
@@ -27,12 +27,11 @@ ffibuilder.cdef("""
         ...;
     } z_stream;
 
-    const char *zlibVersion(void);
     uLong crc32(uLong crc, const Bytef *buf, uInt len);
     uLong compressBound(uLong sourceLen);
     int compress2(Bytef *dest, uLongf *destLen, const Bytef *source, uLong sourceLen, int level);
     int uncompress(Bytef *dest, uLongf *destLen, const Bytef *source, uLong sourceLen);
-    int deflateInit_(z_stream *strm, int level, const char *version, int stream_size);
+    int deflateInit(z_stream *strm, int level);
     int deflate(z_stream *strm, int flush);
     int deflateEnd(z_stream *strm);
 """)

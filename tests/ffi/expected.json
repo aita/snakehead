@@ -132,6 +132,12 @@
   "status": 0,
   "stdout": "[1, 1, 1, 1] [1] [400, 400, 400, 400] 1024 True\nExisting exports of data: object cannot be re-sized\n9\n0 0\n"
  },
+ "macros": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42 -5\n42\n8 7\ncan't convert negative number to unsigned\n"
+ },
  "pointer_errors": {
   "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
   "line": 136,
