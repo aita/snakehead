@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file format_conversions.cppm format_conversions.py
-0 83 main()
+0 84 main()
 53 7 class A:
 70 18 class B(A):
 78 22 class C:
@@ -11,7 +11,7 @@ file format_conversions.cppm format_conversions.py
 145 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
 f 140 160 54 g
 file format_conversions.impl.cpp format_conversions.py
-0 83 main()
+0 84 main()
 26 8 def __format__(self, spec: str) -> str:
 33 9 return f"<F{spec}>"
 f 27 34 8 __format__
@@ -50,8 +50,9 @@ g 107
 345 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
 365 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
 389 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
-392 76 print(str([a, b]), f"{[a, b]}", f"{ {1: a} }", f"{(a, b)!s:>10}")
-397 77 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-404 78 x = 3
-405 79 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 165 413 58 main
+392 76 one = {1: a}
+394 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
+400 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
+407 79 x = 3
+408 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 165 416 58 main

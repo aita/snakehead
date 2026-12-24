@@ -73,7 +73,8 @@ def main() -> None:
     print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
     print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
     print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
-    print(str([a, b]), f"{[a, b]}", f"{ {1: a} }", f"{(a, b)!s:>10}")
+    one = {1: a}
+    print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
     print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
     x = 3
     print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")

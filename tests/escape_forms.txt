@@ -1366,8 +1366,8 @@ yielded keeps (dynamic): N: heap (in a generator)
 yielded reads (dynamic): N: heap (in a generator)
 yielded_from keeps (dynamic): N: heap (it escapes: passed to g_yielded_from_keeps, which keeps it at line 49)
 yielded_from reads (dynamic): N: heap (it escapes: passed to g_yielded_from_reads, which keeps it at line 49)
-sent keeps (dynamic): not taken: this yield's value is None (the send type of an Iterator[Y], as mypy and ty type it), and a local that holds only None is not supported: annotate the generator Generator[Y, S, R] to be sent values, or yield as a statement
-sent reads (dynamic): not taken: this yield's value is None (the send type of an Iterator[Y], as mypy and ty type it), and a local that holds only None is not supported: annotate the generator Generator[Y, S, R] to be sent values, or yield as a statement
+sent keeps (dynamic): N: heap (it escapes: passed to a built-in at line 50)
+sent reads (dynamic): N: heap (it escapes: passed to a built-in at line 50)
 awaited keeps (dynamic): not taken: this gives a N, which x cannot hold
 awaited reads (dynamic): not taken: this gives a N, which x cannot hold
 loop_last_two does (dynamic): N: heap (it escapes: passed to a built-in at line 47)
