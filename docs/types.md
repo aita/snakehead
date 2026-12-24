@@ -734,7 +734,9 @@ same tree as CPython's `ast`).
 
 `Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
-a union of `Any` with other types is rejected.
+a union of `Any` with other types is rejected. It holds None, a bool, an int, a float, a str, a bytes, a
+bytearray (the same one: what changes it is seen), a `list[Any]`, a `dict[str, Any]` or an object of a class, which
+`isinstance()` and `snakehead.narrow()` read back; `(1, None, b"x")` is a `tuple[Any, ...]` where one is expected.
 
 - **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
   bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector

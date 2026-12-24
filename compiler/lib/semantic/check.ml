@@ -414,6 +414,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       | _ -> false in
     let slots = match expected with
       | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if takes t || dynamic_now () then Some t else None) ts
+      | Some (TTupleOf t) when takes t -> List.map (fun _ -> Some t) elts   (* (None among them too) *)
       (* a display of dynamic code with nothing expected: a tuple of Anys *)
       | (None | Some TAny) when dynamic_now () -> List.map (fun _ -> Some TAny) elts
       | _ -> List.map (fun _ -> None) elts in
@@ -3345,12 +3346,13 @@ and snakehead_narrow fs loc args kws =
   | TAny ->
     let nt = match (builtin, cls) with
       | Some "int", _ -> TInt | Some "float", _ -> TFloat | Some "bool", _ -> TBool | Some "str", _ -> TStr
+      | Some "bytes", _ -> TBytes | Some "bytearray", _ -> TByteArray
       | Some "list", _ -> TList TAny | Some "dict", _ -> TDict (TStr, TAny)
       | _, Some c -> (
         match unboxable (TClass c) with
         | Some why -> error t.A.loc "narrow() of an Any with %s: %s" n why
         | None -> TClass c)
-      | _ -> error t.A.loc "narrow() of an Any takes int, float, bool, str, list, dict or a class here" in
+      | _ -> error t.A.loc "narrow() of an Any takes int, float, bool, str, bytes, bytearray, list, dict or a class here" in
     narrowed nt
   | (TClass c | TOptional (TClass c)) when not c.value && not (is_protocol c) && not (is_typeddict c) -> (
     let optional = match x.ty with TOptional _ -> true | _ -> false in
@@ -3364,6 +3366,7 @@ and snakehead_narrow fs loc args kws =
     let matches (m : ty) =
       match (builtin, cls, m) with
       | Some "int", _, TInt | Some "float", _, TFloat | Some "bool", _, TBool | Some "str", _, TStr -> true
+      | Some "bytes", _, TBytes | Some "bytearray", _, TByteArray -> true
       | Some "list", _, TList _ | Some "dict", _, TDict _ | Some "set", _, TSet _ | Some "tuple", _, TTuple _ -> true
       | _, Some d, TClass c -> related c d
       | _ -> false in
@@ -3381,7 +3384,7 @@ and snakehead_narrow fs loc args kws =
   | TOptional m -> (
     (* list[int] | None and the like: the member's type is not one isinstance names *)
     match (builtin, m) with
-    | (Some "list", TList _ | Some "dict", TDict _ | Some "set", TSet _ | Some "str", TStr) -> unsupported m
+    | (Some "list", TList _ | Some "dict", TDict _ | Some "set", TSet _ | Some "str", TStr | Some "bytes", TBytes | Some "bytearray", TByteArray) -> unsupported m
     | _ -> always x.ty)
   | TBool when builtin = Some "int" ->
     (* a bool is an int (mypy types the result int): the int it is, 1 or 0, which prints as one *)
@@ -3390,7 +3393,8 @@ and snakehead_narrow fs loc args kws =
     mk (IfExp (x, mk (Int 1L) TInt loc, mk (Int 0L) TInt loc)) TInt loc
   | ty ->
     let same = match (builtin, ty) with
-      | Some "int", TInt | Some "float", TFloat | Some "bool", TBool | Some "str", TStr | Some "list", TList _
+      | Some "int", TInt | Some "float", TFloat | Some "bool", TBool | Some "str", TStr
+      | Some "bytes", TBytes | Some "bytearray", TByteArray | Some "list", TList _
       | Some "dict", TDict _ | Some "set", TSet _ | Some "tuple", (TTuple _ | TTupleOf _) -> true
       | _ -> false in
     if same then x else always ty
