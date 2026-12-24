@@ -44,7 +44,11 @@ let not_yet what =
 let immutable = Semantic.Types.immutable
 
 let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
-  let get = match box_text ~field:true t read with
+  (* with threads, one atomic read and store, as the program's own (Lexpr.loaded) *)
+  let atomic = Syntax.Threads.atomic_fields () in
+  let global = if self_of = "" then "_global" else "" in
+  let loaded = if atomic then Printf.sprintf "snakehead::load%s(%s)" global read else read in
+  let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
   let set = match to_text t "v" with
@@ -53,7 +57,8 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+      if atomic then Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { snakehead::store%s(%s, %s); }" self_of global read x
+      else Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
     | None -> "nullptr" in
   (* a typed list, which two fields may hold: copy.deepcopy *)
   let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in

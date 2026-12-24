@@ -230,6 +230,7 @@ dynamic_typed_place_keeps
 dyneq
 dynexit
 dynfrozen
+dyniters
 dynsigs
 dyntuple
 dyntyped
