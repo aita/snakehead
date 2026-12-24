@@ -28,7 +28,7 @@ import math
 from collections.abc import Iterator
 from typing import overload
 
-from _snakehead_rational import Rational
+from snakehead_rational import Rational
 
 from snakehead.pragma import cpp
 

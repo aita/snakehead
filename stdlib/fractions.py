@@ -19,7 +19,7 @@ import math
 import sys
 from typing import Any
 
-from _snakehead_rational import Rational
+from snakehead_rational import Rational
 
 __all__ = ['Fraction']
 
