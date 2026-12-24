@@ -315,7 +315,7 @@ void show()
                         snakehead::shadow::root<22>(snk_roots_, bad);
                         SNK_CHECK(26);
                     }
-                    static_cast<::snk::http::HTTPStatus>(member_7);
+                    static_cast<void>(static_cast<::snk::http::HTTPStatus>(member_7));
                     SNK_CHECK(26);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -341,7 +341,7 @@ void show()
                 SNK_CHECK(30);
                 snakehead::shadow::safe_point();
             }
-            static_cast<::snk::http::HTTPMethod>(member_8);
+            static_cast<void>(static_cast<::snk::http::HTTPMethod>(member_8));
             SNK_CHECK(30);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {

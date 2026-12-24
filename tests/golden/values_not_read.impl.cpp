@@ -72,8 +72,8 @@ void f(snakehead::Int a, snakehead::Int b, std::pair<snakehead::Int, snakehead::
     // L21: t
     static_cast<void>(snakehead::list<snakehead::Int>{a, b});
     static_cast<void>(std::pair<snakehead::Int, snakehead::Int>{a, b});
-    snakehead::dict<snakehead::Int, snakehead::Int>{{a, b}};
-    snakehead::set<snakehead::Int>{a, b};
+    static_cast<void>(snakehead::dict<snakehead::Int, snakehead::Int>{{a, b}});
+    static_cast<void>(snakehead::set<snakehead::Int>{a, b});
     // L27: 5
     // L28: f"{a}"
     snakehead::str value_1 = snakehead::format(a);

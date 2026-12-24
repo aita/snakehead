@@ -828,7 +828,7 @@ template <class... Ts>
 std::uint64_t hash_fields(const Ts&... xs)
 {
     std::uint64_t h = 0;
-    ((h = hash_combine(h, hash_key(xs)), detail::hashes_on<Ts>()) && ...);
+    static_cast<void>(((h = hash_combine(h, hash_key(xs)), detail::hashes_on<Ts>()) && ...));
     return h;
 }
 template <class A, class B>
@@ -1056,7 +1056,7 @@ std::string to_text(const std::tuple<Ts...>& t)
 {
     std::string out = "(";
     bool first = true;
-    std::apply([&](const auto&... xs) { ((out += (first ? "" : ", "), first = false, detail::add_repr(out, xs)) && ...); }, t);
+    std::apply([&](const auto&... xs) { static_cast<void>(((out += (first ? "" : ", "), first = false, detail::add_repr(out, xs)) && ...)); }, t);
     if (sizeof...(Ts) == 1)
         out += ",";
     out += ")";
@@ -1169,7 +1169,7 @@ str format(const Parts&... parts)
         return detail::join_parts(all, sizeof...(Parts));
     } else {
         std::string out;
-        ((out += str_text(parts), !detail::text_raises<Parts> || !raised()) && ...);
+        static_cast<void>(((out += str_text(parts), !detail::text_raises<Parts> || !raised()) && ...));
         return str(std::move(out));
     }
 }

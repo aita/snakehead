@@ -281,7 +281,7 @@ template <class... Ts>
 std::int64_t hash_of_fields(const Ts&... xs)
 {
     std::uint64_t acc = snk_hash_tuple_start;
-    ((acc = snk_hash_tuple_add(acc, field_hash(xs)), hashes_on<Ts>()) && ...);
+    static_cast<void>(((acc = snk_hash_tuple_add(acc, field_hash(xs)), hashes_on<Ts>()) && ...));
     return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 template <class A, class B>
@@ -297,7 +297,7 @@ template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t)
 {
     std::uint64_t acc = snk_hash_tuple_start;
-    std::apply([&](const auto&... xs) { ((acc = snk_hash_tuple_add(acc, element_hash(xs)), hashes_on<std::decay_t<decltype(xs)>>()) && ...); }, t);
+    std::apply([&](const auto&... xs) { static_cast<void>(((acc = snk_hash_tuple_add(acc, element_hash(xs)), hashes_on<std::decay_t<decltype(xs)>>()) && ...)); }, t);
     return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 }  // namespace detail

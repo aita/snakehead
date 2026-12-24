@@ -23,6 +23,18 @@ open Lexpr
 open Genregions
 
 let raises_call (x : expr) = Semantic.Effects.call_raises x <> []
+(* An expression whose value is not read, as statements: a name or a field says nothing, and what is no call is
+   cast to void (no -Wunused-value in the user's build). *)
+let unread (c : C.expr) =
+  let whole = [ C.s (C.ExprS c) ] in
+  let rec go (c : C.expr) = match c with
+    | C.Id text when String.contains text '(' -> whole   (* (code written as text) *)
+    | C.Lined (_, c) -> go c
+    | _ when rereadable c -> []
+    | C.Call (C.Id f, _) when String.starts_with ~prefix:"static_cast<" f -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ]
+    | C.Call _ | C.Bin ("=", _, _) -> whole
+    | _ -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ] in
+  go c
 let reenters = function Func { extern = Some { reenters = true; _ }; _ } -> true | _ -> false
 let reenters_call (x : expr) = match x.e with Call (c, _, _) -> reenters c | _ -> false
 
@@ -499,9 +511,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                  :: (if raises_call x then [ check_stmt fx sx ] else []))
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
-      (* (a temporary's machine integer, dropped: xs.pop() of a list[i64]) *)
-      let unused = match (ce, x.ty) with C.Id _, TFixed _ -> true | _ -> false in
-      split pre ((if unused then [] else [ C.s (C.ExprS ce) ]) @ (if raises_call x then [ check_stmt fx sx ] else []))
+      split pre (unread ce @ (if raises_call x then [ check_stmt fx sx ] else []))
     | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]
@@ -510,14 +520,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
          arguments before converting them) run for their effects only *)
       split (lblock fx sx b) []
     | _ -> (
-      (* its value is not read: a name or a field says nothing, and what is no call is cast to void
-         (no -Wunused-value in the user's build) *)
       let pre, ce = lexpr fx sx x in
-      match ce with
-      | _ when rereadable ce -> if pre = [] then [ comment () ] else split pre []
-      | C.Call (C.Id f, _) when not (String.starts_with ~prefix:"static_cast<" f) -> split pre [ C.s (C.ExprS ce) ]
-      | C.Call (C.Dot _, _) | C.Call (C.Arrow _, _) -> split pre [ C.s (C.ExprS ce) ]
-      | _ -> split pre [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ ce ]))) ]))
+      match (pre, unread ce) with
+      | [], [] -> [ comment () ]
+      | _, rest -> split pre rest))
   | If (c, b, o) ->
     let pre, cc = lexpr fx sx c in
     let cb = lblock fx sx b and co = lblock fx sx o in
