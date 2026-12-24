@@ -100,11 +100,11 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "lend", "lend_threads", "untyped", "apart", "shared_lists")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "lend", "lend_threads")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "lend", "slices", "lend_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 

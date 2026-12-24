@@ -247,6 +247,7 @@ struct CData : Object {
     Object* owner = nullptr;         // what keeps `data` alive: a CMemory, a bytes; null for C's own
     bool buffer = false;             // ffi.from_buffer's own result
     bool lent = false;               // its memory is a buffer lent: refused once that is released
+    bool sliced = false;             // p[a:b]
     bool owns = false;               // ffi.new's own result (cffi: "owning"), indexed by 0 alone
     std::uint64_t number = 0;        // a number's bits (a double's, a signed or unsigned integer's)
 
@@ -667,6 +668,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* from_buffer(const B& b)
     b.lend();
     return lend_bytes(T, b.object(), b.data(), b.object()->items.size());
 }
+// (a bytes: nothing resizes it, and C is not to write to it)
+SNAKEHEAD_RAISES CData* lend_constant(const CType& type, const bytes& b);
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* from_buffer(const bytes& b)
+{
+    return lend_constant(T, b);
+}
 SNAKEHEAD_RAISES void release(CData* c);
 
 // An array's items from a bytes (char, signed char, unsigned char: a NUL after it where there is
@@ -750,6 +758,85 @@ SNAKEHEAD_RAISES CData* new_of_pointers(const list<CData*>& given)
     const list<CData*> xs = given.stable();
     CData* c = new_cdata(T, xs.size());
     return c != nullptr ? set_pointers(c, xs) : c;
+}
+
+// p[lo:hi], of a pointer or an array: an array (of the type T[]) in the same memory
+SNAKEHEAD_RAISES CData* slice(const CType& type, const CData* c, Int lo, Int hi);
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* slice(const CData* c, Int lo, Int hi)
+{
+    return slice(T, c, lo, hi);
+}
+// The address of its first item, and how many
+struct Span {
+    unsigned char* data = nullptr;
+    std::int64_t length = 0;
+};
+// (to write there: null when an exception is pending)
+SNAKEHEAD_RAISES Span span_to_write(const CData* c, Int lo, Int hi, std::size_t size);
+namespace detail {
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_count(std::int64_t wanted, std::int64_t given);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_bytes(std::int64_t wanted, std::int64_t given);
+}  // namespace detail
+// p[lo:hi] = v. A list's items, and a bytes' as integers, are stored one by one, up to one that does
+// not fit, or a count that is not the slice's, as cffi does
+template <class T>
+SNAKEHEAD_RAISES void set_slice_list(CData* c, Int lo, Int hi, const list<python_t<T>>& given)
+{
+    const list<python_t<T>> xs = given.stable();
+    const Span s = span_to_write(c, lo, hi, sizeof(T));
+    if (s.data == nullptr) [[unlikely]]
+        return;
+    const std::int64_t n = xs.size().value();
+    for (std::int64_t i = 0; i < n && i < s.length; ++i)
+        if (!store<T>(s.data + static_cast<std::size_t>(i) * sizeof(T), xs.unchecked(i), c->type->item)) [[unlikely]]
+            return;
+    if (n != s.length) [[unlikely]]
+        detail::raise_slice_count(s.length, n);
+}
+template <class T>
+SNAKEHEAD_RAISES void set_slice_bytes(CData* c, Int lo, Int hi, ByteView v)
+{
+    const Span s = span_to_write(c, lo, hi, 1);
+    if (s.data == nullptr) [[unlikely]]
+        return;
+    const auto n = static_cast<std::int64_t>(v.size);
+    if constexpr (std::is_same_v<T, char>) {
+        if (n != s.length) [[unlikely]]
+            return detail::raise_slice_bytes(s.length, n);
+        if (n != 0)
+            std::memmove(s.data, v.data, v.size);
+    }
+    else {
+        for (std::int64_t i = 0; i < n && i < s.length; ++i)
+            if (!store<T>(s.data + i, Int(static_cast<std::int64_t>(v.data[i])), c->type->item)) [[unlikely]]
+                return;
+        if (n != s.length) [[unlikely]]
+            detail::raise_slice_count(s.length, n);
+    }
+}
+SNAKEHEAD_RAISES void set_slice_cdata(CData* c, Int lo, Int hi, const CData* v);
+
+// ffi.unpack(p, n): the n items from p, as a list; of chars, as a bytes. p's length is not looked at (cffi)
+SNAKEHEAD_RAISES bool can_unpack(const CData* c, Int n);
+SNAKEHEAD_RAISES bytes unpack_bytes(const CData* c, Int n);
+template <class T>
+SNAKEHEAD_RAISES list<python_t<T>> unpack(const CData* c, Int n)
+{
+    list<python_t<T>> out;
+    if (can_unpack(c, n))
+        for (std::int64_t i = 0; i < n.value(); ++i)
+            out.append(read_value<T>(c->data + static_cast<std::size_t>(i) * sizeof(T)));
+    return out;
+}
+template <const CType& T>
+SNAKEHEAD_RAISES list<CData*> unpack_cdata(const CData* c, Int n)
+{
+    list<CData*> out;
+    if (can_unpack(c, n))
+        for (std::int64_t i = 0; i < n.value(); ++i)
+            out.append(read_cdata(T, c->data + static_cast<std::size_t>(i) * T.size(), c->owner));
+    return out;
 }
 
 // ffi.NULL, and what a C function's `T *` parameter takes: a cdata's address, a bytes' own

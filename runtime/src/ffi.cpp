@@ -424,13 +424,102 @@ CData* lend_bytes(const CType& type, Object* lent, unsigned char* data, std::siz
     }
     static unsigned char none[8];   // an empty one's: no byte to point to
     Lent* l = make<Lent>();
-    l->array = snakehead::stored(l, lent);
+    l->array = lent != nullptr ? snakehead::stored(l, lent) : l;   // (an empty bytes is no object: what is there is not released)
     if (size == 0)
         data = none;
     l->data = data;
     CData* c = make_cdata(type, data, length, l);
     c->buffer = true;
     return c;
+}
+
+CData* lend_constant(const CType& type, const bytes& b)
+{
+    if (b.object() != nullptr)
+        snakehead::detail::count_lent(b.object(), 1);
+    return lend_bytes(type, b.object(), reinterpret_cast<unsigned char*>(const_cast<char*>(b.c_str())), b.view().size());
+}
+
+namespace {
+// p[lo:hi]: false when an exception is pending
+bool span_of(const CData* c, Int lo, Int hi, std::size_t size, Span& out)
+{
+    std::int64_t a = lo.value(), b = hi.value();
+#if SNAKEHEAD_BIGINT
+    if ((!lo.is_small() && !bigint::to_i64(lo.word(), a)) || (!hi.is_small() && !bigint::to_i64(hi.word(), b)))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), false;
+#endif
+    if (a > b)
+        return raise_kind(FaultKind::IndexError, "slice start > stop"), false;
+    if (c->length >= 0) {
+        if (a < 0)
+            return raise_kind(FaultKind::IndexError, "negative index"), false;
+        if (b > c->length) {
+            const std::string text = "index too large (expected " + std::to_string(b) + " <= " + std::to_string(c->length) + ")";
+            return raise_kind(FaultKind::IndexError, text.data(), text.size()), false;
+        }
+    }
+    if (released(c))
+        return detail::raise_released(), false;
+    out = {reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(a) * size), b - a};
+    return true;
+}
+}  // namespace
+
+Span span_to_write(const CData* c, Int lo, Int hi, std::size_t size)
+{
+    Span s;
+    if (span_of(c, lo, hi, size, s) && s.data == nullptr)
+        detail::raise_null(c);
+    return s;
+}
+
+CData* slice(const CType& type, const CData* c, Int lo, Int hi)
+{
+    Span s;
+    if (!span_of(c, lo, hi, type.item->size(), s))
+        return nullptr;
+    CData* r = make_cdata(type, s.data, s.length, c->owner);
+    r->sliced = true;
+    return r;
+}
+
+void set_slice_cdata(CData* c, Int lo, Int hi, const CData* v)
+{
+    const std::size_t size = v->type->item->size();
+    const Span s = span_to_write(c, lo, hi, size);
+    if (s.data == nullptr)
+        return;
+    if (released(v))
+        return detail::raise_released();
+    if (v->length != s.length)
+        return detail::raise_slice_count(s.length, v->length);
+    if (s.length != 0)
+        std::memmove(s.data, v->data, static_cast<std::size_t>(s.length) * size);
+}
+
+bool can_unpack(const CData* c, Int n)
+{
+    if (n.sign() < 0)
+        return raise_kind(FaultKind::ValueError, "'length' cannot be negative"), false;
+#if SNAKEHEAD_BIGINT
+    if (!n.is_small())
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), false;
+#endif
+    if (c->data == nullptr) {
+        const std::string text = std::string("cannot use unpack() on <cdata '") + c->type->name + "' NULL>";
+        return raise_kind(FaultKind::RuntimeError, text.data(), text.size()), false;
+    }
+    if (released(c))
+        return detail::raise_released(), false;
+    return true;
+}
+
+bytes unpack_bytes(const CData* c, Int n)
+{
+    if (!can_unpack(c, n))
+        return bytes();
+    return bytes(std::string_view(reinterpret_cast<const char*>(c->data), static_cast<std::size_t>(n.value())));
 }
 
 void release(CData* c)
@@ -448,7 +537,7 @@ void release(CData* c)
         if (c->length > 0)
             c->length = 0;
     }
-    else if (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr))   // (ffi.new's memory: freed with the last cdata that uses it)
+    else if (c->sliced || (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr)))   // (ffi.new's memory: freed with the last cdata that uses it)
         raise_kind(FaultKind::ValueError, "only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()");
 }
 
@@ -457,8 +546,12 @@ str CData::repr_() const
     if (is_lent(this)) {
         const auto* l = static_cast<const Lent*>(owner);
         return str(std::string("<cdata '") + type->name + "' buffer "
-                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + (l->array->type == &ByteArrayObject::gc_type ? "from 'bytearray' object>" : "from 'array.array' object>")));
+                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + (l->array == l || l->array->type == &BytesObject::gc_type ? "from 'bytes' object>"
+                        : l->array->type == &ByteArrayObject::gc_type                   ? "from 'bytearray' object>"
+                                                                                        : "from 'array.array' object>")));
     }
+    if (sliced)
+        return str(std::string("<cdata '") + type->name + "' sliced length " + std::to_string(length) + ">");
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
     char text[64];
     if (type->kind == CKind::number) {
@@ -520,6 +613,17 @@ namespace detail {
 void raise_bad_bool(unsigned value)
 {
     raise_text(FaultKind::ValueError, "got a _Bool of value " + std::to_string(value) + ", expected 0 or 1");
+}
+
+void raise_slice_count(std::int64_t wanted, std::int64_t given)
+{
+    raise_text(FaultKind::ValueError, given > wanted ? "got more than " + std::to_string(wanted) + " values to unpack"
+                                                     : "need " + std::to_string(wanted) + " values to unpack, got " + std::to_string(given));
+}
+
+void raise_slice_bytes(std::int64_t wanted, std::int64_t given)
+{
+    raise_text(FaultKind::ValueError, "need a string of length " + std::to_string(wanted) + ", got " + std::to_string(given));
 }
 
 void raise_released() { raise_text(FaultKind::RuntimeError, "cdata used after ffi.release() of the buffer it is in"); }

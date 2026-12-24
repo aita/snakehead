@@ -875,7 +875,7 @@ print(lib.tiny_add(1, 2))
   uint32_t: 1, default: 0)`) and per function that the header declares it as the cdef does
   (`_Generic` on its address, which is not evaluated: no reference to the symbol; `const` on
   what a pointer points to may be left out or added, as cffi's own C lets it), per struct member
-  that its type is the header's, and per struct without `...;` that its size and offsets are
+  that its type is the header's (with the same freedom of `const`), and per struct without `...;` that its size and offsets are
   those of a struct of the cdef's members alone, so a cdef
   that drifts from the library does not build, and the error names the line of the build file
   (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
@@ -958,9 +958,12 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
-    `ffi.from_buffer("T[]", b)` of a bytearray or an `array.array` (its own bytes, not copied) and `ffi.release(p)`,
+    `ffi.from_buffer("T[]", b)` of a bytes, a bytearray or an `array.array` (its own bytes, not copied; those of a
+    bytes are not to be written) and `ffi.release(p)`, `ffi.unpack(p, n)` (a list; a bytes of `char`s),
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
+    `p[a:b]`, an array in the same memory, and `p[a:b] = v` from a list, an array cdata of the same items or
+    the bytes of a bytes or a bytearray (cffi asks for both bounds);
     `p.name` of a struct or a pointer to one, read and written the same way;
     `p[i].name` of an array of structs reads and writes the member in place, and so does `o = p[i]`,
     then `o.name` (`for o in ps` too), where the function only uses `o`'s members: no cdata is made
@@ -1033,8 +1036,8 @@ print(lib.tiny_add(1, 2))
     outside the heap and `owner` is traced as an edge; the finalizer of a moved CMemory needs
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
-    temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer` of anything but a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
+    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`, `ffi.gc`,
+    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -1068,7 +1071,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs

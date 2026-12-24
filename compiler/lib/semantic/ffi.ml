@@ -432,18 +432,22 @@ let absent_owner (m : cmod) (f : Cdef.fn) =
    cdef that writes `char *` where the header has `const char *` (or the other way round) builds
    with cffi, whose own C calls the function, so it does here. Only the cdef's own spelling for
    one with many pointers. *)
-let rec type_variants (t : Cdef.ctype) : Cdef.ctype list =
+let rec type_variants (m : cmod) (t : Cdef.ctype) : Cdef.ctype list =
+  (* (a typedef that is const itself, `typedef const int c;`: const c is the same type) *)
+  let const_alias (b : Cdef.ctype) = match b.alias with
+    | Some n -> (match Hashtbl.find_opt m.env.typedefs n with Some (t : Cdef.ctype) -> t.const | None -> true)
+    | None -> false in
   match (t.alias, t.d) with
   | None, Cdef.Ptr b ->
-    let bs = type_variants b in
+    let bs = type_variants m b in
     let bs = match b.d with
-      | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && b.alias <> None) ->
+      | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && const_alias b) ->
         List.concat_map (fun (b : Cdef.ctype) -> [ b; { b with const = not b.const } ]) bs
       | _ -> bs in
     List.map (fun b -> { t with d = Cdef.Ptr b }) bs
   | _ -> [ t ]
-let const_variants (f : Cdef.fn) : Cdef.fn list =
-  let variants = type_variants in
+let const_variants (m : cmod) (f : Cdef.fn) : Cdef.fn list =
+  let variants = type_variants m in
   let all = List.fold_right (fun t acc -> List.concat_map (fun v -> List.map (fun r -> v :: r) acc) (variants t)) (f.ret :: f.args) [ [] ] in
   if List.length all > 64 then [ f ]
   else List.map (function ret :: args -> { f with ret; args } | [] -> f) all
@@ -500,7 +504,7 @@ let c_unit (m : cmod) =
           let one (t : Cdef.ctype) =
             let pointer t = spell (Cdef.plain (Cdef.Ptr t)) in
             pointer t :: (match t.d with Cdef.Arr _ -> [] | _ when t.const && t.alias <> None -> [] | _ -> [ pointer { t with const = not t.const } ]) in
-          let types = List.concat_map one (type_variants f.mty) in
+          let types = List.concat_map one (type_variants m f.mty) in
           p "_Static_assert(_Generic(&((%s*)0)->%s, %s, default: 0), \"%s:%d: the cdef declares %s in %s, which the header declares otherwise\");
 "
             r.rname f.mname (String.concat ", " (List.map (fun t -> t ^ ": 1") types)) file f.mloc.line
@@ -540,7 +544,7 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
   List.iter (fun (f : Cdef.fn) ->
       p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
 "
-        f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants f)))
+        f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants m f)))
         file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
   List.iter (fun (f : Cdef.fn) ->
       if by_value f then begin

@@ -150,6 +150,12 @@
   "status": 0,
   "stdout": "0 0\n"
  },
+ "slices": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'int[]' sliced length 3> 3 [2, 3, 4] 4 12 True\n<cdata 'int[]' sliced length 1> 3 <cdata 'int[]' sliced length 0> b'\\x02\\x00\\x00\\x00'\n[1, 20, 3, 4, 5] 24\n<cdata 'int[]' sliced length 3> [20, 3, 4]\n[1, 7, 8] 8\nb'el' <cdata 'char[]' sliced length 5>\n<cdata 'int[]' sliced length 1> 0\npast IndexError index too large (expected 6 <= 5)\nbackwards IndexError slice start > stop\nnegative IndexError negative index\nitem IndexError index too large for cdata 'int[]' (expected 2 < 2)\nhuge OverflowError Python int too large to convert to C ssize_t\nrelease ValueError only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()\n[1, 8, 9, 6, 7]\n[8, 9, 6, 6, 7]\na[1:3] ValueError need 2 values to unpack, got 1\n[8, 5, 6, 6, 7]\na[1:3] ValueError got more than 2 values to unpack\n[8, 4, 5, 6, 7]\na[0:9] IndexError index too large (expected 9 <= 5)\n[8, 4, 5, 6, 7]\na[2:2] ValueError got more than 0 values to unpack\n[8, 4, 5, 6, 7]\na[0:2] OverflowError integer 1099511627776 does not fit 'int'\n[7, 4, 5, 6, 7]\ntwo ok\nthree ValueError got more than 2 values to unpack\nb'xyzw!'\nthree chars ValueError need a string of length 2, got 3\nthree octets ValueError got more than 2 values to unpack\none octet ValueError need 2 values to unpack, got 1\n[122, 98, 97, 0]\nsmall OverflowError integer 255 does not fit 'signed char'\n[97, 0, 0]\n[1, 2, 3] [4, 5] []\nb'a\\x00b' [97, 98]\n[0.5, 1.5] [<cdata 'int *' NULL>]\nnull RuntimeError cannot use unpack() on <cdata 'int *' NULL>\nnegative ValueError 'length' cannot be negative\n<cdata 'char[]' buffer len 15 from 'bytes' object> 15 b'b' True b'bca'\n<cdata 'unsigned char[]' buffer len 15 from 'bytes' object> True <cdata 'unsigned char[]' sliced length 3>\n<cdata 'int[]' buffer len 3 from 'bytes' object> <cdata 'char *' buffer from 'bytes' object> <cdata 'char[]' buffer len 0 from 'bytes' object>\ntoo small ValueError buffer is too small (15 bytes) for 'char[16]' (16 bytes)\n<cdata 'char[]' buffer RELEASED> 97\n1225\n"
+ },
  "structs": {
   "error": "",
   "line": 0,
