@@ -1431,47 +1431,47 @@ l 7111 7114
 7315 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 7333 1801 if not found:
 7334 1802 return None
-7336 1803 if len(found) > 1:
-7338 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-7341 1806 return found[0]
-7345 1809 def _check_newline(newline: str | None) -> None:
-7348 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-7350 1811 raise ValueError(f"illegal newline value: {newline}")
-7357 2477 def _write_output(which: int, data: bytes, /) -> int:
-7363 2483 def _flush_output(which: int, /) -> int: ...
-7370 2487 def _output_lines(which: int, on: bool, /) -> None:
-7381 2531 def _sys_stdin() -> TextIOWrapper:
-7384 2534 made = _stdin
-7385 2535 if made is not None:
-7386 2536 return made
-7391 2537 raw = FileIO(0, "r", closefd=False)
-7397 2538 raw._name = "<stdin>"
-7400 2540 f = TextIOWrapper(BufferedReader(raw), newline=None if lib.sys_is_windows() else "\n")
-7418 2541 f.mode = "r"
-7419 2542 _stdin = f
-7420 2543 return f
-7425 2546 def _sys_stdout() -> TextIOWrapper:
-7428 2549 made = _stdout
-7429 2550 if made is not None:
-7430 2551 return made
-7434 2552 f = TextIOWrapper(_Standard(1))
-7445 2553 f.mode = "w"
-7447 2554 f.line_buffering = f.isatty()
-7450 2555 _stdout = f
-7451 2556 return f
-7463 2571 def input(prompt: str = "", /) -> str:
-7468 2581 out = _sys_stdout()
-7471 2582 out.write(prompt)
-7474 2583 out.flush()
-7477 2584 line = _sys_stdin().readline()
-7484 2585 if not line:
-7486 2586 raise EOFError("EOF when reading a line")
-7489 2587 return line[:-1] if line.endswith("\n") else line
-7493 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7495 2526 _stdin: TextIOWrapper | None = None
-7496 2527 _stdout: TextIOWrapper | None = None
-7497 2528 _stderr: TextIOWrapper | None = None
-7501 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7339 1803 if len(found) > 1:
+7341 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+7344 1806 return found[0]
+7348 1809 def _check_newline(newline: str | None) -> None:
+7351 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+7353 1811 raise ValueError(f"illegal newline value: {newline}")
+7360 2477 def _write_output(which: int, data: bytes, /) -> int:
+7366 2483 def _flush_output(which: int, /) -> int: ...
+7373 2487 def _output_lines(which: int, on: bool, /) -> None:
+7384 2531 def _sys_stdin() -> TextIOWrapper:
+7387 2534 made = _stdin
+7388 2535 if made is not None:
+7389 2536 return made
+7394 2537 raw = FileIO(0, "r", closefd=False)
+7400 2538 raw._name = "<stdin>"
+7403 2540 f = TextIOWrapper(BufferedReader(raw), newline=None if lib.sys_is_windows() else "\n")
+7421 2541 f.mode = "r"
+7422 2542 _stdin = f
+7423 2543 return f
+7428 2546 def _sys_stdout() -> TextIOWrapper:
+7431 2549 made = _stdout
+7432 2550 if made is not None:
+7433 2551 return made
+7437 2552 f = TextIOWrapper(_Standard(1))
+7448 2553 f.mode = "w"
+7450 2554 f.line_buffering = f.isatty()
+7453 2555 _stdout = f
+7454 2556 return f
+7466 2571 def input(prompt: str = "", /) -> str:
+7471 2581 out = _sys_stdout()
+7474 2582 out.write(prompt)
+7477 2583 out.flush()
+7480 2584 line = _sys_stdin().readline()
+7487 2585 if not line:
+7489 2586 raise EOFError("EOF when reading a line")
+7492 2587 return line[:-1] if line.endswith("\n") else line
+7496 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7498 2526 _stdin: TextIOWrapper | None = None
+7499 2527 _stdout: TextIOWrapper | None = None
+7500 2528 _stderr: TextIOWrapper | None = None
+7504 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py

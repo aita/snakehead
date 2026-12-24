@@ -247,6 +247,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, color);
     snakehead::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;
     snakehead::shadow::root<1>(snk_roots_, outer_item_deep_obj);
+    static constinit const snakehead::dyn::Site site_qualname_1{"__qualname__"};
     snakehead::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;
     snakehead::shadow::root<2>(snk_roots_, outer_item_deep_obj_1);
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
@@ -286,11 +287,14 @@ void main()
                                                                               "typename", {x}));
             snakehead::shadow::root<10>(snk_roots_, tmp_4);
             SNK_CHECK(43);
-            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
-                                                                              "typename", {x}));
+            snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(43);
-            snakehead::print(x, snk_u, snk_u_1, tmp_3, tmp_4, tmp_5);
+            snakehead::Any tmp_6 = snakehead::dyn::getattr(site_qualname_1, tmp_5);
+            SNK_CHECK(43);
+            snakehead::str tmp_7 = snakehead::dyn::to_str(tmp_6);
+            SNK_CHECK(43);
+            snakehead::print(x, snk_u, snk_u_1, tmp_3, tmp_4, tmp_7);
             snakehead::shadow::root<6>(snk_roots_, snk_u);
             snakehead::shadow::root<8>(snk_roots_, snk_u_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);

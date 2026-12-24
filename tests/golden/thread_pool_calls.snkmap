@@ -1071,28 +1071,28 @@ l 5851 5854
 6055 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 6073 1801 if not found:
 6074 1802 return None
-6076 1803 if len(found) > 1:
-6078 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6081 1806 return found[0]
-6085 1809 def _check_newline(newline: str | None) -> None:
-6088 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6090 1811 raise ValueError(f"illegal newline value: {newline}")
-6097 2477 def _write_output(which: int, data: bytes, /) -> int:
-6103 2483 def _flush_output(which: int, /) -> int: ...
-6110 2487 def _output_lines(which: int, on: bool, /) -> None:
-6121 2559 def _sys_stderr() -> TextIOWrapper:
-6124 2562 made = _stderr
-6125 2563 if made is not None:
-6126 2564 return made
-6130 2565 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-6140 2566 f.mode = "w"
-6141 2567 _stderr = f
-6142 2568 return f
-6146 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6148 2526 _stdin: TextIOWrapper | None = None
-6149 2527 _stdout: TextIOWrapper | None = None
-6150 2528 _stderr: TextIOWrapper | None = None
-6154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6079 1803 if len(found) > 1:
+6081 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6084 1806 return found[0]
+6088 1809 def _check_newline(newline: str | None) -> None:
+6091 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6093 1811 raise ValueError(f"illegal newline value: {newline}")
+6100 2477 def _write_output(which: int, data: bytes, /) -> int:
+6106 2483 def _flush_output(which: int, /) -> int: ...
+6113 2487 def _output_lines(which: int, on: bool, /) -> None:
+6124 2559 def _sys_stderr() -> TextIOWrapper:
+6127 2562 made = _stderr
+6128 2563 if made is not None:
+6129 2564 return made
+6133 2565 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+6143 2566 f.mode = "w"
+6144 2567 _stderr = f
+6145 2568 return f
+6149 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6151 2526 _stdin: TextIOWrapper | None = None
+6152 2527 _stdout: TextIOWrapper | None = None
+6153 2528 _stderr: TextIOWrapper | None = None
+6157 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
 87 126 class RLock:
@@ -2188,93 +2188,93 @@ file thread_pool_calls.impl.cpp thread_pool_calls.py
 40 37 self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="own")
 f 31 48 35 __init__
 51 39 def times(self, s: str) -> str:
-54 40 return s * self.k
-f 52 55 39 times
-58 42 def run(self) -> list[str]:
-63 43 out = [f.result() for f in [self.pool.submit(self.times, c) for c in "abc"]]
-108 44 self.pool.shutdown(wait=True, cancel_futures=True)
-110 45 return out
-f 59 111 42 run
-127 13 def note(s: str, k: int) -> None:
-132 14 table[k] = s
-f 128 133 13 note
-136 17 def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str:
-148 18 return f"{a} {b} {c} {d} {e} {f}"
-f 139 150 17 six
-153 21 def nap(n: int) -> int:
-160 22 time.sleep(0.01 * n)
-164 23 return n
-f 154 165 21 nap
-168 26 def item(n: int) -> int:
-173 27 return [1, 2][n]
-f 169 174 26 item
-177 30 def deep(ex: ThreadPoolExecutor, n: int) -> int:
-183 31 return 0 if n == 0 else 1 + ex.submit(deep, ex, n - 1).result()
-f 178 206 30 deep
-208 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
-215 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
-250 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
-f 251 263 85 <lambda>
-268 48 def main() -> None:
-343 49 with ThreadPoolExecutor(max_workers=8) as ex:
-355 50 nothing: Future[None] = ex.submit(note, "a", 1)
-368 51 nothing.result()
-371 52 print(nothing.done(), nothing.exception(), table)
-383 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
-415 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
-l 436 445
-l 446 450
-l 479 488
-l 489 493
-508 55 for _ in ex.map(note, ["x", "y"], range(5, 9)):
-l 546 554
-l 555 559
-562 57 print(sorted(table.items()))
-566 58 results = ex.map(item, [0, 1, 2, 0])
-581 59 try:
-588 60 for x in results:
-594 61 print(x)
-599 60 for x in results:
-l 582 600
-602 63 print("IndexError:", e)
-l 601 604
-605 59 try:
-606 64 by = {ex.submit(nap, n): n for n in range(4)}
-630 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
-l 643 659
-l 660 664
-l 634 668
-l 669 680
-685 66 pending = set(by)
-689 67 seen: list[int] = []
-691 68 while pending:
-695 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
-704 70 for f in done:
-712 71 seen.append(f.result())
-719 72 both = cf.wait(by)
-727 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
-748 74 try:
-752 75 ex.submit(nap, 20).result(timeout=0.001)
-l 749 762
-764 77 print(type(e).__name__)
-l 763 766
-767 74 try:
-l 350 768
-769 49 with ThreadPoolExecutor(max_workers=8) as ex:
-770 78 try:
-774 79 ex.submit(nap, 1)
-l 771 779
-781 81 print(e)
-l 780 783
-784 78 try:
-786 82 print(Pooled(2).run())
-795 83 left = ThreadPoolExecutor(1)
-802 84 for i in range(3):
-810 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
-f 269 834 48 main
-837 6 import concurrent.futures as cf
-844 10 table: dict[int, str] = {}
-f 838 848 1 <module>
-851 6 import concurrent.futures as cf
-867 48 def main() -> None:
-872 89 main()
+57 40 return s * self.k
+f 52 58 39 times
+61 42 def run(self) -> list[str]:
+66 43 out = [f.result() for f in [self.pool.submit(self.times, c) for c in "abc"]]
+111 44 self.pool.shutdown(wait=True, cancel_futures=True)
+113 45 return out
+f 62 114 42 run
+130 13 def note(s: str, k: int) -> None:
+135 14 table[k] = s
+f 131 136 13 note
+139 17 def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str:
+151 18 return f"{a} {b} {c} {d} {e} {f}"
+f 142 153 17 six
+156 21 def nap(n: int) -> int:
+163 22 time.sleep(0.01 * n)
+167 23 return n
+f 157 168 21 nap
+171 26 def item(n: int) -> int:
+176 27 return [1, 2][n]
+f 172 177 26 item
+180 30 def deep(ex: ThreadPoolExecutor, n: int) -> int:
+186 31 return 0 if n == 0 else 1 + ex.submit(deep, ex, n - 1).result()
+f 181 209 30 deep
+211 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
+218 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
+253 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+f 254 266 85 <lambda>
+271 48 def main() -> None:
+346 49 with ThreadPoolExecutor(max_workers=8) as ex:
+358 50 nothing: Future[None] = ex.submit(note, "a", 1)
+371 51 nothing.result()
+374 52 print(nothing.done(), nothing.exception(), table)
+386 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
+418 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
+l 439 448
+l 449 453
+l 482 491
+l 492 496
+511 55 for _ in ex.map(note, ["x", "y"], range(5, 9)):
+l 549 557
+l 558 562
+565 57 print(sorted(table.items()))
+569 58 results = ex.map(item, [0, 1, 2, 0])
+584 59 try:
+591 60 for x in results:
+597 61 print(x)
+602 60 for x in results:
+l 585 603
+605 63 print("IndexError:", e)
+l 604 607
+608 59 try:
+609 64 by = {ex.submit(nap, n): n for n in range(4)}
+633 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
+l 646 662
+l 663 667
+l 637 671
+l 672 683
+688 66 pending = set(by)
+692 67 seen: list[int] = []
+694 68 while pending:
+698 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+707 70 for f in done:
+715 71 seen.append(f.result())
+722 72 both = cf.wait(by)
+730 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
+751 74 try:
+755 75 ex.submit(nap, 20).result(timeout=0.001)
+l 752 765
+767 77 print(type(e).__name__)
+l 766 769
+770 74 try:
+l 353 771
+772 49 with ThreadPoolExecutor(max_workers=8) as ex:
+773 78 try:
+777 79 ex.submit(nap, 1)
+l 774 782
+784 81 print(e)
+l 783 786
+787 78 try:
+789 82 print(Pooled(2).run())
+798 83 left = ThreadPoolExecutor(1)
+805 84 for i in range(3):
+813 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+f 272 837 48 main
+840 6 import concurrent.futures as cf
+847 10 table: dict[int, str] = {}
+f 841 851 1 <module>
+854 6 import concurrent.futures as cf
+870 48 def main() -> None:
+875 89 main()

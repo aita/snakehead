@@ -1323,28 +1323,28 @@ l 5851 5854
 6055 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 6073 1801 if not found:
 6074 1802 return None
-6076 1803 if len(found) > 1:
-6078 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6081 1806 return found[0]
-6085 1809 def _check_newline(newline: str | None) -> None:
-6088 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6090 1811 raise ValueError(f"illegal newline value: {newline}")
-6097 2477 def _write_output(which: int, data: bytes, /) -> int:
-6103 2483 def _flush_output(which: int, /) -> int: ...
-6110 2487 def _output_lines(which: int, on: bool, /) -> None:
-6121 2559 def _sys_stderr() -> TextIOWrapper:
-6124 2562 made = _stderr
-6125 2563 if made is not None:
-6126 2564 return made
-6130 2565 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-6140 2566 f.mode = "w"
-6141 2567 _stderr = f
-6142 2568 return f
-6146 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6148 2526 _stdin: TextIOWrapper | None = None
-6149 2527 _stdout: TextIOWrapper | None = None
-6150 2528 _stderr: TextIOWrapper | None = None
-6154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6079 1803 if len(found) > 1:
+6081 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6084 1806 return found[0]
+6088 1809 def _check_newline(newline: str | None) -> None:
+6091 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6093 1811 raise ValueError(f"illegal newline value: {newline}")
+6100 2477 def _write_output(which: int, data: bytes, /) -> int:
+6106 2483 def _flush_output(which: int, /) -> int: ...
+6113 2487 def _output_lines(which: int, on: bool, /) -> None:
+6124 2559 def _sys_stderr() -> TextIOWrapper:
+6127 2562 made = _stderr
+6128 2563 if made is not None:
+6129 2564 return made
+6133 2565 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+6143 2566 f.mode = "w"
+6144 2567 _stderr = f
+6145 2568 return f
+6149 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6151 2526 _stdin: TextIOWrapper | None = None
+6152 2527 _stdout: TextIOWrapper | None = None
+6153 2528 _stderr: TextIOWrapper | None = None
+6157 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file traceback.cppm ../../stdlib/traceback.py
 92 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py

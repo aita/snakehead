@@ -1597,20 +1597,20 @@ l 6757 6760
 6961 1800 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 6979 1801 if not found:
 6980 1802 return None
-6982 1803 if len(found) > 1:
-6984 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6987 1806 return found[0]
-6991 1809 def _check_newline(newline: str | None) -> None:
-6994 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6996 1811 raise ValueError(f"illegal newline value: {newline}")
-7003 2477 def _write_output(which: int, data: bytes, /) -> int:
-7009 2483 def _flush_output(which: int, /) -> int: ...
-7016 2487 def _output_lines(which: int, on: bool, /) -> None:
-7026 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7028 2526 _stdin: TextIOWrapper | None = None
-7029 2527 _stdout: TextIOWrapper | None = None
-7030 2528 _stderr: TextIOWrapper | None = None
-7034 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6985 1803 if len(found) > 1:
+6987 1805 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6990 1806 return found[0]
+6994 1809 def _check_newline(newline: str | None) -> None:
+6997 1810 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6999 1811 raise ValueError(f"illegal newline value: {newline}")
+7006 2477 def _write_output(which: int, data: bytes, /) -> int:
+7012 2483 def _flush_output(which: int, /) -> int: ...
+7019 2487 def _output_lines(which: int, on: bool, /) -> None:
+7029 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7031 2526 _stdin: TextIOWrapper | None = None
+7032 2527 _stdout: TextIOWrapper | None = None
+7033 2528 _stderr: TextIOWrapper | None = None
+7037 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _zstd.cppm ../../stdlib/_zstd.py
 292 47 class ZstdError(Exception):
 301 160 class FrameInfo:
