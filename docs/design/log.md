@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed; nothing is built.** A design for Snakehead 0.3 and after. Every point is
+**Status: decided; step 1 is being built.** A design for Snakehead 0.3 and after. Every point is
 decided here, with what it gives up; section 14 lists what was refused.
 
 `snakehead.log` is a log library of Snakehead's own: a message and typed values, to stderr without
@@ -31,10 +31,10 @@ What is from memory says so.
 
 | | What it has that matters here | What is taken | What is not |
 |---|---|---|---|
-| **Logbook** 1.10 | Handlers on a stack: `with handler:` binds one for the current context (on `contextvars` since 1.9; the thread forms are deprecated aliases), `push_application()` for the process. `bubble` says whether a record goes on to the handler below. `TestHandler` keeps records for a test. `FingersCrossedHandler(handler, action_level=ERROR, buffer_size=0)` keeps records back until one reaches the action level, then writes them all. No output without setup since 1.0. Messages are `str.format` templates. Its levels are 9 to 15 | `with log.to(sink):`, `log.capture()`, `log.on_error()` | `bubble`, processors that change a record, format templates |
+| **Logbook** 1.10 | Handlers on a stack: `with handler:` binds one for the current context (on `contextvars` since 1.9; the thread forms are deprecated aliases), `push_application()` for the process. `bubble` says whether a record goes on to the handler below. `TestHandler` keeps records for a test. `FingersCrossedHandler(handler, action_level=ERROR, buffer_size=0)` keeps records back until one reaches the action level, then writes them all. No output without setup since 1.0. Messages are `str.format` templates. Its levels are 9 to 15 | `with log.to(sink):`, `log.capture()`, `log.on_error()`; a function that changes a record or drops it, around one sink (`log.pipe`) | `bubble`, processors on a stack, format templates |
 | **Go `log/slog`** (go1.27) | A `Logger` is a front over a `Handler` of four methods (`Enabled`, `Handle`, `WithAttrs`, `WithGroup`). A `Record` is time, message, level and the caller's PC, with attributes of typed `Value`s (bool, int64, uint64, float64, string, time, duration, group, any). `Logger.With` hands the attributes to the handler once. `LogValuer` lets a type say its own value, the documented way to redact one. Levels -4, 0, 4, 8 with room between them, chosen to match OpenTelemetry. Output keys `time`, `level`, `msg`, `source`. An odd argument gets the key `!BADKEY` at run time | the front and back apart, typed values, `bind`, the key names, levels with room between them | key and value as alternating arguments (keywords cannot be odd), `ReplaceAttr`, groups opened on a logger |
 | **Rust `tracing`** 0.1.45 | Spans (a period, entered and left; the current span is per thread) and events. Each call site is a static `Metadata` (name, target, level, file, line, module, field names) with its `Interest` cached in one atomic byte, rebuilt when the subscriber changes: a site nobody wants is one load. `#[instrument]` makes a span per call, at INFO, with every argument as a field. Nothing is carried to another thread or task unless the program moves the span there. `RUST_LOG=warn,tokio::net=info` | the static site and its cached byte, spans, the explicit parent, the environment's syntax | arguments recorded by default, fields recorded later, `%` and `?` |
-| **structlog** 26.1 | `bind()` gives a new logger. A chain of processors turns a dict into a line; the message's key is `event`. Works without configuration (to stdout, coloured on a terminal, `NO_COLOR` honoured). `capture_logs()` for tests; `dict_tracebacks` gives an exception as data (type, value, frames) | the default that works, an exception as data, `NO_COLOR` | the processor chain: order-dependent setup is what this library is to spare |
+| **structlog** 26.1 | `bind()` gives a new logger. A chain of processors turns a dict into a line; the message's key is `event`. Works without configuration (to stdout, coloured on a terminal, `NO_COLOR` honoured). `capture_logs()` for tests; `dict_tracebacks` gives an exception as data (type, value, frames) | the default that works, an exception as data, `NO_COLOR` | the processor chain as the way everything is set up: `log.pipe` is for the program that needs one, the levels, the values and the redaction do without |
 | **loguru** 0.8 | One `logger`, ready on import, to stderr at DEBUG. `add(sink, level=, format=, serialize=, rotation=, retention=, compression=, enqueue=, backtrace=, diagnose=...)`: one call with many options. `diagnose=True` by default prints the values of variables in a traceback, which its own documentation says to turn off in production. `serialize=True` nests everything under `record` | the one import, rotation by size | a default that leaks, the options, colour markup in messages |
 | **OpenTelemetry** logs (data model: stable) | A record is Timestamp, ObservedTimestamp, TraceId (16 bytes), SpanId (8 bytes), TraceFlags, SeverityText, SeverityNumber (DEBUG 5 to 8, INFO 9 to 12, WARN 13 to 16, ERROR 17 to 20, FATAL 21 to 24), Body, Resource, InstrumentationScope, Attributes, EventName. Conventions: `exception.type`, `exception.message`, `exception.stacktrace`, `code.file.path`, `code.line.number`, `code.function.name`. OTLP/JSON spells ids as hex and 64-bit ints as decimal strings. Its file exporter (JSON lines) is still in development | a record that maps on it without loss (section 6), `trace_id` and `span_id` as hex | its key names in our own lines; an exporter before 0.4 |
 
@@ -54,9 +54,12 @@ log.bind(**values) -> Logger      # the same four methods, and bind
 with log.span(name, **values):    # step 2
 @log.traced                       # step 2
 
-log.configure(level=, levels=, sink=, redact=)
+log.configure(level=, levels=, sink=, redact=, values=)
 with log.to(sink):                with log.capture() as cap:
-log.stderr()  log.Text(stream)  log.Json(stream)  log.File(path)  log.on_error(sink)
+
+# a sink is any function of a record; these make one
+log.stderr()  log.Text(stream)  log.Json(stream)  log.tee((level, sink), ...)  log.pipe(sink, f, ...)
+log.File(path)  log.on_error(sink)                # step 2
 ```
 
 ### 2.1 Signatures
@@ -65,7 +68,7 @@ As mypy and pyright read them (`cpython-compat/snakehead/log.py`; the compiled s
 same in `stdlib/`).
 
 ```python
-from typing import Any, Final, Protocol, TextIO, final
+from typing import Any, Final, Protocol, final
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
@@ -111,28 +114,27 @@ class Record:
     span: str                    # "request>parse"; "" outside any span
     trace_id: str                # 32 hex digits; "" outside any span
     span_id: str                 # 16 hex digits; "" outside any span
+    def with_values(self, **values: object) -> Record: ...   # a copy; these win over the ones it has
 
-class Sink(Protocol):
-    def handle(self, record: Record, /) -> None: ...
+Sink = Callable[[Record], None]
 
 def configure(*, level: int | None = None, levels: dict[str, int] | None = None,
-              sink: Sink | None = None, redact: list[str] | None = None) -> None: ...
+              sink: Sink | None = None, redact: list[str] | None = None,
+              values: dict[str, Any] | None = None) -> None: ...
 def to(sink: Sink, /) -> AbstractContextManager[None]: ...
 def capture() -> AbstractContextManager[Capture]: ...
 
+class SupportsWrite(Protocol):                         # sys.stdout, sys.stderr, an io.StringIO, a class of one's own
+    def write(self, s: str, /) -> object: ...
+
 def stderr() -> Sink: ...                              # what a program has before any configure
-@final
-class Text:
-    def __init__(self, stream: TextIO, /, *, color: bool = False, time: bool = True) -> None: ...
-    def handle(self, record: Record, /) -> None: ...
-@final
-class Json:
-    def __init__(self, stream: TextIO, /) -> None: ...
-    def handle(self, record: Record, /) -> None: ...
+def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink: ...
+def Json(stream: SupportsWrite, /) -> Sink: ...
+def tee(*sinks: tuple[int, Sink]) -> Sink: ...
+def pipe(sink: Sink, /, *fs: Callable[[Record], Record | None]) -> Sink: ...
 @final
 class Capture:
     records: list[Record]
-    def handle(self, record: Record, /) -> None: ...
     def messages(self) -> list[str]: ...
 
 def adopt_logging(level: int = DEBUG, /) -> None: ...  # section 12
@@ -142,15 +144,13 @@ def adopt_logging(level: int = DEBUG, /) -> None: ...  # section 12
 class Span:
     @property
     def name(self) -> str: ...
+    def set(self, **values: object) -> None: ...       # into its closing record
 def span(name: str, level: int = INFO, /, *, parent: Span | None = None,
          **values: object) -> AbstractContextManager[Span]: ...
 def current_span() -> Span | None: ...
 def traced[**P, R](f: Callable[P, R], /) -> Callable[P, R]: ...
 def on_error(sink: Sink, /, *, keep: int = 200, level: int = INFO) -> Sink: ...
-@final
-class File:
-    def __init__(self, path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> None: ...
-    def handle(self, record: Record, /) -> None: ...
+def File(path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> Sink: ...
 ```
 
 ### 2.2 By example
@@ -186,8 +186,25 @@ def test_load() -> None:
 ```
 
 ```python
+records: list[log.Record] = []
+log.configure(sink=records.append)               # any function of a record: a bound method,
+log.configure(sink=lambda r: print(r.msg))       # a lambda, a def
+
+log.configure(sink=log.tee((log.INFO, log.stderr()), (log.ERROR, alert)))
+
+def mask(r: log.Record) -> log.Record | None:
+    if r.msg == "heartbeat":
+        return None                              # dropped
+    return r.with_values(peer="-") if "peer" in r.values else r
+
+log.configure(sink=log.pipe(log.stderr(), mask), values={"service": "shop", "version": 3})
+```
+
+```python
 with log.span("request", id=rid):                # step 2
     parse(body)                                  # records in here carry span="request" and id=
+with log.span("query") as s:
+    s.set(rows=len(rows))                        # known only at the end: in the closing record
 # on leaving: one record "request" with duration_ms=; at ERROR with error= if an exception left
 
 @log.traced                                      # a span per call, named after the function, at DEBUG
@@ -218,6 +235,10 @@ def parse(body: bytes) -> Tree: ...
   a value already happens only when the record is wanted (section 3), and what costs to
   *compute* is put under `if log.enabled(...)`, which reads the same under CPython. Given up:
   one line instead of two, for the rare case.
+- **`Span.set(**values)`** (step 2) adds values to the span's own closing record, for what is
+  known only when the work is done; a key set twice has the last value. The records inside the
+  span do not get them: they were, or will be, written by what the span was opened with. Given
+  up: a span that never changes; `Span` has a lock for it.
 - **A span writes one record, when it ends**, with its duration: the one wide line per unit of
   work. It writes nothing when it starts. A span whose level is off does not exist: no values,
   no clock, and the records inside do not carry it. Given up: seeing that something began
@@ -227,7 +248,8 @@ def parse(body: bytes) -> Tree: ...
   `with log.span(name, key=value):`. Not on a generator or an `async def` until step 3 (a
   compile error; under CPython a `TypeError` when the function is decorated).
 - **Precedence of equal keys**: the call's, then the logger's bound ones, then the spans' from
-  the inside out. The first wins and the others are not written. A key of a record's own
+  the inside out, then those of `configure(values=)`. The first wins and the others are not
+  written. A key of a record's own
   (`time`, `level`, `logger`, `msg`, `file`, `line`, `func`, `thread`, `span`, `trace_id`,
   `span_id`, `duration_ms`) is refused: a compile error, since keys are written at the call, and
   a `ValueError` under CPython and in dynamic code. slog writes the duplicate; a line with two
@@ -248,6 +270,9 @@ so that the two agree.
 | `dict[str, T]`, a dict display with str keys, a `TypedDict` | a `dict[str, Any]` of converted items | `http.method=GET http.status=200` | an object |
 | a `BaseException` | a dict: `type`, `message`, `frames` (a list of `file`, `line`, `func`), `notes` if any, `cause` or `context` (the same shape, at most 8 deep) | `error=OSError: no such file`, and the traceback on the lines below | that object |
 | an `Enum` member | the str `Color.RED` (class and name) | | |
+| a `datetime`, `date` or `time` of `datetime` | the str `x.isoformat()` | `at=2026-12-24T09:57:16+00:00` | a string |
+| a `timedelta` | the float `x.total_seconds()` | `took=1.5` | a number |
+| a `Path`, a `UUID`, a `Decimal` | the str `str(x)` | | |
 | `bytes`, `bytearray`, any other object | the str `repr(x)` | | |
 | `T \| None`, a union, an `Any` | by what it holds when the call runs | | |
 | a `set`, a `frozenset`; a dict whose keys are not strs | refused: a compile error in typed code, `TypeError` under CPython and in dynamic code (`log: a set has no order; pass sorted(s)`) | | |
@@ -262,13 +287,17 @@ so that the two agree.
   raises nothing of its own except the two errors of this section and of 2.3, which are errors
   of the program's text.
 - **No hook like slog's `LogValuer`** and no dataclass as a group. A dataclass with a field
-  `password` would then be written field by field past its own `__repr__`. Given up:
+  `password` would then be written field by field past its own `__repr__`. The few types of the
+  standard library with a text everyone means (the table's dates, `Path`, `UUID`, `Decimal`) are
+  a closed list, not a hook; of them 0.3 has the module `datetime`, and the others come with
+  their modules. Given up:
   `user=user` as a JSON object; write `user={"id": user.id, "name": user.name}`.
 - **Secrets by key.** A value whose key (at any depth) is in the redact list is written as
   `"***"`. The list starts as `password`, `passwd`, `secret`, `authorization`, `cookie`,
   `api_key`, `access_token`, `refresh_token`, `private_key`, compared without case;
   `configure(redact=[...])` replaces it, an empty list turns it off. `token` alone is not in
-  it: a lexer logs tokens. Given up: redaction by type or by pattern in the text, which costs
+  it: a lexer logs tokens. It holds before a record reaches any sink or any function of a
+  `pipe` (section 5). Given up: redaction by type or by pattern in the text, which costs
   on every record and still misses.
 - **Depth and size are not limited.** A list of a million ints is written. Given up: a guard
   against the mistake; a limit that cuts silently is worse than the long line.
@@ -334,7 +363,7 @@ What follows from these, with nothing more to build:
 - **Effects.** A log call in typed code is `noraise` (a sink's error is caught, section 5;
   the errors of sections 2.3 and 3 are compile errors there), so it is accepted in a
   `@noraise` function. In dynamic code it may raise those two errors, as any call there may.
-- **A log call is a call of the program's code.** A sink may be a class of the program, so for
+- **A log call is a call of the program's code.** A sink may be a function of the program, so for
   every analysis `emit` is a call that allocates, runs script code and is a safe point: the
   collector may run there (its values are held in the frame's shadow stack like any call's
   arguments), a field narrowed before the call is checked again after it (SPEC.md 4.3 row 10),
@@ -374,13 +403,36 @@ whole by `configure`.
   program that forbids being turned to DEBUG.
 - **One sink for the process, and a stack per thread.** `configure(sink=...)` sets the first.
   `with log.to(sink):` sends this thread's records to another one for the block, instead of it;
-  `capture()` is `to(Capture())`. Two sinks at once is a sink of four lines that calls both; no
-  `bubble`. A new thread starts with an empty stack. Given up: `capture()` does not see other
-  threads' records; a test that wants them writes `configure(sink=cap)`.
+  `capture()` is `to(records.append)` of a new list. A new thread starts with an empty stack.
+  Given up: `capture()` does not see other threads' records; a test that wants them writes
+  `configure(sink=records.append)`.
+- **A sink is a function of a record**: `Sink = Callable[[Record], None]`, with nothing to
+  derive from and no `handle()`. `records.append` of a `list[Record]`, a lambda, a bound method
+  and a `def` are sinks as they are. The built-in ones are such functions too, so a program's
+  own sink can call one (`err = log.stderr()`, then `err(r)` where it wants). What makes them
+  is spelled as a function also where the name is a noun (`Text`, `Json`, `File`): none is a
+  class one can test for. Given up: a sink with a `close()` or a `flush()`; nothing is buffered.
+- **Several sinks**: `log.tee((level, sink), ...)` gives each record to every sink whose level
+  it reaches, in the order written. The levels are a second sieve: `configure`'s come first, so
+  a `tee` at DEBUG under `level=INFO` sees no DEBUG. A sink that raises does not keep the record
+  from the next. No `bubble`: every sink stands for itself.
+- **Middleware**: `log.pipe(sink, f, ...)` hands a record through each `f` in turn, then to the
+  sink. An `f` gives the record, another one (`r.with_values(...)`, or `dataclasses.replace`),
+  or None, which drops it. Three rules keep a mask a mask:
+  - an `f` that raises: **the record is not written**, never the unmasked one instead, and one
+    line on stderr says so (`snakehead.log: a function of log.pipe() raised ValueError: ...; the
+    record is not written, and later errors of it are not shown`);
+  - the redaction by keys is applied before the first `f`, and again to what comes out of each,
+    so a key `password` that an `f` adds is `"***"`;
+  - an `f` runs only for a record that is wanted: levels are tested first, and no `Record` is
+    made for one that is off.
+- **`configure(values={...})`** puts values on every record of the process (a service's name, a
+  version), converted once, in `configure`. The built-in sinks write them without a `Record`.
 - **`log.stderr()`** writes text when stderr is a terminal and JSON otherwise, unless
-  `SNAKEHEAD_LOG` says which. Colour only on a terminal and not when `NO_COLOR` is set. It
-  writes through the runtime's stderr stream (docs/design/output.md), so a record, a `print`
-  to stderr and a traceback keep their order.
+  `SNAKEHEAD_LOG` says which. Colour only on a terminal and not when `NO_COLOR` is set
+  (section 6). It writes through one function of the runtime, a whole line to stderr
+  (`snakehead::detail::write_error_line`), so a record, a `print` to stderr and a traceback keep
+  their order; the runtime's own stream (docs/design/output.md) takes that function's place.
 - **A record is one write.** `Text` and `Json` build the whole line and call `write()` once;
   `File` and the runtime's stderr make it one `write(2)`. Nothing is kept in a buffer of the
   library's, so there is nothing to flush at the end and nothing lost in a crash. Given up:
@@ -395,7 +447,7 @@ whole by `configure`.
   kept, in order. An uncaught exception and a fatal error write it too, before the report. The
   configured level must let the low records through (`configure(level=log.DEBUG,
   sink=log.on_error(log.stderr()))`): they are then paid for, which is the price of having them.
-- **`File(path)`** (step 2) appends JSON lines (`text=True`: text). `max_bytes` above 0 renames
+- **`File(path)`** (step 2, on the files of 0.3) appends JSON lines (`text=True`: text). `max_bytes` above 0 renames
   `path` to `path.1` (up to `keep`) before the write that would pass it. Not safe for two
   processes on one path, by size only, no compression: `logrotate` does the rest.
 - **The uncaught exception's report stays CPython's traceback** on stderr (SPEC.md 4.8), also
@@ -415,6 +467,14 @@ Text, for a person:
 
 Local time to the millisecond without the date, the level padded to seven, the logger, the
 spans in brackets, the message, then `key=value` in the precedence order of 2.3.
+
+**Colours** (`log.stderr()` on a terminal, `Text(..., color=True)`): the level's name, DEBUG grey
+(`90`), INFO green (`32`), WARNING yellow (`33`), ERROR and above bold red (`1;31`), a level
+between two names as the one below it; the time, the logger with its spans, and each key with its
+`=` dim (`2`); an exception's type red (`31`), its traceback's lines dim. The message and the
+values have the terminal's own colour. Only the 16 basic colours, which every theme maps to
+something readable, and no setting. On Windows the console's VT mode is turned on
+(`ENABLE_VIRTUAL_TERMINAL_PROCESSING`); where that fails there is no colour.
 
 **A record is one line of text, whatever its strs hold.** A message built from input
 (`log.info(f"hello {name}")`) must not start a second line that looks like a record, nor send
@@ -456,17 +516,21 @@ OpenTelemetry's names are for its exporter:
 
 | Part | Where |
 |---|---|
-| The site, the level table and each site's byte, the configuration, `SNAKEHEAD_LOG`, the per-thread stacks, `Value` and its conversions, `emit`, the text and JSON writers, stderr, `File`, the ring of `on_error`, ids | C++: `runtime/include/snakehead/log.hpp`, `runtime/src/log.cpp` |
-| The module `snakehead.log` as a program sees it: the functions and `Logger` (`@cpp`), `Record`, `Sink`, `Text`, `Json`, `Capture`, `configure`, `to`, `capture`, `span`, `traced`, `adopt_logging` | Snakehead: `stdlib/snakehead/log.py`, typed |
+| The site, the level table and each site's byte, `SNAKEHEAD_LOG`, `Value` and its conversions, the redaction, the text and JSON writers, stderr, `File`, the ring of `on_error`, ids | C++: `runtime/include/snakehead/log.hpp`, `runtime/src/log.cpp` |
+| What a program sees, and whatever calls the program's functions: `Logger`, `Record`, `Capture`, `configure`, `to`, `capture`, `tee`, `pipe`, the per-thread stacks of `to`, a sink that raises, `span`, `traced`, `adopt_logging` | Snakehead: `stdlib/_snakehead_log.py`, typed; `from snakehead import log` is read as an import of it, as `heap_info`'s is |
 | `logging` | Snakehead: `stdlib/logging/`, the dynamic tier, as today |
 | The twin | Python: `cpython-compat/snakehead/log.py` |
 
-- **The built-in sinks do not see a `Record`.** `stderr()`, `File` and `on_error` are C++ and
-  write from the values directly into a buffer on the stack. A `Record` object, with its dict,
-  is made only when the sink is a class of the program (or `Text`, `Json`, `Capture`, which are
-  Python because they write to an object of the program's). The C++ calls such a sink's
-  `handle` as a function value (SPEC.md 9.5 S5).
-- `Text` and `Json` given `sys.stderr` are `log.stderr()` with the format fixed.
+- **The built-in sinks do not see a `Record`.** `configure()` and `to()` recognise what
+  `stderr()`, `Text` and `Json` of `sys.stderr` or `sys.stdout`, `File`, and a `tee` of such made,
+  and hand C++ a plan of it; a record then goes from the call's values into a buffer on the
+  stack. A `Record`, with its dict, is made only where a function of the program is to see it: a
+  sink or a middleware of its own, or a stream that is an object of its own. In a `tee` that is
+  decided record by record: one that only built-in sinks want makes none.
+- **`emit` calls no code of the program's.** It writes the record, or gives the converted values
+  back as a dict, and the call goes on to a function of the module in Snakehead, which makes
+  the `Record` and calls the sink. So the collector, the analyses, the VM and an exception see
+  an ordinary call, and the runtime needs no way of its own back into the program.
 
 ## 8. The twin under CPython
 
@@ -483,11 +547,13 @@ two runs share (times, thread and span ids).
   is an int for CPython), `bool` before `int`, an exception before the rest.
 - JSON is written by the twin's own code, not `json.dumps`: key order, floats as `repr()`, the
   three float strings and ints of any length are then the same by construction.
+- A sink is called as what it is; the twin's own are closures. `SupportsWrite` is any object
+  with a `write(str)`.
 - The per-thread stacks are `threading.local`. Not `contextvars`: a free-threaded CPython 3.14
   lets a new thread inherit its starter's context by default (`thread_inherit_context`, from
   memory), and a new thread is to inherit nothing here.
 - `tests/cases/log_*.py` run under both as the corpus does; the programs use `capture()`, or
-  `Text(out, time=False)` and a `Json` whose `time` they cut.
+  `Text(out, time=False)` and a `Json` whose `time` they cut (`out` an object with `write`).
 
 ## 9. Cost
 
@@ -573,7 +639,7 @@ void emit(int level, std::string_view logger, std::string_view msg,
   from a finalizer, a root tracer, the interrupt poll or a signal handler. A debug build stops
   there with the fatal error "a host broke its contract".
 - `emit` lets a host write its own records through the same sinks, so that one file holds both.
-- Under CPython the host's twin is a class with `handle`, given to `configure`.
+- Under CPython the host's twin is a function of a record, given to `configure`.
 - `print`'s `LineSink` stays what it is: text printed is not a record.
 
 ## 12. `logging`
@@ -637,12 +703,14 @@ The mapping, and where it stops:
   span across, the program passes it: `parent = log.current_span()` before, `with
   log.span("work", parent=parent):` in the thread; the new span has the parent's `trace_id` and
   path, and its values.
-- **A `Logger`** and a `Span` are not changed after they are made; their values are converted
-  already. They are shared as any object of the shared heap is.
+- **A `Logger`** is not changed after it is made; its values are converted already. A `Span`
+  changes by `set` alone, under a lock of its own. Both are shared as any object of the shared
+  heap is.
 - **Sinks.** stderr has the stream's lock; `File` has an `os::mutex` of its own around the
   rotation test and the write; `on_error`'s ring has one. No lock is held across two of them.
-  A sink of the program's is called with none held and from any thread: `Capture` takes a
-  `threading.Lock`, and a program's own sink must. Records of one thread keep their order;
+  A sink of the program's is called with none held and from any thread. `records.append` is
+  atomic (SPEC.md 5.3 T7), so `Capture` needs no lock; a sink of several steps takes a
+  `threading.Lock`. Records of one thread keep their order;
   between threads the order is that of the writes.
 - **Jobs** (private heaps): a job has the process's configuration and the C++ sinks. A sink
   of the program's is an object of another heap: a job's records go to the C++ sinks only, and
@@ -657,11 +725,12 @@ The mapping, and where it stops:
 |---|---|
 | Lazy values (a lambda) | 2.3: the conversion is late already; `if log.enabled(...)` says the rest plainly |
 | Messages with placeholders | 2.3: the message and the values are apart; that is the library |
-| Logger trees, handlers on loggers, `propagate`, filters | 5: levels by prefix and one sink say the same in two settings. `logging` has them for programs that are written to them |
+| Logger trees, handlers on loggers, `propagate`, filters | 5: levels by prefix and one sink, or a `tee`, say the same. `logging` has them for programs that are written to them |
+| A filter by a span's values (`request{id=17}=debug`) | It would make whether a site is on a question for every record, where it is one byte today; a function in a `pipe` can look at `r.values` |
 | Sampling and rate limits | A sink of twenty lines for the program that needs one; no default would be right, and a default that drops records is a silent one |
-| Record processors, `ReplaceAttr`, custom formats, colour markup | Each is a second way to shape a line. A program that wants its own line writes a sink |
-| `LogValuer`, dataclasses as groups, redaction by type | 3: a record holds data, and an object shows itself through `__repr__` only |
-| Arguments recorded by `@log.traced`, a span's "started" record, values added to a span later | 2.3 |
+| Custom formats, colours of one's own, colour markup | Each is a second way to shape a line. A program that wants its own line writes a sink, which is one function |
+| A `LogValuer` per type, dataclasses as groups, redaction by type | 3: a record holds data, and an object shows itself through `__repr__` only; the standard library's few are a closed list |
+| Arguments recorded by `@log.traced`, a span's "started" record | 2.3 |
 | `TRACE`, `critical()`, `exception()` | 2.3; `error("...", error=e)` is `exception` with the exception named |
 | A pluggable clock, time zones, date formats | 6 |
 | Buffers and a flush | 5: a record is one write. The background writer (step 3) is where a buffer and its policy belong |
@@ -679,27 +748,30 @@ Each is useful alone and is tested against CPython on the same source.
 
 - The compiler: C1, C2, C3; the reserved and repeated keys; the set and dict-key errors.
   `tests/rejects/log_*.py` for each compile error, `tests/golden` for a call's C++.
-- The runtime: `log.hpp`, `log.cpp`; `stderr()` over today's stream.
-- `stdlib/snakehead/log.py` and the twin: the functions, `Logger`, `Record`, `Sink`, `Text`,
-  `Json`, `Capture`, `configure`, `to`, `capture`, `enabled`.
+- The runtime: `log.hpp`, `log.cpp`; `stderr()` with one write of a whole line, through one
+  function that the runtime's own stream will take over.
+- `stdlib/_snakehead_log.py` and the twin: the functions, `Logger`, `Record`, `Sink`, `Text`,
+  `Json`, `tee`, `pipe`, `Capture`, `configure`, `to`, `capture`, `enabled`.
 - `tests/cases/log_values.py` (every row of section 3, text and JSON; a list and an exception
   that hold themselves; ints of 30 and of 5,000 digits; a lone surrogate), `log_inject.py`
   (newlines, escape sequences and U+2028 in a message, a logger's name and a value: one line
   each), `log_main_name.py` (the main module's name, as a file and as a package), `log_bind.py`
   (with a `Logger` of a name whose level is lower than the module's),
-  `log_levels.py` (prefixes, `configure`), `log_sinks.py` (a program's sink, a sink that
-  raises, one that logs), `threads_log.py` (lines whole, a new thread's empty stack);
+  `log_levels.py` (prefixes, `configure`), `log_sinks.py` (a list's `append`, a lambda, a bound
+  method, a def; a built-in sink called by the program's; `tee`; a sink that raises, one that
+  logs), `log_pipe.py` (a record changed, dropped, one whose function raises, a secret added),
+  `log_colors.py`, `threads_log.py` (lines whole, a new thread's empty stack);
   `tests/log_env_test.py` runs a built program and CPython under several `SNAKEHEAD_LOG`
   values, with and without a terminal; `tests/cpython-compat` unit tests for the twin;
   `tests/hosts/log` for section 11; the VM runs the same cases.
-- `logging` on the site: `logging_lineno.py` becomes a case that prints the line, and
+- `logging` on the site, once its first port is in 0.3: `logging_lineno.py` becomes a case that prints the line, and
   `std_logging.py` grows the fields of section 12; `log_adopt.py` uses both libraries and
   compares one JSON output.
 - `bench/log/`: section 9's figures, stored.
 
 **Step 2 (later in 0.3).** Spans, `traced`, `on_error`, files.
 
-- `span`, `current_span`, `parent=`, ids; `@log.traced` (waits on decorators of another
+- `span`, `Span.set`, `current_span`, `parent=`, ids; `@log.traced` (waits on decorators of another
   module); `on_error` with the uncaught exception's and the fatal error's flush; `File` with
   rotation, and `logging.FileHandler` on it (waits on the files of 0.3).
 - `tests/cases/log_span.py` (nesting, precedence, an exception leaving, a span that is off),
@@ -719,6 +791,6 @@ Each is useful alone and is tested against CPython on the same source.
 
 ## 16. Questions
 
-None that block step 1. One decision departs from the outline and is the owner's to reverse:
-section 12's, that `logging` writes CPython's bytes and joins the structured output only after
-`log.adopt_logging()`.
+None is open. `logging` keeps CPython's bytes and joins by `log.adopt_logging()` (section 12);
+sinks are functions, with `tee`, `pipe` and `configure(values=)` beside them (section 5); the
+colours are fixed (section 6).
