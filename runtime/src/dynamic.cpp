@@ -48,9 +48,12 @@ double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value()
 str str_of(const Any& a) { return str::of_object(static_cast<StrObject*>(a.object())); }
 Any of_str(const str& s) { return box(s); }
 
+// (the message is taken over and let go of before the fault, whose longjmp skips its destructor)
 [[noreturn]] void type_error(std::string message)
 {
-    fault_built(FaultKind::TypeError, [&] { return message; });
+    fault_stage(message.data(), message.size());
+    std::string().swap(message);
+    fault_staged(FaultKind::TypeError);
 }
 
 std::string quoted(const Any& a) { return std::string("'") + type_name(a) + "'"; }
@@ -710,25 +713,25 @@ constexpr MethodIndex index_methods()
 static_assert(method_count < 255);
 constexpr MethodIndex method_index = index_methods();
 
-[[noreturn]] void method_args_error(const MethodArgs& m, std::string_view type, std::string_view name, std::size_t npos, std::size_t nkw)
+std::string method_args_text(const MethodArgs& m, std::string_view type, std::string_view name, std::size_t npos, std::size_t nkw)
 {
     const std::string shown = std::string(type) + "." + std::string(name) + "()";
     if (nkw != 0 && m.takes != Takes::Keywords)
-        type_error(shown + " takes no keyword arguments");
+        return shown + " takes no keyword arguments";
     const std::string given = " (" + std::to_string(npos) + " given)";
     if (m.takes == Takes::None)
-        type_error(shown + " takes no arguments" + given);
+        return shown + " takes no arguments" + given;
     if (m.takes == Takes::One)
-        type_error(shown + " takes exactly one argument" + given);
+        return shown + " takes exactly one argument" + given;
     if (m.takes == Takes::Positional) {
         const std::size_t bound = npos < m.lo ? m.lo : m.hi;
-        type_error(std::string(name) + " expected " + (m.lo == m.hi ? "" : npos < m.lo ? "at least " : "at most ") + std::to_string(bound)
-                   + " argument" + (bound == 1 ? "" : "s") + ", got " + std::to_string(npos));
+        return std::string(name) + " expected " + (m.lo == m.hi ? "" : npos < m.lo ? "at least " : "at most ") + std::to_string(bound)
+                   + " argument" + (bound == 1 ? "" : "s") + ", got " + std::to_string(npos);
     }
     if (npos < m.lo)
-        type_error(std::string(name) + "() takes at least " + std::to_string(m.lo) + " positional arguments" + given);
-    type_error(std::string(name) + "() takes at most " + std::to_string(m.hi) + " argument" + (m.hi == 1 ? "" : "s")
-               + " (" + std::to_string(npos + nkw) + " given)");
+        return std::string(name) + "() takes at least " + std::to_string(m.lo) + " positional arguments" + given;
+    return std::string(name) + "() takes at most " + std::to_string(m.hi) + " argument" + (m.hi == 1 ? "" : "s")
+               + " (" + std::to_string(npos + nkw) + " given)";
 }
 }  // namespace
 
@@ -745,7 +748,7 @@ bool check_method_args(const Any& self, std::string_view name, std::size_t npos,
             continue;
         const bool right = m.takes == Takes::Keywords ? npos >= m.lo && npos + nkw <= m.hi : nkw == 0 && npos >= m.lo && npos <= m.hi;
         if (!right) [[unlikely]]
-            method_args_error(m, type, name, npos, nkw);
+            type_error(method_args_text(m, type, name, npos, nkw));
         return true;
     }
     return false;

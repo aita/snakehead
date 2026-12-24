@@ -14,9 +14,10 @@ using DOp = snakehead::dyn::Op;
 
 // raise E(text), leaving by a jump (to the dispatch loop's handler search), as a fault does
 template <class E>
-[[noreturn]] void throw_text(const std::string& text)
+[[noreturn]] void throw_text(std::string text)
 {
     raise_text<E>(text.c_str(), text.size());
+    std::string().swap(text);   // (the jump skips its destructor)
     snakehead::raise_onward();
 }
 
