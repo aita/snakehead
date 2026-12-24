@@ -165,6 +165,7 @@ python tests/mcu_build_test.py                      # a program built for the GB
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
+python tests/no_stdio_test.py                       # the runtime and the generated C++ use neither <cstdio> nor <iostream>
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
                                                     # swapped, replaced): what CPython's parser rejects is rejected, and
                                                     # what both accept gives the same tree; also a list of known invalid cases

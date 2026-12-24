@@ -42,7 +42,7 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 
 The last column was read in the C sources of CPython 3.14.0 (`Modules/_io/bufferedio.c`, `textio.c`, `create_stdio` and `flush_std_files` in `Python/pylifecycle.c`) and in PyPy 7.3.20's `pypy/module/_io/interp_bufferedio.py`, and tried with CPython. No code comes from either.
 PyPy's buffer follows CPython's rule for rule: the lock, a short write, a signal, `EAGAIN`. What it does otherwise is no model here: at the end it flushes every open file and drops their errors, and a text as large as the buffer is copied, where CPython writes it directly.
-CPython's own buffer is as large as the one chosen below, 128 KB since 3.14. Before it, its text layer collects 8 KB; there is no such layer here. At the end CPython waits one second for a buffer's lock and
+CPython's own buffer is as large as the one chosen below, 128 KB in 3.14. Before it, its text layer collects 8 KB; there is no such layer here. At the end CPython waits one second for a buffer's lock and
 then aborts, for a daemon thread that has it; there are no daemon threads here.
 
 **The buffer's size**, a release build by clang 18 on Linux, the least time in ms (lines: 1,000,000 of `print("line", i)`, 25 runs; text: 600 MB in lines of 200 characters, 8 runs). The times of one row vary by a fifth, those of the pipe more:
@@ -143,9 +143,10 @@ The core's functions are never inlined: put into each message's place by the lin
 ## Steps
 
 1. The stream under `print()` and what `sys.stdout.buffer` writes to. *Built.*
-2. Reports and fatal errors on it: *built.* Traces, the measurements' tables (`SNAKEHEAD_PAUSE_REPORT`, the JIT's), and what `report.cpp` reads with `FILE`: not yet.
+2. Reports, fatal errors and the pauses' table (`SNAKEHEAD_PAUSE_REPORT`) on it; the host trace, and what `report.cpp` reads of a source map and a symboliser, by descriptor (`runtime/src/files.hpp`). *Built.*
 3. No `snprintf`. *Built.*
 4. A test that `runtime/src`, `runtime/include` and the generated C++ have no `<cstdio>`, `<iostream>`, `<sstream>`, `<fstream>`, `printf` or `FILE` outside a list of exceptions, which is meant to be empty but for the header for hosts.
+   *Built*: `tests/no_stdio_test.py`. On the list still: the mini collector's reports, the JIT's figures, and `shvm`'s own reads (the REPL's standard input, the image's file).
 
 **Measured before and after each**: 1,000,000 short lines to a file and to a pipe, the start of a program, and the size of one that prints a line: dynamic, static, and for a board. A step that is slower says so and why.
 

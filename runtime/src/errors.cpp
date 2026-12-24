@@ -23,7 +23,6 @@
 #include <climits>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>

@@ -6,11 +6,12 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/snakehead.hpp"
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <unordered_map>
 #endif
+
+#include "files.hpp"
 
 namespace snakehead::host_trace {
 
@@ -18,7 +19,7 @@ namespace {
 
 struct State {
     bool checked = false;
-    std::FILE* file = nullptr;
+    int file = -1;   // its descriptor
     // host code runs until script code is called (a host's own main or runner, or run_main's
     // call of the program's entry: its B event)
     bool in_host = true;
@@ -49,17 +50,15 @@ bool active()
             path = env;
             std::free(env);
         }
-        if (!path.empty() && fopen_s(&s.file, path.c_str(), "wb") != 0)
-            s.file = nullptr;
 #else
         const char* env = std::getenv("SNAKEHEAD_HOST_TRACE");
         if (env != nullptr)
             path = env;
-        if (!path.empty())
-            s.file = std::fopen(path.c_str(), "wb");
 #endif
+        if (!path.empty())
+            s.file = detail::open_file(path.c_str(), true);
     }
-    return s.file != nullptr;
+    return s.file >= 0;
 }
 
 void event(const std::string& line)
@@ -67,9 +66,7 @@ void event(const std::string& line)
     if (!active())
         return;
     State& s = state();
-    std::fputs(line.c_str(), s.file);
-    std::fputc('\n', s.file);
-    std::fflush(s.file);   // a fatal error ends the process with _Exit
+    detail::write_whole(s.file, line + "\n");   // (at once: a fatal error ends the process with _Exit)
     s.safepoints = 0;
 }
 

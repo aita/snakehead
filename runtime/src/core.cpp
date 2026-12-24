@@ -24,7 +24,6 @@
 #include <cmath>
 #include <cstdint>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -392,16 +391,23 @@ void report_pauses()
 {
     static constexpr const char* names[] = {"safe point", "region step", "marking", "helping", "sweeping", "stopped",
                                             "first stop", "last stop", "full stop", "stop, held", "change"};
-    std::fprintf(stderr, "%-12s %9s | %-39s | %s\n", "ms", "times", "clock: p50, p99, p99.9, longest", "the thread's CPU: the same");
+    // (a word in a column so wide, to its left or its right end)
+    const auto left = [](std::string t, std::size_t width) { return t.size() < width ? t + std::string(width - t.size(), ' ') : t; };
+    const auto right = [](std::string t, std::size_t width) { return t.size() < width ? std::string(width - t.size(), ' ') + t : t; };
+    std::string out = left("ms", 12) + ' ' + right("times", 9) + " | " + left("clock: p50, p99, p99.9, longest", 39)
+        + " | the thread's CPU: the same\n";
     for (int i = 0; i < static_cast<int>(Pause::count); ++i) {
         const Times &w = wall_times[i], &c = cpu_times[i];
         if (w.count() == 0)
             continue;
-        std::fprintf(stderr, "%-12s %9llu |", names[i], static_cast<unsigned long long>(w.count()));
-        for (const Times* t : {&w, &c})
-            std::fprintf(stderr, " %9.4f %9.4f %9.4f %9.4f%s", t->ms(0.5), t->ms(0.99), t->ms(0.999),
-                         static_cast<double>(t->longest.load()) / 1e6, t == &w ? " |" : "\n");
+        out += left(names[i], 12) + ' ' + right(std::to_string(w.count()), 9) + " |";
+        for (const Times* t : {&w, &c}) {
+            for (const double ms : {t->ms(0.5), t->ms(0.99), t->ms(0.999), static_cast<double>(t->longest.load()) / 1e6})
+                out += ' ' + right(fixed(ms, 4), 9);
+            out += t == &w ? " |" : "\n";
+        }
     }
+    write_report(out);
 }
 }  // namespace detail
 #endif

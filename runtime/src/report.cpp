@@ -17,7 +17,6 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -48,6 +47,9 @@
 #endif
 
 #include "fault_state.hpp"
+#if defined(__linux__) || !defined(SNAKEHEAD_MCU)
+#include "files.hpp"
+#endif
 #include "pauses.hpp"
 
 #if defined(_WIN32)
@@ -433,15 +435,11 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
                     "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
                     "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='", info.dli_fname, "' 0x", at, "; done; "
                     "exec addr2line -i -e '", info.dli_fname, "' 0x", at);
-    std::FILE* pipe = popen(command, "r");
-    if (pipe == nullptr)
-        return false;
+    const std::string answer = detail::output_of(command);
+    std::string_view rows = answer;
     bool found = false;
-    char row[4096];
-    while (!found && std::fgets(row, sizeof row, pipe) != nullptr) {
-        std::string text(row);
-        while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
-            text.pop_back();
+    std::string text;
+    while (!found && detail::next_line(rows, text)) {
         if (text.empty() || text[0] != '/' || text.find("include/snakehead/") != std::string::npos)
             continue;   // a function name, or a frame in the runtime
         // "path:line:column" (llvm-symbolizer) or "path:line" (addr2line)
@@ -455,7 +453,6 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
         line_number = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
         found = line_number != 0 && (accept == nullptr || accept(file, line_number));
     }
-    pclose(pipe);
     return found;
 #else
     (void)file, (void)line_number, (void)accept;
@@ -521,21 +518,11 @@ std::string source_map_text()
     const auto dot = path.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
         path.erase(dot);
-    std::FILE* f = nullptr;
-    const std::string name = path + ".snkmap";
-#if defined(_MSC_VER)
-    if (fopen_s(&f, name.c_str(), "rb") != 0)
-        f = nullptr;
-#else
-    f = std::fopen(name.c_str(), "rb");
-#endif
-    if (f == nullptr)
+    const int fd = detail::open_file((path + ".snkmap").c_str(), false);
+    if (fd < 0)
         return {};
-    std::string out;
-    char buf[4096];
-    for (std::size_t got; (got = std::fread(buf, 1, sizeof buf, f)) > 0;)
-        out.append(buf, got);
-    std::fclose(f);
+    std::string out = detail::read_rest(fd);
+    detail::close_file(fd);
     return out;
 #endif
 }
@@ -1117,16 +1104,12 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 llvm-symbolizer-18; do "
             "command -v $s >/dev/null && exec $s --obj='" + object + "' --functions=none --addresses" + list +
             "; done; exec addr2line -a -i -e '" + object + "'" + list;
-        std::FILE* pipe = popen(command.c_str(), "r");
-        if (pipe == nullptr)
-            continue;
+        const std::string answer = detail::output_of(command.c_str());
+        std::string_view rows = answer;
         std::size_t k = 0;
         bool started = false;
-        char row[4096];
-        while (std::fgets(row, sizeof row, pipe) != nullptr) {
-            std::string text(row);
-            while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
-                text.pop_back();
+        std::string text;
+        while (detail::next_line(rows, text)) {
             if (text.empty())
                 continue;
             if (text.rfind("0x", 0) == 0) {   // the next address
@@ -1152,7 +1135,6 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             if (line != 0)
                 out[addresses[k].first].push_back({text.substr(0, colon), line});
         }
-        pclose(pipe);
     }
 #elif defined(__EMSCRIPTEN__)
     // one llvm-symbolizer run for all the offsets (walk_stack's), read as on Linux; no step back
