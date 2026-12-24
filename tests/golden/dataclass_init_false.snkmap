@@ -9,36 +9,33 @@ g 21
 g 27
 g 33
 39 11 def __init__(self, celsius: float) -> None:
-44 12 self.celsius = celsius
-f 40 45 11 __init__
-48 14 def fahrenheit(self) -> float:
-53 15 return self.celsius * 9.0 / 5.0 + 32.0
-f 49 54 14 fahrenheit
+41 12 self.celsius = celsius
+45 14 def fahrenheit(self) -> float:
+47 15 return self.celsius * 9.0 / 5.0 + 32.0
+g 62
 g 68
 g 74
-g 80
-86 23 def __init__(self, high: int) -> None:
-91 24 if high < 0:
-93 25 raise ValueError("negative")
-96 26 self.low = 0
-97 27 self.high = high
-f 87 98 23 __init__
-101 29 def size(self) -> int:
-106 30 return self.high - self.low
-f 102 107 29 size
-123 33 def main() -> None:
-146 34 t = Temp(100.0)
-151 35 print(t, t.fahrenheit())
-158 36 print(t == Temp(100.0), t == Temp(0.0))
-174 37 r = Range(5)
-179 38 print(r, r.size())
-186 39 try:
-189 40 Range(-1)
-l 187 192
-195 42 print("caught", e)
-l 193 198
-199 39 try:
-200 44 x = Range(3)
-204 45 y = Range(3)
-209 46 print(x, y, x == y, x == r)
-f 124 224 33 main
+80 23 def __init__(self, high: int) -> None:
+85 24 if high < 0:
+87 25 raise ValueError("negative")
+90 26 self.low = 0
+91 27 self.high = high
+f 81 92 23 __init__
+95 29 def size(self) -> int:
+97 30 return self.high - self.low
+114 33 def main() -> None:
+136 34 t = Temp(100.0)
+140 35 print(t, t.fahrenheit())
+145 36 print(t == Temp(100.0), t == Temp(0.0))
+149 37 r = Range(5)
+154 38 print(r, r.size())
+160 39 try:
+163 40 Range(-1)
+l 161 166
+169 42 print("caught", e)
+l 167 172
+173 39 try:
+174 44 x = Range(3)
+178 45 y = Range(3)
+183 46 print(x, y, x == y, x == r)
+f 115 198 33 main

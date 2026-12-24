@@ -3,9 +3,9 @@ module threads_or_operand (threads_or_operand.py)
 imports threading
 class H: heap
   field s: str | None
-  def __init__() -> None: may raise RecursionError; noalloc
+  def __init__() -> None: noalloc
 def flip(h: H) -> None: may raise KeyboardInterrupt, RecursionError; noalloc
-def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
-def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
+def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface d051bdbd741b8c11cb3c4c5945388124

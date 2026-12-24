@@ -108,9 +108,6 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
 // L23: def clear() -> None:
 SNK_SMALL void clear()
 {
-    static constexpr snakehead::Function fn_{"clear", "global_narrowed_others.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(nullptr);
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(nullptr);
     ::snk::global_narrowed_others::ty = snakehead::stored_global<const snakehead::Descriptor*>(nullptr);
@@ -188,7 +185,6 @@ snakehead::str go(snakehead::Int k)
         SNK_CHECK(46);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_others::clear();
-        SNK_CHECK(47);
         if (k == 0) {
             // L49: return str(next(it))
             SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_others::it, nullptr, "Iterator[int]"),

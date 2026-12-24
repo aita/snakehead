@@ -349,8 +349,17 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
   - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
     int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
-  - Not yet: `in` through `__iter__` or `__getitem__`, slices, an in-place
-    operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+  - **Slices**: `o[a:b:c]`, `o[a:b] = v` and `del o[a:b]` give the method a `slice` where its parameter takes one
+    (`slice`, `int | slice`, an overload). `slice` is a class of `stdlib/snakehead_slice.py`, which a module that
+    names it imports (`Syntax.Implicit_import`): its bounds are ints or None, with `start`, `stop`, `step`,
+    `indices()`, `repr` and `==`. `xs[k]`, `xs[k] = ys` and `del xs[k]` of one, `xs` a list, a str, a `tuple[T, ...]`,
+    a bytes or a bytearray (`Check.sliced_by`; `tests/cases/slice_objects.py`).
+  - Not yet: `in` through `__iter__` or `__getitem__`, an in-place
+    operator returning NotImplemented, `__missing__`, and calling one by name (`o.__len__()`).
+  - **`__call__`**: `o(...)` is a call of the method, with its defaults and keywords, and so is
+    `o.__call__(...)`. Where a `Callable` is wanted (a parameter, an annotated name, `key=`, `map()`) the
+    object is its bound `__call__`, or the lambda calling it where the method takes more parameters than
+    the `Callable` (`Check.callable_wanted`; `tests/cases/callable_objects.py`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
@@ -411,6 +420,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic module (in the VM; in C++ such a read stops as not run yet).
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
+- **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
+  name. It changes no layout: what CPython refuses is refused when compiling (`Decl.declare_slots`,
+  `check_slots`): a name that is no identifier or that the body binds too, an attribute that no class of a
+  chain without a `__dict__` names, `vars()`. `__dict__` and `__weakref__` among them are refused; the `__slots__` of
+  dynamic code's classes is a class attribute like others there, not checked yet.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
   `class_level_final.py`, `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
   - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so
@@ -488,6 +502,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `__format__` of its own, which the runtime does not call (`Effects.runtime_text`, checked
   over the whole program).
 - Tuples print as CPython prints them (`(1, 'a')`, `(7,)`), and so do frozen value dataclasses.
+
+## Classes defined inside classes
+
+`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
+dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
+
+- **How.** The inner class becomes a class of the module, right before the outer one, by its qualified name `A.B`, which no
+  name of a program can be. `__name__` is `B` and `__qualname__` is `A.B`; each text has the one CPython puts in it.
+- **Its names.** `A.B` anywhere, in hints, bases, `isinstance`, patterns and `except` too; `m.A.B` of a module;
+  `D.B` where `D` derives from `A` (`Front.inner_class`); the bare `B` in the body of `A` itself, its methods' hints,
+  decorators and defaults included, and not inside a method, where CPython does not find it either.
+- **`self.B` and `cls.B`** in a method of `A` or of a class deriving from it are the class the text names. In CPython the object's class
+  decides, so where a subclass has a `B` of its own they are a compile error in typed code (`Front.inner_overridden`). In dynamic
+  code `B` is a class attribute as well (`Dynamic.class_attrs`): `self.B`, `k.B` of any `k`, `getattr` and
+  `hasattr` read it from the object, a subclass's own included. A typed module's inner class is not read this way
+  from dynamic code: `k.B` is an AttributeError there and `hasattr(k, "B")` False.
+- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict, a Protocol or a generic
+  class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
+  the method's own; one name for the class and something else in the body; a class inside a function.
 
 ## Runtime type information
 
@@ -572,7 +606,7 @@ snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&
 None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
 `&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
 a literal); `type(x).__name__` of a union asks which member it holds (`Check.union_type_name`,
-`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
+`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (`A.B` of a class defined inside another) and `__module__`
 (`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
 'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
 `repr()` and f-strings, may be held in a local, and compares with `is`, `==` (the same: no
@@ -655,7 +689,7 @@ test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is
 **Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
 `Any`); `isinstance` of a union with a subclass of a
 member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
-as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
+as a parameter or a field); `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values
 that are not objects.
 

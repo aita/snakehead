@@ -35,26 +35,24 @@ f 127 173 29 __init__
 182 35 return "retry " + str(self.n)
 f 177 191 34 describe
 208 39 def __init__(self) -> None:
-213 40 self.n = 7
-f 209 214 39 __init__
-230 44 def __init__(self) -> None:
-235 45 self.extra = 1
-f 231 236 44 __init__
-253 48 def show(b: Base) -> str:
-259 49 return b.label + " / " + str(b.n)
-f 254 274 48 show
-277 52 def main() -> None:
-297 53 m = Maybe(3, True)
-302 54 print(show(m), m.ready)
-309 55 print(Maybe(4, False).ready)
-316 56 r = Retry(3)
-321 57 print(show(r), r.tries)
-328 58 print(show(Base(5)))
-338 59 b = Bare()
-343 60 print(b.n)
-347 61 b.label = "set later"
-350 62 print(show(b))
-356 63 nv = Never()
-360 64 print(nv.extra)
-364 65 print(nv.n)
-f 278 369 52 main
+210 40 self.n = 7
+227 44 def __init__(self) -> None:
+229 45 self.extra = 1
+247 48 def show(b: Base) -> str:
+253 49 return b.label + " / " + str(b.n)
+f 248 268 48 show
+271 52 def main() -> None:
+291 53 m = Maybe(3, True)
+296 54 print(show(m), m.ready)
+303 55 print(Maybe(4, False).ready)
+310 56 r = Retry(3)
+315 57 print(show(r), r.tries)
+322 58 print(show(Base(5)))
+332 59 b = Bare()
+336 60 print(b.n)
+340 61 b.label = "set later"
+343 62 print(show(b))
+349 63 nv = Never()
+352 64 print(nv.extra)
+356 65 print(nv.n)
+f 272 361 52 main

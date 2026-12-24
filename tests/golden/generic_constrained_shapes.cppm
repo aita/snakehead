@@ -54,9 +54,6 @@ struct Holder : snakehead::Object {
 // L21: def __init__(self, a: A) -> None:
 template <class A> void Holder<A>::init_(A a)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->a = snakehead::stored<A>(this, a);
 }
 
@@ -119,16 +116,10 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::object_offset_of<Box<T>>};
 template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 template <class A> inline double Holder<A>::snk_h_twice_mono(double x)
 {
-    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pair_mono(snakehead::Int x,
@@ -238,7 +229,7 @@ struct doubles<snakehead::Int, U> final : snakehead::Generator<snakehead::Int, s
     using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Int x_1;
-    U y{};
+    U y = snakehead::unset<U>();
 
     doubles(snakehead::Int x_1, U y);
 
@@ -358,7 +349,7 @@ struct doubles<double, U> final : snakehead::Generator<double, snakehead::NoneTy
     using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::returned;
     double x_2;
-    U y{};
+    U y = snakehead::unset<U>();
 
     doubles(double x_2, U y);
 

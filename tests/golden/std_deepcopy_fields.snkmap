@@ -201,22 +201,21 @@ g 40
 107 43 self.d: dict[str, Any] = {"p": 1}
 f 61 111 25 __init__
 143 15 def hello() -> int:
-148 16 return 5
-f 144 149 15 hello
-152 46 def main() -> None:
-162 47 r = Tree("r")
-166 48 k = Tree("k", r)
-170 49 r.kids.append(k)
-171 50 k.o = 4
-175 51 s = copy.deepcopy(r)
-186 52 k.name = "changed"
-188 53 r.ps[0].x = 9
-191 54 r.tp[0].x = 8
-194 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-240 56 s2 = copy.copy(r)
-252 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 153 268 46 main
-271 3 import copy
-277 60 main()
-f 272 280 1 <module>
-283 3 import copy
+145 16 return 5
+149 46 def main() -> None:
+159 47 r = Tree("r")
+163 48 k = Tree("k", r)
+167 49 r.kids.append(k)
+168 50 k.o = 4
+172 51 s = copy.deepcopy(r)
+183 52 k.name = "changed"
+185 53 r.ps[0].x = 9
+188 54 r.tp[0].x = 8
+191 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+236 56 s2 = copy.copy(r)
+248 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 150 264 46 main
+267 3 import copy
+273 60 main()
+f 268 276 1 <module>
+279 3 import copy

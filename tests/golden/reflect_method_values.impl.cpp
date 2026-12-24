@@ -16,18 +16,12 @@ namespace snk::reflect_method_values {
 // L5: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_method_values.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 0;
 }
 
 // L8: def bump(self, k: int) -> int:
 SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"bump", "reflect_method_values.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     n += k;
     return n;
 }
@@ -35,9 +29,6 @@ SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
 // L12: def name(self) -> str:
 SNK_SMALL snakehead::str Counter::name()
 {
-    static constexpr snakehead::Function fn_{"name", "reflect_method_values.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "counter";
 }
 
@@ -97,12 +88,9 @@ void run(Counter* c, snakehead::list<snakehead::str> ops)
         snakehead::fn<snakehead::Int(snakehead::Int)> f = snk_h_rmeth_value_18_12;
         snakehead::shadow::root<6>(snk_roots_, f);
         snakehead::shadow::unroot<3>(snk_roots_);
-        // L19: print(op, f(2))
-        snakehead::Int result_1 = f(snakehead::Int(2));
-        snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(19);
-        snakehead::print(op, result_1);
+        snakehead::print(op, f(snakehead::Int(2)));
         snakehead::shadow::root<2>(snk_roots_, op);
+        snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(19);
     }
 }
@@ -114,9 +102,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Counter* c = snakehead::init(snakehead::make<Counter>());
-    SNK_CHECK(23);
     SNK_ROOTS(depth_.context(), Counter*, snakehead::fn<snakehead::str()>, Counter*, snakehead::str,
-              snakehead::fn<snakehead::str()>, snakehead::str);
+              snakehead::fn<snakehead::str()>);
     snakehead::shadow::root<0>(snk_roots_, c);
     ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"bump", "bump"});
     SNK_CHECK(24);
@@ -165,19 +152,12 @@ void main()
     snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>> handlers = snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>{{"n",
                                                                                                                                                   snk_h_rmeth_value_29_54}};
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(29);
     // L30: print(handlers["n"]())
     snakehead::fn<snakehead::str()> item_1{};
     SNK_REQUIRE(handlers.item("n", item_1), 30);
     snakehead::shadow::root<4>(snk_roots_, item_1);
-    snakehead::str result_1 = item_1();
-    snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::print(item_1());
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_1);
-    snakehead::shadow::root<5>(snk_roots_, result_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }

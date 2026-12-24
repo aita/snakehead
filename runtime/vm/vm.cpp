@@ -64,21 +64,8 @@ import snakehead;
 #endif
 
 #include "vm_host.hpp"
-// the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
-[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
-// the standard library's functions of the system ("sys:" and the name), where shvm is built with
-// them (runtime/vm/system.py): not on a microcontroller
-[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
-// the host exception classes the program uses (the glue's), if any
-[[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
-// the program's image linked into an executable whose host drives it (build(main=...): the glue
-// defines it), if any: null without one
-[[gnu::weak]] const std::uint8_t* snakehead_vm_program(std::size_t* size);
-// the bytes left on the C stack where it is called (runtime/mcu/freertos: the program task's),
-// if the platform says: null on a desktop, whose thread's stack outlasts the VM's frames
-extern "C" [[gnu::weak]] std::size_t snakehead_stack_left(void);
 
 #if !defined(SNAKEHEAD_GC_MINI)
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
@@ -776,6 +763,18 @@ struct VClass {
     const VClass* base_vc = nullptr;   // its base, where that is a script class
 };
 
+// Its __name__: B of a class A.B, defined inside another
+std::string short_name(const VClass* c) { return c->name.substr(c->name.rfind('.') + 1); }
+// Where its link's module ends: the "." before its name, which has one for each class around it
+std::size_t module_end(const VClass* c)
+{
+    std::size_t at = c->link.rfind('.');
+    for (const char ch : c->name)
+        if (ch == '.' && at != std::string::npos && at > 0)
+            at = c->link.rfind('.', at - 1);
+    return at;
+}
+
 // What a classref names: a script class, or a built-in exception class.
 struct ClassRef {
     VClass* vc = nullptr;
@@ -944,7 +943,7 @@ void trace_register(Tracer& t, const Word& w, const Image* im, std::uint32_t ty)
         const bool big = SNAKEHEAD_BIGINT && tag == T_INT && (w.u & 3) == 1;
         if ((ref && !snakehead::gc::mini::is_reference(w.p))
             || (big && !snakehead::gc::mini::is_reference(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(w.u - 1))))) {   // (inside a collection: no unwinding)
-            std::fputs("fatal: a register of the VM holds a value of another type than its variable's\n", stderr);
+            snakehead::detail::write_report("fatal: a register of the VM holds a value of another type than its variable's\n", true);
             std::abort();
         }
     }
@@ -1218,8 +1217,8 @@ const BuiltinExc* builtin_exc(const std::string& n)
     for (const auto& h : hosts)
         if (n == h->name)
             return h.get();
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name) {
                 hosts.push_back(std::make_unique<BuiltinExc>(BuiltinExc{c->name, c->desc, c->make}));
                 return hosts.back().get();
@@ -1230,8 +1229,8 @@ const BuiltinExc* builtin_exc(const std::string& n)
 // the glue's entry of name n (null: none)
 const host::Class* host_entry(const std::string& n)
 {
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name)
                 return c;
     return nullptr;
@@ -1240,8 +1239,8 @@ const host::Class* host_entry(const std::string& n)
 // a host exception class's object size (0: not a host's)
 std::size_t host_exc_size(const std::string& n)
 {
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name)
                 return c->size;
     return 0;
@@ -1836,6 +1835,7 @@ constexpr NativeEntry native_table[] = {
     {"bytearray.of_ints", NV(x) *r = wbytes(bytearray::of_ints(ints_of(a[0].p))); NE},
     {"bytes.of_view", NV(x) *r = wbytes(bytes(std::string(bview(a[0]).view()))); NE},
     {"bytearray.of_view", NV(x) *r = wbytes(bytearray(std::string(bview(a[0]).view()))); NE},
+    {"bytes.maketrans", NV(x) *r = wbytes(snakehead::bytes_maketrans(bview(a[0]), bview(a[1]))); NE},
     {"bytes.fromhex", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
     {"bytearray.fromhex", NV(x) *r = wbytes(bytearray::fromhex(as_str(a[0]))); NE},
     {"encode_utf8", NV(x) *r = wbytes(snakehead::encode_utf8(as_str(a[0]))); NE},
@@ -1944,6 +1944,8 @@ constexpr NativeEntry native_table[] = {
     {"b.strip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.strip(bview(a[1])) : b.strip()); }); NE},
     {"b.lstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.lstrip(bview(a[1])) : b.lstrip()); }); NE},
     {"b.rstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.rstrip(bview(a[1])) : b.rstrip()); }); NE},
+    {"b.translate", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 3 ? b.translate(bview(a[1]), bview(a[2])) : b.translate(bview(a[1]))); }); NE},
+    {"b.delete_bytes", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.delete_bytes(bview(a[1]))); }); NE},
     {"b.upper", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.upper()); }); NE},
     {"b.lower", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.lower()); }); NE},
     {"b.slice", NV(x) on_bytes(a[0], [&](auto b) {
@@ -1994,7 +1996,7 @@ constexpr NativeEntry native_table[] = {
             *r = wi(v);
             return;
         }
-        std::string message = "<flag '" + as_str(a[3]).text() + "'> invalid value " + std::to_string(v);
+        std::string message = "<flag '" + as_str(a[3]).text().substr(as_str(a[3]).text().rfind('.') + 1) + "'> invalid value " + std::to_string(v);
         if (!int_flag) {
             const auto length = [](std::int64_t x) {
                 int k = 0;
@@ -2025,6 +2027,7 @@ constexpr NativeEntry native_table[] = {
         *r = wp(out); NE},
     {"int.from_bytes", NV(x) *r = wI(snakehead::int_from_bytes(bview(a[0]), as_str(a[1]), a[2].i != 0)); NE},
     {"int.to_bytes", NV(x) *r = wbytes(snakehead::int_to_bytes(iv(a[0]), iv(a[1]), as_str(a[2]), a[3].i != 0)); NE},
+    {"int.bit_count", NV(x) *r = wI(snakehead::int_bit_count(iv(a[0]))); NE},
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
@@ -2341,7 +2344,16 @@ constexpr NativeEntry native_table[] = {
     {"heap.shared_collections", NV(x) *r = wI(snakehead::heap::shared_collections()); NE},
     {"heap.last_pause", NV(x) *r = wf(snakehead::heap::last_pause()); NE},
     {"heap.longest_pause", NV(x) *r = wf(snakehead::heap::longest_pause()); NE},
+    {"heap.hold", NV(x) snakehead::heap::hold(a[0].u != 0); *r = wp(nullptr); NE},
+    {"heap.held", NV(x) *r = wi(snakehead::heap::held() ? 1 : 0); NE},
     // (what the VM holds is in its registers, which are roots)
+    {"heap.collect", NV(x)
+        {
+            const snakehead::detail::PauseTimer pause;
+            (void)snakehead::gc::collect();
+        }
+        snakehead::detail::run_cleanups(false);
+        *r = wp(nullptr); NE},
     {"heap.collect_for", NV(x)
         const Int us = iv(a[0]);
         if (us > Int(0)) {
@@ -2791,7 +2803,7 @@ constexpr NativeEntry native_table[] = {
         if (a[0].p != nullptr) {
             const Descriptor* d = descriptor_of(a[0].p);
             const auto named = [&](const Descriptor* k) {
-                return type_short_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
+                return type_qual_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
             };
             found = named(d);
             for (std::uint32_t i = 0; i < d->depth && !found; i++)
@@ -2800,6 +2812,7 @@ constexpr NativeEntry native_table[] = {
         *r = wi(found ? 1 : 0);
         NE},
     {"tdesc.name", NV(x) *r = of_str(snakehead::type_attr_name(tdesc_of(a[0]))); NE},
+    {"tdesc.qualname", NV(x) *r = of_str(snakehead::type_attr_qualname(tdesc_of(a[0]))); NE},
     {"tdesc.module", NV(x) *r = of_str(snakehead::type_attr_module(tdesc_of(a[0]))); NE},
     {"tdesc.repr", NV(x) *r = of_str(snakehead::type_repr(tdesc_of(a[0]))); NE},
     {"tdesc.sub", NV(x) *r = wi(snakehead::is_subtype(tdesc_of(a[0]), tdesc_of(a[1])) ? 1 : 0); NE},
@@ -2887,8 +2900,8 @@ constexpr NativeEntry native_table[] = {
 Native native_named(const std::string& n)
 {
 #if defined(SNAKEHEAD_VM_USES)
-    static constexpr auto linked = only_used<count_used(native_table)>(native_table);
-    for (const auto& e : linked)
+    static constexpr auto used_natives = only_used<count_used(native_table)>(native_table);
+    for (const auto& e : used_natives)
 #else
     for (const auto& e : native_table)
 #endif
@@ -2896,7 +2909,7 @@ Native native_named(const std::string& n)
             return e.fn;
     // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
     // built with one (its words are this file's)
-    for (const host::Entry* e : {+snakehead_vm_host_natives, +snakehead_vm_system_natives})
+    for (const host::Entry* e : {linked.natives, linked.system})
         for (; e != nullptr && e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
@@ -2929,7 +2942,7 @@ struct CompareDepth {
     const snakehead::recursion_guard depth;
     CompareDepth()
     {
-        if (depth && &snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
+        if (depth && linked.stack_left != nullptr && linked.stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
             snakehead::raise_recursion();
     }
 };
@@ -2954,7 +2967,7 @@ bool is_set_or_view(const Object* o);
 // snakehead_stack_left(), elsewhere by the thread's bounds (snakehead::stack_short).
 bool c_stack_low()
 {
-    if ((&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN)
+    if ((linked.stack_left == nullptr || linked.stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN)
         && !snakehead::stack_short(ctx())) [[likely]]
         return false;
     raise_recursion();
@@ -3177,7 +3190,8 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             // joined by | (snakehead::flag_name); str() of an IntFlag its value (enum_cpp.ml's)
             const std::int64_t v = iv(w).value();
             const std::string name = flag_value_name(im, d, v);
-            const std::string ename = as_str_text(im->consts[d.a]);
+            std::string ename = as_str_text(im->consts[d.a]);
+            ename.erase(0, ename.rfind('.') + 1);   // (an inner class's __name__; npos + 1 is 0)
             if (as_str_) {
                 if ((d.b & 64) != 0)
                     return std::to_string(v);
@@ -3190,7 +3204,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         const Word name = im->consts[d.items[2 * i]], value = im->consts[d.items[2 * i + 1]];
         const bool is_str = (d.b & 16) != 0;
         const std::string vtext = is_str ? (as_str_ ? as_str_text(value) : repr(as_str(value)).text()) : to_text(iv(value));
-        const std::string qual = as_str_text(im->consts[d.a]) + "." + as_str_text(name);
+        std::string qual = as_str_text(im->consts[d.a]);
+        qual.erase(0, qual.rfind('.') + 1);
+        qual += "." + as_str_text(name);
         if (as_str_)
             return (d.b & 15) == 0 ? qual : vtext;
         return "<" + qual + ": " + vtext + ">";
@@ -4630,7 +4646,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPOF:
         if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
-            return k == A_OBJ && is_tuple_object(w.p);
+            return (k == A_OBJ && is_tuple_object(w.p)) || is_namedtuple_w(w);
         [[fallthrough]];
     case T_TUPLE: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
@@ -5344,9 +5360,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
+    if (const std::uint32_t version = r.u16(); version != image_version) {
+        load_error = "an image of another version: " + std::to_string(version) + ", where this VM runs "
+                     + std::to_string(image_version) + " (compile the program again)";
+        return load_error.c_str();
+    }
     snakehead::dyn::enum_member_value = enum_value_read;
-    if (r.u16() != 28)
-        return "an image of another version";
     r.u16();
     auto* im = new Image;
     // constants
@@ -6045,12 +6064,12 @@ void cannot_answer(const VClass* c, std::string_view n, bool dunder)
 {
     reflect_type_error("cannot answer for '" + std::string(n) + "': " +
                        (dunder ? std::string("a dunder name is not looked up by name (SPEC.md 4.3)")
-                               : "'" + c->name + "' is not a closed class (SPEC.md 4.3)"));
+                               : "'" + short_name(c) + "' is not a closed class (SPEC.md 4.3)"));
 }
 
 [[noreturn]] void not_yet(const VClass* c, std::string_view n, const char* what)
 {
-    const std::string text = "'" + std::string(n) + "' is " + what + " of '" + c->name + "': not read by name in the VM yet";
+    const std::string text = "'" + std::string(n) + "' is " + what + " of '" + short_name(c) + "': not read by name in the VM yet";
     snakehead::fatal(snakehead::Fatal::value, text.c_str());
 }
 
@@ -6230,14 +6249,14 @@ void reflect_container(Word* a, Word* r)
     const int i = field_named(c, n);
     if (i < 0) {
         if (member_kind(c, n) != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
             snakehead::detail::raise_no_attribute(o, n.c_str());
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     Word raw;
@@ -6247,11 +6266,11 @@ void reflect_container(Word* a, Word* r)
     }
     const std::uint32_t decl = c->field_declared[at];
     if (decl >= c->image->consts.size() || as_str_text(c->image->consts[decl]) != want_text) {
-        reflect_type_error("field " + q + " of '" + c->name + "' is not a " + want_text);
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is not a " + want_text);
         return;
     }
     if (raw.p == nullptr) {
-        reflect_type_error("field " + q + " of '" + c->name + "' is None, not a " + want_text);
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is None, not a " + want_text);
         return;
     }
     *r = raw;
@@ -6277,14 +6296,14 @@ void reflect_get(Word* a, Word* r)
     const int i = field_named(c, n);
     if (i < 0) {
         if (member_kind(c, n) != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
             snakehead::detail::raise_no_attribute(o, n.c_str());
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     Word raw;
@@ -6293,19 +6312,19 @@ void reflect_get(Word* a, Word* r)
         return;
     }
     if ((c->field_optional[at] & 2) != 0) {   // (a type reflection reads by name from step 2 on)
-        reflect_type_error("field " + q + " of '" + c->name + "' is of a type reflection reads by name from step 2 on (4.3)");
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' is of a type reflection reads by name from step 2 on (4.3)");
         return;
     }
     const std::uint8_t fk = c->field_rkind[at];
     const Word v = box_as(raw, c->image, c->field_types[at]);
     const AnyKind k = any_kind(v);
     auto not_wanted = [&] {
-        reflect_type_error("field " + q + " of '" + c->name + "' holds a " + any_type_name(v) +
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' holds a " + any_type_name(v) +
                            ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)");
     };
     if (k == A_NONE) {
         if (!optional || (fk != K_CLASS && fk != K_ANY && fk != K_NONE)) {
-            reflect_type_error("field " + q + " of '" + c->name + "' is None: read it with reflect.get_optional()");
+            reflect_type_error("field " + q + " of '" + short_name(c) + "' is None: read it with reflect.get_optional()");
             return;
         }
         *r = v;
@@ -6406,14 +6425,14 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
         if (k != 0)
-            reflect_type_error(q + " of '" + c->name + "' is not a field");
+            reflect_type_error(q + " of '" + short_name(c) + "' is not a field");
         else
-            reflect_attribute_error("'" + c->name + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
+            reflect_attribute_error("'" + short_name(c) + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
         return;
     }
     const auto at = static_cast<std::size_t>(i);
     if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
-        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        reflect_type_error(q + " of '" + short_name(c) + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
         return;
     }
     const std::uint32_t t = c->field_types[at];
@@ -6421,7 +6440,7 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
     if (!dyn_to(v, c->image, t, &w)) {
         if (raised())
             return;
-        reflect_type_error("field " + q + " of '" + c->name + "' takes " + type_text(c->image, t) + ", not " + any_type_name(v));
+        reflect_type_error("field " + q + " of '" + short_name(c) + "' takes " + type_text(c->image, t) + ", not " + any_type_name(v));
         return;
     }
     const std::uint8_t width = c->field_width[at];
@@ -6498,7 +6517,7 @@ void reflect_native(int op, Word* a, Word* r)
             if (!dyn_to(a[2], c->image, c->field_types[static_cast<std::size_t>(i)], &v)) {
                 if (raised())
                     return;
-                reflect_type_error("field '" + n + "' of '" + c->name + "' takes " +
+                reflect_type_error("field '" + n + "' of '" + short_name(c) + "' takes " +
                                    type_text(c->image, c->field_types[static_cast<std::size_t>(i)]) + ", not " + any_type_name(a[2]));
                 return;
             }
@@ -6509,11 +6528,11 @@ void reflect_native(int op, Word* a, Word* r)
         }
         const std::uint8_t k = member_kind(c, n);
         if (k == 5)
-            reflect_attribute_error("property '" + n + "' of '" + c->name + "' object has no setter");
+            reflect_attribute_error("property '" + n + "' of '" + short_name(c) + "' object has no setter");
         else if (k == 1 || k == 2 || k == 3)
-            reflect_attribute_error("'" + c->name + "' object attribute '" + n + "' is read-only");
+            reflect_attribute_error("'" + short_name(c) + "' object attribute '" + n + "' is read-only");
         else
-            reflect_attribute_error("'" + c->name + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
+            reflect_attribute_error("'" + short_name(c) + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
         return;
     }
     // hasattr (1), getattr (2), getattr with a default (3)
@@ -7017,7 +7036,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 // collection once a quarter of the arena was allocated (with room left to
                 // close what it hands over), and the dropped generators handed over closed here
                 if ((++return_count & 63) == 0) [[unlikely]] {
-                    (void)snakehead::gc::collect_step();
+                    if (!snakehead::heap::held())
+                        (void)snakehead::gc::collect_step();
                     if (snakehead::gc::kept_count() != 0) {
                         fr->ip = ip;
                         close_dropped_now();
@@ -7394,7 +7414,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(FIXED) R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
         VM_CASE(PRINT) {
             const std::uint32_t n = opB(ins), flags = opC(ins);
-            std::FILE* stream = (flags & 1) != 0 ? stderr : stdout;
+            const Stream stream = (flags & 1) != 0 ? Stream::err : Stream::out;
             const std::string sep = (flags & 2) != 0 ? as_str_text(R[a + n]) : std::string(" ");
             const std::string end = (flags & 2) != 0 ? as_str_text(R[a + n + 1]) : std::string("\n");
             std::string line;
@@ -7613,7 +7633,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 break;
             const std::string text = text_of(R[a], im, t, false);
             VM_RAISED();
-            write_line(stdout, text);
+            write_line(Stream::out, text);
             keep_shown(R[a], im, t);
             break;
         }
@@ -7804,7 +7824,7 @@ void close_dropped_gen(GenObj* g)
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
-        || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
+        || (linked.stack_left != nullptr && linked.stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
     }
@@ -7945,7 +7965,7 @@ int run(Image* image, bool program)
     if (raised()) {
         BaseException* e = take_raised();
         interrupted = program && is_instance(e, &KeyboardInterrupt::descriptor);
-        flush_stream(stdout);
+        flush_stream(Stream::out);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
@@ -7955,9 +7975,7 @@ int run(Image* image, bool program)
             exit_asked = true;
             exit_code = code;
         } else {
-            const std::string text = format_exception(e).text();
-            std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
-            std::fflush(stderr);
+            snakehead::detail::write_report(format_exception(e).text());
             status = 1;
         }
     }
@@ -7980,8 +7998,7 @@ int run(Image* image, bool program)
     if (program)
         status = finish_output(status);
     else
-        std::fflush(stdout);
-    std::fflush(stderr);
+        flush_stream(Stream::out);
     if (stopped() != Fatal::none) {
         restart();
         return 2;
@@ -8282,7 +8299,7 @@ std::uint64_t call_method(const Object* self, const char* name, const std::uint6
                 break;
             }
     if (f == nullptr || f->nparams != n + 1) {
-        std::fprintf(stderr, "vm: no method %s of %u arguments\n", name, static_cast<unsigned>(n));
+        snakehead::detail::write_report(std::string("vm: no method ") + name + " of " + std::to_string(n) + " arguments\n");
         vm_fatal("snakehead::vm::call_method: unknown method");
     }
     Word w[16];
@@ -8314,7 +8331,7 @@ std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
     ensure_program();
     Func* f = find_named(linker.funcs, name);
     if (f == nullptr || f->nparams != n) {
-        std::fprintf(stderr, "vm: no function %s of %u arguments\n", name, static_cast<unsigned>(n));
+        snakehead::detail::write_report(std::string("vm: no function ") + name + " of " + std::to_string(n) + " arguments\n");
         vm_fatal("snakehead::vm::call: unknown function");
     }
     Word w[16];
@@ -8339,18 +8356,16 @@ void ensure_program()
     static Image* program = nullptr;
     if (program == nullptr) {
         std::size_t size = 0;
-        const std::uint8_t* bytes = snakehead_vm_program != nullptr ? snakehead_vm_program(&size) : nullptr;
+        const std::uint8_t* bytes = linked.program != nullptr ? linked.program(&size) : nullptr;
         if (bytes == nullptr)
             vm_fatal("snakehead::vm::call: no program is linked into this executable");
         if (const char* err = load(bytes, size, &program)) {
-            std::fprintf(stderr, "vm: %s\n", err);
+            snakehead::detail::write_report(std::string("vm: ") + err + "\n");
             vm_fatal("snakehead::vm::call: the program does not load");
         }
         const int status = run(program, false);
-        if (status != 0) {
-            std::fflush(stderr);
+        if (status != 0)
             std::exit(status);
-        }
     }
 }
 
@@ -8385,8 +8400,8 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         if (!read(data, head, 8))
             return;
         if (std::memcmp(head, "SHRP", 4) != 0) {
-            std::fputs("\x1e" "3\n", stdout);
-            std::fflush(stdout);
+            snakehead::detail::write_mark("\x1e" "3\n");
+            flush_stream(Stream::out);
             continue;
         }
         std::uint32_t n;
@@ -8394,9 +8409,9 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         if (n == 0) {
             // no image: the host asks what this device does beside running images (docs/design/repl.md,
             // 2); one from before the question answers that this is no image
-            std::printf("features: exit shown escaped%s\n\x1e" "0\n", features);
+            snakehead::detail::write_mark(std::string("features: exit shown escaped") + features + "\n\x1e" "0\n");
             snakehead::escape_marks(true);   // (a host that asks reads what a program writes so)
-            std::fflush(stdout);
+            flush_stream(Stream::out);
             continue;
         }
         auto* buf = new std::uint32_t[(n + 3) / 4];   // kept: the image's code is used in place
@@ -8406,17 +8421,16 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         const char* err = load(reinterpret_cast<std::uint8_t*>(buf), n, &im);
         int status;
         if (err != nullptr) {
-            std::fprintf(stderr, "vm: %s\n", err);
+            snakehead::detail::write_report(std::string("vm: ") + err + "\n");
             status = 3;
         } else {
             status = run(im, false);
         }
-        std::fflush(stderr);
         if (err == nullptr && exit_asked)
-            std::printf("\x1e" "4 %d\n", exit_code);
+            snakehead::detail::write_mark("\x1e" "4 " + std::to_string(exit_code) + "\n");
         else
-            std::printf("\x1e%d\n", status);
-        std::fflush(stdout);
+            snakehead::detail::write_mark("\x1e" + std::to_string(status) + "\n");
+        flush_stream(Stream::out);
     }
 }
 

@@ -131,12 +131,12 @@ void Runs::run()
             snakehead::with_(snk_fn_, 18, tmp_1, [&](::snk::subprocess::_snk_class_Popen_str* p) {
                 SNK_FRAME(void);
                 snakehead::shadow::root<4>(snk_roots_, p);
-                auto snk_held_27 = p->communicate(std::variant<snakehead::str,
+                auto snk_held_29 = p->communicate(std::variant<snakehead::str,
                                                   std::monostate>{std::in_place_index<0>, text},
                                                   std::variant<double,
                                                   std::monostate>{std::in_place_index<1>});
-                snakehead::shadow::root<5>(snk_roots_, snk_held_27);
-                auto& [out_, err] = snk_held_27;
+                snakehead::shadow::root<5>(snk_roots_, snk_held_29);
+                auto& [out_, err] = snk_held_29;
                 SNK_CHECK(19);
                 snakehead::store(this, right,
                                  snakehead::stored<snakehead::Int>(this, snakehead::load(right) + snakehead::Int(out_ == text && err == "")));

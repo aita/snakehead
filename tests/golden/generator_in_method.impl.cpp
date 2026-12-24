@@ -26,9 +26,6 @@ void g_closure_1::trace_fields(snakehead::Tracer& t) const
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void Box::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_in_method.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -351,7 +348,6 @@ SNK_SMALL void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Box* b = snakehead::init(snakehead::make<Box>(), 5);
-    SNK_CHECK(24);
     // L25: print(b.items(), b.below(), b.n)
     SNK_ROOTS(depth_.context(), Box*, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, b);

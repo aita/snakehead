@@ -20,9 +20,6 @@ namespace snk::generator_closures {
 
 void add_closure_0::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"add", "generator_closures.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     total->value += k;
 }
 
@@ -61,11 +58,6 @@ bool counter::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             add(i);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 15);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
             // L16: yield total
             snakehead::shadow::root<1>(snk_roots_, out = total->value);
             state = 1;
@@ -127,9 +119,6 @@ const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc
 
 snakehead::Int lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generator_closures.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return seen->value * 10;
 }
 
@@ -258,13 +247,9 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        // L33: print("peek now", p())
-        snakehead::Int result_1 = p();
-        SNK_CHECK(33);
-        snakehead::print("peek now", result_1);
+        snakehead::print("peek now", p());
         SNK_CHECK(33);
         peeks.append(p);
-        SNK_CHECK(34);
     }
     snakehead::shadow::root<3>(snk_roots_, p);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -274,10 +259,7 @@ void main()
         snakehead::shadow::safe_point();
         snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(35);
-        // L36: print("peek after", p())
-        snakehead::Int result_2 = p();
-        SNK_CHECK(36);
-        snakehead::print("peek after", result_2);
+        snakehead::print("peek after", p());
         SNK_CHECK(36);
     }
 }

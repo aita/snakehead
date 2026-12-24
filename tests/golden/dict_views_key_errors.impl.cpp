@@ -20,9 +20,6 @@ namespace snk::dict_views_key_errors {
 // L5: def __init__(self, n: int) -> None:
 SNK_SMALL void K1::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_views_key_errors.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -116,17 +113,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dict_views_key_errors.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<K1>, snakehead::Int, K1*, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::stack<K1>, snakehead::Int, snakehead::Int,
               snakehead::str);
     snakehead::stack<K1> k1_obj;
     snakehead::shadow::root<0>(snk_roots_, k1_obj);
     // L28: print(f({K1(1): 2, K1(3): 4}))
-    K1* k1_1 = snakehead::init(snakehead::make<K1>(), 1);
-    SNK_CHECK(28);
-    K1* k1_2 = snakehead::init(snakehead::make<K1>(), 3);
-    SNK_CHECK(28);
-    snakehead::dict<K1*, snakehead::Int> tmp_1 = snakehead::dict<K1*, snakehead::Int>{{k1_1, 2},
-                                                                                      {k1_2, 4}};
+    snakehead::dict<K1*, snakehead::Int> tmp_1 = snakehead::dict<K1*, snakehead::Int>{{snakehead::init(snakehead::make<K1>(), 1), 2},
+                                                                                      {snakehead::init(snakehead::make<K1>(), 3), 4}};
     SNK_CHECK(28);
     snakehead::Int f_1 = ::snk::dict_views_key_errors::f(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, f_1);
@@ -137,9 +130,8 @@ void snk_h_top()
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L30: d = {K1(1): 2}
-    K1* k1_3 = snakehead::init(snakehead::make<K1>(), 1);
-    SNK_CHECK(30);
-    snakehead::dict<K1*, snakehead::Int> tmp_2 = snakehead::dict<K1*, snakehead::Int>{{k1_3, 2}};
+    snakehead::dict<K1*, snakehead::Int> tmp_2 = snakehead::dict<K1*, snakehead::Int>{{snakehead::init(snakehead::make<K1>(), 1),
+                                                                                       2}};
     SNK_CHECK(30);
     ::snk::dict_views_key_errors::d = snakehead::stored_global<snakehead::dict<K1*, snakehead::Int>>(tmp_2);
     SNK_CHECK(30);
@@ -147,29 +139,20 @@ void snk_h_top()
         [&] {
             SNK_FRAME(void);
             // L32: print(K1(9) in d, d[K1(1)])
-            K1* k1_4 = snakehead::init(k1_obj.make(), 9);
-            snakehead::shadow::root<2>(snk_roots_, k1_4);
+            bool tmp_3 = ::snk::dict_views_key_errors::d.contains(snakehead::init(k1_obj.make(),
+                                                                                  9));
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            bool tmp_3 = ::snk::dict_views_key_errors::d.contains(k1_4);
-            snakehead::shadow::root<2>(snk_roots_, k1_4);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(32);
-            snakehead::shadow::safe_point();
-            K1* k1_5 = snakehead::init(snakehead::make<K1>(), 1);
-            SNK_CHECK(32);
             snakehead::Int item_1{};
-            SNK_REQUIRE(::snk::dict_views_key_errors::d.item(k1_5, item_1), 32);
-            snakehead::shadow::root<3>(snk_roots_, item_1);
+            SNK_REQUIRE(::snk::dict_views_key_errors::d.item(snakehead::init(snakehead::make<K1>(), 1), item_1),
+                        32);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_3, item_1);
-            snakehead::shadow::root<3>(snk_roots_, item_1);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
-            // L33: d[K1(17)] = 1
-            K1* k1_6 = snakehead::init(snakehead::make<K1>(), 17);
-            SNK_CHECK(33);
-            ::snk::dict_views_key_errors::d.set(k1_6, 1);
+            ::snk::dict_views_key_errors::d.set(snakehead::init(snakehead::make<K1>(), 17), 1);
             SNK_CHECK(33);
             for (std::int64_t i_i_1 = 0; i_i_1 < 20; ) {
                 snakehead::shadow::safe_point();
@@ -182,9 +165,8 @@ void snk_h_top()
                     // L35: d[K1(i)] = i
                     snakehead::Int i_1 = ::snk::dict_views_key_errors::i;
                     snakehead::Int i_2 = ::snk::dict_views_key_errors::i;
-                    K1* k1_7 = snakehead::init(snakehead::make<K1>(), i_2);
-                    SNK_CHECK(35);
-                    ::snk::dict_views_key_errors::d.set(k1_7, i_1);
+                    ::snk::dict_views_key_errors::d.set(snakehead::init(snakehead::make<K1>(), i_2),
+                                                        i_1);
                     SNK_CHECK(35);
                 }
             }
@@ -203,11 +185,11 @@ void snk_h_top()
             SNK_CHECK(38);
             std::int64_t snk_h_print_arg1_38_4 = tmp_4.value();
             snakehead::str snk_h_print_text0_38_4 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_38_4);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_38_4);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_38_4);
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_38_4);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));

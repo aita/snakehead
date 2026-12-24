@@ -310,9 +310,10 @@ void main()
     snakehead::shadow::root<26>(snk_roots_, counter_4);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* generator_1 = counter_4->elements();
-    snakehead::shadow::root<27>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::str>* elements_1 = counter_4->elements();
     snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::Iterator<snakehead::str>* generator_1 = elements_1;
+    snakehead::shadow::root<27>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -347,9 +348,10 @@ void main()
     snakehead::shadow::root<30>(snk_roots_, counter_5);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* generator_2 = counter_5->elements();
-    snakehead::shadow::root<31>(snk_roots_, generator_2);
+    snakehead::Iterator<snakehead::str>* elements_2 = counter_5->elements();
     snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::Iterator<snakehead::str>* generator_2 = elements_2;
+    snakehead::shadow::root<31>(snk_roots_, generator_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

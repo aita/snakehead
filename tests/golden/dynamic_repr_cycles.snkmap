@@ -5,33 +5,32 @@ g 57
 58 2 class X(Exception):
 file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 19 3 def __str__(self):
-24 4 return "X!"
-f 20 25 3 __str__
-40 7 def f(n):
-49 8 xs = [1]
-69 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
-77 10 xs.append(b)
-80 11 xs.append(b)
-84 12 print(repr(b))
-94 13 print(str(b))
-103 14 print(b, [b], xs)
-108 15 d = {"a": 1}
-112 16 d["d"] = d
-116 17 print(d, ValueError(d))
-126 18 t = (1, xs)
-129 19 xs.append(t)
-137 20 print(t)
-141 21 print(xs)
-147 22 print(repr(ValueError(t)))
-159 23 print(str(ValueError(X("a"))))
-168 24 return b
-f 41 169 7 f
-172 0 
-184 27 f(1)
-188 28 e = f(2)
-194 29 c = ValueError("in")
-196 30 for i in range(150):
-205 31 c = ValueError(c)
-208 32 print(repr(c), str(c))
-f 173 226 1 <module>
-229 0 
+21 4 return "X!"
+37 7 def f(n):
+45 8 xs = [1]
+65 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
+73 10 xs.append(b)
+76 11 xs.append(b)
+80 12 print(repr(b))
+90 13 print(str(b))
+99 14 print(b, [b], xs)
+104 15 d = {"a": 1}
+108 16 d["d"] = d
+111 17 print(d, ValueError(d))
+116 18 t = (1, xs)
+119 19 xs.append(t)
+126 20 print(t)
+130 21 print(xs)
+135 22 print(repr(ValueError(t)))
+140 23 print(str(ValueError(X("a"))))
+143 24 return b
+f 38 144 7 f
+147 0 
+159 27 f(1)
+163 28 e = f(2)
+169 29 c = ValueError("in")
+171 30 for i in range(150):
+180 31 c = ValueError(c)
+183 32 print(repr(c), str(c))
+f 148 201 1 <module>
+204 0 

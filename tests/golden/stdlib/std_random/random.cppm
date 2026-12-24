@@ -245,7 +245,7 @@ template <class T> snakehead::list<T> Random::sample(snakehead::Iterator<T>* pop
     SNK_LIB_FRAME(snakehead::list<T>);
     // L370: pool = list(population)
     snakehead::list<T> snk_h_comp_370_20;
-    T snk_h_elt_370_20{};
+    T snk_h_elt_370_20 = snakehead::unset<T>();
     // L370: population)
     snakehead::Iterator<T>* generator_1 = population;
     SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::list<T>, T, snakehead::Iterator<T>*,
@@ -449,7 +449,7 @@ template <class T> snakehead::list<T> sample(snakehead::Iterator<T>* population,
     SNK_LIB_FRAME(snakehead::list<T>);
     // L647: pool = list(population)
     snakehead::list<T> snk_h_comp_647_16;
-    T snk_h_elt_647_16{};
+    T snk_h_elt_647_16 = snakehead::unset<T>();
     // L647: population)
     snakehead::Iterator<T>* generator_1 = population;
     SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::list<T>, T, snakehead::Iterator<T>*,

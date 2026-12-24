@@ -22,9 +22,6 @@ namespace snk::threads_first_start_repr {
 // L27: def __init__(self, n: int) -> None:
 SNK_SMALL void W::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_first_start_repr.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -85,14 +82,19 @@ SNK_SMALL void start()
     static constexpr snakehead::Function fn_{"start", "threads_first_start_repr.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
     if (snakehead::len(snakehead::load_global(::snk::threads_first_start_repr::STARTED)) == 0) {
+        // L21: t = Thread(target=grow)
+        snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_first_start_repr::grow,
+                                                                        false);
+        snakehead::shadow::root<0>(snk_roots_, _call0_1);
+        snakehead::shadow::safe_point();
         ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                             ::snk::threading::_call0<bool>(::snk::threads_first_start_repr::grow, false),
-                                                             std::variant<snakehead::str,
+                                                             _call0_1, std::variant<snakehead::str,
                                                              std::monostate>{std::in_place_index<1>},
                                                              "grow");
-        snakehead::shadow::root<0>(snk_roots_, t);
+        snakehead::shadow::root<1>(snk_roots_, t);
+        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_CHECK(21);
         snakehead::shadow::safe_point();
         snakehead::load_global(::snk::threads_first_start_repr::STARTED).append(t);
@@ -150,7 +152,6 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     W* w = snakehead::init(snakehead::make<W>(), 1);
-    SNK_CHECK(48);
     // L49: print(work([w]))
     SNK_ROOTS(depth_.context(), W*, snakehead::Int, snakehead::shadow::ErasedWide,
               ::snk::threading::Thread*);

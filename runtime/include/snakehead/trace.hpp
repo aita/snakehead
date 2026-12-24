@@ -35,7 +35,7 @@ std::string object_value(const Object* o, bool from_host);
 // \\, \t and \n escaped
 std::string escaped(std::string_view text);
 // (the runtime's) a line written on [stream]: host code's on stdout is an O event
-void host_line(std::FILE* stream, const std::string& line);
+void host_line(Stream stream, const std::string& line);
 // (the runtime's) a fatal error's report: its F event
 void fatal_event(const char* kind, const char* text);
 // (the runtime's) a safe point taken out of line (an interrupt requested, or a poll callback

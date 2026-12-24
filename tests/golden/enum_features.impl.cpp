@@ -76,8 +76,8 @@ void main()
               snakehead::str, Mode, snakehead::str, std::variant<snakehead::str, std::monostate>,
               snakehead::Int, Mode, Mode, snakehead::str, Mode, snakehead::str,
               snakehead::list<Color>, snakehead::shadow::ErasedWide, Color, snakehead::list<Color>,
-              Color, snakehead::str, snakehead::str, Suit, snakehead::str, snakehead::list<Suit>,
-              snakehead::str, snakehead::str);
+              Color, snakehead::str, Color, Color, snakehead::str, Suit, snakehead::str,
+              snakehead::list<Suit>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, rw);
     snakehead::print(rw, snakehead::str(repr_text(rw)),
                      ::snk::enum_features::union_text_(enum_name_or_none_(rw)), enum_value_(rw),
@@ -314,59 +314,61 @@ void main()
     snakehead::shadow::safe_point();
     // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
     Color Color_parse_1 = ::snk::enum_features::Color_parse("blue");
+    snakehead::shadow::root<32>(snk_roots_, Color_parse_1);
     SNK_CHECK(91);
     Color Color_first_1 = ::snk::enum_features::Color_first();
+    snakehead::shadow::root<33>(snk_roots_, Color_first_1);
     SNK_CHECK(91);
-    snakehead::Int Color_count_1 = ::snk::enum_features::Color_count();
-    SNK_CHECK(91);
-    bool Color_warm_1 = ::snk::enum_features::Color_warm(Color::RED);
-    SNK_CHECK(91);
-    bool Color_warm_2 = ::snk::enum_features::Color_warm(Color::BLUE);
-    SNK_CHECK(91);
-    snakehead::print(Color_parse_1, Color_first_1, Color_count_1, Color_warm_1, Color_warm_2);
+    snakehead::print(Color_parse_1, Color_first_1, ::snk::enum_features::Color_count(),
+                     ::snk::enum_features::Color_warm(Color::RED),
+                     ::snk::enum_features::Color_warm(Color::BLUE));
+    snakehead::shadow::root<33>(snk_roots_, Color_first_1);
+    snakehead::shadow::root<32>(snk_roots_, Color_parse_1);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
     // L92: print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
     snakehead::str Color_mix_1 = ::snk::enum_features::Color_mix(Color::RED, Color::GREEN);
-    snakehead::shadow::root<32>(snk_roots_, Color_mix_1);
+    snakehead::shadow::root<34>(snk_roots_, Color_mix_1);
     SNK_CHECK(92);
     Color Color_parse_2 = ::snk::enum_features::Color_parse("red");
     SNK_CHECK(92);
     snakehead::print(Color_mix_1, Color_parse_2);
-    snakehead::shadow::root<32>(snk_roots_, Color_mix_1);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<34>(snk_roots_, Color_mix_1);
+    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
     Suit snk_h_print_arg0_93_4 = Suit::HEARTS;
-    snakehead::shadow::root<33>(snk_roots_, snk_h_print_arg0_93_4);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg0_93_4);
     snakehead::str snk_h_print_arg1_93_4 = snakehead::str(repr_text(Suit::SPADES));
-    snakehead::shadow::root<34>(snk_roots_, snk_h_print_arg1_93_4);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg1_93_4);
     snakehead::shadow::safe_point();
     snakehead::list<Suit> snk_h_print_arg2_93_4{Suit::HEARTS, Suit::SPADES};
-    snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg2_93_4);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg2_93_4);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
     snakehead::str Suit_str_1 = ::snk::enum_features::Suit_str_(Suit::SPADES);
     SNK_CHECK(93);
     snakehead::str snk_h_print_arg3_93_4 = snakehead::format(Suit_str_1);
-    snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg3_93_4);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg3_93_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg4_93_4 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg4_93_4);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_print_arg4_93_4);
     SNK_CHECK(93);
     snakehead::str snk_h_print_text0_93_4 = ::snk::enum_features::Suit_str_(snk_h_print_arg0_93_4);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
     SNK_CHECK(93);
     snakehead::print(snk_h_print_text0_93_4, snk_h_print_arg1_93_4, snk_h_print_arg2_93_4,
                      snk_h_print_arg3_93_4, snk_h_print_arg4_93_4);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_print_arg1_93_4);
-    snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg2_93_4);
-    snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg3_93_4);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg4_93_4);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg1_93_4);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg2_93_4);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg3_93_4);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_print_arg4_93_4);
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<39>(snk_roots_);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     // L94: print(Perm(8))
@@ -422,18 +424,12 @@ Color Color_first()
 // L39: def count(cls) -> int:
 SNK_SMALL snakehead::Int Color_count()
 {
-    static constexpr snakehead::Function fn_{"Color_count", "enum_features.py", 39};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 3;
 }
 
 // L43: def warm(self) -> bool:
 SNK_SMALL bool Color_warm(Color self)
 {
-    static constexpr snakehead::Function fn_{"Color_warm", "enum_features.py", 43};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return self == Color::RED;
 }
 

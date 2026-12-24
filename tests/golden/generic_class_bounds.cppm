@@ -84,9 +84,6 @@ template <class S> void Gallery<S>::init_(S first)
 // L27: def add(self, s: S) -> None:
 template <class S> void Gallery<S>::add(S s)
 {
-    static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     items.append(s);
 }
 
@@ -101,7 +98,6 @@ template <class S> double Gallery<S>::total()
         SNK_SAFEPOINT(32);
         // L33: t += s.area()
         double area_1 = s->area();
-        SNK_CHECK(33);
         t += area_1;
     }
     return t;
@@ -141,9 +137,7 @@ template <class S> S Gallery<S>::biggest()
         // L42: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
-        SNK_CHECK(42);
         double area_2 = best->area();
-        SNK_CHECK(42);
         if (area_1 > area_2) {
             best = s;
         }
@@ -189,9 +183,6 @@ struct Tally : snakehead::Object {
 // L48: def __init__(self, start: N) -> None:
 template <class N> void Tally<N>::init_(N start)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     total = snakehead::stored<N>(this, start);
 }
 

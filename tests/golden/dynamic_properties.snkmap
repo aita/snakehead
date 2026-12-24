@@ -8,56 +8,55 @@ g 90
 91 39 class Q(P):
 file dynamic_properties.impl.cpp dynamic_properties.py
 17 3 def __init__(self, x):
-22 4 self.x = x
-f 18 23 3 __init__
-26 7 def double(self):
-34 8 return self.x * 2
-f 27 40 7 double
-43 11 def bad(self):
-49 12 raise AttributeError("nope")
-f 44 51 11 bad
-67 40 def __init__(self, x):
-72 41 super().__init__(x)
-f 68 74 40 __init__
-77 44 def triple(self):
-85 45 return self.x * 3
-f 78 91 44 triple
-106 15 def f(o):
-114 16 return o.double + 1
-f 107 126 15 f
-129 0 
-144 19 print(f(P(4)))
-158 20 print(P(2).double)
-170 21 p = P(3)
-178 22 print(getattr(p, "double"))
-188 23 print(hasattr(p, "double"), hasattr(p, "bad"))
-204 24 print(getattr(p, "bad", "dflt"))
-213 25 try:
-216 26 p.double = 5
+19 4 self.x = x
+23 7 def double(self):
+31 8 return self.x * 2
+f 24 37 7 double
+40 11 def bad(self):
+46 12 raise AttributeError("nope")
+f 41 48 11 bad
+64 40 def __init__(self, x):
+69 41 super().__init__(x)
+f 65 70 40 __init__
+73 44 def triple(self):
+81 45 return self.x * 3
+f 74 87 44 triple
+102 15 def f(o):
+110 16 return o.double + 1
+f 103 122 15 f
+125 0 
+140 19 print(f(P(4)))
+150 20 print(P(2).double)
+159 21 p = P(3)
+163 22 print(getattr(p, "double"))
+173 23 print(hasattr(p, "double"), hasattr(p, "bad"))
+189 24 print(getattr(p, "bad", "dflt"))
+198 25 try:
+201 26 p.double = 5
+l 199 205
+208 28 print(e)
+l 206 211
+212 25 try:
+213 29 try:
+216 30 setattr(p, "double", 5)
 l 214 220
-223 28 print(e)
+223 32 print(e)
 l 221 226
-227 25 try:
-228 29 try:
-231 30 setattr(p, "double", 5)
-l 229 235
-238 32 print(e)
-l 236 241
-242 29 try:
-243 33 try:
-247 34 print(p.bad)
-l 244 257
-260 36 print("caught", e)
-l 258 263
-264 33 try:
-266 48 q = Q(5)
-274 49 print(q.double, q.triple, f(q))
-294 50 print(hasattr(q, "double"), getattr(q, "triple"))
-309 51 try:
-312 52 q.double = 1
-l 310 316
-319 54 print(e)
-l 317 322
-323 51 try:
-f 130 324 1 <module>
-327 0 
+227 29 try:
+228 33 try:
+232 34 print(p.bad)
+l 229 242
+245 36 print("caught", e)
+l 243 248
+249 33 try:
+251 48 q = Q(5)
+259 49 print(q.double, q.triple, f(q))
+279 50 print(hasattr(q, "double"), getattr(q, "triple"))
+294 51 try:
+297 52 q.double = 1
+l 295 301
+304 54 print(e)
+l 302 307
+308 51 try:
+f 126 309 1 <module>
+312 0 

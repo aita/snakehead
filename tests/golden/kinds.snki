@@ -4,7 +4,7 @@ imports creatures
 class Cat(creatures.Animal): heap
   field lives: int
   def __init__(name: str, lives: int) -> None: may raise RecursionError; noalloc; escapes name, lives
-  def sound() -> str: may raise RecursionError; noalloc
+  def sound() -> str: noalloc
 class Lion(Cat): heap
   field mane: bool
   def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name

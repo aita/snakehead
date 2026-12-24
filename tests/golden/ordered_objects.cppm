@@ -192,10 +192,7 @@ template <class T> void Sorted<T>::add(T x)
     static constexpr snakehead::Function fn_{"add", "ordered_objects.py", 114};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L115: i = len(self.items)
-    snakehead::Int tmp_1 = snakehead::len(items);
-    SNK_CHECK(115);
-    std::int64_t i = tmp_1.value();
+    std::int64_t i = snakehead::len(items).value();
     // L116: while i > 0 and x < self.items[i - 1]:
     //           i -= 1
     SNK_ROOTS(depth_.context(), decltype(x));
@@ -219,7 +216,6 @@ template <class T> void Sorted<T>::add(T x)
     items.insert(i, x);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(118);
     snakehead::shadow::safe_point();
 }
 
@@ -271,9 +267,6 @@ struct Range : snakehead::Object {
 // L125: def __init__(self, lo: T, hi: T) -> None:
 template <class T> void Range<T>::init_(T lo, T hi)
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 125};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->lo = snakehead::stored<T>(this, lo);
     this->hi = snakehead::stored<T>(this, hi);
 }
@@ -381,31 +374,29 @@ template <class T> T largest_by(snakehead::list<T> xs, snakehead::fn<bool(T, T)>
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 93);
     T best = item_1;
-    // L94: for x in xs[1:]:
-    //          if before(best, x):
-    //              best = x
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(before), T, snakehead::list<T>, T);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(before), T, snakehead::shadow::ErasedWide,
+              T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, before);
     snakehead::shadow::root<2>(snk_roots_, best);
-    snakehead::list<T> tmp_1 = xs.slice(1,
-                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(94);
-    snakehead::shadow::safe_point();
-    for (T x : tmp_1) {
-        snakehead::shadow::root<4>(snk_roots_, x);
+    {
+        auto&& snk_held_1 = xs.slice(1,
+                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(94);
-        // L95: if before(best, x):
-        //          best = x
-        bool result_1 = before(best, x);
-        snakehead::shadow::root<2>(snk_roots_, best);
-        snakehead::shadow::root<4>(snk_roots_, x);
-        SNK_CHECK(95);
-        if (result_1) {
-            snakehead::shadow::root<2>(snk_roots_, best = x);
+        for (T x : snk_held_1) {
+            snakehead::shadow::root<4>(snk_roots_, x);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(94);
+            // L95: if before(best, x):
+            //          best = x
+            bool result_1 = before(best, x);
+            snakehead::shadow::root<2>(snk_roots_, best);
+            snakehead::shadow::root<4>(snk_roots_, x);
+            SNK_CHECK(95);
+            if (result_1) {
+                snakehead::shadow::root<2>(snk_roots_, best = x);
+            }
         }
     }
     return best;
@@ -436,12 +427,7 @@ template <class T> std::pair<bool, bool> same(T a, T b)
     static constexpr snakehead::Function fn_{"same", "ordered_objects.py", 106};
     SNK_FRAME(std::pair<bool, bool>);
     SNK_ENTER();
-    // L107: return a == b, a != b
-    bool order_1 = snakehead::param_eq<T>(a, b);
-    SNK_CHECK(107);
-    bool order_2 = snakehead::param_ne<T>(a, b);
-    SNK_CHECK(107);
-    return {order_1, order_2};
+    return {snakehead::param_eq<T>(a, b), snakehead::param_ne<T>(a, b)};
 }
 
 // L148: isect.bisect_left(vs, Version(3))

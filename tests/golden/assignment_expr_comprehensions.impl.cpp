@@ -21,9 +21,6 @@ namespace snk::assignment_expr_comprehensions {
 // L6: def f(x: int) -> int:
 SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "assignment_expr_comprehensions.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * x;
 }
 
@@ -74,7 +71,6 @@ void main()
             // L12: [y for x in range(6) if (y := f(x)) % 2 == 0], y)
             y = ::snk::assignment_expr_comprehensions::f(snakehead::small(snk_h_v_x_12_10));
             snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-            SNK_CHECK(12);
             if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
                 snk_h_comp_12_10.append(y);
             }

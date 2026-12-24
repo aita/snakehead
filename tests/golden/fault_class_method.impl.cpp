@@ -31,9 +31,6 @@ SNK_SMALL void Level::init_(snakehead::Int n)
 // L11: def n(self) -> int:
 SNK_SMALL snakehead::Int Level::n()
 {
-    static constexpr snakehead::Function fn_{"n", "fault_class_method.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return _n;
 }
 
@@ -160,10 +157,8 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    snakehead::Int n_1 = parse_1->n();
+    snakehead::print(parse_1->n());
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(34);
-    snakehead::print(n_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -185,10 +180,8 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, parse_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::Int n_2 = parse_2->n();
+    snakehead::print(parse_2->n());
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::print(n_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }

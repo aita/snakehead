@@ -3,10 +3,10 @@ module std_logging (std_logging.py)
 imports logging
 class Out: heap
   def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; noalloc
-  def flush() -> None: may raise RecursionError; noalloc
+  def flush() -> None: noalloc
 class Point: heap
   field x: int
-  def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
+  def __init__(x: int) -> None: noalloc; escapes x
   def __str__() -> str: may raise ValueError, RecursionError; may allocate
 def use(n: int, name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes n, name
 def through(one: Logger) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes one

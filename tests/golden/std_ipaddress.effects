@@ -49,7 +49,7 @@ IPv6Address._zone: noraise; noalloc
 IPv6Address._make: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 429 allocates a IPv6Address object (its field scope_id is a str | None)
 IPv6Address.__str__: noraise; may allocate: line 432 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
 IPv6Address.__repr__: may raise NotImplementedError; may allocate: line 441 calls _BaseAddress.__format__, which allocates a str (line 100)
-IPv6Address.__hash__: may raise TypeError; noalloc
+IPv6Address.__hash__: may raise TypeError; may allocate: line 444 makes an int that has no range (`hash((self._ip, "" if self.scope_id is None else self.scope_id))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 IPv6Address._full: may raise AddressValueError, ValueError, NotImplementedError, IndexError; may allocate: line 448 calls IPv6Address.__str__, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 432)
 IPv6Address.exploded: may raise AddressValueError, ValueError, IndexError, NotImplementedError; may allocate: line 454 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
 IPv6Address.reverse_pointer: may raise AddressValueError, ValueError, IndexError, NotImplementedError; may allocate: line 461 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)

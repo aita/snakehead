@@ -20,18 +20,12 @@ namespace snk::threads_given_list_argument {
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_list_argument.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_list_argument::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_list_argument.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_list_argument::SEEN).append("other");
 }
 
@@ -58,7 +52,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "threads_given_list_argument.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_list_argument::SEEN,
@@ -69,17 +63,21 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_given_list_argument::FS,
                             snakehead::stored_global<snakehead::list<snakehead::fn<void()>>>(snakehead::list<snakehead::fn<void()>>{::snk::threads_given_list_argument::touch, ::snk::threads_given_list_argument::other}));
     // L25: t = Thread(target=every, args=(FS,))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<snakehead::list<snakehead::fn<void()>>>(::snk::threads_given_list_argument::every,
+                                                                                                      snakehead::load_global(::snk::threads_given_list_argument::FS));
+    snakehead::shadow::root<0>(snk_roots_, _call1_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call1<snakehead::list<snakehead::fn<void()>>>(::snk::threads_given_list_argument::every, snakehead::load_global(::snk::threads_given_list_argument::FS)),
+                                                                _call1_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "every");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_list_argument::t,
                             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(25);
     snakehead::load_own_global(::snk::threads_given_list_argument::t)->start();
     SNK_CHECK(26);

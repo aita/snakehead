@@ -31,9 +31,6 @@ void Holder::init_(double pi)
 // L67: def get(self) -> float:
 SNK_SMALL double Holder::get()
 {
-    static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi;
 }
 
@@ -131,17 +128,11 @@ double cond(bool b)
 // L74: def scale(pi: float) -> float:
 SNK_SMALL double scale(double pi)
 {
-    static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi * 2.0;
 }
 
 double lambda_closure_0::operator()(double pi)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_checking_reads.py", 80};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi + 1.0;
 }
 
@@ -155,8 +146,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, ::snk::string::Template*,
               snakehead::list<double>, snakehead::shadow::ErasedWide, snakehead::list<double>,
-              snakehead::fn<double(double)>, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*);
+              snakehead::fn<double(double)>, snakehead::Iterator<double>*);
     snakehead::stack<Holder> holder_obj;
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     snakehead::try_(
@@ -268,16 +258,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L71: print(Holder().get())
-    double get_1 = snakehead::init_rooted(holder_obj.make(), 2.0)->get();
-    SNK_CHECK(71);
+    snakehead::print(snakehead::init_rooted(holder_obj.make(), 2.0)->get());
     snakehead::shadow::safe_point();
-    snakehead::print(get_1);
-    snakehead::shadow::safe_point();
-    // L78: print(scale(1.5))
-    double scale_1 = ::snk::type_checking_reads::scale(1.5);
-    SNK_CHECK(78);
-    snakehead::print(scale_1);
+    snakehead::print(::snk::type_checking_reads::scale(1.5));
     snakehead::shadow::safe_point();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
     snakehead::list<double> snk_h_comp_79_6;
@@ -302,22 +285,18 @@ void snk_h_top()
     // L80: map(lambda pi: pi + 1.0, [1.0])))
     snakehead::fn<double(double)> snk_u = lambda_closure_0{};
     snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::Iterator<double>* tmp_1 = snakehead::map_iter(snk_u,
-                                                             snakehead::iter_list(snakehead::list<double>{1.0}));
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
+    snakehead::Iterator<double>* generator_1 = snakehead::map_iter(snk_u,
+                                                                   snakehead::iter_list(snakehead::list<double>{1.0}));
+    snakehead::shadow::root<6>(snk_roots_, generator_1);
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<double>* generator_1 = tmp_1;
-    snakehead::shadow::root<7>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
     while (generator_1->next(snk_h_elt_80_11)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snk_h_comp_80_11.append(snk_h_elt_80_11);
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(80);
     snakehead::print(snk_h_comp_80_11);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_80_11);

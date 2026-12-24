@@ -1,7 +1,7 @@
 snakehead-interface 1
 module tcheck_main (tcheck_main.py)
 imports tcheck_a tcheck_b tcheck_shapes
-def main() -> None: may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
+def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError; may allocate
 cpp-interface 7611dd7efd5e679671bd9143c9c243ce

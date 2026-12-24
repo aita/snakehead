@@ -18,12 +18,7 @@ import snakehead;
 namespace snk::except_as_paths {
 
 // L7: def __enter__(self) -> None:
-SNK_SMALL void Quiet::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Quiet::enter_() {}
 
 // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
 SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
@@ -45,19 +40,11 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type,
                                               snakehead::object_offset_of<Quiet>};
 
 // L15: def __enter__(self) -> None:
-SNK_SMALL void Swallow::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Swallow::enter_() {}
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
 SNK_SMALL bool Swallow::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "except_as_paths.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -73,9 +60,6 @@ const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc
 // L23: def __init__(self, v: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "except_as_paths.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -191,7 +175,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "except_as_paths.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>, Node*, Node*,
+    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>, snakehead::Int,
               snakehead::Int);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
@@ -201,29 +185,24 @@ void snk_h_top()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(quiet(Node(4)))
-    Node* node_1 = snakehead::init(node_obj.make(), 4);
-    snakehead::shadow::root<2>(snk_roots_, node_1);
+    snakehead::Int quiet_1 = ::snk::except_as_paths::quiet(snakehead::init(node_obj.make(), 4));
+    snakehead::shadow::root<2>(snk_roots_, quiet_1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    snakehead::Int quiet_1 = ::snk::except_as_paths::quiet(node_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(52);
     snakehead::print(quiet_1);
+    snakehead::shadow::root<2>(snk_roots_, quiet_1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(swallowed(Node(5)), swallowed(None))
-    Node* node_2 = snakehead::init(node_obj_1.make(), 5);
-    snakehead::shadow::root<3>(snk_roots_, node_2);
+    snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(snakehead::init(node_obj_1.make(),
+                                                                                   5));
+    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(node_2);
-    snakehead::shadow::root<4>(snk_roots_, swallowed_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(53);
     snakehead::Int swallowed_2 = ::snk::except_as_paths::swallowed(nullptr);
     SNK_CHECK(53);
     snakehead::print(swallowed_1, swallowed_2);
-    snakehead::shadow::root<4>(snk_roots_, swallowed_1);
+    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }

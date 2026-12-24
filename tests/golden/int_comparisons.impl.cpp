@@ -21,9 +21,6 @@ namespace snk::int_comparisons {
 // L12: def same(n: int) -> bool:
 SNK_SMALL bool same(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"same", "int_comparisons.py", 12};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n == std::int64_t{9007199254740993};
 }
 
@@ -234,10 +231,8 @@ void main()
     SNK_ENTER();
     std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-    bool same_1 = ::snk::int_comparisons::same(snakehead::small(n));
-    SNK_CHECK(82);
-    bool same_2 = ::snk::int_comparisons::same(snakehead::small(n + 1));
-    SNK_CHECK(82);
+    bool snk_u = ::snk::int_comparisons::same(snakehead::small(n));
+    bool snk_u_1 = ::snk::int_comparisons::same(snakehead::small(n + 1));
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int count_below_1 = ::snk::int_comparisons::count_below(snakehead::small(n - 2),
                                                                        snakehead::small(n + 4),
@@ -247,7 +242,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int count_range_1 = ::snk::int_comparisons::count_range(snakehead::small(n + 2));
     SNK_CHECK(82);
-    snakehead::print(same_1, same_2, count_below_1, count_range_1);
+    snakehead::print(snk_u, snk_u_1, count_below_1, count_range_1);
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();

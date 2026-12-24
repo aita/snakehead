@@ -5,9 +5,8 @@ file constant_divisions.impl.cpp constant_divisions.py
 g 27
 g 33
 51 19 def f(a: float = Y, b: float = _Z, c: float = W) -> float:
-56 20 return a + b + c
-f 52 57 19 f
-60 15 H: Final = 1 / 3 < 0.5
-68 29 print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
-f 61 73 1 <module>
-76 15 H: Final = 1 / 3 < 0.5
+53 20 return a + b + c
+57 15 H: Final = 1 / 3 < 0.5
+64 29 print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
+f 58 68 1 <module>
+71 15 H: Final = 1 / 3 < 0.5

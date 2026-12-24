@@ -85,6 +85,7 @@ SNK_OUT snk_int_u64 snk_int_to_u64(snk_word w);
 SNK_OUT uint64_t snk_int_low_bits(snk_word w);
 SNK_OUT int snk_int_sign(snk_word w);
 SNK_OUT int64_t snk_int_bit_length(snk_word w);
+SNK_OUT int64_t snk_int_bit_count(snk_word w);   // the ones of |w|
 
 // -- arithmetic ------------------------------------------------------------------------------
 

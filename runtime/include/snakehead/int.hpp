@@ -174,6 +174,7 @@ inline bool to_u64(word w, std::uint64_t& out)
 inline std::uint64_t low_bits(word w) { return snk_int_low_bits(w); }
 inline int sign(word w) { return snk_int_sign(w); }
 inline std::int64_t bit_length(word w) { return snk_int_bit_length(w); }
+inline std::int64_t bit_count(word w) { return snk_int_bit_count(w); }
 inline word gcd(word a, word b) { return snk_int_gcd(a, b); }   // gcd(|a|, |b|)
 inline word add(word a, word b) { return snk_int_add(a, b); }
 inline word sub(word a, word b) { return snk_int_sub(a, b); }
@@ -1349,6 +1350,17 @@ inline Int int_bit_length(Int x)
     // the magnitude as unsigned: the most negative int's is 2**63
     const std::uint64_t m = v < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
     return Int(static_cast<std::int64_t>(std::bit_width(m)));
+}
+// int.bit_count(): the ones of abs(x) in binary.
+inline Int int_bit_count(Int x)
+{
+#if SNAKEHEAD_BIGINT
+    if (!x.is_small()) [[unlikely]]
+        return Int(bigint::bit_count(x.word()));
+#endif
+    const std::int64_t v = x.value();
+    const std::uint64_t m = v < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
+    return Int(static_cast<std::int64_t>(std::popcount(m)));
 }
 
 // A u64, or an int's 64 bits (dynamic code compares those too): a negative one by its magnitude.

@@ -64,18 +64,12 @@ const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
 // L15: def __enter__(self) -> int:
 snakehead::Int W::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "int_text_limit.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> None:
 bool W::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "int_text_limit.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::int_text_limit::log.append("exit");
     return false;
@@ -222,9 +216,6 @@ const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullp
 // L22: def note(s: str) -> str:
 SNK_SMALL snakehead::str note(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"note", "int_text_limit.py", 22};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     ::snk::int_text_limit::log.append(s);
     return s;
 }
@@ -284,14 +275,12 @@ snakehead::str through(snakehead::Int n)
             // L39: return f"{note('a')} {n} {note('b')}"
             snakehead::str note_1 = ::snk::int_text_limit::note("a");
             snakehead::shadow::root<4>(snk_roots_, note_1);
-            SNK_CHECK(39);
             snakehead::Int tmp_1 = snakehead::int_text(n);
             snakehead::shadow::root<5>(snk_roots_, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, n);
             SNK_CHECK(39);
             snakehead::shadow::safe_point();
             snakehead::str note_2 = ::snk::int_text_limit::note("b");
-            SNK_CHECK(39);
             snakehead::str value_1 = snakehead::format(note_1, " ", tmp_1, " ", note_2);
             snakehead::shadow::root<6>(snk_roots_, value_1);
             snakehead::shadow::root<4>(snk_roots_, note_1);
@@ -317,7 +306,6 @@ SNK_SMALL void order(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::str note_1 = ::snk::int_text_limit::note("p1");
     snakehead::shadow::root<1>(snk_roots_, note_1);
-    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::str value_1 = snakehead::format(n);
     snakehead::shadow::root<2>(snk_roots_, value_1);
@@ -326,7 +314,6 @@ SNK_SMALL void order(snakehead::Int n)
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::str note_2 = ::snk::int_text_limit::note("p2");
-    SNK_CHECK(43);
     snakehead::print(note_1, value_1, note_2);
     snakehead::shadow::root<1>(snk_roots_, note_1);
     snakehead::shadow::root<2>(snk_roots_, value_1);
@@ -363,9 +350,6 @@ snakehead::str joined(snakehead::list<snakehead::Int> xs)
 
 snakehead::Int lambda_closure_0::operator()(snakehead::str x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "int_text_limit.py", 90};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 

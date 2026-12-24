@@ -61,6 +61,8 @@ ffibuilder.cdef("""
     int64_t sys_stat_field(int64_t which);
     int64_t sys_listdir(const char *path);
     int64_t sys_write_fd(int64_t fd, const char *data, int64_t n);
+    int64_t sys_pread(int64_t fd, int64_t n, int64_t offset);
+    int64_t sys_pwrite(int64_t fd, const char *data, int64_t n, int64_t offset);
     int64_t sys_fsync(int64_t fd);
     int64_t sys_dup(int64_t fd);
     int64_t sys_pipe(void);
@@ -533,6 +535,8 @@ static int64_t sys_read_at(int64_t fd, size_t at, int64_t n, int64_t waits)
 
 static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
 {
+    if (n < 0)
+        return -sys_code(EINVAL);
     if (n > (waits ? 1 << 26 : INT_MAX))   /* (what a pipe or a terminal gives at once is less) */
         n = waits ? 1 << 26 : INT_MAX;
     if (sys_room((size_t)n) == NULL)
@@ -1362,6 +1366,37 @@ static int64_t sys_terminal(int64_t fd)
 static int64_t sys_write_fd(int64_t fd, const char *data, int64_t n)
 {
     return sys_check(fd) > 0 ? sys_write_waiting(fd, data, n) : sys_write(fd, data, n);
+}
+
+/* Up to n bytes from offset on into the thread's buffer, and n bytes of data written there: how many. The
+   descriptor's own position stays. (Windows has neither: os does not call them there) */
+static int64_t sys_pread(int64_t fd, int64_t n, int64_t offset)
+{
+#if defined(_WIN32)
+    (void)fd; (void)n; (void)offset;
+    return -sys_code(EINVAL);
+#else
+    int64_t r;
+    if (n > INT_MAX)
+        n = INT_MAX;
+    if (n < 0)
+        return -sys_code(EINVAL);
+    if (sys_room((size_t)n) == NULL)
+        return -sys_code(ENOMEM);
+    r = (int64_t)pread((int)fd, sys_bytes, (size_t)n, (off_t)offset);
+    return r < 0 ? sys_error() : r;
+#endif
+}
+
+static int64_t sys_pwrite(int64_t fd, const char *data, int64_t n, int64_t offset)
+{
+#if defined(_WIN32)
+    (void)fd; (void)data; (void)n; (void)offset;
+    return -sys_code(EINVAL);
+#else
+    int64_t r = (int64_t)pwrite((int)fd, data, (size_t)(n > INT_MAX ? INT_MAX : n), (off_t)offset);
+    return r < 0 ? sys_error() : r;
+#endif
 }
 
 /* Some bytes of one descriptor to another, a megabyte or by the system all at once: how many, 0 at

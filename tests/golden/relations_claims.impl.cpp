@@ -42,9 +42,6 @@ SNK_SMALL void Ring::init_(snakehead::Int size)
 // L82: def push(self, x: int) -> None:
 SNK_SMALL void Ring::push(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"push", "relations_claims.py", 82};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     // L83: if 0 <= self.at < len(self.items):
     //          self.items[self.at] = x
     //          self.at = (self.at + 1) % len(self.items)
@@ -95,9 +92,6 @@ snakehead::Int bisect(snakehead::list<snakehead::Int> xs, snakehead::Int x)
 SNK_SMALL snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo,
                                  snakehead::Int hi)
 {
-    static constexpr snakehead::Function fn_{"between", "relations_claims.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (0 <= lo && lo < hi && hi <= snakehead::len(xs)) {
         return xs.unchecked(lo.value());
     }
@@ -266,9 +260,6 @@ snakehead::Int drain(snakehead::list<snakehead::Int> xs)
 // L70: def spread(total: int, parts: int) -> int:
 SNK_SMALL snakehead::Int spread(snakehead::Int total, snakehead::Int parts)
 {
-    static constexpr snakehead::Function fn_{"spread", "relations_claims.py", 70};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (parts <= 0) {
         return 0;
     }
@@ -436,16 +427,10 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    // L113: print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
-    snakehead::Int between_1 = ::snk::relations_claims::between(xs, 1, 4);
-    SNK_CHECK(113);
-    snakehead::Int between_2 = ::snk::relations_claims::between(xs, 4, 4);
-    SNK_CHECK(113);
-    snakehead::Int between_3 = ::snk::relations_claims::between(xs, 0, 99);
-    SNK_CHECK(113);
-    snakehead::Int between_4 = ::snk::relations_claims::between(xs, -1, 2);
-    SNK_CHECK(113);
-    snakehead::print(between_1, between_2, between_3, between_4);
+    snakehead::print(::snk::relations_claims::between(xs, 1, 4),
+                     ::snk::relations_claims::between(xs, 4, 4),
+                     ::snk::relations_claims::between(xs, 0, 99),
+                     ::snk::relations_claims::between(xs, -1, 2));
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
     snakehead::list<std::int32_t> snk_h_comp_114_9;
@@ -502,14 +487,9 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, drain_2);
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
-    snakehead::Int spread_1 = ::snk::relations_claims::spread(100, 7);
-    SNK_CHECK(118);
-    snakehead::Int spread_2 = ::snk::relations_claims::spread(1, 0);
-    SNK_CHECK(118);
-    snakehead::Int spread_3 = ::snk::relations_claims::spread(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()),
-                                                              7);
-    SNK_CHECK(118);
-    snakehead::print(drain_1, drain_2, spread_1, spread_2, spread_3);
+    snakehead::print(drain_1, drain_2, ::snk::relations_claims::spread(100, 7),
+                     ::snk::relations_claims::spread(1, 0),
+                     ::snk::relations_claims::spread(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()), 7));
     snakehead::shadow::root<10>(snk_roots_, drain_1);
     snakehead::shadow::root<11>(snk_roots_, drain_2);
     SNK_CHECK(118);
@@ -523,7 +503,6 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
             r->push(snakehead::small(i));
-            SNK_CHECK(121);
         }
     }
     snakehead::print(r->items, r->at);

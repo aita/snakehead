@@ -23,7 +23,6 @@ SNK_SMALL snakehead::Int get(snakehead::list<snakehead::Int> xs, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"get", "element_errors.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L6: return xs[i]
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 6);
@@ -35,7 +34,6 @@ SNK_SMALL void put(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehe
 {
     static constexpr snakehead::Function fn_{"put", "element_errors.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     SNK_REQUIRE(xs.put(i, v), 10);
 }
 
@@ -44,7 +42,6 @@ SNK_SMALL void aug(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehe
 {
     static constexpr snakehead::Function fn_{"aug", "element_errors.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     // L14: xs[i] += v
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 14);
@@ -114,7 +111,6 @@ SNK_SMALL snakehead::Int tup(snakehead::tuple_of<snakehead::Int> t, snakehead::I
 {
     static constexpr snakehead::Function fn_{"tup", "element_errors.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L34: return t[i]
     snakehead::Int item_1{};
     SNK_REQUIRE(t.item(i, item_1), 34);

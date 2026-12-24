@@ -137,9 +137,6 @@ snakehead::Int bad()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "next_default_order.py", 31};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 

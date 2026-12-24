@@ -281,6 +281,7 @@ class TextIOWrapper(TextIOBase): heap
   def _snk_iterate() -> Iterator[str]: may allocate; escapes self
 def _write_output(which: int, data: bytes) -> int: may allocate
 def _flush_output(which: int) -> int: may allocate
+def _output_lines(which: int, on: bool) -> None: noalloc
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -307,4 +308,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 55e1220eb9724fe71e8982f17252f9d2
+cpp-interface e661f893bbf604b674b9c660b4219bb6

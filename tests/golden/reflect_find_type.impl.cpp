@@ -21,9 +21,6 @@ namespace snk::reflect_find_type {
 // L8: def __init__(self, n: int) -> None:
 SNK_SMALL void Plugin::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_find_type.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -94,9 +91,6 @@ const snakehead::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type,
 // L27: def helper() -> int:
 SNK_SMALL snakehead::Int helper()
 {
-    static constexpr snakehead::Function fn_{"helper", "reflect_find_type.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -223,12 +217,10 @@ void load(snakehead::str name)
         if (snk_h_tcall_type_40_12 == &Echo::descriptor) {
             snakehead::shadow::root<7>(snk_roots_,
                                        snk_h_tcall_value_40_12 = snakehead::init(echo_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
-            SNK_CHECK(40);
             snakehead::shadow::safe_point();
         } else if (snk_h_tcall_type_40_12 == &Plugin::descriptor) {
             snakehead::shadow::root<7>(snk_roots_,
                                        snk_h_tcall_value_40_12 = snakehead::init(plugin_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
-            SNK_CHECK(40);
             snakehead::shadow::safe_point();
         } else {
             // L40: t(7)
@@ -293,9 +285,6 @@ void main()
 // reflect_find_type.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "reflect_find_type.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::reflect_find_type::LIMIT = 3;
 }
 
@@ -323,7 +312,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::reflect_find_type::snk_h_init();
-    SNK_CHECK(44);
     ::snk::reflect_find_type::main();
     SNK_CHECK(50);
 }

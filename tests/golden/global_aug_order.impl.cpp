@@ -19,9 +19,6 @@ namespace snk::global_aug_order {
 // L6: def __init__(self, v: int) -> None:
 SNK_SMALL void C::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "global_aug_order.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -40,9 +37,6 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 // L13: def bump() -> int:
 SNK_SMALL snakehead::Int bump()
 {
-    static constexpr snakehead::Function fn_{"bump", "global_aug_order.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::global_aug_order::gx = 100;
     return 1;
 }
@@ -53,11 +47,8 @@ SNK_SMALL snakehead::Int rebind()
     static constexpr snakehead::Function fn_{"rebind", "global_aug_order.py", 25};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L27: gv = C(100)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 100);
-    SNK_CHECK(27);
-    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(27);
+    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                               100));
     return 1;
 }
 
@@ -81,7 +72,6 @@ void snk_h_top()
     // L19: gx += bump()
     snakehead::Int old_1 = ::snk::global_aug_order::gx;
     snakehead::Int bump_1 = ::snk::global_aug_order::bump();
-    SNK_CHECK(19);
     ::snk::global_aug_order::gx = old_1 + bump_1;
     ::snk::global_aug_order::gx = snakehead::stored_global<snakehead::Int>(::snk::global_aug_order::gx);
     SNK_ROOTS(depth_.context(), C*, snakehead::Int, snakehead::list<snakehead::Int>,
@@ -89,11 +79,8 @@ void snk_h_top()
     snakehead::print(::snk::global_aug_order::gx);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    // L22: gv: C = C(10)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 10);
-    SNK_CHECK(22);
-    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(22);
+    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                               10));
     // L31: gv.v += rebind()
     C* target_1 = ::snk::global_aug_order::gv;
     snakehead::shadow::root<0>(snk_roots_, target_1);

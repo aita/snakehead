@@ -16,43 +16,42 @@ f 110 124 14 d
 134 21 raise ValueError("bad")
 f 128 136 19 bad
 138 31 elif k == 4: print(max(xs, key=lambda x: -x))
-f 139 144 31 <lambda>
-149 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
-160 25 for k in range(8):
-166 26 try:
-169 27 if k == 0: print(max(xs))
-176 28 elif k == 1: print(min(xs))
-183 29 elif k == 2: print(max(fs), min(fs))
-192 30 elif k == 3: print(min(ss))
-199 31 elif k == 4: print(max(xs, key=lambda x: -x))
-206 32 elif k == 5: print(max([x for x in xs if x > 100]))
-233 33 elif k == 6: print(max(xs, default=7))
-239 34 else: print(max(max(xs) for _ in range(1)))
-l 167 266
-269 36 print(k, type(e).__name__, e)
-l 267 272
-273 26 try:
-f 151 276 24 mx
-279 39 def main() -> None:
-284 40 g = gen(1)
-291 41 print(next(g, d(3)), next(g, d(4)), LOG)
-314 42 LOG.clear()
-316 43 try:
-320 44 print(next(gen(1), bad()))
-l 317 334
-337 46 print(e, LOG)
-l 335 340
-341 43 try:
-342 47 LOG.clear()
-344 48 it = iter([1, 2])
-349 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
-377 50 LOG.clear()
-379 51 m = map(d, [1])
-385 52 print(next(m, d(8)), next(m, d(9)), LOG)
-405 53 mx([], [], [])
-409 54 mx([1, 2], [1.5], ["a"])
-f 280 413 39 main
-416 5 LOG: list[str] = []
-423 57 main()
-f 417 425 1 <module>
-428 5 LOG: list[str] = []
+146 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
+157 25 for k in range(8):
+163 26 try:
+166 27 if k == 0: print(max(xs))
+173 28 elif k == 1: print(min(xs))
+180 29 elif k == 2: print(max(fs), min(fs))
+189 30 elif k == 3: print(min(ss))
+196 31 elif k == 4: print(max(xs, key=lambda x: -x))
+203 32 elif k == 5: print(max([x for x in xs if x > 100]))
+230 33 elif k == 6: print(max(xs, default=7))
+236 34 else: print(max(max(xs) for _ in range(1)))
+l 164 263
+266 36 print(k, type(e).__name__, e)
+l 264 269
+270 26 try:
+f 148 273 24 mx
+276 39 def main() -> None:
+281 40 g = gen(1)
+288 41 print(next(g, d(3)), next(g, d(4)), LOG)
+311 42 LOG.clear()
+313 43 try:
+317 44 print(next(gen(1), bad()))
+l 314 331
+334 46 print(e, LOG)
+l 332 337
+338 43 try:
+339 47 LOG.clear()
+341 48 it = iter([1, 2])
+346 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
+374 50 LOG.clear()
+376 51 m = map(d, [1])
+382 52 print(next(m, d(8)), next(m, d(9)), LOG)
+402 53 mx([], [], [])
+406 54 mx([1, 2], [1.5], ["a"])
+f 277 410 39 main
+413 5 LOG: list[str] = []
+420 57 main()
+f 414 422 1 <module>
+425 5 LOG: list[str] = []

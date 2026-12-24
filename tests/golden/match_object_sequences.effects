@@ -1,0 +1,5 @@
+shown: may raise TypeError, AttributeError, KeyError; may allocate: line 17 allocates a str
+kind: may raise TypeError, AttributeError; may allocate: line 38 makes a NamedTuple's tuple of an object
+walk: may raise TypeError, AttributeError; may allocate: line 55 makes a NamedTuple's tuple of an object
+$init: may raise TypeError, AttributeError, KeyError, NameError; may allocate: line 65 allocates a list
+$start: may raise TypeError, AttributeError, KeyError, NameError; may allocate: line 65 calls $init, which allocates a list (line 65)

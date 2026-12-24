@@ -19,7 +19,6 @@ double A::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L7: return x + k
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(k, value_1), 7);
@@ -57,7 +56,6 @@ SNK_SMALL double D::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L12: return -x - k
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(k, value_1), 12);

@@ -8,7 +8,7 @@ class NotFound(AppError): heap
 class Session: heap
   field name: str
   field swallow: bool
-  def __init__(name: str, swallow: bool) -> None: may raise RecursionError; noalloc; escapes name, swallow
+  def __init__(name: str, swallow: bool) -> None: noalloc; escapes name, swallow
   def __enter__() -> Session: may raise UnicodeEncodeError, RecursionError; noalloc; escapes self
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool: may raise UnicodeEncodeError, RecursionError; noalloc
 def _contextmanager_tag(name: str) -> Generator[str, None, None]: generator; may raise UnicodeEncodeError, RecursionError; may allocate; escapes name

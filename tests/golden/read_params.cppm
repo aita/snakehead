@@ -229,7 +229,7 @@ template <class T> T snk_h_ov2_first(snakehead::Iterator<T>* xs, T default_)
     static constexpr snakehead::Function fn_{"first", "read_params.py", 26};
     SNK_FRAME(T);
     SNK_ENTER();
-    T x{};
+    T x = snakehead::unset<T>();
     // L27: for x in xs:
     //          return x
     snakehead::Iterator<T>* generator_1 = xs;
@@ -612,7 +612,6 @@ template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
     SNK_FRAME(std::pair<T, T>);
-    SNK_ENTER_LEAF();
     // L42: return xs[0], xs[-1]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 42);
@@ -624,7 +623,6 @@ template <class T> std::pair<T, T> snk_h_ov1_ends(snakehead::tuple_of<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
     SNK_FRAME(std::pair<T, T>);
-    SNK_ENTER_LEAF();
     // L42: return xs[0], xs[-1]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 42);

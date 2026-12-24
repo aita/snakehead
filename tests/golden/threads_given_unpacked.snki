@@ -1,8 +1,8 @@
 snakehead-interface 1
 module threads_given_unpacked (threads_given_unpacked.py)
 imports threading
-def touch() -> None: may raise RecursionError; may allocate
-def other() -> None: may raise RecursionError; may allocate
+def touch() -> None: may allocate
+def other() -> None: may allocate
 def second(pair: tuple[int, Callable[[], None]]) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes pair
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate

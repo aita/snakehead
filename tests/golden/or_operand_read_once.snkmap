@@ -5,39 +5,37 @@ file or_operand_read_once.cppm or_operand_read_once.py
 47 38 def change() -> bool:
 file or_operand_read_once.impl.cpp or_operand_read_once.py
 30 18 def __init__(self, t: T) -> None:
-35 19 self.t = t
-f 31 36 18 __init__
-51 5 def __init__(self, name: str, truth: bool) -> None:
-56 6 self.name = name
-57 7 self.truth = truth
-f 52 58 5 __init__
-61 9 def __bool__(self) -> bool:
-66 11 old = self.truth
-68 12 holder.t = T("field again", not old)
-72 13 current = T("global again", not old)
-76 14 return old
-f 62 77 9 __bool__
-79 38 def change() -> bool:
-85 40 local = T("local again", True)
-89 41 return True
-f 80 90 38 change
-98 26 def main() -> None:
-109 28 other = T("other", True)
-114 29 print((holder.t or other).name)
-127 30 holder.t = T("field", False)
-131 31 print((holder.t and other).name)
-144 32 current = T("global", True)
-149 33 print((current or other).name)
-162 34 current = T("global", False)
-167 35 print((current and other).name)
-180 36 local = T("local", True)
-184 38 def change() -> bool:
-187 43 print((local and other).name, change(), (local or other).name)
-f 99 215 26 main
-218 22 holder = Holder(T("field", True))
-231 23 current = T("global", True)
-236 46 main()
-240 47 top = T("top", True)
-245 48 print((current or top).name, (top or current).name)
-f 219 267 1 <module>
-270 22 holder = Holder(T("field", True))
+32 19 self.t = t
+48 5 def __init__(self, name: str, truth: bool) -> None:
+50 6 self.name = name
+51 7 self.truth = truth
+55 9 def __bool__(self) -> bool:
+60 11 old = self.truth
+61 12 holder.t = T("field again", not old)
+63 13 current = T("global again", not old)
+66 14 return old
+f 56 67 9 __bool__
+69 38 def change() -> bool:
+74 40 local = T("local again", True)
+76 41 return True
+f 70 77 38 change
+85 26 def main() -> None:
+96 28 other = T("other", True)
+100 29 print((holder.t or other).name)
+112 30 holder.t = T("field", False)
+114 31 print((holder.t and other).name)
+126 32 current = T("global", True)
+130 33 print((current or other).name)
+142 34 current = T("global", False)
+146 35 print((current and other).name)
+158 36 local = T("local", True)
+160 38 def change() -> bool:
+163 43 print((local and other).name, change(), (local or other).name)
+f 86 191 26 main
+194 22 holder = Holder(T("field", True))
+201 23 current = T("global", True)
+205 46 main()
+208 47 top = T("top", True)
+211 48 print((current or top).name, (top or current).name)
+f 195 233 1 <module>
+236 22 holder = Holder(T("field", True))

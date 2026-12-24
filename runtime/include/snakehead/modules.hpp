@@ -776,6 +776,12 @@ inline double abs(double x) { return std::fabs(x); }
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 
+// __file__ in a program built to be moved: NAME (with / between its parts) where the program's files
+// are, beside its executable, in share/PROGRAM beside its bin/, or in an .app's Resources.
+str program_file(const str& name);
+// That directory, with a separator at its end, where it is another (the VM's: its image's).
+void set_program_place(const char* dir);
+
 // sys.platform
 inline str sys_platform()
 {

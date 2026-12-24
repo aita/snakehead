@@ -4,7 +4,7 @@ imports _snakehead_log
 class Node: heap
   field name: str
   field shown: int
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def __repr__() -> str: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def quiet(n: int) -> None: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes n
 def job(n: int) -> int: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes n

@@ -17,18 +17,12 @@ namespace snk::heapq_objects_expression {
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void V::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "heapq_objects_expression.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L10: def __lt__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "heapq_objects_expression.py", 10};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -83,10 +77,7 @@ bool lambda_closure_0::operator()(V* snk_h_left, V* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "heapq_objects_expression.py", 26};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L26: eapq.heappush(h.get(), V(n))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(26);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -96,10 +87,7 @@ bool lambda_closure_1::operator()(V* snk_h_left, V* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "heapq_objects_expression.py", 27};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L27: eapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(27);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
@@ -109,10 +97,7 @@ bool lambda_closure_2::operator()(V* snk_h_left, V* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "heapq_objects_expression.py", 27};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L27: eapq.heapreplace(h.get(), V(9)).n)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(27);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
@@ -122,10 +107,7 @@ bool lambda_closure_3::operator()(V* snk_h_left, V* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "heapq_objects_expression.py", 29};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L29: eapq.heapify(rows["a" + ""])
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(29);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
@@ -135,10 +117,7 @@ bool lambda_closure_4::operator()(V* snk_h_left, V* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "heapq_objects_expression.py", 30};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L30: eapq.heappushpop(h.get(), V(0)).n)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(30);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
@@ -169,9 +148,9 @@ void main()
             snakehead::list<V*> snk_h_part_heap_26_8 = h->get();
             SNK_CHECK(26);
             // L26: heapq.heappush(h.get(), V(n))
-            V* v_1 = snakehead::init(snakehead::make<V>(), n);
-            SNK_CHECK(26);
-            ::snk::heapq::_heappush_objects<V*>(snk_h_part_heap_26_8, v_1, lambda_closure_0{});
+            V* item = snakehead::init(snakehead::make<V>(), n);
+            snakehead::fn<bool(V*, V*)> less = lambda_closure_0{};
+            ::snk::heapq::_heappush_objects<V*>(snk_h_part_heap_26_8, item, less);
             SNK_CHECK(26);
             snakehead::NoneType snk_h_part_heap_result_26_8 = nullptr;
         }
@@ -187,53 +166,46 @@ void main()
     snakehead::list<V*> snk_h_part_heap_27_36 = h->get();
     SNK_CHECK(27);
     // L27: heapq.heapreplace(h.get(), V(9)).n)
-    V* v_2 = snakehead::init(snakehead::make<V>(), 9);
-    SNK_CHECK(27);
+    V* item_1 = snakehead::init(snakehead::make<V>(), 9);
+    snakehead::fn<bool(V*, V*)> less_1 = lambda_closure_2{};
     V* snk_h_part_heap_result_27_36 = ::snk::heapq::_heapreplace_objects<V*>(snk_h_part_heap_27_36,
-                                                                             v_2,
-                                                                             lambda_closure_2{});
+                                                                             item_1, less_1);
     SNK_CHECK(27);
     snakehead::Int snk_u_1 = snk_h_part_heap_result_27_36->n;
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    // L28: rows = {"a": [V(4), V(2)]}
-    V* v_3 = snakehead::init(snakehead::make<V>(), 4);
-    SNK_CHECK(28);
-    V* v_4 = snakehead::init(snakehead::make<V>(), 2);
-    SNK_CHECK(28);
     snakehead::dict<snakehead::str, snakehead::list<V*>> rows = snakehead::dict<snakehead::str, snakehead::list<V*>>{{"a",
-                                                                                                                      snakehead::list<V*>{v_3, v_4}}};
+                                                                                                                      snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 4), snakehead::init(snakehead::make<V>(), 2)}}};
     snakehead::shadow::root<5>(snk_roots_, rows);
     // L29: heapq.heapify(rows["a" + ""])
     // L29: rows["a" + ""])
-    snakehead::list<V*> item_1 = snakehead::unfilled<snakehead::list<V*>>();
-    SNK_REQUIRE(rows.item(snakehead::str("a") + snakehead::str(""), item_1), 29);
-    snakehead::shadow::root<6>(snk_roots_, item_1);
+    snakehead::list<V*> item_2 = snakehead::unfilled<snakehead::list<V*>>();
+    SNK_REQUIRE(rows.item(snakehead::str("a") + snakehead::str(""), item_2), 29);
+    snakehead::shadow::root<6>(snk_roots_, item_2);
     snakehead::shadow::safe_point();
-    snakehead::list<V*> snk_h_part_heap_29_4 = item_1;
+    snakehead::list<V*> snk_h_part_heap_29_4 = item_2;
     snakehead::shadow::unroot<6>(snk_roots_);
     ::snk::heapq::_heapify_objects<V*>(snk_h_part_heap_29_4, lambda_closure_3{});
     SNK_CHECK(29);
     snakehead::NoneType snk_h_part_heap_result_29_4 = nullptr;
     // L30: print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
-    snakehead::list<V*> item_2 = snakehead::unfilled<snakehead::list<V*>>();
-    SNK_REQUIRE(rows.item("a", item_2), 30);
+    snakehead::list<V*> item_3 = snakehead::unfilled<snakehead::list<V*>>();
+    SNK_REQUIRE(rows.item("a", item_3), 30);
     snakehead::shadow::unroot<5>(snk_roots_);
-    V* item_3 = nullptr;
-    SNK_REQUIRE(item_2.item(0, item_3), 30);
-    snakehead::Int snk_u_2 = item_3->n;
+    V* item_4 = nullptr;
+    SNK_REQUIRE(item_3.item(0, item_4), 30);
+    snakehead::Int snk_u_2 = item_4->n;
     snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::list<V*> snk_h_part_heap_30_26 = h->get();
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(30);
     // L30: heapq.heappushpop(h.get(), V(0)).n)
-    V* v_5 = snakehead::init(snakehead::make<V>(), 0);
-    SNK_CHECK(30);
+    V* item_5 = snakehead::init(snakehead::make<V>(), 0);
+    snakehead::fn<bool(V*, V*)> less_2 = lambda_closure_4{};
     V* snk_h_part_heap_result_30_26 = ::snk::heapq::_heappushpop_objects<V*>(snk_h_part_heap_30_26,
-                                                                             v_5,
-                                                                             lambda_closure_4{});
+                                                                             item_5, less_2);
     SNK_CHECK(30);
     snakehead::Int snk_u_3 = snk_h_part_heap_result_30_26->n;
     snakehead::print(snk_u_2, snk_u_3);

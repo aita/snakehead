@@ -33,6 +33,11 @@ void open_main();
 // Its end: waits for every thread to end, as CPython's threading._shutdown does. False: Ctrl+C cut
 // the wait short, and threads are running yet.
 bool wait_all();
+// What wait_all() runs first, on the main thread: one function, given once (stdlib/concurrent/futures/thread.py
+// tells its idle threads to end).
+SNAKEHEAD_RAISES void at_end(fn<void()> run);
+// The cores this process may run on (os.process_cpu_count()), at least 1.
+Int usable_cores() noexcept;
 // Then, before the program ends under those threads: what C code asked for (snakehead_when_cut_short:
 // the open files' unwritten bytes, stdlib/snakehead_system_build.py)
 void cut_short() noexcept;

@@ -793,6 +793,27 @@ snakehead::str _text(std::variant<snakehead::bytes, snakehead::str> format)
     return text;
 }
 
+}  // namespace snk::struct_
+
+namespace snk::struct_ {
+
+// L281: def calcsize(format: str | bytes, /) -> int:
+// Return size in bytes of the struct described by the format string.
+SNK_SMALL snakehead::Int calcsize(std::variant<snakehead::bytes, snakehead::str> format)
+{
+    SNK_LIB_FRAME(snakehead::Int);
+    // L283: return _groups(_text(format))[1]
+    snakehead::str _text_1 = ::snk::struct_::_text(format);
+    SNK_CHECK(283);
+    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(_text_1);
+    SNK_CHECK(283);
+    return std::get<1>(_groups_1);
+}
+
+}  // namespace snk::struct_
+
+namespace snk::struct_ {
+
 // L289: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes buffer,
                                        snakehead::Int start)

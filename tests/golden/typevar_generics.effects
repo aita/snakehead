@@ -1,0 +1,16 @@
+Animal.__init__: noraise; noalloc
+first: may raise IndexError; noalloc
+swap: noraise; noalloc
+double: noraise; may allocate: line 32 makes an int that has no range where N is int, which may be a big int, which allocates
+named: noraise; noalloc
+joined: noraise; may allocate: line 41 allocates a str where AnyStr is str
+Box.__init__: noraise; noalloc
+Box.get: noraise; noalloc
+Box.both: noraise; noalloc
+Pair.__init__: noraise; noalloc
+Named.label: noraise; noalloc
+_decorated_show: noraise; noalloc
+show: noraise; noalloc
+main: may raise IndexError; may allocate: line 83 allocates a list
+$init: may raise IndexError; may allocate: line 90 calls main, which allocates a list (line 83)
+$start: may raise IndexError; may allocate: line 90 calls $init, which calls main, which allocates a list (line 83)

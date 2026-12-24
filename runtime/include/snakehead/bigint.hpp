@@ -133,6 +133,7 @@ SNAKEHEAD_RAISES std::int64_t as_index(word w);
 SNAKEHEAD_RAISES std::int64_t as_count(word w);
 int sign(word w);
 std::int64_t bit_length(word w);
+std::int64_t bit_count(word w);
 // gcd(|a|, |b|): Lehmer's algorithm (CPython's _PyLong_GCD)
 word gcd(word a, word b);
 

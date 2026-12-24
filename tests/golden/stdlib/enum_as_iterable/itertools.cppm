@@ -97,7 +97,7 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    T object{};
+    T object = snakehead::unset<T>();
     std::variant<snakehead::Int, std::monostate> times;
     snakehead::Int _;
     snakehead::Int _from_1;
@@ -226,7 +226,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
     snakehead::Iterator<T>* it = nullptr;
-    T element{};
+    T element = snakehead::unset<T>();
     snakehead::list<snakehead::Iterator<T>*> it_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> it_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -545,7 +545,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<T> pool;
     snakehead::list<snakehead::list<T>> grown;
     snakehead::list<T> x;
-    T y{};
+    T y = snakehead::unset<T>();
     snakehead::list<T> prod;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
@@ -738,7 +738,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     bool snk_h_v_i_529_14_cut_1;
     snakehead::list<snakehead::Int> snk_h_v_i_530_21_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_530_21_it_1;
-    T item_1{};
+    T item_1 = snakehead::unset<T>();
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<false> i_range_1;
@@ -751,7 +751,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::Int item_3;
     snakehead::list<snakehead::Int> snk_h_v_i_542_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_542_25_it_1;
-    T item_4{};
+    T item_4 = snakehead::unset<T>();
 
     _combinations(snakehead::list<T> pool, snakehead::Int r);
 
@@ -1074,7 +1074,7 @@ namespace snk::itertools {
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
-    T _{};
+    T _ = snakehead::unset<T>();
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
@@ -1094,7 +1094,7 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x{};
+    T x = snakehead::unset<T>();
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
@@ -1151,7 +1151,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
         // L452: pools.append([x for x in it])
         snakehead::list<T> snk_h_comp_452_21;
         snakehead::shadow::root<4>(snk_roots_, snk_h_comp_452_21);
-        T snk_h_v_x_452_21{};
+        T snk_h_v_x_452_21 = snakehead::unset<T>();
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_452_21);
         // L452: [x for x in it])
         snakehead::Iterator<T>* generator_1 = it;
@@ -1190,7 +1190,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     // L522: return _combinations([x for x in iterable], r)
     snakehead::list<T> snk_h_comp_522_25;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_522_25);
-    T snk_h_v_x_522_25{};
+    T snk_h_v_x_522_25 = snakehead::unset<T>();
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
     // L522: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;

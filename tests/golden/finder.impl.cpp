@@ -146,11 +146,9 @@ void load(snakehead::str name)
     if (snk_h_tcall_type_18_8 == &::snk::addons::Upper::descriptor) {
         snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Upper>(), snakehead::small(snk_h_tcall_arg0_18_8)));
-        SNK_CHECK(18);
     } else if (snk_h_tcall_type_18_8 == &::snk::addons::Plugin::descriptor) {
         snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Plugin>(), snakehead::small(snk_h_tcall_arg0_18_8)));
-        SNK_CHECK(18);
     } else {
         // L18: t(3)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Plugin that this call does not know (calling a type[Plugin] makes the program's classes known where it is checked)"))),
@@ -273,7 +271,6 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::addons::snk_h_init();
-    SNK_CHECK(5);
 }
 
 // The module's initialisation (finder.py's top): it runs once, at the first import of the module (again after one that raised).

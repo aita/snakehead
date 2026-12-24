@@ -24,9 +24,6 @@ namespace snk::enum_many_members {
 // L94: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "enum_many_members.py", 94};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -291,327 +288,46 @@ bool wide::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L118: ps = (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39))
-        p_1 = snakehead::init(snakehead::make<P>(), 0);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_2 = snakehead::init(snakehead::make<P>(), 1);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_3 = snakehead::init(snakehead::make<P>(), 2);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_4 = snakehead::init(snakehead::make<P>(), 3);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_5 = snakehead::init(snakehead::make<P>(), 4);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_6 = snakehead::init(snakehead::make<P>(), 5);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_7 = snakehead::init(snakehead::make<P>(), 6);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_8 = snakehead::init(snakehead::make<P>(), 7);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_9 = snakehead::init(snakehead::make<P>(), 8);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_10 = snakehead::init(snakehead::make<P>(), 9);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_11 = snakehead::init(snakehead::make<P>(), 10);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_12 = snakehead::init(snakehead::make<P>(), 11);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_13 = snakehead::init(snakehead::make<P>(), 12);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_14 = snakehead::init(snakehead::make<P>(), 13);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_15 = snakehead::init(snakehead::make<P>(), 14);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_16 = snakehead::init(snakehead::make<P>(), 15);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_17 = snakehead::init(snakehead::make<P>(), 16);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_18 = snakehead::init(snakehead::make<P>(), 17);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_19 = snakehead::init(snakehead::make<P>(), 18);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_20 = snakehead::init(snakehead::make<P>(), 19);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_21 = snakehead::init(snakehead::make<P>(), 20);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_22 = snakehead::init(snakehead::make<P>(), 21);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_23 = snakehead::init(snakehead::make<P>(), 22);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_24 = snakehead::init(snakehead::make<P>(), 23);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_25 = snakehead::init(snakehead::make<P>(), 24);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_26 = snakehead::init(snakehead::make<P>(), 25);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_27 = snakehead::init(snakehead::make<P>(), 26);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_28 = snakehead::init(snakehead::make<P>(), 27);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_29 = snakehead::init(snakehead::make<P>(), 28);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_30 = snakehead::init(snakehead::make<P>(), 29);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_31 = snakehead::init(snakehead::make<P>(), 30);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_32 = snakehead::init(snakehead::make<P>(), 31);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_33 = snakehead::init(snakehead::make<P>(), 32);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_34 = snakehead::init(snakehead::make<P>(), 33);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_35 = snakehead::init(snakehead::make<P>(), 34);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_36 = snakehead::init(snakehead::make<P>(), 35);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_37 = snakehead::init(snakehead::make<P>(), 36);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_38 = snakehead::init(snakehead::make<P>(), 37);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_39 = snakehead::init(snakehead::make<P>(), 38);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        p_40 = snakehead::init(snakehead::make<P>(), 39);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 118);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        ps = std::tuple<P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*>{p_1,
-                                                                                                                                                                                        p_2,
-                                                                                                                                                                                        p_3,
-                                                                                                                                                                                        p_4,
-                                                                                                                                                                                        p_5,
-                                                                                                                                                                                        p_6,
-                                                                                                                                                                                        p_7,
-                                                                                                                                                                                        p_8,
-                                                                                                                                                                                        p_9,
-                                                                                                                                                                                        p_10,
-                                                                                                                                                                                        p_11,
-                                                                                                                                                                                        p_12,
-                                                                                                                                                                                        p_13,
-                                                                                                                                                                                        p_14,
-                                                                                                                                                                                        p_15,
-                                                                                                                                                                                        p_16,
-                                                                                                                                                                                        p_17,
-                                                                                                                                                                                        p_18,
-                                                                                                                                                                                        p_19,
-                                                                                                                                                                                        p_20,
-                                                                                                                                                                                        p_21,
-                                                                                                                                                                                        p_22,
-                                                                                                                                                                                        p_23,
-                                                                                                                                                                                        p_24,
-                                                                                                                                                                                        p_25,
-                                                                                                                                                                                        p_26,
-                                                                                                                                                                                        p_27,
-                                                                                                                                                                                        p_28,
-                                                                                                                                                                                        p_29,
-                                                                                                                                                                                        p_30,
-                                                                                                                                                                                        p_31,
-                                                                                                                                                                                        p_32,
-                                                                                                                                                                                        p_33,
-                                                                                                                                                                                        p_34,
-                                                                                                                                                                                        p_35,
-                                                                                                                                                                                        p_36,
-                                                                                                                                                                                        p_37,
-                                                                                                                                                                                        p_38,
-                                                                                                                                                                                        p_39,
-                                                                                                                                                                                        p_40};
+        ps = std::tuple<P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*>{snakehead::init(snakehead::make<P>(), 0),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 1),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 2),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 3),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 4),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 5),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 6),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 7),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 8),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 9),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 10),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 11),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 12),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 13),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 14),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 15),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 16),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 17),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 18),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 19),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 20),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 21),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 22),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 23),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 24),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 25),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 26),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 27),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 28),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 29),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 30),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 31),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 32),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 33),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 34),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 35),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 36),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 37),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 38),
+                                                                                                                                                                                        snakehead::init(snakehead::make<P>(), 39)};
         // L119: yield ps[0].n
         snakehead::shadow::root<1>(snk_roots_, out = std::get<0>(ps)->n);
         snakehead::shadow::safe_point();
@@ -679,46 +395,6 @@ void wide::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->ps);
     snakehead::trace(t, this->a);
-    snakehead::trace(t, this->p_1);
-    snakehead::trace(t, this->p_2);
-    snakehead::trace(t, this->p_3);
-    snakehead::trace(t, this->p_4);
-    snakehead::trace(t, this->p_5);
-    snakehead::trace(t, this->p_6);
-    snakehead::trace(t, this->p_7);
-    snakehead::trace(t, this->p_8);
-    snakehead::trace(t, this->p_9);
-    snakehead::trace(t, this->p_10);
-    snakehead::trace(t, this->p_11);
-    snakehead::trace(t, this->p_12);
-    snakehead::trace(t, this->p_13);
-    snakehead::trace(t, this->p_14);
-    snakehead::trace(t, this->p_15);
-    snakehead::trace(t, this->p_16);
-    snakehead::trace(t, this->p_17);
-    snakehead::trace(t, this->p_18);
-    snakehead::trace(t, this->p_19);
-    snakehead::trace(t, this->p_20);
-    snakehead::trace(t, this->p_21);
-    snakehead::trace(t, this->p_22);
-    snakehead::trace(t, this->p_23);
-    snakehead::trace(t, this->p_24);
-    snakehead::trace(t, this->p_25);
-    snakehead::trace(t, this->p_26);
-    snakehead::trace(t, this->p_27);
-    snakehead::trace(t, this->p_28);
-    snakehead::trace(t, this->p_29);
-    snakehead::trace(t, this->p_30);
-    snakehead::trace(t, this->p_31);
-    snakehead::trace(t, this->p_32);
-    snakehead::trace(t, this->p_33);
-    snakehead::trace(t, this->p_34);
-    snakehead::trace(t, this->p_35);
-    snakehead::trace(t, this->p_36);
-    snakehead::trace(t, this->p_37);
-    snakehead::trace(t, this->p_38);
-    snakehead::trace(t, this->p_39);
-    snakehead::trace(t, this->p_40);
 }
 
 const snakehead::GcType wide::gc_type{sizeof(wide), &snakehead::trace_object<wide>, nullptr, true,
@@ -734,141 +410,52 @@ snakehead::Int objs()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int k = 0;
-    // L112: for p in (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39)):
-    //           k += p.n
-    P* p_1 = snakehead::init(snakehead::make<P>(), 0);
-    SNK_CHECK(112);
-    P* p_2 = snakehead::init(snakehead::make<P>(), 1);
-    SNK_CHECK(112);
-    P* p_3 = snakehead::init(snakehead::make<P>(), 2);
-    SNK_CHECK(112);
-    P* p_4 = snakehead::init(snakehead::make<P>(), 3);
-    SNK_CHECK(112);
-    P* p_5 = snakehead::init(snakehead::make<P>(), 4);
-    SNK_CHECK(112);
-    P* p_6 = snakehead::init(snakehead::make<P>(), 5);
-    SNK_CHECK(112);
-    P* p_7 = snakehead::init(snakehead::make<P>(), 6);
-    SNK_CHECK(112);
-    P* p_8 = snakehead::init(snakehead::make<P>(), 7);
-    SNK_CHECK(112);
-    P* p_9 = snakehead::init(snakehead::make<P>(), 8);
-    SNK_CHECK(112);
-    P* p_10 = snakehead::init(snakehead::make<P>(), 9);
-    SNK_CHECK(112);
-    P* p_11 = snakehead::init(snakehead::make<P>(), 10);
-    SNK_CHECK(112);
-    P* p_12 = snakehead::init(snakehead::make<P>(), 11);
-    SNK_CHECK(112);
-    P* p_13 = snakehead::init(snakehead::make<P>(), 12);
-    SNK_CHECK(112);
-    P* p_14 = snakehead::init(snakehead::make<P>(), 13);
-    SNK_CHECK(112);
-    P* p_15 = snakehead::init(snakehead::make<P>(), 14);
-    SNK_CHECK(112);
-    P* p_16 = snakehead::init(snakehead::make<P>(), 15);
-    SNK_CHECK(112);
-    P* p_17 = snakehead::init(snakehead::make<P>(), 16);
-    SNK_CHECK(112);
-    P* p_18 = snakehead::init(snakehead::make<P>(), 17);
-    SNK_CHECK(112);
-    P* p_19 = snakehead::init(snakehead::make<P>(), 18);
-    SNK_CHECK(112);
-    P* p_20 = snakehead::init(snakehead::make<P>(), 19);
-    SNK_CHECK(112);
-    P* p_21 = snakehead::init(snakehead::make<P>(), 20);
-    SNK_CHECK(112);
-    P* p_22 = snakehead::init(snakehead::make<P>(), 21);
-    SNK_CHECK(112);
-    P* p_23 = snakehead::init(snakehead::make<P>(), 22);
-    SNK_CHECK(112);
-    P* p_24 = snakehead::init(snakehead::make<P>(), 23);
-    SNK_CHECK(112);
-    P* p_25 = snakehead::init(snakehead::make<P>(), 24);
-    SNK_CHECK(112);
-    P* p_26 = snakehead::init(snakehead::make<P>(), 25);
-    SNK_CHECK(112);
-    P* p_27 = snakehead::init(snakehead::make<P>(), 26);
-    SNK_CHECK(112);
-    P* p_28 = snakehead::init(snakehead::make<P>(), 27);
-    SNK_CHECK(112);
-    P* p_29 = snakehead::init(snakehead::make<P>(), 28);
-    SNK_CHECK(112);
-    P* p_30 = snakehead::init(snakehead::make<P>(), 29);
-    SNK_CHECK(112);
-    P* p_31 = snakehead::init(snakehead::make<P>(), 30);
-    SNK_CHECK(112);
-    P* p_32 = snakehead::init(snakehead::make<P>(), 31);
-    SNK_CHECK(112);
-    P* p_33 = snakehead::init(snakehead::make<P>(), 32);
-    SNK_CHECK(112);
-    P* p_34 = snakehead::init(snakehead::make<P>(), 33);
-    SNK_CHECK(112);
-    P* p_35 = snakehead::init(snakehead::make<P>(), 34);
-    SNK_CHECK(112);
-    P* p_36 = snakehead::init(snakehead::make<P>(), 35);
-    SNK_CHECK(112);
-    P* p_37 = snakehead::init(snakehead::make<P>(), 36);
-    SNK_CHECK(112);
-    P* p_38 = snakehead::init(snakehead::make<P>(), 37);
-    SNK_CHECK(112);
-    P* p_39 = snakehead::init(snakehead::make<P>(), 38);
-    SNK_CHECK(112);
-    P* p_40 = snakehead::init(snakehead::make<P>(), 39);
-    SNK_CHECK(112);
-    SNK_ROOTS(depth_.context(), snakehead::Int, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*,
-              P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*, P*,
-              P*, P*, P*, P*, P*, P*, snakehead::shadow::ErasedWide, P*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, P*);
     snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, p_1);
-    snakehead::shadow::root<2>(snk_roots_, p_2);
-    snakehead::shadow::root<3>(snk_roots_, p_3);
-    snakehead::shadow::root<4>(snk_roots_, p_4);
-    snakehead::shadow::root<5>(snk_roots_, p_5);
-    snakehead::shadow::root<6>(snk_roots_, p_6);
-    snakehead::shadow::root<7>(snk_roots_, p_7);
-    snakehead::shadow::root<8>(snk_roots_, p_8);
-    snakehead::shadow::root<9>(snk_roots_, p_9);
-    snakehead::shadow::root<10>(snk_roots_, p_10);
-    snakehead::shadow::root<11>(snk_roots_, p_11);
-    snakehead::shadow::root<12>(snk_roots_, p_12);
-    snakehead::shadow::root<13>(snk_roots_, p_13);
-    snakehead::shadow::root<14>(snk_roots_, p_14);
-    snakehead::shadow::root<15>(snk_roots_, p_15);
-    snakehead::shadow::root<16>(snk_roots_, p_16);
-    snakehead::shadow::root<17>(snk_roots_, p_17);
-    snakehead::shadow::root<18>(snk_roots_, p_18);
-    snakehead::shadow::root<19>(snk_roots_, p_19);
-    snakehead::shadow::root<20>(snk_roots_, p_20);
-    snakehead::shadow::root<21>(snk_roots_, p_21);
-    snakehead::shadow::root<22>(snk_roots_, p_22);
-    snakehead::shadow::root<23>(snk_roots_, p_23);
-    snakehead::shadow::root<24>(snk_roots_, p_24);
-    snakehead::shadow::root<25>(snk_roots_, p_25);
-    snakehead::shadow::root<26>(snk_roots_, p_26);
-    snakehead::shadow::root<27>(snk_roots_, p_27);
-    snakehead::shadow::root<28>(snk_roots_, p_28);
-    snakehead::shadow::root<29>(snk_roots_, p_29);
-    snakehead::shadow::root<30>(snk_roots_, p_30);
-    snakehead::shadow::root<31>(snk_roots_, p_31);
-    snakehead::shadow::root<32>(snk_roots_, p_32);
-    snakehead::shadow::root<33>(snk_roots_, p_33);
-    snakehead::shadow::root<34>(snk_roots_, p_34);
-    snakehead::shadow::root<35>(snk_roots_, p_35);
-    snakehead::shadow::root<36>(snk_roots_, p_36);
-    snakehead::shadow::root<37>(snk_roots_, p_37);
-    snakehead::shadow::root<38>(snk_roots_, p_38);
-    snakehead::shadow::root<39>(snk_roots_, p_39);
-    snakehead::shadow::root<40>(snk_roots_, p_40);
     {
-        auto&& snk_held_1 = snakehead::list<P*>{p_1, p_2, p_3, p_4, p_5, p_6, p_7, p_8, p_9, p_10,
-                                                p_11, p_12, p_13, p_14, p_15, p_16, p_17, p_18,
-                                                p_19, p_20, p_21, p_22, p_23, p_24, p_25, p_26,
-                                                p_27, p_28, p_29, p_30, p_31, p_32, p_33, p_34,
-                                                p_35, p_36, p_37, p_38, p_39, p_40};
-        snakehead::shadow::root<41>(snk_roots_, snk_held_1);
+        auto&& snk_held_1 = snakehead::list<P*>{snakehead::init(snakehead::make<P>(), 0),
+                                                snakehead::init(snakehead::make<P>(), 1),
+                                                snakehead::init(snakehead::make<P>(), 2),
+                                                snakehead::init(snakehead::make<P>(), 3),
+                                                snakehead::init(snakehead::make<P>(), 4),
+                                                snakehead::init(snakehead::make<P>(), 5),
+                                                snakehead::init(snakehead::make<P>(), 6),
+                                                snakehead::init(snakehead::make<P>(), 7),
+                                                snakehead::init(snakehead::make<P>(), 8),
+                                                snakehead::init(snakehead::make<P>(), 9),
+                                                snakehead::init(snakehead::make<P>(), 10),
+                                                snakehead::init(snakehead::make<P>(), 11),
+                                                snakehead::init(snakehead::make<P>(), 12),
+                                                snakehead::init(snakehead::make<P>(), 13),
+                                                snakehead::init(snakehead::make<P>(), 14),
+                                                snakehead::init(snakehead::make<P>(), 15),
+                                                snakehead::init(snakehead::make<P>(), 16),
+                                                snakehead::init(snakehead::make<P>(), 17),
+                                                snakehead::init(snakehead::make<P>(), 18),
+                                                snakehead::init(snakehead::make<P>(), 19),
+                                                snakehead::init(snakehead::make<P>(), 20),
+                                                snakehead::init(snakehead::make<P>(), 21),
+                                                snakehead::init(snakehead::make<P>(), 22),
+                                                snakehead::init(snakehead::make<P>(), 23),
+                                                snakehead::init(snakehead::make<P>(), 24),
+                                                snakehead::init(snakehead::make<P>(), 25),
+                                                snakehead::init(snakehead::make<P>(), 26),
+                                                snakehead::init(snakehead::make<P>(), 27),
+                                                snakehead::init(snakehead::make<P>(), 28),
+                                                snakehead::init(snakehead::make<P>(), 29),
+                                                snakehead::init(snakehead::make<P>(), 30),
+                                                snakehead::init(snakehead::make<P>(), 31),
+                                                snakehead::init(snakehead::make<P>(), 32),
+                                                snakehead::init(snakehead::make<P>(), 33),
+                                                snakehead::init(snakehead::make<P>(), 34),
+                                                snakehead::init(snakehead::make<P>(), 35),
+                                                snakehead::init(snakehead::make<P>(), 36),
+                                                snakehead::init(snakehead::make<P>(), 37),
+                                                snakehead::init(snakehead::make<P>(), 38),
+                                                snakehead::init(snakehead::make<P>(), 39)};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (P* p : snk_held_1) {
-            snakehead::shadow::root<42>(snk_roots_, p);
+            snakehead::shadow::root<2>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(112);
             snakehead::shadow::root<0>(snk_roots_, k = snakehead::own::add<1>(k, p->n));
@@ -880,17 +467,6 @@ snakehead::Int objs()
 // L125: def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]:
 SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str> many()
 {
-    static constexpr snakehead::Function fn_{"many", "enum_many_members.py", 125};
-    SNK_FRAME(std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str>);
-    SNK_ENTER_LEAF();
     std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str> q = std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str>{"t0",
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               "t1",
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               "t2",
@@ -1071,7 +647,7 @@ void snk_h_top()
     // L137: print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
     snakehead::Int snk_h_sum_of_comp_137_9 = 0;
     snakehead::shadow::root<17>(snk_roots_, snk_h_sum_of_comp_137_9);
-    E snk_h_v_e_137_9{};
+    E snk_h_v_e_137_9 = snakehead::unset<E>();
     snakehead::shadow::root<18>(snk_roots_, snk_h_v_e_137_9);
     ::snk::enum_many_members::walk* walk_1 = snakehead::make<::snk::enum_many_members::walk>();
     snakehead::shadow::root<19>(snk_roots_, walk_1);
@@ -1134,11 +710,7 @@ void snk_h_top()
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(137);
     snakehead::shadow::safe_point();
-    // L138: m = many()
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str> many_1 = ::snk::enum_many_members::many();
-    SNK_CHECK(138);
-    ::snk::enum_many_members::m = snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str>>(many_1);
-    SNK_CHECK(138);
+    ::snk::enum_many_members::m = snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str>>(::snk::enum_many_members::many());
     snakehead::print(std::get<0>(::snk::enum_many_members::m),
                      std::get<39>(::snk::enum_many_members::m), 40,
                      snakehead::py_contains(::snk::enum_many_members::m, "t3"));

@@ -52,18 +52,12 @@ const snakehead::Descriptor Trip::descriptor{"Trip", nullptr, &Trip::gc_type, "_
 // L29: def go(self, n: int) -> int:
 SNK_SMALL snakehead::Int Car::go(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"go", "protocol_prototype.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n * 2;
 }
 
 // L32: def label(self) -> str:
 SNK_SMALL snakehead::str Car::label()
 {
-    static constexpr snakehead::Function fn_{"label", "protocol_prototype.py", 32};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "car";
 }
 

@@ -4,17 +4,17 @@ imports heapq
 class Job: heap
   field name: str
   field pri: int | None
-  def __init__(name: str, pri: int | None) -> None: may raise RecursionError; noalloc; escapes name, pri
+  def __init__(name: str, pri: int | None) -> None: noalloc; escapes name, pri
   def __lt__(other: Job) -> bool: may raise ValueError, TypeError, RecursionError; noalloc
 class Grows: heap
   field n: int
   field how: str
-  def __init__(n: int, how: str) -> None: may raise RecursionError; noalloc; escapes n, how
-  def __lt__(other: Grows) -> bool: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self, other
+  def __init__(n: int, how: str) -> None: noalloc; escapes n, how
+  def __lt__(other: Grows) -> bool: may raise KeyboardInterrupt, RecursionError; may allocate; escapes self, other
 def names(heap: list[Job]) -> list[str]: may raise KeyboardInterrupt, RecursionError; may allocate
 def jobs() -> list[Job]: may raise RecursionError; may allocate
 def tried(what: str) -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def grown(how: str, n: int) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, IndexError, TypeError; may allocate; escapes how, n
+def grown(how: str, n: int) -> None: may raise KeyboardInterrupt, ValueError, UnicodeEncodeError, IndexError, TypeError, RecursionError; may allocate; escapes how, n
 def main() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate

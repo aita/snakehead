@@ -3,38 +3,34 @@ file generic_optional_param.cppm generic_optional_param.py
 0 46 main()
 17 5 class Box[T]:
 30 6 def __init__(self, v: T) -> None:
-35 7 self.v = v
-f 31 36 6 __init__
-53 10 class Node[T]:
-70 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
-75 12 self.v = v
-76 13 self.nxt = nxt
-f 71 77 11 __init__
-80 15 def total(self) -> int:
-85 16 n = 0
-86 17 cur: Node[T] | None = self
-90 18 while cur is not None:
-93 19 n += 1
-94 20 cur = cur.nxt
-96 21 return n
-f 81 97 15 total
-116 24 class Holder[T]:
-129 25 def __init__(self, b: Box[T] | None) -> None:
-134 26 self.b = b
-f 130 135 25 __init__
-154 29 def get[T](b: Box[T] | None, d: T) -> T:
-159 30 if b is None:
-160 31 return d
-162 32 return b.v
-f 155 163 29 get
+32 7 self.v = v
+50 10 class Node[T]:
+67 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
+69 12 self.v = v
+70 13 self.nxt = nxt
+74 15 def total(self) -> int:
+79 16 n = 0
+80 17 cur: Node[T] | None = self
+84 18 while cur is not None:
+87 19 n += 1
+88 20 cur = cur.nxt
+90 21 return n
+f 75 91 15 total
+110 24 class Holder[T]:
+123 25 def __init__(self, b: Box[T] | None) -> None:
+125 26 self.b = b
+145 29 def get[T](b: Box[T] | None, d: T) -> T:
+147 30 if b is None:
+148 31 return d
+150 32 return b.v
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
 17 35 def main() -> None:
-39 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
-64 37 n = Node(1, Node(2, Node(3)))
-77 38 print(n.v, n.total(), n.nxt is None)
-86 39 s = Node("a")
-90 40 print(s.v, s.nxt is None)
-95 41 h = Holder(Box(2.5))
-104 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 18 115 35 main
+36 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
+41 37 n = Node(1, Node(2, Node(3)))
+46 38 print(n.v, n.total(), n.nxt is None)
+55 39 s = Node("a")
+58 40 print(s.v, s.nxt is None)
+62 41 h = Holder(Box(2.5))
+67 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 18 78 35 main

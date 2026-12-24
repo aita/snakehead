@@ -189,7 +189,7 @@ struct _deque_items final : snakehead::Generator<T, snakehead::NoneType, snakehe
     snakehead::Int state_;
     snakehead::Int i;
     snakehead::Int _len_1;
-    T _getitem_1{};
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items(deque<T>* d, snakehead::Int state_);
 
@@ -317,7 +317,7 @@ struct _deque_items_reversed final : snakehead::Generator<T, snakehead::NoneType
     snakehead::Int state_;
     snakehead::Int i;
     snakehead::Int _len_1;
-    T _getitem_1{};
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items_reversed(deque<T>* d, snakehead::Int state_);
 
@@ -614,7 +614,7 @@ template <class T> T deque<T>::popleft()
 template <class T> void deque<T>::extend(snakehead::Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(void);
-    T x{};
+    T x = snakehead::unset<T>();
     // L137: for x in iterable:
     //           self.append(x)
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -635,7 +635,7 @@ template <class T> void deque<T>::extend(snakehead::Iterator<T>* iterable)
 template <class T> void deque<T>::extendleft(snakehead::Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(void);
-    T x{};
+    T x = snakehead::unset<T>();
     // L142: for x in iterable:
     //           self.appendleft(x)
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -671,7 +671,6 @@ template <class T> snakehead::list<T> deque<T>::_items()
 template <class T> snakehead::Int deque<T>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
     // L151: return len(self._left) + len(self._right)
     snakehead::Int tmp_1 = snakehead::len(_left);
     SNK_CHECK(151);
@@ -703,7 +702,8 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
         SNK_CHECK(159);
         snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_2);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
+        snakehead::Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = _iter_1);
     }
     return value_1;
 }

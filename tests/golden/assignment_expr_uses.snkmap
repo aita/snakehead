@@ -6,135 +6,129 @@ file assignment_expr_uses.cppm assignment_expr_uses.py
 142 28 class Sub(Base):
 156 36 class Box[T]:
 176 37 def __init__(self, v: T) -> None:
-181 38 self.v = v
-182 39 self.mode = Mode.A
-f 177 183 37 __init__
-186 41 def swap(self, w: T) -> T:
-191 42 old = self.v
-193 43 print(len([old, (old := w), old]))
-201 44 return old
-f 187 202 41 swap
-205 46 def total(self) -> int:
-210 47 n = 1
-212 48 return n + (n := 5) + n
-f 206 215 46 total
-234 64 def chunks(xs: list[int]) -> Iterator[int]:
-258 51 def ident[T](a: T, b: T) -> list[T]:
-263 52 c = a
-265 53 return [c, (c := b), c]
-f 259 268 51 ident
-286 111 def show() -> None:
-297 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+178 38 self.v = v
+179 39 self.mode = Mode.A
+183 41 def swap(self, w: T) -> T:
+188 42 old = self.v
+190 43 print(len([old, (old := w), old]))
+198 44 return old
+f 184 199 41 swap
+202 46 def total(self) -> int:
+207 47 n = 1
+209 48 return n + (n := 5) + n
+f 203 212 46 total
+231 64 def chunks(xs: list[int]) -> Iterator[int]:
+255 51 def ident[T](a: T, b: T) -> list[T]:
+260 52 c = a
+262 53 return [c, (c := b), c]
+f 256 265 51 ident
+283 111 def show() -> None:
+294 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
 file assignment_expr_uses.impl.cpp assignment_expr_uses.py
 0 165 main()
 g 26
 41 24 def name(self) -> str:
-46 25 return "base"
-f 42 47 24 name
-58 29 def name(self) -> str:
-63 30 return "sub"
-f 59 64 29 name
-67 32 def only(self) -> int:
-72 33 return 7
-f 68 73 32 only
-104 65 i = 0
-108 66 while len(part := xs[i : i + 2]) > 0:
-117 67 i += 2
-119 68 yield sum(part)
-c 92 132 64 chunks
-173 56 def make(k: int) -> Base | None:
-178 57 return None if k == 0 else Sub() if k == 1 else Base()
-f 174 179 56 make
-182 60 def lit(k: int) -> Literal["a", "b"]:
-187 61 return "a" if k else "b"
-f 183 188 60 lit
-191 71 def matcher(v: int) -> str:
-198 73 case 1 if (w := v + 10) > 5:
-209 74 return f"one {w}"
-217 75 case _ if (w := v) > 3:
-220 76 return f"big {w}"
-228 78 return f"small {w}"
-f 192 236 71 matcher
-239 81 def early(xs: list[int]) -> int:
-247 82 if (n := len(xs)) == 0:
-249 83 return n
-251 84 i = 0
-258 85 try:
-262 86 q = xs[(i := n + 1)]
-l 259 266
-269 88 print(e, i)
-272 89 q = -1
-l 267 273
-275 91 q = 0
-l 274 276
-280 93 print("fin", (n := n + 1))
-l 277 285
-287 85 try:
-291 94 assert (r := q) == -1, f"bad {r}"
-305 95 return n + r
-f 240 306 81 early
-309 98 def loop_else(xs: list[int], want: int) -> str:
-314 99 it, got = 0, 0
-316 100 while (it := it + 1) < len(xs):
-329 101 if (got := xs[it]) == want:
-331 102 break
-337 100 while (it := it + 1) < len(xs):
-339 104 return f"no {it}"
-346 105 return f"yes {it} {got}"
-f 310 351 98 loop_else
-353 111 def show() -> None:
-358 112 print("n", n)
-f 354 360 111 show
-368 108 def fwd() -> None:
-373 109 n: int = 0
-374 111 def show() -> None:
-377 114 show()
-f 369 381 108 fwd
-383 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-f 384 396 146 <lambda>
-401 117 def main() -> None:
-423 118 b: Box[int] = Box((k := 3))
-429 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
-453 120 if (m := b.mode) == Mode.A:
-455 121 print("A", m == Mode.A)
-461 122 v = V((a := 1), a + 1)
-465 123 print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
-479 124 if isinstance((o := make(1)), Sub):
-483 125 print(o.only())
-491 126 if (o := make(2)) is not None and not isinstance(o, Sub):
-495 127 print(o.name())
-502 128 h: Base | None = None
-505 129 print((h := Sub()).only(), h is not None)
-516 130 z: Any = None
-521 131 z = (y := 4)
-524 132 print(z is not None, y)
-527 133 print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
-564 134 print(early([]), early([1, 2]))
-576 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
-592 136 if (t := lit(1)) == "a":
-595 137 print(t)
-601 138 u: int | str = "x"
-605 139 print((u := 5) + 1, u)
-612 140 if isinstance(u, int):
-613 141 print(u + 1)
-622 142 tup = (p := 1, q := 2)
-629 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
-640 144 c, d = (e := 3), e + 1
-644 145 print(c, d, e)
-647 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-650 147 print(f(2))
-659 148 fwd()
-661 149 fl: float = 0.5
-663 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
-671 151 by = b"ab"
-675 152 print(by + (by := b"c") + by)
-683 153 st = {1, 2}
-686 154 print(sorted(st | (st := {5}) | st))
-694 155 dd = {"a": 1}
-698 156 dd["b"] = (dd := {"z": 0})["z"]
-706 157 print(dd)
-713 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
-747 159 print(not (g := False), g, (g := True) and g)
-759 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
-776 161 print(en == "!\n")
-f 402 779 117 main
+43 25 return "base"
+55 29 def name(self) -> str:
+57 30 return "sub"
+61 32 def only(self) -> int:
+63 33 return 7
+95 65 i = 0
+99 66 while len(part := xs[i : i + 2]) > 0:
+108 67 i += 2
+110 68 yield sum(part)
+c 83 123 64 chunks
+164 56 def make(k: int) -> Base | None:
+166 57 return None if k == 0 else Sub() if k == 1 else Base()
+170 60 def lit(k: int) -> Literal["a", "b"]:
+172 61 return "a" if k else "b"
+176 71 def matcher(v: int) -> str:
+183 73 case 1 if (w := v + 10) > 5:
+194 74 return f"one {w}"
+202 75 case _ if (w := v) > 3:
+205 76 return f"big {w}"
+213 78 return f"small {w}"
+f 177 221 71 matcher
+224 81 def early(xs: list[int]) -> int:
+232 82 if (n := len(xs)) == 0:
+234 83 return n
+236 84 i = 0
+243 85 try:
+247 86 q = xs[(i := n + 1)]
+l 244 251
+254 88 print(e, i)
+257 89 q = -1
+l 252 258
+260 91 q = 0
+l 259 261
+265 93 print("fin", (n := n + 1))
+l 262 270
+272 85 try:
+276 94 assert (r := q) == -1, f"bad {r}"
+290 95 return n + r
+f 225 291 81 early
+294 98 def loop_else(xs: list[int], want: int) -> str:
+299 99 it, got = 0, 0
+301 100 while (it := it + 1) < len(xs):
+314 101 if (got := xs[it]) == want:
+316 102 break
+322 100 while (it := it + 1) < len(xs):
+324 104 return f"no {it}"
+331 105 return f"yes {it} {got}"
+f 295 336 98 loop_else
+338 111 def show() -> None:
+343 112 print("n", n)
+f 339 345 111 show
+353 108 def fwd() -> None:
+358 109 n: int = 0
+359 111 def show() -> None:
+362 114 show()
+f 354 366 108 fwd
+368 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+f 369 381 146 <lambda>
+386 117 def main() -> None:
+408 118 b: Box[int] = Box((k := 3))
+413 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
+437 120 if (m := b.mode) == Mode.A:
+439 121 print("A", m == Mode.A)
+445 122 v = V((a := 1), a + 1)
+449 123 print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
+463 124 if isinstance((o := make(1)), Sub):
+465 125 print(o.only())
+471 126 if (o := make(2)) is not None and not isinstance(o, Sub):
+474 127 print(o.name())
+480 128 h: Base | None = None
+483 129 print((h := Sub()).only(), h is not None)
+492 130 z: Any = None
+497 131 z = (y := 4)
+500 132 print(z is not None, y)
+503 133 print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
+540 134 print(early([]), early([1, 2]))
+552 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
+568 136 if (t := lit(1)) == "a":
+570 137 print(t)
+576 138 u: int | str = "x"
+580 139 print((u := 5) + 1, u)
+587 140 if isinstance(u, int):
+588 141 print(u + 1)
+597 142 tup = (p := 1, q := 2)
+604 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
+615 144 c, d = (e := 3), e + 1
+619 145 print(c, d, e)
+622 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+625 147 print(f(2))
+634 148 fwd()
+636 149 fl: float = 0.5
+638 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
+646 151 by = b"ab"
+650 152 print(by + (by := b"c") + by)
+658 153 st = {1, 2}
+661 154 print(sorted(st | (st := {5}) | st))
+669 155 dd = {"a": 1}
+673 156 dd["b"] = (dd := {"z": 0})["z"]
+681 157 print(dd)
+688 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
+722 159 print(not (g := False), g, (g := True) and g)
+734 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
+751 161 print(en == "!\n")
+f 387 754 117 main

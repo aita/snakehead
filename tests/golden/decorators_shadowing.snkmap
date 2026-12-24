@@ -20,193 +20,182 @@ file decorators_shadowing.cppm decorators_shadowing.py
 292 108 def show() -> None:
 file decorators_shadowing.impl.cpp decorators_shadowing.py
 20 9 def helper(n: int) -> int:
-25 10 return n + 1
-f 21 26 9 helper
-30 8 def inner(x: int) -> int:
-35 9 def helper(n: int) -> int:
-40 12 return f(x) + helper(10)
-f 31 50 8 inner
-57 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-62 8 def inner(x: int) -> int:
-63 14 return inner
-f 58 64 7 deco
-69 6 def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-74 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-75 16 return deco
-f 70 76 6 times
-78 22 g: Callable[[int], int] = lambda n: n * 2
-f 79 84 22 <lambda>
-88 21 def inner(x: int) -> int:
-93 22 g: Callable[[int], int] = lambda n: n * 2
-98 23 return f(x) + g(10) + n
-f 89 108 21 inner
-116 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-121 21 def inner(x: int) -> int:
-122 25 return inner
-f 117 123 20 deco
-131 19 def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-136 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-137 27 return deco
-f 132 138 19 lam
-140 32 def inner(x: int) -> int:
-147 33 return f(x) + n + sum([n for n in range(4)])
-f 141 157 32 inner
-165 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-170 32 def inner(x: int) -> int:
-171 35 return inner
-f 166 172 31 deco
-180 30 def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-185 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-186 37 return deco
-f 181 187 30 comp
-189 43 def risky(s: str) -> str:
-198 44 try:
-202 45 return str(int(s))
-l 199 214
-216 47 return str(n)
-l 215 218
-220 44 try:
-f 190 223 43 risky
-227 42 def inner(x: int) -> int:
-232 43 def risky(s: str) -> str:
-238 49 print(risky("q"), n)
-249 50 return f(x) + n
-f 228 256 42 inner
-264 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-269 42 def inner(x: int) -> int:
-270 52 return inner
-f 265 271 41 deco
-279 40 def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-284 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-285 54 return deco
-f 280 286 40 caught
-288 59 def helper(f: int) -> int:
-293 60 return f + 1
-f 289 294 59 helper
-298 58 def inner(x: int) -> int:
-303 59 def helper(f: int) -> int:
-308 62 return f(x) + helper(3)
-f 299 318 58 inner
-326 57 def shadow(f: Callable[[int], int]) -> Callable[[int], int]:
-331 58 def inner(x: int) -> int:
-332 64 return inner
-f 327 333 57 shadow
-335 69 def inner(x: int) -> int:
-342 70 if pre is not None:
-343 71 print(pre.upper())
-348 72 return f(x)
-f 336 355 69 inner
-363 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-368 69 def inner(x: int) -> int:
-369 74 return inner
-f 364 370 68 deco
-378 67 def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-384 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-385 76 return deco
-f 380 386 67 opt
-388 83 def inner(x: int) -> int:
-395 84 if n == 0:
-397 85 return -f(x)
-405 86 return f(x) // n + int(scale)
-f 389 416 83 inner
-425 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-430 83 def inner(x: int) -> int:
-431 88 return inner
-f 426 432 82 deco
-441 79 def limit(
-447 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-449 90 return deco
-f 443 450 79 limit
-457 123 @times(5)
-462 125 return x + 1
-f 458 463 123 a
-466 128 @lam(7)
-471 130 return x + 1
-f 467 472 128 b
-475 133 @comp(100)
-480 135 return x + 1
-f 476 481 133 c
-484 138 @shadow
-489 140 return x + 1
-f 485 490 138 d
-493 143 @caught(3)
-498 145 return x + 1
-f 494 499 143 caught_one
-502 148 @opt("a")
-507 151 return x + 1
-f 503 508 148 e
-511 149 @opt(None)
-516 70 if pre is not None:
-521 71 print(pre.upper())
-527 72 return f(x)
-f 512 530 149 inner
-537 148 @opt("a")
-542 70 if pre is not None:
-548 71 print(pre.upper())
-555 72 return f(x)
-f 538 561 148 inner
-568 154 @limit(0)
-573 156 return x + 1
-f 569 574 154 g
-581 154 @limit(0)
-586 84 if n == 0:
-588 85 return -f(x)
-593 86 return f(x) // n + int(scale)
-f 582 601 154 inner
-608 159 @limit(2, scale=2.5)
-613 161 return x + 1
-f 609 614 159 h
-621 159 @limit(2, scale=2.5)
-626 84 if n == 0:
-628 85 return -f(x)
-633 86 return f(x) // n + int(scale)
-f 622 641 159 inner
-648 164 @quiet
-653 166 print(s)
-f 649 655 164 say
-662 164 @quiet
-667 95 r = f(*args, **kwargs)
-671 96 out: R = r
-673 97 last = out
-675 98 print("done", last)
-f 663 677 164 wrapper
-684 169 @quiet
-692 171 return s * 2
-f 685 698 169 two
-705 169 @quiet
-711 95 r = f(*args, **kwargs)
-715 96 out: R = r
-717 97 last = out
-719 98 print("done", last)
-723 99 return last
-f 706 724 169 wrapper
-731 179 @shown
-736 181 print(s)
-f 732 738 179 bye
-744 108 def show() -> None:
-749 109 print("result", r)
-f 745 750 108 show
-755 179 @shown
-760 106 r = f(*args, **kwargs)
-765 108 def show() -> None:
-769 111 show()
-773 112 match f.__name__:
-775 113 case "bye":
-776 114 t = f(*args, **kwargs)
-780 115 print(t)
-f 756 784 179 wrapper
-787 123 @times(5)
-814 128 @lam(7)
-823 133 @comp(100)
-832 138 @shadow
-838 143 @caught(3)
-855 149 @opt(None)
-857 148 @opt("a")
-859 154 @limit(0)
-861 159 @limit(2, scale=2.5)
-864 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-898 175 print(caught_one(1))
-903 176 say("hi")
-905 184 bye("bye")
-f 788 907 1 <module>
-910 123 @times(5)
+22 10 return n + 1
+27 8 def inner(x: int) -> int:
+32 9 def helper(n: int) -> int:
+37 12 return f(x) + helper(10)
+f 28 47 8 inner
+54 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+59 8 def inner(x: int) -> int:
+60 14 return inner
+f 55 61 7 deco
+66 6 def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+71 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+72 16 return deco
+f 67 73 6 times
+75 22 g: Callable[[int], int] = lambda n: n * 2
+82 21 def inner(x: int) -> int:
+87 22 g: Callable[[int], int] = lambda n: n * 2
+92 23 return f(x) + g(10) + n
+f 83 102 21 inner
+110 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+115 21 def inner(x: int) -> int:
+116 25 return inner
+f 111 117 20 deco
+125 19 def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+130 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+131 27 return deco
+f 126 132 19 lam
+134 32 def inner(x: int) -> int:
+141 33 return f(x) + n + sum([n for n in range(4)])
+f 135 151 32 inner
+159 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+164 32 def inner(x: int) -> int:
+165 35 return inner
+f 160 166 31 deco
+174 30 def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+179 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+180 37 return deco
+f 175 181 30 comp
+183 43 def risky(s: str) -> str:
+192 44 try:
+196 45 return str(int(s))
+l 193 208
+210 47 return str(n)
+l 209 212
+214 44 try:
+f 184 217 43 risky
+221 42 def inner(x: int) -> int:
+226 43 def risky(s: str) -> str:
+232 49 print(risky("q"), n)
+243 50 return f(x) + n
+f 222 250 42 inner
+258 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+263 42 def inner(x: int) -> int:
+264 52 return inner
+f 259 265 41 deco
+273 40 def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+278 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+279 54 return deco
+f 274 280 40 caught
+282 59 def helper(f: int) -> int:
+284 60 return f + 1
+289 58 def inner(x: int) -> int:
+294 59 def helper(f: int) -> int:
+299 62 return f(x) + helper(3)
+f 290 309 58 inner
+317 57 def shadow(f: Callable[[int], int]) -> Callable[[int], int]:
+322 58 def inner(x: int) -> int:
+323 64 return inner
+f 318 324 57 shadow
+326 69 def inner(x: int) -> int:
+333 70 if pre is not None:
+334 71 print(pre.upper())
+339 72 return f(x)
+f 327 346 69 inner
+354 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+359 69 def inner(x: int) -> int:
+360 74 return inner
+f 355 361 68 deco
+369 67 def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+375 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+376 76 return deco
+f 371 377 67 opt
+379 83 def inner(x: int) -> int:
+386 84 if n == 0:
+388 85 return -f(x)
+396 86 return f(x) // n + int(scale)
+f 380 407 83 inner
+416 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+421 83 def inner(x: int) -> int:
+422 88 return inner
+f 417 423 82 deco
+432 79 def limit(
+438 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+440 90 return deco
+f 434 441 79 limit
+448 123 @times(5)
+450 125 return x + 1
+454 128 @lam(7)
+456 130 return x + 1
+460 133 @comp(100)
+462 135 return x + 1
+466 138 @shadow
+468 140 return x + 1
+472 143 @caught(3)
+474 145 return x + 1
+478 148 @opt("a")
+480 151 return x + 1
+484 149 @opt(None)
+489 70 if pre is not None:
+494 71 print(pre.upper())
+499 72 return f(x)
+f 485 500 149 inner
+507 148 @opt("a")
+512 70 if pre is not None:
+518 71 print(pre.upper())
+525 72 return f(x)
+f 508 531 148 inner
+538 154 @limit(0)
+540 156 return x + 1
+548 154 @limit(0)
+553 84 if n == 0:
+554 85 return -f(x)
+557 86 return f(x) // n + int(scale)
+f 549 563 154 inner
+570 159 @limit(2, scale=2.5)
+572 161 return x + 1
+580 159 @limit(2, scale=2.5)
+585 84 if n == 0:
+586 85 return -f(x)
+589 86 return f(x) // n + int(scale)
+f 581 595 159 inner
+602 164 @quiet
+607 166 print(s)
+f 603 609 164 say
+616 164 @quiet
+621 95 r = f(*args, **kwargs)
+625 96 out: R = r
+627 97 last = out
+629 98 print("done", last)
+f 617 631 164 wrapper
+638 169 @quiet
+645 171 return s * 2
+f 639 648 169 two
+655 169 @quiet
+661 95 r = f(*args, **kwargs)
+665 96 out: R = r
+667 97 last = out
+669 98 print("done", last)
+673 99 return last
+f 656 674 169 wrapper
+681 179 @shown
+686 181 print(s)
+f 682 688 179 bye
+694 108 def show() -> None:
+699 109 print("result", r)
+f 695 700 108 show
+705 179 @shown
+710 106 r = f(*args, **kwargs)
+715 108 def show() -> None:
+719 111 show()
+723 112 match f.__name__:
+725 113 case "bye":
+726 114 t = f(*args, **kwargs)
+730 115 print(t)
+f 706 734 179 wrapper
+737 123 @times(5)
+764 128 @lam(7)
+773 133 @comp(100)
+782 138 @shadow
+788 143 @caught(3)
+805 149 @opt(None)
+807 148 @opt("a")
+809 154 @limit(0)
+811 159 @limit(2, scale=2.5)
+814 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+848 175 print(caught_one(1))
+853 176 say("hi")
+855 184 bye("bye")
+f 738 857 1 <module>
+860 123 @times(5)

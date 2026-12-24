@@ -6,7 +6,7 @@ def strip(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrup
 def down(n: int) -> int: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 class Temp: heap
   field c: float
-  def __init__(c: float) -> None: may raise RecursionError; noalloc; escapes c
+  def __init__(c: float) -> None: noalloc; escapes c
   def kelvin() -> float: may raise ValueError, RecursionError; noalloc
 def outer() -> int: may raise ZeroDivisionError, RecursionError; may allocate
 def chained() -> None: may raise ValueError, RuntimeError, RecursionError; may allocate

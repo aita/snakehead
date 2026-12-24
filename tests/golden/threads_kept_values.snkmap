@@ -4,17 +4,17 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 495 def run() -> None:
-381 496 function(a)
-392 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-394 495 def run() -> None:
-395 497 return run
-399 501 def run() -> None:
-412 502 function(a, b)
-424 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-427 501 def run() -> None:
-428 503 return run
+261 577 class Thread:
+369 658 def run() -> None:
+381 659 function(a)
+392 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+394 658 def run() -> None:
+395 660 return run
+399 664 def run() -> None:
+412 665 function(a, b)
+424 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+427 664 def run() -> None:
+428 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -192,32 +192,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -239,15 +239,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -257,170 +257,166 @@ file threads_kept_values.cppm threads_kept_values.py
 38 17 class Shared:
 file threads_kept_values.impl.cpp threads_kept_values.py
 24 10 def __init__(self, n: int, x: float) -> None:
-29 11 self.n = n
-30 12 self.x = x
-31 13 self.next: Node | None = None
-32 14 self.on = False
-f 25 33 10 __init__
-51 18 def __init__(self) -> None:
-56 19 self.done = False
-57 20 self.ready = False
-58 21 self.count = 0
-59 22 self.total = 0.0
-61 23 self.last = Node(0, 0.0)
-64 24 self.box: Node | None = None
-65 25 self.lock = Lock()
-68 26 self.seen = Event()
-f 52 71 18 __init__
-93 33 def two_names(a: Node, b: Node) -> int:
-98 34 a.n = 1
-99 35 b.n = 2
-100 36 c = a.n
-102 37 a.n += 1
-104 38 b.x = 0.5
-105 39 a.x = 1.5
-107 40 if b.x > 1.0 and a.x > 1.0:
-108 41 c += 10
-110 42 return c * 100 + a.n * 10 + b.n
-f 94 112 33 two_names
-115 45 def set_n(a: Node, n: int) -> int:
-120 46 a.n = n
-121 47 return n
-f 116 122 45 set_n
-125 50 def through_calls(a: Node) -> int:
-130 51 a.n = 5
-132 52 total = a.n
-134 53 total += set_n(a, 7) + a.n
-138 54 total += a.n
-139 55 a.n = 9
-140 56 set_n(a, 11)
-142 57 return total * 100 + a.n
-f 126 143 50 through_calls
-146 60 def big(a: Node) -> bool:
-151 61 a.n = BIG - 1
-153 62 a.x = 2.0
-154 63 a.n += 1
-156 64 a.n *= 4
-157 65 if a.n > BIG and a.x == 2.0:
-158 66 a.n -= 1
-160 67 return a.n == (1 << 64) - 1 and a.n // 2 == (1 << 63) - 1
-f 147 164 60 big
-167 70 def chain(a: Node) -> int:
-172 71 a.next = a
-173 72 b = Node(3, 0.0)
-178 73 if a.next is not None:
-180 74 a.next.next = b
-189 75 c = a.next
-192 76 assert c is not None
-197 77 return c.n
-f 168 198 70 chain
-201 80 def branches(a: Node, k: int) -> int:
-211 81 a.n = k
-213 82 if k > 2:
-214 83 a.n = a.n + 1
-215 84 elif k == 1:
-216 85 a = Node(50, 0.0)
-221 86 out = a.n
-223 87 for _ in range(3):
-225 88 out = out * 2 + a.n
-227 89 a.n = out % 7
-229 90 out += a.n
-231 91 return out + a.n
-f 202 232 80 branches
-235 94 def poll(s: Shared) -> int:
-240 95 turns = 0
-241 96 s.done = s.done or False
-245 97 while not s.done:
-248 98 turns += 1
-251 99 return 1 if turns >= 0 else 0
-f 236 252 94 poll
-255 102 def poll_counted(s: Shared) -> bool:
-260 103 s.ready = False
-263 104 s.seen.set()
-266 105 for _ in range(10**12):
-270 106 if s.ready:
-271 107 return True
-275 108 return False
-f 256 276 102 poll_counted
-280 111 def published(s: Shared) -> bool:
-285 113 good = True
-288 114 for _ in range(300):
-292 115 s.count = 0
-293 116 s.box = None
-294 117 got = 0
-296 118 while got == 0:
-298 119 box = s.box
-299 120 if box is not None:
-300 121 got = box.n
-303 122 if s.count != got:
-304 123 good = False
-308 124 return good
-f 281 309 111 published
-312 127 def answer(s: Shared) -> None:
-319 128 s.seen.wait()
-322 129 for _ in range(200):
-323 130 s.ready = False
-325 131 s.ready = True
-f 313 326 127 answer
-329 134 def publish(s: Shared) -> None:
-336 135 for i in range(1, 301):
-342 136 while s.box is not None:
-345 138 s.count = i
-347 139 s.box = Node(i, 0.0)
-f 330 352 134 publish
-355 142 def add(s: Shared, n: int) -> None:
-366 143 for i in range(n):
-391 144 with s.lock:
-396 145 s.count += 1
-398 146 s.total += 0.5
-400 147 s.last = Node(s.count, s.total)
-405 148 assert s.last.n == s.count and s.last.x == s.total
-l 394 409
-411 144 with s.lock:
-417 143 for i in range(n):
-421 144 with s.lock:
-426 145 s.count += 1
-428 146 s.total += 0.5
-430 147 s.last = Node(s.count, s.total)
-435 148 assert s.last.n == s.count and s.last.x == s.total
-l 424 439
-441 144 with s.lock:
-f 356 445 142 add
-448 151 def finish(s: Shared) -> None:
-453 152 s.done = True
-f 449 454 151 finish
-457 155 def main() -> None:
-472 156 a = Node(0, 0.0)
-478 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-481 157 print(
-498 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-501 157 print(
-504 160 print([branches(Node(0, 0.0), k) for k in range(5)])
-529 161 s = ALL
-531 162 t = Thread(target=finish, args=(s,))
-539 163 t.start()
-542 164 print(poll(s))
-547 165 t.join()
-549 166 t = Thread(target=answer, args=(s,))
-553 167 t.start()
-556 168 print(poll_counted(s))
-560 169 t.join()
-563 170 s.box = Node(0, 0.0)
-566 171 t = Thread(target=publish, args=(s,))
-570 172 t.start()
-573 173 print(published(s))
-577 174 t.join()
-579 175 s.count = 0
-580 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-603 177 for t in ts:
-608 178 t.start()
-611 179 for t in ts:
-616 180 t.join()
-621 181 print(s.count, s.total, s.last.n == s.count)
-f 458 626 155 main
-629 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
-638 29 ALL = Shared()
-646 30 BIG = 1 << 62
-648 184 main()
-f 630 650 1 <module>
-653 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+26 11 self.n = n
+27 12 self.x = x
+28 13 self.next: Node | None = None
+29 14 self.on = False
+48 18 def __init__(self) -> None:
+53 19 self.done = False
+54 20 self.ready = False
+55 21 self.count = 0
+56 22 self.total = 0.0
+57 23 self.last = Node(0, 0.0)
+58 24 self.box: Node | None = None
+59 25 self.lock = Lock()
+62 26 self.seen = Event()
+f 49 65 18 __init__
+87 33 def two_names(a: Node, b: Node) -> int:
+89 34 a.n = 1
+90 35 b.n = 2
+91 36 c = a.n
+93 37 a.n += 1
+95 38 b.x = 0.5
+96 39 a.x = 1.5
+98 40 if b.x > 1.0 and a.x > 1.0:
+99 41 c += 10
+101 42 return c * 100 + a.n * 10 + b.n
+106 45 def set_n(a: Node, n: int) -> int:
+108 46 a.n = n
+109 47 return n
+113 50 def through_calls(a: Node) -> int:
+118 51 a.n = 5
+120 52 total = a.n
+122 53 total += set_n(a, 7) + a.n
+125 54 total += a.n
+126 55 a.n = 9
+127 56 set_n(a, 11)
+128 57 return total * 100 + a.n
+f 114 129 50 through_calls
+132 60 def big(a: Node) -> bool:
+134 61 a.n = BIG - 1
+136 62 a.x = 2.0
+137 63 a.n += 1
+139 64 a.n *= 4
+140 65 if a.n > BIG and a.x == 2.0:
+141 66 a.n -= 1
+143 67 return a.n == (1 << 64) - 1 and a.n // 2 == (1 << 63) - 1
+150 70 def chain(a: Node) -> int:
+155 71 a.next = a
+156 72 b = Node(3, 0.0)
+160 73 if a.next is not None:
+162 74 a.next.next = b
+171 75 c = a.next
+174 76 assert c is not None
+179 77 return c.n
+f 151 180 70 chain
+183 80 def branches(a: Node, k: int) -> int:
+193 81 a.n = k
+195 82 if k > 2:
+196 83 a.n = a.n + 1
+197 84 elif k == 1:
+198 85 a = Node(50, 0.0)
+202 86 out = a.n
+204 87 for _ in range(3):
+206 88 out = out * 2 + a.n
+208 89 a.n = out % 7
+210 90 out += a.n
+212 91 return out + a.n
+f 184 213 80 branches
+216 94 def poll(s: Shared) -> int:
+221 95 turns = 0
+222 96 s.done = s.done or False
+226 97 while not s.done:
+229 98 turns += 1
+232 99 return 1 if turns >= 0 else 0
+f 217 233 94 poll
+236 102 def poll_counted(s: Shared) -> bool:
+241 103 s.ready = False
+244 104 s.seen.set()
+247 105 for _ in range(10**12):
+251 106 if s.ready:
+252 107 return True
+256 108 return False
+f 237 257 102 poll_counted
+261 111 def published(s: Shared) -> bool:
+266 113 good = True
+269 114 for _ in range(300):
+273 115 s.count = 0
+274 116 s.box = None
+275 117 got = 0
+277 118 while got == 0:
+279 119 box = s.box
+280 120 if box is not None:
+281 121 got = box.n
+284 122 if s.count != got:
+285 123 good = False
+289 124 return good
+f 262 290 111 published
+293 127 def answer(s: Shared) -> None:
+300 128 s.seen.wait()
+303 129 for _ in range(200):
+304 130 s.ready = False
+306 131 s.ready = True
+f 294 307 127 answer
+310 134 def publish(s: Shared) -> None:
+317 135 for i in range(1, 301):
+323 136 while s.box is not None:
+326 138 s.count = i
+327 139 s.box = Node(i, 0.0)
+f 311 331 134 publish
+334 142 def add(s: Shared, n: int) -> None:
+345 143 for i in range(n):
+370 144 with s.lock:
+375 145 s.count += 1
+377 146 s.total += 0.5
+378 147 s.last = Node(s.count, s.total)
+380 148 assert s.last.n == s.count and s.last.x == s.total
+l 373 384
+386 144 with s.lock:
+392 143 for i in range(n):
+396 144 with s.lock:
+401 145 s.count += 1
+403 146 s.total += 0.5
+404 147 s.last = Node(s.count, s.total)
+406 148 assert s.last.n == s.count and s.last.x == s.total
+l 399 410
+412 144 with s.lock:
+f 335 416 142 add
+419 151 def finish(s: Shared) -> None:
+421 152 s.done = True
+425 155 def main() -> None:
+440 156 a = Node(0, 0.0)
+445 157 print(
+451 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+454 157 print(
+459 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+462 157 print(
+465 160 print([branches(Node(0, 0.0), k) for k in range(5)])
+486 161 s = ALL
+489 162 t = Thread(target=finish, args=(s,))
+500 163 t.start()
+503 164 print(poll(s))
+508 165 t.join()
+511 166 t = Thread(target=answer, args=(s,))
+519 167 t.start()
+522 168 print(poll_counted(s))
+526 169 t.join()
+528 170 s.box = Node(0, 0.0)
+530 171 t = Thread(target=publish, args=(s,))
+538 172 t.start()
+541 173 print(published(s))
+545 174 t.join()
+547 175 s.count = 0
+548 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
+575 177 for t in ts:
+580 178 t.start()
+583 179 for t in ts:
+588 180 t.join()
+593 181 print(s.count, s.total, s.last.n == s.count)
+f 426 598 155 main
+601 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+610 29 ALL = Shared()
+618 30 BIG = 1 << 62
+620 184 main()
+f 602 622 1 <module>
+625 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:

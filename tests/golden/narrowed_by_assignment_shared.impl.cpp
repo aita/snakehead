@@ -22,18 +22,12 @@ namespace snk::narrowed_by_assignment_shared {
 // L7: def __init__(self, k: int) -> None:
 SNK_SMALL void C::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "narrowed_by_assignment_shared.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
 // L10: def __bool__(self) -> bool:
 SNK_SMALL bool C::snk_u_ZuZubool_Zu()
 {
-    static constexpr snakehead::Function fn_{"__bool__", "narrowed_by_assignment_shared.py", 10};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return k > 0;
 }
 
@@ -64,9 +58,6 @@ const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__m
 // L22: def clear() -> None:
 SNK_SMALL void clear()
 {
-    static constexpr snakehead::Function fn_{"clear", "narrowed_by_assignment_shared.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(nullptr);
     ::snk::narrowed_by_assignment_shared::u = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                                      snakehead::str>{std::in_place_index<1>, "z"});
@@ -101,15 +92,11 @@ void f()
     static constexpr snakehead::Function fn_{"f", "narrowed_by_assignment_shared.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L34: last = D(4)
-    D* d_1 = snakehead::init(snakehead::make<D>(), 4);
-    SNK_CHECK(34);
-    ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(d_1);
-    SNK_CHECK(34);
+    ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(snakehead::init(snakehead::make<D>(),
+                                                                                              4));
     ::snk::narrowed_by_assignment_shared::u = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                                      snakehead::str>{std::in_place_index<0>, 7});
     ::snk::narrowed_by_assignment_shared::clear();
-    SNK_CHECK(36);
     // L37: print(
     //          isinstance(last, D),
     //          show(last),
@@ -127,25 +114,19 @@ void f()
     bool and_1 = ::snk::narrowed_by_assignment_shared::last != nullptr;
     if (and_1) {
         SNK_REQUIRE(snakehead::not_none_ok(::snk::narrowed_by_assignment_shared::last, nullptr, "C"),
-                    40);
+                    39);
         snakehead::shadow::safe_point();
-        bool _bool_1 = snakehead::not_none(::snk::narrowed_by_assignment_shared::last)->snk_u_ZuZubool_Zu();
-        SNK_CHECK(40);
-        and_1 =
-                _bool_1;
+        and_1 = snakehead::not_none(::snk::narrowed_by_assignment_shared::last)->snk_u_ZuZubool_Zu();
     }
     snakehead::print(snk_u,
             snakehead::line_arg(show_1), and_1 ? "yes" : "no", ::snk::narrowed_by_assignment_shared::last == nullptr, ::snk::narrowed_by_assignment_shared::union_text_(::snk::narrowed_by_assignment_shared::u), ::snk::narrowed_by_assignment_shared::u.index() == 0);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(40);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 
 void reset_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"reset", "narrowed_by_assignment_shared.py", 48};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     x->value = snakehead::stored<C*>(x, nullptr);
     y->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(y,
                                                                                std::variant<snakehead::Int,
@@ -169,11 +150,7 @@ void g(C* x_arg, std::variant<snakehead::Int, snakehead::str> y_arg)
     snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* y = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>>();
     y->value = snakehead::shaded(y_arg);
     snakehead::fn<void()> reset = reset_closure_0{x, y};
-    // L53: x = D(5)
-    D* d_1 = snakehead::init(snakehead::make<D>(), 5);
-    SNK_CHECK(53);
-    x->value = snakehead::stored<C*>(x, d_1);
-    SNK_CHECK(53);
+    x->value = snakehead::stored<C*>(x, snakehead::init(snakehead::make<D>(), 5));
     y->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(y,
                                                                                std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<0>, 8});
@@ -184,7 +161,6 @@ void g(C* x_arg, std::variant<snakehead::Int, snakehead::str> y_arg)
     snakehead::shadow::root<2>(snk_roots_, reset);
     reset();
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(
     //          isinstance(x, D),
@@ -200,19 +176,16 @@ void g(C* x_arg, std::variant<snakehead::Int, snakehead::str> y_arg)
     SNK_CHECK(58);
     bool and_1 = x->value != nullptr;
     if (and_1) {
-        SNK_REQUIRE(snakehead::not_none_ok(x->value, nullptr, "C"), 59);
+        SNK_REQUIRE(snakehead::not_none_ok(x->value, nullptr, "C"), 58);
         snakehead::shadow::safe_point();
-        bool _bool_1 = snakehead::not_none(x->value)->snk_u_ZuZubool_Zu();
-        SNK_CHECK(59);
-        and_1 =
-                _bool_1;
+        and_1 = snakehead::not_none(x->value)->snk_u_ZuZubool_Zu();
     }
     snakehead::print(snk_u,
             snakehead::line_arg(show_1), and_1 ? "yes" : "no", x->value == nullptr, ::snk::narrowed_by_assignment_shared::union_text_(y->value), y->value.index() == 0);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(59);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 
@@ -242,15 +215,11 @@ void snk_h_top()
     ::snk::narrowed_by_assignment_shared::g(nullptr, std::variant<snakehead::Int,
                                             snakehead::str>{std::in_place_index<0>, 1});
     SNK_CHECK(67);
-    // L68: last = C(3)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 3);
-    SNK_CHECK(68);
-    ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(68);
+    ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                                              3));
     ::snk::narrowed_by_assignment_shared::u = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                                      snakehead::str>{std::in_place_index<0>, 4});
     ::snk::narrowed_by_assignment_shared::clear();
-    SNK_CHECK(70);
     // L71: print(show(last), u, isinstance(last, D))
     snakehead::str show_1 = ::snk::narrowed_by_assignment_shared::show(::snk::narrowed_by_assignment_shared::last);
     snakehead::shadow::root<0>(snk_roots_, show_1);

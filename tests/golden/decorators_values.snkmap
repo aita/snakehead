@@ -48,21 +48,20 @@ f 152 175 34 wrapper
 191 39 return wrapper
 f 185 192 31 memo
 199 42 @twice
-204 45 return x + 1
-f 200 205 42 inc
-208 48 @memo
-214 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 209 230 48 fib
-237 61 @log
-244 63 return str(x) * 2
-f 238 254 61 s
-261 66 def main() -> None:
-268 67 print(inc(1), fib(40), s(4))
-f 262 282 66 main
-285 43 @repeat(3)
-308 42 @twice
-314 48 @memo
-320 61 @log
-328 70 main()
-f 286 330 1 <module>
-333 43 @repeat(3)
+201 45 return x + 1
+205 48 @memo
+211 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 206 227 48 fib
+234 61 @log
+241 63 return str(x) * 2
+f 235 251 61 s
+258 66 def main() -> None:
+265 67 print(inc(1), fib(40), s(4))
+f 259 279 66 main
+282 43 @repeat(3)
+305 42 @twice
+311 48 @memo
+317 61 @log
+325 70 main()
+f 283 327 1 <module>
+330 43 @repeat(3)

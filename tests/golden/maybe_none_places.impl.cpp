@@ -87,8 +87,9 @@ const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullp
                                    &N::descriptor};
 const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::type_id("__main__", "N"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<N>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<N>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<N>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
 D::D(snakehead::KeyOrder<2> snk_h_keys, std::variant<snakehead::str, std::monostate> t,

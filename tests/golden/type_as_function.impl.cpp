@@ -75,9 +75,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_2::operator()(snakehead::str snk_h_shorter_arg0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 50};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0;
 }
 
@@ -85,9 +82,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_3::operator()(snakehead::str snk_h_shorter_arg0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 51};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_shorter_arg0) != 0;
 }
 
@@ -95,10 +89,7 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 Name* lambda_closure_4::operator()(snakehead::str snk_h_shorter_arg0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 54};
-    SNK_FRAME(Name*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(snk_h_shorter_arg0));
+    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_shorter_arg0));
     snakehead::shadow::root<0>(snk_roots_, snk_h_shorter_arg0);
     return snakehead::init_rooted(snakehead::make<Name>(), snk_h_shorter_arg0);
 }
@@ -120,9 +111,6 @@ void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_6::operator()(snakehead::str snk_h_shorter_arg0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 56};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0;
 }
 
@@ -169,9 +157,6 @@ void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_10::operator()(snakehead::Int snk_h_shorter_arg0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 62};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return snk_h_shorter_arg0 != 0;
 }
 
@@ -210,7 +195,6 @@ double lambda_closure_13::operator()(snakehead::Int snk_h_shorter_arg0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 67};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L67: float, [3]),
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(snk_h_shorter_arg0, value_1), 67);
@@ -231,9 +215,6 @@ void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_15::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 69};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -241,9 +222,6 @@ void lambda_closure_15::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_16::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 70};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -251,9 +229,6 @@ void lambda_closure_16::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_17::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 71};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "";
 }
 
@@ -300,9 +275,6 @@ void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_21::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_as_function.py", 74};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -333,9 +305,9 @@ void snk_h_top()
               snakehead::list<Name*>, snakehead::Int, snakehead::str,
               snakehead::list<snakehead::Int>, snakehead::list<double>, snakehead::list<bool>,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::str, Box<snakehead::Int>*, snakehead::Int, Box<double>*,
-              std::variant<snakehead::Int, std::monostate>, snakehead::fn<snakehead::Int()>,
-              ::snk::collections::defaultdict<snakehead::str, snakehead::Int>*);
+              snakehead::str, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+              snakehead::fn<snakehead::Int()>, ::snk::collections::defaultdict<snakehead::str,
+              snakehead::Int>*);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box<double>> box_obj_1;
@@ -486,33 +458,25 @@ void snk_h_top()
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L73: print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-    Box<snakehead::Int>* box_1 = snakehead::init(box_obj.make(), lambda_closure_18{});
-    snakehead::shadow::root<17>(snk_roots_, box_1);
+    snakehead::Int of_1 = snakehead::init(box_obj.make(), lambda_closure_18{})->of("12");
+    snakehead::shadow::root<17>(snk_roots_, of_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    snakehead::Int of_1 = box_1->of("12");
-    snakehead::shadow::root<18>(snk_roots_, of_1);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(73);
-    Box<double>* box_2 = snakehead::init(box_obj_1.make(), lambda_closure_19{});
-    snakehead::shadow::root<19>(snk_roots_, box_2);
+    double of_2 = snakehead::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    double of_2 = box_2->of("1e3");
-    snakehead::shadow::unroot<19>(snk_roots_);
-    SNK_CHECK(73);
     std::variant<snakehead::Int, std::monostate> maybe_1 = ::snk::type_as_function::maybe<snakehead::Int>("4",
                                                                                                           lambda_closure_20{});
-    snakehead::shadow::root<20>(snk_roots_, maybe_1);
+    snakehead::shadow::root<18>(snk_roots_, maybe_1);
     SNK_CHECK(73);
     snakehead::print(of_1, of_2, ::snk::type_as_function::union_text_(maybe_1));
-    snakehead::shadow::root<18>(snk_roots_, of_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, of_1);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: counts = defaultdict(int, {"a": 1})
     snakehead::fn<snakehead::Int()> default_factory = lambda_closure_21{};
-    snakehead::shadow::root<21>(snk_roots_, default_factory);
+    snakehead::shadow::root<19>(snk_roots_, default_factory);
     ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* defaultdict_1 = snakehead::init_rooted(snakehead::make<::snk::collections::defaultdict<snakehead::str,
                                                                                                             snakehead::Int>>(),
                                                                                                             default_factory,
@@ -521,12 +485,12 @@ void snk_h_top()
                                                                                                             snakehead::Int>,
                                                                                                             std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
                                                                                                             "<class 'int'>");
-    snakehead::shadow::root<22>(snk_roots_, defaultdict_1);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<20>(snk_roots_, defaultdict_1);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     ::snk::type_as_function::counts = snakehead::stored_global<::snk::collections::defaultdict<snakehead::str, snakehead::Int>*>(defaultdict_1);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(74);
     snakehead::Int snk_h_aug_item75_0 = ::snk::type_as_function::counts->snk_u_ZuZugetitem_Zu("b");
     SNK_CHECK(75);

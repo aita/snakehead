@@ -105,6 +105,7 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
     return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
 }
 
+class Any;
 struct TypeTable;   // a type's members by name (reflection, step 1b: null until then)
 
 // What kind of value a type's values are: what isinstance(v, list) of an Any and
@@ -197,6 +198,8 @@ struct Descriptor {
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const TypeTable* members = nullptr;   // its members by name (step 1b; null: none yet)
+    // of a NamedTuple class: an object's fields as a tuple of Anys, boxed (any.hpp); null for any other
+    Any (*tuple_items)(const Object* o) = nullptr;
 };
 
 namespace detail {
@@ -249,7 +252,7 @@ SNAKEHEAD_INLINE bool is_subtype(const Descriptor* d, const Descriptor* c)
     return d == c || (c->depth < d->depth && d->display[c->depth] == c);
 }
 
-// __name__ (and __qualname__: classes do not nest) of a type: its name after the module's.
+// __name__ of a type: the last part of its name.
 constexpr const char* type_short_name(const Descriptor* d)
 {
     const char* n = d->name;
@@ -258,6 +261,20 @@ constexpr const char* type_short_name(const Descriptor* d)
             n = p + 1;
     return n;
 }
+// __qualname__ of a type: its name after the module's, `A.B` for a class defined inside another.
+constexpr const char* type_qual_name(const Descriptor* d)
+{
+    const char* const m = d->module;
+    if (m == nullptr)
+        return type_short_name(d);
+    if (d->kind == Kind::Enum || (m[0] == '_' && std::string_view(m) == "__main__"))   // (no module before it)
+        return d->name;
+    std::size_t i = 0;
+    while (m[i] != '\0' && d->name[i] == m[i])
+        ++i;
+    return m[i] == '\0' && d->name[i] == '.' ? d->name + i + 1 : type_short_name(d);
+}
+inline const char* type_qual_name(const snakehead::gc::Type* t) { return type_qual_name(static_cast<const Descriptor*>(t->extension)); }
 // of an object's type, as its header holds it (`type` in a generated method): its descriptor's
 inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t->extension)); }
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
@@ -630,6 +647,36 @@ void trace(Tracer& t, const std::pair<A, B>& v)
 {
     trace(t, v.first);
     trace(t, v.second);
+}
+
+// The value of a local, or a generator's field, that has none yet, where its type is a type parameter's: a null
+// pointer or handle, which the collector passes over. T{} would make a list where T is one.
+template <class T>
+struct Unset {
+    static T value()
+    {
+        if constexpr (std::is_class_v<T> && requires { T::of_object(nullptr); })
+            return static_cast<T>(T::of_object(nullptr));
+        else
+            return T{};
+    }
+};
+template <class... Ts>
+struct Unset<std::tuple<Ts...>> {
+    static std::tuple<Ts...> value() { return std::tuple<Ts...>(Unset<Ts>::value()...); }
+};
+template <class A, class B>
+struct Unset<std::pair<A, B>> {
+    static std::pair<A, B> value() { return std::pair<A, B>(Unset<A>::value(), Unset<B>::value()); }
+};
+template <class A, class... Ts>
+struct Unset<std::variant<A, Ts...>> {
+    static std::variant<A, Ts...> value() { return std::variant<A, Ts...>(std::in_place_index<0>, Unset<A>::value()); }
+};
+template <class T>
+SNAKEHEAD_INLINE T unset()
+{
+    return Unset<T>::value();
 }
 
 // A descriptor's trace and finalize functions.
@@ -1987,7 +2034,28 @@ Int shared_bytes();
 Int shared_collections();
 double last_pause();
 double longest_pause();
+// The program's own word on its collections (stdlib/gc.py). While they are held, no safe point takes a step
+// of the collector's; what is asked for still collects: collect(), collect_for(), a host's calls and
+// request_collection(). For all the threads of the program, not for its jobs, whose heaps are their own
+// (the compiler refuses these in a job).
+void hold(bool held) noexcept;
+bool held() noexcept;
+// A whole collection. Where a reference may be in no root (as collect_for()) it is made at the next safe
+// point where none may.
+SNAKEHEAD_RAISES void collect();
 }  // namespace heap
+namespace detail {
+// While one lives, the thread runs a job: held() is false there.
+class JobCollections {
+public:
+    JobCollections() noexcept;
+    ~JobCollections();
+    JobCollections(const JobCollections&) = delete;
+    JobCollections& operator=(const JobCollections&) = delete;
+private:
+    bool was_in_job_;
+};
+}  // namespace detail
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
@@ -2442,7 +2510,9 @@ bool asked(const A& a, const B& b, F op)
                 return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
             else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
                 return a->OWN(b);                                                           \
-        } else if constexpr (requires { a.OWN(b); })                                        \
+        } else if constexpr (requires { a.USER(b); })   /* a value class's own */           \
+            return a.USER(b);                                                               \
+        else if constexpr (requires { a.OWN(b); })                                          \
             return a.OWN(b);                                                                \
         else                                                                                \
             return a OP b;                                                                  \

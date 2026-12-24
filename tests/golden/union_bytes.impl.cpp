@@ -20,9 +20,6 @@ namespace snk::union_bytes {
 // L18: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "union_bytes.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     data = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(this,
                                                                              std::variant<snakehead::bytes,
                                                                              std::monostate>{std::in_place_index<1>});
@@ -219,11 +216,7 @@ void snk_h_top()
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    // L34: h = H()
-    H* h_1 = snakehead::init(snakehead::make<H>());
-    SNK_CHECK(34);
-    ::snk::union_bytes::h = snakehead::stored_global<H*>(h_1);
-    SNK_CHECK(34);
+    ::snk::union_bytes::h = snakehead::stored_global<H*>(snakehead::init(snakehead::make<H>()));
     snakehead::print(::snk::union_bytes::union_text_(::snk::union_bytes::h->data),
                      ::snk::union_bytes::union_text_(::snk::union_bytes::h->buf));
     SNK_CHECK(35);

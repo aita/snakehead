@@ -1578,146 +1578,143 @@ file log_values.impl.cpp log_values.py
 f 28 49 14 write
 g 67
 88 46 def __init__(self, name: str) -> None:
-93 47 self.name = name
-f 89 94 46 __init__
-97 49 def __repr__(self) -> str:
-105 50 return f"Named({self.name!r})"
-f 98 106 49 __repr__
-123 54 def __repr__(self) -> str:
-129 55 raise ValueError("no text\nfor it")
-f 124 131 54 __repr__
-145 59 def __repr__(self) -> str:
-151 60 raise KeyError()
-f 146 152 59 __repr__
-166 63 def optional(n: int) -> int | None:
-171 64 return n if n > 0 else None
-f 167 173 63 optional
-176 67 def either(n: int) -> int | str:
-181 68 return n if n > 0 else "none"
-f 177 183 67 either
-186 71 def fail(depth: int) -> None:
-193 72 if depth == 0:
-195 73 raise ValueError("bad\nvalue")
-198 74 fail(depth - 1)
-f 187 202 71 fail
-205 77 def scalars() -> None:
-222 78 log.info("none", x=None, y=True, z=False)
-245 79 log.info("ints", a=0, b=-7, c=2**62, d=2**63, e=-(2**64), f=i32(5), g=u8(255))
-288 80 log.info("long", n=10**30, m=7**6000)
-322 81 log.info("floats", a=1.0, b=-0.0, c=1e300, d=float("inf"), e=float("-inf"), f=float("nan"), g=0.1)
-359 82 log.info("strs", a="plain", b="", c="a b", d="a=b", e="it's", f='say "x"', g="tab\there", h="\u00e9\u4e2d\U0001f600", i="back\\slash")
-388 83 log.info("odd", a="\u2028", b=chr(0xD800), c="\x1b[31m", d="\x7f", e="\u00a0")
-419 84 log.info("unions", a=optional(1), b=optional(0), c=either(1), d=either(0))
-f 206 463 77 scalars
-466 87 def containers() -> None:
-478 88 log.info("lists", a=[1, 2, 3], b=[], c=["a", "b c"], d=[1, 2.5, "x", None, True], e=[[1], [2, 3]])
-504 89 log.info("tuples", a=(1, "a"), b=(1.5,), c=((1, 2), "z"), d=())
-529 90 log.info("dicts", a={"b": 1, "c": {"d": "e f"}}, b={}, c={"a key": 1, "": 2, "x=y": 3})
-556 91 xs = [1, 2, 3]
-558 92 names = {"one": 1, "two": 2}
-561 93 pairs = [(1, "a"), (2, "b")]
-566 94 log.info("typed", xs=xs, names=names, pairs=pairs)
-595 95 log.info("nested", http={"method": "GET", "headers": {"Cookie": "abc", "Accept": "*/*"}})
-f 467 618 87 containers
-621 98 def objects() -> None:
-679 99 log.info("enums", a=Color.RED, b=Color.BLUE, c=Level.LOW, d=Kind.A, e=Perm.R, f=Perm.R | Perm.W, g=Perm(0))
-723 100 log.info("enum list", xs=[Color.RED, Color.BLUE])
-744 101 log.info("objects", p=Point(1, "seen"), n=Named("a b"), ns=[Named("x"), Named("y")], by={"k": Named("z")})
-806 102 log.info("broken", b=Broken(), q=Quiet(), bs=[Broken()])
-845 103 log.info("bytes", a=b"a\x00b", b=bytearray(b"xyz"))
-877 104 log.info("datetimes", a=datetime(2026, 12, 24, 9, 57, 16), b=datetime(2026, 12, 24, 9, 57, 16, 5, tzinfo=timezone.utc), c=date(2026, 1, 2),
-939 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
-1013 107 e=[timedelta(hours=3)])
-1031 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
-1032 107 e=[timedelta(hours=3)])
-1036 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
-f 622 1072 98 objects
-1075 110 def held(x: Any) -> None:
-1083 111 log.info("any", x=x, xs=[x, x])
-f 1076 1108 110 held
-1111 114 def anys() -> None:
-1117 115 held(1)
-1120 116 held(2**70)
-1126 117 held("a b")
-1129 118 held([1, [2, "x"]])
-1133 119 held({"token": 1, "secret": 2, "deep": [{"API_KEY": 3}]})
-1138 120 held(Named("in an any"))
-1146 121 held(None)
-f 1112 1149 114 anys
-1152 124 def exceptions() -> None:
-1164 125 try:
-1167 126 fail(1)
-l 1165 1170
-1173 128 log.error("failed", error=e)
-1195 129 log.error("in a list", errors=[e])
-1218 130 e.add_note("a note\nof two lines")
-1220 131 log.error("noted", error=e, after=1)
-l 1171 1243
-1244 125 try:
-1245 132 try:
-1248 133 try:
-1251 134 fail(0)
-l 1249 1254
-1258 136 raise KeyError("k") from e
-l 1255 1260
-1261 133 try:
-l 1246 1262
-1265 138 log.error("caused", error=e)
-l 1263 1287
-1288 132 try:
-1289 139 try:
-1292 140 try:
-1295 141 fail(0)
-l 1293 1298
-1302 143 raise KeyError()
-l 1299 1303
-1304 140 try:
-l 1290 1305
-1308 145 log.error("while handling", error=e)
-l 1306 1330
-1331 139 try:
-1332 146 log.error("never raised", error=OSError("no such file"))
-f 1153 1358 124 exceptions
-1361 149 def cycles() -> None:
-1375 150 xs: list[Any] = [1]
-1378 151 xs.append(xs)
-1381 152 log.info("list", xs=xs)
-1404 153 d: dict[str, Any] = {"a": 1}
-1408 154 d["self"] = d
-1411 155 d["xs"] = [d, d]
-1416 156 log.info("dict", d=d)
-1440 157 same = [1]
-1442 158 log.info("twice", a=[same, same])
-1465 159 a, b = ValueError("a"), ValueError("b")
-1476 160 linked(a, b)
-1478 161 linked(b, a)
-1480 162 log.error("errors", error=a)
-1501 163 top = ValueError("0")
-1504 164 for i in range(1, 12):
-1510 165 e = ValueError(str(i))
-1512 166 linked(e, top)
-1514 167 top = e
-1518 168 log.error("deep", error=top)
-f 1362 1541 149 cycles
-1544 171 def linked(e: ValueError, cause: ValueError) -> None:
-1552 172 try:
-1556 173 raise e from cause
-l 1553 1557
-l 1558 1559
-1562 172 try:
-f 1545 1564 171 linked
-1567 178 def main() -> None:
-1576 179 log.configure(sink=log.tee((log.DEBUG, log.Text(Out(), time=False)), (log.DEBUG, log.Json(Out()))))
-1605 180 scalars()
-1607 181 containers()
-1609 182 objects()
-1611 183 anys()
-1613 184 exceptions()
-1615 185 cycles()
-f 1568 1617 178 main
-1620 4 from datetime import date, datetime, time, timedelta, timezone
-1628 8 from snakehead import i32, log, u8
-f 1621 1630 1 <module>
-1633 4 from datetime import date, datetime, time, timedelta, timezone
-1647 178 def main() -> None:
-1652 189 main()
+90 47 self.name = name
+94 49 def __repr__(self) -> str:
+102 50 return f"Named({self.name!r})"
+f 95 103 49 __repr__
+120 54 def __repr__(self) -> str:
+126 55 raise ValueError("no text\nfor it")
+f 121 128 54 __repr__
+142 59 def __repr__(self) -> str:
+148 60 raise KeyError()
+f 143 149 59 __repr__
+163 63 def optional(n: int) -> int | None:
+165 64 return n if n > 0 else None
+170 67 def either(n: int) -> int | str:
+172 68 return n if n > 0 else "none"
+177 71 def fail(depth: int) -> None:
+184 72 if depth == 0:
+186 73 raise ValueError("bad\nvalue")
+189 74 fail(depth - 1)
+f 178 193 71 fail
+196 77 def scalars() -> None:
+213 78 log.info("none", x=None, y=True, z=False)
+236 79 log.info("ints", a=0, b=-7, c=2**62, d=2**63, e=-(2**64), f=i32(5), g=u8(255))
+279 80 log.info("long", n=10**30, m=7**6000)
+313 81 log.info("floats", a=1.0, b=-0.0, c=1e300, d=float("inf"), e=float("-inf"), f=float("nan"), g=0.1)
+350 82 log.info("strs", a="plain", b="", c="a b", d="a=b", e="it's", f='say "x"', g="tab\there", h="\u00e9\u4e2d\U0001f600", i="back\\slash")
+379 83 log.info("odd", a="\u2028", b=chr(0xD800), c="\x1b[31m", d="\x7f", e="\u00a0")
+410 84 log.info("unions", a=optional(1), b=optional(0), c=either(1), d=either(0))
+f 197 450 77 scalars
+453 87 def containers() -> None:
+465 88 log.info("lists", a=[1, 2, 3], b=[], c=["a", "b c"], d=[1, 2.5, "x", None, True], e=[[1], [2, 3]])
+491 89 log.info("tuples", a=(1, "a"), b=(1.5,), c=((1, 2), "z"), d=())
+516 90 log.info("dicts", a={"b": 1, "c": {"d": "e f"}}, b={}, c={"a key": 1, "": 2, "x=y": 3})
+543 91 xs = [1, 2, 3]
+545 92 names = {"one": 1, "two": 2}
+548 93 pairs = [(1, "a"), (2, "b")]
+553 94 log.info("typed", xs=xs, names=names, pairs=pairs)
+582 95 log.info("nested", http={"method": "GET", "headers": {"Cookie": "abc", "Accept": "*/*"}})
+f 454 605 87 containers
+608 98 def objects() -> None:
+665 99 log.info("enums", a=Color.RED, b=Color.BLUE, c=Level.LOW, d=Kind.A, e=Perm.R, f=Perm.R | Perm.W, g=Perm(0))
+709 100 log.info("enum list", xs=[Color.RED, Color.BLUE])
+730 101 log.info("objects", p=Point(1, "seen"), n=Named("a b"), ns=[Named("x"), Named("y")], by={"k": Named("z")})
+777 102 log.info("broken", b=Broken(), q=Quiet(), bs=[Broken()])
+816 103 log.info("bytes", a=b"a\x00b", b=bytearray(b"xyz"))
+848 104 log.info("datetimes", a=datetime(2026, 12, 24, 9, 57, 16), b=datetime(2026, 12, 24, 9, 57, 16, 5, tzinfo=timezone.utc), c=date(2026, 1, 2),
+910 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
+984 107 e=[timedelta(hours=3)])
+1002 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
+1003 107 e=[timedelta(hours=3)])
+1007 106 log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
+f 609 1043 98 objects
+1046 110 def held(x: Any) -> None:
+1054 111 log.info("any", x=x, xs=[x, x])
+f 1047 1079 110 held
+1082 114 def anys() -> None:
+1087 115 held(1)
+1090 116 held(2**70)
+1096 117 held("a b")
+1099 118 held([1, [2, "x"]])
+1103 119 held({"token": 1, "secret": 2, "deep": [{"API_KEY": 3}]})
+1107 120 held(Named("in an any"))
+1110 121 held(None)
+f 1083 1113 114 anys
+1116 124 def exceptions() -> None:
+1128 125 try:
+1131 126 fail(1)
+l 1129 1134
+1137 128 log.error("failed", error=e)
+1159 129 log.error("in a list", errors=[e])
+1182 130 e.add_note("a note\nof two lines")
+1184 131 log.error("noted", error=e, after=1)
+l 1135 1207
+1208 125 try:
+1209 132 try:
+1212 133 try:
+1215 134 fail(0)
+l 1213 1218
+1222 136 raise KeyError("k") from e
+l 1219 1224
+1225 133 try:
+l 1210 1226
+1229 138 log.error("caused", error=e)
+l 1227 1251
+1252 132 try:
+1253 139 try:
+1256 140 try:
+1259 141 fail(0)
+l 1257 1262
+1266 143 raise KeyError()
+l 1263 1267
+1268 140 try:
+l 1254 1269
+1272 145 log.error("while handling", error=e)
+l 1270 1294
+1295 139 try:
+1296 146 log.error("never raised", error=OSError("no such file"))
+f 1117 1322 124 exceptions
+1325 149 def cycles() -> None:
+1339 150 xs: list[Any] = [1]
+1342 151 xs.append(xs)
+1345 152 log.info("list", xs=xs)
+1368 153 d: dict[str, Any] = {"a": 1}
+1372 154 d["self"] = d
+1375 155 d["xs"] = [d, d]
+1380 156 log.info("dict", d=d)
+1404 157 same = [1]
+1406 158 log.info("twice", a=[same, same])
+1429 159 a, b = ValueError("a"), ValueError("b")
+1440 160 linked(a, b)
+1442 161 linked(b, a)
+1444 162 log.error("errors", error=a)
+1465 163 top = ValueError("0")
+1468 164 for i in range(1, 12):
+1474 165 e = ValueError(str(i))
+1476 166 linked(e, top)
+1478 167 top = e
+1482 168 log.error("deep", error=top)
+f 1326 1505 149 cycles
+1508 171 def linked(e: ValueError, cause: ValueError) -> None:
+1516 172 try:
+1520 173 raise e from cause
+l 1517 1521
+l 1522 1523
+1526 172 try:
+f 1509 1528 171 linked
+1531 178 def main() -> None:
+1540 179 log.configure(sink=log.tee((log.DEBUG, log.Text(Out(), time=False)), (log.DEBUG, log.Json(Out()))))
+1569 180 scalars()
+1571 181 containers()
+1573 182 objects()
+1575 183 anys()
+1577 184 exceptions()
+1579 185 cycles()
+f 1532 1581 178 main
+1584 4 from datetime import date, datetime, time, timedelta, timezone
+1592 8 from snakehead import i32, log, u8
+f 1585 1594 1 <module>
+1597 4 from datetime import date, datetime, time, timedelta, timezone
+1611 178 def main() -> None:
+1616 189 main()

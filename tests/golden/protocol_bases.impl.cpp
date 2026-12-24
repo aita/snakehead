@@ -25,9 +25,6 @@ File::File(snakehead::str& name, snakehead::Int& size) : name(name), size(size) 
 // L35: def __init__(self, text: str) -> None:
 SNK_SMALL void Text::init_(snakehead::str text)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_bases.py", 35};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "text");
     this->text = snakehead::stored<snakehead::str>(this, text);
     pos = 0;
@@ -53,9 +50,6 @@ snakehead::str Text::read(snakehead::Int n)
 // L46: def seek(self, pos: int) -> int:
 SNK_SMALL snakehead::Int Text::seek(snakehead::Int pos)
 {
-    static constexpr snakehead::Function fn_{"seek", "protocol_bases.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     this->pos = snakehead::stored<snakehead::Int>(this, pos);
     return pos;
 }
@@ -63,9 +57,6 @@ SNK_SMALL snakehead::Int Text::seek(snakehead::Int pos)
 // L50: def tell(self) -> int:
 SNK_SMALL snakehead::Int Text::tell()
 {
-    static constexpr snakehead::Function fn_{"tell", "protocol_bases.py", 50};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return pos;
 }
 
@@ -140,15 +131,12 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "protocol_bases.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Loud>, snakehead::str, Loud*,
+    SNK_ROOTS(depth_.context(), snakehead::stack<Loud>, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, File*, snakehead::str, snakehead::shadow::ErasedWide);
     snakehead::stack<Loud> loud_obj;
     snakehead::shadow::root<0>(snk_roots_, loud_obj);
-    // L92: t = Text("abcdef")
-    Text* text_1 = snakehead::init(snakehead::make<Text>(), "abcdef");
-    SNK_CHECK(92);
-    ::snk::protocol_bases::t = snakehead::stored_global<Text*>(text_1);
-    SNK_CHECK(92);
+    ::snk::protocol_bases::t = snakehead::stored_global<Text*>(snakehead::init(snakehead::make<Text>(),
+                                                                               "abcdef"));
     // L93: print(twice(t), same(t).size, same(t).tell(), finish(t))
     snakehead::str twice_1 = ::snk::protocol_bases::twice<Text*>(::snk::protocol_bases::t);
     snakehead::shadow::root<1>(snk_roots_, twice_1);
@@ -159,34 +147,27 @@ void snk_h_top()
     snakehead::Int snk_u = same_1->size;
     Text* same_2 = ::snk::protocol_bases::same<Text*>(::snk::protocol_bases::t);
     SNK_CHECK(93);
-    snakehead::Int tell_1 = same_2->tell();
-    SNK_CHECK(93);
+    snakehead::Int snk_u_1 = same_2->tell();
     snakehead::Int finish_1 = ::snk::protocol_bases::finish<Text*>(::snk::protocol_bases::t);
     SNK_CHECK(93);
-    snakehead::print(twice_1, snk_u, tell_1, finish_1);
+    snakehead::print(twice_1, snk_u, snk_u_1, finish_1);
     snakehead::shadow::root<1>(snk_roots_, twice_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     // L94: print(twice(Loud("xyzw")))
-    Loud* loud_1 = snakehead::init(loud_obj.make(), "xyzw");
-    snakehead::shadow::root<2>(snk_roots_, loud_1);
+    snakehead::str twice_2 = ::snk::protocol_bases::twice<Loud*>(snakehead::init(loud_obj.make(),
+                                                                                 "xyzw"));
+    snakehead::shadow::root<2>(snk_roots_, twice_2);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
-    snakehead::str twice_2 = ::snk::protocol_bases::twice<Loud*>(loud_1);
+    snakehead::print(twice_2);
+    snakehead::shadow::root<2>(snk_roots_, twice_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(94);
-    snakehead::print(twice_2);
-    SNK_CHECK(94);
     snakehead::shadow::safe_point();
-    // L95: files: list[File] = [Text("12345"), Loud("6789")]
-    Text* text_2 = snakehead::init(snakehead::make<Text>(), "12345");
-    SNK_CHECK(95);
-    File* file_of_1 = snakehead::make<File_of<Text*>>(text_2);
-    Loud* loud_2 = snakehead::init(snakehead::make<Loud>(), "6789");
-    SNK_CHECK(95);
-    ::snk::protocol_bases::files = snakehead::stored_global<snakehead::list<File*>>(snakehead::list<File*>{file_of_1,
-                                                                                                           snakehead::make<File_of<Loud*>>(loud_2)});
+    ::snk::protocol_bases::files = snakehead::stored_global<snakehead::list<File*>>(snakehead::list<File*>{snakehead::make<File_of<Text*>>(snakehead::init(snakehead::make<Text>(), "12345")),
+                                                                                                           snakehead::make<File_of<Loud*>>(snakehead::init(snakehead::make<Loud>(), "6789"))});
     {
         auto&& snk_held_1 = ::snk::protocol_bases::files;
         snakehead::shadow::root<3>(snk_roots_, snk_held_1);

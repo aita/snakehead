@@ -3,44 +3,41 @@ file registry.hpp registry.py
 18 4 class Player:
 file registry.cpp registry.py
 25 5 def __init__(self, name: str) -> None:
-30 6 self.name = name
-31 7 REGISTRY.append(self)
-f 26 32 5 __init__
-35 10 def log(what: str) -> int:
-40 11 EVENTS.append(what)
-41 12 return len(EVENTS)
-f 36 42 10 log
-45 23 def bump() -> None:
-51 24 items.append(len(items) + LEVELS[2])
-f 46 55 23 bump
-58 15 EVENTS: list[str] = []
-66 16 REGISTRY: list[Player] = []
-68 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-71 18 items: list[int] = [1, 2]
-74 19 HERO = Player("hero")
-82 20 FIRST = log("registry")
-f 59 86 1 <module>
-89 15 EVENTS: list[str] = []
+27 6 self.name = name
+28 7 REGISTRY.append(self)
+32 10 def log(what: str) -> int:
+34 11 EVENTS.append(what)
+35 12 return len(EVENTS)
+39 23 def bump() -> None:
+44 24 items.append(len(items) + LEVELS[2])
+f 40 48 23 bump
+51 15 EVENTS: list[str] = []
+58 16 REGISTRY: list[Player] = []
+60 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+63 18 items: list[int] = [1, 2]
+65 19 HERO = Player("hero")
+69 20 FIRST = log("registry")
+f 52 71 1 <module>
+74 15 EVENTS: list[str] = []
 file rules.hpp rules.py
 file rules.cpp rules.py
 14 8 def rule_count() -> int:
-19 9 return len(RULES) + DONE
-f 15 20 8 rule_count
-23 2 import registry
-31 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
-34 5 DONE = registry.log("rules")
-f 24 38 1 <module>
-41 2 import registry
+16 9 return len(RULES) + DONE
+20 2 import registry
+28 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
+31 5 DONE = registry.log("rules")
+f 21 33 1 <module>
+36 2 import registry
 file lazy.hpp lazy.py
 file lazy.cpp lazy.py
 14 5 def made() -> list[int]:
 19 6 registry.log("lazy")
-22 7 return []
-f 15 23 5 made
-26 2 import registry
-35 10 calls = made()
-f 27 39 1 <module>
-42 2 import registry
+21 7 return []
+f 15 22 5 made
+25 2 import registry
+34 10 calls = made()
+f 26 38 1 <module>
+41 2 import registry
 file tables.hpp tables.py
 0 61 main()
 27 15 class Vec:
@@ -48,41 +45,40 @@ file tables.hpp tables.py
 file tables.cpp tables.py
 0 61 main()
 41 30 def __init__(self) -> None:
-46 31 self.at = ORIGIN
-f 42 47 30 __init__
-50 33 def where(self) -> str:
-57 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-f 51 75 33 where
-78 37 def area() -> int:
-84 38 return SIZES[0] * SIZES[1] + _hidden[0]
-f 79 88 37 area
-91 41 def counted() -> int:
-96 42 import lazy
-99 43 lazy.calls.append(len(lazy.calls))
-100 44 return len(lazy.calls)
-f 92 101 41 counted
-104 47 def main() -> None:
-113 48 print(registry.EVENTS)
-116 49 registry.items.append(3)
-117 50 bump()
-119 51 print(registry.items, len(registry.items), LEVELS)
-124 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-151 53 NAMES.append("c")
-153 54 print(NAMES, LOOKUP, area(), START)
-159 55 print(RULES, rule_count())
-165 56 print(counted(), counted())
-174 57 print(registry.EVENTS)
-f 105 177 47 main
-180 9 import registry
-190 11 from rules import RULES, rule_count
-192 20 ORIGIN = Vec(1, 2)
-193 21 NAMES: list[str] = ["a", "b"]
-195 22 SIZES: Final = (3, 4)
-197 23 SCALE = 2.5
-198 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-212 25 _hidden = [10]
-214 26 START = log("tables")
-f 181 218 1 <module>
-221 9 import registry
-240 47 def main() -> None:
-245 61 main()
+43 31 self.at = ORIGIN
+47 33 def where(self) -> str:
+54 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+f 48 72 33 where
+75 37 def area() -> int:
+81 38 return SIZES[0] * SIZES[1] + _hidden[0]
+f 76 85 37 area
+88 41 def counted() -> int:
+93 42 import lazy
+96 43 lazy.calls.append(len(lazy.calls))
+97 44 return len(lazy.calls)
+f 89 98 41 counted
+101 47 def main() -> None:
+110 48 print(registry.EVENTS)
+113 49 registry.items.append(3)
+114 50 bump()
+116 51 print(registry.items, len(registry.items), LEVELS)
+121 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+140 53 NAMES.append("c")
+142 54 print(NAMES, LOOKUP, area(), START)
+147 55 print(RULES, rule_count())
+151 56 print(counted(), counted())
+160 57 print(registry.EVENTS)
+f 102 163 47 main
+166 9 import registry
+176 11 from rules import RULES, rule_count
+178 20 ORIGIN = Vec(1, 2)
+179 21 NAMES: list[str] = ["a", "b"]
+181 22 SIZES: Final = (3, 4)
+183 23 SCALE = 2.5
+184 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+198 25 _hidden = [10]
+200 26 START = log("tables")
+f 167 202 1 <module>
+205 9 import registry
+224 47 def main() -> None:
+229 61 main()

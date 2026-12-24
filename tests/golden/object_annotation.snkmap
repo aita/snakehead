@@ -3,28 +3,24 @@ file object_annotation.cppm object_annotation.py
 20 6 class N:
 file object_annotation.impl.cpp object_annotation.py
 20 7 def __enter__(self) -> int:
-25 8 return 1
-f 21 26 7 __enter__
-29 10 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
-f 30 35 10 __exit__
-46 14 def f(x: object) -> str:
-53 15 if isinstance(x, int):
-56 16 return "int " + str(x + 1)
-70 17 if isinstance(x, str):
-73 18 return "str " + x
-84 19 return "other"
-f 47 85 14 f
-88 22 def g(xs: list[object]) -> int:
-93 23 return len(xs)
-f 89 94 22 g
-97 26 def h(a: Any) -> object:
-102 27 return a
-f 98 103 26 h
-106 30 y: object = 3
+22 8 return 1
+26 10 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
+40 14 def f(x: object) -> str:
+47 15 if isinstance(x, int):
+50 16 return "int " + str(x + 1)
+64 17 if isinstance(x, str):
+67 18 return "str " + x
+78 19 return "other"
+f 41 79 14 f
+82 22 def g(xs: list[object]) -> int:
+84 23 return len(xs)
+88 26 def h(a: Any) -> object:
+90 27 return a
+94 30 y: object = 3
+105 31 with N() as n:
+113 32 print(n)
+l 109 116
 118 31 with N() as n:
-126 32 print(n)
-l 122 129
-131 31 with N() as n:
-133 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 107 172 1 <module>
-175 30 y: object = 3
+120 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 95 154 1 <module>
+157 30 y: object = 3

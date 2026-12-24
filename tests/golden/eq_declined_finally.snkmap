@@ -12,104 +12,103 @@ file eq_declined_finally.cppm eq_declined_finally.py
 131 82 class Late(K):
 file eq_declined_finally.impl.cpp eq_declined_finally.py
 18 7 def __init__(self, s: str) -> None:
-23 8 self.s = s
-f 19 24 7 __init__
-27 10 def __eq__(self, other: object) -> bool:
-32 11 if not isinstance(other, Tag) or self.s == "":
-33 12 return NotImplemented
-35 13 return self.s == other.s
-f 28 36 10 __eq__
-64 21 def __init__(self, n: int | None) -> None:
-69 22 self.n = n
-71 23 self.tag = Tag("a")
-f 65 74 21 __init__
-77 25 def __eq__(self, other: object) -> bool:
-82 26 if not isinstance(other, K) or self.n is None:
-83 27 return NotImplemented
-86 28 return self.n == other.n
-f 78 89 25 __eq__
-105 32 def __eq__(self, other: object) -> bool:
-111 33 super().__eq__(other)
-114 34 return True
-f 106 115 32 __eq__
-130 38 def __eq__(self, other: object) -> bool:
-137 39 try:
-141 40 return super().__eq__(other)
-l 138 144
-147 39 try:
-150 42 if self.tag == Tag("a"):
-157 43 print("same tag")
-159 39 try:
-l 145 160
-f 131 163 38 __eq__
-179 47 def __eq__(self, other: object) -> bool:
-187 48 try:
-189 49 return NotImplemented
-l 188 190
-193 48 try:
-195 51 print(self.tag == self.tag, Tag("") == Tag(""))
-206 48 try:
-l 191 207
-f 180 210 47 __eq__
-226 55 def __eq__(self, other: object) -> bool:
-232 56 try:
-234 57 return NotImplemented
-l 233 235
-238 56 try:
-240 59 raise ValueError("late")
-l 236 242
-243 56 try:
-f 227 245 55 __eq__
-262 63 def __init__(self, n: int | None) -> None:
-268 64 super().__init__(n)
-272 65 self.inner = Raising(1)
-f 263 279 63 __init__
-282 67 def __eq__(self, other: object) -> bool:
-291 68 try:
-295 69 print(self.inner == self.inner)
-l 292 301
-304 71 print(e)
-l 302 307
-308 68 try:
-309 72 return True
-f 283 310 67 __eq__
-327 76 def __eq__(self, other: object) -> bool:
-335 77 if isinstance(other, Branch) and other.n == 7:
-338 78 super().__eq__(other)
-344 79 return isinstance(other, Branch) or super().__eq__(other)
-f 328 352 76 __eq__
-368 83 def __eq__(self, other: object) -> bool:
-377 84 try:
-379 85 return NotImplemented
-l 378 380
-383 84 try:
-385 87 super().__eq__(other)
-389 88 self.checked()
-391 84 try:
-l 381 392
-f 369 395 83 __eq__
-398 90 def checked(self) -> None:
-406 91 super().__eq__(self)
-410 92 try:
-414 93 print(Raising(1) == Raising(1))
-l 411 436
-439 95 print("caught", e)
-l 437 442
-443 92 try:
-f 399 444 90 checked
-460 98 def main() -> None:
-470 99 a: list[K] = [L(None), L(None)]
-483 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-497 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
-515 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-534 103 u: list[K] = [Told(None), Told(None)]
-547 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
-574 105 c: list[K] = [Caught(1), Caught(2)]
-589 106 print(c[0] == c[1], c[0] != c[1])
-600 107 f: list[K] = [Late(None), Late(1)]
-613 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-648 109 b: list[K] = [Branch(None), Branch(7), K(None)]
-668 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-f 461 713 98 main
-716 113 main()
-f 717 724 1 <module>
+20 8 self.s = s
+24 10 def __eq__(self, other: object) -> bool:
+29 11 if not isinstance(other, Tag) or self.s == "":
+30 12 return NotImplemented
+32 13 return self.s == other.s
+f 25 33 10 __eq__
+61 21 def __init__(self, n: int | None) -> None:
+66 22 self.n = n
+67 23 self.tag = Tag("a")
+f 62 68 21 __init__
+71 25 def __eq__(self, other: object) -> bool:
+76 26 if not isinstance(other, K) or self.n is None:
+77 27 return NotImplemented
+80 28 return self.n == other.n
+f 72 83 25 __eq__
+99 32 def __eq__(self, other: object) -> bool:
+105 33 super().__eq__(other)
+108 34 return True
+f 100 109 32 __eq__
+124 38 def __eq__(self, other: object) -> bool:
+131 39 try:
+135 40 return super().__eq__(other)
+l 132 138
+141 39 try:
+144 42 if self.tag == Tag("a"):
+148 43 print("same tag")
+150 39 try:
+l 139 151
+f 125 154 38 __eq__
+170 47 def __eq__(self, other: object) -> bool:
+178 48 try:
+180 49 return NotImplemented
+l 179 181
+184 48 try:
+186 51 print(self.tag == self.tag, Tag("") == Tag(""))
+194 48 try:
+l 182 195
+f 171 198 47 __eq__
+214 55 def __eq__(self, other: object) -> bool:
+220 56 try:
+222 57 return NotImplemented
+l 221 223
+226 56 try:
+228 59 raise ValueError("late")
+l 224 230
+231 56 try:
+f 215 233 55 __eq__
+250 63 def __init__(self, n: int | None) -> None:
+256 64 super().__init__(n)
+260 65 self.inner = Raising(1)
+f 251 267 63 __init__
+270 67 def __eq__(self, other: object) -> bool:
+279 68 try:
+283 69 print(self.inner == self.inner)
+l 280 289
+292 71 print(e)
+l 290 295
+296 68 try:
+297 72 return True
+f 271 298 67 __eq__
+315 76 def __eq__(self, other: object) -> bool:
+323 77 if isinstance(other, Branch) and other.n == 7:
+326 78 super().__eq__(other)
+332 79 return isinstance(other, Branch) or super().__eq__(other)
+f 316 340 76 __eq__
+356 83 def __eq__(self, other: object) -> bool:
+365 84 try:
+367 85 return NotImplemented
+l 366 368
+371 84 try:
+373 87 super().__eq__(other)
+377 88 self.checked()
+379 84 try:
+l 369 380
+f 357 383 83 __eq__
+386 90 def checked(self) -> None:
+394 91 super().__eq__(self)
+398 92 try:
+402 93 print(Raising(1) == Raising(1))
+l 399 424
+427 95 print("caught", e)
+l 425 430
+431 92 try:
+f 387 432 90 checked
+448 98 def main() -> None:
+458 99 a: list[K] = [L(None), L(None)]
+471 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
+485 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
+503 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
+522 103 u: list[K] = [Told(None), Told(None)]
+535 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
+562 105 c: list[K] = [Caught(1), Caught(2)]
+577 106 print(c[0] == c[1], c[0] != c[1])
+588 107 f: list[K] = [Late(None), Late(1)]
+601 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+636 109 b: list[K] = [Branch(None), Branch(7), K(None)]
+656 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+f 449 701 98 main
+704 113 main()
+f 705 712 1 <module>

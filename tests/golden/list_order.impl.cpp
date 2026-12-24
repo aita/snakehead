@@ -19,9 +19,6 @@ namespace snk::list_order {
 
 snakehead::Int lambda_closure_0::operator()(snakehead::list<snakehead::str> x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "list_order.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 

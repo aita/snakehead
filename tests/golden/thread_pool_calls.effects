@@ -1,0 +1,394 @@
+[../../stdlib/concurrent/__init__.py]
+[../../stdlib/snakehead_files.py]
+PathLike.__fspath__: noraise; noalloc
+fspath: noraise; noalloc
+check_signals: may raise Exception; may allocate: line 48 takes a safe point
+taken: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
+_text: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
+os_error: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
+path_error: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 71 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
+encode_path: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 86 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/io.py]
+_request_collection: noraise; noalloc
+_claim: noraise; noalloc
+_leave: noraise; noalloc
+_claim_now: noraise; noalloc
+_leave_now: noraise; noalloc
+IOBase.__init__: noraise; noalloc
+IOBase.closed: noraise; noalloc
+IOBase._check_closed: may raise ValueError; noalloc
+IOBase._enter: may raise RuntimeError; noalloc
+IOBase._own_repr: noraise; noalloc
+IOBase.close: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 128 calls TextIOWrapper.flush, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+IOBase.flush: may raise ValueError; noalloc
+IOBase.fileno: may raise UnsupportedOperation; noalloc
+IOBase.isatty: may raise ValueError; noalloc
+IOBase.readable: noraise; noalloc
+IOBase.writable: noraise; noalloc
+IOBase.seekable: noraise; noalloc
+IOBase.seek: may raise UnsupportedOperation; noalloc
+IOBase.tell: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 197 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 562)
+IOBase.truncate: may raise UnsupportedOperation; noalloc
+IOBase.__exit__: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 208 calls IOBase.close, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+_BinaryBase.read: may raise UnsupportedOperation; noalloc
+_BinaryBase.write: may raise UnsupportedOperation; noalloc
+_BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 237 allocates a bytearray
+_BinaryBase.readlines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 256 allocates a list
+_BinaryBase.writelines: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 274 resumes a generator, which may do anything
+_BinaryBase.__iter__: noraise; may allocate: line 277 creates a generator, which allocates its frame
+_BinaryBase.__next__: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, StopIteration; may allocate: line 286 calls _BinaryBase.readline, which allocates a bytearray (line 237)
+_BinaryBase._snk_then_close_first: noraise; may allocate: line 293 creates a generator, which allocates its frame
+_BinaryBase._snk_then_close___next__: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, StopIteration, BaseException; may allocate: line 303 calls _BinaryBase.__next__, which calls _BinaryBase.readline, which allocates a bytearray (line 237)
+_BinaryBase._snk_then_close_iterate: noraise; may allocate: line 307 creates a generator, which allocates its frame
+_BinaryBase._snk_then_close_read: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 319 calls FileIO.read, which calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+_BinaryBase._snk_then_close_readline: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 325 calls _BinaryBase.readline, which allocates a bytearray (line 237)
+_BinaryBase._snk_then_close_readlines: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 331 calls _BinaryBase.readlines, which allocates a list (line 256)
+_BinaryBase._snk_then_close_write: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 337 calls FileIO.write, which makes a cdata, which allocates (line 724)
+_BinaryBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 343 calls _BinaryBase.writelines, which resumes a generator, which may do anything (line 274)
+_BinaryBase._snk_iterate: noraise; may allocate: line 285 creates a generator, which allocates its frame
+RawIOBase.readall: may raise UnsupportedOperation; noalloc
+BufferedIOBase.read1: may raise UnsupportedOperation; noalloc
+BufferedIOBase._piece: may raise UnsupportedOperation; noalloc
+BufferedIOBase.readinto: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 377 calls FileIO.read, which calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedIOBase.readinto1: may raise UnsupportedOperation, ValueError; may allocate: line 383 replaces part of a bytearray, which can allocate
+_open_path: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 393 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_checked_descriptor: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 410 makes an int that has no range (`lib.sys_check(fd)` is a call's result of plain int), which may be a big int, which allocates
+_name_of: noraise; noalloc
+FileIO.__init__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 443 allocates a list
+FileIO.write_only: noraise; may allocate: line 483 makes an int that has no range (`self._flags` is a field of plain int), which may be a big int, which allocates
+FileIO.shown_name: noraise; may allocate: line 487 allocates a str
+FileIO.name: may raise TypeError; noalloc
+FileIO._check_closed: may raise ValueError; noalloc
+FileIO.__enter__: may raise ValueError; noalloc
+FileIO.mode: noraise; noalloc
+FileIO.__repr__: noraise; may allocate: line 521 calls FileIO.shown_name, which allocates a str (line 487)
+FileIO.fileno: may raise ValueError; noalloc
+FileIO.isatty: may raise ValueError, Exception; may allocate: line 531 makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.readable: may raise ValueError; noalloc
+FileIO.writable: may raise ValueError; noalloc
+FileIO.seekable: may raise ValueError, Exception; may allocate: line 547 makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.seek: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 562 makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.tell: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 572 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 562)
+FileIO.truncate: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 583 calls FileIO.tell, which calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 562)
+FileIO._take: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 595 calls FileIO._once, which makes an int that has no range (`lib.sys_size_left(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 609)
+FileIO._once: may raise Exception, OverflowError, ValueError, MemoryError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate: line 609 makes an int that has no range (`lib.sys_size_left(self._fd)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._take_into: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 622 makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._whole: may raise OverflowError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate: line 635 allocates a bytes
+FileIO.read: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 663 calls FileIO.readall, which makes an int that has no range (`lib.sys_size_left(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 678)
+FileIO.readall: may raise ValueError, UnsupportedOperation, Exception, OverflowError, MemoryError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate: line 677 calls FileIO._all_that_comes, which makes an int that has no range (`lib.sys_read_on(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 697)
+FileIO._all_that_comes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 697 makes an int that has no range (`lib.sys_read_on(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.readinto: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 713 calls FileIO._take_into, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 622)
+FileIO.write: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 724 makes a cdata, which allocates
+FileIO.close: may raise Exception, BaseException, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 740 calls FileIO._end, which makes an int that has no range (`lib.file_close(self._file, 1 if drain else 0)` is a call's result of plain int), which may be a big int, which allocates (line 746)
+FileIO._end: may raise Exception, BaseException, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 746 makes an int that has no range (`lib.file_close(self._file, 1 if drain else 0)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._start_buffer: may raise Exception, MemoryError; may allocate: line 760 makes an int that has no range (`lib.file_buffer(self._file, size)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._pending: may raise Exception; may allocate: line 765 makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._put: may raise Exception, ValueError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 769 makes a cdata, which allocates
+FileIO._flush_pending: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 786 makes an int that has no range (`lib.file_flush(self._file)` is a call's result of plain int), which may be a big int, which allocates
+BufferedFile.__init__: may raise ValueError; noalloc
+BufferedFile.closed: noraise; noalloc
+BufferedFile.name: may raise TypeError; noalloc
+BufferedFile.mode: noraise; noalloc
+BufferedFile._shown: noraise; may allocate: line 825 calls FileIO.shown_name, which allocates a str (line 487)
+BufferedFile.fileno: may raise ValueError; noalloc
+BufferedFile.isatty: may raise ValueError, Exception; may allocate: line 831 calls FileIO.isatty, which makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 531)
+BufferedFile.readable: may raise ValueError; noalloc
+BufferedFile.writable: may raise ValueError; noalloc
+BufferedFile.seekable: may raise ValueError, Exception; may allocate: line 840 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 547)
+BufferedFile.flush: may raise ValueError; noalloc
+BufferedFile._settle: noraise; noalloc
+BufferedFile.close: may raise ValueError, RuntimeError, Exception, BaseException, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 857 calls BufferedFile._shut, which calls FileIO._end, which makes an int that has no range (`lib.file_close(self._file, 1 if drain else 0)` is a call's result of plain int), which may be a big int, which allocates (line 746)
+BufferedFile._shut: may raise RuntimeError, Exception, BaseException, IndexError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 863 calls FileIO._end, which makes an int that has no range (`lib.file_close(self._file, 1 if drain else 0)` is a call's result of plain int), which may be a big int, which allocates (line 746)
+BufferedFile._drop: noraise; noalloc
+BufferedFile._enter_open: may raise RuntimeError, ValueError; noalloc
+BufferedFile.readinto: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 880 calls FileIO.read, which calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+_codec_kind: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 1631 allocates a str
+TextIOBase.encoding: may raise UnsupportedOperation; noalloc
+TextIOBase.errors: noraise; noalloc
+TextIOBase.read: may raise UnsupportedOperation; noalloc
+TextIOBase.write: may raise UnsupportedOperation; noalloc
+TextIOBase.readline: may raise UnsupportedOperation; noalloc
+TextIOBase.readlines: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 1688 allocates a list
+TextIOBase.writelines: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 1706 resumes a generator, which may do anything
+TextIOBase.__iter__: noraise; may allocate: line 1709 creates a generator, which allocates its frame
+TextIOBase.__next__: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, StopIteration; may allocate: line 1718 calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2082)
+TextIOBase._snk_then_close_first: noraise; may allocate: line 1725 creates a generator, which allocates its frame
+TextIOBase._snk_then_close___next__: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, StopIteration, OverflowError, TypeError, MemoryError, OSError, BaseException; may allocate: line 1735 calls TextIOBase.__next__, which calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2082)
+TextIOBase._snk_then_close_iterate: noraise; may allocate: line 1739 creates a generator, which allocates its frame
+TextIOBase._snk_then_close_read: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 1751 calls TextIOWrapper.read, which makes an int that has no range (`self._at` is a field of plain int), which may be a big int, which allocates (line 2037)
+TextIOBase._snk_then_close_readline: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, OverflowError, TypeError, MemoryError, OSError, BaseException; may allocate: line 1757 calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2082)
+TextIOBase._snk_then_close_readlines: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, OverflowError, TypeError, MemoryError, OSError, BaseException; may allocate: line 1763 calls TextIOBase.readlines, which allocates a list (line 1688)
+TextIOBase._snk_then_close_write: may raise UnsupportedOperation, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate: line 1769 calls TextIOWrapper.write, which allocates a str (line 2173)
+TextIOBase._snk_then_close_writelines: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 1775 calls TextIOBase.writelines, which resumes a generator, which may do anything (line 1706)
+TextIOBase._snk_iterate: noraise; may allocate: line 1717 creates a generator, which allocates its frame
+_line_ends: noraise; may allocate: line 1795 makes an int that has no range (`seen` has no range), which may be a big int, which allocates
+_shown_line_ends: may raise TypeError, IndexError; may allocate: line 1800 allocates a list
+_check_newline: may raise ValueError; noalloc
+TextIOWrapper.__init__: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 1857 calls _codec_kind, which allocates a str (line 1631)
+TextIOWrapper.__enter__: may raise ValueError; noalloc
+TextIOWrapper.__repr__: noraise; may allocate: line 1887 calls FileIO.shown_name, which allocates a str (line 487)
+TextIOWrapper._own_repr: noraise; may allocate: line 1895 allocates a str
+TextIOWrapper.encoding: noraise; noalloc
+TextIOWrapper.errors: noraise; noalloc
+TextIOWrapper.newlines: may raise TypeError, IndexError; may allocate: line 1910 calls _shown_line_ends, which allocates a list (line 1800)
+TextIOWrapper.closed: noraise; noalloc
+TextIOWrapper.name: may raise TypeError, AttributeError; noalloc
+TextIOWrapper.reconfigure: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 1932 calls TextIOWrapper.flush, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+TextIOWrapper.fileno: may raise UnsupportedOperation, ValueError; noalloc
+TextIOWrapper.isatty: may raise ValueError, Exception; may allocate: line 1945 calls FileIO.isatty, which makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 531)
+TextIOWrapper.readable: may raise ValueError; noalloc
+TextIOWrapper.writable: may raise ValueError; noalloc
+TextIOWrapper.seekable: may raise ValueError, Exception; may allocate: line 1954 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 547)
+TextIOWrapper.flush: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 1959 calls TextIOWrapper.flush, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+TextIOWrapper.close: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 1965 calls TextIOWrapper.flush, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+TextIOWrapper._decode: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1976 allocates a bytes
+TextIOWrapper._more: may raise UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2023 calls TextIOWrapper._decode, which allocates a bytes (line 1976)
+TextIOWrapper._start_reading: may raise ValueError, UnsupportedOperation; noalloc
+TextIOWrapper.read: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 2037 makes an int that has no range (`self._at` is a field of plain int), which may be a big int, which allocates
+TextIOWrapper._some: may raise UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 2051 allocates a str
+TextIOWrapper._line_end: noraise; noalloc
+TextIOWrapper.readline: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 2082 makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+TextIOWrapper._line: may raise UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, IndexError; may allocate: line 2098 calls TextIOWrapper._more, which calls TextIOWrapper._decode, which allocates a bytes (line 1976)
+TextIOWrapper.__iter__: noraise; may allocate: line 2130 creates a generator, which allocates its frame
+TextIOWrapper.__next__: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, StopIteration; may allocate: line 2152 calls TextIOWrapper.readline, which makes an int that has no range (`self._text.find("\n", self._at)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2082)
+TextIOWrapper._forget: noraise; noalloc
+TextIOWrapper.write: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 2173 allocates a str
+TextIOWrapper._bytes_read: may raise UnicodeEncodeError, Exception, UnicodeDecodeError, LookupError, ValueError, IndexError; may allocate: line 2200 allocates a str
+TextIOWrapper._characters: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2215 makes a cdata, which allocates
+TextIOWrapper.tell: may raise ValueError, Exception, UnsupportedOperation, OSError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError; may allocate: line 2226 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 547)
+TextIOWrapper.seek: may raise ValueError, Exception, UnsupportedOperation, OSError, RuntimeError, UnicodeEncodeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 2261 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 547)
+TextIOWrapper._go: may raise RuntimeError, UnsupportedOperation, ValueError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate: line 2288 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 562)
+TextIOWrapper.truncate: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 2293 calls TextIOWrapper.flush, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2521)
+TextIOWrapper._snk_iterate: noraise; may allocate: line 2150 creates a generator, which allocates its frame
+_write_output: noraise; may allocate: line 2477 makes an int that has no range (`def _write_output(which: int, data: bytes, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_flush_output: noraise; may allocate: line 2483 makes an int that has no range (`def _flush_output(which: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_output_lines: noraise; noalloc
+_Standard.__init__: noraise; noalloc
+_Standard.name: noraise; noalloc
+_Standard.fileno: noraise; noalloc
+_Standard.isatty: may raise Exception; may allocate: line 2507 makes an int that has no range (`lib.sys_isatty(self._which)` is a call's result of plain int), which may be a big int, which allocates
+_Standard.writable: noraise; noalloc
+_Standard.write: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 2514 makes an int that has no range (`_write_output(self._which, data)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Standard.flush: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 2521 makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_sys_stderr: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 2565 allocates a _Standard object (it escapes: passed to TextIOWrapper(), which keeps it at line 2565)
+_BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 277 is a generator, whose call allocates its frame
+_BinaryBase__snk_then_close_first: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 293 is a generator, whose call allocates its frame
+_BinaryBase__snk_then_close_iterate: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate: line 307 is a generator, whose call allocates its frame
+_BinaryBase__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 285 is a generator, whose call allocates its frame
+TextIOBase___iter__: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 1709 is a generator, whose call allocates its frame
+TextIOBase__snk_then_close_first: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, OverflowError, TypeError, MemoryError, OSError, BaseException; may allocate: line 1725 is a generator, whose call allocates its frame
+TextIOBase__snk_then_close_iterate: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError, OverflowError, TypeError, MemoryError, OSError, BaseException; may allocate: line 1739 is a generator, whose call allocates its frame
+TextIOBase__snk_iterate: may raise UnsupportedOperation, ValueError, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 1717 is a generator, whose call allocates its frame
+TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 2130 is a generator, whose call allocates its frame
+TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, IndexError; may allocate: line 2150 is a generator, whose call allocates its frame
+$init: noraise; noalloc
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_lock_restore: noraise; noalloc
+_thread_start: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+RLock.__init__: noraise; may allocate: line 136 allocates a Lock object (it escapes: stored in a field at line 136)
+RLock.acquire: may raise ValueError, OverflowError; may allocate: line 143 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+RLock.release: may raise RuntimeError; may allocate: line 155 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+RLock.locked: noraise; noalloc
+RLock.__enter__: may raise ValueError, OverflowError; may allocate: line 167 calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+RLock.__exit__: may raise RuntimeError; may allocate: line 170 calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+RLock._acquire_restore: noraise; noalloc
+RLock._release_save: may raise RuntimeError; noalloc
+RLock._is_owned: noraise; may allocate: line 189 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Condition.__init__: noraise; may allocate: line 208 allocates a RLock object (it escapes: stored in a field at line 208)
+Condition.acquire: may raise ValueError, OverflowError, AssertionError; may allocate: line 222 calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Condition.release: may raise RuntimeError, AssertionError; may allocate: line 232 calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+Condition.locked: may raise AssertionError; noalloc
+Condition.__enter__: may raise ValueError, OverflowError, AssertionError; may allocate: line 244 calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Condition.__exit__: may raise RuntimeError, AssertionError; may allocate: line 247 calls Condition.release, which calls RLock.release, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 155)
+Condition._is_owned: may raise ValueError, OverflowError, RuntimeError, AssertionError; may allocate: line 259 calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.wait: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate: line 272 calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.wait_for: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, CancelledError, TimeoutError, BaseException, MemoryError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError, InvalidStateError; may allocate: line 309 calls a function value, which may do anything
+Condition.notify: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 328 calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Condition.notify_all: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 342 calls Condition.notify, which calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+_time: noraise; noalloc
+Event.__init__: noraise; may allocate: line 358 allocates a Lock object (it escapes: passed to Condition(), which keeps it at line 358)
+Event.is_set: noraise; noalloc
+Event.set: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 371 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Event.clear: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 381 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Event.wait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 393 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+_newname: may raise RuntimeError; may allocate: line 570 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 595 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 570)
+Thread.start: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 606 makes a function value, which allocates
+Thread.run: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 617 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 628 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call0: noraise; may allocate: line 652 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 652): may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 653 calls a function value, which may do anything
+[../../stdlib/time.py]
+monotonic: noraise; noalloc
+sleep: may raise ValueError, OverflowError; noalloc
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+_type_name: noraise; may allocate: line 67 allocates a str
+_safe_str: noraise; may allocate: line 73 allocates a str
+FrameSummary.__init__: may raise IndexError, ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise IndexError, ValueError; may allocate: line 143 allocates a list
+_format_frame: noraise; may allocate: line 154 allocates a str
+_repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
+_format_frames: noraise; may allocate: line 169 allocates a list
+_exception_only: may raise ValueError; may allocate: line 234 allocates a list
+_seen_in: noraise; noalloc
+format_exception: may raise IndexError, ValueError; may allocate: line 271 allocates a list
+$init: noraise; noalloc
+[../../stdlib/concurrent/futures/_base.py]
+_Waiter.__init__: noraise; may allocate: line 55 allocates a Event object (it escapes: stored in a field at line 55)
+_Waiter.add: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 64 appends to a list, which can allocate
+_Waiter.count: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 68 makes an int that has no range (`self.awaited` is a field of plain int), which may be a big int, which allocates
+Future.__init__: noraise; may allocate: line 78 allocates a Condition object (it escapes: stored in a field at line 78)
+Future._call_back: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError; may allocate: line 87 calls a function value, which may do anything
+Future._invoke_callbacks: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError; may allocate: line 94 calls Future._call_back, which calls a function value, which may do anything (line 87)
+Future.__repr__: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, TypeError; may allocate: line 97 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.cancel: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 111 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.cancelled: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 123 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.running: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 128 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.done: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 133 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.add_done_callback: may raise ValueError, OverflowError, AssertionError, RuntimeError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, IndexError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 148 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future._wait: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, CancelledError, TimeoutError; may allocate: line 157 calls Condition.wait, which calls Condition._is_owned, which calls RLock._is_owned, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 189)
+Future.result: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, CancelledError, TimeoutError, BaseException, IndexError; may allocate: line 181 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.exception: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, CancelledError, TimeoutError; may allocate: line 204 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.set_running_or_notify_cancel: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 221 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future._end: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 236 calls _Waiter.add, which appends to a list, which can allocate (line 64)
+Future.set_result: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, TypeError, InvalidStateError, KeyError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 244 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+Future.set_exception: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, TypeError, InvalidStateError, KeyError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 256 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+_install: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 266 allocates a list
+_remove: may raise ValueError, OverflowError, AssertionError, RuntimeError, KeyError; may allocate: line 278 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+_distinct: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 284 allocates a set
+as_completed: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 293 is a generator, whose call allocates its frame
+DoneAndNotDoneFutures.__init__: noraise; noalloc
+DoneAndNotDoneFutures._pair: noraise; noalloc
+DoneAndNotDoneFutures.__iter__: noraise; may allocate: line 349 creates a generator, which allocates its frame
+DoneAndNotDoneFutures.__len__: noraise; noalloc
+DoneAndNotDoneFutures.__getitem__: may raise IndexError; may allocate: line 357 allocates a list
+wait: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 387 calls _distinct, which allocates a set (line 284)
+DoneAndNotDoneFutures___iter__: noraise; may allocate: line 349 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 13 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+[../../stdlib/collections.py]
+_deque_items: may raise RuntimeError, IndexError; may allocate: line 36 is a generator, whose call allocates its frame
+_deque_items_reversed: may raise RuntimeError, IndexError; may allocate: line 47 is a generator, whose call allocates its frame
+_move: may raise IndexError, KeyError, ValueError; may allocate: line 61 appends to a list, which can allocate
+deque.__init__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 76 allocates a list
+deque.maxlen: noraise; noalloc
+deque._fill_left: may raise IndexError, ValueError; may allocate: line 93 appends to a list, which can allocate
+deque._fill_right: may raise IndexError, ValueError; may allocate: line 100 appends to a list, which can allocate
+deque.append: may raise IndexError, ValueError, KeyError; may allocate: line 105 appends to a list, which can allocate
+deque.appendleft: may raise IndexError, ValueError, KeyError; may allocate: line 112 appends to a list, which can allocate
+deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 122 calls deque._fill_right, which appends to a list, which can allocate (line 100)
+deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 131 calls deque._fill_left, which appends to a list, which can allocate (line 93)
+deque.extend: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 137 resumes a generator, which may do anything
+deque.extendleft: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 142 resumes a generator, which may do anything
+deque._items: may raise ValueError; may allocate: line 146 allocates a list
+deque.__len__: noraise; noalloc
+deque.__iter__: noraise; may allocate: line 154 creates a generator, which allocates its frame
+deque._iter_of: may raise ValueError; may allocate: line 159 calls deque._items, which allocates a list (line 146)
+deque.__reversed__: noraise; may allocate: line 163 creates a generator, which allocates its frame
+deque.__getitem__: may raise IndexError; may allocate: line 168 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__setitem__: may raise IndexError; may allocate: line 178 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__delitem__: may raise IndexError, KeyError, ValueError; may allocate: line 189 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__contains__: may raise IndexError, RuntimeError; may allocate: line 201 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__repr__: may raise ValueError; may allocate: line 215 calls deque._items, which allocates a list (line 146)
+deque.clear: noraise; may allocate: line 226 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+deque.copy: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 230 calls deque._items, which allocates a list (line 146)
+deque.__copy__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.reverse: noraise; noalloc
+deque.rotate: may raise IndexError, ValueError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
+deque.insert: may raise IndexError, OverflowError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.count: may raise IndexError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.index: may raise IndexError, RuntimeError, ValueError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 316 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__iadd__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 326 calls deque.extend, which resumes a generator, which may do anything (line 137)
+deque.__add__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 330 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__mul__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 336 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 342 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 226)
+deque.__eq__: may raise ValueError; may allocate: line 353 calls deque._items, which allocates a list (line 146)
+[../../stdlib/concurrent/futures/thread.py]
+_usable_cores: noraise; may allocate: line 35 makes an int that has no range (`def _usable_cores() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_at_end: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 40 allocates a root
+_Work.run: may raise NotImplementedError; noalloc
+_Work.cancel: may raise NotImplementedError; noalloc
+_Call.__init__: noraise; noalloc
+_Call.run: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, KeyError; may allocate: line 59 calls Future.set_running_or_notify_cancel, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+_Call.cancel: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 69 calls Future.cancel, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+ThreadPoolExecutor.__init__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 82 makes an int that has no range (`_usable_cores()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+ThreadPoolExecutor._put: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 94 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+ThreadPoolExecutor._next: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, IndexError; may allocate: line 112 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+ThreadPoolExecutor._worker: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, IndexError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError; may allocate: line 122 calls ThreadPoolExecutor._next, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+ThreadPoolExecutor._wake: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 128 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+ThreadPoolExecutor.shutdown: may raise ValueError, OverflowError, AssertionError, RuntimeError, UnsupportedOperation, TimeoutError, KeyError, IndexError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, NotImplementedError; may allocate: line 145 allocates a list
+ThreadPoolExecutor.__enter__: noraise; noalloc
+ThreadPoolExecutor.__exit__: may raise ValueError, OverflowError, AssertionError, RuntimeError, UnsupportedOperation, TimeoutError, KeyError, IndexError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, NotImplementedError; may allocate: line 163 calls ThreadPoolExecutor.shutdown, which allocates a list (line 145)
+_Pools.__init__: noraise; may allocate: line 170 allocates a Lock object (it escapes: stored in a field at line 170)
+_Pools.number: may raise RuntimeError; may allocate: line 178 makes an int that has no range (`self.made` is a field of plain int), which may be a big int, which allocates
+_Pools.opened: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 183 appends to a list, which can allocate
+_Pools.closed: may raise RuntimeError, ValueError, KeyError; noalloc
+_Pools.end: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 196 allocates a list
+_add: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 205 allocates a Future object (it escapes: passed to _Call(), which keeps it at line 206)
+_none0: noraise; may allocate: line 215 makes a function value, which allocates
+_none1: noraise; may allocate: line 222 makes a function value, which allocates
+_none2: noraise; may allocate: line 229 makes a function value, which allocates
+_none6: noraise; may allocate: line 257 makes a function value, which allocates
+_submit0: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 264 makes a function value, which allocates
+_submit1: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 270 makes a function value, which allocates
+_submit2: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 276 makes a function value, which allocates
+_submit6: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 303 makes a function value, which allocates
+_done1: may raise ValueError, OverflowError, AssertionError, RuntimeError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, IndexError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 309 makes a function value, which allocates
+_results: may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, CancelledError, TimeoutError, BaseException, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 315 is a generator, whose call allocates its frame
+_end_time: noraise; noalloc
+_map1: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, InvalidStateError; may allocate: line 337 allocates a list
+_map2: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, InvalidStateError; may allocate: line 343 allocates a list
+$init: noraise; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+call (line 215): may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 216 calls a function value, which may do anything
+call (line 222): may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 223 calls a function value, which may do anything
+call (line 229): noraise; may allocate: line 230 calls a function value, which may do anything
+call (line 257): noraise; may allocate: line 258 calls a function value, which may do anything
+call (line 264): may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 265 calls a function value, which may do anything
+call (line 270): may raise OverflowError, ValueError, IndexError, AssertionError, RuntimeError, MemoryError; may allocate: line 271 calls a function value, which may do anything
+call (line 276): may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, Exception, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 277 calls a function value, which may do anything
+call (line 303): noraise; may allocate: line 304 calls a function value, which may do anything
+call (line 309): may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 310 calls a function value, which may do anything
+[../../stdlib/concurrent/futures/__init__.py]
+$init: noraise; may allocate: line 8 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+[thread_pool_calls.py]
+note: noraise; may allocate: line 14 stores into a dict, which can allocate
+six: noraise; may allocate: line 18 allocates a str
+nap: may raise OverflowError, ValueError; noalloc
+item: may raise IndexError; may allocate: line 27 allocates a list
+deep: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, Exception, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 31 makes a function value, which allocates
+Pooled.__init__: may raise ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 37 allocates a ThreadPoolExecutor object (it escapes: stored in a field at line 37)
+Pooled.times: may raise MemoryError, OverflowError; may allocate: line 40 allocates a str
+Pooled.run: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, Exception, TypeError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, TimeoutError, BaseException; may allocate: line 43 allocates a list
+main: may raise ValueError, RuntimeError, OverflowError, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, BaseException, StopIteration; may allocate: line 49 allocates a ThreadPoolExecutor object (it escapes: kept by its __enter__ or __exit__ at line 49)
+$init: noraise; may allocate: line 6 calls $init, which calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise ValueError, RuntimeError, OverflowError, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, InvalidStateError, CancelledError, BaseException, StopIteration; may allocate: line 48 calls $init, which calls $init, which calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+lambda (line 53): noraise; noalloc
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 85): may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 85 calls Future.done, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)

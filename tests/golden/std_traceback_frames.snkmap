@@ -36,135 +36,134 @@ file std_traceback_frames.cppm std_traceback_frames.py
 58 85 f: Callable[[int], int] = lambda x: 10 // x
 file std_traceback_frames.impl.cpp std_traceback_frames.py
 24 22 def __init__(self, n: int) -> None:
-29 23 self.n = n
-f 25 30 22 __init__
-33 25 def get(self, i: int) -> int:
-38 26 xs = [1, 2]
-40 27 return xs[i] + self.n
-f 34 43 25 get
-46 29 def twice(self, i: int) -> int:
-53 30 return self.get(i) * 2
-f 47 58 29 twice
-73 9 def lines(tb: TracebackType | None) -> list[int]:
-78 10 out: list[int] = []
-82 11 while tb is not None:
-85 12 out.append(tb.tb_lineno)
-87 13 tb = tb.tb_next
-90 14 return out
-f 74 91 9 lines
-94 17 def names(e: BaseException) -> list[str]:
-99 18 return [f.name for f in traceback.extract_tb(e.__traceback__)]
-f 95 120 17 names
-123 33 def fails(k: int) -> bool:
-128 34 if k > 2:
-130 35 raise ValueError("big")
-133 36 return k > 0
-f 124 134 33 fails
-137 39 def cleanup(k: int) -> int:
-143 40 try:
-147 41 return 10 // k
-l 144 150
-153 43 print("cleanup", k)
-l 151 155
-156 40 try:
-f 138 158 39 cleanup
-161 46 def handler_raises() -> None:
-166 47 try:
-170 48 raise KeyError("a")
-l 167 172
-176 50 raise ValueError("in handler")
-l 173 178
-179 47 try:
-f 162 180 46 handler_raises
-182 85 f: Callable[[int], int] = lambda x: 10 // x
-f 183 191 85 <lambda>
-196 53 def main() -> None:
-213 54 b = Box(1)
-217 55 try:
-220 56 b.twice(5)
-l 218 222
-226 58 print(lines(e.__traceback__), names(e))
-l 223 237
-239 55 try:
-240 59 try:
-245 60 if fails(3):
-248 61 print("no")
-l 241 251
-255 63 print(lines(e.__traceback__), names(e))
-l 252 266
-267 59 try:
-268 64 try:
-273 65 while fails(5):
-l 269 280
-284 68 print(lines(e.__traceback__), names(e))
-l 281 295
-296 64 try:
-297 69 try:
-302 70 for i in range(10 // 0):
-328 71 print(i)
-336 70 for i in range(10 // 0):
-340 71 print(i)
-l 298 344
-348 73 print(lines(e.__traceback__), names(e))
-l 345 359
-360 69 try:
-361 74 try:
-364 75 cleanup(0)
-l 362 366
-370 77 print(lines(e.__traceback__), names(e))
-l 367 381
-382 74 try:
-383 78 try:
-386 79 handler_raises()
-l 384 388
-392 81 print(lines(e.__traceback__), names(e))
-403 82 ctx = e.__context__
-406 83 if ctx is not None:
-408 84 print(lines(ctx.__traceback__), names(ctx))
-l 389 422
-423 78 try:
-424 85 f: Callable[[int], int] = lambda x: 10 // x
-426 86 try:
-429 87 f(0)
-l 427 432
-436 89 print(lines(e.__traceback__), names(e))
-l 433 447
-449 86 try:
-450 90 try:
-453 91 xs = [1]
-455 92 for k in [0, 1, 2]:
-463 93 xs.append(xs[k + 5])
-l 451 469
-473 95 print(lines(e.__traceback__), names(e))
-l 470 484
-485 90 try:
-486 96 e2 = ValueError("fresh")
-489 97 print(e2.__traceback__ is None)
-492 98 try:
-495 99 try:
-499 100 raise e2
-l 496 500
-504 102 raise
-l 501 507
-508 99 try:
-l 493 509
-513 104 print(lines(e.__traceback__))
-l 510 522
-523 98 try:
-524 105 try:
-528 106 raise e2
-l 525 529
-533 108 print(lines(e.__traceback__))
-l 530 542
-543 105 try:
-f 197 544 53 main
-547 4 import traceback
-554 111 main()
-557 112 try:
-561 113 main_x = [1][3]
-l 558 565
-569 115 print(lines(e.__traceback__), names(e))
-l 566 580
-581 112 try:
-f 548 582 1 <module>
-585 4 import traceback
+26 23 self.n = n
+30 25 def get(self, i: int) -> int:
+35 26 xs = [1, 2]
+37 27 return xs[i] + self.n
+f 31 40 25 get
+43 29 def twice(self, i: int) -> int:
+50 30 return self.get(i) * 2
+f 44 55 29 twice
+70 9 def lines(tb: TracebackType | None) -> list[int]:
+75 10 out: list[int] = []
+79 11 while tb is not None:
+82 12 out.append(tb.tb_lineno)
+84 13 tb = tb.tb_next
+87 14 return out
+f 71 88 9 lines
+91 17 def names(e: BaseException) -> list[str]:
+96 18 return [f.name for f in traceback.extract_tb(e.__traceback__)]
+f 92 117 17 names
+120 33 def fails(k: int) -> bool:
+125 34 if k > 2:
+127 35 raise ValueError("big")
+130 36 return k > 0
+f 121 131 33 fails
+134 39 def cleanup(k: int) -> int:
+140 40 try:
+144 41 return 10 // k
+l 141 147
+150 43 print("cleanup", k)
+l 148 152
+153 40 try:
+f 135 155 39 cleanup
+158 46 def handler_raises() -> None:
+163 47 try:
+167 48 raise KeyError("a")
+l 164 169
+173 50 raise ValueError("in handler")
+l 170 175
+176 47 try:
+f 159 177 46 handler_raises
+179 85 f: Callable[[int], int] = lambda x: 10 // x
+f 180 187 85 <lambda>
+192 53 def main() -> None:
+209 54 b = Box(1)
+212 55 try:
+215 56 b.twice(5)
+l 213 217
+221 58 print(lines(e.__traceback__), names(e))
+l 218 232
+234 55 try:
+235 59 try:
+240 60 if fails(3):
+243 61 print("no")
+l 236 246
+250 63 print(lines(e.__traceback__), names(e))
+l 247 261
+262 59 try:
+263 64 try:
+268 65 while fails(5):
+l 264 275
+279 68 print(lines(e.__traceback__), names(e))
+l 276 290
+291 64 try:
+292 69 try:
+297 70 for i in range(10 // 0):
+323 71 print(i)
+331 70 for i in range(10 // 0):
+335 71 print(i)
+l 293 339
+343 73 print(lines(e.__traceback__), names(e))
+l 340 354
+355 69 try:
+356 74 try:
+359 75 cleanup(0)
+l 357 361
+365 77 print(lines(e.__traceback__), names(e))
+l 362 376
+377 74 try:
+378 78 try:
+381 79 handler_raises()
+l 379 383
+387 81 print(lines(e.__traceback__), names(e))
+398 82 ctx = e.__context__
+401 83 if ctx is not None:
+403 84 print(lines(ctx.__traceback__), names(ctx))
+l 384 417
+418 78 try:
+419 85 f: Callable[[int], int] = lambda x: 10 // x
+421 86 try:
+424 87 f(0)
+l 422 427
+431 89 print(lines(e.__traceback__), names(e))
+l 428 442
+444 86 try:
+445 90 try:
+448 91 xs = [1]
+450 92 for k in [0, 1, 2]:
+458 93 xs.append(xs[k + 5])
+l 446 464
+468 95 print(lines(e.__traceback__), names(e))
+l 465 479
+480 90 try:
+481 96 e2 = ValueError("fresh")
+484 97 print(e2.__traceback__ is None)
+487 98 try:
+490 99 try:
+494 100 raise e2
+l 491 495
+499 102 raise
+l 496 502
+503 99 try:
+l 488 504
+508 104 print(lines(e.__traceback__))
+l 505 517
+518 98 try:
+519 105 try:
+523 106 raise e2
+l 520 524
+528 108 print(lines(e.__traceback__))
+l 525 537
+538 105 try:
+f 193 539 53 main
+542 4 import traceback
+549 111 main()
+552 112 try:
+556 113 main_x = [1][3]
+l 553 560
+564 115 print(lines(e.__traceback__), names(e))
+l 561 575
+576 112 try:
+f 543 577 1 <module>
+580 4 import traceback

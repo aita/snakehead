@@ -131,8 +131,6 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Dog* dog_1 = nullptr;
-    Dog* dog_2 = nullptr;
 
     dogs();
 
@@ -156,7 +154,6 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    Animal* animal_1 = nullptr;
     ::snk::generator_kinds::dogs* inner_1 = nullptr;
 
     animals();
@@ -229,8 +226,6 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    Dog* dog_1 = nullptr;
-    Dog* dog_2 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

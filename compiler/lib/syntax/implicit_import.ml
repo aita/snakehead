@@ -22,6 +22,29 @@ let reads n (body : A.stmt list) =
   List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.Name x when x = n -> found := true | _ -> ()); e) s)) body;
   !found
 
+(* Whether an annotation in [body] names [n], in a string or not *)
+let annotates n (body : A.stmt list) =
+  let rec has (e : A.expr) = match e.desc with
+    | A.Name x -> x = n
+    | A.Constant (A.Str t) ->
+      let k = String.length n in
+      let rec at i = i + k <= String.length t && (String.sub t i k = n || at (i + 1)) in
+      at 0
+    | _ -> List.exists has (W.children e) in
+  let opt = Option.fold ~none:false ~some:has in
+  let arg (a : A.arg) = opt a.annotation in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f ->
+       let a = f.fargs in
+       List.exists arg (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)
+       || opt f.returns || List.exists stmt f.body
+     | A.ClassDef c -> List.exists stmt c.cbody
+     | A.AnnAssign (_, a, _, _) -> has a
+     | _ -> false)
+    || List.exists (List.exists stmt) (W.blocks s) in
+  List.exists stmt body
+
 (* Whether the module's top binds [n]: a def, a class, an import, an assignment *)
 let binds n (body : A.stmt list) =
   let rec target (e : A.expr) = match e.desc with

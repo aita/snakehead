@@ -104,7 +104,9 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str> p)
 {
-    return {"", ::snk::snakehead_files::fspath(p)};
+    // L93: return "", fspath(p)
+    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(p);
+    return {"", fspath_1};
 }
 
 // L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
@@ -159,7 +161,7 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
     bool result = false;
     bool returning = false;
     SNK_ROOTS(snakehead::ctx(), decltype(path), ::snk::snakehead_osbase::stat_result*,
-              ::snk::snakehead_osbase::stat_result*, snakehead::str);
+              ::snk::snakehead_osbase::stat_result*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::snakehead_osbase::stat_result* s1;
     snakehead::try_(
@@ -185,11 +187,16 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
         [&] {
             SNK_LIB_FRAME(void);
             // L128: s2 = lstat(realpath(join(path, "..")))
+            snakehead::str join_1 = ::snk::posixpath::join(path,
+                                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                           snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ".."}});
+            snakehead::shadow::root<3>(snk_roots_, join_1);
             snakehead::str realpath_1 = ::snk::posixpath::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                   snakehead::str>{std::in_place_index<1>, ::snk::posixpath::join(path, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ".."}})},
+                                                                   snakehead::str>{std::in_place_index<1>, join_1},
                                                                    std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                    bool>{std::in_place_index<1>, false});
-            snakehead::shadow::root<3>(snk_roots_, realpath_1);
+            snakehead::shadow::root<4>(snk_roots_, realpath_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(128);
             ::snk::snakehead_osbase::stat_result* lstat_2 = ::snk::snakehead_osbase::lstat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                            snakehead::str>{std::in_place_index<1>, realpath_1});
@@ -247,12 +254,14 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     if (snakehead::len(name) == 0) {
         return ".";
     }
+    // L191: root = splitroot(name)[1]
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::str root = std::get<1>(::snk::posixpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, name}));
+    std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot_1 = ::snk::posixpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                         snakehead::str>{std::in_place_index<1>, name});
+    snakehead::str root = std::get<1>(splitroot_1);
     snakehead::shadow::root<2>(snk_roots_, root);
     snakehead::list<snakehead::str> kept;
     snakehead::shadow::root<3>(snk_roots_, kept);

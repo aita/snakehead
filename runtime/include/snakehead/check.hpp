@@ -78,12 +78,6 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
-// Instead of SNK_ENTER in a function that calls nothing of the program's (Effects.leaf_func).
-#define SNK_ENTER_LEAF()                                                                           \
-    if (!snakehead::enter_leaf()) [[unlikely]]                                                     \
-        return snk_ret_();                                                                         \
-    [[maybe_unused]] snakehead::leaf_activation depth_
-
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
 // under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it

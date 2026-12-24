@@ -84,9 +84,9 @@ void snk_h_top()
     ::snk::toplevel::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "bb", "ccc"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        for (snakehead::str w_item_1 : snk_held_1) {
+        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "bb", "ccc"};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
+        for (snakehead::str w_item_1 : snk_held_2) {
             snakehead::shadow::root<1>(snk_roots_, w_item_1);
             snakehead::shadow::safe_point();
             ::snk::toplevel::w = w_item_1;

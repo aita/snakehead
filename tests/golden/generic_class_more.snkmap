@@ -32,24 +32,20 @@ f 259 271 44 counted
 326 61 return both
 f 321 327 58 pair_with
 333 52 def __init__(self, item: T) -> None:
-338 53 self.item = item
-f 334 339 52 __init__
-342 55 def getter(self) -> Callable[[], T]:
-347 56 return lambda: self.item
-f 343 348 55 getter
-364 37 def same() -> T:
-369 38 return x
-f 365 370 37 same
-372 42 return lambda: [x, x]
-f 373 378 42 <lambda>
-380 45 def bump() -> None:
-386 46 self.n += len(xs)
-f 381 389 45 bump
-391 56 return lambda: self.item
-f 392 397 56 <lambda>
-399 59 def both() -> tuple[T, U]:
-404 60 return (self.item, other)
-f 400 405 59 both
+335 53 self.item = item
+339 55 def getter(self) -> Callable[[], T]:
+344 56 return lambda: self.item
+f 340 345 55 getter
+361 37 def same() -> T:
+363 38 return x
+366 42 return lambda: [x, x]
+f 367 372 42 <lambda>
+374 45 def bump() -> None:
+379 46 self.n += len(xs)
+f 375 382 45 bump
+384 56 return lambda: self.item
+389 59 def both() -> tuple[T, U]:
+391 60 return (self.item, other)
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
 g 28
@@ -57,24 +53,23 @@ g 34
 g 59
 g 65
 85 33 def __init__(self) -> None:
-90 34 self.n = 1
-f 86 91 33 __init__
-106 64 def main() -> None:
-152 65 a = Pair(1, "a")
-156 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-167 67 nested = Pair([1, 2], Pair("x", 2.5))
-173 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
-186 69 p = Point(1.5, 2.5)
-190 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
-198 71 q = Point("a", "b")
-201 72 print(q, q.y)
-206 73 br = Branch("top", [Leaf("l1")])
-210 74 br.leaves.append(Leaf("l2"))
-212 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-218 76 h = Holder()
-222 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-252 78 b = Box("x")
-255 79 g = b.getter()
-258 80 b.item = "y"
-260 81 print(g(), b.pair_with(3)())
-f 107 281 64 main
+87 34 self.n = 1
+103 64 def main() -> None:
+149 65 a = Pair(1, "a")
+153 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+164 67 nested = Pair([1, 2], Pair("x", 2.5))
+170 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+183 69 p = Point(1.5, 2.5)
+187 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
+195 71 q = Point("a", "b")
+198 72 print(q, q.y)
+203 73 br = Branch("top", [Leaf("l1")])
+207 74 br.leaves.append(Leaf("l2"))
+209 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
+215 76 h = Holder()
+218 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+248 78 b = Box("x")
+250 79 g = b.getter()
+253 80 b.item = "y"
+255 81 print(g(), b.pair_with(3)())
+f 104 274 64 main

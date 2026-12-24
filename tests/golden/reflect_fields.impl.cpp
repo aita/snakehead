@@ -108,9 +108,6 @@ const snakehead::Descriptor Scout::descriptor{"Scout", &Drone::descriptor, &Scou
 // L43: def __init__(self, x: int, y: int) -> None:
 SNK_SMALL void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->y = snakehead::stored<snakehead::Int>(this, y);
     note = snakehead::stored<snakehead::str>(this, "p");
@@ -140,7 +137,6 @@ SNK_SMALL void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int 
     SNK_ENTER();
     this->z = snakehead::stored<snakehead::Int>(this, z);
     Point::init_(x, y);
-    SNK_CHECK(52);
     tag = snakehead::stored<snakehead::str>(this, "p3");
 }
 
@@ -163,9 +159,6 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
 // L57: def __init__(self) -> None:
 SNK_SMALL void Secret::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snk_u_ZuSecret_Zupin = 7;
     _hint = snakehead::stored<snakehead::str>(this, "h");
 }
@@ -173,9 +166,6 @@ SNK_SMALL void Secret::init_()
 // L61: def pin(self) -> int:
 SNK_SMALL snakehead::Int Secret::pin()
 {
-    static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snk_u_ZuSecret_Zupin;
 }
 
@@ -721,10 +711,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print("Point");
     snakehead::shadow::safe_point();
-    // L149: names(Point(1, 2))
-    Point* point_1 = snakehead::init(snakehead::make<Point>(), 1, 2);
-    SNK_CHECK(149);
-    ::snk::reflect_fields::names(point_1);
+    ::snk::reflect_fields::names(snakehead::init(snakehead::make<Point>(), 1, 2));
     SNK_CHECK(149);
     snakehead::print("Point3");
     snakehead::shadow::safe_point();
@@ -735,7 +722,6 @@ void main()
     SNK_CHECK(151);
     Secret* sc = snakehead::init(snakehead::make<Secret>());
     snakehead::shadow::root<30>(snk_roots_, sc);
-    SNK_CHECK(153);
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
     snakehead::list<bool> snk_h_comp_154_10;
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_154_10);
@@ -755,9 +741,7 @@ void main()
             snk_h_comp_154_10.append(tmp_15);
         }
     }
-    snakehead::Int pin_1 = sc->pin();
-    SNK_CHECK(154);
-    snakehead::print(snk_h_comp_154_10, pin_1);
+    snakehead::print(snk_h_comp_154_10, sc->pin());
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_154_10);
     snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(154);

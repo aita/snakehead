@@ -21,10 +21,10 @@ class Named: heap
 class Job: heap
   field dir: TemporaryDirectory
   def __init__() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
-  def path() -> str: may raise RecursionError; noalloc
+  def path() -> str: noalloc
 class Steps: heap
   field steps: Iterator[str]
-  def __init__(steps: Iterator[str]) -> None: may raise RecursionError; noalloc; escapes steps
+  def __init__(steps: Iterator[str]) -> None: noalloc; escapes steps
 def maker() -> Callable[[], str]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
 def indirect() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, FileNotFoundError, FileExistsError, StopIteration; may allocate
 def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, ZeroDivisionError, StopIteration; may allocate

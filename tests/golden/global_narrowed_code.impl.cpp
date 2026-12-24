@@ -38,18 +38,12 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
 // L10: def __init__(self, k: int) -> None:
 void N::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "global_narrowed_code.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
 // L13: def __str__(self) -> str:
 snakehead::str N::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "global_narrowed_code.py", 13};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return "N";
 }
@@ -57,9 +51,6 @@ snakehead::str N::str_()
 // L19: def p(self) -> int:
 snakehead::Int N::p()
 {
-    static constexpr snakehead::Function fn_{"p", "global_narrowed_code.py", 19};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
     return 1;
 }
@@ -79,21 +70,8 @@ bool gen::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L30: cur = N(5)
-        n_1 = snakehead::init(snakehead::make<N>(), 5);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 30);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 30);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
+        ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                        5));
         if (::snk::global_narrowed_code::cur != nullptr) {
             // L32: yield 1
             snakehead::shadow::root<1>(snk_roots_, out = 1);
@@ -157,7 +135,6 @@ bool gen::next(snakehead::Int& out)
 void gen::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n_1);
 }
 
 const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
@@ -172,16 +149,12 @@ SNK_SMALL snakehead::Int text()
     static constexpr snakehead::Function fn_{"text", "global_narrowed_code.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L38: cur = N(6)
-    N* n_1 = snakehead::init(snakehead::make<N>(), 6);
-    SNK_CHECK(38);
-    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
-    SNK_CHECK(38);
+    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                    6));
     SNK_ROOTS(depth_.context(), snakehead::str);
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L40: s = f"{cur}"
         snakehead::str _format_1 = ::snk::global_narrowed_code::cur->format_("");
-        SNK_CHECK(40);
         snakehead::str s = snakehead::format(_format_1);
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
@@ -198,14 +171,10 @@ SNK_SMALL snakehead::Int prop()
     static constexpr snakehead::Function fn_{"prop", "global_narrowed_code.py", 45};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L47: cur = N(7)
-    N* n_1 = snakehead::init(snakehead::make<N>(), 7);
-    SNK_CHECK(47);
-    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
-    SNK_CHECK(47);
+    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                    7));
     if (::snk::global_narrowed_code::cur != nullptr) {
         snakehead::Int t = ::snk::global_narrowed_code::cur->p();
-        SNK_CHECK(49);
         // L50: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 50);
         return snakehead::not_none(::snk::global_narrowed_code::cur)->k + t;
@@ -219,15 +188,11 @@ SNK_SMALL snakehead::Int same()
     static constexpr snakehead::Function fn_{"same", "global_narrowed_code.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L56: cur = N(8)
-    N* n_1 = snakehead::init(snakehead::make<N>(), 8);
-    SNK_CHECK(56);
-    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
-    SNK_CHECK(56);
+    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
+                                                                                    8));
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L58: return cur.p + cur.k
         snakehead::Int p_1 = ::snk::global_narrowed_code::cur->p();
-        SNK_CHECK(58);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 58);
         return p_1 + snakehead::not_none(::snk::global_narrowed_code::cur)->k;
     }

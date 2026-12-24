@@ -18,9 +18,6 @@ namespace snk::int_text_order {
 // L4: def note(s: str) -> str:
 SNK_SMALL snakehead::str note(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"note", "int_text_order.py", 4};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     ::snk::int_text_order::log.append(s);
     return s;
 }
@@ -59,7 +56,6 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         SNK_CHECK(16);
         snakehead::shadow::safe_point();
         snakehead::str note_1 = ::snk::int_text_order::note("b");
-        SNK_CHECK(16);
         snakehead::str value_1 = snakehead::format(tmp_1, note_1);
         snakehead::shadow::root<4>(snk_roots_, value_1);
         snakehead::shadow::root<3>(snk_roots_, tmp_1);
@@ -71,7 +67,6 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         // L18: return f"{note('a')}{n + 1}{bad()}"
         snakehead::str note_2 = ::snk::int_text_order::note("a");
         snakehead::shadow::root<5>(snk_roots_, note_2);
-        SNK_CHECK(18);
         snakehead::shadow::safe_point();
         snakehead::Int tmp_2 = snakehead::int_text(n + 1);
         snakehead::shadow::root<6>(snk_roots_, tmp_2);
@@ -173,7 +168,6 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         SNK_CHECK(30);
         snakehead::shadow::safe_point();
         snakehead::str note_3 = ::snk::int_text_order::note("c");
-        SNK_CHECK(30);
         snakehead::str value_8 = snakehead::format(tmp_6, note_3, n);
         snakehead::shadow::root<18>(snk_roots_, value_8);
         snakehead::shadow::root<17>(snk_roots_, tmp_6);

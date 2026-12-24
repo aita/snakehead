@@ -297,9 +297,6 @@ snakehead::Int jumps(snakehead::list<snakehead::Int> xs)
 
 snakehead::Int twice_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"twice", "opt_simplify.py", 71};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 2 * x;
 }
 
@@ -376,8 +373,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::opt_simplify::nothing*,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::opt_simplify::one*,
-              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>);
     ::snk::opt_simplify::instances();
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
@@ -440,15 +437,10 @@ void main()
     snakehead::fn<snakehead::Int(snakehead::Int)> nested_1 = ::snk::opt_simplify::nested();
     snakehead::shadow::root<9>(snk_roots_, nested_1);
     SNK_CHECK(107);
-    snakehead::Int result_1 = nested_1(snakehead::Int(4));
-    snakehead::shadow::root<10>(snk_roots_, result_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(107);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_comp_107_15, snk_h_comp_107_32, result_1);
-    snakehead::shadow::root<10>(snk_roots_, result_1);
+    snakehead::print(snk_h_comp_107_15, snk_h_comp_107_32, nested_1(snakehead::Int(4)));
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_107_15);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_107_32);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(107);
@@ -459,13 +451,13 @@ void main()
     }
     // L110: print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
     snakehead::list<snakehead::Int> snk_h_comp_110_10;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_110_10);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_110_10);
     for (std::int64_t snk_h_v_x_110_10 = 0; snk_h_v_x_110_10 < 5; snk_h_v_x_110_10++) {
         snakehead::shadow::safe_point();
         snk_h_comp_110_10.append(snakehead::small(snk_h_v_x_110_10));
     }
     snakehead::list<snakehead::Int> snk_h_comp_110_41;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_110_41);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_110_41);
     for (std::int64_t snk_h_v_x_110_41 = 0; snk_h_v_x_110_41 < 5; snk_h_v_x_110_41++) {
         if (snk_h_v_x_110_41 > 2) {
             snakehead::shadow::safe_point();
@@ -473,10 +465,10 @@ void main()
         }
     }
     snakehead::print(snk_h_comp_110_10, snk_h_comp_110_41);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_110_10);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_110_41);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_110_10);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_110_41);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
@@ -484,9 +476,6 @@ void main()
 // opt_simplify.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "opt_simplify.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::opt_simplify::DEBUG = false;
 }
 
@@ -509,7 +498,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::opt_simplify::snk_h_init();
-    SNK_CHECK(103);
     ::snk::opt_simplify::main();
     SNK_CHECK(114);
 }

@@ -4,12 +4,12 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 489 def run() -> None:
-381 490 function()
-392 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-394 489 def run() -> None:
-395 491 return run
+261 577 class Thread:
+369 652 def run() -> None:
+381 653 function()
+392 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+394 652 def run() -> None:
+395 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -187,32 +187,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -234,15 +234,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -259,131 +259,129 @@ file threads_walks.cppm threads_walks.py
 file threads_walks.impl.cpp threads_walks.py
 0 131 main()
 25 10 def __init__(self, v: int) -> None:
-30 11 self.v = v
-31 12 self.twice = 2 * v
-f 26 32 10 __init__
-48 16 def __init__(self) -> None:
-53 17 self.xs: list[Node] = [Node(i) for i in range(20)]
-74 18 self.d: dict[int, Node] = {i: Node(i) for i in range(20)}
-92 19 self.made = 0
-f 49 93 16 __init__
-135 67 def __init__(self) -> None:
-142 68 self.keys: list[Key] = []
-f 136 145 67 __init__
-148 77 def __init__(self, n: int, own: list[Key]) -> None:
-153 78 self.n = n
-154 79 self.own = own
-f 149 155 77 __init__
-158 81 def __eq__(self, other: object) -> bool:
-166 84 if self.n == 5 or other.n == 5:
-167 85 HELD.keys = self.own
-169 86 GIVEN.set()
-173 87 return self.n == other.n
-f 159 174 81 __eq__
-191 28 for n in b.xs:
-202 29 b.made = len([n.v, 1])
-205 30 yield n
-c 180 219 27 of_list
-278 34 for n in b.d.values():
-290 35 b.made = len([n.v, 1])
-293 36 yield n
-304 34 for n in b.d.values():
-c 267 313 33 of_values
-372 40 for k, n in b.d.items():
-388 41 b.made = len([k, 1])
-391 42 yield n
-402 40 for k, n in b.d.items():
-c 361 411 39 of_items
-459 45 def replace() -> None:
-464 46 k = 0
-467 47 while not DONE.is_set():
-470 48 k += 1
-472 49 BOX.xs[k % 20] = Node(k)
-477 50 BOX.d[k % 20] = Node(k)
-f 460 481 45 replace
-484 53 def walk(bad: list[str]) -> None:
-499 54 for _ in range(ROUNDS):
-527 55 for n in of_list(BOX):
-533 56 if n.twice != 2 * n.v:
-534 57 bad.append("list")
-539 55 for n in of_list(BOX):
-540 58 for n in of_values(BOX):
-546 59 if n.twice != 2 * n.v:
-547 60 bad.append("values")
-552 58 for n in of_values(BOX):
-553 61 for n in of_items(BOX):
-559 62 if n.twice != 2 * n.v:
-560 63 bad.append("items")
-566 61 for n in of_items(BOX):
-572 54 for _ in range(ROUNDS):
-577 55 for n in of_list(BOX):
-583 56 if n.twice != 2 * n.v:
-584 57 bad.append("list")
-589 55 for n in of_list(BOX):
-590 58 for n in of_values(BOX):
-596 59 if n.twice != 2 * n.v:
-597 60 bad.append("values")
-602 58 for n in of_values(BOX):
-603 61 for n in of_items(BOX):
-609 62 if n.twice != 2 * n.v:
-610 63 bad.append("items")
-616 61 for n in of_items(BOX):
-f 485 620 53 walk
-623 90 def shorten() -> None:
-629 91 while not OVER.is_set():
-631 92 if GIVEN.is_set():
-633 93 xs = HELD.keys
-639 94 for i in range(len(xs) // 2):
-649 95 xs[i] = Key(1000 + i, xs)
-654 96 xs.append(Key(2000 + i, xs))
-659 97 xs.pop()
-f 624 666 90 shorten
-669 100 def compare() -> int:
-674 101 found = 0
-678 102 t = Thread(target=shorten)
-686 103 t.start()
-698 104 for _ in range(ROUNDS):
-721 105 xs: list[Key] = []
-723 106 for i in range(200):
-730 107 xs.append(Key(i, xs))
-736 108 wanted = Key(199, xs)
-740 109 if wanted in xs:
-744 110 found += 1
-748 111 found += xs.count(Key(198, xs))
-756 112 if xs.index(Key(197, xs)) == 197:
-763 113 found += 1
-771 104 for _ in range(ROUNDS):
-775 105 xs: list[Key] = []
-777 106 for i in range(200):
-784 107 xs.append(Key(i, xs))
-791 108 wanted = Key(199, xs)
-795 109 if wanted in xs:
-799 110 found += 1
-803 111 found += xs.count(Key(198, xs))
-812 112 if xs.index(Key(197, xs)) == 197:
-819 113 found += 1
-825 114 OVER.set()
-827 115 t.join()
-829 116 return found
-f 670 830 100 compare
-833 119 def main() -> None:
-838 120 bad: list[str] = []
-842 121 t = Thread(target=replace)
-850 122 t.start()
-852 123 walk(bad)
-854 124 DONE.set()
-856 125 t.join()
-859 126 print(len(bad), bad[:3])
-864 127 print(compare() == 3 * ROUNDS)
-f 834 869 119 main
-872 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
-881 22 BOX = Box()
-888 23 DONE = Event()
-891 24 ROUNDS = 40
-893 71 HELD = Held()
-900 72 GIVEN = Event()
-903 73 OVER = Event()
-f 873 906 1 <module>
-909 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
-926 119 def main() -> None:
-931 131 main()
+27 11 self.v = v
+28 12 self.twice = 2 * v
+45 16 def __init__(self) -> None:
+50 17 self.xs: list[Node] = [Node(i) for i in range(20)]
+68 18 self.d: dict[int, Node] = {i: Node(i) for i in range(20)}
+83 19 self.made = 0
+f 46 84 16 __init__
+126 67 def __init__(self) -> None:
+133 68 self.keys: list[Key] = []
+f 127 136 67 __init__
+139 77 def __init__(self, n: int, own: list[Key]) -> None:
+141 78 self.n = n
+142 79 self.own = own
+146 81 def __eq__(self, other: object) -> bool:
+154 84 if self.n == 5 or other.n == 5:
+155 85 HELD.keys = self.own
+157 86 GIVEN.set()
+161 87 return self.n == other.n
+f 147 162 81 __eq__
+179 28 for n in b.xs:
+190 29 b.made = len([n.v, 1])
+193 30 yield n
+c 168 207 27 of_list
+266 34 for n in b.d.values():
+278 35 b.made = len([n.v, 1])
+281 36 yield n
+292 34 for n in b.d.values():
+c 255 301 33 of_values
+360 40 for k, n in b.d.items():
+376 41 b.made = len([k, 1])
+379 42 yield n
+390 40 for k, n in b.d.items():
+c 349 399 39 of_items
+447 45 def replace() -> None:
+452 46 k = 0
+455 47 while not DONE.is_set():
+458 48 k += 1
+459 49 BOX.xs[k % 20] = Node(k)
+461 50 BOX.d[k % 20] = Node(k)
+f 448 464 45 replace
+467 53 def walk(bad: list[str]) -> None:
+482 54 for _ in range(ROUNDS):
+510 55 for n in of_list(BOX):
+516 56 if n.twice != 2 * n.v:
+517 57 bad.append("list")
+522 55 for n in of_list(BOX):
+523 58 for n in of_values(BOX):
+529 59 if n.twice != 2 * n.v:
+530 60 bad.append("values")
+535 58 for n in of_values(BOX):
+536 61 for n in of_items(BOX):
+542 62 if n.twice != 2 * n.v:
+543 63 bad.append("items")
+549 61 for n in of_items(BOX):
+555 54 for _ in range(ROUNDS):
+560 55 for n in of_list(BOX):
+566 56 if n.twice != 2 * n.v:
+567 57 bad.append("list")
+572 55 for n in of_list(BOX):
+573 58 for n in of_values(BOX):
+579 59 if n.twice != 2 * n.v:
+580 60 bad.append("values")
+585 58 for n in of_values(BOX):
+586 61 for n in of_items(BOX):
+592 62 if n.twice != 2 * n.v:
+593 63 bad.append("items")
+599 61 for n in of_items(BOX):
+f 468 603 53 walk
+606 90 def shorten() -> None:
+612 91 while not OVER.is_set():
+614 92 if GIVEN.is_set():
+616 93 xs = HELD.keys
+622 94 for i in range(len(xs) // 2):
+631 95 xs[i] = Key(1000 + i, xs)
+633 96 xs.append(Key(2000 + i, xs))
+636 97 xs.pop()
+f 607 643 90 shorten
+646 100 def compare() -> int:
+651 101 found = 0
+657 102 t = Thread(target=shorten)
+669 103 t.start()
+681 104 for _ in range(ROUNDS):
+704 105 xs: list[Key] = []
+706 106 for i in range(200):
+712 107 xs.append(Key(i, xs))
+716 108 wanted = Key(199, xs)
+719 109 if wanted in xs:
+723 110 found += 1
+727 111 found += xs.count(Key(198, xs))
+734 112 if xs.index(Key(197, xs)) == 197:
+740 113 found += 1
+748 104 for _ in range(ROUNDS):
+752 105 xs: list[Key] = []
+754 106 for i in range(200):
+760 107 xs.append(Key(i, xs))
+764 108 wanted = Key(199, xs)
+767 109 if wanted in xs:
+771 110 found += 1
+775 111 found += xs.count(Key(198, xs))
+783 112 if xs.index(Key(197, xs)) == 197:
+789 113 found += 1
+795 114 OVER.set()
+797 115 t.join()
+799 116 return found
+f 647 800 100 compare
+803 119 def main() -> None:
+808 120 bad: list[str] = []
+813 121 t = Thread(target=replace)
+825 122 t.start()
+827 123 walk(bad)
+829 124 DONE.set()
+831 125 t.join()
+834 126 print(len(bad), bad[:3])
+839 127 print(compare() == 3 * ROUNDS)
+f 804 844 119 main
+847 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
+856 22 BOX = Box()
+863 23 DONE = Event()
+866 24 ROUNDS = 40
+868 71 HELD = Held()
+875 72 GIVEN = Event()
+878 73 OVER = Event()
+f 848 881 1 <module>
+884 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
+901 119 def main() -> None:
+906 131 main()

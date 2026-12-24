@@ -10,70 +10,65 @@ file features_structural.cppm features_structural.py
 f 205 214 32 describe
 file features_structural.impl.cpp features_structural.py
 30 15 def __init__(self, side: float) -> None:
-35 16 self.name = "square"
-36 17 self.side = side
-f 31 37 15 __init__
-40 19 def area(self) -> float:
-45 20 return self.side * self.side
-f 41 46 19 area
-62 24 def __init__(self, r: float) -> None:
-67 25 self.name = "circle"
-68 26 self.r = r
-f 63 69 24 __init__
-72 28 def area(self) -> float:
-77 29 return 3.0 * self.r * self.r
-f 73 78 28 area
-g 94
-g 100
-118 40 def norm1(self) -> int:
-123 41 return abs(self.x) + abs(self.y)
-f 119 124 40 norm1
-224 57 def speed(m: Mode) -> int:
-229 58 if m == "fast":
-230 59 return 10
-231 60 elif m == "slow":
-232 61 return 1
-234 63 assert_never(m)
-f 225 238 57 speed
-241 70 def double(x: int | str) -> int | str:
-249 71 if isinstance(x, int):
-250 72 return x * 2
-253 73 return x + x
-f 243 255 70 double
-258 80 def find(k: int, missing_ok: bool = False) -> str | None:
-265 81 if k > 0:
-267 82 return "v" + str(k)
-274 83 if missing_ok:
-275 84 return None
-277 85 return "none"
-f 259 278 80 find
-281 88 def main() -> None:
-304 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-325 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-333 91 print([describe(s) for s in shapes])
-350 93 p = Point(1, 2)
-353 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-361 95 print(p._replace(y=9))
-364 96 seen = {p: "a"}
-368 97 print(seen[Point(1, 2)])
-378 99 m: Movie = {"title": "T"}
-381 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-387 101 m["year"] = 2020
-391 102 print(m, len(m), m["year"])
-406 103 o: Options = {"name": "n"}
-409 104 o["verbose"] = True
-412 105 print(o, "verbose" in o)
-416 106 del o["verbose"]
-420 107 print(o)
-425 108 print(m == {"title": "T", "year": 2020})
-429 110 print(speed("fast"), speed("slow"))
-437 111 print(double(4), double("ab"))
-458 112 print(find(1), find(-1, True), find(-1))
-484 114 v: Literal[1, 2] = 2
-486 115 if v == 1:
-487 116 print("one")
-489 117 elif v == 2:
-490 118 print("two")
-f 282 493 88 main
-496 121 main()
-f 497 504 1 <module>
+32 16 self.name = "square"
+33 17 self.side = side
+37 19 def area(self) -> float:
+39 20 return self.side * self.side
+56 24 def __init__(self, r: float) -> None:
+58 25 self.name = "circle"
+59 26 self.r = r
+63 28 def area(self) -> float:
+65 29 return 3.0 * self.r * self.r
+g 82
+g 88
+106 40 def norm1(self) -> int:
+111 41 return abs(self.x) + abs(self.y)
+f 107 112 40 norm1
+212 57 def speed(m: Mode) -> int:
+217 58 if m == "fast":
+218 59 return 10
+219 60 elif m == "slow":
+220 61 return 1
+222 63 assert_never(m)
+f 213 226 57 speed
+229 70 def double(x: int | str) -> int | str:
+234 71 if isinstance(x, int):
+235 72 return x * 2
+238 73 return x + x
+243 80 def find(k: int, missing_ok: bool = False) -> str | None:
+250 81 if k > 0:
+252 82 return "v" + str(k)
+259 83 if missing_ok:
+260 84 return None
+262 85 return "none"
+f 244 263 80 find
+266 88 def main() -> None:
+289 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+306 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+310 91 print([describe(s) for s in shapes])
+327 93 p = Point(1, 2)
+330 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+338 95 print(p._replace(y=9))
+341 96 seen = {p: "a"}
+345 97 print(seen[Point(1, 2)])
+355 99 m: Movie = {"title": "T"}
+358 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+364 101 m["year"] = 2020
+368 102 print(m, len(m), m["year"])
+383 103 o: Options = {"name": "n"}
+386 104 o["verbose"] = True
+389 105 print(o, "verbose" in o)
+393 106 del o["verbose"]
+397 107 print(o)
+402 108 print(m == {"title": "T", "year": 2020})
+406 110 print(speed("fast"), speed("slow"))
+414 111 print(double(4), double("ab"))
+431 112 print(find(1), find(-1, True), find(-1))
+457 114 v: Literal[1, 2] = 2
+459 115 if v == 1:
+460 116 print("one")
+462 117 elif v == 2:
+463 118 print("two")
+f 267 466 88 main
+469 121 main()
+f 470 477 1 <module>

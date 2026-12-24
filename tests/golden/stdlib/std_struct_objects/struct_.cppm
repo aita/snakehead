@@ -296,6 +296,18 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
 // A format as a str, which its errors before its first character are of
 snakehead::str _text(std::variant<snakehead::bytes, snakehead::str> format);
 
+}  // namespace snk::struct_
+
+export namespace snk::struct_ {
+
+// L281: def calcsize(format: str | bytes, /) -> int:
+// Return size in bytes of the struct described by the format string.
+SNK_SMALL snakehead::Int calcsize(std::variant<snakehead::bytes, snakehead::str> format);
+
+}  // namespace snk::struct_
+
+namespace snk::struct_ {
+
 // L289: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes buffer,
                                        snakehead::Int start);

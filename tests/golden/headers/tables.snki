@@ -7,11 +7,11 @@ class Vec: value dataclass frozen
   dataclass eq hash repr; init(x: int, y: int)
 class Walker: heap
   field at: Vec
-  def __init__() -> None: may raise RecursionError; noalloc
+  def __init__() -> None: noalloc
   def where() -> str: may raise ValueError, IndexError, RecursionError; may allocate
 def area() -> int: may raise IndexError, RecursionError; may allocate
 def counted() -> int: may raise RecursionError; may allocate
-def main() -> None: may raise UnicodeEncodeError, IndexError, RecursionError, ValueError; may allocate
+def main() -> None: may raise UnicodeEncodeError, IndexError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError; may allocate
 cpp-interface 8bde092eab1a9701003ff1f80d952cab

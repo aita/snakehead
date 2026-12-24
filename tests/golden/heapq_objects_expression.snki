@@ -3,8 +3,8 @@ module heapq_objects_expression (heapq_objects_expression.py)
 imports heapq
 class V: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __lt__(other: V) -> bool: may raise RecursionError; noalloc
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __lt__(other: V) -> bool: noalloc
 class H: heap
   field items: list[V]
   def __init__() -> None: may raise RecursionError; may allocate

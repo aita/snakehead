@@ -23,9 +23,6 @@ namespace snk::std_deque {
 // L9: def __init__(self, d: "deque[E]") -> None:
 SNK_SMALL void E::init_(::snk::collections::deque<E*>* d)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_deque.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->d = d;
 }
 
@@ -147,7 +144,8 @@ void mutate(snakehead::Int how)
             //              d *= 1
             //          elif how == 10:
             //              d.popleft()
-            snakehead::Iterator<snakehead::Int>* generator_1 = d->snk_u_ZuZuiter_Zu();
+            snakehead::Iterator<snakehead::Int>* _iter_1 = d->snk_u_ZuZuiter_Zu();
+            snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;
             snakehead::shadow::root<3>(snk_roots_, generator_1);
             snakehead::try_(
                 [&] {
@@ -393,14 +391,10 @@ void errors()
     snakehead::shadow::root<7>(snk_roots_, q);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    // L101: q.append(E(q))
-    E* e_1 = snakehead::init(snakehead::make<E>(), q);
-    SNK_CHECK(101);
-    q->append(e_1);
+    q->append(snakehead::init(snakehead::make<E>(), q));
     SNK_CHECK(101);
     E* other = snakehead::init(snakehead::make<E>(), q);
     snakehead::shadow::root<8>(snk_roots_, other);
-    SNK_CHECK(102);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -877,7 +871,8 @@ void main()
     double snk_h_low_of_comp_179_18 = 0.0;
     double snk_h_elt_179_18;
     // L179: fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-    snakehead::Iterator<double>* generator_1 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* _iter_1 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* generator_1 = _iter_1;
     snakehead::shadow::root<35>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
@@ -913,7 +908,8 @@ void main()
     bool snk_h_seen_of_comp_179_32 = false;
     double snk_h_elt_179_32;
     // L179: fs), sorted(fs, reverse=True), list(map(str, fs)))
-    snakehead::Iterator<double>* generator_2 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* _iter_2 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* generator_2 = _iter_2;
     snakehead::shadow::root<36>(snk_roots_, generator_2);
     snakehead::try_(
         [&] {
@@ -947,7 +943,8 @@ void main()
     snakehead::shadow::root<37>(snk_roots_, snk_h_comp_179_44);
     double snk_h_elt_179_44;
     // L179: fs, reverse=True), list(map(str, fs)))
-    snakehead::Iterator<double>* generator_3 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* _iter_3 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<double>* generator_3 = _iter_3;
     snakehead::shadow::root<38>(snk_roots_, generator_3);
     snakehead::try_(
         [&] {
@@ -978,8 +975,8 @@ void main()
     // L179: map(str, fs)))
     snakehead::fn<snakehead::str(double)> snk_u = lambda_closure_0{};
     snakehead::shadow::root<42>(snk_roots_, snk_u);
-    snakehead::Iterator<double>* snk_u_1 = fs->snk_u_ZuZuiter_Zu();
-    snakehead::Iterator<snakehead::str>* tmp_3 = snakehead::map_iter(snk_u, snk_u_1);
+    snakehead::Iterator<double>* _iter_4 = fs->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<snakehead::str>* tmp_3 = snakehead::map_iter(snk_u, _iter_4);
     snakehead::shadow::root<43>(snk_roots_, tmp_3);
     snakehead::shadow::root<42>(snk_roots_, snk_u);
     snakehead::shadow::unroot<42>(snk_roots_);
@@ -1031,9 +1028,10 @@ void main()
     snakehead::shadow::root<47>(snk_roots_, deque_6);
     SNK_CHECK(180);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* generator_5 = deque_6->snk_u_ZuZuiter_Zu();
-    snakehead::shadow::root<48>(snk_roots_, generator_5);
+    snakehead::Iterator<snakehead::str>* _iter_5 = deque_6->snk_u_ZuZuiter_Zu();
     snakehead::shadow::unroot<47>(snk_roots_);
+    snakehead::Iterator<snakehead::str>* generator_5 = _iter_5;
+    snakehead::shadow::root<48>(snk_roots_, generator_5);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

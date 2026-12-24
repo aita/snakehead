@@ -8,32 +8,29 @@ file set_of_objects_hashes.cppm set_of_objects_hashes.py
 54 18 class Hashed:
 file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
 22 9 def __init__(self, n: int) -> None:
-27 10 self.n = n
-f 23 28 9 __init__
-g 43
-g 49
-63 19 def __init__(self, n: int) -> None:
-68 20 self.n = n
-f 64 69 19 __init__
-72 22 def __hash__(self) -> int:
-77 23 return hash(self.n)
-f 73 78 22 __hash__
-81 25 def __eq__(self, o: object) -> bool:
-86 26 return isinstance(o, Hashed) and o.n == self.n
-f 82 87 25 __eq__
-102 29 def main() -> None:
-117 30 n = 50000
-118 31 start = time.perf_counter()
-120 32 items = [Known(i) for i in range(n)]
-139 33 known = {k for k in items}
-151 34 fields = {Fields(i % 40000) for i in range(n)}
-167 35 hashed = {Hashed(i % 30000) for i in range(n)}
-187 36 keys = {k: k.n for k in items}
-200 37 print(len(known), len(fields), len(hashed), len(keys))
-213 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-235 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 103 252 29 main
-255 4 import time
-260 42 main()
-f 256 263 1 <module>
-266 4 import time
+24 10 self.n = n
+g 40
+g 46
+60 19 def __init__(self, n: int) -> None:
+62 20 self.n = n
+66 22 def __hash__(self) -> int:
+71 23 return hash(self.n)
+f 67 72 22 __hash__
+75 25 def __eq__(self, o: object) -> bool:
+77 26 return isinstance(o, Hashed) and o.n == self.n
+93 29 def main() -> None:
+108 30 n = 50000
+109 31 start = time.perf_counter()
+111 32 items = [Known(i) for i in range(n)]
+127 33 known = {k for k in items}
+139 34 fields = {Fields(i % 40000) for i in range(n)}
+155 35 hashed = {Hashed(i % 30000) for i in range(n)}
+172 36 keys = {k: k.n for k in items}
+185 37 print(len(known), len(fields), len(hashed), len(keys))
+198 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+208 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 94 225 29 main
+228 4 import time
+233 42 main()
+f 229 236 1 <module>
+239 4 import time

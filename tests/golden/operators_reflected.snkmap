@@ -7,110 +7,105 @@ file operators_reflected.cppm operators_reflected.py
 file operators_reflected.impl.cpp operators_reflected.py
 g 24
 30 10 def __init__(self, days: int) -> None:
-35 11 self.days = days
-f 31 36 10 __init__
-39 13 def __repr__(self) -> str:
-48 14 return f"Delta({self.days})"
-f 40 53 13 __repr__
-56 16 def __mul__(self, k: int) -> "Delta":
-64 17 print("mul", k)
-69 18 return Delta(self.days * k)
-f 57 72 16 __mul__
-75 20 def __rmul__(self, k: int) -> "Delta":
-82 21 print("rmul", k)
-87 22 return Delta(k * self.days)
-f 76 90 20 __rmul__
-93 24 def __radd__(self, other: int) -> "Delta":
-101 26 return self + other
-f 94 107 24 __radd__
-110 29 def __rsub__(self, other: "int | str") -> str:
-119 30 return f"{other} - {self.days}"
-f 112 126 29 __rsub__
-129 32 def __add__(self, other: "Delta | int") -> "Delta":
-139 33 if isinstance(other, Delta):
-141 34 return Delta(self.days + other.days)
-149 35 if other > 0:
-152 36 return Delta(self.days + other)
-162 37 return NotImplemented
-f 130 178 32 __add__
-181 39 def __floordiv__(self, other: "Delta | int | None") -> int:
-191 40 if isinstance(other, Delta) and other.days != 0:
-194 41 return self.days // other.days
-204 42 return NotImplemented
-f 183 222 39 __floordiv__
-g 237
-243 46 def __init__(self, day: int) -> None:
-248 47 self.day = day
-f 244 249 46 __init__
-252 49 def __repr__(self) -> str:
-261 50 return f"Date({self.day})"
-f 253 266 49 __repr__
-269 52 def __add__(self, other: Delta) -> "Date":
-277 54 print("add")
-280 55 return Date(self.day + other.days)
-f 270 283 52 __add__
-286 58 def __radd__(self, other: Delta) -> "Date":
-293 59 print("radd")
-296 60 return Date(self.day + other.days)
-f 287 299 58 __radd__
-314 64 def __rmul__(self, d: Date) -> int:
-319 65 return d.day * 100
-f 315 320 64 __rmul__
-323 67 def __radd__(self, d: "Date | float") -> str:
-329 68 return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
-f 324 348 67 __radd__
-g 360
-366 76 def __mul__(self, k: float) -> "Vec":
-371 77 return Vec(self.x * k, self.y * k)
-f 367 372 76 __mul__
-375 79 def __rmul__(self, k: float) -> "Vec":
-380 80 return Vec(k * self.x, k * self.y)
-f 376 381 79 __rmul__
-384 82 def __rmatmul__(self, k: list[int]) -> float:
-390 83 return k[0] * self.x + k[1] * self.y
-f 385 400 82 __rmatmul__
-412 86 def num(n: int) -> int:
-417 87 print("num", n)
-419 88 return n
-f 413 420 86 num
-423 91 def delta(n: int) -> Delta:
-430 92 print("delta", n)
-435 93 return Delta(n)
-f 424 438 91 delta
-441 96 print(num(2) * delta(3))
-510 97 print(delta(3) * num(2))
-526 98 print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
-562 99 print(Date(1) + Delta(2))
-583 100 print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
-616 101 print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
-623 102 n = 7
-625 103 n2 = n * Delta(2)
-635 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
-675 105 for bad in (0, 1):
-684 106 try:
-688 107 print(Delta(1) + (bad - 1))
-l 685 702
-705 109 print(e)
-l 703 707
-708 106 try:
-716 110 for d in [Delta(2), Delta(0)]:
-731 111 try:
-735 112 print(Delta(4) // d)
-l 732 749
-752 114 print(e)
-l 750 754
-755 111 try:
-758 115 try:
-762 116 print(Delta(4) // None)
-l 759 774
-777 118 print(e)
-l 775 780
-781 115 try:
-782 119 try:
-786 120 print(Delta(4) // 2)
-l 783 798
-801 122 print(e)
-l 799 804
-805 119 try:
-f 442 806 1 <module>
-809 96 print(num(2) * delta(3))
+32 11 self.days = days
+36 13 def __repr__(self) -> str:
+45 14 return f"Delta({self.days})"
+f 37 50 13 __repr__
+53 16 def __mul__(self, k: int) -> "Delta":
+61 17 print("mul", k)
+65 18 return Delta(self.days * k)
+f 54 66 16 __mul__
+69 20 def __rmul__(self, k: int) -> "Delta":
+76 21 print("rmul", k)
+80 22 return Delta(k * self.days)
+f 70 81 20 __rmul__
+84 24 def __radd__(self, other: int) -> "Delta":
+92 26 return self + other
+f 85 98 24 __radd__
+101 29 def __rsub__(self, other: "int | str") -> str:
+110 30 return f"{other} - {self.days}"
+f 103 117 29 __rsub__
+120 32 def __add__(self, other: "Delta | int") -> "Delta":
+129 33 if isinstance(other, Delta):
+130 34 return Delta(self.days + other.days)
+132 35 if other > 0:
+134 36 return Delta(self.days + other)
+139 37 return NotImplemented
+f 121 155 32 __add__
+158 39 def __floordiv__(self, other: "Delta | int | None") -> int:
+168 40 if isinstance(other, Delta) and other.days != 0:
+171 41 return self.days // other.days
+181 42 return NotImplemented
+f 160 199 39 __floordiv__
+g 214
+220 46 def __init__(self, day: int) -> None:
+222 47 self.day = day
+226 49 def __repr__(self) -> str:
+235 50 return f"Date({self.day})"
+f 227 240 49 __repr__
+243 52 def __add__(self, other: Delta) -> "Date":
+251 54 print("add")
+253 55 return Date(self.day + other.days)
+f 244 254 52 __add__
+257 58 def __radd__(self, other: Delta) -> "Date":
+264 59 print("radd")
+266 60 return Date(self.day + other.days)
+f 258 267 58 __radd__
+282 64 def __rmul__(self, d: Date) -> int:
+284 65 return d.day * 100
+288 67 def __radd__(self, d: "Date | float") -> str:
+294 68 return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
+f 289 313 67 __radd__
+g 325
+331 76 def __mul__(self, k: float) -> "Vec":
+333 77 return Vec(self.x * k, self.y * k)
+337 79 def __rmul__(self, k: float) -> "Vec":
+339 80 return Vec(k * self.x, k * self.y)
+343 82 def __rmatmul__(self, k: list[int]) -> float:
+348 83 return k[0] * self.x + k[1] * self.y
+f 344 358 82 __rmatmul__
+370 86 def num(n: int) -> int:
+375 87 print("num", n)
+377 88 return n
+f 371 378 86 num
+381 91 def delta(n: int) -> Delta:
+388 92 print("delta", n)
+392 93 return Delta(n)
+f 382 393 91 delta
+396 96 print(num(2) * delta(3))
+465 97 print(delta(3) * num(2))
+480 98 print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
+505 99 print(Date(1) + Delta(2))
+517 100 print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
+540 101 print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
+545 102 n = 7
+547 103 n2 = n * Delta(2)
+556 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
+580 105 for bad in (0, 1):
+589 106 try:
+593 107 print(Delta(1) + (bad - 1))
+l 590 605
+608 109 print(e)
+l 606 610
+611 106 try:
+614 110 for d in [Delta(2), Delta(0)]:
+624 111 try:
+628 112 print(Delta(4) // d)
+l 625 640
+643 114 print(e)
+l 641 645
+646 111 try:
+649 115 try:
+653 116 print(Delta(4) // None)
+l 650 662
+665 118 print(e)
+l 663 668
+669 115 try:
+670 119 try:
+674 120 print(Delta(4) // 2)
+l 671 683
+686 122 print(e)
+l 684 689
+690 119 try:
+f 397 691 1 <module>
+694 96 print(num(2) * delta(3))

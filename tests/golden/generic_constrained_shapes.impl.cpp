@@ -41,18 +41,12 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 // L39: def __init__(self, x: T) -> None:
 template <> void Box<snakehead::Int>::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
 }
 
 // L39: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x * 2.0);
 }
 
@@ -80,14 +74,8 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, box_obj_1);
     Holder<snakehead::str>* h = snakehead::init(holder_obj.make(), "x");
     snakehead::shadow::root<5>(snk_roots_, h);
-    SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    // L56: print(h.twice(5), h.twice(1.5))
-    snakehead::Int twice_1 = h->twice<snakehead::Int>(5);
-    SNK_CHECK(56);
-    double twice_2 = h->twice<double>(1.5);
-    SNK_CHECK(56);
-    snakehead::print(twice_1, twice_2);
+    snakehead::print(h->twice<snakehead::Int>(5), h->twice<double>(1.5));
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
@@ -116,7 +104,6 @@ void main()
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<8>(snk_roots_, b);
-    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     // L60: print(b.bump("a"))
     snakehead::Int bump_1 = b->bump<snakehead::str>("a");
@@ -127,7 +114,6 @@ void main()
     snakehead::shadow::safe_point();
     Box<double>* c = snakehead::init(box_obj_1.make(), 1.5);
     snakehead::shadow::root<9>(snk_roots_, c);
-    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(c.bump(7), c.bump([1.0]))
     double bump_2 = c->bump<snakehead::Int>(7);

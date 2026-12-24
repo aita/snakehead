@@ -69,18 +69,12 @@ struct Box : snakehead::Object {
 // L27: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    static constexpr snakehead::Function fn_{"__init__", "features_generics_unions.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
 }
 
 // L30: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    static constexpr snakehead::Function fn_{"get", "features_generics_unions.py", 30};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return item;
 }
 
@@ -103,7 +97,6 @@ template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "features_generics_unions.py", 34};
     SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     // L35: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 35);
@@ -113,9 +106,6 @@ template <class T> T first(snakehead::list<T> xs)
 // L38: def pair[T, U](a: T, b: U) -> tuple[T, U]:
 template <class T, class U> std::pair<T, U> pair(T a, U b)
 {
-    static constexpr snakehead::Function fn_{"pair", "features_generics_unions.py", 38};
-    SNK_FRAME(std::pair<T, U>);
-    SNK_ENTER_LEAF();
     return {a, b};
 }
 
@@ -137,7 +127,6 @@ template <class T> snakehead::str describe(T s)
     // L47: return s.name + ":" + str(s.area())
     snakehead::str tmp_1 = s->name;
     double area_1 = s->area();
-    SNK_CHECK(47);
     return snakehead::format(tmp_1, ":", area_1);
 }
 

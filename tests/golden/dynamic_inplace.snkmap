@@ -15,70 +15,69 @@ file dynamic_inplace.impl.cpp dynamic_inplace.py
 35 59 self.first = self.xs
 f 18 36 56 __init__
 54 63 def __init__(self, x):
-59 64 self.x = x
-f 55 60 63 __init__
-63 66 def __isub__(self, n):
-68 67 self.x -= n
-80 68 return self
-f 64 81 66 __isub__
-84 70 def __or__(self, n):
-93 71 return V(self.x | n)
-f 85 102 70 __or__
-118 3 def main():
-132 4 s = {1, 2}
-192 5 a = s
-194 6 s |= {3}
-204 7 s &= {2, 3, 4}
-214 8 s -= {4}
-224 9 s ^= {9}
-234 10 print(a == s, sorted(a), sorted(s))
-250 11 d = {1: 2}
-254 12 e = d
-256 13 d |= {3: 4}
-265 14 print(e, d)
-270 15 xs = [1]
-273 16 ys = xs
-274 17 xs += [2]
-278 18 xs *= 2
-282 19 print(xs, ys)
-288 20 q = [{1}]
-296 21 r = q[0]
-300 22 q[0] |= {5}
-319 23 print(q, r)
-325 24 h = Holder()
-332 25 h.s |= {4}
-349 26 h.xs += [2]
-361 27 print(h.s, h.xs, h.first == h.xs)
-386 28 q[pick()] |= {6}
-407 29 n = 5
-409 30 n -= 2
-413 31 n *= 3
-417 32 n |= 8
-421 33 n ^= 1
-425 34 n &= 13
-429 35 print(q, n)
-435 36 v = V(1)
-442 37 w = v
-443 38 v -= 2
-447 39 v |= 7
-452 40 print(v.x, w.x)
-465 41 for bad in [1, "a", None]:
-476 42 try:
-480 43 t = {1}
-486 44 t |= bad
-491 45 print(t)
-l 477 494
-497 46 except TypeError as e:
-501 47 print("TypeError")
-l 498 502
-507 46 except TypeError as e:
-l 503 511
-l 495 513
-514 42 try:
-f 119 517 3 main
-520 50 def pick():
-525 51 print("pick")
-526 52 return 0
-f 521 527 50 pick
-530 74 main()
-f 531 538 1 <module>
+56 64 self.x = x
+60 66 def __isub__(self, n):
+65 67 self.x -= n
+77 68 return self
+f 61 78 66 __isub__
+81 70 def __or__(self, n):
+90 71 return V(self.x | n)
+f 82 96 70 __or__
+112 3 def main():
+126 4 s = {1, 2}
+186 5 a = s
+188 6 s |= {3}
+198 7 s &= {2, 3, 4}
+208 8 s -= {4}
+218 9 s ^= {9}
+228 10 print(a == s, sorted(a), sorted(s))
+244 11 d = {1: 2}
+248 12 e = d
+250 13 d |= {3: 4}
+259 14 print(e, d)
+264 15 xs = [1]
+267 16 ys = xs
+268 17 xs += [2]
+272 18 xs *= 2
+276 19 print(xs, ys)
+282 20 q = [{1}]
+290 21 r = q[0]
+294 22 q[0] |= {5}
+313 23 print(q, r)
+319 24 h = Holder()
+326 25 h.s |= {4}
+343 26 h.xs += [2]
+355 27 print(h.s, h.xs, h.first == h.xs)
+380 28 q[pick()] |= {6}
+401 29 n = 5
+403 30 n -= 2
+407 31 n *= 3
+411 32 n |= 8
+415 33 n ^= 1
+419 34 n &= 13
+423 35 print(q, n)
+428 36 v = V(1)
+431 37 w = v
+432 38 v -= 2
+436 39 v |= 7
+441 40 print(v.x, w.x)
+454 41 for bad in [1, "a", None]:
+465 42 try:
+469 43 t = {1}
+475 44 t |= bad
+480 45 print(t)
+l 466 483
+486 46 except TypeError as e:
+490 47 print("TypeError")
+l 487 491
+496 46 except TypeError as e:
+l 492 500
+l 484 502
+503 42 try:
+f 113 506 3 main
+509 50 def pick():
+514 51 print("pick")
+515 52 return 0
+f 510 516 50 pick
+519 74 main()
+f 520 527 1 <module>

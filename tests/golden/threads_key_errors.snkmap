@@ -4,17 +4,17 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 501 def run() -> None:
-382 502 function(a, b)
-394 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-397 501 def run() -> None:
-398 503 return run
-402 507 def run() -> None:
-416 508 function(a, b, c)
-429 506 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-432 507 def run() -> None:
-433 509 return run
+261 577 class Thread:
+369 664 def run() -> None:
+382 665 function(a, b)
+394 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+397 664 def run() -> None:
+398 666 return run
+402 670 def run() -> None:
+416 671 function(a, b, c)
+429 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+432 670 def run() -> None:
+433 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -192,32 +192,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -239,15 +239,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -257,93 +257,92 @@ file threads_key_errors.cppm threads_key_errors.py
 75 27 class Pair:
 file threads_key_errors.impl.cpp threads_key_errors.py
 25 9 def __init__(self, n: int, bad: str = "") -> None:
-30 10 self.n = n
-31 11 self.bad = bad
-f 26 32 9 __init__
-35 13 def __hash__(self) -> int:
-40 14 if self.bad == "hash":
-42 15 raise ValueError(f"hash {self.n}")
-46 16 return self.n % 8
-f 36 47 13 __hash__
-50 18 def __eq__(self, other: object) -> bool:
-55 21 if self.bad == "eq" or other.bad == "eq":
-57 22 raise KeyError(f"eq {self.n + other.n}")
-62 23 return self.n == other.n
-f 51 63 18 __eq__
-g 79
-g 85
-100 36 def attempt(k: int, key: Key) -> str:
-113 37 try:
-116 38 if k == 0:
-118 39 return str(D[key])
-132 40 if k == 1:
-133 41 D[key] = 1
-135 42 elif k == 2:
-137 43 return str(D.get(key))
-149 44 elif k == 3:
-151 45 return str(key in D)
-158 46 elif k == 4:
-160 47 return str(D.pop(key, -1))
-173 48 elif k == 5:
-174 49 del D[key]
-178 50 elif k == 6:
-180 51 return str(D.setdefault(key, 5))
-193 52 elif k == 7:
-195 53 D[key] += 1
-201 54 elif k == 8:
-203 55 D.update({key: 3})
-209 56 elif k == 9:
-211 57 return str(D.pop(key, None))
-224 58 return "done"
-l 114 225
-227 60 return f"{type(e).__name__} {e}"
-l 226 230
-231 37 try:
-f 101 233 36 attempt
-236 63 def fail(start: Event, out: list[str]) -> None:
-245 64 start.wait()
-249 65 seen: dict[str, int] = {}
-251 66 for _ in range(60):
-257 67 for k in range(10):
-263 68 for bad in ("hash", "eq"):
-271 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
-284 70 seen[r] = seen.get(r, 0) + 1
-291 71 out.extend(sorted(seen))
-f 237 295 63 fail
-298 74 def work(start: Event, first: int, out: list[str]) -> None:
-309 75 start.wait()
-313 76 wrong = 0
-314 77 for i in range(1500):
-320 78 k = Key(first + i % 40 * 8 + 1)
-325 79 D[k] = i
-327 80 T[Pair(k.n, 2)] = str(i)
-332 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
-347 82 wrong += 1
-349 83 if i % 3 == 0:
-352 84 if D.pop(Key(k.n), -1) != i:
-358 85 wrong += 1
-360 86 del T[Pair(k.n, 2)]
-368 87 out.append(str(wrong))
-f 300 371 74 work
-374 90 def main() -> None:
-380 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
-384 92 T[0] = "zero"
-402 93 start = Event()
-405 94 outs: list[list[str]] = [[] for _ in range(4)]
-417 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
-456 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
-498 97 for t in ts:
-503 98 t.start()
-506 99 start.set()
-509 100 for t in ts:
-514 101 t.join()
-519 102 for line in outs[0]:
-529 103 print(line)
-535 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
-f 375 560 90 main
-563 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
-570 32 D: dict[Key, int] = {}
-574 33 T: dict[int | Pair, str] = {}
-579 107 main()
-f 564 581 1 <module>
-584 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+27 10 self.n = n
+28 11 self.bad = bad
+32 13 def __hash__(self) -> int:
+37 14 if self.bad == "hash":
+39 15 raise ValueError(f"hash {self.n}")
+43 16 return self.n % 8
+f 33 44 13 __hash__
+47 18 def __eq__(self, other: object) -> bool:
+52 21 if self.bad == "eq" or other.bad == "eq":
+54 22 raise KeyError(f"eq {self.n + other.n}")
+59 23 return self.n == other.n
+f 48 60 18 __eq__
+g 76
+g 82
+97 36 def attempt(k: int, key: Key) -> str:
+110 37 try:
+113 38 if k == 0:
+115 39 return str(D[key])
+129 40 if k == 1:
+130 41 D[key] = 1
+132 42 elif k == 2:
+134 43 return str(D.get(key))
+146 44 elif k == 3:
+148 45 return str(key in D)
+155 46 elif k == 4:
+157 47 return str(D.pop(key, -1))
+170 48 elif k == 5:
+171 49 del D[key]
+175 50 elif k == 6:
+177 51 return str(D.setdefault(key, 5))
+190 52 elif k == 7:
+192 53 D[key] += 1
+198 54 elif k == 8:
+200 55 D.update({key: 3})
+206 56 elif k == 9:
+208 57 return str(D.pop(key, None))
+221 58 return "done"
+l 111 222
+224 60 return f"{type(e).__name__} {e}"
+l 223 227
+228 37 try:
+f 98 230 36 attempt
+233 63 def fail(start: Event, out: list[str]) -> None:
+242 64 start.wait()
+246 65 seen: dict[str, int] = {}
+248 66 for _ in range(60):
+254 67 for k in range(10):
+260 68 for bad in ("hash", "eq"):
+268 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
+277 70 seen[r] = seen.get(r, 0) + 1
+284 71 out.extend(sorted(seen))
+f 234 288 63 fail
+291 74 def work(start: Event, first: int, out: list[str]) -> None:
+302 75 start.wait()
+306 76 wrong = 0
+307 77 for i in range(1500):
+313 78 k = Key(first + i % 40 * 8 + 1)
+317 79 D[k] = i
+319 80 T[Pair(k.n, 2)] = str(i)
+324 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
+339 82 wrong += 1
+341 83 if i % 3 == 0:
+344 84 if D.pop(Key(k.n), -1) != i:
+348 85 wrong += 1
+350 86 del T[Pair(k.n, 2)]
+358 87 out.append(str(wrong))
+f 293 361 74 work
+364 90 def main() -> None:
+369 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
+372 92 T[0] = "zero"
+384 93 start = Event()
+387 94 outs: list[list[str]] = [[] for _ in range(4)]
+399 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+438 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+480 97 for t in ts:
+485 98 t.start()
+488 99 start.set()
+491 100 for t in ts:
+496 101 t.join()
+501 102 for line in outs[0]:
+511 103 print(line)
+517 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+f 365 542 90 main
+545 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+552 32 D: dict[Key, int] = {}
+556 33 T: dict[int | Pair, str] = {}
+561 107 main()
+f 546 563 1 <module>
+566 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the

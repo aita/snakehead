@@ -142,9 +142,6 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // L15: def hello() -> int:
 SNK_SMALL snakehead::Int hello()
 {
-    static constexpr snakehead::Function fn_{"hello", "std_deepcopy_fields.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -211,16 +208,15 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, snk_u_8);
     snakehead::bytes snk_u_9 = s->b;
     snakehead::shadow::root<11>(snk_roots_, snk_u_9);
-    snakehead::Int result_1 = s->f();
-    snakehead::shadow::root<12>(snk_roots_, result_1);
-    SNK_CHECK(55);
+    snakehead::Int snk_u_10 = s->f();
+    snakehead::shadow::root<12>(snk_roots_, snk_u_10);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6,
                      ::snk::std_deepcopy_fields::union_text_(snk_u_7),
-                     ::snk::std_deepcopy_fields::union_text_(snk_u_8), snk_u_9, result_1, s->ps,
+                     ::snk::std_deepcopy_fields::union_text_(snk_u_8), snk_u_9, snk_u_10, s->ps,
                      s->pairs, s->big, s->fl, s->bs, snakehead::len(s->d));
-    snakehead::shadow::root<12>(snk_roots_, result_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_10);
     snakehead::shadow::root<6>(snk_roots_, snk_u_4);
     snakehead::shadow::root<7>(snk_roots_, snk_u_5);
     snakehead::shadow::root<8>(snk_roots_, snk_u_6);
@@ -249,17 +245,17 @@ void main()
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-    snakehead::str snk_u_10 = s2->name;
-    snakehead::shadow::root<15>(snk_roots_, snk_u_10);
-    bool snk_u_11 = snakehead::py_eq(s2->ps, r->ps);
+    snakehead::str snk_u_11 = s2->name;
+    snakehead::shadow::root<15>(snk_roots_, snk_u_11);
+    bool snk_u_12 = snakehead::py_eq(s2->ps, r->ps);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     Tree* item_3 = nullptr;
     SNK_REQUIRE(s2->kids.item(0, item_3), 57);
     snakehead::shadow::root<16>(snk_roots_, item_3);
     snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::print(snk_u_10, snk_u_11, snakehead::same_object(item_3, k));
-    snakehead::shadow::root<15>(snk_roots_, snk_u_10);
+    snakehead::print(snk_u_11, snk_u_12, snakehead::same_object(item_3, k));
+    snakehead::shadow::root<15>(snk_roots_, snk_u_11);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);

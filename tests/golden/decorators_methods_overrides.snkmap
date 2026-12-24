@@ -25,35 +25,32 @@ f 43 53 20 w
 76 27 return str(x)
 f 70 81 26 m
 84 29 @loud
-89 31 return "n"
-f 85 90 29 n
-93 29 @loud
-99 9 return f(*args, **kwargs) + "!"
-f 94 104 29 w
-120 45 @plus
-125 47 return x
-f 121 126 45 m
-129 45 @plus
-135 39 return f(a, x) + 1
-f 130 138 45 w
-149 51 def m(self, x: int, /) -> int:
-155 52 return super().m(x) * 10
-f 150 158 51 m
-173 56 def m(self, x: int) -> int:
-178 57 return x * 100
-f 174 179 56 m
-193 38 def w(a: "A", x: int) -> int:
-200 39 return f(a, x) + 1
-f 194 205 38 w
-213 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
-219 38 def w(a: "A", x: int) -> int:
-220 41 return w
-f 215 221 37 plus
-223 45 @plus
-f 224 232 45 <lambda>
-237 3 from abc import ABC, abstractmethod
-249 34 print(Impl().m(1), Impl().n())
-264 60 for a in [A(), B(), C()]:
-275 61 print(a.m(2))
-f 238 282 1 <module>
-285 3 from abc import ABC, abstractmethod
+86 31 return "n"
+90 29 @loud
+95 9 return f(*args, **kwargs) + "!"
+f 91 96 29 w
+112 45 @plus
+114 47 return x
+118 45 @plus
+123 39 return f(a, x) + 1
+f 119 124 45 w
+135 51 def m(self, x: int, /) -> int:
+141 52 return super().m(x) * 10
+f 136 144 51 m
+159 56 def m(self, x: int) -> int:
+161 57 return x * 100
+176 38 def w(a: "A", x: int) -> int:
+183 39 return f(a, x) + 1
+f 177 188 38 w
+196 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
+202 38 def w(a: "A", x: int) -> int:
+203 41 return w
+f 198 204 37 plus
+206 45 @plus
+f 207 212 45 <lambda>
+217 3 from abc import ABC, abstractmethod
+229 34 print(Impl().m(1), Impl().n())
+244 60 for a in [A(), B(), C()]:
+255 61 print(a.m(2))
+f 218 262 1 <module>
+265 3 from abc import ABC, abstractmethod

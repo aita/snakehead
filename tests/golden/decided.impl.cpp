@@ -54,9 +54,6 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L22: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "decided.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
                                                                                             std::variant<snakehead::list<snakehead::Int>,
                                                                                             std::monostate>{std::in_place_index<1>});
@@ -70,9 +67,6 @@ SNK_SMALL void Box::init_()
 // L27: def reset(self) -> None:
 SNK_SMALL void Box::reset()
 {
-    static constexpr snakehead::Function fn_{"reset", "decided.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
                                                                                             std::variant<snakehead::list<snakehead::Int>,
                                                                                             std::monostate>{std::in_place_index<1>});
@@ -193,7 +187,6 @@ SNK_SMALL snakehead::Int Box::refill()
     leaf = snakehead::init_rooted(snakehead::make<Leaf>(), 5);
     snakehead::shadow::safe_point();
     reset();
-    SNK_CHECK(51);
     // L52: return self.leaf.v
     SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "v"), 52);
     return snakehead::not_none(leaf)->v;
@@ -342,9 +335,6 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // L124: def __init__(self, n: str) -> None:
 SNK_SMALL void Named::init_(snakehead::str n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "decided.py", 124};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::str>(this, n);
 }
 
@@ -423,19 +413,16 @@ SNK_SMALL snakehead::Int link(Box* a, Box* b)
 {
     static constexpr snakehead::Function fn_{"link", "decided.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     a->leaf = snakehead::init_rooted(snakehead::make<Leaf>(), 1);
-    snakehead::shadow::safe_point();
     // L66: x = a.leaf.v
     SNK_REQUIRE(snakehead::not_none_attr_ok(a->leaf, "v"), 66);
     snakehead::Int x = snakehead::not_none(a->leaf)->v;
     snakehead::shadow::root<2>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     b->leaf = snakehead::init_rooted(snakehead::make<Leaf>(), 2);
-    snakehead::shadow::safe_point();
     // L68: return x * 10 + b.leaf.v
     SNK_REQUIRE(snakehead::not_none_attr_ok(b->leaf, "v"), 68);
     return snakehead::own::add<1>(x * 10, snakehead::not_none(b->leaf)->v);
@@ -484,7 +471,6 @@ void assigned_fields()
     SNK_FRAME(void);
     SNK_ENTER();
     Box* b = snakehead::init(snakehead::make<Box>());
-    SNK_CHECK(83);
     // L84: print(b.fill(3), b.fill(2), b.kids)
     SNK_ROOTS(depth_.context(), Box*, snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str);
@@ -530,9 +516,7 @@ void assigned_fields()
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     // L87: print(link(b, Box()), link(b, b))
-    Box* box_1 = snakehead::init(snakehead::make<Box>());
-    SNK_CHECK(87);
-    snakehead::Int link_1 = ::snk::decided::link(b, box_1);
+    snakehead::Int link_1 = ::snk::decided::link(b, snakehead::init(snakehead::make<Box>()));
     snakehead::shadow::root<7>(snk_roots_, link_1);
     SNK_CHECK(87);
     snakehead::Int link_2 = ::snk::decided::link(b, b);
@@ -566,9 +550,6 @@ void assigned_fields()
 std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(std::pair<snakehead::Int,
                                                                        snakehead::Int> k)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "decided.py", 104};
-    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    SNK_ENTER_LEAF();
     return k;
 }
 
@@ -725,7 +706,7 @@ void optional_fields_printed()
     SNK_ROOTS(depth_.context(), snakehead::stack<Pair>, snakehead::stack<Holder>,
               snakehead::stack<Holder>, Tree*, Tree*, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, Tree*, Tree*, snakehead::str, snakehead::str, Pair*,
-              Named*, Holder*, Holder*);
+              Holder*, Holder*);
     snakehead::stack<Pair> pair_obj;
     snakehead::shadow::root<0>(snk_roots_, pair_obj);
     snakehead::stack<Holder> holder_obj;
@@ -826,21 +807,17 @@ void optional_fields_printed()
     SNK_CHECK(147);
     snakehead::shadow::safe_point();
     // L148: print(Holder(Named("x")), Holder(None))
-    // L148: print(Holder(Named("x")), Holder(None))
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), "x");
-    snakehead::shadow::root<14>(snk_roots_, named_1);
-    SNK_CHECK(148);
-    Holder* snk_h_print_arg0_148_4 = snakehead::init_rooted(holder_obj.make(), named_1);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_148_4);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    Holder* snk_h_print_arg0_148_4 = snakehead::init_rooted(holder_obj.make(),
+                                                            snakehead::init(snakehead::make<Named>(), "x"));
+    snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg0_148_4);
     snakehead::shadow::safe_point();
     Holder* snk_h_print_arg1_148_4 = snakehead::init_rooted(holder_obj_1.make(), nullptr);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_148_4);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg1_148_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_148_4 = snk_h_print_arg0_148_4->str_();
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::str snk_h_print_text1_148_4 = snk_h_print_arg1_148_4->str_();
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::print(snk_h_print_text0_148_4, snk_h_print_text1_148_4);
     SNK_CHECK(148);
     snakehead::shadow::safe_point();

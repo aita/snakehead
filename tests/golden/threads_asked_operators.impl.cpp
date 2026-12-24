@@ -37,9 +37,6 @@ const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
 // L24: def __init__(self, n: int, xs: list[int], how: str) -> None:
 void W::init_(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::str how)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_asked_operators.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, this->xs, snakehead::stored<snakehead::list<snakehead::Int>>(this, xs));
     snakehead::store(this, this->how, snakehead::stored<snakehead::str>(this, how));
@@ -48,9 +45,6 @@ void W::init_(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::s
 // L29: def give(self, how: str) -> None:
 void W::give(snakehead::str how)
 {
-    static constexpr snakehead::Function fn_{"give", "threads_asked_operators.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     if (how == snakehead::load(this->how)) {
         snakehead::load_global(::snk::threads_asked_operators::GIVEN).append(snakehead::load(xs));
     }
@@ -66,7 +60,6 @@ bool W::eq_(W* other)
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     give("eq");
-    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     return snakehead::load(n) == snakehead::load(other->n);
 }
@@ -79,7 +72,6 @@ snakehead::Int W::hash_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     give("hash");
-    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     return 7;
 }
@@ -92,7 +84,6 @@ snakehead::str W::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     give("repr");
-    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     return "W";
 }
@@ -945,15 +936,20 @@ void main()
     static constexpr snakehead::Function fn_{"main", "threads_asked_operators.py", 143};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::list<snakehead::Int>, W*, snakehead::list<W*>,
-              snakehead::Int, snakehead::Int);
+    // L144: t = Thread(target=grow)
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::Int>, W*,
+              snakehead::list<W*>, snakehead::Int, snakehead::Int);
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_asked_operators::grow,
+                                                                    false);
+    snakehead::shadow::root<0>(snk_roots_, _call0_1);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                         ::snk::threading::_call0<bool>(::snk::threads_asked_operators::grow, false),
-                                                         std::variant<snakehead::str,
+                                                         _call0_1, std::variant<snakehead::str,
                                                          std::monostate>{std::in_place_index<1>},
                                                          "grow");
-    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(144);
     snakehead::shadow::safe_point();
     t->start();
@@ -966,23 +962,18 @@ void main()
             snakehead::shadow::safe_point();
             {
                 auto snk_held_3 = snakehead::list<snakehead::str>{"eq", "hash", "repr"};
-                snakehead::shadow::root<1>(snk_roots_, snk_held_3);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_3);
                 for (snakehead::str how : snk_held_3) {
-                    snakehead::shadow::root<2>(snk_roots_, how);
+                    snakehead::shadow::root<3>(snk_roots_, how);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(147);
                     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{0} * 8;
-                    snakehead::shadow::root<3>(snk_roots_, xs);
+                    snakehead::shadow::root<4>(snk_roots_, xs);
                     W* w = snakehead::init(snakehead::make<W>(), 1, xs, how);
-                    snakehead::shadow::root<4>(snk_roots_, w);
-                    SNK_CHECK(149);
-                    // L150: ws = [W(2, xs, how), W(3, xs, how)]
-                    W* w_1 = snakehead::init(snakehead::make<W>(), 2, xs, how);
-                    SNK_CHECK(150);
-                    W* w_2 = snakehead::init(snakehead::make<W>(), 3, xs, how);
-                    SNK_CHECK(150);
-                    snakehead::list<W*> ws{w_1, w_2};
-                    snakehead::shadow::root<5>(snk_roots_, ws);
+                    snakehead::shadow::root<5>(snk_roots_, w);
+                    snakehead::list<W*> ws{snakehead::init(snakehead::make<W>(), 2, xs, how),
+                                           snakehead::init(snakehead::make<W>(), 3, xs, how)};
+                    snakehead::shadow::root<6>(snk_roots_, ws);
                     if (how == "eq") {
                         // L152: print(contains(xs, ws, w), end=" ")
                         snakehead::Int contains_1 = ::snk::threads_asked_operators::contains(xs, ws,
@@ -990,16 +981,12 @@ void main()
                         SNK_CHECK(152);
                         snakehead::print_with(" ", " ", contains_1);
                         SNK_CHECK(152);
-                        snakehead::shadow::root<3>(snk_roots_,
+                        snakehead::shadow::root<4>(snk_roots_,
                                                    xs = snakehead::list<snakehead::Int>{0} * 8);
                         // L154: print(index(xs, [W(2, xs, how)], W(1, xs, how)), end=" ")
-                        W* w_3 = snakehead::init(snakehead::make<W>(), 2, xs, how);
-                        SNK_CHECK(154);
-                        snakehead::list<W*> ws_1 = snakehead::list<W*>{w_3};
-                        W* w_4 = snakehead::init(snakehead::make<W>(), 1, xs, how);
-                        SNK_CHECK(154);
-                        snakehead::Int index_1 = ::snk::threads_asked_operators::index(xs, ws_1,
-                                                                                       w_4);
+                        snakehead::Int index_1 = ::snk::threads_asked_operators::index(xs,
+                                                                                       snakehead::list<W*>{snakehead::init(snakehead::make<W>(), 2, xs, how)},
+                                                                                       snakehead::init(snakehead::make<W>(), 1, xs, how));
                         SNK_CHECK(154);
                         snakehead::print_with(" ", " ", index_1);
                         SNK_CHECK(154);
@@ -1010,16 +997,14 @@ void main()
                         SNK_CHECK(156);
                         snakehead::print_with(" ", " ", made_a_set_1);
                         SNK_CHECK(156);
-                        snakehead::shadow::root<3>(snk_roots_,
+                        snakehead::shadow::root<4>(snk_roots_,
                                                    xs = snakehead::list<snakehead::Int>{0} * 8);
                         W* quiet = snakehead::init(snakehead::make<W>(), 5, xs, "");
-                        SNK_CHECK(158);
                         // L159: print(set_in_place(xs, {quiet}, {W(6, xs, "eq")}), end=" ")
                         snakehead::set<W*> tmp_1 = snakehead::set<W*>{quiet};
                         SNK_CHECK(159);
-                        W* w_5 = snakehead::init(snakehead::make<W>(), 6, xs, "eq");
-                        SNK_CHECK(159);
-                        snakehead::set<W*> tmp_2 = snakehead::set<W*>{w_5};
+                        snakehead::set<W*> tmp_2 = snakehead::set<W*>{snakehead::init(snakehead::make<W>(),
+                                                                                      6, xs, "eq")};
                         SNK_CHECK(159);
                         snakehead::Int set_in_place_1 = ::snk::threads_asked_operators::set_in_place(xs,
                                                                                                      tmp_1,
@@ -1034,23 +1019,23 @@ void main()
                         snakehead::print_with(" ", " ", as_text_1);
                         SNK_CHECK(161);
                     }
-                    snakehead::shadow::unroot<4>(snk_roots_);
                     snakehead::shadow::unroot<5>(snk_roots_);
-                    snakehead::shadow::unroot<3>(snk_roots_);
+                    snakehead::shadow::unroot<6>(snk_roots_);
+                    snakehead::shadow::unroot<4>(snk_roots_);
                 }
             }
             // L162: print(dict_in_place(), dict_in_a_list(), list_in_place())
             snakehead::Int dict_in_place_1 = ::snk::threads_asked_operators::dict_in_place();
-            snakehead::shadow::root<6>(snk_roots_, dict_in_place_1);
+            snakehead::shadow::root<7>(snk_roots_, dict_in_place_1);
             SNK_CHECK(162);
             snakehead::Int dict_in_a_list_1 = ::snk::threads_asked_operators::dict_in_a_list();
-            snakehead::shadow::root<7>(snk_roots_, dict_in_a_list_1);
+            snakehead::shadow::root<8>(snk_roots_, dict_in_a_list_1);
             SNK_CHECK(162);
             snakehead::Int list_in_place_1 = ::snk::threads_asked_operators::list_in_place();
             SNK_CHECK(162);
             snakehead::print(dict_in_place_1, dict_in_a_list_1, list_in_place_1);
-            snakehead::shadow::root<7>(snk_roots_, dict_in_a_list_1);
-            snakehead::shadow::root<6>(snk_roots_, dict_in_place_1);
+            snakehead::shadow::root<8>(snk_roots_, dict_in_a_list_1);
+            snakehead::shadow::root<7>(snk_roots_, dict_in_place_1);
             SNK_CHECK(162);
         }
     }

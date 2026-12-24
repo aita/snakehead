@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file bytes_translate.cppm bytes_translate.py
+file bytes_translate.impl.cpp bytes_translate.py
+20 2 def attempt(table: bytes, data: bytes) -> None:
+28 3 try:
+32 4 print(data.translate(table))
+l 29 41
+44 6 print("ValueError", e)
+l 42 47
+48 3 try:
+f 21 49 2 attempt
+52 7 def pair(a: bytes, b: bytearray) -> None:
+60 8 try:
+64 9 print(len(bytes.maketrans(a, b)))
+l 61 73
+76 11 print("ValueError", e)
+l 74 79
+80 8 try:
+f 53 81 7 pair
+84 12 def main() -> None:
+92 13 t = bytes.maketrans(b"abc", b"xyz")
+98 14 print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t, delete=b"a"))
+120 15 b = bytearray(b"abc\x00\xff")
+124 16 print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
+148 17 attempt(t[:255], b"")
+151 18 attempt(t, b"")
+155 19 pair(b"ab", bytearray(b"x"))
+159 20 pair(b"aa", bytearray(b"xy"))
+163 21 u = bytearray.maketrans(b"aa", b"xy")
+169 22 print(isinstance(u, bytes), b"aba".translate(u))
+f 85 179 12 main
+182 23 main()
+f 183 190 1 <module>

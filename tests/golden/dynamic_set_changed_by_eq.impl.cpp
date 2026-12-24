@@ -31,9 +31,6 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L4: def __init__(self, x, h):
 void K::init_(snakehead::Any x, snakehead::Any h)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_set_changed_by_eq.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
     this->h = snakehead::stored<snakehead::Any>(this, h);
 }
@@ -159,23 +156,18 @@ snakehead::Any lambda_closure_2::operator()()
     SNK_ENTER();
     // L33: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
     snakehead::Any snk_u = s->value;
-    SNK_ROOTS(depth_.context(), snakehead::Any, K*, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    K* k_1 = snakehead::init(snakehead::make<K>(), snakehead::box(snakehead::Int(50)),
-                             snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<1>(snk_roots_, k_1);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_1 = snakehead::box(k_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, k_1);
+    snakehead::Any tmp_1 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                          snakehead::box(snakehead::Int(50)),
+                                                          snakehead::box(snakehead::Int(1))));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "add", {snk_u, tmp_1});
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -193,23 +185,18 @@ snakehead::Any lambda_closure_3::operator()()
     SNK_ENTER();
     // L33: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
     snakehead::Any snk_u = s->value;
-    SNK_ROOTS(depth_.context(), snakehead::Any, K*, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    K* k_1 = snakehead::init(snakehead::make<K>(), snakehead::box(snakehead::Int(1)),
-                             snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<1>(snk_roots_, k_1);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_1 = snakehead::box(k_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, k_1);
+    snakehead::Any tmp_1 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                          snakehead::box(snakehead::Int(1)),
+                                                          snakehead::box(snakehead::Int(1))));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "discard", {snk_u, tmp_1});
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return tmp_2;
@@ -227,8 +214,7 @@ snakehead::Any lambda_closure_4::operator()()
     SNK_ENTER();
     // L33: [s.add(K(100 + i, i)) for i in range(20)]]
     snakehead::list<snakehead::Any> snk_h_comp_33_100;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::Any, K*,
-              snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_33_100);
     for (std::int64_t snk_h_v_i_33_100 = 0; snk_h_v_i_33_100 < 20; ) {
         snakehead::shadow::safe_point();
@@ -240,20 +226,15 @@ snakehead::Any lambda_closure_4::operator()()
             // L33: [s.add(K(100 + i, i)) for i in range(20)]]
             snakehead::Any snk_u = s->value;
             snakehead::shadow::root<1>(snk_roots_, snk_u);
-            K* k_1 = snakehead::init(snakehead::make<K>(),
-                                     snakehead::box(snakehead::Int(100 + snk_h_v_i_33_100)),
-                                     snakehead::box(snakehead::Int(snk_h_v_i_33_100)));
-            snakehead::shadow::root<2>(snk_roots_, k_1);
-            SNK_CHECK(33);
-            snakehead::Any tmp_1 = snakehead::box(k_1);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            snakehead::shadow::root<2>(snk_roots_, k_1);
+            snakehead::Any tmp_1 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                                  snakehead::box(snakehead::Int(100 + snk_h_v_i_33_100)),
+                                                                  snakehead::box(snakehead::Int(snk_h_v_i_33_100))));
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(33);
             snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "add",
                                                         {snk_u, tmp_1});
-            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(33);
             snk_h_comp_33_100.append(tmp_2);
         }
@@ -278,12 +259,12 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Cell<snakehead::Any>*,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, K*,
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::Any>,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, K*);
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -338,11 +319,9 @@ void main()
         for (; snk_h_v_i_24_10 < snk_h_v_i_24_10_end_1; snk_h_v_i_24_10++) {
             snakehead::shadow::safe_point();
             // L24: {K(i, i) for i in range(3000)}
-            K* k_1 = snakehead::init(snakehead::make<K>(),
-                                     snakehead::box(snakehead::Int(snk_h_v_i_24_10)),
-                                     snakehead::box(snakehead::Int(snk_h_v_i_24_10)));
-            SNK_CHECK(24);
-            snakehead::Any tmp_3 = snakehead::box(k_1);
+            snakehead::Any tmp_3 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                                  snakehead::box(snakehead::Int(snk_h_v_i_24_10)),
+                                                                  snakehead::box(snakehead::Int(snk_h_v_i_24_10))));
             SNK_CHECK(24);
             snk_h_comp_24_10.append(tmp_3);
         }
@@ -369,14 +348,10 @@ void main()
     // L26: big.add(K(-1, 2900))
     snakehead::Any snk_u = big->value;
     snakehead::shadow::root<14>(snk_roots_, snk_u);
-    K* k_2 = snakehead::init(snakehead::make<K>(), snakehead::box(snakehead::Int(-1)),
-                             snakehead::box(snakehead::Int(2900)));
-    snakehead::shadow::root<15>(snk_roots_, k_2);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::box(k_2);
-    snakehead::shadow::root<16>(snk_roots_, tmp_6);
-    snakehead::shadow::root<15>(snk_roots_, k_2);
+    snakehead::Any tmp_6 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                          snakehead::box(snakehead::Int(-1)),
+                                                          snakehead::box(snakehead::Int(2900))));
+    snakehead::shadow::root<15>(snk_roots_, tmp_6);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "add", {snk_u, tmp_6});
@@ -384,22 +359,22 @@ void main()
     snakehead::shadow::safe_point();
     // L27: print(big, len(big))
     snakehead::Any snk_u_1 = big->value;
-    snakehead::shadow::root<17>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_1);
     snakehead::Int tmp_7 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                        {big->value}));
-    snakehead::shadow::root<18>(snk_roots_, tmp_7);
+    snakehead::shadow::root<17>(snk_roots_, tmp_7);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, tmp_7);
-    snakehead::shadow::root<17>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<18>(snk_roots_, tmp_7);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<17>(snk_roots_, tmp_7);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_,
                                ops = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("add")), snakehead::box(snakehead::str("discard")), snakehead::box(snakehead::str("in")), snakehead::box(snakehead::str("|=")), snakehead::box(snakehead::str("&=")), snakehead::box(snakehead::str("-=")), snakehead::box(snakehead::str("^=")), snakehead::box(snakehead::str("|")), snakehead::box(snakehead::str("&")), snakehead::box(snakehead::str("-")), snakehead::box(snakehead::str("^")), snakehead::box(snakehead::str("<=")), snakehead::box(snakehead::str("=="))}));
     snakehead::shadow::safe_point();
     snakehead::Any _dyn_op_29_4;
-    snakehead::shadow::root<19>(snk_roots_, _dyn_op_29_4);
+    snakehead::shadow::root<18>(snk_roots_, _dyn_op_29_4);
     // L29: for op in ops:
     //          for act in range(4):
     //              s = {K(i, i % 3) for i in range(5)}
@@ -442,13 +417,13 @@ void main()
     snakehead::Iterator<snakehead::Any>* tmp_8 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {ops}));
-    snakehead::shadow::root<20>(snk_roots_, tmp_8);
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_8;
-    snakehead::shadow::root<21>(snk_roots_, generator_1);
+    snakehead::shadow::root<20>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_op_29_4)) {
-        snakehead::shadow::root<19>(snk_roots_, _dyn_op_29_4);
+        snakehead::shadow::root<18>(snk_roots_, _dyn_op_29_4);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
         snakehead::shadow::root<4>(snk_roots_, op = _dyn_op_29_4);
@@ -463,7 +438,7 @@ void main()
                                            act = snakehead::box(snakehead::Int(_dyn_act_30_8)));
                 // L31: s = {K(i, i % 3) for i in range(5)}
                 snakehead::list<snakehead::Any> snk_h_comp_31_16;
-                snakehead::shadow::root<22>(snk_roots_, snk_h_comp_31_16);
+                snakehead::shadow::root<21>(snk_roots_, snk_h_comp_31_16);
                 for (std::int64_t snk_h_v_i_31_16 = 0; snk_h_v_i_31_16 < 5; ) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(31);
@@ -472,25 +447,23 @@ void main()
                     for (; snk_h_v_i_31_16 < snk_h_v_i_31_16_end_1; snk_h_v_i_31_16++) {
                         snakehead::shadow::safe_point();
                         // L31: {K(i, i % 3) for i in range(5)}
-                        K* k_3 = snakehead::init(snakehead::make<K>(),
-                                                 snakehead::box(snakehead::Int(snk_h_v_i_31_16)),
-                                                 snakehead::box(snakehead::Int(snakehead::mod64(snk_h_v_i_31_16, 3))));
-                        SNK_CHECK(31);
-                        snakehead::Any tmp_9 = snakehead::box(k_3);
+                        snakehead::Any tmp_9 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                                              snakehead::box(snakehead::Int(snk_h_v_i_31_16)),
+                                                                              snakehead::box(snakehead::Int(snakehead::mod64(snk_h_v_i_31_16, 3)))));
                         SNK_CHECK(31);
                         snk_h_comp_31_16.append(tmp_9);
                     }
                 }
                 snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set",
                                                              {snakehead::box(snk_h_comp_31_16)});
-                snakehead::shadow::root<23>(snk_roots_, tmp_10);
-                snakehead::shadow::root<22>(snk_roots_, snk_h_comp_31_16);
+                snakehead::shadow::root<22>(snk_roots_, tmp_10);
+                snakehead::shadow::root<21>(snk_roots_, snk_h_comp_31_16);
                 SNK_CHECK(31);
                 s->value = snakehead::stored<snakehead::Any>(s, tmp_10);
                 SNK_CHECK(31);
                 // L32: t = {K(i, i % 3) for i in range(3, 9)}
                 snakehead::list<snakehead::Any> snk_h_comp_32_16;
-                snakehead::shadow::root<24>(snk_roots_, snk_h_comp_32_16);
+                snakehead::shadow::root<23>(snk_roots_, snk_h_comp_32_16);
                 for (std::int64_t snk_h_v_i_32_16 = 3; snk_h_v_i_32_16 < 9; ) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(32);
@@ -499,59 +472,52 @@ void main()
                     for (; snk_h_v_i_32_16 < snk_h_v_i_32_16_end_1; snk_h_v_i_32_16++) {
                         snakehead::shadow::safe_point();
                         // L32: {K(i, i % 3) for i in range(3, 9)}
-                        K* k_4 = snakehead::init(snakehead::make<K>(),
-                                                 snakehead::box(snakehead::Int(snk_h_v_i_32_16)),
-                                                 snakehead::box(snakehead::Int(snakehead::mod64(snk_h_v_i_32_16, 3))));
-                        SNK_CHECK(32);
-                        snakehead::Any tmp_11 = snakehead::box(k_4);
+                        snakehead::Any tmp_11 = snakehead::box(snakehead::init(snakehead::make<K>(),
+                                                                               snakehead::box(snakehead::Int(snk_h_v_i_32_16)),
+                                                                               snakehead::box(snakehead::Int(snakehead::mod64(snk_h_v_i_32_16, 3)))));
                         SNK_CHECK(32);
                         snk_h_comp_32_16.append(tmp_11);
                     }
                 }
                 snakehead::shadow::root<7>(snk_roots_,
                                            t = snakehead::dyn::eval(snakehead::dyn::Op(49), "set", {snakehead::box(snk_h_comp_32_16)}));
-                snakehead::shadow::root<24>(snk_roots_, snk_h_comp_32_16);
+                snakehead::shadow::root<23>(snk_roots_, snk_h_comp_32_16);
                 SNK_CHECK(32);
                 // L33: acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
                 snakehead::Any tmp_12 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{s}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<25>(snk_roots_, tmp_12);
+                snakehead::shadow::root<24>(snk_roots_, tmp_12);
                 SNK_CHECK(33);
                 snakehead::Any tmp_13 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{s}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<26>(snk_roots_, tmp_13);
+                snakehead::shadow::root<25>(snk_roots_, tmp_13);
                 SNK_CHECK(33);
                 snakehead::Any tmp_14 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{s}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<27>(snk_roots_, tmp_14);
+                snakehead::shadow::root<26>(snk_roots_, tmp_14);
                 SNK_CHECK(33);
                 snakehead::Any tmp_15 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_4{s}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<28>(snk_roots_, tmp_15);
+                snakehead::shadow::root<27>(snk_roots_, tmp_15);
                 SNK_CHECK(33);
                 snakehead::shadow::root<8>(snk_roots_,
                                            acts = snakehead::box(snakehead::list<snakehead::Any>{tmp_12, tmp_13, tmp_14, tmp_15}));
                 // L34: ACT[:] = [acts[act]]
                 snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                              {acts, act});
-                snakehead::shadow::root<29>(snk_roots_, tmp_16);
+                snakehead::shadow::root<28>(snk_roots_, tmp_16);
                 SNK_CHECK(34);
                 snakehead::Any snk_u_2 = snakehead::box(snakehead::list<snakehead::Any>{tmp_16});
-                snakehead::shadow::root<30>(snk_roots_, snk_u_2);
+                snakehead::shadow::root<29>(snk_roots_, snk_u_2);
                 snakehead::dyn::eval(snakehead::dyn::Op(45), "",
                                      {::snk::dynamic_set_changed_by_eq::ACT, snakehead::Any(), snakehead::Any(), snakehead::Any(), snk_u_2});
                 SNK_CHECK(34);
-                // L35: x = K(77, 1)
-                K* k_5 = snakehead::init(snakehead::make<K>(), snakehead::box(snakehead::Int(77)),
-                                         snakehead::box(snakehead::Int(1)));
-                snakehead::shadow::root<31>(snk_roots_, k_5);
-                SNK_CHECK(35);
-                snakehead::shadow::root<9>(snk_roots_, x = snakehead::box(k_5));
-                snakehead::shadow::root<31>(snk_roots_, k_5);
+                snakehead::shadow::root<9>(snk_roots_,
+                                           x = snakehead::box(snakehead::init(snakehead::make<K>(), snakehead::box(snakehead::Int(77)), snakehead::box(snakehead::Int(1)))));
                 SNK_CHECK(35);
                 snakehead::shadow::root<10>(snk_roots_, r = snakehead::Any());
                 snakehead::try_(
@@ -914,16 +880,15 @@ void main()
                 SNK_PASS
                 snakehead::dyn::eval(snakehead::dyn::Op(45), "",
                                      {::snk::dynamic_set_changed_by_eq::ACT, snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::box(snakehead::list<snakehead::Any>())});
-                snakehead::shadow::unroot<31>(snk_roots_);
+                snakehead::shadow::unroot<21>(snk_roots_);
+                snakehead::shadow::unroot<23>(snk_roots_);
+                snakehead::shadow::unroot<29>(snk_roots_);
                 snakehead::shadow::unroot<22>(snk_roots_);
                 snakehead::shadow::unroot<24>(snk_roots_);
-                snakehead::shadow::unroot<30>(snk_roots_);
-                snakehead::shadow::unroot<23>(snk_roots_);
                 snakehead::shadow::unroot<25>(snk_roots_);
                 snakehead::shadow::unroot<26>(snk_roots_);
                 snakehead::shadow::unroot<27>(snk_roots_);
                 snakehead::shadow::unroot<28>(snk_roots_);
-                snakehead::shadow::unroot<29>(snk_roots_);
                 SNK_CHECK(66);
                 snakehead::print(op, act, s->value, t, r);
                 snakehead::shadow::root<5>(snk_roots_, act);
@@ -934,7 +899,7 @@ void main()
             }
         }
     }
-    snakehead::shadow::root<19>(snk_roots_, _dyn_op_29_4);
+    snakehead::shadow::root<18>(snk_roots_, _dyn_op_29_4);
     SNK_CHECK(29);
 }
 

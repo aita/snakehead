@@ -7,43 +7,42 @@ file super_init_skipped_reads.cppm super_init_skipped_reads.py
 file super_init_skipped_reads.impl.cpp super_init_skipped_reads.py
 0 62 main()
 30 13 def __init__(self, n: int) -> None:
-35 14 self.n = n
-37 15 self.label = "b"
-f 31 39 13 __init__
-57 19 def __init__(self, ready: bool) -> None:
-62 20 self.ready = ready
-63 21 if ready:
-64 22 super().__init__(4)
-f 58 67 19 __init__
-84 26 def __init__(self, k: int) -> None:
-89 27 super().__init__(k)
-91 28 if k > 0:
-92 29 return
-94 30 self.extra = 7
-f 85 95 26 __init__
-112 33 def main() -> None:
-131 34 a = Lazy(True)
-135 35 b = Lazy(False)
-139 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
-144 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
-179 38 b.label = "direct"
-182 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
-198 40 x: Base = Late(1)
-202 41 y: Base = Late(0)
-207 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-264 44 name = "la" + "bel"
-267 45 ok = Base(1)
-270 46 v = getattr(ok, name)
-276 47 if isinstance(v, str):
-279 48 print(v)
-296 49 for k, w in vars(ok).items():
-311 50 print(k)
-315 51 c = Lazy(False)
-318 52 u = getattr(c, "n" + "", -1)
-324 53 if isinstance(u, int):
-327 54 print(hasattr(c, name), u)
-346 55 setattr(c, "n", 9)
-348 56 print(c.n, hasattr(c, "n"))
-353 57 setattr(c, name, "dyn")
-360 58 print(c.label, hasattr(c, "label"))
-f 113 366 33 main
+32 14 self.n = n
+34 15 self.label = "b"
+54 19 def __init__(self, ready: bool) -> None:
+59 20 self.ready = ready
+60 21 if ready:
+61 22 super().__init__(4)
+f 55 63 19 __init__
+80 26 def __init__(self, k: int) -> None:
+85 27 super().__init__(k)
+86 28 if k > 0:
+87 29 return
+89 30 self.extra = 7
+f 81 90 26 __init__
+107 33 def main() -> None:
+126 34 a = Lazy(True)
+130 35 b = Lazy(False)
+134 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
+139 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
+174 38 b.label = "direct"
+177 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
+193 40 x: Base = Late(1)
+197 41 y: Base = Late(0)
+202 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
+259 44 name = "la" + "bel"
+262 45 ok = Base(1)
+264 46 v = getattr(ok, name)
+270 47 if isinstance(v, str):
+273 48 print(v)
+290 49 for k, w in vars(ok).items():
+305 50 print(k)
+309 51 c = Lazy(False)
+312 52 u = getattr(c, "n" + "", -1)
+318 53 if isinstance(u, int):
+321 54 print(hasattr(c, name), u)
+340 55 setattr(c, "n", 9)
+342 56 print(c.n, hasattr(c, "n"))
+347 57 setattr(c, name, "dyn")
+354 58 print(c.label, hasattr(c, "label"))
+f 108 360 33 main

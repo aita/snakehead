@@ -1,4 +1,4 @@
-# error: 12:19: vars() of a P, a dataclass with slots=True: CPython raises TypeError
+# error: 12:19: vars() of a P, whose class has slots: CPython raises TypeError
 """vars() of a slots=True dataclass: it has no __dict__ (CPython's TypeError)."""
 from dataclasses import dataclass
 

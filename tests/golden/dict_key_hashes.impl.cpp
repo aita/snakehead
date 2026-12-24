@@ -20,9 +20,6 @@ namespace snk::dict_key_hashes {
 // L6: def __init__(self) -> None:
 SNK_SMALL void Log::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_key_hashes.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     hashes = 0;
     eqs = 0;
     fail_at = snakehead::stored<snakehead::Int>(this, -1);
@@ -57,18 +54,12 @@ const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__ma
 // L16: def __init__(self, n: int) -> None:
 void Key::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_key_hashes.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L19: def __eq__(self, other: object) -> bool:
 bool Key::eq_(Key* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "dict_key_hashes.py", 19};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     ::snk::dict_key_hashes::LOG->eqs += 1;
     return n == other->n;
 }
@@ -124,10 +115,8 @@ void main()
                                                                               1);
         for (; snk_h_v_i_38_11 < snk_h_v_i_38_11_end_1; snk_h_v_i_38_11++) {
             snakehead::shadow::safe_point();
-            // L38: [Key(i) for i in range(20)]
-            Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(snk_h_v_i_38_11));
-            SNK_CHECK(38);
-            snk_h_comp_38_11.append(key_1);
+            snk_h_comp_38_11.append(snakehead::init(snakehead::make<Key>(),
+                                                    snakehead::small(snk_h_v_i_38_11)));
             SNK_CHECK(38);
         }
     }
@@ -157,9 +146,8 @@ void main()
     bool tmp_1 = d.contains(item_4);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    Key* key_2 = snakehead::init(snakehead::make<Key>(), 100);
-    SNK_CHECK(42);
-    std::variant<snakehead::Int, std::monostate> tmp_2 = d.get_or_none(key_2);
+    std::variant<snakehead::Int, std::monostate> tmp_2 = d.get_or_none(snakehead::init(snakehead::make<Key>(),
+                                                                                       100));
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
@@ -240,9 +228,7 @@ void main()
     ::snk::dict_key_hashes::counts("set");
     SNK_CHECK(54);
     // L55: t = s | {Key(50)}
-    Key* key_3 = snakehead::init(snakehead::make<Key>(), 50);
-    SNK_CHECK(55);
-    snakehead::set<Key*> tmp_7 = snakehead::set<Key*>{key_3};
+    snakehead::set<Key*> tmp_7 = snakehead::set<Key*>{snakehead::init(snakehead::make<Key>(), 50)};
     snakehead::shadow::root<12>(snk_roots_, tmp_7);
     SNK_CHECK(55);
     snakehead::set<Key*> value_1 = s | tmp_7;
@@ -295,10 +281,7 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    // L65: f[Key(i)] = i
-                    Key* key_4 = snakehead::init(snakehead::make<Key>(), snakehead::small(i));
-                    SNK_CHECK(65);
-                    f.set(key_4, i);
+                    f.set(snakehead::init(snakehead::make<Key>(), snakehead::small(i)), i);
                     SNK_CHECK(65);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
@@ -338,11 +321,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dict_key_hashes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L12: LOG = Log()
-    Log* log_1 = snakehead::init(snakehead::make<Log>());
-    SNK_CHECK(12);
-    ::snk::dict_key_hashes::LOG = snakehead::stored_global<Log*>(log_1);
-    SNK_CHECK(12);
+    ::snk::dict_key_hashes::LOG = snakehead::stored_global<Log*>(snakehead::init(snakehead::make<Log>()));
     ::snk::dict_key_hashes::main();
     SNK_CHECK(72);
     snakehead::shadow::safe_point();

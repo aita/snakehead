@@ -13,7 +13,7 @@ class defaultdict: heap
   def __iter__() -> Iterator[K]: may allocate
   def __reversed__() -> Iterator[K]: may allocate
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
-  def __getitem__(key: K) -> V: may raise ValueError, KeyError, RecursionError; may allocate; escapes key
+  def __getitem__(key: K) -> V: may raise ValueError, KeyError; may allocate; escapes key
   def __setitem__(key: K, value: V) -> None: may raise ValueError; may allocate; escapes key, value
   def __delitem__(key: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes key
   def __repr__() -> str: may raise ValueError; may allocate
@@ -23,4 +23,4 @@ class defaultdict: heap
   def __eq__(other: defaultdict[K, V]) -> bool: noalloc
   def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes value
   def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes self, value
-cpp-interface e4e7eb396cff004774ea63b6a6b04c8c
+cpp-interface 3897c58b6db147bb79d7cfdc25b83adf

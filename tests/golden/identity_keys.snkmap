@@ -9,65 +9,63 @@ file identity_keys.cppm identity_keys.py
 70 33 class Node:
 80 37 class Box[T]:
 93 38 def __init__(self, x: T) -> None:
-98 39 self.x = x
-f 94 99 38 __init__
+95 39 self.x = x
 file identity_keys.impl.cpp identity_keys.py
 25 8 def __init__(self, name: str) -> None:
-30 9 self.name = name
-31 10 self.loads = 0
-f 26 32 8 __init__
-35 12 @cache
-40 14 self.loads += 1
-43 15 return self.name + str(k)
-f 36 48 12 load
-51 12 @cache
-f 52 65 12 load
-68 17 @cache
-73 19 print("note", self.name)
-f 69 75 17 note
-78 17 @cache
-f 79 86 17 note
-89 21 def forget(self) -> int:
-96 22 self.note()
-99 23 self.note()
-101 24 self.note.cache_clear()
-102 25 self.note()
-104 26 return self.note.cache_info().misses
-f 90 105 21 forget
-142 12 @cache
-206 17 @cache
-258 42 def main() -> None:
-277 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
-289 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-294 44 print(
-314 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-324 44 print(
-327 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
-339 48 seen: dict[Node, int] = {}
-341 49 nodes = [Node() for _ in range(1000)]
-356 50 for i, n in enumerate(nodes):
-365 51 seen[n] = i
-368 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
-391 53 s = {nodes[0], nodes[1], nodes[0]}
-398 54 s.discard(nodes[1])
-403 55 print(len(s), nodes[0] in s, nodes[1] in s)
-419 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
-423 57 pairs: set[Repo] = {a, b, c}
-426 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-446 59 boxes: dict[Box[int], str] = {}
-449 60 x, y = Box(1), Box(1)
-456 61 boxes[x] = "x"
-457 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
-461 63 try:
-464 64 del seen[Node()]
-l 462 467
-469 66 print("KeyError")
-l 468 471
-472 63 try:
-f 259 473 42 main
-476 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
-481 12 @cache
-488 17 @cache
-494 69 main()
-f 477 496 1 <module>
-499 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+27 9 self.name = name
+28 10 self.loads = 0
+32 12 @cache
+37 14 self.loads += 1
+40 15 return self.name + str(k)
+f 33 45 12 load
+48 12 @cache
+f 49 62 12 load
+65 17 @cache
+70 19 print("note", self.name)
+f 66 72 17 note
+75 17 @cache
+f 76 83 17 note
+86 21 def forget(self) -> int:
+93 22 self.note()
+96 23 self.note()
+98 24 self.note.cache_clear()
+99 25 self.note()
+101 26 return self.note.cache_info().misses
+f 87 102 21 forget
+139 12 @cache
+203 17 @cache
+255 42 def main() -> None:
+273 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+281 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+286 44 print(
+306 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+316 44 print(
+319 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+331 48 seen: dict[Node, int] = {}
+333 49 nodes = [Node() for _ in range(1000)]
+348 50 for i, n in enumerate(nodes):
+357 51 seen[n] = i
+360 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+383 53 s = {nodes[0], nodes[1], nodes[0]}
+390 54 s.discard(nodes[1])
+395 55 print(len(s), nodes[0] in s, nodes[1] in s)
+411 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+415 57 pairs: set[Repo] = {a, b, c}
+418 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+432 59 boxes: dict[Box[int], str] = {}
+434 60 x, y = Box(1), Box(1)
+438 61 boxes[x] = "x"
+439 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
+443 63 try:
+446 64 del seen[Node()]
+l 444 449
+451 66 print("KeyError")
+l 450 453
+454 63 try:
+f 256 455 42 main
+458 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+463 12 @cache
+470 17 @cache
+476 69 main()
+f 459 478 1 <module>
+481 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached

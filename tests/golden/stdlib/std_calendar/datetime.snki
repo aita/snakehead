@@ -70,7 +70,7 @@ class timedelta: heap
   def __le__(other: timedelta) -> bool: may allocate
   def __gt__(other: timedelta) -> bool: may allocate
   def __ge__(other: timedelta) -> bool: may allocate
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __bool__() -> bool: noalloc
   def $get0_max() -> timedelta: noalloc
   def $get0_min() -> timedelta: noalloc
@@ -111,7 +111,7 @@ class date: heap
   def __ge__(other: date) -> bool: noalloc
   def __gt__(other: date) -> bool: noalloc
   def _cmp(other: date) -> int: noalloc
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __add__(other: timedelta) -> date: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate
   def __sub__(other: date) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
   def $get0_max() -> date: noalloc
@@ -130,7 +130,7 @@ class timezone(tzinfo): heap
   field _name: str | None
   def __init__(offset: timedelta, name: str | None) -> None: may raise ZeroDivisionError, TypeError, ValueError; may allocate; escapes offset, name
   def __eq__(other: timezone) -> bool: noalloc
-  def __hash__() -> int: noalloc
+  def __hash__() -> int: may allocate
   def __repr__() -> str: may raise ZeroDivisionError, ValueError, TypeError; may allocate
   def __str__() -> str: may raise ZeroDivisionError, ValueError; may allocate
   def _tzname() -> str: may raise ZeroDivisionError, ValueError; may allocate

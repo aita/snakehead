@@ -1189,6 +1189,8 @@ and stmt ~depth ~limit ~doc (s : stmt) : D.t * int =
       | Add -> "+=" | Sub -> "-=" | Mult -> "*=" | MatMult -> "@=" | Div -> "/=" | Mod -> "%=" | Pow -> "**="
       | LShift -> "<<=" | RShift -> ">>=" | BitOr -> "|=" | BitXor -> "^=" | BitAnd -> "&=" | FloorDiv -> "//=" in
     simple (D.concat [ target c t; D.space; D.text ops; D.space; value_tuple ~parent:P_assign c v ])
+  | AnnAssign (t, a, Some v, _) when a.loc = type_statement ->
+    simple (D.concat [ D.text "type"; D.space; target c t; D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ])
   | AnnAssign (t, a, v, _) ->
     simple (D.concat [ target c t; D.text ":"; D.space; stmt_value c a;
                        (match v with Some v -> D.concat [ D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ] | None -> D.Nil) ])

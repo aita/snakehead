@@ -39,7 +39,6 @@ SNK_SMALL void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int
 {
     static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     SNK_REQUIRE(cells.put(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value),
                 12);
 }
@@ -49,7 +48,6 @@ SNK_SMALL snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
 {
     static constexpr snakehead::Function fn_{"get", "arcade/board.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L15: return self.cells[row * SIZE + col]
     snakehead::Int item_1{};
     SNK_REQUIRE(cells.item(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), item_1),

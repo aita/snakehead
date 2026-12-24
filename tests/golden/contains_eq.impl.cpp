@@ -19,9 +19,6 @@ namespace snk::contains_eq {
 // L7: def __init__(self, name: str, log: list[str]) -> None:
 SNK_SMALL void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
 {
-    static constexpr snakehead::Function fn_{"__init__", "contains_eq.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
 }
@@ -61,21 +58,16 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::str> log;
     Tag* a = snakehead::init(snakehead::make<Tag>(), "a", log);
-    SNK_CHECK(20);
     Tag* b = snakehead::init(snakehead::make<Tag>(), "b", log);
-    SNK_CHECK(21);
     Tag* c = snakehead::init(snakehead::make<Tag>(), "c", log);
-    SNK_CHECK(22);
     snakehead::list<Tag*> tags{a, b, c};
     // L24: print(Tag("B", log) in tags, log)
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "B", log);
-    SNK_CHECK(24);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, Tag*, snakehead::list<Tag*>,
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>, Tag*);
     snakehead::shadow::root<0>(snk_roots_, log);
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::root<2>(snk_roots_, tags);
-    bool tmp_1 = snakehead::py_contains(tags, tag_1);
+    bool tmp_1 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -99,9 +91,7 @@ void main()
     log.clear();
     snakehead::shadow::safe_point();
     // L28: print(Tag("x", log) not in tags, log)
-    Tag* tag_2 = snakehead::init(snakehead::make<Tag>(), "x", log);
-    SNK_CHECK(28);
-    bool tmp_3 = snakehead::py_contains(tags, tag_2);
+    bool tmp_3 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log));
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
@@ -112,16 +102,14 @@ void main()
     log.clear();
     snakehead::shadow::safe_point();
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-    Tag* tag_3 = snakehead::init(snakehead::make<Tag>(), "C", log);
-    SNK_CHECK(30);
-    snakehead::Int tmp_4 = snakehead::py_index(tags, tag_3);
+    snakehead::Int tmp_4 = snakehead::py_index(tags,
+                                               snakehead::init(snakehead::make<Tag>(), "C", log));
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    Tag* tag_4 = snakehead::init(snakehead::make<Tag>(), "A", log);
-    SNK_CHECK(30);
-    snakehead::Int tmp_5 = snakehead::py_count(tags, tag_4);
+    snakehead::Int tmp_5 = snakehead::py_count(tags,
+                                               snakehead::init(snakehead::make<Tag>(), "A", log));
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(30);
@@ -134,10 +122,7 @@ void main()
     snakehead::shadow::safe_point();
     log.clear();
     snakehead::shadow::safe_point();
-    // L32: tags.remove(Tag("B", log))
-    Tag* tag_5 = snakehead::init(snakehead::make<Tag>(), "B", log);
-    SNK_CHECK(32);
-    snakehead::py_remove(tags, tag_5);
+    snakehead::py_remove(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();

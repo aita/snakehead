@@ -1813,9 +1813,6 @@ namespace snk::contextlib_contextmanager {
 // L133: def __init__(self, balance: int) -> None:
 void Account::init_(snakehead::Int balance)
 {
-    static constexpr snakehead::Function fn_{"__init__", "contextlib_contextmanager.py", 133};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->balance = snakehead::stored<snakehead::Int>(this, balance);
 }
 
@@ -1985,10 +1982,6 @@ namespace snk::contextlib_contextmanager {
 // L104: def _contextmanager_tag() -> str:
 SNK_SMALL snakehead::str _contextmanager_tag()
 {
-    static constexpr snakehead::Function fn_{"_contextmanager_tag", "contextlib_contextmanager.py",
-                                             104};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "the program's own";
 }
 
@@ -2549,10 +2542,7 @@ void main()
     snakehead::with_(snk_fn_, 227, short_1, [&](snakehead::Int sh) {
         SNK_FRAME(void);
         snakehead::shadow::root<26>(snk_roots_, sh);
-        // L228: print(sh, _contextmanager_tag())
-        snakehead::str _contextmanager_tag_1 = ::snk::contextlib_contextmanager::_contextmanager_tag();
-        SNK_CHECK(228);
-        snakehead::print(sh, _contextmanager_tag_1);
+        snakehead::print(sh, ::snk::contextlib_contextmanager::_contextmanager_tag());
         SNK_CHECK(228);
         snakehead::shadow::safe_point();
     });
@@ -2561,7 +2551,6 @@ void main()
     SNK_CHECK(229);
     Account* acct = snakehead::init(snakehead::make<Account>(), 100);
     snakehead::shadow::root<27>(snk_roots_, acct);
-    SNK_CHECK(230);
     // L231: with acct.transaction(30) as left:
     //           print("left", left)
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_1 = acct->transaction(30);

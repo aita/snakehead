@@ -244,7 +244,7 @@ struct Box_ZuZuiter_Zu final : snakehead::Generator<T, snakehead::NoneType, snak
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Box<T>* self = nullptr;
-    T x{};
+    T x = snakehead::unset<T>();
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 
@@ -354,22 +354,13 @@ template <class T> const snakehead::Descriptor Box_ZuZuiter_Zu<T>::descriptor{"B
 // L25: def __init__(self, xs: list[T]) -> None:
 template <class T> void Box<T>::init_(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
 }
 
 // L28: def __len__(self) -> int:
 template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 {
-    static constexpr snakehead::Function fn_{"__len__", "special_methods_generic.py", 28};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
-    // L29: return len(self.xs)
-    snakehead::Int tmp_1 = snakehead::len(xs);
-    SNK_CHECK(29);
-    return tmp_1;
+    return snakehead::len(xs);
 }
 
 // L31: def __getitem__(self, i: int) -> T:
@@ -377,7 +368,6 @@ template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
     SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     // L32: return self.xs[i]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(i, item_1), 32);
@@ -389,7 +379,6 @@ template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     SNK_REQUIRE(xs.put(i, x), 35);
 }
 
@@ -399,10 +388,7 @@ template <class T> bool Box<T>::snk_u_ZuZucontains_Zu(T x)
     static constexpr snakehead::Function fn_{"__contains__", "special_methods_generic.py", 37};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L38: return x in self.xs
-    bool tmp_1 = snakehead::py_contains(xs, x);
-    SNK_CHECK(38);
-    return tmp_1;
+    return snakehead::py_contains(xs, x);
 }
 
 // L40: def __iter__(self) -> Iterator[T]:
@@ -449,10 +435,7 @@ template <class T> snakehead::Int Box<T>::count(T x)
     static constexpr snakehead::Function fn_{"count", "special_methods_generic.py", 50};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L51: return self.xs.count(x)
-    snakehead::Int tmp_1 = snakehead::py_count(xs, x);
-    SNK_CHECK(51);
-    return tmp_1;
+    return snakehead::py_count(xs, x);
 }
 
 // L53: def same(self, other: "Box[T]") -> bool:
@@ -461,10 +444,7 @@ template <class T> bool Box<T>::same(Box<T>* other)
     static constexpr snakehead::Function fn_{"same", "special_methods_generic.py", 53};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L54: return self.xs == other.xs
-    bool value_1 = snakehead::py_eq(xs, other->xs);
-    SNK_CHECK(54);
-    return value_1;
+    return snakehead::py_eq(xs, other->xs);
 }
 
 // L74: def first[T](b: Box[T]) -> T:
@@ -475,7 +455,7 @@ template <class T> T first(Box<T>* b)
     SNK_ENTER();
     T result = {};
     bool returning = false;
-    T x{};
+    T x = snakehead::unset<T>();
     // L75: for x in b:
     //          return x
     SNK_ROOTS(depth_.context(), decltype(b), T, T, snakehead::Iterator<T>*,

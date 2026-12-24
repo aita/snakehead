@@ -76,9 +76,6 @@ inline Ints* b{};
 // L11: def __init__(self, xs: list[T]) -> None:
 template <class T> void Bag<T>::init_(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_base_operators.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
     ::snk::generic_base_operators::snk_h_class_BagZd_made += 1;
     ::snk::generic_base_operators::snk_h_class_BagZd_made = snakehead::stored_global<snakehead::Int>(::snk::generic_base_operators::snk_h_class_BagZd_made);
@@ -87,9 +84,6 @@ template <class T> void Bag<T>::init_(snakehead::list<T> xs)
 // L15: def __len__(self) -> int:
 template <class T> snakehead::Int Bag<T>::snk_u_ZuZulen_Zu()
 {
-    static constexpr snakehead::Function fn_{"__len__", "generic_base_operators.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -107,7 +101,6 @@ template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "generic_base_operators.py", 21};
     SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     // L22: return self.xs[i]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(i, item_1), 22);
@@ -117,9 +110,6 @@ template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 // L24: def __contains__(self, x: object) -> bool:
 template <class T> bool Bag<T>::snk_u_ZuZucontains_Zu(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"__contains__", "generic_base_operators.py", 24};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return snakehead::len(xs) > 2;
 }
 
@@ -130,15 +120,9 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
     SNK_FRAME(Bag<T>*);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    // L28: return Bag(self.xs + o.xs)
-    SNK_ROOTS(depth_.context(), decltype(o), Bag<T>*);
+    SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
-    Bag<T>* bag_1 = snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
-    snakehead::shadow::root<1>(snk_roots_, bag_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    return bag_1;
+    return snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
 }
 
 // L30: def __iadd__(self, o: "Bag[T]") -> Self:

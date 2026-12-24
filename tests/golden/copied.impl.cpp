@@ -25,10 +25,7 @@ SNK_SMALL void main()
     static constexpr snakehead::Function fn_{"main", "copied.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L9: print(counter_a.count, counter_a.seen, counter_b.current())
-    snakehead::Int current_1 = ::snk::counter_b::current();
-    SNK_CHECK(9);
-    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, current_1);
+    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
     SNK_CHECK(9);
 }
 

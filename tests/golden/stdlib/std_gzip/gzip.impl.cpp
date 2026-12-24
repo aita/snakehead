@@ -6,254 +6,51 @@
 //
 // Functions that read and write gzipped files.
 //
-// Snakehead: compress() and decompress() alone, of bytes (bytes(b) of a bytearray b), over the C library
-// zlib (zlib.py). Not there: GzipFile and open() (not written yet); the command line.
+// The user of the file doesn't have to worry about the compression,
+// but random access is not allowed.
+//
+// Snakehead: the file class and open(), over _gzip, which has the rest. A file is named by a str or a PathLike, or is
+// a file of bytes of io's. Not there: the command line.
 //
 // This is CPython 3.14's Lib/gzip.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: type annotations; the functions of files left out; the header read from the bytes by position; integer arithmetic for struct's functions.
+// Changes: type annotations; what the file classes share is in compression/_streams.py; what
+// is written waits in a list, and not in an io.BufferedWriter; integer arithmetic for struct's functions.
 module;
 
-#include <cstdint>
-#include <string_view>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module gzip;
 
 import snakehead;
+import _gzip;
+import compression;
+import compression._streams;
+import errno_;
+import io;
+import os;
+import os.path;
+import snakehead_files;
 import struct_;
 import time;
 import zlib;
 
 namespace snk::gzip {
 
-void BadGzipFile::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType BadGzipFile::gc_type{sizeof(BadGzipFile),
-                                             &snakehead::trace_object<BadGzipFile>, nullptr, false,
-                                             0, &BadGzipFile::descriptor};
-const snakehead::Descriptor BadGzipFile::descriptor{"gzip.BadGzipFile",
-                                                    &snakehead::OSError::descriptor,
-                                                    &BadGzipFile::gc_type, "gzip",
-                                                    snakehead::type_id("gzip", "BadGzipFile"),
-                                                    snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<BadGzipFile>, 3,
-                                                    snakehead::ancestors<snakehead::BaseException,
-                                                    snakehead::Exception, snakehead::OSError>};
-
-}  // namespace snk::gzip
-
-namespace snk::gzip {
-
-// L35: def _past(data: bytes, start: int, n: int) -> int:
-// The position past the n bytes at start, which must be there.
-snakehead::Int _past(snakehead::bytes data, snakehead::Int start, snakehead::Int n)
-{
-    SNK_LIB_FRAME(snakehead::Int);
-    if (snakehead::len(data) - start < n) {
-        // L38: raise EOFError("Compressed file ended before the end-of-stream marker was reached")
-        SNK_RAISE(snakehead::exception_with<snakehead::EOFError>(snakehead::box(snakehead::str("Compressed file ended before the end-of-stream marker was reached"))),
-                  38);
-    }
-    return start + n;
-}
-
-// L42: def _number(data: bytes, at: int) -> int:
-// The four bytes at a position as an int, the lowest first.
-SNK_SMALL snakehead::Int _number(snakehead::bytes data, snakehead::Int at)
-{
-    SNK_LIB_FRAME(snakehead::Int);
-    // L44: return data[at] | data[at + 1] << 8 | data[at + 2] << 16 | data[at + 3] << 24
-    snakehead::Int item_1{};
-    SNK_REQUIRE(data.item(at, item_1), 44);
-    snakehead::Int item_2{};
-    SNK_REQUIRE(data.item(at.value() + 1, item_2), 44);
-    std::int64_t tmp_1 = item_1.value() | snakehead::lshift64(item_2.value(), 8);
-    snakehead::Int item_3{};
-    SNK_REQUIRE(data.item(at.value() + 2, item_3), 44);
-    std::int64_t tmp_2 = tmp_1 | snakehead::lshift64(item_3.value(), 16);
-    snakehead::Int item_4{};
-    SNK_REQUIRE(data.item(at.value() + 3, item_4), 44);
-    return snakehead::small(tmp_2 | snakehead::lshift64(item_4.value(), 24));
-}
-
-// L47: def _past_text(data: bytes, start: int) -> int:
-// The position past the null-terminated string at start.
-SNK_SMALL snakehead::Int _past_text(snakehead::bytes data, snakehead::Int start)
-{
-    snakehead::Int end = data.find(snakehead::bytes_literal<"\000">(), start);
-    return end < 0 ? snakehead::len(data) : end + 1;
-}
-
-// L53: def _header_end(data: bytes) -> int:
-// The length of the gzip header that data begins with.
-snakehead::Int _header_end(snakehead::bytes data)
-{
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    if (data.slice(0, 2) != snakehead::bytes_literal<"\037\213">()) {
-        // L56: raise BadGzipFile(f"Not a gzipped file ({data[:2]!r})")
-        SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::format("Not a gzipped file (", data.slice(0, 2), ")"))),
-                  56);
-    }
-    snakehead::Int at = ::snk::gzip::_past(data, 2, 8);
-    snakehead::shadow::root<1>(snk_roots_, at);
-    SNK_CHECK(57);
-    // L58: if data[2] != 8:
-    //          raise BadGzipFile("Unknown compression method")
-    snakehead::Int item_1{};
-    SNK_REQUIRE(data.item(2, item_1), 58);
-    snakehead::shadow::root<2>(snk_roots_, item_1);
-    if (item_1 != 8) {
-        // L59: raise BadGzipFile("Unknown compression method")
-        SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::str("Unknown compression method"))),
-                  59);
-    }
-    // L60: flag = data[3]
-    snakehead::Int item_2{};
-    SNK_REQUIRE(data.item(3, item_2), 60);
-    snakehead::Int flag = item_2;
-    if ((flag.value() & FEXTRA) != 0) {
-        snakehead::Int start = at;
-        snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past(data, start, 2));
-        SNK_CHECK(64);
-        // L65: at = _past(data, at, data[start] | data[start + 1] << 8)
-        snakehead::Int item_3{};
-        SNK_REQUIRE(data.item(start, item_3), 65);
-        snakehead::Int item_4{};
-        SNK_REQUIRE(data.item(start.value() + 1, item_4), 65);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   at = ::snk::gzip::_past(data, at, snakehead::small(item_3.value() | snakehead::lshift64(item_4.value(), 8))));
-        SNK_CHECK(65);
-    }
-    if ((flag.value() & FNAME) != 0) {
-        snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past_text(data, at));
-    }
-    if ((flag.value() & FCOMMENT) != 0) {
-        snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past_text(data, at));
-    }
-    if ((flag.value() & FHCRC) != 0) {
-        snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past(data, at, 2));
-        SNK_CHECK(73);
-    }
-    return at;
-}
-
-}  // namespace snk::gzip
-
-namespace snk::gzip {
-
-// L77: def compress(data: bytes, compresslevel: int = _COMPRESS_LEVEL_BEST, *, mtime: float | None = 0.0) -> bytes:
-// Compress data in one shot and return the compressed string.
-//
-// compresslevel sets the compression level in range of 0-9.
-// mtime can be used to set the modification time.
-// The modification time is set to 0 by default, for reproducibility.
-snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel, std::variant<double,
-                          std::monostate> mtime)
-{
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes);
-    snakehead::bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
-    snakehead::shadow::root<0>(snk_roots_, gzip_data);
-    SNK_CHECK(85);
-    // L86: seconds = int(time.time()) if mtime is None else int(mtime)
-    snakehead::Int value_1;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    if (mtime.index() == 1) {
-        snakehead::Int tmp_1 = snakehead::to_int(snakehead::time::time());
-        SNK_CHECK(86);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_1);
-    } else {
-        snakehead::Int tmp_2 = snakehead::to_int(*std::get_if<0>(&mtime));
-        SNK_CHECK(86);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_2);
-    }
-    snakehead::Int seconds = value_1;
-    snakehead::shadow::root<2>(snk_roots_, seconds);
-    if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
-        // L90: raise struct.error("'L' format requires 0 <= number <= 4294967295")
-        SNK_RAISE(snakehead::exception_with<::snk::struct_::error>(snakehead::box(snakehead::str("'L' format requires 0 <= number <= 4294967295"))),
-                  90);
-    }
-    // L91: return b"".join([gzip_data[:4], seconds.to_bytes(4, "little"), gzip_data[8:9], b"\xff", gzip_data[10:]])
-    snakehead::bytes snk_u = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::bytes tmp_3 = gzip_data.slice(0, 4);
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-    snakehead::bytes tmp_4 = snakehead::int_to_bytes(seconds, 4, "little", false);
-    snakehead::shadow::root<5>(snk_roots_, tmp_4);
-    snakehead::shadow::root<2>(snk_roots_, seconds);
-    SNK_CHECK(91);
-    return snk_u.join(snakehead::list<snakehead::bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9),
-                                                        snakehead::bytes_literal<"\377">(),
-                                                        gzip_data.slice(10, snakehead::int_constant<std::int64_t{9223372036854775807}>())});
-}
-
-// L94: def decompress(data: bytes) -> bytes:
-// Decompress a gzip compressed string in one shot.
-// Return the decompressed string.
-snakehead::bytes decompress(snakehead::bytes data)
-{
-    SNK_LIB_FRAME(snakehead::bytes);
-    snakehead::list<snakehead::bytes> decompressed_members;
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::list<snakehead::bytes>, snakehead::Int,
-              ::snk::zlib::Decompress_*, snakehead::bytes, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, decompressed_members);
-    while (snakehead::len(data) != 0) {
-        snakehead::Int start = ::snk::gzip::_header_end(data);
-        snakehead::shadow::root<2>(snk_roots_, start);
-        SNK_CHECK(101);
-        ::snk::zlib::Decompress_* do_ = ::snk::zlib::decompressobj(-::snk::zlib::MAX_WBITS,
-                                                                   snakehead::bytes_literal<"">());
-        snakehead::shadow::root<3>(snk_roots_, do_);
-        SNK_CHECK(102);
-        snakehead::bytes decompressed = do_->decompress(data.slice(start, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                                                        0);
-        snakehead::shadow::root<4>(snk_roots_, decompressed);
-        snakehead::shadow::root<2>(snk_roots_, start);
-        SNK_CHECK(104);
-        if (!do_->eof || snakehead::len(do_->unused_data) < 8) {
-            // L106: raise EOFError("Compressed file ended before the end-of-stream marker was reached")
-            SNK_RAISE(snakehead::exception_with<snakehead::EOFError>(snakehead::box(snakehead::str("Compressed file ended before the end-of-stream marker was reached"))),
-                      106);
-        }
-        snakehead::Int crc = ::snk::gzip::_number(do_->unused_data, 0);
-        snakehead::shadow::root<5>(snk_roots_, crc);
-        SNK_CHECK(107);
-        snakehead::Int length = ::snk::gzip::_number(do_->unused_data, 4);
-        snakehead::shadow::root<6>(snk_roots_, length);
-        SNK_CHECK(108);
-        if (crc != ::snk::zlib::crc32(decompressed, 0)) {
-            // L110: raise BadGzipFile("CRC check failed")
-            SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::str("CRC check failed"))),
-                      110);
-        }
-        if (length != snakehead::small(snakehead::len(decompressed).value() & std::int64_t{4294967295})) {
-            // L112: raise BadGzipFile("Incorrect length of data produced")
-            SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::str("Incorrect length of data produced"))),
-                      112);
-        }
-        decompressed_members.append(decompressed);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::root<0>(snk_roots_,
-                                   data = do_->unused_data.slice(8, snakehead::int_constant<std::int64_t{9223372036854775807}>()).lstrip(snakehead::bytes_literal<"\000">()));
-        snakehead::shadow::unroot<3>(snk_roots_);
-    }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::bytes_literal<"">().join(decompressed_members);
-}
-
 // ../../stdlib/gzip.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    SNK_LIB_FRAME(void);
+    ::snk::io::snk_h_init();
+    ::snk::os::snk_h_init();
+    SNK_CHECK(18);
     ::snk::struct_::snk_h_init();
     ::snk::zlib::snk_h_init();
+    ::snk::errno_::snk_h_init();
+    SNK_CHECK(22);
+    ::snk::_gzip::snk_h_init();
+    ::snk::compression::_streams::snk_h_init();
 }
 
 // The module's initialisation (../../stdlib/gzip.py's top): it runs once, at the first import of the module (again after one that raised).

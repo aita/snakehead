@@ -18,94 +18,90 @@ f 22 27 21 __enter__
 51 28 return isinstance(b, KeyError)
 f 32 52 24 __exit__
 81 46 def __enter__(self) -> None:
-f 82 86 46 __enter__
-89 49 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
-99 50 show(a)
-103 51 print(b, a is ValueError, b is None)
-f 91 118 49 __exit__
-135 57 def __enter__(self) -> None:
-f 136 140 57 __enter__
-143 60 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
-154 61 f: Callable[[], bool] = lambda: b is None
-162 62 print(f(), a is None)
-168 63 b = None
-171 64 print(f(), c is None)
-f 145 179 60 __exit__
-192 32 def __exit__(self, a: object, b: object, c: object) -> bool:
-210 33 show(a)
-213 34 f: Callable[[], object] = lambda: b
-216 35 show(f())
-224 36 a = "changed"
-226 37 b = "b" + str(len(kept))
-229 38 junk = [str(i) for i in range(3000)]
-238 39 show(a)
-241 40 print(len(junk), isinstance(b, str), isinstance(c, str))
-249 41 print(super().__exit__(None, None, c))
-253 42 return True
-f 194 254 32 __exit__
-257 34 f: Callable[[], object] = lambda: b
-f 258 263 34 <lambda>
-266 61 f: Callable[[], bool] = lambda: b is None
-f 267 272 61 <lambda>
-284 69 yield 1
-294 70 raise ValueError("in gen")
-c 278 301 67 use
-318 68 with m:
-c 305 341 67 use
-391 9 def show(x: object) -> None:
-398 10 if x is None:
-399 11 print("none")
-402 12 elif isinstance(x, BaseException):
-405 13 print("exception", x)
-418 14 elif isinstance(x, str):
-421 15 print("str", x)
-433 17 print("other")
-f 392 442 9 show
-445 6 kept: list[object] = []
-468 73 for x in use(Below()):
-478 74 print(x)
-l 471 483
-l 484 488
-490 73 for x in use(Below()):
-491 75 try:
-494 76 for x in use(Base()):
-504 77 print(x)
-l 497 509
-l 510 514
-516 76 for x in use(Base()):
-l 492 517
-520 79 print("got", e)
-l 518 523
-524 75 try:
-525 80 with First():
-l 529 530
-533 82 try:
-536 83 with First():
-543 84 raise ValueError(3)
-l 540 545
-547 83 with First():
-l 534 548
-l 549 550
-551 82 try:
-552 87 try:
-555 88 with First(), Below():
-568 89 raise KeyError("k")
-l 565 570
-572 88 with First(), Below():
-l 559 573
-576 90 print("on")
-l 553 578
-580 92 print("end")
-l 579 582
-583 87 try:
-584 93 try:
-587 94 with Assigned():
-594 95 raise ValueError(4)
-l 591 596
-598 94 with Assigned():
-l 585 599
-602 97 print(e)
-l 600 605
-606 93 try:
-f 446 607 1 <module>
-610 6 kept: list[object] = []
+84 49 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
+94 50 show(a)
+98 51 print(b, a is ValueError, b is None)
+f 86 113 49 __exit__
+130 57 def __enter__(self) -> None:
+133 60 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
+144 61 f: Callable[[], bool] = lambda: b is None
+151 62 print(f(), a is None)
+154 63 b = None
+156 64 print(f(), c is None)
+f 135 161 60 __exit__
+174 32 def __exit__(self, a: object, b: object, c: object) -> bool:
+192 33 show(a)
+195 34 f: Callable[[], object] = lambda: b
+197 35 show(f())
+201 36 a = "changed"
+203 37 b = "b" + str(len(kept))
+206 38 junk = [str(i) for i in range(3000)]
+215 39 show(a)
+218 40 print(len(junk), isinstance(b, str), isinstance(c, str))
+226 41 print(super().__exit__(None, None, c))
+230 42 return True
+f 176 231 32 __exit__
+234 34 f: Callable[[], object] = lambda: b
+240 61 f: Callable[[], bool] = lambda: b is None
+255 69 yield 1
+265 70 raise ValueError("in gen")
+c 249 272 67 use
+289 68 with m:
+c 276 312 67 use
+362 9 def show(x: object) -> None:
+369 10 if x is None:
+370 11 print("none")
+373 12 elif isinstance(x, BaseException):
+376 13 print("exception", x)
+389 14 elif isinstance(x, str):
+392 15 print("str", x)
+404 17 print("other")
+f 363 413 9 show
+416 6 kept: list[object] = []
+439 73 for x in use(Below()):
+449 74 print(x)
+l 442 454
+l 455 459
+461 73 for x in use(Below()):
+462 75 try:
+465 76 for x in use(Base()):
+475 77 print(x)
+l 468 480
+l 481 485
+487 76 for x in use(Base()):
+l 463 488
+491 79 print("got", e)
+l 489 494
+495 75 try:
+496 80 with First():
+l 500 501
+504 82 try:
+507 83 with First():
+514 84 raise ValueError(3)
+l 511 516
+518 83 with First():
+l 505 519
+l 520 521
+522 82 try:
+523 87 try:
+526 88 with First(), Below():
+539 89 raise KeyError("k")
+l 536 541
+543 88 with First(), Below():
+l 530 544
+547 90 print("on")
+l 524 549
+551 92 print("end")
+l 550 553
+554 87 try:
+555 93 try:
+558 94 with Assigned():
+565 95 raise ValueError(4)
+l 562 567
+569 94 with Assigned():
+l 556 570
+573 97 print(e)
+l 571 576
+577 93 try:
+f 417 578 1 <module>
+581 6 kept: list[object] = []

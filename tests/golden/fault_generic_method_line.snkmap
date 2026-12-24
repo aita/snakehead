@@ -10,10 +10,9 @@ f 27 37 9 pick
 file fault_generic_method_line.impl.cpp fault_generic_method_line.py
 0 22 main()
 17 6 def __init__(self, a: int) -> None:
-22 7 self.a = a
-f 18 23 6 __init__
-38 15 def main() -> None:
-44 16 b = Box(5)
-47 17 print(b.pick("s", 10))
-52 18 print(b.pick(2.5, 1))
-f 39 55 15 main
+19 7 self.a = a
+35 15 def main() -> None:
+41 16 b = Box(5)
+43 17 print(b.pick("s", 10))
+48 18 print(b.pick(2.5, 1))
+f 36 51 15 main

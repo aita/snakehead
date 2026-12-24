@@ -478,7 +478,8 @@ whole by `configure`.
   exception: they write where `print` does, through its buffer, so that records and prints keep
   their order; what a program killed by a signal had not flushed is lost, as its prints are.
 - **A write that a signal interrupts** is finished; one that fails (a full disk, a closed stderr)
-  is lost without a word where it was stderr's own, and the program goes on.
+  is lost without a word where it was stderr's own, and the program goes on; as after a `print` that a full
+  stream lost, its exit status is then 120.
 - **A level is an `int`**, and one past 64 bits is the last one there is: `log.log(10**30, ...)`
   is logged, and shown as `CRITICAL+9223372036854775756`. A sink of the program's gets it as it was.
 - **A sink that raises** does not reach the program: the first time, one line on stderr
@@ -620,11 +621,11 @@ two runs share (times, thread and span ids).
 |---|---|---|
 | Off, module function | 2 | 4 |
 | Off for every name, on a `Logger` | 2 | 5 |
-| On a `Logger`, the byte on and the name's level off | 4 | 96: a call that looks the name up, and counts its thread as a reader (13) |
-| On, three scalars, JSON to stderr | 400 | 3,020 |
+| On a `Logger`, the byte on and the name's level off | 4 | 90: a call that looks the name up, and counts its thread as a reader (13) |
+| On, three scalars, JSON to stderr | 400 | 3,050 |
 | Three scalars more | 120 | 1,230 |
-| On, three scalars, to a function of the program's | 1,500 | 3,810 |
-| `bind` of two values | 150 | 1,450 |
+| On, three scalars, to a function of the program's | 1,500 | 3,510, and the collection of its objects |
+| `bind` of two values | 150 | 1,290, and the collection of its objects |
 
 What is off meets its goal but for two or three instructions. What is on does not, and the goals were wrong for
 it. Where a record's go, three scalars as JSON (callgrind; about a microsecond, as the write itself):
@@ -641,7 +642,7 @@ it. Where a record's go, three scalars as JSON (callgrind; about a microsecond, 
 The numbers and the texts are written straight into the line's buffer, a piece of the stack. A key is known when
 the program is compiled, so its quoted text and whether it is the first of its name could be made then; that and
 a `Logger` that keeps its name's level are what is left to gain. `bind` is its objects: two keys, two boxes, a
-dict with its table and the `Logger`, about 1,300 of the 1,450 with their collection. To gain there it would keep
+dict with its table and the `Logger`, nearly all of its 1,290. To gain there it would keep
 the converted values without a dict until one is asked for.
 
 The goals, as they were set before the code:

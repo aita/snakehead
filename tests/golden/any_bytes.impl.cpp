@@ -27,9 +27,6 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L66: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Sq::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "any_bytes.py", 66};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "Sq";
 }
 

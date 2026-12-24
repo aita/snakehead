@@ -16,19 +16,11 @@ import snakehead;
 namespace snk::step_without_alloc {
 
 // L9: def __enter__(self) -> None:
-SNK_SMALL void Quiet::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "step_without_alloc.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Quiet::enter_() {}
 
 // L12: def __exit__(self, a: object, b: object, c: object) -> None:
 SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "step_without_alloc.py", 12};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -50,9 +42,6 @@ snakehead::str Op::format_(snakehead::str)
 // L27: def __init__(self, n: int) -> None:
 SNK_SMALL void Op::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -837,11 +826,12 @@ snakehead::Int step(snakehead::Int k)
     static constexpr snakehead::Function fn_{"step", "step_without_alloc.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::with_(snk_fn_, 20, ::snk::step_without_alloc::quiet, [&](void) {
+    snakehead::with_(::snk::step_without_alloc::quiet, [&](void) {
     });
-    SNK_PASS
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "; ", "step", k);
     snakehead::shadow::root<0>(snk_roots_, k);
     SNK_CHECK(22);
@@ -871,12 +861,8 @@ void main()
               Control*);
     snakehead::stack<Enters> enters_obj;
     snakehead::shadow::root<0>(snk_roots_, enters_obj);
-    // L212: o, p = Op(1), SubOp(2)
-    Op* op_1 = snakehead::init(snakehead::make<Op>(), 1);
-    SNK_CHECK(212);
-    SubOp* subop_1 = snakehead::init(snakehead::make<SubOp>(), 2);
-    SNK_CHECK(212);
-    auto snk_held_1 = std::pair<Op*, SubOp*>{op_1, subop_1};
+    auto snk_held_1 = std::pair<Op*, SubOp*>{snakehead::init(snakehead::make<Op>(), 1),
+                                             snakehead::init(snakehead::make<SubOp>(), 2)};
     snakehead::shadow::root<1>(snk_roots_, snk_held_1);
     auto& [o, p] = snk_held_1;
     Enters* e = enters_obj.make();
@@ -1203,9 +1189,6 @@ void main()
 // step_without_alloc.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "step_without_alloc.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::step_without_alloc::quiet = snakehead::stored_global<Quiet*>(snakehead::make<Quiet>());
 }
 
@@ -1233,7 +1216,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::step_without_alloc::snk_h_init();
-    SNK_CHECK(211);
     ::snk::step_without_alloc::main();
     SNK_CHECK(236);
 }

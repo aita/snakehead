@@ -225,10 +225,7 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
         SNK_REQUIRE(_d.item(key, item_1), 404);
         return item_1;
     }
-    // L405: value = factory()
-    V result_1 = factory();
-    SNK_CHECK(405);
-    V value = result_1;
+    V value = factory();
     _d.set(key, value);
     SNK_CHECK(406);
     return value;

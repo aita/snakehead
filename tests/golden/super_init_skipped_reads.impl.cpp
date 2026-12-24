@@ -29,9 +29,6 @@ namespace snk::super_init_skipped_reads {
 // L13: def __init__(self, n: int) -> None:
 SNK_SMALL void Base::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
@@ -62,7 +59,6 @@ SNK_SMALL void Lazy::init_(bool ready)
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Base::init_(4);
-        SNK_CHECK(22);
     }
 }
 
@@ -87,7 +83,6 @@ SNK_SMALL void Late::init_(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     Base::init_(k);
-    SNK_CHECK(27);
     if (k > 0) {
         return;
     }
@@ -266,7 +261,6 @@ void main()
     snakehead::shadow::safe_point();
     Base* ok = snakehead::init(snakehead::make<Base>(), 1);
     snakehead::shadow::root<15>(snk_roots_, ok);
-    SNK_CHECK(45);
     snakehead::Any v = snakehead::reflect::getattr(ok, name);
     snakehead::shadow::root<16>(snk_roots_, v);
     snakehead::shadow::root<15>(snk_roots_, ok);

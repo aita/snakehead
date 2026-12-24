@@ -6,37 +6,34 @@ file order.cppm order.py
 file order.impl.cpp order.py
 0 56 main()
 26 13 def __init__(self) -> None:
-31 14 self.n = 0
-f 27 32 13 __init__
-35 16 def bump(self, by: int) -> int:
-40 17 self.n += by
-41 18 return self.n
-f 36 42 16 bump
-69 25 def trace(label: str, v: int) -> int:
-74 26 print("eval", label)
-76 27 return v
-f 70 77 25 trace
-80 30 def pair(first: int, second: int) -> int:
-85 31 return first * 10 + second
-f 81 86 30 pair
-89 34 def must(v: int) -> int:
-94 35 if v == 0:
-96 36 raise Empty()
-98 37 return v
-f 90 99 34 must
-102 40 def main() -> None:
-112 41 print(pair(trace("a", 1), trace("b", 2)))
-122 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
-132 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-144 44 c = Counter()
-149 45 c.n += c.bump(5)
-153 46 print("counter", c.n)
-157 47 print(0 < c.bump(1) < 20, c.n)
-169 48 try:
-173 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-184 50 print("ok", ok)
-l 170 186
-188 52 print("empty")
-l 187 190
-191 48 try:
-f 103 192 40 main
+28 14 self.n = 0
+32 16 def bump(self, by: int) -> int:
+34 17 self.n += by
+35 18 return self.n
+63 25 def trace(label: str, v: int) -> int:
+68 26 print("eval", label)
+70 27 return v
+f 64 71 25 trace
+74 30 def pair(first: int, second: int) -> int:
+76 31 return first * 10 + second
+80 34 def must(v: int) -> int:
+85 35 if v == 0:
+87 36 raise Empty()
+89 37 return v
+f 81 90 34 must
+93 40 def main() -> None:
+104 41 print(pair(trace("a", 1), trace("b", 2)))
+114 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
+124 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
+136 44 c = Counter()
+140 45 c.n += c.bump(5)
+143 46 print("counter", c.n)
+147 47 print(0 < c.bump(1) < 20, c.n)
+158 48 try:
+162 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+173 50 print("ok", ok)
+l 159 175
+177 52 print("empty")
+l 176 179
+180 48 try:
+f 94 181 40 main

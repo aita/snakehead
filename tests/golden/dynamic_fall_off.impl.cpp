@@ -17,9 +17,6 @@ namespace snk::dynamic_fall_off {
 // L26: def __init__(self, v):
 SNK_SMALL void Box::init_(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_fall_off.py", 26};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
 }
 
@@ -282,7 +279,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, snakehead::stack<Box>, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, Box*, snakehead::Any, Box*, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box> box_obj_1;
@@ -344,35 +341,27 @@ void snk_h_top()
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Box* box_1 = snakehead::init(box_obj.make(), snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<9>(snk_roots_, box_1);
+    snakehead::Any get_1 = snakehead::init(box_obj.make(),
+                                           snakehead::box(snakehead::Int(5)))->get(snakehead::box(snakehead::Int(1)));
+    snakehead::shadow::root<9>(snk_roots_, get_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    snakehead::Any get_1 = box_1->get(snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<10>(snk_roots_, get_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    Box* box_2 = snakehead::init(box_obj_1.make(), snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<11>(snk_roots_, box_2);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    snakehead::Any get_2 = box_2->get(snakehead::box(snakehead::Int(0)));
-    snakehead::shadow::root<12>(snk_roots_, get_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::Any get_2 = snakehead::init(box_obj_1.make(),
+                                           snakehead::box(snakehead::Int(5)))->get(snakehead::box(snakehead::Int(0)));
+    snakehead::shadow::root<10>(snk_roots_, get_2);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::Any outer_1 = ::snk::dynamic_fall_off::outer(snakehead::box(snakehead::Int(3)));
-    snakehead::shadow::root<13>(snk_roots_, outer_1);
+    snakehead::shadow::root<11>(snk_roots_, outer_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::print(get_1, get_2, outer_1);
-    snakehead::shadow::root<10>(snk_roots_, get_1);
-    snakehead::shadow::root<12>(snk_roots_, get_2);
-    snakehead::shadow::root<13>(snk_roots_, outer_1);
+    snakehead::shadow::root<9>(snk_roots_, get_1);
+    snakehead::shadow::root<10>(snk_roots_, get_2);
+    snakehead::shadow::root<11>(snk_roots_, outer_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
 }

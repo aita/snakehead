@@ -75,24 +75,23 @@ SNK_SMALL snakehead::Any Holder::fire()
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any, snakehead::Any, Node*,
               snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any pick_1 = ::snk::dynamic_callee_keeps::pick(snakehead::box(this));
-    snakehead::shadow::root<1>(snk_roots_, pick_1);
-    SNK_CHECK(89);
+    snakehead::Any snk_u = ::snk::dynamic_callee_keeps::pick(snakehead::box(this));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u = snakehead::box(this);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::Any snk_u_1 = snakehead::box(this);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(),
                                           snakehead::box(snakehead::str("arg")));
     snakehead::shadow::root<3>(snk_roots_, node_1);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u_1 = snakehead::box(node_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::Any snk_u_2 = snakehead::box(node_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::root<3>(snk_roots_, node_1);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "f",
-                                                {pick_1, snk_u, snk_u_1});
+                                                {snk_u, snk_u_1, snk_u_2});
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -562,9 +561,6 @@ snakehead::Any churn(snakehead::Any n)
 // L18: def pick(v):
 SNK_SMALL snakehead::Any pick(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"pick", "dynamic_callee_keeps.py", 18};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -990,7 +986,6 @@ SNK_SMALL snakehead::Any armed(snakehead::Any name)
     snakehead::shadow::root<1>(snk_roots_,
                                h = ::snk::dynamic_callee_keeps::pick(snakehead::box(holder_1)));
     snakehead::shadow::root<2>(snk_roots_, holder_1);
-    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     // L106: h.f = lets_go(name)
     snakehead::Any lets_go_1 = ::snk::dynamic_callee_keeps::lets_go(name);

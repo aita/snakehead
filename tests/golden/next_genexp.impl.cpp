@@ -191,9 +191,6 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(sna
 // L32: def bump(x: int) -> bool:
 SNK_SMALL bool bump(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"bump", "next_genexp.py", 32};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     ::snk::next_genexp::total += x;
     ::snk::next_genexp::total = snakehead::stored_global<snakehead::Int>(::snk::next_genexp::total);
     return false;
@@ -201,9 +198,6 @@ SNK_SMALL bool bump(snakehead::Int x)
 
 bool inc_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"inc", "next_genexp.py", 41};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     n->value += x;
     return false;
 }
@@ -256,7 +250,6 @@ void main()
         SNK_SAFEPOINT(48);
         // L48: next((x for x in ns if bump(x)), total),
         bool bump_1 = ::snk::next_genexp::bump(snk_h_v_x_48_8);
-        SNK_CHECK(48);
         if (bump_1) {
             snk_h_comp_48_8.append(snk_h_v_x_48_8);
             break;
@@ -281,13 +274,12 @@ void main()
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_49_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(49);
-        // L49: next((x for x in ns if inc(x)), n),
-        bool result_1 = inc(snk_h_v_x_49_8);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_49_8);
-        SNK_CHECK(49);
-        if (result_1) {
+        if (inc(snk_h_v_x_49_8)) {
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_49_8);
             snk_h_comp_49_8.append(snk_h_v_x_49_8);
             break;
+        } else {
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_49_8);
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -492,9 +484,6 @@ void main()
 // next_genexp.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "next_genexp.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::next_genexp::total = 0;
 }
 
@@ -522,7 +511,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::next_genexp::snk_h_init();
-    SNK_CHECK(38);
     ::snk::next_genexp::main();
     SNK_CHECK(71);
 }

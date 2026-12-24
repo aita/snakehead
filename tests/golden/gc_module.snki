@@ -1,0 +1,12 @@
+snakehead-interface 1
+module gc_module (gc_module.py)
+imports gc _snakehead_heap
+class Node: heap
+  field n: int
+  field me: Node | None
+  def __init__(n: int) -> None: noalloc; escapes self, n
+def churn(rounds: int) -> int: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
+def held(rounds: int) -> int: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
+def figures() -> None: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError, ValueError; may allocate
+def main() -> None: may raise KeyboardInterrupt, AssertionError, AttributeError, RecursionError, ValueError, UnicodeEncodeError; may allocate
+cpp-interface 58f8319c6134be25011d712fa7032222

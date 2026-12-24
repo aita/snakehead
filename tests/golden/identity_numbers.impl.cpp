@@ -19,9 +19,6 @@ namespace snk::identity_numbers {
 // L5: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "identity_numbers.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -60,10 +57,8 @@ void main()
                                                                              1);
         for (; snk_h_v_i_10_9 < snk_h_v_i_10_9_end_1; snk_h_v_i_10_9++) {
             snakehead::shadow::safe_point();
-            // L10: [P(i) for i in range(60000)]
-            P* p_1 = snakehead::init(snakehead::make<P>(), snakehead::small(snk_h_v_i_10_9));
-            SNK_CHECK(10);
-            snk_h_comp_10_9.append(p_1);
+            snk_h_comp_10_9.append(snakehead::init(snakehead::make<P>(),
+                                                   snakehead::small(snk_h_v_i_10_9)));
         }
     }
     snakehead::list<P*> ps = snk_h_comp_10_9;
@@ -122,11 +117,8 @@ void main()
                                                                                       8000, 1);
                 for (; snk_h_v_i_15_14 < snk_h_v_i_15_14_end_1; snk_h_v_i_15_14++) {
                     snakehead::shadow::safe_point();
-                    // L15: [P(-1 - i) for i in range(8000)]
-                    P* p_2 = snakehead::init(snakehead::make<P>(),
-                                             snakehead::small(-1 - snk_h_v_i_15_14));
-                    SNK_CHECK(15);
-                    snk_h_comp_15_14.append(p_2);
+                    snk_h_comp_15_14.append(snakehead::init(snakehead::make<P>(),
+                                                            snakehead::small(-1 - snk_h_v_i_15_14)));
                 }
             }
             snakehead::shadow::root<1>(snk_roots_, ps += snk_h_comp_15_14);

@@ -13,49 +13,45 @@ f 30 36 38 reset
 66 25 yield TICKS
 c 42 80 21 ticker
 123 10 def add(n: int) -> None:
-128 12 SCORE += n
-130 13 HISTORY.append(SCORE)
-f 124 131 10 add
-134 16 def rename(s: str) -> None:
-139 18 NAME = s
-f 135 140 16 rename
-142 29 def bump() -> None:
-147 31 TICKS += 10
-f 143 149 29 bump
-154 28 def counter() -> int:
-159 29 def bump() -> None:
-162 33 bump()
-166 34 return TICKS
-f 155 167 28 counter
-170 4 SCORE = 0
-176 5 HISTORY: list[int] = []
-178 6 NAME = "none"
-179 7 TICKS = 0
-f 171 180 1 <module>
-183 4 SCORE = 0
+125 12 SCORE += n
+127 13 HISTORY.append(SCORE)
+131 16 def rename(s: str) -> None:
+133 18 NAME = s
+136 29 def bump() -> None:
+138 31 TICKS += 10
+145 28 def counter() -> int:
+150 29 def bump() -> None:
+153 33 bump()
+156 34 return TICKS
+f 146 157 28 counter
+160 4 SCORE = 0
+166 5 HISTORY: list[int] = []
+168 6 NAME = "none"
+169 7 TICKS = 0
+f 161 170 1 <module>
+173 4 SCORE = 0
 file globals.cppm globals.py
 0 28 main()
 file globals.impl.cpp globals.py
 0 28 main()
 21 9 def double() -> None:
-26 11 LOCAL = LOCAL * 2
-f 22 27 9 double
-30 14 def main() -> None:
-40 15 add(3)
-43 16 add(4)
-45 17 score.rename("hero")
-47 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
-51 19 score.Board().reset()
-54 20 print(score.SCORE, score.HISTORY, HISTORY)
-58 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-83 22 double()
-85 23 double()
-87 24 print(LOCAL)
-f 31 90 14 main
-93 3 import score
-101 4 from score import HISTORY, NAME, SCORE, add, ticker
-104 6 LOCAL = 1
-f 94 105 1 <module>
-108 3 import score
-127 14 def main() -> None:
-132 28 main()
+23 11 LOCAL = LOCAL * 2
+27 14 def main() -> None:
+37 15 add(3)
+39 16 add(4)
+40 17 score.rename("hero")
+41 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
+45 19 score.Board().reset()
+48 20 print(score.SCORE, score.HISTORY, HISTORY)
+52 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
+77 22 double()
+78 23 double()
+79 24 print(LOCAL)
+f 28 82 14 main
+85 3 import score
+93 4 from score import HISTORY, NAME, SCORE, add, ticker
+96 6 LOCAL = 1
+f 86 97 1 <module>
+100 3 import score
+119 14 def main() -> None:
+124 28 main()

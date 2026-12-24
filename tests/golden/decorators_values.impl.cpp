@@ -198,9 +198,6 @@ namespace snk::decorators_values {
 // L42: @twice @repeat(3) def inc(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"inc", "decorators_values.py", 42};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 

@@ -52,9 +52,6 @@ const snakehead::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__ma
 // L13: def __init__(self, n: int) -> None:
 SNK_SMALL void Odd::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "text_dunders_raise_caught.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -140,9 +137,9 @@ void show(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::stack<Bad>, snakehead::stack<Box>,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, Odd*, Odd*,
-              snakehead::dict<Odd*, snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::dict<Odd*,
+              snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::stack<Bad> bad_obj;
     snakehead::shadow::root<1>(snk_roots_, bad_obj);
@@ -200,101 +197,69 @@ void show(snakehead::Int k)
         snakehead::shadow::safe_point();
     } else if (k == 5) {
         // L46: print([Odd(3)] == [Odd(3)])
-        Odd* odd_1 = snakehead::init(snakehead::make<Odd>(), 3);
-        SNK_CHECK(46);
-        snakehead::list<Odd*> tmp_2 = snakehead::list<Odd*>{odd_1};
-        Odd* odd_2 = snakehead::init(snakehead::make<Odd>(), 3);
-        snakehead::shadow::root<7>(snk_roots_, odd_2);
-        SNK_CHECK(46);
-        bool value_2 = snakehead::py_eq(tmp_2, snakehead::list<Odd*>{odd_2});
-        snakehead::shadow::unroot<7>(snk_roots_);
+        bool value_2 = snakehead::py_eq(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
+                                        snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)});
         SNK_CHECK(46);
         snakehead::shadow::safe_point();
         snakehead::print(value_2);
         snakehead::shadow::safe_point();
     } else if (k == 6) {
         // L48: print(Odd(1) in [Odd(3)])
-        Odd* odd_3 = snakehead::init(snakehead::make<Odd>(), 1);
-        SNK_CHECK(48);
-        Odd* odd_4 = snakehead::init(snakehead::make<Odd>(), 3);
-        snakehead::shadow::root<8>(snk_roots_, odd_4);
-        SNK_CHECK(48);
-        bool tmp_3 = snakehead::py_contains(snakehead::list<Odd*>{odd_4}, odd_3);
-        snakehead::shadow::unroot<8>(snk_roots_);
+        bool tmp_2 = snakehead::py_contains(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
+                                            snakehead::init(snakehead::make<Odd>(), 1));
         SNK_CHECK(48);
         snakehead::shadow::safe_point();
-        snakehead::print(tmp_3);
+        snakehead::print(tmp_2);
         snakehead::shadow::safe_point();
     } else if (k == 7) {
         // L50: print({Odd(3): 1}[Odd(1)])
-        Odd* odd_5 = snakehead::init(snakehead::make<Odd>(), 3);
-        SNK_CHECK(50);
-        snakehead::dict<Odd*, snakehead::Int> tmp_4 = snakehead::dict<Odd*, snakehead::Int>{{odd_5,
+        snakehead::dict<Odd*, snakehead::Int> tmp_3 = snakehead::dict<Odd*, snakehead::Int>{{snakehead::init(snakehead::make<Odd>(), 3),
                                                                                              1}};
-        snakehead::shadow::root<9>(snk_roots_, tmp_4);
-        SNK_CHECK(50);
-        Odd* odd_6 = snakehead::init(snakehead::make<Odd>(), 1);
+        snakehead::shadow::root<7>(snk_roots_, tmp_3);
         SNK_CHECK(50);
         snakehead::Int item_1{};
-        SNK_REQUIRE(tmp_4.item(odd_6, item_1), 50);
-        snakehead::shadow::root<10>(snk_roots_, item_1);
-        snakehead::shadow::unroot<9>(snk_roots_);
+        SNK_REQUIRE(tmp_3.item(snakehead::init(snakehead::make<Odd>(), 1), item_1), 50);
+        snakehead::shadow::root<8>(snk_roots_, item_1);
+        snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::print(item_1);
-        snakehead::shadow::root<10>(snk_roots_, item_1);
+        snakehead::shadow::root<8>(snk_roots_, item_1);
         SNK_CHECK(50);
         snakehead::shadow::safe_point();
     } else if (k == 8) {
         // L52: print(len({Odd(4): 1}))
-        Odd* odd_7 = snakehead::init(snakehead::make<Odd>(), 4);
-        SNK_CHECK(52);
-        snakehead::dict<Odd*, snakehead::Int> tmp_5 = snakehead::dict<Odd*, snakehead::Int>{{odd_7,
+        snakehead::dict<Odd*, snakehead::Int> tmp_4 = snakehead::dict<Odd*, snakehead::Int>{{snakehead::init(snakehead::make<Odd>(), 4),
                                                                                              1}};
         SNK_CHECK(52);
-        snakehead::Int tmp_6 = snakehead::len(tmp_5);
+        snakehead::Int tmp_5 = snakehead::len(tmp_4);
         SNK_CHECK(52);
-        snakehead::print(tmp_6);
+        snakehead::print(tmp_5);
         snakehead::shadow::safe_point();
     } else if (k == 9) {
         // L54: print([Odd(3)].index(Odd(2)))
-        Odd* odd_8 = snakehead::init(snakehead::make<Odd>(), 3);
-        SNK_CHECK(54);
-        snakehead::list<Odd*> snk_u = snakehead::list<Odd*>{odd_8};
-        Odd* odd_9 = snakehead::init(snakehead::make<Odd>(), 2);
-        SNK_CHECK(54);
-        snakehead::Int tmp_7 = snakehead::py_index(snk_u, odd_9);
-        snakehead::shadow::root<11>(snk_roots_, tmp_7);
+        snakehead::Int tmp_6 = snakehead::py_index(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
+                                                   snakehead::init(snakehead::make<Odd>(), 2));
+        snakehead::shadow::root<9>(snk_roots_, tmp_6);
         SNK_CHECK(54);
         snakehead::shadow::safe_point();
-        snakehead::print(tmp_7);
-        snakehead::shadow::root<11>(snk_roots_, tmp_7);
+        snakehead::print(tmp_6);
+        snakehead::shadow::root<9>(snk_roots_, tmp_6);
         SNK_CHECK(54);
         snakehead::shadow::safe_point();
     } else if (k == 10) {
-        // L56: [Odd(3)].remove(Odd(2))
-        Odd* odd_10 = snakehead::init(snakehead::make<Odd>(), 3);
-        SNK_CHECK(56);
-        snakehead::list<Odd*> snk_u_1 = snakehead::list<Odd*>{odd_10};
-        Odd* odd_11 = snakehead::init(snakehead::make<Odd>(), 2);
-        SNK_CHECK(56);
-        snakehead::py_remove(snk_u_1, odd_11);
+        snakehead::py_remove(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
+                             snakehead::init(snakehead::make<Odd>(), 2));
         SNK_CHECK(56);
         snakehead::shadow::safe_point();
     } else if (k == 11) {
         // L58: print([Odd(2), Odd(3)].count(Odd(1)))
-        Odd* odd_12 = snakehead::init(snakehead::make<Odd>(), 2);
-        SNK_CHECK(58);
-        Odd* odd_13 = snakehead::init(snakehead::make<Odd>(), 3);
-        SNK_CHECK(58);
-        snakehead::list<Odd*> snk_u_2 = snakehead::list<Odd*>{odd_12, odd_13};
-        Odd* odd_14 = snakehead::init(snakehead::make<Odd>(), 1);
-        SNK_CHECK(58);
-        snakehead::Int tmp_8 = snakehead::py_count(snk_u_2, odd_14);
-        snakehead::shadow::root<12>(snk_roots_, tmp_8);
+        snakehead::Int tmp_7 = snakehead::py_count(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 2), snakehead::init(snakehead::make<Odd>(), 3)},
+                                                   snakehead::init(snakehead::make<Odd>(), 1));
+        snakehead::shadow::root<10>(snk_roots_, tmp_7);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
-        snakehead::print(tmp_8);
-        snakehead::shadow::root<12>(snk_roots_, tmp_8);
+        snakehead::print(tmp_7);
+        snakehead::shadow::root<10>(snk_roots_, tmp_7);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
     } else if (k == 12) {
@@ -303,36 +268,33 @@ void show(snakehead::Int k)
         snakehead::shadow::safe_point();
     } else if (k == 13) {
         // L62: print("b", chr(0xD801))
-        snakehead::str tmp_9 = snakehead::chr(55297);
-        snakehead::shadow::root<13>(snk_roots_, tmp_9);
+        snakehead::str tmp_8 = snakehead::chr(55297);
+        snakehead::shadow::root<11>(snk_roots_, tmp_8);
         SNK_CHECK(62);
         snakehead::shadow::safe_point();
-        snakehead::print("b", tmp_9);
-        snakehead::shadow::root<13>(snk_roots_, tmp_9);
-        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::print("b", tmp_8);
+        snakehead::shadow::root<11>(snk_roots_, tmp_8);
+        snakehead::shadow::unroot<11>(snk_roots_);
         SNK_CHECK(62);
         snakehead::shadow::safe_point();
     } else if (k == 14) {
         // L64: print(len({Odd(1), Odd(4)}))
-        Odd* odd_15 = snakehead::init(snakehead::make<Odd>(), 1);
+        snakehead::set<Odd*> tmp_9 = snakehead::set<Odd*>{snakehead::init(snakehead::make<Odd>(), 1),
+                                                          snakehead::init(snakehead::make<Odd>(), 4)};
         SNK_CHECK(64);
-        Odd* odd_16 = snakehead::init(snakehead::make<Odd>(), 4);
+        snakehead::Int tmp_10 = snakehead::len(tmp_9);
         SNK_CHECK(64);
-        snakehead::set<Odd*> tmp_10 = snakehead::set<Odd*>{odd_15, odd_16};
-        SNK_CHECK(64);
-        snakehead::Int tmp_11 = snakehead::len(tmp_10);
-        SNK_CHECK(64);
-        snakehead::print(tmp_11);
+        snakehead::print(tmp_10);
         snakehead::shadow::safe_point();
     } else if (k == 15) {
         // L66: print(repr([[Bad()]]), "after")
-        snakehead::str tmp_12 = snakehead::str(repr_text(snakehead::list<snakehead::list<Bad*>>{snakehead::list<Bad*>{snakehead::make<Bad>()}}));
-        snakehead::shadow::root<14>(snk_roots_, tmp_12);
+        snakehead::str tmp_11 = snakehead::str(repr_text(snakehead::list<snakehead::list<Bad*>>{snakehead::list<Bad*>{snakehead::make<Bad>()}}));
+        snakehead::shadow::root<12>(snk_roots_, tmp_11);
         SNK_CHECK(66);
         snakehead::shadow::safe_point();
-        snakehead::print(tmp_12, "after");
-        snakehead::shadow::root<14>(snk_roots_, tmp_12);
-        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::print(tmp_11, "after");
+        snakehead::shadow::root<12>(snk_roots_, tmp_11);
+        snakehead::shadow::unroot<12>(snk_roots_);
         SNK_CHECK(66);
         snakehead::shadow::safe_point();
     } else {

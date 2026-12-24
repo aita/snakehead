@@ -31,9 +31,6 @@ void Rect::init_(double w, double h)
 // L17: def area(self) -> float:
 double Rect::area()
 {
-    static constexpr snakehead::Function fn_{"area", "reflect_properties.py", 17};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -94,9 +91,6 @@ SNK_SMALL void Square::init_(double s)
 // L38: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    static constexpr snakehead::Function fn_{"area", "reflect_properties.py", 38};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 100.0;
 }
 

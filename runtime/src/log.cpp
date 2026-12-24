@@ -24,6 +24,12 @@
 #if defined(_WIN32)
 #include <io.h>
 #include <sys/stat.h>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN   // (else it defines `small`)
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #elif !defined(SNAKEHEAD_MCU)
 #include <unistd.h>

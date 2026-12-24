@@ -80,7 +80,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::random::Random*, snakehead::list<bool>,
-              snakehead::list<::snk::threading::Thread*>,
+              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
               ::snk::threading::Thread*, ::snk::threading::Thread*);
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
@@ -101,38 +101,42 @@ void main()
         for (; snk_h_v_ZuZu19_9 < snk_h_v_ZuZu19_9_end_1; snk_h_v_ZuZu19_9++) {
             snakehead::shadow::safe_point();
             // L19: [Thread(target=draw, args=(rng, out)) for _ in range(4)]
+            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<::snk::random::Random*, snakehead::list<bool>>(::snk::threads_random::draw,
+                                                                                                                     rng,
+                                                                                                                     out_);
+            snakehead::shadow::root<3>(snk_roots_, _call2_1);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call2<::snk::random::Random*,
-                                                                        snakehead::list<bool>>(::snk::threads_random::draw, rng, out_),
+                                                                        _call2_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "draw");
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(19);
             snk_h_comp_19_9.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_19_9;
-    snakehead::shadow::root<3>(snk_roots_, ts);
+    snakehead::shadow::root<4>(snk_roots_, ts);
     snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<5>(snk_roots_, t_item_1);
+        snakehead::shadow::root<6>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<5>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(20);
         t->start();
         SNK_CHECK(21);
     }
     for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_2);
+        snakehead::shadow::root<7>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<5>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(22);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(23);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     // L24: print(out, 0.0 <= rng.random() < 1.0)
     bool chain_1 = false;
     double random_1 = rng->random();

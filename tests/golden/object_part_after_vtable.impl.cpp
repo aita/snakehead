@@ -86,7 +86,7 @@ snakehead::str Labelled::repr_() const
         return snakehead::str();
     if (!snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
         return snakehead::str();
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", label=",
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", label=",
                              snakehead::repr(label), ")");
 }
 
@@ -150,9 +150,6 @@ const snakehead::Descriptor Tagged::descriptor{"Tagged", &Labelled::descriptor, 
 // L33: def __init__(self) -> None:
 SNK_SMALL void Skipping::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::stamp_field(extra, this->fields_order_, 3) = 3;
 }
 
@@ -177,9 +174,6 @@ const snakehead::Descriptor Skipping::descriptor{"Skipping", &Labelled::descript
 // L38: def __init__(self, n: int) -> None:
 SNK_SMALL void Shape::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     w = 1.25;
 }
@@ -189,7 +183,6 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 42};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L43: return self.n * self.w
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(n, value_1), 43);
@@ -216,7 +209,6 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "object_part_after_vtable.py", 47};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L48: return self.n * self.n * self.w
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(n * n, value_1), 48);
@@ -275,10 +267,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<Labelled*> kept;
-    // L60: shapes: list[Shape] = [Shape(0)]
-    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), 0);
-    SNK_CHECK(60);
-    snakehead::list<Shape*> shapes{shape_1};
+    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Shape>(), 0)};
     SNK_ROOTS(depth_.context(), snakehead::list<Labelled*>, snakehead::list<Shape*>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               Labelled*, snakehead::Any, snakehead::str, snakehead::list<snakehead::str>,
@@ -296,10 +285,7 @@ void main()
                                                snakehead::format("l", i)));
             SNK_CHECK(62);
             if (snakehead::mod64(i, 3) != 2) {
-                // L64: kept.append(Skipping())
-                Skipping* skipping_1 = snakehead::init(snakehead::make<Skipping>());
-                SNK_CHECK(64);
-                kept.append(skipping_1);
+                kept.append(snakehead::init(snakehead::make<Skipping>()));
                 SNK_CHECK(64);
             } else {
                 kept.append(snakehead::init_rooted(snakehead::make<Tagged>(), snakehead::small(i),
@@ -307,15 +293,9 @@ void main()
                 SNK_CHECK(66);
             }
             if (snakehead::mod64(i, 2) == 0) {
-                // L68: shapes.append(Square(i))
-                Square* square_1 = snakehead::init(snakehead::make<Square>(), snakehead::small(i));
-                SNK_CHECK(68);
-                shapes.append(square_1);
+                shapes.append(snakehead::init(snakehead::make<Square>(), snakehead::small(i)));
             } else {
-                // L70: shapes.append(Shape(i))
-                Shape* shape_2 = snakehead::init(snakehead::make<Shape>(), snakehead::small(i));
-                SNK_CHECK(70);
-                shapes.append(shape_2);
+                shapes.append(snakehead::init(snakehead::make<Shape>(), snakehead::small(i)));
             }
         }
     }

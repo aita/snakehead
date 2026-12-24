@@ -19,18 +19,12 @@ namespace snk::generic_class_bounds {
 // L6: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L9: def area(self) -> float:
 double Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 9};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -53,7 +47,6 @@ SNK_SMALL void Rect::init_(double w, double h)
     SNK_FRAME(void);
     SNK_ENTER();
     Shape::init_("rect");
-    SNK_CHECK(15);
     this->w = w;
     this->h = h;
 }
@@ -61,9 +54,6 @@ SNK_SMALL void Rect::init_(double w, double h)
 // L19: def area(self) -> float:
 SNK_SMALL double Rect::area()
 {
-    static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 19};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -90,7 +80,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Gallery<Rect*>>, snakehead::stack<Gallery<Shape*>>,
               snakehead::stack<Tally<snakehead::Int>>, snakehead::stack<Tally<double>>, Rect*,
-              Gallery<Rect*>*, Rect*, Shape*, Gallery<Shape*>*, Shape*, Tally<snakehead::Int>*,
+              Gallery<Rect*>*, Rect*, Gallery<Shape*>*, Shape*, Tally<snakehead::Int>*,
               Tally<double>*);
     snakehead::stack<Gallery<Rect*>> gallery_obj;
     snakehead::shadow::root<0>(snk_roots_, gallery_obj);
@@ -113,7 +103,6 @@ void main()
     Rect* rect_2 = snakehead::init(snakehead::make<Rect>(), 3.0, 1.5);
     SNK_CHECK(60);
     g->add(rect_2);
-    SNK_CHECK(60);
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();
     SNK_CHECK(61);
@@ -127,53 +116,46 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    // L62: shapes: Gallery[Shape] = Gallery(Shape("dot"))
-    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "dot");
-    snakehead::shadow::root<7>(snk_roots_, shape_1);
-    SNK_CHECK(62);
-    Gallery<Shape*>* shapes = snakehead::init_rooted(gallery_obj_1.make(), shape_1);
-    snakehead::shadow::root<8>(snk_roots_, shapes);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    Gallery<Shape*>* shapes = snakehead::init_rooted(gallery_obj_1.make(),
+                                                     snakehead::init(snakehead::make<Shape>(), "dot"));
+    snakehead::shadow::root<7>(snk_roots_, shapes);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: shapes.add(Rect(2.0, 2.0))
     Rect* rect_3 = snakehead::init(snakehead::make<Rect>(), 2.0, 2.0);
     SNK_CHECK(63);
     shapes->add(rect_3);
-    SNK_CHECK(63);
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();
     SNK_CHECK(64);
     snakehead::str names_2 = shapes->names();
     SNK_CHECK(64);
     Shape* biggest_2 = shapes->biggest();
-    snakehead::shadow::root<9>(snk_roots_, biggest_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, biggest_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(64);
     snakehead::print(total_2, names_2, biggest_2->name);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
-    snakehead::shadow::root<10>(snk_roots_, ints);
-    SNK_CHECK(65);
+    snakehead::shadow::root<9>(snk_roots_, ints);
     snakehead::shadow::safe_point();
     ints->add(4);
     SNK_CHECK(66);
     Tally<double>* floats = snakehead::init(tally_obj_1.make(), 0.5);
-    snakehead::shadow::root<11>(snk_roots_, floats);
-    SNK_CHECK(67);
+    snakehead::shadow::root<10>(snk_roots_, floats);
     snakehead::shadow::safe_point();
     floats->add(0.25);
     SNK_CHECK(68);
     // L69: print(ints.total, ints.over(5), floats.total, floats.over(1.0))
     snakehead::Int snk_u = ints->total;
     bool over_1 = ints->over(5);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(69);
     double snk_u_1 = floats->total;
     bool over_2 = floats->over(1.0);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(69);
     snakehead::print(snk_u, over_1, snk_u_1, over_2);
     SNK_CHECK(69);

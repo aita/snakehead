@@ -4,38 +4,37 @@ file init_self_link.cppm init_self_link.py
 35 20 class Named(Link):
 file init_self_link.impl.cpp init_self_link.py
 18 6 def __init__(self, value: int) -> None:
-23 7 self.next: Link = self
-24 8 self.prev = self
-25 9 self.value = value
-f 19 26 6 __init__
-29 11 def add(self, value: int) -> "Link":
-34 12 new = Link(value)
-36 13 new.next = self.next
-37 14 new.prev = self
-38 15 self.next.prev = new
-39 16 self.next = new
-40 17 return new
-f 30 41 11 add
-58 21 def __init__(self, name: str) -> None:
-63 22 super().__init__(0)
-65 23 self.owner: Link = self
-66 24 self.name = name
-f 59 68 21 __init__
-86 27 def values(ring: Link) -> list[int]:
-91 28 out: list[int] = []
-92 29 at = ring.next
-97 30 while at is not ring:
-100 31 out.append(at.value)
-101 32 at = at.next
-103 33 return out
-f 87 104 27 values
-107 36 ring = Link(0)
-120 37 print(values(ring), ring.next is ring)
-130 38 for i in range(5):
-139 39 ring.prev.add(i * i)
-151 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
-158 42 named = Named("n")
-162 43 named.add(7)
-165 44 print(named.owner is named, named.name, values(named), values(named.owner))
-f 108 192 1 <module>
-195 36 ring = Link(0)
+20 7 self.next: Link = self
+21 8 self.prev = self
+22 9 self.value = value
+26 11 def add(self, value: int) -> "Link":
+31 12 new = Link(value)
+32 13 new.next = self.next
+33 14 new.prev = self
+34 15 self.next.prev = new
+35 16 self.next = new
+36 17 return new
+f 27 37 11 add
+54 21 def __init__(self, name: str) -> None:
+59 22 super().__init__(0)
+60 23 self.owner: Link = self
+61 24 self.name = name
+f 55 63 21 __init__
+81 27 def values(ring: Link) -> list[int]:
+86 28 out: list[int] = []
+87 29 at = ring.next
+92 30 while at is not ring:
+95 31 out.append(at.value)
+96 32 at = at.next
+98 33 return out
+f 82 99 27 values
+102 36 ring = Link(0)
+112 37 print(values(ring), ring.next is ring)
+122 38 for i in range(5):
+131 39 ring.prev.add(i * i)
+143 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
+150 42 named = Named("n")
+154 43 named.add(7)
+157 44 print(named.owner is named, named.name, values(named), values(named.owner))
+f 103 184 1 <module>
+187 36 ring = Link(0)

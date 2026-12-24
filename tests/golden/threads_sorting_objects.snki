@@ -3,10 +3,10 @@ module threads_sorting_objects (threads_sorting_objects.py)
 imports threading
 class V: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __lt__(o: V) -> bool: may raise RecursionError; noalloc
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __lt__(o: V) -> bool: noalloc
 def work(k: int) -> None: may raise ValueError, IndexError, RecursionError; may allocate
 def sorts(k: int) -> None: may raise RecursionError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, IndexError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, IndexError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
 cpp-interface f65906f7f9809c334038bceb23629d31

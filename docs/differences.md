@@ -58,6 +58,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing and never closed is not finished at all: the end
+  of its stream is missing. Use `with`.
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
@@ -86,7 +88,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
 - `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
-- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
+- What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
+  keeps a text without a newline until one comes, a flush or the program's end.
+- A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
+  printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
@@ -117,6 +122,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
+- `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
+  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  module's (`m.__file__`) is not supported.
+- On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
+  `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
 - `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
   `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
@@ -510,8 +520,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   decorator that does more than that, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
-  anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
-  never matches a str).
+  anything but a dict, and sequence patterns of anything but a list or a tuple, held as an `object`
+  or not (as CPython never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
   them across members), `!=` on a union with a member whose class has an `__ne__` of its own, narrowing an

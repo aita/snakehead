@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file ordered_value_classes.cppm ordered_value_classes.py
+22 9 class P:
+49 27 class Q:
+78 34 def largest[T: Ordered](xs: list[T]) -> T:
+84 35 best = xs[0]
+87 36 for x in xs:
+91 37 if x > best:
+94 38 best = x
+97 39 return best
+f 79 98 34 largest
+101 42 def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
+107 43 return a < b, a <= b, a >= b, a == b
+f 102 114 42 three
+117 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+file ordered_value_classes.impl.cpp ordered_value_classes.py
+g 21
+g 27
+33 12 def __lt__(self, o: "P") -> bool:
+35 13 return self.n > o.n
+39 15 def __le__(self, o: "P") -> bool:
+41 16 return self.n >= o.n
+45 18 def __gt__(self, o: "P") -> bool:
+47 19 return self.n < o.n
+51 21 def __ge__(self, o: "P") -> bool:
+53 22 return self.n <= o.n
+g 65
+g 71
+77 30 def __lt__(self, o: "Q") -> bool:
+79 31 return self.n > o.n
+83 25 @total_ordering
+f 84 89 25 __le__
+f 93 98 25 __gt__
+f 102 107 25 __ge__
+117 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+f 118 123 47 <lambda>
+f 128 133 47 <lambda>
+f 138 143 47 <lambda>
+f 148 153 47 <lambda>
+f 158 163 47 <lambda>
+f 168 173 47 <lambda>
+178 3 from functools import total_ordering
+184 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
+189 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+247 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
+f 179 261 1 <module>
+264 3 from functools import total_ordering

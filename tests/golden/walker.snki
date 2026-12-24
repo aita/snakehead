@@ -4,10 +4,10 @@ imports
 class Bad(Exception): heap
 class Node: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def visit(depth: int) -> int: virtual; may raise RecursionError; may allocate; overridden in cycles.Deep, cycles.Shallow
+  def __init__(n: int) -> None: noalloc; escapes n
+  def visit(depth: int) -> int: virtual; may allocate; overridden in cycles.Deep, cycles.Shallow
 def walk(node: Node, depth: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes depth
 def countdown(n: int) -> int: may raise walker.Bad, RecursionError, KeyboardInterrupt; may allocate
-def leaf(n: int) -> int: may raise RecursionError; may allocate
+def leaf(n: int) -> int: may allocate
 def twice(n: int) -> int: may raise RecursionError; may allocate
 cpp-interface bff49698d0cc1e2606345372b24eeaa7

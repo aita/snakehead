@@ -268,17 +268,17 @@ void trigonometry()
     // L29: print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
     double snk_u_1 = snakehead::math::hypot2(3.0, 4.0);
     snakehead::shadow::safe_point();
-    double snk_u_2 = ::snk::math::hypot(snakehead::tuple_of<double>());
+    double hypot_1 = ::snk::math::hypot(snakehead::tuple_of<double>());
     snakehead::shadow::safe_point();
-    double snk_u_3 = ::snk::math::hypot(snakehead::tuple_of<double>{-5.0});
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snakehead::math::hypot3(1.0, 2.0, 2.0),
+    double hypot_2 = ::snk::math::hypot(snakehead::tuple_of<double>{-5.0});
+    snakehead::print(snk_u_1, hypot_1, hypot_2, snakehead::math::hypot3(1.0, 2.0, 2.0),
                      snakehead::math::hypot2(::snk::math::inf, ::snk::math::nan),
                      snakehead::math::isnan(snakehead::math::hypot2(::snk::math::nan, 1.0)));
     snakehead::shadow::safe_point();
     // L30: print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
-    double snk_u_4 = snakehead::math::hypot2(3e300, 4e300);
+    double snk_u_2 = snakehead::math::hypot2(3e300, 4e300);
     snakehead::shadow::safe_point();
-    double snk_u_5 = snakehead::math::hypot2(3e-320, 4e-320);
+    double snk_u_3 = snakehead::math::hypot2(3e-320, 4e-320);
     snakehead::shadow::safe_point();
     double dist_1 = ::snk::math::dist(snakehead::iter_list(snakehead::list<double>{0.0, 0.0}),
                                       snakehead::iter_list(snakehead::list<double>{3.0, 4.0}));
@@ -288,7 +288,7 @@ void trigonometry()
                                       snakehead::iter_list(snakehead::list<double>{2.0, 3.0, 3.0}));
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_4, snk_u_5, dist_1, dist_2);
+    snakehead::print(snk_u_2, snk_u_3, dist_1, dist_2);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<std::tuple<double, double, double>>{std::tuple<double,

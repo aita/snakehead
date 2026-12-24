@@ -185,36 +185,35 @@ file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 30 9 class P(NamedTuple):
 f 31 63 9 _make
 f 67 105 9 __repr__
-147 24 def __init__(self, v):
-152 25 self.v = v
-153 26 self.w = v
-f 148 154 24 __init__
-171 29 def main():
-188 30 held = [1]
-231 31 p = P(1, [2, 3], held)
-235 32 a, b = copy.copy(p), copy.deepcopy(p)
-247 33 held.append(4)
-251 34 print(p, a, b)
-258 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-299 36 f = F(p, p, {"k": 1})
-318 37 c, g = copy.copy(f), copy.deepcopy(f)
-330 38 held.append(5)
-334 39 print(f, c, g)
-341 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-378 41 e = copy.deepcopy(Box(p))
-387 42 print(e.v, e.v is e.w, e.v is p)
-416 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-441 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-479 45 try:
-482 46 setattr(o, n, 1)
-l 480 485
-489 48 print(type(err).__name__, err)
-l 486 497
-498 45 try:
-f 172 501 29 main
-504 4 import copy
-510 0 
-512 9 class P(NamedTuple):
-517 51 main()
-f 505 519 1 <module>
-522 4 import copy
+148 24 def __init__(self, v):
+150 25 self.v = v
+151 26 self.w = v
+169 29 def main():
+186 30 held = [1]
+229 31 p = P(1, [2, 3], held)
+233 32 a, b = copy.copy(p), copy.deepcopy(p)
+245 33 held.append(4)
+249 34 print(p, a, b)
+256 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+297 36 f = F(p, p, {"k": 1})
+316 37 c, g = copy.copy(f), copy.deepcopy(f)
+328 38 held.append(5)
+332 39 print(f, c, g)
+339 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+375 41 e = copy.deepcopy(Box(p))
+380 42 print(e.v, e.v is e.w, e.v is p)
+409 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+434 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+472 45 try:
+475 46 setattr(o, n, 1)
+l 473 478
+482 48 print(type(err).__name__, err)
+l 479 490
+491 45 try:
+f 170 494 29 main
+497 4 import copy
+503 0 
+505 9 class P(NamedTuple):
+510 51 main()
+f 498 512 1 <module>
+515 4 import copy

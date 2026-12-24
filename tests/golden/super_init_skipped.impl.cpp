@@ -207,9 +207,6 @@ const snakehead::Descriptor Retry::descriptor{"Retry", &Base::descriptor, &Retry
 // L39: def __init__(self) -> None:
 SNK_SMALL void Bare::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 7;
 }
 
@@ -229,9 +226,6 @@ const snakehead::Descriptor Bare::descriptor{"Bare", &Base::descriptor, &Bare::g
 // L44: def __init__(self) -> None:
 SNK_SMALL void Never::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 44};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     extra = 1;
 }
 
@@ -337,7 +331,6 @@ void main()
     snakehead::shadow::safe_point();
     Bare* b = snakehead::init(bare_obj.make());
     snakehead::shadow::root<10>(snk_roots_, b);
-    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     // L60: print(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
@@ -355,7 +348,6 @@ void main()
     snakehead::shadow::safe_point();
     Never* nv = snakehead::init(never_obj.make());
     snakehead::shadow::root<11>(snk_roots_, nv);
-    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::print(nv->extra);
     SNK_CHECK(64);

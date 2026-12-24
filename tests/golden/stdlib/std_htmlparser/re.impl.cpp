@@ -716,7 +716,17 @@ SNK_SMALL snakehead::str RegexFlag_str_(RegexFlag self)
 // L164: def __repr__(self) -> str:
 SNK_SMALL snakehead::str RegexFlag_repr_(RegexFlag self)
 {
-    return enum_value_(self) != 0 ? ::snk::re::_flags_text(enum_value_(self)) : "re.NOFLAG";
+    // L165: return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
+    snakehead::str value_1;
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    if (enum_value_(self) != 0) {
+        snakehead::str _flags_text_1 = ::snk::re::_flags_text(enum_value_(self));
+        snakehead::shadow::root<0>(snk_roots_, value_1 = _flags_text_1);
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, value_1 = "re.NOFLAG");
+    }
+    return value_1;
 }
 
 // ../../stdlib/re/__init__.py's top, which the initialisation runs.

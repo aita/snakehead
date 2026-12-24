@@ -19,27 +19,18 @@ namespace snk::exit_returns_int {
 // L5: def __init__(self, left: int) -> None:
 SNK_SMALL void Tries::init_(snakehead::Int left)
 {
-    static constexpr snakehead::Function fn_{"__init__", "exit_returns_int.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->left = snakehead::stored<snakehead::Int>(this, left);
 }
 
 // L8: def __enter__(self) -> int:
 SNK_SMALL snakehead::Int Tries::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return left;
 }
 
 // L11: def __exit__(self, t: object, v: object, tb: object) -> int:
 SNK_SMALL snakehead::Int Tries::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_returns_int.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     left -= 1;
     return left;
 }
@@ -59,26 +50,15 @@ const snakehead::Descriptor Tries::descriptor{"Tries", nullptr, &Tries::gc_type,
 // L17: def __init__(self, s: str) -> None:
 SNK_SMALL void Text::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "exit_returns_int.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
 // L20: def __enter__(self) -> None:
-SNK_SMALL void Text::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Text::enter_() {}
 
 // L23: def __exit__(self, t: object, v: object, tb: object) -> str:
 SNK_SMALL snakehead::str Text::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_returns_int.py", 23};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -108,12 +88,7 @@ SNK_SMALL void Items::init_()
 }
 
 // L31: def __enter__(self) -> None:
-SNK_SMALL void Items::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 31};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Items::enter_() {}
 
 // L34: def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
 SNK_SMALL snakehead::list<snakehead::str> Items::exit_(snakehead::BaseException* v)
@@ -182,21 +157,20 @@ snakehead::str text(snakehead::str s)
     static constexpr snakehead::Function fn_{"text", "exit_returns_int.py", 49};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::stack<Text>, Text*);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::stack<Text>, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::stack<Text> text_obj;
     snakehead::shadow::root<1>(snk_roots_, text_obj);
-    // L50: with Text(s):
-    //          raise KeyError(s)
-    Text* text_1 = snakehead::init(text_obj.make(), s);
-    snakehead::shadow::root<2>(snk_roots_, text_1);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 50, text_1, [&](void) {
-        SNK_FRAME(void);
-        // L51: raise KeyError(s)
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(s)), 51);
-    });
+    {
+        auto&& snk_held_1 = snakehead::init(text_obj.make(), s);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 50, snk_held_1, [&](void) {
+            SNK_FRAME(void);
+            // L51: raise KeyError(s)
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(s)), 51);
+        });
+    }
     SNK_PASS
     return "after " + s;
 }
@@ -207,11 +181,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "exit_returns_int.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L55: t = Tries(3)
-    Tries* tries_1 = snakehead::init(snakehead::make<Tries>(), 3);
-    SNK_CHECK(55);
-    ::snk::exit_returns_int::t = snakehead::stored_global<Tries*>(tries_1);
-    SNK_CHECK(55);
+    ::snk::exit_returns_int::t = snakehead::stored_global<Tries*>(snakehead::init(snakehead::make<Tries>(),
+                                                                                  3));
     SNK_ROOTS(depth_.context(), snakehead::str, Items*, snakehead::shadow::ErasedWide);
     for (std::int64_t _i_1 = 0; _i_1 < 4; ) {
         snakehead::shadow::safe_point();
@@ -225,9 +196,9 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L58: print(tries(t))
-                    snakehead::Int tries_2 = ::snk::exit_returns_int::tries(::snk::exit_returns_int::t);
+                    snakehead::Int tries_1 = ::snk::exit_returns_int::tries(::snk::exit_returns_int::t);
                     SNK_CHECK(58);
-                    snakehead::print(tries_2);
+                    snakehead::print(tries_1);
                     SNK_CHECK(58);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -271,9 +242,9 @@ void snk_h_top()
     SNK_CHECK(66);
     ::snk::exit_returns_int::items->seen.append("first");
     {
-        auto&& snk_held_1 = ::snk::exit_returns_int::items;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 68, snk_held_1, [&](void) {
+        auto&& snk_held_2 = ::snk::exit_returns_int::items;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 68, snk_held_2, [&](void) {
             SNK_FRAME(void);
             // L69: raise OSError("second")
             SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("second"))),

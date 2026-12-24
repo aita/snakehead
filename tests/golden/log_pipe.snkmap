@@ -241,46 +241,45 @@ f 22 29 7 write
 50 14 return r
 f 41 51 12 unchanged
 54 17 def no_heartbeat(r: log.Record) -> log.Record | None:
-59 18 return None if r.msg == "heartbeat" else r
-f 55 60 17 no_heartbeat
-63 21 def adds(r: log.Record) -> log.Record | None:
-71 22 return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
-f 64 81 21 adds
-84 25 def no_peer(r: log.Record) -> log.Record | None:
-93 26 return r.with_values(peer="-") if "peer" in r.values else r
-f 85 108 25 no_peer
-111 29 def breaks(r: log.Record) -> log.Record | None:
-116 30 if "card" in r.values:
-118 31 raise ValueError("cannot mask it")
-121 32 return r
-f 112 122 29 breaks
-125 35 def number(r: log.Record, key: str) -> int:
-131 36 v = r.values[key]
-135 37 return v if isinstance(v, int) else -1
-f 126 144 35 number
-147 40 def main() -> None:
-167 41 out = log.Text(Out(), time=False)
-173 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
-183 43 log.info("first", a=1, secret="s")
-205 44 log.info("heartbeat")
-225 45 log.debug("not wanted")
-245 46 log.configure(sink=log.pipe(out, no_peer, breaks))
-255 47 log.info("masked", peer="10.0.0.7", b=2)
-277 48 log.info("never written unmasked", card="1234")
-298 49 log.info("nor this", card="5678")
-319 50 log.info("the next one is", b=3)
-340 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
-352 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
-377 53 log.configure(redact=[])
-387 54 log.info("none", b=1, password="p")
-410 55 with log.capture() as cap:
-417 56 log.info("kept", a=1, b=2)
-l 413 439
-441 55 with log.capture() as cap:
-444 57 r = cap.records[0].with_values(b=3, c=4)
-459 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
-f 148 484 40 main
-487 3 from snakehead import log
-f 488 495 1 <module>
-512 40 def main() -> None:
-517 62 main()
+56 18 return None if r.msg == "heartbeat" else r
+60 21 def adds(r: log.Record) -> log.Record | None:
+68 22 return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
+f 61 78 21 adds
+81 25 def no_peer(r: log.Record) -> log.Record | None:
+90 26 return r.with_values(peer="-") if "peer" in r.values else r
+f 82 105 25 no_peer
+108 29 def breaks(r: log.Record) -> log.Record | None:
+113 30 if "card" in r.values:
+115 31 raise ValueError("cannot mask it")
+118 32 return r
+f 109 119 29 breaks
+122 35 def number(r: log.Record, key: str) -> int:
+128 36 v = r.values[key]
+132 37 return v if isinstance(v, int) else -1
+f 123 141 35 number
+144 40 def main() -> None:
+164 41 out = log.Text(Out(), time=False)
+170 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
+180 43 log.info("first", a=1, secret="s")
+202 44 log.info("heartbeat")
+222 45 log.debug("not wanted")
+242 46 log.configure(sink=log.pipe(out, no_peer, breaks))
+252 47 log.info("masked", peer="10.0.0.7", b=2)
+274 48 log.info("never written unmasked", card="1234")
+295 49 log.info("nor this", card="5678")
+316 50 log.info("the next one is", b=3)
+337 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
+349 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
+374 53 log.configure(redact=[])
+384 54 log.info("none", b=1, password="p")
+407 55 with log.capture() as cap:
+414 56 log.info("kept", a=1, b=2)
+l 410 436
+438 55 with log.capture() as cap:
+441 57 r = cap.records[0].with_values(b=3, c=4)
+456 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
+f 145 481 40 main
+484 3 from snakehead import log
+f 485 492 1 <module>
+509 40 def main() -> None:
+514 62 main()

@@ -22,20 +22,23 @@ crash, and `sys.setrecursionlimit` is safe.
   The assembly is there for what it saves: the same count and compare in C++ (`count_in()`'s other branch) take 10%
   (lcg), 21% (entities), 15% (tiles), 4% (churn) and 2% (pool) more instructions in `bench/host_frames`, and 11% more time
   in tiles, 4% in lcg, 2% in entities.
-- **A function that calls nothing** (`Effects.leaf_func`: numbers, strings, fields, elements, an object made of its
-  arguments; no function of the program, no host, no loop) reads the count and writes none (`SNK_ENTER_LEAF`,
-  `may_count_in()`): nothing can read the depth before it returns. It leaves the stack's test to its caller, which
-  keeps 256 KiB free. Why: the count is one word in memory, and two small functions inlined into a loop's body (`at()`
-  and the `inside()` it calls, twice a tile in `tiles`) added to it eight times a turn, each addition waiting for the
-  last. The loop ran as many instructions as in 0.2.1 and took 10% longer; with the test alone it takes 0.2.1's time,
-  and lcg and entities 2 and 4% less than they did.
+- **A function that calls nothing** counts nothing and tests nothing (`Effects.leaves`: numbers, strings, fields,
+  elements, an object made of its arguments; no function of the program, no host, no loop; a frame of at most
+  64 KiB by a count of its operations, below), so it raises no RecursionError and its callers need no test after it for one. No recursion passes
+  through it, and its caller keeps 256 KiB of stack free. Why: the count is one word in memory, and two small
+  functions inlined into a loop's body (`at()` and the `inside()` it calls, twice a tile in `tiles` of
+  `bench/host_frames`) added to it eight times a turn, each addition waiting for the last: 10% of the time at as many
+  instructions. The alternative, a test of the limit that writes no count, brought the time back and kept the depth
+  exact; counting nothing takes 4 to 9% more of the instructions away, for one activation more at the limit.
+- **The count of a frame** (`has_small_frame`): 640 bytes for each operation and three times its value's size. Without
+  optimisation the locals of every runtime function inlined into the body stay in its frame. Measured with 20 of each
+  in a function, bytes for one, clang 18 (GCC 13): `xs[i] += k` 624 (184), `k ** k` 557 (172), `xs[i] = k` 304 (80),
+  `k // k` 256 (56), `k + k` 176 (56), `xs[i]` 176 (49), an object of two fields 192 (72), a field read 16 (0). MSVC was not
+  measured. So a function of some hundred operations counts its depth again, and one that passes has 192 KiB of the
+  256 KiB left at least by the count.
 - **A limit set while other threads run**: `sys.setrecursionlimit` writes the process's limit and then, in every other
   thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
-  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared. A
-  program with threads that calls `sys.setrecursionlimit` anywhere has every function count
-  (`Effects.limit_moves`): one that calls nothing would not see that mark. Looking for it in each such function
-  took 3 instructions a call, 6% of `lcg`. A host that sets the limit from a second thread is seen at the next function that
-  counts.
+  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
   `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay

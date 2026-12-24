@@ -29,9 +29,6 @@ const snakehead::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
 // L18: def __init__(self, t: T) -> None:
 SNK_SMALL void Holder::init_(T* t)
 {
-    static constexpr snakehead::Function fn_{"__init__", "or_operand_read_once.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->t = t;
 }
 
@@ -50,9 +47,6 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L5: def __init__(self, name: str, truth: bool) -> None:
 void T::init_(snakehead::str name, bool truth)
 {
-    static constexpr snakehead::Function fn_{"__init__", "or_operand_read_once.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->truth = truth;
 }
@@ -64,15 +58,11 @@ bool T::snk_u_ZuZubool_Zu()
     SNK_FRAME(bool);
     SNK_ENTER();
     bool old = truth;
-    // L12: holder.t = T("field again", not old)
-    T* t_1 = snakehead::init(snakehead::make<T>(), "field again", !old);
-    SNK_CHECK(12);
-    ::snk::or_operand_read_once::holder->t = t_1;
-    // L13: current = T("global again", not old)
-    T* t_2 = snakehead::init(snakehead::make<T>(), "global again", !old);
-    SNK_CHECK(13);
-    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(t_2);
-    SNK_CHECK(13);
+    ::snk::or_operand_read_once::holder->t = snakehead::init(snakehead::make<T>(), "field again",
+                                                             !old);
+    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(snakehead::init(snakehead::make<T>(),
+                                                                                        "global again",
+                                                                                        !old));
     return old;
 }
 
@@ -81,11 +71,8 @@ bool change_closure_0::operator()()
     static constexpr snakehead::Function fn_{"change", "or_operand_read_once.py", 38};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L40: local = T("local again", True)
-    T* t_1 = snakehead::init(snakehead::make<T>(), "local again", true);
-    SNK_CHECK(40);
-    local->value = snakehead::stored<T*>(local, t_1);
-    SNK_CHECK(40);
+    local->value = snakehead::stored<T*>(local,
+                                         snakehead::init(snakehead::make<T>(), "local again", true));
     return true;
 }
 
@@ -108,7 +95,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, t_obj);
     T* other = snakehead::init(t_obj.make(), "other", true);
     snakehead::shadow::root<2>(snk_roots_, other);
-    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print((holder.t or other).name)
     T* snk_h_part_operand_29_11 = ::snk::or_operand_read_once::holder->t;
@@ -123,10 +109,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    // L30: holder.t = T("field", False)
-    T* t_1 = snakehead::init(snakehead::make<T>(), "field", false);
-    SNK_CHECK(30);
-    ::snk::or_operand_read_once::holder->t = t_1;
+    ::snk::or_operand_read_once::holder->t = snakehead::init(snakehead::make<T>(), "field", false);
     // L31: print((holder.t and other).name)
     T* snk_h_part_operand_31_11 = ::snk::or_operand_read_once::holder->t;
     snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_31_11);
@@ -140,11 +123,9 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    // L32: current = T("global", True)
-    T* t_2 = snakehead::init(snakehead::make<T>(), "global", true);
-    SNK_CHECK(32);
-    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(t_2);
-    SNK_CHECK(32);
+    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(snakehead::init(snakehead::make<T>(),
+                                                                                        "global",
+                                                                                        true));
     // L33: print((current or other).name)
     T* snk_h_part_operand_33_11 = ::snk::or_operand_read_once::current;
     snakehead::shadow::root<7>(snk_roots_, snk_h_part_operand_33_11);
@@ -158,11 +139,9 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    // L34: current = T("global", False)
-    T* t_3 = snakehead::init(snakehead::make<T>(), "global", false);
-    SNK_CHECK(34);
-    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(t_3);
-    SNK_CHECK(34);
+    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(snakehead::init(snakehead::make<T>(),
+                                                                                        "global",
+                                                                                        false));
     // L35: print((current and other).name)
     T* snk_h_part_operand_35_11 = ::snk::or_operand_read_once::current;
     snakehead::shadow::root<9>(snk_roots_, snk_h_part_operand_35_11);
@@ -176,11 +155,8 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    // L36: local = T("local", True)
-    T* t_4 = snakehead::init(snakehead::make<T>(), "local", true);
-    SNK_CHECK(36);
-    local->value = snakehead::stored<T*>(local, t_4);
-    SNK_CHECK(36);
+    local->value = snakehead::stored<T*>(local,
+                                         snakehead::init(snakehead::make<T>(), "local", true));
     snakehead::fn<bool()> change = change_closure_0{local};
     snakehead::shadow::root<11>(snk_roots_, change);
     // L43: print((local and other).name, change(), (local or other).name)
@@ -220,27 +196,17 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "or_operand_read_once.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L22: holder = Holder(T("field", True))
-    T* t_1 = snakehead::init(snakehead::make<T>(), "field", true);
-    SNK_CHECK(22);
-    Holder* holder_1 = snakehead::init(snakehead::make<Holder>(), t_1);
-    SNK_CHECK(22);
-    ::snk::or_operand_read_once::holder = snakehead::stored_global<Holder*>(holder_1);
-    SNK_CHECK(22);
-    // L23: current = T("global", True)
-    T* t_2 = snakehead::init(snakehead::make<T>(), "global", true);
-    SNK_CHECK(23);
-    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(t_2);
-    SNK_CHECK(23);
+    ::snk::or_operand_read_once::holder = snakehead::stored_global<Holder*>(snakehead::init(snakehead::make<Holder>(),
+                                                                                            snakehead::init(snakehead::make<T>(), "field", true)));
+    ::snk::or_operand_read_once::current = snakehead::stored_global<T*>(snakehead::init(snakehead::make<T>(),
+                                                                                        "global",
+                                                                                        true));
     SNK_ROOTS(depth_.context(), T*, snakehead::str, T*);
     ::snk::or_operand_read_once::main();
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    // L47: top = T("top", True)
-    T* t_3 = snakehead::init(snakehead::make<T>(), "top", true);
-    SNK_CHECK(47);
-    ::snk::or_operand_read_once::top = snakehead::stored_global<T*>(t_3);
-    SNK_CHECK(47);
+    ::snk::or_operand_read_once::top = snakehead::stored_global<T*>(snakehead::init(snakehead::make<T>(),
+                                                                                    "top", true));
     // L48: print((current or top).name, (top or current).name)
     T* snk_h_part_operand_48_7 = ::snk::or_operand_read_once::current;
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_operand_48_7);

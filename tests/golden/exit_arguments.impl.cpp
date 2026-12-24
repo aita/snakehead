@@ -19,18 +19,12 @@ namespace snk::exit_arguments {
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Manager::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "exit_arguments.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def __enter__(self) -> "Manager":
 SNK_SMALL Manager* Manager::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 11};
-    SNK_FRAME(Manager*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -93,9 +87,6 @@ const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc
 // L26: def __enter__(self) -> "Quiet":
 SNK_SMALL Quiet* Quiet::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 26};
-    SNK_FRAME(Quiet*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -168,22 +159,9 @@ bool numbers::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L36: with Manager("in generator"):
-        manager_1 = snakehead::init(snakehead::make<Manager>(), "in generator");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 36);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = manager_1;
+        with_1 = snakehead::init(snakehead::make<Manager>(), "in generator");
         with_1->enter_();
         snakehead::shadow::safe_point();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 36);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -234,7 +212,6 @@ void numbers::snk_h_release()
 void numbers::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->manager_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -253,45 +230,43 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exit_arguments.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L42: with Manager("swallow"):
-    //          raise KeyError("x")
-    Manager* manager_1 = snakehead::init(snakehead::make<Manager>(), "swallow");
-    SNK_CHECK(42);
-    SNK_ROOTS(depth_.context(), Manager*, Manager*, Manager*, snakehead::shadow::ErasedWide,
-              snakehead::Int, ::snk::exit_arguments::numbers*, snakehead::Generator<snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
+              ::snk::exit_arguments::numbers*, snakehead::Generator<snakehead::Int,
               snakehead::NoneType, snakehead::NoneType>*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, manager_1);
-    snakehead::with_(snk_fn_, 42, manager_1, [&](Manager*) {
-        SNK_FRAME(void);
-        // L43: raise KeyError("x")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("x"))),
-                  43);
-    });
+    {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Manager>(), "swallow");
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 42, snk_held_1, [&](Manager*) {
+            SNK_FRAME(void);
+            // L43: raise KeyError("x")
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("x"))),
+                      43);
+        });
+    }
     SNK_PASS
-    // L44: with Manager("plain"):
-    //          print("body")
-    Manager* manager_2 = snakehead::init(snakehead::make<Manager>(), "plain");
-    snakehead::shadow::root<1>(snk_roots_, manager_2);
-    SNK_CHECK(44);
-    snakehead::with_(snk_fn_, 44, manager_2, [&](Manager*) {
-        snakehead::print("body");
-        snakehead::shadow::safe_point();
-    });
+    {
+        auto&& snk_held_2 = snakehead::init(snakehead::make<Manager>(), "plain");
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 44, snk_held_2, [&](Manager*) {
+            snakehead::print("body");
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L47: with Manager("keep"):
-            //          raise ValueError("y")
-            Manager* manager_3 = snakehead::init(snakehead::make<Manager>(), "keep");
-            snakehead::shadow::root<2>(snk_roots_, manager_3);
-            SNK_CHECK(47);
-            snakehead::with_(snk_fn_, 47, manager_3, [&](Manager*) {
-                SNK_FRAME(void);
-                // L48: raise ValueError("y")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("y"))),
-                          48);
-            });
+            {
+                auto&& snk_held_3 = snakehead::init(snakehead::make<Manager>(), "keep");
+                snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+                snakehead::with_(snk_fn_, 47, snk_held_3, [&](Manager*) {
+                    SNK_FRAME(void);
+                    // L48: raise ValueError("y")
+                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("y"))),
+                              48);
+                });
+            }
             SNK_PASS
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -302,9 +277,9 @@ void main()
         }));
     SNK_PASS
     {
-        auto&& snk_held_1 = snakehead::make<Quiet>();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 51, snk_held_1, [&](Quiet*) {
+        auto&& snk_held_4 = snakehead::make<Quiet>();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_4);
+        snakehead::with_(snk_fn_, 51, snk_held_4, [&](Quiet*) {
             snakehead::print(1);
             snakehead::shadow::safe_point();
         });

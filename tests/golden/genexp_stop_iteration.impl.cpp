@@ -516,9 +516,6 @@ snakehead::str runs(snakehead::Int k)
 // L55: def big(x: int) -> bool:
 SNK_SMALL bool big(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"big", "genexp_stop_iteration.py", 55};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 3;
 }
 
@@ -537,10 +534,7 @@ snakehead::Int none_raised(snakehead::list<snakehead::Int> xs)
     for (snakehead::Int snk_h_v_x_61_11 : xs) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_61_11);
         SNK_SAFEPOINT(61);
-        // L61: next((x for x in xs if big(x)), 0)
-        bool big_1 = ::snk::genexp_stop_iteration::big(snk_h_v_x_61_11);
-        SNK_CHECK(61);
-        if (big_1) {
+        if (::snk::genexp_stop_iteration::big(snk_h_v_x_61_11)) {
             snakehead::shadow::safe_point();
             snk_h_comp_61_11.append(snk_h_v_x_61_11);
             break;

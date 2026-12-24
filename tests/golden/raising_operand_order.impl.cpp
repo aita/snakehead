@@ -20,9 +20,6 @@ namespace snk::raising_operand_order {
 // L6: def tick(s: str) -> int:
 SNK_SMALL snakehead::Int tick(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"tick", "raising_operand_order.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::raising_operand_order::LOG.append(s);
     return snakehead::len(::snk::raising_operand_order::LOG);
 }
@@ -39,10 +36,7 @@ SNK_SMALL snakehead::str show(double a, double b, double c)
 // L15: def strs(a: str, b: str) -> str:
 SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b)
 {
-    static constexpr snakehead::Function fn_{"strs", "raising_operand_order.py", 15};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
@@ -89,7 +83,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(item_1, value_1), 20);
         snakehead::Int tick_1 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<7>(snk_roots_, tick_1);
-        SNK_CHECK(20);
         snakehead::shadow::safe_point();
         double value_2{};
         SNK_REQUIRE(snakehead::to_float(tick_1, value_2), 20);
@@ -101,7 +94,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L21: return show(tick("a"), xs[n % 100], tick("b"))
         snakehead::Int tick_2 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<8>(snk_roots_, tick_2);
-        SNK_CHECK(21);
         snakehead::shadow::safe_point();
         double value_3{};
         SNK_REQUIRE(snakehead::to_float(tick_2, value_3), 21);
@@ -110,7 +102,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double value_4{};
         SNK_REQUIRE(snakehead::to_float(item_2, value_4), 21);
         snakehead::Int tick_3 = ::snk::raising_operand_order::tick("b");
-        SNK_CHECK(21);
         double value_5{};
         SNK_REQUIRE(snakehead::to_float(tick_3, value_5), 21);
         snakehead::str show_2 = ::snk::raising_operand_order::show(value_3, value_4, value_5);
@@ -123,7 +114,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(n, value_6), 22);
         snakehead::Int tick_4 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<9>(snk_roots_, tick_4);
-        SNK_CHECK(22);
         snakehead::shadow::safe_point();
         double value_7{};
         SNK_REQUIRE(snakehead::to_float(tick_4, value_7), 22);
@@ -135,14 +125,12 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L23: return show(tick("a"), n / 2, tick("b"))
         snakehead::Int tick_5 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<10>(snk_roots_, tick_5);
-        SNK_CHECK(23);
         snakehead::shadow::safe_point();
         double value_8{};
         SNK_REQUIRE(snakehead::to_float(tick_5, value_8), 23);
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 23);
         snakehead::Int tick_6 = ::snk::raising_operand_order::tick("b");
-        SNK_CHECK(23);
         double value_9{};
         SNK_REQUIRE(snakehead::to_float(tick_6, value_9), 23);
         snakehead::str show_4 = ::snk::raising_operand_order::show(value_8, truediv_1, value_9);
@@ -155,7 +143,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(n, value_10), 24);
         snakehead::Int tick_7 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<11>(snk_roots_, tick_7);
-        SNK_CHECK(24);
         snakehead::shadow::safe_point();
         double value_11{};
         SNK_REQUIRE(snakehead::to_float(tick_7, value_11), 24);
@@ -165,7 +152,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L25: return str(tick("a") + 1 // z + tick("b"))
         snakehead::Int tick_8 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<12>(snk_roots_, tick_8);
-        SNK_CHECK(25);
         snakehead::shadow::safe_point();
         snakehead::Int floordiv_1{};
         SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), z, floordiv_1), 25);
@@ -173,7 +159,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<13>(snk_roots_, tmp_1);
         snakehead::Int tick_9 = ::snk::raising_operand_order::tick("b");
         snakehead::shadow::root<14>(snk_roots_, tick_9);
-        SNK_CHECK(25);
         snakehead::str tmp_2 = snakehead::to_str(snakehead::own::add<1>(tmp_1, tick_9));
         snakehead::shadow::root<15>(snk_roots_, tmp_2);
         SNK_CHECK(25);
@@ -188,7 +173,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(mod_1, value_12), 26);
         snakehead::Int tick_10 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<16>(snk_roots_, tick_10);
-        SNK_CHECK(26);
         snakehead::shadow::safe_point();
         double value_13{};
         SNK_REQUIRE(snakehead::to_float(tick_10, value_13), 26);
@@ -203,7 +187,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<17>(snk_roots_, item_3);
         snakehead::Int tick_11 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<18>(snk_roots_, tick_11);
-        SNK_CHECK(27);
         snakehead::shadow::safe_point();
         snakehead::str tmp_3 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{item_3,
                                                                                         tick_11}));
@@ -216,14 +199,12 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L28: return str((tick("a"), d["zz"], tick("b")))
         snakehead::Int tick_12 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<20>(snk_roots_, tick_12);
-        SNK_CHECK(28);
         snakehead::shadow::safe_point();
         snakehead::Int item_4{};
         SNK_REQUIRE(d.item("zz", item_4), 28);
         snakehead::shadow::root<21>(snk_roots_, item_4);
         snakehead::Int tick_13 = ::snk::raising_operand_order::tick("b");
         snakehead::shadow::root<22>(snk_roots_, tick_13);
-        SNK_CHECK(28);
         snakehead::str tmp_4 = snakehead::str(snakehead::repr_text(std::tuple<snakehead::Int,
                                                                    snakehead::Int,
                                                                    snakehead::Int>{tick_12, item_4, tick_13}));
@@ -239,24 +220,18 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<24>(snk_roots_, item_5);
         snakehead::Int tick_14 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<25>(snk_roots_, tick_14);
-        SNK_CHECK(29);
         snakehead::shadow::safe_point();
         snakehead::str tmp_5 = snakehead::to_str(tick_14);
         snakehead::shadow::root<26>(snk_roots_, tmp_5);
         snakehead::shadow::root<25>(snk_roots_, tick_14);
         SNK_CHECK(29);
         snakehead::shadow::safe_point();
-        snakehead::str strs_1 = ::snk::raising_operand_order::strs(item_5, tmp_5);
-        snakehead::shadow::unroot<24>(snk_roots_);
-        snakehead::shadow::unroot<26>(snk_roots_);
-        SNK_CHECK(29);
-        return strs_1;
+        return ::snk::raising_operand_order::strs(item_5, tmp_5);
     }
     if (k == 10) {
         // L30: return strs(str(tick("a")), s[n % 100])
         snakehead::Int tick_15 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<27>(snk_roots_, tick_15);
-        SNK_CHECK(30);
         snakehead::shadow::safe_point();
         snakehead::str tmp_6 = snakehead::to_str(tick_15);
         snakehead::shadow::root<28>(snk_roots_, tmp_6);
@@ -265,23 +240,18 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::safe_point();
         snakehead::str item_6{};
         SNK_REQUIRE(s.item(n % 100, item_6), 30);
-        snakehead::str strs_2 = ::snk::raising_operand_order::strs(tmp_6, item_6);
-        snakehead::shadow::unroot<28>(snk_roots_);
-        SNK_CHECK(30);
-        return strs_2;
+        return ::snk::raising_operand_order::strs(tmp_6, item_6);
     }
     if (k == 11) {
         // L31: return str({tick("a"): xs[90], tick("b"): 1})
         snakehead::Int tick_16 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<29>(snk_roots_, tick_16);
-        SNK_CHECK(31);
         snakehead::shadow::safe_point();
         snakehead::Int item_7{};
         SNK_REQUIRE(xs.item(90, item_7), 31);
         snakehead::shadow::root<30>(snk_roots_, item_7);
         snakehead::Int tick_17 = ::snk::raising_operand_order::tick("b");
         snakehead::shadow::root<31>(snk_roots_, tick_17);
-        SNK_CHECK(31);
         snakehead::str tmp_7 = snakehead::str(repr_text(snakehead::dict<snakehead::Int,
                                                         snakehead::Int>{{tick_16, item_7}, {tick_17, 1}}));
         snakehead::shadow::root<32>(snk_roots_, tmp_7);
@@ -296,7 +266,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(32);
         snakehead::shadow::safe_point();
         snakehead::Int tick_18 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(32);
         double value_14{};
         SNK_REQUIRE(snakehead::to_float(tick_18, value_14), 32);
         snakehead::str show_6 = ::snk::raising_operand_order::show(tmp_8, value_14, 1.0);
@@ -313,7 +282,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double value_15{};
         SNK_REQUIRE(snakehead::to_float(tmp_9, value_15), 33);
         snakehead::Int tick_19 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(33);
         double value_16{};
         SNK_REQUIRE(snakehead::to_float(tick_19, value_16), 33);
         snakehead::str show_7 = ::snk::raising_operand_order::show(value_15, value_16, 1.0);
@@ -328,16 +296,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(34);
         snakehead::shadow::safe_point();
         snakehead::Int tick_20 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(34);
         snakehead::str tmp_11 = snakehead::to_str(tick_20);
         snakehead::shadow::root<35>(snk_roots_, tmp_11);
         SNK_CHECK(34);
         snakehead::shadow::safe_point();
-        snakehead::str strs_3 = ::snk::raising_operand_order::strs(tmp_10, tmp_11);
-        snakehead::shadow::unroot<34>(snk_roots_);
-        snakehead::shadow::unroot<35>(snk_roots_);
-        SNK_CHECK(34);
-        return strs_3;
+        return ::snk::raising_operand_order::strs(tmp_10, tmp_11);
     }
     if (k == 15) {
         // L35: return show(1 << (z - 1), tick("a"), 1)
@@ -347,7 +310,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(lshift_1, value_17), 35);
         snakehead::Int tick_21 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<36>(snk_roots_, tick_21);
-        SNK_CHECK(35);
         snakehead::shadow::safe_point();
         double value_18{};
         SNK_REQUIRE(snakehead::to_float(tick_21, value_18), 35);
@@ -363,7 +325,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(item_8, value_19), 36);
         snakehead::Int tick_22 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<37>(snk_roots_, tick_22);
-        SNK_CHECK(36);
         snakehead::shadow::safe_point();
         double value_20{};
         SNK_REQUIRE(snakehead::to_float(tick_22, value_20), 36);
@@ -380,7 +341,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double value_21{};
         SNK_REQUIRE(snakehead::to_float(tmp_12, value_21), 37);
         snakehead::Int tick_23 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(37);
         double value_22{};
         SNK_REQUIRE(snakehead::to_float(tick_23, value_22), 37);
         snakehead::str show_10 = ::snk::raising_operand_order::show(value_21, value_22, 1.0);
@@ -415,7 +375,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(snk_h_min_of_comp_38_32, value_23), 38);
         snakehead::Int tick_24 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<40>(snk_roots_, tick_24);
-        SNK_CHECK(38);
         snakehead::shadow::safe_point();
         double value_24{};
         SNK_REQUIRE(snakehead::to_float(tick_24, value_24), 38);
@@ -432,7 +391,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double value_25{};
         SNK_REQUIRE(snakehead::to_float(tmp_13, value_25), 39);
         snakehead::Int tick_25 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(39);
         double value_26{};
         SNK_REQUIRE(snakehead::to_float(tick_25, value_26), 39);
         snakehead::str show_12 = ::snk::raising_operand_order::show(value_25, value_26, 1.0);
@@ -446,16 +404,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(40);
         snakehead::shadow::safe_point();
         snakehead::Int tick_26 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(40);
         snakehead::str tmp_14 = snakehead::to_str(tick_26);
         snakehead::shadow::root<43>(snk_roots_, tmp_14);
         SNK_CHECK(40);
         snakehead::shadow::safe_point();
-        snakehead::str strs_4 = ::snk::raising_operand_order::strs(value_27, tmp_14);
-        snakehead::shadow::unroot<43>(snk_roots_);
-        snakehead::shadow::unroot<42>(snk_roots_);
-        SNK_CHECK(40);
-        return strs_4;
+        return ::snk::raising_operand_order::strs(value_27, tmp_14);
     }
     if (k == 21) {
         // L41: return show(2.0 ** 5000, tick("a"), 1)
@@ -463,7 +416,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::fpow(2.0, 5000.0, fpow_1), 41);
         snakehead::shadow::safe_point();
         snakehead::Int tick_27 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(41);
         double value_28{};
         SNK_REQUIRE(snakehead::to_float(tick_27, value_28), 41);
         snakehead::str show_13 = ::snk::raising_operand_order::show(fpow_1, value_28, 1.0);
@@ -478,7 +430,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::div(1.5, value_29, div_1), 42);
         snakehead::Int tick_28 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<44>(snk_roots_, tick_28);
-        SNK_CHECK(42);
         snakehead::shadow::safe_point();
         double value_30{};
         SNK_REQUIRE(snakehead::to_float(tick_28, value_30), 42);
@@ -495,7 +446,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(43);
         snakehead::shadow::safe_point();
         snakehead::Int tick_29 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(43);
         snakehead::str value_31 = snakehead::format(tmp_15, " ", tick_29);
         snakehead::shadow::root<46>(snk_roots_, value_31);
         snakehead::shadow::root<45>(snk_roots_, tmp_15);
@@ -507,7 +457,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L44: return f"{tick('a')} {n / 3} {tick('b')}"
         snakehead::Int tick_30 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<47>(snk_roots_, tick_30);
-        SNK_CHECK(44);
         snakehead::shadow::safe_point();
         snakehead::Int tmp_16 = snakehead::int_text(tick_30);
         snakehead::shadow::root<48>(snk_roots_, tmp_16);
@@ -517,7 +466,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double truediv_2{};
         SNK_REQUIRE(snakehead::truediv(n, 3, truediv_2), 44);
         snakehead::Int tick_31 = ::snk::raising_operand_order::tick("b");
-        SNK_CHECK(44);
         snakehead::str value_32 = snakehead::format(tmp_16, " ", truediv_2, " ", tick_31);
         snakehead::shadow::root<49>(snk_roots_, value_32);
         snakehead::shadow::root<48>(snk_roots_, tmp_16);
@@ -532,7 +480,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<50>(snk_roots_, item_10);
         snakehead::Int tick_32 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<51>(snk_roots_, tick_32);
-        SNK_CHECK(45);
         snakehead::shadow::safe_point();
         return snakehead::to_str(item_10 < tick_32);
     }
@@ -540,7 +487,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         // L46: return str(tick("a") < xs[90] < tick("b"))
         snakehead::Int tick_33 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<52>(snk_roots_, tick_33);
-        SNK_CHECK(46);
         snakehead::shadow::safe_point();
         snakehead::Int tmp_17 = tick_33;
         bool chain_1 = false;
@@ -551,7 +497,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         chain_1 = tmp_17 < tmp_18;
         if (chain_1) {
             snakehead::Int tick_34 = ::snk::raising_operand_order::tick("b");
-            SNK_CHECK(46);
             chain_1 = tmp_18 < tick_34;
         }
         return snakehead::to_str(chain_1);
@@ -563,7 +508,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<54>(snk_roots_, item_12);
         snakehead::Int tick_35 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<55>(snk_roots_, tick_35);
-        SNK_CHECK(47);
         snakehead::shadow::safe_point();
         snakehead::str tmp_19 = snakehead::to_str(snakehead::max_of<snakehead::Int>(item_12,
                                                                                     tick_35));
@@ -585,16 +529,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::unroot<57>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::Int tick_36 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(48);
         snakehead::str tmp_21 = snakehead::to_str(tick_36);
         snakehead::shadow::root<59>(snk_roots_, tmp_21);
         SNK_CHECK(48);
         snakehead::shadow::safe_point();
-        snakehead::str strs_5 = ::snk::raising_operand_order::strs(a, tmp_21);
-        snakehead::shadow::unroot<58>(snk_roots_);
-        snakehead::shadow::unroot<59>(snk_roots_);
-        SNK_CHECK(48);
-        return strs_5;
+        return ::snk::raising_operand_order::strs(a, tmp_21);
     }
     if (k == 29) {
         // L49: return strs(b"\xff".decode(), str(tick("a")))
@@ -603,16 +542,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(49);
         snakehead::shadow::safe_point();
         snakehead::Int tick_37 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(49);
         snakehead::str tmp_23 = snakehead::to_str(tick_37);
         snakehead::shadow::root<61>(snk_roots_, tmp_23);
         SNK_CHECK(49);
         snakehead::shadow::safe_point();
-        snakehead::str strs_6 = ::snk::raising_operand_order::strs(tmp_22, tmp_23);
-        snakehead::shadow::unroot<60>(snk_roots_);
-        snakehead::shadow::unroot<61>(snk_roots_);
-        SNK_CHECK(49);
-        return strs_6;
+        return ::snk::raising_operand_order::strs(tmp_22, tmp_23);
     }
     if (k == 30) {
         // L50: return strs(s.split("")[0], str(tick("a")))
@@ -624,22 +558,16 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<63>(snk_roots_, a_1);
         snakehead::shadow::unroot<62>(snk_roots_);
         snakehead::Int tick_38 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(50);
         snakehead::str tmp_25 = snakehead::to_str(tick_38);
         snakehead::shadow::root<64>(snk_roots_, tmp_25);
         SNK_CHECK(50);
         snakehead::shadow::safe_point();
-        snakehead::str strs_7 = ::snk::raising_operand_order::strs(a_1, tmp_25);
-        snakehead::shadow::unroot<63>(snk_roots_);
-        snakehead::shadow::unroot<64>(snk_roots_);
-        SNK_CHECK(50);
-        return strs_7;
+        return ::snk::raising_operand_order::strs(a_1, tmp_25);
     }
     if (k == 31) {
         // L51: return str(xs[tick("a"):z:z]) + str(tick("b"))
         snakehead::Int tick_39 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<65>(snk_roots_, tick_39);
-        SNK_CHECK(51);
         snakehead::shadow::safe_point();
         snakehead::list<snakehead::Int> tmp_26 = xs.slice(tick_39, z, z);
         snakehead::shadow::root<66>(snk_roots_, tmp_26);
@@ -654,7 +582,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         snakehead::Int tick_40 = ::snk::raising_operand_order::tick("b");
-        SNK_CHECK(51);
         snakehead::str value_33 = snakehead::format(tmp_27, tick_40);
         snakehead::shadow::root<68>(snk_roots_, value_33);
         snakehead::shadow::root<67>(snk_roots_, tmp_27);
@@ -675,7 +602,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double value_35{};
         SNK_REQUIRE(snakehead::to_float(tmp_28, value_35), 52);
         snakehead::Int tick_41 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(52);
         double value_36{};
         SNK_REQUIRE(snakehead::to_float(tick_41, value_36), 52);
         snakehead::str show_15 = ::snk::raising_operand_order::show(value_35, value_36, 1.0);
@@ -688,7 +614,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::to_float(n, value_37), 53);
         snakehead::Int tick_42 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<70>(snk_roots_, tick_42);
-        SNK_CHECK(53);
         snakehead::shadow::safe_point();
         double value_38{};
         SNK_REQUIRE(snakehead::to_float(tick_42, value_38), 53);
@@ -703,7 +628,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::safe_point();
         snakehead::Int tick_43 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<72>(snk_roots_, tick_43);
-        SNK_CHECK(54);
         snakehead::str tmp_30 = snakehead::to_str(tmp_29 + tick_43);
         snakehead::shadow::root<73>(snk_roots_, tmp_30);
         SNK_CHECK(54);
@@ -718,7 +642,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         double tmp_31 = snakehead::list_fsum(snk_u, value_39 * 1.0);
         snakehead::shadow::safe_point();
         snakehead::Int tick_44 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(55);
         double value_40{};
         SNK_REQUIRE(snakehead::to_float(tick_44, value_40), 55);
         return snakehead::to_str(tmp_31 + value_40);
@@ -729,7 +652,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_REQUIRE(snakehead::truediv(n, 2, truediv_3), 56);
         snakehead::Int tick_45 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<74>(snk_roots_, tick_45);
-        SNK_CHECK(56);
         snakehead::shadow::safe_point();
         double value_41{};
         SNK_REQUIRE(snakehead::to_float(tick_45, value_41), 56);
@@ -749,7 +671,6 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::safe_point();
         snakehead::Int tick_46 = ::snk::raising_operand_order::tick("a");
         snakehead::shadow::root<77>(snk_roots_, tick_46);
-        SNK_CHECK(57);
         snakehead::str tmp_34 = snakehead::to_str(tmp_33 + tick_46);
         snakehead::shadow::root<78>(snk_roots_, tmp_34);
         SNK_CHECK(57);
@@ -771,16 +692,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::unroot<79>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::Int tick_47 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(58);
         snakehead::str tmp_36 = snakehead::to_str(tick_47);
         snakehead::shadow::root<81>(snk_roots_, tmp_36);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
-        snakehead::str strs_8 = ::snk::raising_operand_order::strs(a_2, tmp_36);
-        snakehead::shadow::unroot<80>(snk_roots_);
-        snakehead::shadow::unroot<81>(snk_roots_);
-        SNK_CHECK(58);
-        return strs_8;
+        return ::snk::raising_operand_order::strs(a_2, tmp_36);
     }
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -792,14 +708,11 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         SNK_CHECK(59);
         snakehead::shadow::safe_point();
         snakehead::Int tick_48 = ::snk::raising_operand_order::tick("a");
-        SNK_CHECK(59);
         snakehead::str tmp_38 = snakehead::to_str(tick_48);
         snakehead::shadow::root<83>(snk_roots_, tmp_38);
         SNK_CHECK(59);
         snakehead::shadow::safe_point();
-        snakehead::str strs_9 = ::snk::raising_operand_order::strs(tmp_37, tmp_38);
-        SNK_CHECK(59);
-        return strs_9;
+        return ::snk::raising_operand_order::strs(tmp_37, tmp_38);
     }
     return "?";
 }

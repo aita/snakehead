@@ -81,9 +81,6 @@ SNK_SMALL snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, do
 SNK_SMALL snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead::str s,
                                snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"noted", "assign_targets.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     calls.append(s);
     return v;
 }
@@ -371,7 +368,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_chained66_4 = ::snk::assign_targets::noted(calls, "once",
                                                                     snakehead::len(xs));
-    SNK_CHECK(66);
     snakehead::Int m = snk_h_chained66_4;
     snakehead::Int k = snk_h_chained66_4;
     snakehead::print(m, k, calls);
@@ -379,7 +375,6 @@ void main()
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_chained68_4 = ::snk::assign_targets::noted(calls, "again", 7);
-    SNK_CHECK(68);
     b->hits = snakehead::stored<snakehead::Int>(b, snk_h_chained68_4);
     SNK_REQUIRE(xs.put(1, snk_h_chained68_4), 68);
     snakehead::print(b->hits, xs, calls);

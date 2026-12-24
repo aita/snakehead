@@ -13,62 +13,57 @@ file class_level_final.cppm class_level_final.py
 110 65 class Square(Shape):
 file class_level_final.impl.cpp class_level_final.py
 46 38 def twice(self) -> int:
-51 39 return self.x * 2
-f 47 52 38 twice
-55 37 class Mid(A):
-81 44 def copy(self) -> Self:
-87 45 return type(self)(self.x + 1)
-f 82 90 44 copy
-93 48 def low(cls) -> Self:
-99 49 return cls(9)
-f 94 102 48 low
-105 43 class Low(Mid):
-135 54 def unit(cls) -> Self:
-142 55 return cls()
-f 136 147 54 unit
-150 57 def another(self) -> Self:
-157 58 return type(self)()
-f 151 162 57 another
-165 61 def sides(self) -> int: ...
-f 166 172 61 sides
-175 54 def unit(cls) -> Self:
-200 66 def sides(self) -> int:
-205 67 return 4
-f 201 206 66 sides
-209 65 class Square(Shape):
-230 10 def __init__(self, x: int) -> None:
-235 11 self.x = x
-f 231 236 10 __init__
-239 14 def make(cls, x: int) -> "A":
-246 15 return cls(x)
-f 240 251 14 make
-254 18 def own(cls, x: int) -> Self:
-261 19 return cls(x)
-f 255 266 18 own
-269 22 def count(cls) -> int:
-275 23 return len(cls.names)
-f 270 278 22 count
-281 25 def copy(self) -> Self:
-288 26 return type(self)(self.x)
-f 282 293 25 copy
-296 14 def make(cls, x: int) -> "A":
-308 7 class A:
-f 309 314 7 $get0_names
-317 33 class Last(A):
-f 330 335 33 $get0_names
-338 3 from abc import ABC, abstractmethod
-351 8 names = ["a"]
-353 29 print(type(A.make(1)).__name__, A.count())
-371 34 names = ["l", "m"]
-374 70 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
-409 71 print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
-444 72 print(Square.unit().sides())
-460 73 shape: Shape = Square()
-462 74 print(shape.another().sides())
-470 75 kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
-482 76 for a in kept:
-492 77 c = a.copy()
-501 78 print(type(c).__name__, c.x)
-513 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
-f 339 541 1 <module>
-544 3 from abc import ABC, abstractmethod
+48 39 return self.x * 2
+52 37 class Mid(A):
+73 44 def copy(self) -> Self:
+78 45 return type(self)(self.x + 1)
+f 74 79 44 copy
+82 48 def low(cls) -> Self:
+87 49 return cls(9)
+f 83 88 48 low
+91 43 class Low(Mid):
+112 54 def unit(cls) -> Self:
+119 55 return cls()
+f 113 124 54 unit
+127 57 def another(self) -> Self:
+134 58 return type(self)()
+f 128 139 57 another
+142 61 def sides(self) -> int: ...
+f 143 149 61 sides
+152 54 def unit(cls) -> Self:
+177 66 def sides(self) -> int:
+179 67 return 4
+183 65 class Square(Shape):
+202 10 def __init__(self, x: int) -> None:
+204 11 self.x = x
+208 14 def make(cls, x: int) -> "A":
+215 15 return cls(x)
+f 209 220 14 make
+223 18 def own(cls, x: int) -> Self:
+230 19 return cls(x)
+f 224 235 18 own
+238 22 def count(cls) -> int:
+244 23 return len(cls.names)
+f 239 246 22 count
+249 25 def copy(self) -> Self:
+256 26 return type(self)(self.x)
+f 250 261 25 copy
+264 14 def make(cls, x: int) -> "A":
+272 7 class A:
+278 33 class Last(A):
+292 3 from abc import ABC, abstractmethod
+305 8 names = ["a"]
+307 29 print(type(A.make(1)).__name__, A.count())
+325 34 names = ["l", "m"]
+328 70 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
+363 71 print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
+397 72 print(Square.unit().sides())
+411 73 shape: Shape = Square()
+413 74 print(shape.another().sides())
+420 75 kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
+424 76 for a in kept:
+434 77 c = a.copy()
+443 78 print(type(c).__name__, c.x)
+455 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
+f 293 478 1 <module>
+481 3 from abc import ABC, abstractmethod

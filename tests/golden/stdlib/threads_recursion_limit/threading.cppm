@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition and Event, on real threads.
+// threading (SPEC.md 5.3): Thread, Lock, RLock, Condition, Event and Barrier, on real threads.
 //
 // A program that imports this module runs its threads in parallel: there is no GIL. Each operation of
 // a list, dict, set or bytearray, and each read or store of a field, is atomic, as in CPython (T7);
@@ -13,10 +13,10 @@
 // Thread(target=f, args=(a, b)) is a call the compiler knows (Syntax.Threads): the arguments are
 // bound to f by _call0 to _call6 below, which is what gives them their types. args= is a tuple
 // written at the call; every argument of Thread is passed by keyword. Not yet: group=, daemon=, kwargs=, current_thread(), enumerate(), local, Semaphore,
-// Barrier, Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
+// Timer, excepthook and the trace functions; Lock is a class (CPython's is a type of
 // _thread's). Not on WebAssembly.
 //
-// Thread's checks and messages, RLock, Condition and Event, with their docstrings, are adapted from
+// Thread's checks and messages, RLock, Condition, Event and Barrier, with their docstrings, are adapted from
 // CPython 3.14's Lib/threading.py; Lock's messages from Modules/_threadmodule.c. Copyright (c) 2001
 // Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest
 // of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
@@ -77,7 +77,7 @@ struct Lock : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L414: class Thread:
+// L577: class Thread:
 // A class that represents a thread of control.
 //
 // This class can be safely subclassed in a limited fashion. There are two ways
@@ -92,7 +92,7 @@ struct Thread : snakehead::Object {
     snakehead::Int _started{};
     snakehead::Int _done{};
 
-    // L422: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
+    // L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
     // target is the callable object to be invoked by the run()
     // method. Defaults to None, meaning nothing is called.
     //
@@ -102,14 +102,14 @@ struct Thread : snakehead::Object {
                          std::monostate> name = std::variant<snakehead::str,
                          std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
 
-    // L437: def start(self) -> None:
+    // L600: def start(self) -> None:
     // Start the thread's activity.
     //
     // It must be called at most once per thread object. It arranges for the
     // object's run() method to be invoked in a separate thread of control.
     SNK_SMALL void start();
 
-    // L445: def run(self) -> None:
+    // L608: def run(self) -> None:
     // Method representing the thread's activity.
     //
     // You may override this method in a subclass. The standard run() method
@@ -117,7 +117,7 @@ struct Thread : snakehead::Object {
     // target argument.
     void run();
 
-    // L456: def join(self, timeout: float | None = None) -> None:
+    // L619: def join(self, timeout: float | None = None) -> None:
     // Wait until the thread terminates.
     //
     // This blocks the calling thread until the thread whose join() method is
@@ -126,11 +126,11 @@ struct Thread : snakehead::Object {
     void join(std::variant<double, std::monostate> timeout = std::variant<double,
               std::monostate>{std::in_place_index<1>});
 
-    // L474: def ident(self) -> int | None:
+    // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
     SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
 
-    // L479: def is_alive(self) -> bool:
+    // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
@@ -177,14 +177,14 @@ void _check_range(double timeout);
 // L84: def _check_timeout(blocking: bool, timeout: float) -> None:
 void _check_timeout(bool blocking, double timeout);
 
-// L404: def _newname(target: str) -> str:
+// L567: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target);
 
 }  // namespace snk::threading
 
 export namespace snk::threading {
 
-// L495: def run() -> None:
+// L658: def run() -> None:
 template <class A>
 struct run_closure_0 {
     snakehead::fn<void(A)> function;
@@ -198,7 +198,7 @@ template <class A> void run_closure_0<A>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a);
-    SNK_CHECK(496);
+    SNK_CHECK(659);
 }
 
 template <class A> void run_closure_0<A>::trace_fields(snakehead::Tracer& t) const
@@ -207,14 +207,14 @@ template <class A> void run_closure_0<A>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->a);
 }
 
-// L494: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+// L657: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 template <class A> snakehead::fn<void()> _call1(snakehead::fn<void(A)> function, A a)
 {
     snakehead::fn<void()> run = run_closure_0<A>{function, a};
     return run;
 }
 
-// L501: def run() -> None:
+// L664: def run() -> None:
 template <class A, class B>
 struct run_closure_1 {
     snakehead::fn<void(A, B)> function;
@@ -229,7 +229,7 @@ template <class A, class B> void run_closure_1<A, B>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a, b);
-    SNK_CHECK(502);
+    SNK_CHECK(665);
 }
 
 template <class A, class B> void run_closure_1<A, B>::trace_fields(snakehead::Tracer& t) const
@@ -239,7 +239,7 @@ template <class A, class B> void run_closure_1<A, B>::trace_fields(snakehead::Tr
     snakehead::trace(t, this->b);
 }
 
-// L500: def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+// L663: def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
 template <class A, class B> snakehead::fn<void()> _call2(snakehead::fn<void(A, B)> function, A a,
                                                          B b)
 {

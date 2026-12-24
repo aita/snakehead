@@ -24,7 +24,7 @@ void P::init_(snakehead::Int x)
 // (the __repr__ @dataclass generates)
 snakehead::str P::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -116,18 +116,12 @@ snakehead::str Told::repr_() const
 // L21: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Told::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 21};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "Told";
 }
 
 // L24: def __str__(self) -> str:
 SNK_SMALL snakehead::str Told::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dataclass_written_repr.py", 24};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "told";
 }
 

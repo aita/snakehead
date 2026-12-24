@@ -11,69 +11,68 @@ g 27
 g 55
 g 80
 101 23 def __init__(self, k: int, o: "Own | None" = None) -> None:
-106 24 self.k = k
-107 25 self.o = o
-f 102 108 23 __init__
-111 27 def __eq__(self, other: object) -> bool:
-116 28 print("eq", self.k)
-118 29 return isinstance(other, Own) and other.k == self.k
-f 112 119 27 __eq__
-135 33 def __eq__(self, other: object) -> bool:
-140 34 print("sub", self.k)
-143 35 return super().__eq__(other)
-f 136 146 33 __eq__
-162 39 def __init__(self) -> None:
-167 40 self.head: Node | None = None
-170 41 self.p = P(1)
-172 42 self.q: P = Q(1)
-174 43 self.qq = Q(1, 2)
-176 44 self.op: P | None = P(1)
-178 45 self.items = [Node(1), Node(2)]
-182 46 self.own: Own | None = Sub(1)
-186 47 self.sub = Sub(1)
-f 163 189 39 __init__
-192 49 def has(self, n: Node) -> str:
-200 50 return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
-f 193 233 49 has
-255 53 def go(l: L, b: P, ob: P | None) -> None:
-261 54 print(
-262 55 l.p == b,
-263 56 l.p == l.p,
-264 57 b == l.p,
-265 58 l.p != ob,
-266 59 ob == l.p,
-267 60 l.op == b,
-268 61 b == l.op,
-269 62 l.op == ob,
-270 63 l.op == l.p,
-271 64 l.p == l.op,
-272 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
-274 67 o = Own(1)
-277 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
-f 256 292 53 go
-295 71 l = L()
-316 72 n = Node(1, Node(2, Node(1)))
-321 73 print(l.has(n))
-326 74 l.head = Node(1, Node(2, Node(1)))
-330 75 print(l.has(n), l.has(Node(1)))
-345 76 nn = n.next
-346 77 assert nn is not None
-352 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-368 79 go(l, P(1), None)
-372 80 go(l, Q(1), P(1))
-376 81 t = (n, l.p)
-384 82 print(
-385 83 t == (l.head, l.p),
-387 82 print(
-388 83 t == (l.head, l.p),
-389 82 print(
-392 84 (l.p, 1) == (P(1), 1),
-395 82 print(
-396 85 [l.p] == [P(1)],
-398 82 print(
-399 86 {"a": l.head} == {"a": n},
-402 82 print(
-403 86 {"a": l.head} == {"a": n},
-404 82 print(
-f 296 413 1 <module>
-416 71 l = L()
+103 24 self.k = k
+104 25 self.o = o
+108 27 def __eq__(self, other: object) -> bool:
+113 28 print("eq", self.k)
+115 29 return isinstance(other, Own) and other.k == self.k
+f 109 116 27 __eq__
+132 33 def __eq__(self, other: object) -> bool:
+137 34 print("sub", self.k)
+140 35 return super().__eq__(other)
+f 133 143 33 __eq__
+159 39 def __init__(self) -> None:
+164 40 self.head: Node | None = None
+167 41 self.p = P(1)
+169 42 self.q: P = Q(1)
+171 43 self.qq = Q(1, 2)
+173 44 self.op: P | None = P(1)
+175 45 self.items = [Node(1), Node(2)]
+178 46 self.own: Own | None = Sub(1)
+179 47 self.sub = Sub(1)
+f 160 180 39 __init__
+183 49 def has(self, n: Node) -> str:
+191 50 return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
+f 184 224 49 has
+246 53 def go(l: L, b: P, ob: P | None) -> None:
+252 54 print(
+253 55 l.p == b,
+254 56 l.p == l.p,
+255 57 b == l.p,
+256 58 l.p != ob,
+257 59 ob == l.p,
+258 60 l.op == b,
+259 61 b == l.op,
+260 62 l.op == ob,
+261 63 l.op == l.p,
+262 64 l.p == l.op,
+263 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
+265 67 o = Own(1)
+267 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
+f 247 282 53 go
+285 71 l = L()
+306 72 n = Node(1, Node(2, Node(1)))
+311 73 print(l.has(n))
+316 74 l.head = Node(1, Node(2, Node(1)))
+320 75 print(l.has(n), l.has(Node(1)))
+335 76 nn = n.next
+336 77 assert nn is not None
+342 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
+358 79 go(l, P(1), None)
+362 80 go(l, Q(1), P(1))
+366 81 t = (n, l.p)
+374 82 print(
+375 83 t == (l.head, l.p),
+377 82 print(
+378 83 t == (l.head, l.p),
+379 82 print(
+382 84 (l.p, 1) == (P(1), 1),
+385 82 print(
+386 85 [l.p] == [P(1)],
+388 82 print(
+389 86 {"a": l.head} == {"a": n},
+392 82 print(
+393 86 {"a": l.head} == {"a": n},
+394 82 print(
+f 286 403 1 <module>
+406 71 l = L()

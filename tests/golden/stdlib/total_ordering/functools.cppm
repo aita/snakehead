@@ -70,7 +70,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     }
     snakehead::Iterator<T>* it = iterable;
     snakehead::shadow::root<5>(snk_roots_, it);
-    T value{};
+    T value = snakehead::unset<T>();
     snakehead::shadow::root<6>(snk_roots_, value);
     // L50: if len(args) == 1:
     //          value = args[0]
@@ -103,7 +103,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    T element{};
+    T element = snakehead::unset<T>();
     snakehead::shadow::root<10>(snk_roots_, element);
     // L57: for element in it:
     //          value = function(value, element)
@@ -132,7 +132,7 @@ namespace snk::functools {
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x{};
+    T x = snakehead::unset<T>();
     // L63: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;

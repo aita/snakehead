@@ -39,36 +39,24 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // L4: class A:
 snakehead::list<snakehead::Int> A::snk_h_get0_c()
 {
-    static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 4};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_AZd_c;
 }
 
 // L4: class A:
 bool A::snk_h_get0_t()
 {
-    static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 4};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return A::t;
 }
 
 // L18: class B(A):
 snakehead::list<snakehead::Int> B::snk_h_get0_c()
 {
-    static constexpr snakehead::Function fn_{"$get0_c", "class_constants_body.py", 18};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     return ::snk::class_constants_body::snk_h_class_BZd_c;
 }
 
 // L18: class B(A):
 bool B::snk_h_get0_t()
 {
-    static constexpr snakehead::Function fn_{"$get0_t", "class_constants_body.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return B::t;
 }
 
@@ -124,10 +112,8 @@ void snk_h_top()
             // L24: print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
             A* o_1 = ::snk::class_constants_body::o;
             snakehead::list<snakehead::Int> snk_h_get0_c_1 = o_1->snk_h_get0_c();
-            SNK_CHECK(24);
             A* o_2 = ::snk::class_constants_body::o;
             bool snk_h_get0_t_1 = o_2->snk_h_get0_t();
-            SNK_CHECK(24);
             snakehead::print(A::a, A::b, snk_h_get0_c_1,
                              ::snk::class_constants_body::snk_h_class_AZd_d,
                              ::snk::class_constants_body::snk_h_class_AZd_e,

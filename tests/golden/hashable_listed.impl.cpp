@@ -67,44 +67,30 @@ void snk_h_top()
     snakehead::stack<Two<snakehead::bytes>> two_obj_1;
     snakehead::stack<Two<snakehead::bytes>> two_obj_2;
     // L24: print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
-    Box<snakehead::Int>* box_1 = snakehead::init(box_obj.make(), 1);
-    SNK_CHECK(24);
-    snakehead::Int _hash_1 = box_1->hash_();
+    snakehead::Int _hash_1 = snakehead::init(box_obj.make(), 1)->hash_();
     SNK_CHECK(24);
     snakehead::Int snk_u = snakehead::hash_result(_hash_1);
-    Box<snakehead::Int>* box_2 = snakehead::init(box_obj_1.make(), 2);
+    snakehead::Int code_1 = snakehead::init(box_obj_1.make(), 2)->code();
     SNK_CHECK(24);
-    snakehead::Int code_1 = box_2->code();
-    SNK_CHECK(24);
-    Box<snakehead::str>* box_3 = snakehead::init(box_obj_2.make(), "a");
-    SNK_CHECK(24);
-    snakehead::Int code_2 = box_3->code();
+    snakehead::Int code_2 = snakehead::init(box_obj_2.make(), "a")->code();
     SNK_CHECK(24);
     bool snk_u_1 = code_2 == snakehead::hash_str("a");
-    Box<snakehead::str>* box_4 = snakehead::init(box_obj_3.make(), "a");
-    SNK_CHECK(24);
-    snakehead::Int _hash_2 = box_4->hash_();
+    snakehead::Int _hash_2 = snakehead::init(box_obj_3.make(), "a")->hash_();
     SNK_CHECK(24);
     snakehead::print(snk_u, code_1, snk_u_1,
                      snakehead::hash_result(_hash_2) == snakehead::hash_str("a"));
     SNK_CHECK(24);
     // L25: print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
-    Two<snakehead::str>* two_1 = snakehead::init(two_obj.make(), "a");
-    SNK_CHECK(25);
-    snakehead::Int _hash_3 = two_1->hash_();
+    snakehead::Int _hash_3 = snakehead::init(two_obj.make(), "a")->hash_();
     SNK_CHECK(25);
     bool snk_u_2 = snakehead::hash_result(_hash_3) == (snakehead::hash_str("a") ^ 1);
-    Two<snakehead::bytes>* two_2 = snakehead::init(two_obj_1.make(),
-                                                   snakehead::bytes_literal<"a">());
-    SNK_CHECK(25);
-    snakehead::Int code_3 = two_2->code();
+    snakehead::Int code_3 = snakehead::init(two_obj_1.make(),
+                                            snakehead::bytes_literal<"a">())->code();
     SNK_CHECK(25);
     snakehead::print(snk_u_2, code_3 == snakehead::hash_bytes(snakehead::bytes_literal<"a">()));
     // L26: print(hash(Two(b"a")) == hash(b"a") ^ 1)
-    Two<snakehead::bytes>* two_3 = snakehead::init(two_obj_2.make(),
-                                                   snakehead::bytes_literal<"a">());
-    SNK_CHECK(26);
-    snakehead::Int _hash_4 = two_3->hash_();
+    snakehead::Int _hash_4 = snakehead::init(two_obj_2.make(),
+                                             snakehead::bytes_literal<"a">())->hash_();
     SNK_CHECK(26);
     snakehead::print(snakehead::hash_result(_hash_4) == (snakehead::hash_bytes(snakehead::bytes_literal<"a">()) ^ 1));
 }

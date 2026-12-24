@@ -25,18 +25,12 @@ namespace snk::generator_kinds {
 // L18: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_kinds.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L21: def sound(self) -> str:
 snakehead::str Animal::sound()
 {
-    static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 21};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "...";
 }
 
@@ -55,9 +49,6 @@ const snakehead::Descriptor Animal::descriptor{"Animal", nullptr, &Animal::gc_ty
 // L26: def sound(self) -> str:
 SNK_SMALL snakehead::str Dog::sound()
 {
-    static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 26};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "woof";
 }
 
@@ -238,14 +229,8 @@ bool dogs::snk_h_step(Dog*& out)
         return snakehead::detail::already_running();
     case 0:
         // L31: yield Dog("rex")
-        dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 31);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        snakehead::shadow::root<1>(snk_roots_, out = dog_1);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   out = snakehead::init(snakehead::make<Dog>(), "rex"));
         state = 1;
         return true;
     case 1:;
@@ -256,14 +241,8 @@ bool dogs::snk_h_step(Dog*& out)
             return snakehead::raised_out(this);
         }
         // L32: yield Dog("fido")
-        dog_2 = snakehead::init(snakehead::make<Dog>(), "fido");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 32);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        snakehead::shadow::root<1>(snk_roots_, out = dog_2);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   out = snakehead::init(snakehead::make<Dog>(), "fido"));
         state = 2;
         return true;
     case 2:;
@@ -309,8 +288,6 @@ bool dogs::next(Dog*& out)
 void dogs::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Dog*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
-    snakehead::trace(t, this->dog_1);
-    snakehead::trace(t, this->dog_2);
 }
 
 const snakehead::GcType dogs::gc_type{sizeof(dogs), &snakehead::trace_object<dogs>, nullptr, true,
@@ -335,14 +312,8 @@ bool animals::snk_h_step(Animal*& out)
         return snakehead::detail::already_running();
     case 0:
         // L37: yield Animal("cat")
-        animal_1 = snakehead::init(snakehead::make<Animal>(), "cat");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 37);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        snakehead::shadow::root<1>(snk_roots_, out = animal_1);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   out = snakehead::init(snakehead::make<Animal>(), "cat"));
         state = 1;
         return true;
     case 1:;
@@ -411,7 +382,6 @@ void animals::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
-    snakehead::trace(t, this->animal_1);
     snakehead::trace(t, this->inner_1);
 }
 
@@ -619,13 +589,7 @@ bool stubborn::body_1(Dog*& out)
     switch (tstate_1) {
     case 0:
         // L55: yield Dog("a")
-        dog_1 = snakehead::init(snakehead::make<Dog>(), "a");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 55);
-            tstate_1 = 0;
-            return false;
-        }
-        out = dog_1;
+        out = snakehead::init(snakehead::make<Dog>(), "a");
         tstate_1 = 1;
         return true;
     case 1:;
@@ -635,13 +599,7 @@ bool stubborn::body_1(Dog*& out)
             return false;
         }
         // L56: yield Dog("b")
-        dog_2 = snakehead::init(snakehead::make<Dog>(), "b");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 56);
-            tstate_1 = 0;
-            return false;
-        }
-        out = dog_2;
+        out = snakehead::init(snakehead::make<Dog>(), "b");
         tstate_1 = 2;
         return true;
     case 2:;
@@ -730,8 +688,6 @@ void stubborn::snk_h_release()
 void stubborn::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Dog*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->dog_1);
-    snakehead::trace(t, this->dog_2);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -861,11 +817,6 @@ bool greeter::snk_h_step(snakehead::str& out)
             // L68: a = yield a.name + " says " + a.sound()
             tmp_1 = a->name;
             sound_1 = a->sound();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 68);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
             snakehead::shadow::root<1>(snk_roots_,
                                        out = snakehead::format(tmp_1, " says ", sound_1));
             state = 2;
@@ -1095,7 +1046,6 @@ void main()
         // L89: print(an.name, an.sound())
         snakehead::str snk_u = an->name;
         snakehead::str sound_1 = an->sound();
-        SNK_CHECK(89);
         snakehead::print(snk_u, sound_1);
         SNK_CHECK(89);
     }
@@ -1147,9 +1097,7 @@ void main()
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     // L96: print(dg.send(Dog("rex")))
-    Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
-    SNK_CHECK(96);
-    snakehead::str tmp_4 = snakehead::send(dg, dog_1);
+    snakehead::str tmp_4 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
     snakehead::shadow::root<15>(snk_roots_, tmp_4);
     snakehead::shadow::root<13>(snk_roots_, dg);
     SNK_CHECK(96);
@@ -1160,9 +1108,7 @@ void main()
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: print(dg.send(Dog("max")))
-    Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "max");
-    SNK_CHECK(97);
-    snakehead::str tmp_5 = snakehead::send(dg, dog_2);
+    snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
     snakehead::shadow::root<16>(snk_roots_, tmp_5);
     snakehead::shadow::root<13>(snk_roots_, dg);
     snakehead::shadow::unroot<13>(snk_roots_);

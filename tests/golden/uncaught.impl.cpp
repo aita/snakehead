@@ -19,9 +19,6 @@ namespace snk::uncaught {
 // L6: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     sides = 0;
 }
@@ -46,7 +43,6 @@ SNK_SMALL void Square::init_(snakehead::Int size)
     SNK_FRAME(void);
     SNK_ENTER();
     Shape::init_("rect");
-    SNK_CHECK(13);
     name = snakehead::stored<snakehead::str>(this, "square");
     sides = 4;
     this->size = snakehead::stored<snakehead::Int>(this, size);

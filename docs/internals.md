@@ -191,6 +191,7 @@ python tests/mcu_build_test.py                      # a program built for the GB
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
+python tests/no_stdio_test.py                       # the runtime and the generated C++ use neither <cstdio> nor <iostream>
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
                                                     # swapped, replaced): what CPython's parser rejects is rejected, and
                                                     # what both accept gives the same tree; also a list of known invalid cases
@@ -257,6 +258,8 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
+python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
+python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
@@ -288,6 +291,47 @@ python -m unittest discover -s tests/cpython-compat         # the support packag
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
 
+## Which tests to run when
+
+All of the above takes hours on one machine, and most of it cannot see most changes. So the tests run in three
+stages:
+
+1. **Before a change is handed on**: the tests it can concern, `python tests/affected.py --run`.
+2. **At each merge**: a short check of the result: `dune build`, `golden_test`, `vm_test`, `rejects_test`,
+   `fmt_test`, `spdx_test` and `mypy_test`.
+3. **For a batch of merges, and before each release**: the CI's full set (below). It alone covers the other
+   toolchains, the module form, the release profile, the sanitizers and the stress modes.
+
+```
+python tests/affected.py                            # the plan: each suite with its reason and time, and what is left to the CI
+python tests/affected.py --list                     # and every program it chose, with why
+python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), two commands at once
+python tests/affected.py --base REF                 # against REF, not where the branch left origin/0.3
+```
+
+It compares the working tree with the base. A suite is chosen by the files it reads (`SUITES` in
+`tests/affected.py`: a new suite is one more entry); a changed file that no rule names is printed as not covered.
+The programs of `corpus_test` and `vm_test` are chosen one by one:
+
+- **A program's own files changed** (its source, the modules it imports, its host, what CPython reads): it is run.
+- **The compiler or `stdlib/` changed**: the compiler of the base and this tree's each generate every program, its C++
+  with the source map and its VM image. A program whose files are the same bytes is the same program for the C++
+  compiler or the VM, and is not run. This is exact for the header form in the dev profile; a change of how the driver
+  calls the C++ compiler does not show in the files, and is left to `cache_test`, `expect_test` and the others chosen
+  for `compiler/lib/driver`.
+- **The runtime changed**: nearly every program includes every header, so the files do not tell. `tests/affected_names.py`
+  cuts the runtime into declarations and follows the names from what changed to what mentions it. The programs run
+  in the order of how near the change they are, with a fixed sample of all of them, as many as fit the time.
+  This is a heuristic, and the output counts the programs it leaves out.
+
+What the time does not allow is printed under "Left to the CI", never dropped in silence. The digests of the
+generated files and the base's compiler are kept in `~/.cache/snakehead/affected`
+(`SNAKEHEAD_AFFECTED_CACHE` names another directory), by the contents of `compiler/` and `stdlib/`: the first run on a
+new base builds its compiler and generates every program, some minutes, and the next ones only what changed.
+
+`corpus_test`, `vm_test` and `golden_test` take `--programs FILE`, the programs to run by name, one a line;
+`mypy_test` and `certificates.py --programs` take files.
+
 ## The CI
 
 `.github/workflows/ci.yml` (GitHub Actions) builds the compiler once per system with OCaml 5.3, runs
@@ -312,6 +356,10 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
+- **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
+  shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), not the whole `vm_test`.
+- **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
+  run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
 - **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test

@@ -22,12 +22,7 @@ import snakehead;
 namespace snk::int_eager {
 
 // L49: def __enter__(self) -> None:
-SNK_SMALL void Manager::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "int_eager.py", 49};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Manager::enter_() {}
 
 // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Manager::exit_(snakehead::BaseException*)
@@ -339,9 +334,6 @@ snakehead::Int with_after_return(snakehead::Int k)
 // L64: def chained(a: int, b: int) -> bool:
 SNK_SMALL bool chained(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"chained", "int_eager.py", 64};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return 0 < a * b && a * b < ::snk::int_eager::BIG * ::snk::int_eager::BIG;
 }
 
@@ -412,9 +404,6 @@ snakehead::list<snakehead::Int> stored(snakehead::Int k)
 
 snakehead::Int f_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"f", "int_eager.py", 102};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -431,15 +420,9 @@ snakehead::Int captured(snakehead::Int k)
     SNK_ENTER();
     snakehead::Int x = ::snk::int_eager::BIG * k;
     snakehead::fn<snakehead::Int()> f = f_closure_0{x};
-    // L105: return f()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::Int result_1 = f();
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(105);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return f();
 }
 
 // L108: def counts(k: int) -> list[int]:
@@ -468,9 +451,6 @@ snakehead::list<snakehead::Int> counts(snakehead::Int k)
 // L117: def squares(a: int, b: int) -> int:
 SNK_SMALL snakehead::Int squares(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"squares", "int_eager.py", 117};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::sub<3>(snakehead::own::mul<3>(a * b, a * b),
                                   snakehead::own::mul<3>(snakehead::own::add<1>(a * b, snakehead::Int(1)), snakehead::own::sub<1>(a * b, snakehead::Int(1))));
 }
@@ -676,9 +656,6 @@ snakehead::Int fib(snakehead::Int n)
 // L162: def moved_then_read(k: int, flag: bool) -> int:
 SNK_SMALL snakehead::Int moved_then_read(snakehead::Int k, bool flag)
 {
-    static constexpr snakehead::Function fn_{"moved_then_read", "int_eager.py", 162};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     snakehead::Int b = ::snk::int_eager::BIG * k;
     snakehead::Int a = b;
     if (flag) {
@@ -879,7 +856,6 @@ SNK_SMALL snakehead::Int divided(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"divided", "int_eager.py", 203};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L205: q = (BIG * k + 1) // (BIG + k)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<3>(snakehead::own::add<1>(::snk::int_eager::BIG * k, snakehead::Int(1)), ::snk::int_eager::BIG + k, floordiv_1),
@@ -1405,12 +1381,8 @@ void main()
     snakehead::print(with_after_return_1);
     SNK_CHECK(307);
     snakehead::shadow::safe_point();
-    // L308: print(chained(BIG, 7), chained(-BIG, 7))
-    bool chained_1 = ::snk::int_eager::chained(::snk::int_eager::BIG, 7);
-    SNK_CHECK(308);
-    bool chained_2 = ::snk::int_eager::chained(-::snk::int_eager::BIG, 7);
-    SNK_CHECK(308);
-    snakehead::print(chained_1, chained_2);
+    snakehead::print(::snk::int_eager::chained(::snk::int_eager::BIG, 7),
+                     ::snk::int_eager::chained(-::snk::int_eager::BIG, 7));
     snakehead::shadow::safe_point();
     // L309: print(keyed(BIG, 3))
     snakehead::dict<snakehead::Int, snakehead::Int> keyed_1 = ::snk::int_eager::keyed(::snk::int_eager::BIG,
@@ -1450,10 +1422,7 @@ void main()
     snakehead::print(counts_1);
     SNK_CHECK(314);
     snakehead::shadow::safe_point();
-    // L315: print(squares(BIG, 5))
-    snakehead::Int squares_1 = ::snk::int_eager::squares(::snk::int_eager::BIG, 5);
-    SNK_CHECK(315);
-    snakehead::print(squares_1);
+    snakehead::print(::snk::int_eager::squares(::snk::int_eager::BIG, 5));
     SNK_CHECK(315);
     snakehead::shadow::safe_point();
     // L316: print(list(gen(2)))
@@ -1499,12 +1468,8 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, fib_1);
     SNK_CHECK(319);
     snakehead::shadow::safe_point();
-    // L320: print(moved_then_read(2, True), moved_then_read(2, False))
-    snakehead::Int moved_then_read_1 = ::snk::int_eager::moved_then_read(2, true);
-    SNK_CHECK(320);
-    snakehead::Int moved_then_read_2 = ::snk::int_eager::moved_then_read(2, false);
-    SNK_CHECK(320);
-    snakehead::print(moved_then_read_1, moved_then_read_2);
+    snakehead::print(::snk::int_eager::moved_then_read(2, true),
+                     ::snk::int_eager::moved_then_read(2, false));
     SNK_CHECK(320);
     snakehead::shadow::safe_point();
     // L321: print(moved_in_loop(5))

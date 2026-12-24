@@ -59,9 +59,6 @@ const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::de
 // L55: def __init__(self, limit: int) -> None:
 SNK_SMALL void Gate::init_(snakehead::Int limit)
 {
-    static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 55};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->limit = snakehead::stored<snakehead::Int>(this, limit);
 }
 
@@ -209,9 +206,6 @@ void capped_closure_0::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 76};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x - 1;
 }
 
@@ -238,9 +232,6 @@ void flaky_closure_2::trace_fields(snakehead::Tracer& t) const
 
 bool lambda_closure_3::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 93};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 4;
 }
 
@@ -248,9 +239,6 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_4::operator()(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 94};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return s == "z";
 }
 
@@ -338,7 +326,6 @@ void main()
     snakehead::shadow::safe_point();
     Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
     snakehead::shadow::root<7>(snk_roots_, g);
-    SNK_CHECK(86);
     snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
     snakehead::shadow::root<8>(snk_roots_, check);
     snakehead::shadow::root<7>(snk_roots_, g);

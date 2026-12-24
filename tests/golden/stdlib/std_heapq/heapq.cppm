@@ -93,7 +93,7 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Int s;
     snakehead::list<T> got;
     snakehead::Int last;
-    T x{};
+    T x = snakehead::unset<T>();
     snakehead::list<snakehead::Iterator<T>*> iterable_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> iterable_it_1;
     snakehead::list<T> _take_1;
@@ -101,11 +101,11 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
     std::uint64_t i_left_1;
-    T item_1{};
+    T item_1 = snakehead::unset<T>();
     snakehead::Iterator<T>* item_2 = nullptr;
     snakehead::list<T> _take_2;
     snakehead::Int tmp_1;
-    T item_3{};
+    T item_3 = snakehead::unset<T>();
     snakehead::Iterator<T>* item_4 = nullptr;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -525,7 +525,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     }
     snakehead::list<T> snk_h_comp_104_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_104_12);
-    T snk_h_v_x_104_12{};
+    T snk_h_v_x_104_12 = snakehead::unset<T>();
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_104_12);
     // L104: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -716,7 +716,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     }
     snakehead::list<T> snk_h_comp_139_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_139_12);
-    T snk_h_v_x_139_12{};
+    T snk_h_v_x_139_12 = snakehead::unset<T>();
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_139_12);
     // L139: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -1209,7 +1209,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x{};
+    T x = snakehead::unset<T>();
     // L391: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;

@@ -17,9 +17,6 @@ namespace snk::function_values_in_comprehension {
 // L17: def __init__(self, work: Callable[[], int]) -> None:
 SNK_SMALL void Task::init_(snakehead::fn<snakehead::Int()> work)
 {
-    static constexpr snakehead::Function fn_{"__init__", "function_values_in_comprehension.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->work = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, work);
 }
 
@@ -55,7 +52,6 @@ SNK_SMALL snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::In
 {
     static constexpr snakehead::Function fn_{"index", "function_values_in_comprehension.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L9: return xs[n]
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(n, item_1), 9);
@@ -174,10 +170,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{4, 5};
-    // L35: tasks = [Task(lambda: index(xs, 2))]
-    Task* task_1 = snakehead::init(snakehead::make<Task>(), lambda_closure_0{xs});
-    SNK_CHECK(35);
-    snakehead::list<Task*> tasks{task_1};
+    snakehead::list<Task*> tasks{snakehead::init(snakehead::make<Task>(), lambda_closure_0{xs})};
     // L36: tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
     snakehead::list<Task*> snk_h_comp_36_13;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<Task*>,
@@ -192,21 +185,16 @@ void main()
                                                                                 2, 1);
         for (; snk_h_v_ZuZu36_13 < snk_h_v_ZuZu36_13_end_1; snk_h_v_ZuZu36_13++) {
             snakehead::shadow::safe_point();
-            // L36: [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-            Task* task_2 = snakehead::init(snakehead::make<Task>(), lambda_closure_1{xs});
-            SNK_CHECK(36);
-            snk_h_comp_36_13.append(task_2);
+            snk_h_comp_36_13.append(snakehead::init(snakehead::make<Task>(), lambda_closure_1{xs}));
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    Task* task_3 = snakehead::init(snakehead::make<Task>(), lambda_closure_2{});
-    snakehead::shadow::root<3>(snk_roots_, task_3);
-    SNK_CHECK(36);
-    Task* task_4 = snakehead::init(snakehead::make<Task>(), lambda_closure_3{});
-    snakehead::shadow::root<4>(snk_roots_, task_4);
-    SNK_CHECK(36);
+    Task* task_1 = snakehead::init(snakehead::make<Task>(), lambda_closure_2{});
+    snakehead::shadow::root<3>(snk_roots_, task_1);
+    Task* task_2 = snakehead::init(snakehead::make<Task>(), lambda_closure_3{});
+    snakehead::shadow::root<4>(snk_roots_, task_2);
     snakehead::shadow::root<1>(snk_roots_,
-                               tasks += snk_h_comp_36_13 + snakehead::list<Task*>{task_3, task_4});
+                               tasks += snk_h_comp_36_13 + snakehead::list<Task*>{task_1, task_2});
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);

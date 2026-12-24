@@ -50,9 +50,6 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L21: def __init__(self, value: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int value)
 {
-    static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
@@ -162,10 +159,7 @@ SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
-    static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
-    SNK_FRAME(Item*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(tag));
+    SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, tag);
     return snakehead::init_rooted(snakehead::make<Item>(), n, weight, tag);
@@ -178,7 +172,6 @@ Node* chain(snakehead::Int n)
     SNK_FRAME(Node*);
     SNK_ENTER();
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
-    SNK_CHECK(36);
     Node* cur = head;
     // L38: for i in range(1, n):
     //          nxt = Node(i * i)
@@ -210,7 +203,6 @@ Node* chain(snakehead::Int n)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
             Node* nxt = snakehead::init(snakehead::make<Node>(), i_big_1 * i_big_1);
-            SNK_CHECK(39);
             cur->next = nxt;
             snakehead::shadow::root<1>(snk_roots_, cur = nxt);
         }
@@ -224,7 +216,6 @@ Node* chain(snakehead::Int n)
                 snakehead::shadow::safe_point();
                 Node* nxt = snakehead::init(snakehead::make<Node>(),
                                             snakehead::Int(i) * snakehead::Int(i));
-                SNK_CHECK(39);
                 cur->next = nxt;
                 snakehead::shadow::root<1>(snk_roots_, cur = nxt);
             }
@@ -286,13 +277,10 @@ void main()
               snakehead::Int, snakehead::Int, ::snk::mixed::evens*, snakehead::list<Item*>);
     Item* a = ::snk::mixed::make(3, 2.5, 7);
     snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     Item* b = ::snk::mixed::make(4, 2.5, 9);
     snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(74);
     Item* c = ::snk::mixed::make(5, 0.25, 7);
-    SNK_CHECK(75);
     // L76: print(a, b, c)
     snakehead::str snk_h_print_text0_76_4 = a->str_();
     snakehead::shadow::unroot<0>(snk_roots_);

@@ -8,52 +8,51 @@ g 28
 g 34
 g 40
 59 16 def pick(k: int) -> bytes:
-64 17 if k % 3 == 0:
-65 18 return b"zero"
-67 19 return b"" if k % 3 == 1 else b"\0\0two\0"
-f 60 68 16 pick
-71 22 def joined(rounds: int) -> bytes:
-80 23 out = b""
-88 24 for k in range(rounds):
-113 25 out += pick(k) + b"|"
-119 26 piece = b"some bytes"
-121 27 if piece.startswith(b"some") and b"\0" not in piece:
-122 28 out += piece[k % 5 : 7]
-130 24 for k in range(rounds):
-135 25 out += pick(k) + b"|"
-141 26 piece = b"some bytes"
-143 27 if piece.startswith(b"some") and b"\0" not in piece:
-144 28 out += piece[k % 5 : 7]
-151 29 return out
-f 72 152 22 joined
-156 32 def in_a_job(rounds: int) -> str:
-163 34 return joined(rounds).hex()
-f 157 168 32 in_a_job
-171 37 def main() -> None:
-190 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
-202 39 print(joined(9))
-208 40 kept = [pick(k) for k in range(6)]
-225 41 for _ in range(3):
-231 42 garbage = [b"x" * 1000 for _ in range(2000)]
-240 43 kept.append(garbage[-1][:2])
-245 44 print(kept, kept[0] == kept[3], pick(0) == b"zero")
-254 45 print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
-291 46 p = Packet(b"h")
-296 47 print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
-308 48 changed = bytearray(b"abc")
-311 49 changed += b"def"
-312 50 changed[0] = 0x5A
-314 51 print(changed, b"abc", b"trigraph??/", b"{}'%s'" b"\177\200")
-319 52 with InterpreterPoolExecutor(max_workers=2) as pool:
-328 53 jobs = [pool.submit(in_a_job, k) for k in range(4)]
-345 54 print([j.result() for j in jobs])
-l 324 362
-364 52 with InterpreterPoolExecutor(max_workers=2) as pool:
-l 363 365
-f 172 367 37 main
-370 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-377 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
-f 371 380 1 <module>
-383 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-402 37 def main() -> None:
-407 58 main()
+61 17 if k % 3 == 0:
+62 18 return b"zero"
+64 19 return b"" if k % 3 == 1 else b"\0\0two\0"
+68 22 def joined(rounds: int) -> bytes:
+76 23 out = b""
+84 24 for k in range(rounds):
+108 25 out += pick(k) + b"|"
+110 26 piece = b"some bytes"
+112 27 if piece.startswith(b"some") and b"\0" not in piece:
+113 28 out += piece[k % 5 : 7]
+121 24 for k in range(rounds):
+125 25 out += pick(k) + b"|"
+127 26 piece = b"some bytes"
+129 27 if piece.startswith(b"some") and b"\0" not in piece:
+130 28 out += piece[k % 5 : 7]
+137 29 return out
+f 69 138 22 joined
+142 32 def in_a_job(rounds: int) -> str:
+149 34 return joined(rounds).hex()
+f 143 154 32 in_a_job
+157 37 def main() -> None:
+176 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
+188 39 print(joined(9))
+194 40 kept = [pick(k) for k in range(6)]
+208 41 for _ in range(3):
+214 42 garbage = [b"x" * 1000 for _ in range(2000)]
+223 43 kept.append(garbage[-1][:2])
+227 44 print(kept, kept[0] == kept[3], pick(0) == b"zero")
+233 45 print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
+265 46 p = Packet(b"h")
+270 47 print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
+282 48 changed = bytearray(b"abc")
+285 49 changed += b"def"
+286 50 changed[0] = 0x5A
+288 51 print(changed, b"abc", b"trigraph??/", b"{}'%s'" b"\177\200")
+293 52 with InterpreterPoolExecutor(max_workers=2) as pool:
+302 53 jobs = [pool.submit(in_a_job, k) for k in range(4)]
+319 54 print([j.result() for j in jobs])
+l 298 336
+338 52 with InterpreterPoolExecutor(max_workers=2) as pool:
+l 337 339
+f 158 341 37 main
+344 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+351 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
+f 345 354 1 <module>
+357 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+376 37 def main() -> None:
+381 58 main()

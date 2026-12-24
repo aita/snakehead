@@ -1,0 +1,59 @@
+snakehead-interface 1
+module csv._core (../../stdlib/csv/_core.py)
+imports 
+const QUOTE_MINIMAL: int = 0
+const QUOTE_ALL: int = 1
+const QUOTE_NONNUMERIC: int = 2
+const QUOTE_NONE: int = 3
+const QUOTE_STRINGS: int = 4
+const QUOTE_NOTNULL: int = 5
+class Error(Exception): heap
+class Dialect: heap
+  field delimiter: str
+  field quotechar: str | None
+  field escapechar: str | None
+  field doublequote: bool
+  field skipinitialspace: bool
+  field lineterminator: str
+  field quoting: int
+  field strict: bool
+  def $get0_delimiter() -> str: virtual; noalloc; overridden in csv._core.unix_dialect, csv._core.excel, std_csv_sniffer.Pipes
+  def $get0_doublequote() -> bool: virtual; noalloc; overridden in csv._core.unix_dialect, csv._core.excel, std_csv_sniffer.Pipes
+  def $get0_escapechar() -> str | None: noalloc
+  def $get0_lineterminator() -> str: virtual; noalloc; overridden in csv._core.unix_dialect, csv._core.excel, std_csv_sniffer.Pipes
+  def $get0_quotechar() -> str | None: virtual; noalloc; overridden in csv._core.unix_dialect, csv._core.excel, std_csv_sniffer.Pipes
+  def $get0_quoting() -> int: virtual; noalloc; overridden in csv._core.unix_dialect, csv._core.excel, std_csv_sniffer.Pipes
+  def $get0_skipinitialspace() -> bool: virtual; noalloc; overridden in std_csv_sniffer.Semi
+  def $get0_strict() -> bool: noalloc
+class excel(Dialect): heap
+  classvar doublequote: bool = true
+  classvar quoting: int = 0
+  def $get0_delimiter() -> str: virtual; noalloc; overridden in csv._core.excel_tab, std_csv_sniffer.Semi
+  def $get0_doublequote() -> bool: noalloc
+  def $get0_lineterminator() -> str: noalloc
+  def $get0_quotechar() -> str | None: noalloc
+  def $get0_quoting() -> int: noalloc
+  def $get1_quotechar() -> str: noalloc
+class excel_tab(excel): heap
+  def $get0_delimiter() -> str: noalloc
+class unix_dialect(Dialect): heap
+  classvar doublequote: bool = true
+  classvar quoting: int = 1
+  def $get0_delimiter() -> str: noalloc
+  def $get0_doublequote() -> bool: noalloc
+  def $get0_lineterminator() -> str: noalloc
+  def $get0_quotechar() -> str | None: noalloc
+  def $get0_quoting() -> int: noalloc
+  def $get1_quotechar() -> str: noalloc
+def _settings(delimiter: str, quotechar: str | None, escapechar: str | None, doublequote: bool, skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) -> Dialect: may allocate; escapes delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def get_dialect(name: str) -> Dialect: may raise csv._core.Error, KeyError; noalloc; escapes name
+def _one_char(name: str, c: str, nullable: str) -> str: may raise TypeError; noalloc; escapes c
+def make_dialect(dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None: may raise ValueError; noalloc
+def register_dialect(name: str, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes name, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def list_dialects() -> list[str]: may allocate
+def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
+def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
+def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
+def $init() -> None: may allocate
+cpp-interface c96d704e975b2d371999505bec689514

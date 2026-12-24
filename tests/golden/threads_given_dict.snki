@@ -1,8 +1,8 @@
 snakehead-interface 1
 module threads_given_dict (threads_given_dict.py)
 imports threading
-def touch() -> None: may raise RecursionError; may allocate
-def other() -> None: may raise RecursionError; may allocate
+def touch() -> None: may allocate
+def other() -> None: may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, KeyError, RuntimeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, KeyError, RuntimeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 cpp-interface 8073bc003f232e0cfabd812fb30fc2da

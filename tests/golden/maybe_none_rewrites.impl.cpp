@@ -23,36 +23,24 @@ namespace snk::maybe_none_rewrites {
 // L11: def __init__(self, n: int) -> None:
 SNK_SMALL void Ver::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "maybe_none_rewrites.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L14: def __lt__(self, other: Ver) -> bool:
 SNK_SMALL bool Ver::snk_u_ZuZult_Zu(Ver* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "maybe_none_rewrites.py", 14};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
 // L17: def __gt__(self, other: Ver) -> bool:
 SNK_SMALL bool Ver::snk_u_ZuZugt_Zu(Ver* other)
 {
-    static constexpr snakehead::Function fn_{"__gt__", "maybe_none_rewrites.py", 17};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
 // L20: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Ver::eq_(Ver* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "maybe_none_rewrites.py", 20};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -83,16 +71,7 @@ SNK_SMALL Ver* ver(snakehead::Int x)
     static constexpr snakehead::Function fn_{"ver", "maybe_none_rewrites.py", 27};
     SNK_FRAME(Ver*);
     SNK_ENTER();
-    // L28: return None if x < 0 else Ver(x)
-    Ver* value_1;
-    if (x < 0) {
-        value_1 = nullptr;
-    } else {
-        Ver* ver_1 = snakehead::init(snakehead::make<Ver>(), x);
-        SNK_CHECK(28);
-        value_1 = ver_1;
-    }
-    return value_1;
+    return x < 0 ? nullptr : snakehead::init(snakehead::make<Ver>(), x);
 }
 
 // L31: def num(x: int) -> int | Any:
@@ -155,7 +134,7 @@ void tried(snakehead::Int k, snakehead::Int x)
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::str,
-              snakehead::Int, Ver*, Ver*, Ver*, ::snk::re::Match<snakehead::str>*,
+              snakehead::Int, Ver*, ::snk::re::Match<snakehead::str>*,
               snakehead::list<snakehead::str>, snakehead::list<std::variant<snakehead::str,
               std::monostate>>, std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -191,12 +170,10 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::unroot<8>(snk_roots_);
                 Ver* snk_h_part_ordered_with_43_22 = snakehead::init(ver_obj.make(), 3);
                 snakehead::shadow::root<10>(snk_roots_, snk_h_part_ordered_with_43_22);
-                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
                 bool snk_h_part_order_43_22 = snk_h_part_ordered_43_22->snk_u_ZuZult_Zu(snk_h_part_ordered_with_43_22);
                 snakehead::shadow::unroot<9>(snk_roots_);
                 snakehead::shadow::unroot<10>(snk_roots_);
-                SNK_CHECK(43);
                 // L43: ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
                 Ver* ver_2 = ::snk::maybe_none_rewrites::ver(x);
                 snakehead::shadow::root<11>(snk_roots_, ver_2);
@@ -210,12 +187,10 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::unroot<11>(snk_roots_);
                 Ver* snk_h_part_ordered_with_43_39 = snakehead::init(ver_obj_1.make(), 3);
                 snakehead::shadow::root<13>(snk_roots_, snk_h_part_ordered_with_43_39);
-                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
                 bool snk_h_part_order_43_39 = snk_h_part_ordered_43_39->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_43_39);
                 snakehead::shadow::unroot<12>(snk_roots_);
                 snakehead::shadow::unroot<13>(snk_roots_);
-                SNK_CHECK(43);
                 // L43: ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
                 Ver* ver_3 = ::snk::maybe_none_rewrites::ver(x);
                 SNK_CHECK(43);
@@ -223,43 +198,23 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::root<14>(snk_roots_, snk_h_part_compared_0_43_56);
                 Ver* snk_h_part_compared_1_43_56 = snakehead::init(ver_obj_2.make(), 3);
                 snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_1_43_56);
-                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
-                // L43: ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
-                bool value_1;
-                if (snk_h_part_compared_0_43_56 == nullptr) {
-                    value_1 = snk_h_part_compared_0_43_56 == nullptr == false;
-                } else {
-                    bool eq_1 = snk_h_part_compared_0_43_56->eq_(snk_h_part_compared_1_43_56);
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_1_43_56);
-                    SNK_CHECK(43);
-                    value_1 = eq_1;
-                }
+                bool snk_h_part_compared_2_43_56 = snk_h_part_compared_0_43_56 == nullptr ? snk_h_part_compared_0_43_56 == nullptr == false : snk_h_part_compared_0_43_56->eq_(snk_h_part_compared_1_43_56);
+                snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_1_43_56);
                 snakehead::shadow::unroot<14>(snk_roots_);
                 snakehead::shadow::unroot<15>(snk_roots_);
-                bool snk_h_part_compared_2_43_56 = value_1;
                 Ver* snk_h_part_compared_0_43_74 = snakehead::init(ver_obj_3.make(), 3);
                 snakehead::shadow::root<16>(snk_roots_, snk_h_part_compared_0_43_74);
-                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
                 // L43: Ver(3) == ver(x), ver(x) != Ver(1))
                 Ver* ver_4 = ::snk::maybe_none_rewrites::ver(x);
                 SNK_CHECK(43);
                 Ver* snk_h_part_compared_1_43_74 = ver_4;
                 snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_1_43_74);
-                // L43: Ver(3) == ver(x), ver(x) != Ver(1))
-                bool value_2;
-                if (snk_h_part_compared_1_43_74 == nullptr) {
-                    value_2 = false == (snk_h_part_compared_1_43_74 == nullptr);
-                } else {
-                    bool eq_2 = snk_h_part_compared_0_43_74->eq_(snk_h_part_compared_1_43_74);
-                    snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_1_43_74);
-                    SNK_CHECK(43);
-                    value_2 = eq_2;
-                }
+                bool snk_h_part_compared_2_43_74 = snk_h_part_compared_1_43_74 == nullptr ? false == (snk_h_part_compared_1_43_74 == nullptr) : snk_h_part_compared_0_43_74->eq_(snk_h_part_compared_1_43_74);
+                snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_1_43_74);
                 snakehead::shadow::unroot<16>(snk_roots_);
                 snakehead::shadow::unroot<17>(snk_roots_);
-                bool snk_h_part_compared_2_43_74 = value_2;
                 // L43: ver(x) != Ver(1))
                 Ver* ver_5 = ::snk::maybe_none_rewrites::ver(x);
                 SNK_CHECK(43);
@@ -267,21 +222,11 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::root<18>(snk_roots_, snk_h_part_compared_0_43_92);
                 Ver* snk_h_part_compared_1_43_92 = snakehead::init(ver_obj_4.make(), 1);
                 snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_1_43_92);
-                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
-                // L43: ver(x) != Ver(1))
-                bool value_3;
-                if (snk_h_part_compared_0_43_92 == nullptr) {
-                    value_3 = snk_h_part_compared_0_43_92 == nullptr != false;
-                } else {
-                    bool ne_1 = !snk_h_part_compared_0_43_92->eq_(snk_h_part_compared_1_43_92);
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_1_43_92);
-                    SNK_CHECK(43);
-                    value_3 = ne_1;
-                }
+                bool snk_h_part_compared_2_43_92 = snk_h_part_compared_0_43_92 == nullptr ? snk_h_part_compared_0_43_92 == nullptr != false : !snk_h_part_compared_0_43_92->eq_(snk_h_part_compared_1_43_92);
+                snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_1_43_92);
                 snakehead::shadow::unroot<18>(snk_roots_);
                 snakehead::shadow::unroot<19>(snk_roots_);
-                bool snk_h_part_compared_2_43_92 = value_3;
                 snakehead::print(snk_h_part_order_43_22, snk_h_part_order_43_39,
                                  snk_h_part_compared_2_43_56, snk_h_part_compared_2_43_74,
                                  snk_h_part_compared_2_43_92);
@@ -290,7 +235,6 @@ void tried(snakehead::Int k, snakehead::Int x)
                 // L45: print(Ver(3) < ver(x))
                 Ver* snk_h_part_ordered_45_22 = snakehead::init(ver_obj_5.make(), 3);
                 snakehead::shadow::root<20>(snk_roots_, snk_h_part_ordered_45_22);
-                SNK_CHECK(45);
                 snakehead::shadow::safe_point();
                 // L45: Ver(3) < ver(x))
                 Ver* ver_6 = ::snk::maybe_none_rewrites::ver(x);
@@ -304,7 +248,6 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::unroot<21>(snk_roots_);
                 bool snk_h_part_order_45_22 = snk_h_part_ordered_45_22->snk_u_ZuZult_Zu(snk_h_part_ordered_with_45_22);
                 snakehead::shadow::unroot<20>(snk_roots_);
-                SNK_CHECK(45);
                 snakehead::print(snk_h_part_order_45_22);
                 snakehead::shadow::safe_point();
             } else if (k == 2) {
@@ -580,37 +523,25 @@ void tried(snakehead::Int k, snakehead::Int x)
                 snakehead::shadow::root<57>(snk_roots_, text_4);
                 SNK_CHECK(59);
                 snakehead::shadow::safe_point();
-                snakehead::str first_1 = ::snk::maybe_none_rewrites::first<snakehead::str>(text_4,
-                                                                                           "z");
-                snakehead::shadow::root<58>(snk_roots_, first_1);
+                snakehead::str snk_u = ::snk::maybe_none_rewrites::first<snakehead::str>(text_4,
+                                                                                         "z");
+                snakehead::shadow::root<58>(snk_roots_, snk_u);
                 snakehead::shadow::unroot<57>(snk_roots_);
-                SNK_CHECK(59);
                 std::variant<snakehead::Int, std::monostate> num_6 = ::snk::maybe_none_rewrites::num(x);
                 SNK_CHECK(59);
-                snakehead::Int first_2 = ::snk::maybe_none_rewrites::first<snakehead::Int>(num_6,
+                snakehead::Int snk_u_1 = ::snk::maybe_none_rewrites::first<snakehead::Int>(num_6,
                                                                                            9);
-                snakehead::shadow::root<59>(snk_roots_, first_2);
-                SNK_CHECK(59);
+                snakehead::shadow::root<59>(snk_roots_, snk_u_1);
                 Ver* ver_7 = ::snk::maybe_none_rewrites::ver(x);
                 snakehead::shadow::root<60>(snk_roots_, ver_7);
                 SNK_CHECK(59);
-                Ver* ver_8 = snakehead::init(snakehead::make<Ver>(), 7);
-                snakehead::shadow::root<61>(snk_roots_, ver_8);
-                SNK_CHECK(59);
-                Ver* first_3 = ::snk::maybe_none_rewrites::first<Ver*>(snakehead::nest_union<std::variant<Ver*,
-                                                                       std::monostate>>(ver_7),
-                                                                       ver_8);
-                snakehead::shadow::root<62>(snk_roots_, first_3);
+                snakehead::print(snk_u, snk_u_1,
+                                 ::snk::maybe_none_rewrites::first<Ver*>(snakehead::nest_union<std::variant<Ver*, std::monostate>>(ver_7), snakehead::init(snakehead::make<Ver>(), 7))->n);
+                snakehead::shadow::root<58>(snk_roots_, snk_u);
+                snakehead::shadow::root<59>(snk_roots_, snk_u_1);
                 snakehead::shadow::root<60>(snk_roots_, ver_7);
-                snakehead::shadow::unroot<60>(snk_roots_);
-                snakehead::shadow::unroot<61>(snk_roots_);
-                SNK_CHECK(59);
-                snakehead::shadow::safe_point();
-                snakehead::print(first_1, first_2, first_3->n);
-                snakehead::shadow::root<58>(snk_roots_, first_1);
-                snakehead::shadow::root<59>(snk_roots_, first_2);
                 snakehead::shadow::unroot<58>(snk_roots_);
-                snakehead::shadow::unroot<62>(snk_roots_);
+                snakehead::shadow::unroot<60>(snk_roots_);
                 SNK_CHECK(59);
                 snakehead::shadow::safe_point();
             } else {
@@ -618,7 +549,7 @@ void tried(snakehead::Int k, snakehead::Int x)
                                                                                        snakehead::str>{std::in_place_index<1>, "(a)|(b)"},
                                                                                        x > 0 ? snakehead::str("b") : snakehead::str("a"),
                                                                                        0);
-                snakehead::shadow::root<63>(snk_roots_, m);
+                snakehead::shadow::root<61>(snk_roots_, m);
                 SNK_CHECK(61);
                 snakehead::shadow::safe_point();
                 if (!(m != nullptr)) {
@@ -630,27 +561,27 @@ void tried(snakehead::Int k, snakehead::Int x)
                 std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
                                                                                 snakehead::str>{std::in_place_index<0>, 2});
                 SNK_CHECK(63);
-                bool snk_u = group_1 == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                                                     "b"};
+                bool snk_u_2 = group_1 == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                                                                                       "b"};
                 snakehead::list<snakehead::str> snk_h_comp_63_41;
-                snakehead::shadow::root<64>(snk_roots_, snk_h_comp_63_41);
+                snakehead::shadow::root<62>(snk_roots_, snk_h_comp_63_41);
                 // L63: [g or "-" for g in m.groups()])
                 snakehead::list<std::variant<snakehead::str, std::monostate>> groups_1 = m->groups(std::variant<snakehead::str,
                                                                                                    std::monostate>{std::in_place_index<1>});
-                snakehead::shadow::root<65>(snk_roots_, groups_1);
-                snakehead::shadow::unroot<63>(snk_roots_);
+                snakehead::shadow::root<63>(snk_roots_, groups_1);
+                snakehead::shadow::unroot<61>(snk_roots_);
                 SNK_CHECK(63);
                 for (std::variant<snakehead::str, std::monostate> snk_h_v_g_63_41 : groups_1) {
-                    snakehead::shadow::root<66>(snk_roots_, snk_h_v_g_63_41);
+                    snakehead::shadow::root<64>(snk_roots_, snk_h_v_g_63_41);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(63);
                     snk_h_comp_63_41.append(snk_h_v_g_63_41.index() != 1 && snakehead::len(*std::get_if<0>(&snk_h_v_g_63_41)) != 0 ? *std::get_if<0>(&snk_h_v_g_63_41) : "-");
-                    snakehead::shadow::root<66>(snk_roots_, snk_h_v_g_63_41);
+                    snakehead::shadow::root<64>(snk_roots_, snk_h_v_g_63_41);
                 }
-                snakehead::shadow::unroot<65>(snk_roots_);
-                snakehead::print(snk_u, snk_h_comp_63_41);
-                snakehead::shadow::root<64>(snk_roots_, snk_h_comp_63_41);
-                snakehead::shadow::unroot<64>(snk_roots_);
+                snakehead::shadow::unroot<63>(snk_roots_);
+                snakehead::print(snk_u_2, snk_h_comp_63_41);
+                snakehead::shadow::root<62>(snk_roots_, snk_h_comp_63_41);
+                snakehead::shadow::unroot<62>(snk_roots_);
                 SNK_CHECK(63);
                 snakehead::shadow::safe_point();
             }

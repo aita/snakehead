@@ -1190,6 +1190,8 @@ snakehead::Any Random::snk_h_own_6_choice_Random(snakehead::list<snakehead::Any>
     // L357: def choice[T](self, seq: list[T]) -> T:
     //           """Choose a random element from a non-empty sequence."""
     //           return seq[self._index_below(len(seq))]
+    SNK_ROOTS(snakehead::ctx(), decltype(seq));
+    snakehead::shadow::root<0>(snk_roots_, seq);
     snakehead::Any choice_1 = choice<snakehead::Any>(seq);
     SNK_CHECK(357);
     return choice_1;
@@ -1199,6 +1201,8 @@ snakehead::Any Random::snk_h_own_6_choice_Random(snakehead::list<snakehead::Any>
 void Random::snk_h_own_7_shuffle_Random(snakehead::list<snakehead::Any> x)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     shuffle<snakehead::Any>(x);
     SNK_CHECK(361);
 }
@@ -1218,7 +1222,6 @@ snakehead::list<snakehead::Any> Random::snk_h_own_6_sample_Random(snakehead::Any
     snakehead::shadow::root<1>(snk_roots_, population);
     snakehead::shadow::root<2>(snk_roots_, k);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {population});
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(368);
     snakehead::list<snakehead::Any> tmp_2 = snakehead::dyn::to_list(tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
@@ -1272,8 +1275,6 @@ snakehead::list<snakehead::Any> Random::snk_h_own_7_choices_Random(snakehead::li
         SNK_CHECK(373);
         snakehead::shadow::root<6>(snk_roots_, value_2 = snakehead::iter_list(tmp_4));
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::list<snakehead::Any> choices_1 = choices<snakehead::Any>(population, value_1,
                                                                         value_2, k);
     SNK_CHECK(373);

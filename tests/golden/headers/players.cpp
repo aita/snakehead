@@ -15,9 +15,6 @@ namespace snk::players {
 // L42: def __init__(self, name: str) -> None:
 SNK_SMALL void Team::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "players.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -148,36 +145,24 @@ const snakehead::Descriptor Deck::descriptor{"Deck", &pads::Slots::descriptor, &
 // L60: def len(self) -> str:
 SNK_SMALL snakehead::str Squad::len()
 {
-    static constexpr snakehead::Function fn_{"len", "players.py", 60};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "squad";
 }
 
 // L63: def at(self, i: int) -> int:
 SNK_SMALL snakehead::Int Squad::at(snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"at", "players.py", 63};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -i;
 }
 
 // L66: def eq(self, other: Squad) -> bool:
 SNK_SMALL bool Squad::eq(Squad* other)
 {
-    static constexpr snakehead::Function fn_{"eq", "players.py", 66};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return true;
 }
 
 // L69: def hash(self) -> int:
 SNK_SMALL snakehead::Int Squad::hash()
 {
-    static constexpr snakehead::Function fn_{"hash", "players.py", 69};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -4455,17 +4440,13 @@ void squads()
     SNK_CHECK(197);
     snakehead::shadow::safe_point();
     // L198: print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
-    snakehead::str len_1 = a->len();
-    snakehead::shadow::root<2>(snk_roots_, len_1);
-    SNK_CHECK(198);
-    snakehead::Int at_1 = a->at(3);
-    snakehead::shadow::root<3>(snk_roots_, at_1);
-    SNK_CHECK(198);
-    bool eq_1 = a->eq(b);
-    SNK_CHECK(198);
-    snakehead::Int hash_1 = a->hash();
-    snakehead::shadow::root<4>(snk_roots_, hash_1);
-    SNK_CHECK(198);
+    snakehead::str snk_u = a->len();
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::Int snk_u_1 = a->at(3);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    bool snk_u_2 = a->eq(b);
+    snakehead::Int snk_u_3 = a->hash();
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
     std::int64_t _len_1 = snakehead::host_call([](pads::Pads* o, auto... a) { return o->len(a...); },
                                                a);
     SNK_CHECK(198);
@@ -4479,8 +4460,8 @@ void squads()
     snakehead::shadow::root<6>(snk_roots_, _getitem_1);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u = _getitem_1->id;
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::Int snk_u_4 = _getitem_1->id;
+    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
     snakehead::list<snakehead::Int> snk_h_comp_198_64;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_198_64);
     Squad* snk_h_container198_79_198_64 = a;
@@ -4561,33 +4542,33 @@ void squads()
     snakehead::shadow::root<14>(snk_roots_, tmp_2);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
-    snakehead::print(len_1, at_1, eq_1, hash_1, tmp_1, snk_u, snk_h_comp_198_64, tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, at_1);
-    snakehead::shadow::root<4>(snk_roots_, hash_1);
-    snakehead::shadow::root<2>(snk_roots_, len_1);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, snk_u_4, snk_h_comp_198_64, tmp_2);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_198_64);
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::root<14>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
     // L199: print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
-    bool snk_u_1 = snakehead::py_eq(snakehead::list<Squad*>{a}, snakehead::list<Squad*>{b});
+    bool snk_u_5 = snakehead::py_eq(snakehead::list<Squad*>{a}, snakehead::list<Squad*>{b});
     snakehead::shadow::safe_point();
-    bool snk_u_2 = snakehead::py_eq(snakehead::list<Squad*>{a}, snakehead::list<Squad*>{a});
+    bool snk_u_6 = snakehead::py_eq(snakehead::list<Squad*>{a}, snakehead::list<Squad*>{a});
     snakehead::shadow::safe_point();
-    bool snk_u_3 = snakehead::py_eq(std::pair<Squad*, snakehead::Int>{a, 1}, std::pair<Squad*,
+    bool snk_u_7 = snakehead::py_eq(std::pair<Squad*, snakehead::Int>{a, 1}, std::pair<Squad*,
                                     snakehead::Int>{b, 1});
     snakehead::shadow::safe_point();
-    bool snk_u_4 = snakehead::list<Squad*>{a}.contains(b);
+    bool snk_u_8 = snakehead::list<Squad*>{a}.contains(b);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::list<Squad*>{b, a}.index(a);
     snakehead::shadow::root<15>(snk_roots_, tmp_3);
     SNK_CHECK(199);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_3,
+    snakehead::print(snk_u_5, snk_u_6, snk_u_7, snk_u_8, tmp_3,
                      snakehead::list<Squad*>{a, b}.count(b));
     snakehead::shadow::root<15>(snk_roots_, tmp_3);
     SNK_CHECK(199);
@@ -4620,7 +4601,6 @@ void main()
     SNK_CHECK(207);
     Team* team = snakehead::init(snakehead::make<Team>(), "red");
     snakehead::shadow::root<1>(snk_roots_, team);
-    SNK_CHECK(208);
     // L209: print(len(team), bool(team))
     std::int64_t _len_1 = snakehead::host_call([](pads::Pads* o, auto... a) { return o->len(a...); },
                                                team);

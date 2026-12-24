@@ -3,16 +3,16 @@ module maybe_none_rewrites (maybe_none_rewrites.py)
 imports re
 class Ver: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __lt__(other: Ver) -> bool: may raise RecursionError; noalloc
-  def __gt__(other: Ver) -> bool: may raise RecursionError; noalloc
-  def __eq__(other: Ver) -> bool: may raise RecursionError; noalloc
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __lt__(other: Ver) -> bool: noalloc
+  def __gt__(other: Ver) -> bool: noalloc
+  def __eq__(other: Ver) -> bool: noalloc
   def __hash__() -> int: may raise RecursionError; noalloc
 def ver(x: int) -> Ver | Any: may raise RecursionError; may allocate; escapes x
 def num(x: int) -> int | Any: may raise RecursionError; noalloc; escapes x
 def text(x: int) -> str | Any: may raise ValueError, RecursionError; may allocate
 def tried(k: int, x: int) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError, re.PatternError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate; escapes x
-def first[S](x: S | None, y: S) -> S: may raise RecursionError; noalloc; escapes x, y
+def first[S](x: S | None, y: S) -> S: noalloc; escapes x, y
 def $init() -> None: may raise NameError, RecursionError, KeyboardInterrupt, ValueError, IndexError, re.PatternError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate
 def $start() -> None: may raise NameError, RecursionError, KeyboardInterrupt, ValueError, IndexError, re.PatternError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate
-cpp-interface 425d80cc356b3234d99d92088d750bd1
+cpp-interface ea491e4cb65fd07c9bbf13e71a28bffd

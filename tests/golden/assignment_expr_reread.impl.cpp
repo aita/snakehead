@@ -22,18 +22,12 @@ namespace snk::assignment_expr_reread {
 // L36: def __init__(self, v: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "assignment_expr_reread.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     _v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L40: def v(self) -> int:
 SNK_SMALL snakehead::Int P::v()
 {
-    static constexpr snakehead::Function fn_{"v", "assignment_expr_reread.py", 40};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return _v;
 }
 
@@ -69,10 +63,7 @@ SNK_SMALL void Holder::init_(snakehead::Int n)
     this->n = snakehead::stored<snakehead::Int>(this, n);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{n, n + 1, n + 2});
-    // L71: self.box = P(n)
-    P* p_1 = snakehead::init(snakehead::make<P>(), n);
-    SNK_CHECK(71);
-    box = p_1;
+    box = snakehead::init(snakehead::make<P>(), n);
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -349,10 +340,7 @@ SNK_SMALL P* make(snakehead::Int k)
     snakehead::shadow::root<0>(snk_roots_, k);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    // L51: return P(k)
-    P* p_1 = snakehead::init(snakehead::make<P>(), k);
-    SNK_CHECK(51);
-    return p_1;
+    return snakehead::init(snakehead::make<P>(), k);
 }
 
 // L54: def num(k: int) -> int:
@@ -648,25 +636,17 @@ void stores()
     snakehead::shadow::root<5>(snk_roots_, holder_obj_2);
     P* a = snakehead::init(p_obj.make(), 1);
     snakehead::shadow::root<6>(snk_roots_, a);
-    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     P* old = a;
     snakehead::shadow::root<7>(snk_roots_, old);
     // L95: a.v = (a := P(2)).v
     snakehead::shadow::root<6>(snk_roots_, a = snakehead::init(p_obj_1.make(), 2));
-    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_held_value95_10 = a->v();
-    SNK_CHECK(95);
     a->snk_h_set_v(snk_h_held_value95_10);
     SNK_CHECK(95);
-    // L96: print(old.v, a.v)
-    snakehead::Int v_1 = old->v();
+    snakehead::print(old->v(), a->v());
     snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(96);
-    snakehead::Int v_2 = a->v();
-    SNK_CHECK(96);
-    snakehead::print(v_1, v_2);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: a.v += (a := P(7)).v
@@ -674,22 +654,16 @@ void stores()
     P* snk_h_held_object97_4 = snk_h_held_read97_4;
     snakehead::shadow::root<8>(snk_roots_, snk_h_held_object97_4);
     // L97: a.v += (a := P(7)).v
-    snakehead::Int v_3 = snk_h_held_object97_4->v();
-    snakehead::shadow::root<9>(snk_roots_, v_3);
-    SNK_CHECK(97);
+    snakehead::Int v_1 = snk_h_held_object97_4->v();
+    snakehead::shadow::root<9>(snk_roots_, v_1);
     snakehead::shadow::root<6>(snk_roots_, a = snakehead::init(p_obj_2.make(), 7));
-    SNK_CHECK(97);
     snakehead::shadow::safe_point();
-    snakehead::Int v_4 = a->v();
-    SNK_CHECK(97);
-    snk_h_held_object97_4->snk_h_set_v(v_3 + v_4);
+    snakehead::Int v_2 = a->v();
+    snk_h_held_object97_4->snk_h_set_v(v_1 + v_2);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(97);
-    // L98: print(a.v)
-    snakehead::Int v_5 = a->v();
+    snakehead::print(a->v());
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(98);
-    snakehead::print(v_5);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
     Holder* h = snakehead::init_rooted(holder_obj.make(), 1);
@@ -721,10 +695,7 @@ void stores()
     snakehead::Int snk_h_held_value103_14 = h->n;
     h->box->snk_h_set_v(snk_h_held_value103_14);
     SNK_CHECK(103);
-    // L104: print(h.box.v)
-    snakehead::Int v_6 = h->box->v();
-    SNK_CHECK(104);
-    snakehead::print(v_6);
+    snakehead::print(h->box->v());
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     std::int64_t i = 0;
@@ -868,7 +839,6 @@ void snk_h_top()
     SNK_CHECK(62);
     // L62: make(3).v += num(4)
     snakehead::Int v_1 = snk_h_object62_0->v();
-    SNK_CHECK(62);
     snakehead::Int num_1 = ::snk::assignment_expr_reread::num(4);
     SNK_CHECK(62);
     snk_h_object62_0->snk_h_set_v(v_1 + num_1);

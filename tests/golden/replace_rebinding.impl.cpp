@@ -51,22 +51,14 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L16: def move() -> int:
 SNK_SMALL snakehead::Int move()
 {
-    static constexpr snakehead::Function fn_{"move", "replace_rebinding.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::replace_rebinding::origin = snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(),
                                                                                            50, 60));
-    snakehead::shadow::safe_point();
     return 9;
 }
 
 snakehead::Int change_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"change", "replace_rebinding.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     p->value = snakehead::stored<P*>(p, snakehead::init_rooted(snakehead::make<P>(), 70, 80));
-    snakehead::shadow::safe_point();
     return 5;
 }
 
@@ -94,12 +86,11 @@ P* local()
     snakehead::shadow::root<2>(snk_roots_, snk_h_part_replaced_30_11);
     snakehead::shadow::unroot<0>(snk_roots_);
     // L30: replace(p, x=change())
-    snakehead::Int result_1 = change();
-    snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::Int x = change();
+    snakehead::shadow::root<3>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    P* snk_h_part_replaced_result_30_11 = snakehead::init_rooted(snakehead::make<P>(), result_1,
+    P* snk_h_part_replaced_result_30_11 = snakehead::init_rooted(snakehead::make<P>(), x,
                                                                  snk_h_part_replaced_30_11->y);
     snakehead::shadow::root<4>(snk_roots_, snk_h_part_replaced_result_30_11);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -123,7 +114,6 @@ void main()
     // L34: replace(origin, x=move()), origin, local())
     snakehead::Int move_1 = ::snk::replace_rebinding::move();
     snakehead::shadow::root<2>(snk_roots_, move_1);
-    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     P* snk_h_part_replaced_result_34_10 = snakehead::init_rooted(p_obj.make(), move_1,
                                                                  snk_h_part_replaced_34_10->y);
@@ -153,12 +143,8 @@ void main()
 // replace_rebinding.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "replace_rebinding.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::replace_rebinding::origin = snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(),
                                                                                            1, 2));
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (replace_rebinding.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -185,7 +171,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::replace_rebinding::snk_h_init();
-    SNK_CHECK(33);
     ::snk::replace_rebinding::main();
     SNK_CHECK(38);
 }

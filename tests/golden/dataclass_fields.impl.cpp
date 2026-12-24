@@ -98,20 +98,14 @@ bool Inventory::eq_(const Inventory* snk_h_other) const
 // L40: def add(self, item: Item) -> bool:
 bool Inventory::add(Item* item)
 {
-    static constexpr snakehead::Function fn_{"add", "dataclass_fields.py", 40};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(item));
+    SNK_ROOTS(snakehead::ctx(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     if (snakehead::len(items) >= Inventory::LIMIT) {
         log.append("full: " + item->name);
-        snakehead::shadow::safe_point();
         return false;
     }
     items.append(item);
     log.append("added " + item->name);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     version += 1;
     return true;
 }
@@ -290,7 +284,6 @@ SNK_SMALL double Size::scaled()
 {
     static constexpr snakehead::Function fn_{"scaled", "dataclass_fields.py", 85};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L86: return self.w * self.SCALE
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(w, value_1), 86);
@@ -487,7 +480,6 @@ void main()
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     a->add(snakehead::init_rooted(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
-    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L113: a.items[0].weight = 2.5
     Item* item_1 = nullptr;
@@ -509,7 +501,6 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(119);
             a->add(snakehead::init_rooted(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
-            SNK_CHECK(120);
         }
     }
     snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);

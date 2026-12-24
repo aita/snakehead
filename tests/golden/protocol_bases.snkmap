@@ -25,44 +25,41 @@ f 459 468 82 finish
 f 472 478 88 shut
 file protocol_bases.impl.cpp protocol_bases.py
 26 35 def __init__(self, text: str) -> None:
-31 36 self.name = "text"
-32 37 self.text = text
-33 38 self.pos = 0
-34 39 self.size = len(text)
-f 27 35 35 __init__
-38 41 def read(self, n: int) -> str:
-45 42 out = self.text[self.pos : self.pos + n]
-49 43 self.pos += len(out)
-50 44 return out
-f 39 51 41 read
-54 46 def seek(self, pos: int) -> int:
-59 47 self.pos = pos
-60 48 return pos
-f 55 61 46 seek
-64 50 def tell(self) -> int:
-69 51 return self.pos
-f 65 70 50 tell
-73 53 def close(self) -> None:
-78 54 print("close", self.name)
-f 74 80 53 close
-83 56 def flush(self) -> None:
-88 57 print("flush")
-f 84 89 56 flush
-107 61 def read(self, n: int) -> str:
-114 62 print("read", n)
-119 63 return super().read(n)
-f 108 122 61 read
-138 92 t = Text("abcdef")
-153 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
-172 94 print(twice(Loud("xyzw")))
-183 95 files: list[File] = [Text("12345"), Loud("6789")]
-190 96 for f in files:
-200 97 print(twice(f), head(f), finish(f))
-216 98 kept: ReadSeeker = files[1]
-217 99 kept.name = "kept"
-219 100 kept.seek(0)
-221 101 closers: list[Closable] = [t, files[0], files[1]]
-224 102 for c in closers:
-232 103 c.close()
-f 139 237 1 <module>
-240 92 t = Text("abcdef")
+28 36 self.name = "text"
+29 37 self.text = text
+30 38 self.pos = 0
+31 39 self.size = len(text)
+35 41 def read(self, n: int) -> str:
+42 42 out = self.text[self.pos : self.pos + n]
+46 43 self.pos += len(out)
+47 44 return out
+f 36 48 41 read
+51 46 def seek(self, pos: int) -> int:
+53 47 self.pos = pos
+54 48 return pos
+58 50 def tell(self) -> int:
+60 51 return self.pos
+64 53 def close(self) -> None:
+69 54 print("close", self.name)
+f 65 71 53 close
+74 56 def flush(self) -> None:
+79 57 print("flush")
+f 75 80 56 flush
+98 61 def read(self, n: int) -> str:
+105 62 print("read", n)
+110 63 return super().read(n)
+f 99 113 61 read
+129 92 t = Text("abcdef")
+141 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
+159 94 print(twice(Loud("xyzw")))
+169 95 files: list[File] = [Text("12345"), Loud("6789")]
+171 96 for f in files:
+181 97 print(twice(f), head(f), finish(f))
+197 98 kept: ReadSeeker = files[1]
+198 99 kept.name = "kept"
+200 100 kept.seek(0)
+202 101 closers: list[Closable] = [t, files[0], files[1]]
+205 102 for c in closers:
+213 103 c.close()
+f 130 218 1 <module>
+221 92 t = Text("abcdef")

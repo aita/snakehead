@@ -24,9 +24,6 @@ snakehead::str Popper::format_(snakehead::str)
 // L10: def __init__(self, xs: list[int], n: int) -> None:
 SNK_SMALL void Popper::init_(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "index_proofs_broken.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -221,18 +218,18 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
     snakehead::dict<Popper*, snakehead::Int> value_1;
     SNK_ROOTS(depth_.context(), decltype(k), decltype(xs), decltype(p), decltype(f), snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<Popper*>, snakehead::dict<Popper*,
-              snakehead::Int>, Popper*, snakehead::dict<Popper*, snakehead::Int>,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::RangeLoop<true>, snakehead::RangeLoop<true>, snakehead::str,
+              snakehead::Int>, snakehead::dict<Popper*, snakehead::Int>, snakehead::dict<Popper*,
+              snakehead::Int>, snakehead::Iterator<snakehead::Int>*, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>,
+              snakehead::str, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::RangeLoop<true>, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, p);
@@ -247,16 +244,13 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         SNK_CHECK(57);
         snakehead::shadow::root<7>(snk_roots_, value_1 = tmp_1);
     } else {
-        Popper* popper_1 = snakehead::init(snakehead::make<Popper>(),
-                                           snakehead::list<snakehead::Int>(), 1);
-        snakehead::shadow::root<8>(snk_roots_, popper_1);
+        snakehead::dict<Popper*, snakehead::Int> tmp_2 = snakehead::dict<Popper*, snakehead::Int>{{snakehead::init(snakehead::make<Popper>(), snakehead::list<snakehead::Int>(), 1),
+                                                                                                   1}};
+        snakehead::shadow::root<8>(snk_roots_, tmp_2);
         SNK_CHECK(57);
         snakehead::shadow::safe_point();
-        snakehead::dict<Popper*, snakehead::Int> tmp_2 = snakehead::dict<Popper*, snakehead::Int>{{popper_1,
-                                                                                                   1}};
-        snakehead::shadow::unroot<8>(snk_roots_);
-        SNK_CHECK(57);
         snakehead::shadow::root<7>(snk_roots_, value_1 = tmp_2);
+        snakehead::shadow::unroot<8>(snk_roots_);
     }
     snakehead::dict<Popper*, snakehead::Int> d = value_1;
     snakehead::shadow::root<9>(snk_roots_, d);
@@ -1093,7 +1087,6 @@ void main()
             snakehead::shadow::unroot<1>(snk_roots_);
             Popper* p = snakehead::init(snakehead::make<Popper>(), xs->value, snakehead::small(k));
             snakehead::shadow::root<2>(snk_roots_, p);
-            SNK_CHECK(215);
             snakehead::fn<snakehead::Int(snakehead::Int)> cut = cut_closure_0{xs};
             snakehead::shadow::root<3>(snk_roots_, cut);
             snakehead::try_(

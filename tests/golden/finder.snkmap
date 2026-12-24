@@ -5,19 +5,17 @@ file addons.cppm addons.py
 49 22 class Settings:
 file addons.impl.cpp addons.py
 19 6 def __init__(self, n: int) -> None:
-24 7 self.n = n
-f 20 25 6 __init__
-28 9 def run(self) -> str:
-35 10 return "plugin " + str(self.n)
-f 29 40 9 run
-55 14 def run(self) -> str:
-62 15 return "UPPER " + str(self.n)
-f 56 67 14 run
-70 17 def shout(self, word: str) -> str:
-77 18 return word.upper()
-f 71 78 17 shout
-112 26 DEFAULT = 2
-f 113 118 1 <module>
+21 7 self.n = n
+25 9 def run(self) -> str:
+32 10 return "plugin " + str(self.n)
+f 26 37 9 run
+52 14 def run(self) -> str:
+59 15 return "UPPER " + str(self.n)
+f 53 64 14 run
+67 17 def shout(self, word: str) -> str:
+74 18 return word.upper()
+f 68 75 17 shout
+109 26 DEFAULT = 2
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py
@@ -34,21 +32,21 @@ l 124 130
 135 16 print(name, "not found")
 139 17 return
 143 18 p = t(3)
-162 19 print(name, t.__name__, t.__module__, p.run())
-180 20 try:
-186 21 shout = reflect.method(p, "shout", str, str)
-222 22 print(shout("hi"))
-l 181 232
-235 24 print("AttributeError:", e)
-l 233 238
-239 20 try:
-f 23 240 9 load
-243 27 def main() -> None:
-249 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-259 29 load(name)
-263 30 print(get_type_hints(Settings))
-f 244 267 27 main
-270 5 from addons import Plugin, Settings
-f 271 277 1 <module>
-294 27 def main() -> None:
-299 34 main()
+160 19 print(name, t.__name__, t.__module__, p.run())
+178 20 try:
+184 21 shout = reflect.method(p, "shout", str, str)
+220 22 print(shout("hi"))
+l 179 230
+233 24 print("AttributeError:", e)
+l 231 236
+237 20 try:
+f 23 238 9 load
+241 27 def main() -> None:
+247 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+257 29 load(name)
+261 30 print(get_type_hints(Settings))
+f 242 265 27 main
+268 5 from addons import Plugin, Settings
+f 269 274 1 <module>
+291 27 def main() -> None:
+296 34 main()

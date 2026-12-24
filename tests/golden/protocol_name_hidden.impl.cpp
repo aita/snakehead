@@ -19,9 +19,6 @@ snk_h_type_Named::snk_h_type_Named(snakehead::str& Named) : Named(Named) {}
 // L13: def __init__(self, n: int) -> None:
 SNK_SMALL void Sq::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     Named = snakehead::stored<snakehead::str>(this, "sq");
 }
@@ -29,9 +26,6 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 // L17: def area(self) -> int:
 SNK_SMALL snakehead::Int Sq::area()
 {
-    static constexpr snakehead::Function fn_{"area", "protocol_name_hidden.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n * n;
 }
 
@@ -51,9 +45,6 @@ const snakehead::Descriptor Sq::descriptor{"Sq", nullptr, &Sq::gc_type, "__main_
 // L22: def __init__(self) -> None:
 SNK_SMALL void Other::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     Shape = 4;
 }
 
@@ -99,11 +90,10 @@ SNK_SMALL snakehead::Int loc(snakehead::Int Shape)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L31: return tot([Sq(Shape)])
-    Sq* sq_1 = snakehead::init(snakehead::make<Sq>(), Shape);
-    SNK_CHECK(31);
-    SNK_ROOTS(depth_.context(), Sq*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, sq_1);
-    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{snakehead::make<Shape_of<Sq*>>(sq_1)});
+    SNK_ROOTS(depth_.context(), decltype(Shape), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, Shape);
+    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(),
+                                                                                                                                              Shape))});
     snakehead::shadow::root<1>(snk_roots_, tot_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(31);
@@ -117,48 +107,35 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "protocol_name_hidden.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Other>, snakehead::stack<Sq>, snk_h_type_Shape*,
-              Sq*, snakehead::Int, Other*, snakehead::Int, snakehead::Int, Sq*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Other>, snakehead::stack<Sq>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::stack<Other> other_obj;
     snakehead::shadow::root<0>(snk_roots_, other_obj);
     snakehead::stack<Sq> sq_obj;
     snakehead::shadow::root<1>(snk_roots_, sq_obj);
     // L38: print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-    Sq* sq_1 = snakehead::init(snakehead::make<Sq>(), 2);
-    SNK_CHECK(38);
-    snk_h_type_Shape* shape_of_1 = snakehead::make<Shape_of<Sq*>>(sq_1);
-    snakehead::shadow::root<2>(snk_roots_, shape_of_1);
-    Sq* sq_2 = snakehead::init(snakehead::make<Sq>(), 3);
-    snakehead::shadow::root<3>(snk_roots_, sq_2);
-    SNK_CHECK(38);
-    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{shape_of_1,
-                                                                                               snakehead::make<Shape_of<Sq*>>(sq_2)});
-    snakehead::shadow::root<4>(snk_roots_, tot_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 2)),
+                                                                                               snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 3))});
+    snakehead::shadow::root<2>(snk_roots_, tot_1);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    Other* other_1 = snakehead::init(other_obj.make());
-    snakehead::shadow::root<5>(snk_roots_, other_1);
-    SNK_CHECK(38);
+    snakehead::Int snk_u = snakehead::init(other_obj.make())->Shape;
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u = other_1->Shape;
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::Int loc_1 = ::snk::protocol_name_hidden::loc(5);
-    snakehead::shadow::root<7>(snk_roots_, loc_1);
+    snakehead::shadow::root<4>(snk_roots_, loc_1);
     SNK_CHECK(38);
-    Sq* sq_3 = snakehead::init(sq_obj.make(), 1);
-    snakehead::shadow::root<8>(snk_roots_, sq_3);
+    snakehead::str name_1 = ::snk::protocol_name_hidden::name<Sq*>(snakehead::init(sq_obj.make(),
+                                                                                   1));
+    snakehead::shadow::root<5>(snk_roots_, name_1);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::str name_1 = ::snk::protocol_name_hidden::name<Sq*>(sq_3);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(38);
     snakehead::print(tot_1, snk_u, loc_1, name_1);
-    snakehead::shadow::root<7>(snk_roots_, loc_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    snakehead::shadow::root<4>(snk_roots_, tot_1);
+    snakehead::shadow::root<4>(snk_roots_, loc_1);
+    snakehead::shadow::root<5>(snk_roots_, name_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, tot_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }

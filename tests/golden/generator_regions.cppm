@@ -168,11 +168,9 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     bool swallow;
     Scope* sc = nullptr;
     snakehead::Int x;
-    Scope* scope_1 = nullptr;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     snakehead::Int check_1;
-    Scope* scope_2 = nullptr;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -404,7 +402,6 @@ struct with_jumps final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
     bool breaking;
     snakehead::str tmp_1;
-    Scope* scope_1 = nullptr;
     bool suppressed_1;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;

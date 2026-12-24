@@ -17,18 +17,12 @@ namespace snk::exception_in_args_text {
 // L5: def __str__(self) -> str:
 SNK_SMALL snakehead::str Loud::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "exception_in_args_text.py", 5};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "loud";
 }
 
 // L8: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Loud::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "exception_in_args_text.py", 8};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "Loud!";
 }
 
@@ -122,9 +116,8 @@ void show(snakehead::Exception* e)
             snakehead::shadow::root<1>(snk_roots_, value_1);
             if (snakehead::is<Loud>(e)) {
                 SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::Exception>(e, nullptr)), 25);
-                snakehead::str _str_1 = snakehead::narrowed_cast<Loud, snakehead::Exception>(e)->str_();
-                SNK_CHECK(25);
-                snakehead::shadow::root<1>(snk_roots_, value_1 = _str_1);
+                snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::narrowed_cast<Loud,
+                                           snakehead::Exception>(e)->str_());
             } else {
                 snakehead::str tmp_1 = snakehead::exception_own_str(e);
                 snakehead::shadow::root<2>(snk_roots_, tmp_1);
@@ -138,18 +131,17 @@ void show(snakehead::Exception* e)
             snakehead::shadow::root<3>(snk_roots_, value_2);
             if (snakehead::is<Loud>(e)) {
                 SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::Exception>(e, nullptr)), 25);
-                snakehead::str _repr_1 = snakehead::narrowed_cast<Loud, snakehead::Exception>(e)->repr_();
-                SNK_CHECK(25);
-                snakehead::shadow::root<3>(snk_roots_, value_2 = _repr_1);
+                snakehead::shadow::root<3>(snk_roots_, value_2 = snakehead::narrowed_cast<Loud,
+                                           snakehead::Exception>(e)->repr_());
             } else {
                 snakehead::str value_3;
                 snakehead::shadow::root<4>(snk_roots_, value_3);
                 if (snakehead::is<Bad>(e)) {
                     SNK_REQUIRE((snakehead::narrowed_ok<Bad, snakehead::Exception>(e, nullptr)),
                                 25);
-                    snakehead::str _repr_2 = snakehead::narrowed_cast<Bad, snakehead::Exception>(e)->repr_();
+                    snakehead::str _repr_1 = snakehead::narrowed_cast<Bad, snakehead::Exception>(e)->repr_();
                     SNK_CHECK(25);
-                    snakehead::shadow::root<4>(snk_roots_, value_3 = _repr_2);
+                    snakehead::shadow::root<4>(snk_roots_, value_3 = _repr_1);
                 } else {
                     snakehead::str tmp_2 = snakehead::exception_own_repr(e);
                     snakehead::shadow::root<5>(snk_roots_, tmp_2);
@@ -166,9 +158,8 @@ void show(snakehead::Exception* e)
             snakehead::shadow::root<6>(snk_roots_, value_4);
             if (snakehead::is<Loud>(e)) {
                 SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::Exception>(e, nullptr)), 25);
-                snakehead::str _str_2 = snakehead::narrowed_cast<Loud, snakehead::Exception>(e)->str_();
-                SNK_CHECK(25);
-                snakehead::shadow::root<6>(snk_roots_, value_4 = _str_2);
+                snakehead::shadow::root<6>(snk_roots_, value_4 = snakehead::narrowed_cast<Loud,
+                                           snakehead::Exception>(e)->str_());
             } else {
                 snakehead::str tmp_3 = snakehead::exception_own_str(e);
                 snakehead::shadow::root<7>(snk_roots_, tmp_3);

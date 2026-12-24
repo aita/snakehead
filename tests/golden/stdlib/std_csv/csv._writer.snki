@@ -5,8 +5,8 @@ class Writer: heap
   field _file: Any
   field _dialect: Any
   def __init__(f: Any, dialect: Dialect) -> None: noalloc; escapes f, dialect
-  def writerow(row: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, csv._core.Error, MemoryError; may allocate; escapes row
-  def writerows(rows: list[list[str]]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, csv._core.Error, MemoryError; may allocate
-def writer(f: Any, dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Writer: may raise csv._core.Error, KeyError, TypeError, ValueError; may allocate; escapes f, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+  def writerow(row: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes row
+  def writerows(rows: list[list[str]]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError; may allocate
+def writer(f: Any, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Writer: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes f, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def $init() -> None: may allocate
-cpp-interface b885a3f9ceb9f13c9835cdfd3fd01f89
+cpp-interface cc5dfd9dd5486e13d34d7f24b474765e

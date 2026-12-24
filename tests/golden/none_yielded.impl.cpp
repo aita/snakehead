@@ -26,9 +26,6 @@ snakehead::str Node::str_()
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "none_yielded.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -88,14 +85,7 @@ bool nodes::snk_h_step(Node*& out)
             return snakehead::raised_out(this);
         }
         // L16: yield Node(1)
-        node_1 = snakehead::init(snakehead::make<Node>(), 1);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 16);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        snakehead::shadow::root<1>(snk_roots_, out = node_1);
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::init(snakehead::make<Node>(), 1));
         state = 2;
         return true;
     case 2:;
@@ -150,7 +140,6 @@ void nodes::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->last);
-    snakehead::trace(t, this->node_1);
 }
 
 const snakehead::GcType nodes::gc_type{sizeof(nodes), &snakehead::trace_object<nodes>, nullptr,
@@ -196,14 +185,7 @@ bool snk_u_sent::snk_h_step(Node*& out)
             return snakehead::raised_out(this);
         }
         // L24: got = yield Node(2)
-        node_1 = snakehead::init(snakehead::make<Node>(), 2);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 24);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        snakehead::shadow::root<1>(snk_roots_, out = node_1);
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::init(snakehead::make<Node>(), 2));
         state = 2;
         return true;
     case 2:;
@@ -260,7 +242,6 @@ void snk_u_sent::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Node*, Node*, Node*>::trace_fields(t);
     snakehead::trace(t, this->got);
-    snakehead::trace(t, this->node_1);
 }
 
 const snakehead::GcType snk_u_sent::gc_type{sizeof(snk_u_sent),
@@ -578,9 +559,8 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 5);
-    SNK_CHECK(38);
-    Node* tmp_3 = snakehead::send(::snk::none_yielded::g, node_1);
+    Node* tmp_3 = snakehead::send(::snk::none_yielded::g,
+                                  snakehead::init(snakehead::make<Node>(), 5));
     snakehead::shadow::root<8>(snk_roots_, tmp_3);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();

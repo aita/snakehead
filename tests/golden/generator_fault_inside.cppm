@@ -46,7 +46,6 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
-    Scope* scope_1 = nullptr;
     snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -96,7 +95,6 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
-    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

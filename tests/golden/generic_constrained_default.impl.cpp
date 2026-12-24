@@ -34,24 +34,10 @@ void run()
     SNK_CHECK(12);
     snakehead::print(dflt_1, dflt_2, dflt_3, dflt_4);
     SNK_CHECK(12);
-    // L13: print(second(1), second("a"), second(1, 2), second("a", "b"))
-    snakehead::Int second_1 = ::snk::generic_constrained_default::second<snakehead::Int>(1,
-                                                                                         std::variant<snakehead::Int,
-                                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(13);
-    snakehead::str second_2 = ::snk::generic_constrained_default::second<snakehead::str>("a",
-                                                                                         std::variant<snakehead::str,
-                                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(13);
-    snakehead::Int second_3 = ::snk::generic_constrained_default::second<snakehead::Int>(1,
-                                                                                         std::variant<snakehead::Int,
-                                                                                         std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(13);
-    snakehead::str second_4 = ::snk::generic_constrained_default::second<snakehead::str>("a",
-                                                                                         std::variant<snakehead::str,
-                                                                                         std::monostate>{std::in_place_index<0>, "b"});
-    SNK_CHECK(13);
-    snakehead::print(second_1, second_2, second_3, second_4);
+    snakehead::print(::snk::generic_constrained_default::second<snakehead::Int>(1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                     ::snk::generic_constrained_default::second<snakehead::str>("a", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                     ::snk::generic_constrained_default::second<snakehead::Int>(1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}),
+                     ::snk::generic_constrained_default::second<snakehead::str>("a", std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}));
     SNK_CHECK(13);
 }
 

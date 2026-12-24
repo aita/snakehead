@@ -1,0 +1,20 @@
+snakehead-interface 1
+module slice_objects (slice_objects.py)
+imports snakehead_slice
+class Row: heap
+  field d: list[int]
+  def __init__(d: list[int]) -> None: noalloc; escapes d
+  def __getitem__(k: int | slice) -> int | list[int]: may raise TypeError, ValueError, IndexError, RecursionError; may allocate
+  def __setitem__(k: int | slice, v: int) -> None: may raise TypeError, ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes v
+  def __delitem__(k: slice) -> None: may raise TypeError, ValueError, RecursionError; may allocate
+class Text: heap
+  field s: str
+  def __init__(s: str) -> None: noalloc; escapes s
+  def __getitem__(k: int | slice) -> Text | str: may raise IndexError, TypeError, ValueError, RecursionError; may allocate
+def show(s: slice) -> None: may raise TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def noisy(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
+def every() -> None: may raise TypeError, ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, AssertionError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
+cpp-interface 33a85fe5e5dfddf1dc771c295e9785af

@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
-86 414 class Thread:
-188 495 def run() -> None:
-201 496 function(a)
-213 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-215 495 def run() -> None:
-216 497 return run
+86 577 class Thread:
+188 658 def run() -> None:
+201 659 function(a)
+213 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+215 658 def run() -> None:
+216 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -21,32 +21,32 @@ file threading.impl.cpp ../../stdlib/threading.py
 80 120 return _lock_acquire(self, True, -1.0)
 86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
 89 123 _lock_release(self)
-112 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 430 self._target = target
-118 432 self.name = _newname(_target_name) if name is None or name == "" else name
-136 433 self._ident: int = 0  # set before the thread runs
-137 434 self._started: int = 0
-138 435 self._done: int = 0
-146 437 def start(self) -> None:
-151 443 _thread_start(self, self.name, self.run)
-162 445 def run(self) -> None:
-166 452 target = self._target
-169 453 if target is not None:
-170 454 target()
-182 456 def join(self, timeout: float | None = None) -> None:
-187 463 if self._started == 0:
-189 464 raise RuntimeError("cannot join thread before it is started")
-192 465 if self._ident == get_ident():
-194 466 raise RuntimeError("cannot join current thread")
-197 467 if timeout is None:
-198 468 _thread_join(self, -1.0)
-201 470 _check_range(timeout)
-203 471 _thread_join(self, max(timeout, 0.0))
-211 474 def ident(self) -> int | None:
-213 476 ident = self._ident
-214 477 return ident if ident != 0 else None
-220 479 def is_alive(self) -> bool:
-222 481 return self._started != 0 and not _thread_done(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+136 596 self._ident: int = 0  # set before the thread runs
+137 597 self._started: int = 0
+138 598 self._done: int = 0
+146 600 def start(self) -> None:
+151 606 _thread_start(self, self.name, self.run)
+162 608 def run(self) -> None:
+166 615 target = self._target
+169 616 if target is not None:
+170 617 target()
+182 619 def join(self, timeout: float | None = None) -> None:
+187 626 if self._started == 0:
+189 627 raise RuntimeError("cannot join thread before it is started")
+192 628 if self._ident == get_ident():
+194 629 raise RuntimeError("cannot join current thread")
+197 630 if timeout is None:
+198 631 _thread_join(self, -1.0)
+201 633 _check_range(timeout)
+203 634 _thread_join(self, max(timeout, 0.0))
+211 637 def ident(self) -> int | None:
+213 639 ident = self._ident
+214 640 return ident if ident != 0 else None
+220 642 def is_alive(self) -> bool:
+222 644 return self._started != 0 and not _thread_done(self)
 245 34 def get_ident() -> int:
 255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 265 49 def _lock_release(lock: Lock) -> None: ...
@@ -66,15 +66,15 @@ file threading.impl.cpp ../../stdlib/threading.py
 332 87 raise ValueError("can't specify a timeout for a non-blocking call")
 335 88 if timeout < 0 and timeout != -1.0:
 337 89 raise ValueError("timeout value must be a non-negative number")
-343 404 def _newname(target: str) -> str:
-350 406 with _counter_lock:
-354 407 _counter += 1
-356 408 n = _counter
+343 567 def _newname(target: str) -> str:
+350 569 with _counter_lock:
+354 570 _counter += 1
+356 571 n = _counter
 l 353 358
-360 406 with _counter_lock:
-361 409 if target != "":
-363 410 return f"Thread-{n} ({target})"
-371 411 return f"Thread-{n}"
+360 569 with _counter_lock:
+361 572 if target != "":
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
 385 400 _counter_lock = Lock()
 387 401 _counter: int = 0
@@ -83,32 +83,27 @@ file threads_given_with_as.cppm threads_given_with_as.py
 21 19 class Gives:
 file threads_given_with_as.impl.cpp threads_given_with_as.py
 21 20 def __init__(self, f: Callable[[], None]) -> None:
-26 21 self.f = f
-f 22 27 20 __init__
-30 23 def __enter__(self) -> Callable[[], None]:
-35 24 return self.f
-f 31 36 23 __enter__
-39 26 def __exit__(self, kind: object, value: object, trace: object) -> None:
-f 40 45 26 __exit__
-60 11 def touch() -> None:
-65 12 SEEN.append("touched")
-f 61 66 11 touch
-69 15 def other() -> None:
-74 16 SEEN.append("other")
-f 70 75 15 other
-78 30 def enters(g: Gives) -> None:
-85 31 with g as f:
-88 32 f()
-l 85 91
-92 31 with g as f:
-f 79 93 30 enters
-96 2 """A thread's with gives it a function."""
-104 7 SEEN: list[str] = []
-107 8 MINE: list[str] = ["main"]
-110 35 GIVES = Gives(touch)
-116 36 t = Thread(target=enters, args=(GIVES,))
-128 37 t.start()
-130 38 t.join()
-133 39 print(SEEN, MINE)
-f 97 137 1 <module>
-140 2 """A thread's with gives it a function."""
+23 21 self.f = f
+27 23 def __enter__(self) -> Callable[[], None]:
+29 24 return self.f
+33 26 def __exit__(self, kind: object, value: object, trace: object) -> None:
+51 11 def touch() -> None:
+53 12 SEEN.append("touched")
+57 15 def other() -> None:
+59 16 SEEN.append("other")
+63 30 def enters(g: Gives) -> None:
+70 31 with g as f:
+73 32 f()
+l 70 76
+77 31 with g as f:
+f 64 78 30 enters
+81 2 """A thread's with gives it a function."""
+89 7 SEEN: list[str] = []
+92 8 MINE: list[str] = ["main"]
+94 35 GIVES = Gives(touch)
+97 36 t = Thread(target=enters, args=(GIVES,))
+113 37 t.start()
+115 38 t.join()
+118 39 print(SEEN, MINE)
+f 82 122 1 <module>
+125 2 """A thread's with gives it a function."""

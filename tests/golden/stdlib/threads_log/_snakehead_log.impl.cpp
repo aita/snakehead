@@ -226,7 +226,6 @@ SNK_SMALL void Streamed_::write(Record* r)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(235);
     self_1->write(tmp_1);
-    SNK_CHECK(235);
 }
 
 void Streamed_::trace_fields(snakehead::Tracer& t) const

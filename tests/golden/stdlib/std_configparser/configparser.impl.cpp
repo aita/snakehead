@@ -1568,7 +1568,6 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
             snakehead::str var = parser->optionxform(snakehead::not_none(group_1));
             snakehead::shadow::root<14>(snk_roots_, var);
             snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(238);
             // L239: rest = rest[m.end():]
             snakehead::Int end_1 = m->end(std::variant<snakehead::Int,
                                           snakehead::str>{std::in_place_index<0>, 0});
@@ -1774,7 +1773,6 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
             if (snakehead::len(path) == 1) {
                 snakehead::shadow::root<16>(snk_roots_,
                                             opt = parser->optionxform(path.unchecked(0)));
-                SNK_CHECK(303);
                 for (snakehead::dict<snakehead::str, std::variant<snakehead::str,
                      std::monostate>> mapping_item_1 : maps) {
                     snakehead::shadow::root<19>(snk_roots_, mapping_item_1);
@@ -1797,7 +1795,6 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                 snakehead::shadow::root<15>(snk_roots_, sect = path.unchecked(0));
                 snakehead::shadow::root<16>(snk_roots_,
                                             opt = parser->optionxform(path.unchecked(1)));
-                SNK_CHECK(311);
                 if (parser->has_section(sect) || sect == parser->default_section) {
                     // L313: for mapping in parser._maps(sect, None):
                     //           if parser.optionxform(opt) in mapping:
@@ -1822,12 +1819,10 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                         //           break
                         snakehead::str optionxform_1 = parser->optionxform(opt);
                         snakehead::shadow::root<22>(snk_roots_, optionxform_1);
-                        SNK_CHECK(314);
                         if (mapping.contains(optionxform_1)) {
                             snakehead::shadow::root<22>(snk_roots_, optionxform_1);
                             // L315: v = mapping[parser.optionxform(opt)]
                             snakehead::str optionxform_2 = parser->optionxform(opt);
-                            SNK_CHECK(315);
                             std::variant<snakehead::str, std::monostate> item_2{};
                             SNK_REQUIRE(mapping.item(optionxform_2, item_2), 315);
                             snakehead::shadow::root<17>(snk_roots_, v = item_2);
@@ -2259,8 +2254,10 @@ void RawConfigParser::init_(std::variant<snakehead::dict<snakehead::str, snakehe
                                                                                  snakehead::dict<snakehead::str,
                                                                                  SectionProxy*>());
     _interpolation = snakehead::make<Interpolation>();
-    _interpolation = _chosen(interpolation);
+    // L494: self._interpolation = self._chosen(interpolation)
+    Interpolation* _chosen_1 = _chosen(interpolation);
     snakehead::shadow::unroot<6>(snk_roots_);
+    _interpolation = _chosen_1;
     _proxies.set(default_section,
                  snakehead::init(snakehead::make<SectionProxy>(), this, default_section));
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -2318,7 +2315,6 @@ void RawConfigParser::_read_defaults(snakehead::dict<snakehead::str, snakehead::
             snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u = _defaults;
             snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::str optionxform_1 = optionxform(key);
-            SNK_CHECK(515);
             snk_u.set(optionxform_1, std::variant<snakehead::str,
                       std::monostate>{std::in_place_index<0>, value});
             snakehead::shadow::unroot<3>(snk_roots_);
@@ -2510,9 +2506,10 @@ void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*,
         snakehead::str snk_h_elt_563_25;
         snakehead::shadow::root<4>(snk_roots_, snk_h_elt_563_25);
         // L563: f)
-        snakehead::Iterator<snakehead::str>* generator_1 = (*std::get_if<0>(&f))->snk_u_ZuZuiter_Zu();
-        snakehead::shadow::root<5>(snk_roots_, generator_1);
+        snakehead::Iterator<snakehead::str>* _iter_1 = (*std::get_if<0>(&f))->snk_u_ZuZuiter_Zu();
         snakehead::shadow::root<0>(snk_roots_, f);
+        snakehead::Iterator<snakehead::str>* generator_1 = _iter_1;
+        snakehead::shadow::root<5>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
                 while (generator_1->next(snk_h_elt_563_25)) {
@@ -2622,7 +2619,6 @@ void RawConfigParser::read_dict(snakehead::dict<snakehead::str, snakehead::dict<
                     auto& [name, value] = snk_held_59;
                     snakehead::str key = optionxform(name);
                     snakehead::shadow::root<8>(snk_roots_, key);
-                    SNK_CHECK(589);
                     if (_strict && added.contains(std::pair<snakehead::str,
                                                   snakehead::str>{section, key})) {
                         // L591: raise DuplicateOptionError(section, key, source)
@@ -2697,7 +2693,6 @@ snakehead::list<snakehead::dict<snakehead::str, std::variant<snakehead::str, std
                 auto& [key, value] = snk_held_61;
                 // L606: given[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
-                SNK_CHECK(606);
                 given.set(optionxform_1, std::variant<snakehead::str,
                           std::monostate>{std::in_place_index<0>, value});
             }
@@ -2754,7 +2749,6 @@ snakehead::str RawConfigParser::_raw(snakehead::str section, snakehead::str opti
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<3>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(622);
     // L623: for mapping in self._maps(section, None):
     //           if name in mapping:
     //               value = mapping[name]
@@ -2824,7 +2818,6 @@ std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str
     SNK_CHECK(644);
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<6>(snk_roots_, name);
-    SNK_CHECK(645);
     {
         auto&& snk_held_63 = maps;
         snakehead::shadow::root<7>(snk_roots_, snk_held_63);
@@ -2935,7 +2928,6 @@ bool RawConfigParser::_missing(snakehead::str section, snakehead::str option,
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<3>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(675);
     // L676: for mapping in self._maps(section, vars):
     //           if name in mapping:
     //               return False
@@ -3070,7 +3062,6 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> RawConfigParser::item
                 auto& [key, value] = snk_held_64;
                 // L713: d[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
-                SNK_CHECK(713);
                 d.set(optionxform_1, std::variant<snakehead::str,
                       std::monostate>{std::in_place_index<0>, value});
             }
@@ -3146,7 +3137,6 @@ bool RawConfigParser::has_option(std::variant<snakehead::str, std::monostate> se
         snakehead::shadow::root<0>(snk_roots_, section);
         // L735: return self.optionxform(option) in self._defaults
         snakehead::str optionxform_1 = optionxform(option);
-        SNK_CHECK(735);
         return _defaults.contains(optionxform_1);
     } else {
         snakehead::shadow::root<0>(snk_roots_, section);
@@ -3160,7 +3150,6 @@ bool RawConfigParser::has_option(std::variant<snakehead::str, std::monostate> se
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<2>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(738);
     // L739: return name in self._sections[section] or name in self._defaults
     snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
     SNK_REQUIRE(_sections.item(*std::get_if<0>(&section), item_1), 739);
@@ -3204,7 +3193,6 @@ void RawConfigParser::set(std::variant<snakehead::str, std::monostate> section,
         snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u = _defaults;
         snakehead::shadow::root<4>(snk_roots_, snk_u);
         snakehead::str optionxform_1 = optionxform(option);
-        SNK_CHECK(746);
         snk_u.set(optionxform_1, value);
         snakehead::shadow::unroot<4>(snk_roots_);
         return;
@@ -3226,7 +3214,6 @@ void RawConfigParser::set(std::variant<snakehead::str, std::monostate> section,
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str optionxform_2 = optionxform(option);
-    SNK_CHECK(750);
     item_1.set(optionxform_2, value);
 }
 
@@ -3338,7 +3325,6 @@ bool RawConfigParser::remove_option(snakehead::str section, snakehead::str optio
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<3>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(781);
     bool existed = sectdict.contains(name);
     snakehead::shadow::root<3>(snk_roots_, name);
     if (existed) {
@@ -3722,7 +3708,6 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                                    optname = optionxform(name.index() == 1 ? "" : (*std::get_if<0>(&name)).rstrip()));
         snakehead::shadow::root<24>(snk_roots_, name);
         snakehead::shadow::unroot<24>(snk_roots_);
-        SNK_CHECK(900);
         if (_strict && elements_added.contains(std::pair<snakehead::str,
                                                snakehead::str>{section, optname})) {
             // L902: raise DuplicateOptionError(section, optname, fpname, lineno)

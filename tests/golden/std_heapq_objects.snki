@@ -4,7 +4,7 @@ imports heapq bisect
 class Job: heap
   field at: int
   field name: str
-  def __init__(at: int, name: str) -> None: may raise RecursionError; noalloc; escapes at, name
+  def __init__(at: int, name: str) -> None: noalloc; escapes at, name
   def __repr__() -> str: may raise ValueError, RecursionError; may allocate
   def __lt__(other: Job) -> bool: may raise ValueError, RecursionError; noalloc
 class Task: heap dataclass

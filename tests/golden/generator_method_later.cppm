@@ -136,9 +136,6 @@ struct Bag_pair final : snakehead::Generator<snakehead::str, snakehead::NoneType
 // L38: def __init__(self, bag: Bag, tag: T) -> None:
 template <class T> void Tagged<T>::init_(Bag* bag, T tag)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_method_later.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->bag = bag;
     this->tag = snakehead::stored<T>(this, tag);
 }

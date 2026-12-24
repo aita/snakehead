@@ -4,18 +4,16 @@ file overload_keyword_only.cppm overload_keyword_only.py
 28 10 class B:
 file overload_keyword_only.impl.cpp overload_keyword_only.py
 36 18 def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
-42 19 if mode == "rb":
-43 20 return B()
-45 21 return A()
-f 38 46 18 op
-49 28 def must(n: int | str, *, k: int = 1) -> int | str:
-55 29 return n if isinstance(n, str) else n + k
-f 51 57 28 must
-60 32 def main() -> None:
-68 33 a = op("x", enc="utf-8")
-81 34 b: B = op("x", "rb")
-90 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
-129 36 print(must(1, k=2), must("s"), must("s", k=4))
-f 61 161 32 main
-164 39 main()
-f 165 172 1 <module>
+39 19 if mode == "rb":
+40 20 return B()
+42 21 return A()
+46 28 def must(n: int | str, *, k: int = 1) -> int | str:
+49 29 return n if isinstance(n, str) else n + k
+54 32 def main() -> None:
+61 33 a = op("x", enc="utf-8")
+66 34 b: B = op("x", "rb")
+72 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
+105 36 print(must(1, k=2), must("s"), must("s", k=4))
+f 55 128 32 main
+131 39 main()
+f 132 139 1 <module>

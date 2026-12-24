@@ -22,9 +22,6 @@ namespace snk::threads_alone {
 // L14: def __init__(self, n: int) -> None:
 SNK_SMALL void Item::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_alone.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, next, nullptr);
 }
@@ -96,7 +93,6 @@ snakehead::Int fill(snakehead::Int n)
             }
             SNK_PASS
             Item* item = snakehead::init(snakehead::make<Item>(), i_big_1);
-            SNK_CHECK(27);
             snakehead::store(item, item->next, i_big_1 % 50 != 0 ? kept : nullptr);
             snakehead::shadow::root<0>(snk_roots_, kept = item);
         }
@@ -122,7 +118,6 @@ snakehead::Int fill(snakehead::Int n)
                 }
                 SNK_PASS
                 Item* item = snakehead::init(snakehead::make<Item>(), i);
-                SNK_CHECK(27);
                 snakehead::store(item, item->next, snakehead::Int(i) % 50 != 0 ? kept : nullptr);
                 snakehead::shadow::root<0>(snk_roots_, kept = item);
             }

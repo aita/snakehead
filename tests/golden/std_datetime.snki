@@ -5,8 +5,8 @@ class Fixed(datetime.tzinfo): heap
   field _offset: timedelta
   field _label: str
   def __init__(minutes: int, name: str) -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; may allocate; escapes minutes, name
-  def utcoffset(dt: datetime | None) -> timedelta | None: may raise RecursionError; noalloc
-  def tzname(dt: datetime | None) -> str | None: may raise RecursionError; noalloc
+  def utcoffset(dt: datetime | None) -> timedelta | None: noalloc
+  def tzname(dt: datetime | None) -> str | None: noalloc
   def dst(dt: datetime | None) -> timedelta | None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; may allocate
   def __repr__() -> str: may raise RecursionError; may allocate
 class Holiday(datetime.date): heap
@@ -15,7 +15,7 @@ def dates() -> None: may raise ValueError, IndexError, MemoryError, OverflowErro
 def times() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, NotImplementedError, TypeError, MemoryError, IndexError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def datetimes() -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, TypeError, RecursionError, NotImplementedError, MemoryError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def aware() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, KeyError, RecursionError; may allocate
-def parse_datetimes() -> None: may raise TypeError, NotImplementedError, RecursionError, ZeroDivisionError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
+def parse_datetimes() -> None: may raise TypeError, NotImplementedError, ZeroDivisionError, RecursionError, MemoryError, OverflowError, IndexError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def clocks() -> None: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, UnicodeEncodeError, NotImplementedError, TypeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyboardInterrupt, UnicodeEncodeError, KeyError, RecursionError, MemoryError, NotImplementedError, Exception; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyboardInterrupt, UnicodeEncodeError, KeyError, RecursionError, MemoryError, NotImplementedError, Exception; may allocate

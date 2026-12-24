@@ -3,14 +3,14 @@ module decorators_expanded (decorators_expanded.py)
 imports functools
 def twice(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes f
 def add(n: int, m: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]: may raise RecursionError; may allocate; escapes n, m
-def _decorated_inc(x: int) -> int: may raise RecursionError; may allocate
+def _decorated_inc(x: int) -> int: may allocate
 def inc(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_dec(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_dec$_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def dec(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def _decorated_dec(x: int) -> int: may allocate
+def _decorated_dec$_2(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def dec(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def _decorated_area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise ValueError, RecursionError; may allocate; escapes more
 def area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise ValueError, RecursionError; may allocate; escapes more
-def _decorated_greet(name: str) -> str: may raise RecursionError; may allocate
+def _decorated_greet(name: str) -> str: may allocate
 def _decorated_greet$_2(name: str) -> str: may raise RecursionError; may allocate
 def greet(name: str) -> str: may raise RecursionError; may allocate
 def _decorated_nothing() -> None: may raise RecursionError; noalloc

@@ -1307,7 +1307,7 @@ the header and of two lines per function, not of the tests.
     one polls once, at its first step.
 - **The analyses:** `Effects.polling_loops` (the polling loop statements, by id) is filled
   before the raise sets; such a loop may raise `KeyboardInterrupt`, and so does a function
-  whose entry polls (beside `RecursionError`), whatever the kind of build (4.5, 4.6).
+  whose entry polls (beside `RecursionError`), in a shipping build too (4.5, 4.6).
   `@noraise` and `--effects` leave it out as they leave `RecursionError` out (4.5: "judged on
   the shipping build's shape"). The lowering reads `Effects.polls`, so a loop has a safe point
   exactly when its raise set says so.
@@ -1348,12 +1348,12 @@ the header and of two lines per function, not of the tests.
 - **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
   `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
   with a `KeyboardInterrupt` pending there as with any exception they raise.
-- **The kinds of build:** the generated C++ is the same; `snakehead build --shipping` (and
+- **Shipping builds:** the generated C++ is the same; `snakehead build --shipping` (and
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
   (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
-  (`<toolchain>-<profile>-shipping`). The runtime is the same in every kind (nothing of it
+  (`<toolchain>-<profile>-shipping`). The runtime is the same in both (nothing of it
   reads the macro).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
   which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep

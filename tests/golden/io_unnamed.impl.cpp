@@ -659,9 +659,10 @@ void loops(snakehead::str path)
     snakehead::shadow::root<43>(snk_roots_, tmp_10);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_11 = snakehead::next_or(tmp_10->_snk_then_close_first(), "none");
-    snakehead::shadow::root<44>(snk_roots_, tmp_11);
+    snakehead::Iterator<snakehead::str>* _snk_then_close_first_1 = tmp_10->_snk_then_close_first();
     snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::str tmp_11 = snakehead::next_or(_snk_then_close_first_1, "none");
+    snakehead::shadow::root<44>(snk_roots_, tmp_11);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_11 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
@@ -687,9 +688,10 @@ void loops(snakehead::str path)
     snakehead::shadow::unroot<45>(snk_roots_);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_13 = snakehead::next_or(tmp_12->_snk_then_close_first(), "none");
-    snakehead::shadow::root<47>(snk_roots_, tmp_13);
+    snakehead::Iterator<snakehead::str>* _snk_then_close_first_2 = tmp_12->_snk_then_close_first();
     snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::str tmp_13 = snakehead::next_or(_snk_then_close_first_2, "none");
+    snakehead::shadow::root<47>(snk_roots_, tmp_13);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::Int free_10 = ::snk::io_unnamed::free();

@@ -158,11 +158,7 @@ template <class T> bool Stack<T>::push(T item)
     static constexpr snakehead::Function fn_{"push", "generic_base.py", 90};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L91: if self.size >= self.limit:
-    //          return False
-    snakehead::Int size_1 = this->size();
-    SNK_CHECK(91);
-    if (size_1 >= this->limit) {
+    if (this->size() >= this->limit) {
         return false;
     }
     SNK_ROOTS(depth_.context(), decltype(this));
@@ -176,9 +172,6 @@ template <class T> bool Stack<T>::push(T item)
 // L96: def all(self) -> list[T]:
 template <class T> snakehead::list<T> Stack<T>::all()
 {
-    static constexpr snakehead::Function fn_{"all", "generic_base.py", 96};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER_LEAF();
     return this->log;
 }
 
@@ -282,7 +275,6 @@ template <class U> U Lists<U>::first()
 {
     static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
     SNK_FRAME(U);
-    SNK_ENTER_LEAF();
     // L110: return self.item[0]
     U item_1 = snakehead::unfilled<U>();
     SNK_REQUIRE(this->item.item(0, item_1), 110);
@@ -412,18 +404,12 @@ template <class T> void Box<T>::init_(T item)
 // L14: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    static constexpr snakehead::Function fn_{"get", "generic_base.py", 14};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return item;
 }
 
 // L17: def put(self, item: T) -> None:
 template <class T> void Box<T>::put(T item)
 {
-    static constexpr snakehead::Function fn_{"put", "generic_base.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
     log.append(item);
 }
@@ -467,18 +453,12 @@ template <class T> Box<T>* Box<T>::with_item(T item)
 // L31: def size(self) -> int:
 template <class T> snakehead::Int Box<T>::size()
 {
-    static constexpr snakehead::Function fn_{"size", "generic_base.py", 31};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(log);
 }
 
 // L35: def kind() -> str:
 template <class T> snakehead::str Box<T>::kind()
 {
-    static constexpr snakehead::Function fn_{"kind", "generic_base.py", 35};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "box";
 }
 
@@ -489,18 +469,18 @@ template <class T> snakehead::str Box<T>::show()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L39: return f"{type(self).__name__}:{self.kind()}:{self.size}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::str kind_1 = kind();
-    SNK_CHECK(39);
-    snakehead::Int size_1 = size();
-    SNK_CHECK(39);
-    snakehead::str value_1 = snakehead::format(tmp_1, ":", kind_1, ":", size_1);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::str value_1 = snakehead::format(tmp_1, ":", kind_1, ":", size());
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
@@ -520,15 +500,12 @@ template <class T> snakehead::str Box<T>::info()
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_get0_cap_1 = snk_h_get0_cap();
-    SNK_CHECK(43);
     snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_cap_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_get0_tags_1 = snk_h_get0_tags();
-    SNK_CHECK(43);
     snakehead::str kind_1 = kind();
-    SNK_CHECK(43);
     snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_tags_1, " ",
                                                kind_1);
     snakehead::shadow::root<3>(snk_roots_, value_1);
@@ -552,27 +529,18 @@ template <class T> bool Box<T>::is_int()
 // L48: def same(self) -> "Box[T]":
 template <class T> Box<T>* Box<T>::same()
 {
-    static constexpr snakehead::Function fn_{"same", "generic_base.py", 48};
-    SNK_FRAME(Box<T>*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
 // L6: class Box[T]:
 template <class T> snakehead::Int Box<T>::snk_h_get0_cap()
 {
-    static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snk_h_class_BoxZd_cap;
 }
 
 // L6: class Box[T]:
 template <class T> snakehead::list<snakehead::str> Box<T>::snk_h_get0_tags()
 {
-    static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 6};
-    SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER_LEAF();
     return ::snk::generic_base::snk_h_class_BoxZd_tags;
 }
 

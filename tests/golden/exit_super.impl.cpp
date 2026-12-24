@@ -17,12 +17,7 @@ import snakehead;
 namespace snk::exit_super {
 
 // L8: def __enter__(self) -> None:
-SNK_SMALL void A::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void A::enter_() {}
 
 // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
 bool A::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
@@ -77,12 +72,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L23: def __enter__(self) -> None:
-SNK_SMALL void C::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void C::enter_() {}
 
 // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
 bool C::exit_(const snakehead::Descriptor*, snakehead::BaseException* b, snakehead::Traceback*)
@@ -229,12 +219,7 @@ const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L66: def __enter__(self) -> None:
-SNK_SMALL void Typed::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 66};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Typed::enter_() {}
 
 // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
 SNK_SMALL bool Typed::exit_(snakehead::BaseException* b)

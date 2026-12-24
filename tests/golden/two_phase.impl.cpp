@@ -75,9 +75,6 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
 // L22: def area(self) -> int:
 SNK_SMALL snakehead::Int Grid::area()
 {
-    static constexpr snakehead::Function fn_{"area", "two_phase.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -142,9 +139,6 @@ const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::desc
 // L34: def __init__(self, name: str, sides: int) -> None:
 SNK_SMALL void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
@@ -172,7 +166,6 @@ SNK_SMALL void Square::init_(double size)
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     Shape::init_(snakehead::format("square of ", this->size), 4);
-    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 
@@ -198,7 +191,6 @@ SNK_SMALL void Polygon::init_(snakehead::Int sides)
     SNK_ENTER();
     extra = snakehead::stored<snakehead::Int>(this, sides * 2);
     Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
-    SNK_CHECK(48);
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -278,10 +270,7 @@ SNK_SMALL snakehead::Int make_grid(snakehead::Int n)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    // L63: return g.area()
-    snakehead::Int area_1 = g->area();
-    SNK_CHECK(63);
-    return area_1;
+    return g->area();
 }
 
 // L66: def main() -> None:
@@ -293,8 +282,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Grid>, snakehead::stack<LabelledGrid>,
               snakehead::stack<LabelledGrid>, snakehead::stack<Square>, snakehead::stack<Polygon>,
               snakehead::stack<Range>, snakehead::stack<Range>, snakehead::stack<Grid>, Grid*,
-              snakehead::Int, LabelledGrid*, snakehead::str, snakehead::str, snakehead::Int,
-              Square*, Polygon*, Range*, Range*, Grid*);
+              snakehead::Int, LabelledGrid*, Square*, Polygon*, Range*, Range*, Grid*);
     snakehead::stack<Grid> grid_obj;
     snakehead::shadow::root<0>(snk_roots_, grid_obj);
     snakehead::stack<LabelledGrid> labelledgrid_obj;
@@ -316,14 +304,13 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, grid_1);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::Int area_1 = grid_1->area();
-    snakehead::shadow::root<9>(snk_roots_, area_1);
+    snakehead::Int snk_u = grid_1->area();
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(67);
     snakehead::Int make_grid_1 = ::snk::two_phase::make_grid(4);
     SNK_CHECK(67);
-    snakehead::print(area_1, make_grid_1);
-    snakehead::shadow::root<9>(snk_roots_, area_1);
+    snakehead::print(snk_u, make_grid_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -347,21 +334,8 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, lg);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
-    // L73: print(lg.label, lg.title, lg.area(), len(lg.cells))
-    snakehead::str snk_u = lg->label;
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
-    snakehead::str snk_u_1 = lg->title;
-    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
-    snakehead::Int area_2 = lg->area();
-    snakehead::shadow::root<13>(snk_roots_, area_2);
-    SNK_CHECK(73);
-    snakehead::print(snk_u, snk_u_1, area_2, snakehead::len(lg->cells));
-    snakehead::shadow::root<13>(snk_roots_, area_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::print(lg->label, lg->title, lg->area(), snakehead::len(lg->cells));
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -379,28 +353,28 @@ void main()
         }));
     SNK_PASS
     Square* sq = snakehead::init_rooted(square_obj.make(), 2.5);
-    snakehead::shadow::root<14>(snk_roots_, sq);
+    snakehead::shadow::root<11>(snk_roots_, sq);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
     snakehead::print(sq->name, sq->sides, sq->size);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     Polygon* p = snakehead::init(polygon_obj.make(), 6);
-    snakehead::shadow::root<15>(snk_roots_, p);
+    snakehead::shadow::root<12>(snk_roots_, p);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::print(p->name, p->sides, p->extra);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     Range* r = snakehead::init_rooted(range_obj.make(), 1, 5);
-    snakehead::shadow::root<16>(snk_roots_, r);
+    snakehead::shadow::root<13>(snk_roots_, r);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: print(r)
     snakehead::str _str_1 = r->str_();
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(83);
     snakehead::print(_str_1);
     SNK_CHECK(83);
@@ -410,11 +384,11 @@ void main()
             SNK_FRAME(void);
             // L85: print(Range(9, 2))
             Range* range_1 = snakehead::init_rooted(range_obj_1.make(), 9, 2);
-            snakehead::shadow::root<17>(snk_roots_, range_1);
+            snakehead::shadow::root<14>(snk_roots_, range_1);
             SNK_CHECK(85);
             snakehead::shadow::safe_point();
             snakehead::str _str_2 = range_1->str_();
-            snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(85);
             snakehead::print(_str_2);
             SNK_CHECK(85);
@@ -429,12 +403,12 @@ void main()
     SNK_PASS
     // L88: print(Grid(2, 2).cells[4])
     Grid* grid_2 = snakehead::init_rooted(grid_obj_1.make(), 2, 2);
-    snakehead::shadow::root<18>(snk_roots_, grid_2);
+    snakehead::shadow::root<15>(snk_roots_, grid_2);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
     snakehead::Int item_1{};
     SNK_REQUIRE(grid_2->cells.item(4, item_1), 88);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::print(item_1);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();

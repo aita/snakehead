@@ -5,47 +5,43 @@ file except_as_paths.cppm except_as_paths.py
 49 22 class Node:
 file except_as_paths.impl.cpp except_as_paths.py
 21 7 def __enter__(self) -> None:
-f 22 26 7 __enter__
-29 10 def __exit__(self, t: object, v: object, tb: object) -> None:
-34 11 print("exit")
-f 30 36 10 __exit__
-48 15 def __enter__(self) -> None:
-f 49 53 15 __enter__
-56 18 def __exit__(self, t: object, v: object, tb: object) -> bool:
-61 19 return True
-f 57 62 18 __exit__
-74 23 def __init__(self, v: int) -> None:
-79 24 self.v = v
-f 75 80 23 __init__
-95 27 def assigned_each_pass(words: list[str]) -> None:
-102 28 for w in words:
-106 29 e = ValueError("before " + w)
-108 30 print(e)
+24 10 def __exit__(self, t: object, v: object, tb: object) -> None:
+29 11 print("exit")
+f 25 31 10 __exit__
+43 15 def __enter__(self) -> None:
+46 18 def __exit__(self, t: object, v: object, tb: object) -> bool:
+48 19 return True
+61 23 def __init__(self, v: int) -> None:
+63 24 self.v = v
+79 27 def assigned_each_pass(words: list[str]) -> None:
+86 28 for w in words:
+90 29 e = ValueError("before " + w)
+92 30 print(e)
+95 31 try:
+99 32 print(int(w))
+l 96 104
+107 34 print("caught", e)
+l 105 109
 111 31 try:
-115 32 print(int(w))
-l 112 120
-123 34 print("caught", e)
-l 121 125
-127 31 try:
-f 96 129 27 assigned_each_pass
-132 37 def quiet(n: Node | None) -> int:
-142 38 with Quiet():
-148 39 assert n is not None
-l 146 153
-155 38 with Quiet():
-156 40 return n.v
-f 133 157 37 quiet
-160 43 def swallowed(n: Node | None) -> int:
-170 44 if n is None:
-171 45 return -1
-173 46 with Swallow():
-180 47 raise ValueError("lost")
-l 177 182
-184 46 with Swallow():
-185 48 return n.v
-f 161 186 43 swallowed
-189 51 assigned_each_pass(["1", "x"])
-204 52 print(quiet(Node(4)))
-215 53 print(swallowed(Node(5)), swallowed(None))
-f 190 229 1 <module>
-232 51 assigned_each_pass(["1", "x"])
+f 80 113 27 assigned_each_pass
+116 37 def quiet(n: Node | None) -> int:
+126 38 with Quiet():
+132 39 assert n is not None
+l 130 137
+139 38 with Quiet():
+140 40 return n.v
+f 117 141 37 quiet
+144 43 def swallowed(n: Node | None) -> int:
+154 44 if n is None:
+155 45 return -1
+157 46 with Swallow():
+164 47 raise ValueError("lost")
+l 161 166
+168 46 with Swallow():
+169 48 return n.v
+f 145 170 43 swallowed
+173 51 assigned_each_pass(["1", "x"])
+188 52 print(quiet(Node(4)))
+197 53 print(swallowed(Node(5)), swallowed(None))
+f 174 208 1 <module>
+211 51 assigned_each_pass(["1", "x"])

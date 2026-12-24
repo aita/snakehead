@@ -8,7 +8,6 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
@@ -41,6 +40,8 @@ const Descriptor StrObject::descriptor{"str", nullptr, &StrObject::gc_type, "bui
                                        Kind::Str, 0, object_offset_of<StrObject>};
 
 str type_attr_name(const Descriptor* d) { return str(type_short_name(d)); }
+
+str type_attr_qualname(const Descriptor* d) { return str(type_qual_name(d)); }
 
 str type_attr_module(const Descriptor* d) { return str(d->module != nullptr ? d->module : "builtins"); }
 
@@ -75,7 +76,7 @@ str type_repr(const Descriptor* d)
         out += d->module;
         out += '.';
     }
-    out += type_short_name(d);
+    out += enum_ ? type_short_name(d) : type_qual_name(d);   // (EnumType's repr has the __name__)
     out += "'>";
     return str(std::move(out));
 }

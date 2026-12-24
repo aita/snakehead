@@ -7,36 +7,35 @@ file dataclass_key_object_field.impl.cpp dataclass_key_object_field.py
 g 37
 g 62
 81 10 def __init__(self, n: int) -> None:
-86 11 self.n = n
-f 82 87 10 __init__
-90 13 def __eq__(self, other: object) -> bool:
-99 14 LOG.append(f"eq{self.n}")
-104 15 return isinstance(other, K) and self.n == other.n
-f 91 105 13 __eq__
-108 17 def __hash__(self) -> int:
-116 18 LOG.append(f"hash{self.n}")
-121 19 return 1
-f 109 122 17 __hash__
-125 33 def main() -> None:
-142 34 a = K(1)
-145 35 b = K(2)
-148 36 s = {F(a), F(b)}
-154 37 print(len(s), LOG)
-159 38 LOG.clear()
-161 39 d = {F(a): 1, F(b): 2}
-167 40 print(len(d), LOG)
-173 41 LOG.clear()
-176 42 print(s == {F(b)}, LOG)
-189 43 LOG.clear()
-192 44 print(len({F(a), F(b)}), LOG)
-203 45 LOG.clear()
-206 46 print({F(a), F(b)} == {F(b)}, LOG)
-225 47 LOG.clear()
-228 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-249 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-268 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 126 284 33 main
-287 6 LOG: list[str] = []
-294 53 main()
-f 288 296 1 <module>
-299 6 LOG: list[str] = []
+83 11 self.n = n
+87 13 def __eq__(self, other: object) -> bool:
+96 14 LOG.append(f"eq{self.n}")
+101 15 return isinstance(other, K) and self.n == other.n
+f 88 102 13 __eq__
+105 17 def __hash__(self) -> int:
+113 18 LOG.append(f"hash{self.n}")
+118 19 return 1
+f 106 119 17 __hash__
+122 33 def main() -> None:
+139 34 a = K(1)
+141 35 b = K(2)
+143 36 s = {F(a), F(b)}
+149 37 print(len(s), LOG)
+154 38 LOG.clear()
+156 39 d = {F(a): 1, F(b): 2}
+162 40 print(len(d), LOG)
+168 41 LOG.clear()
+171 42 print(s == {F(b)}, LOG)
+184 43 LOG.clear()
+187 44 print(len({F(a), F(b)}), LOG)
+198 45 LOG.clear()
+201 46 print({F(a), F(b)} == {F(b)}, LOG)
+220 47 LOG.clear()
+223 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+244 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+263 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 123 279 33 main
+282 6 LOG: list[str] = []
+289 53 main()
+f 283 291 1 <module>
+294 6 LOG: list[str] = []

@@ -28,9 +28,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_1::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "varargs_builtins.py", 9};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return v > 0;
 }
 
@@ -50,9 +47,8 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
               snakehead::Int, snakehead::fn<snakehead::Int(snakehead::Int)>,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::fn<bool(snakehead::Int)>,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::frozenset<snakehead::Int>, snakehead::frozenset<snakehead::Int>,
-              snakehead::frozenset<snakehead::Int>);
+              snakehead::Iterator<snakehead::Int>*, snakehead::frozenset<snakehead::Int>,
+              snakehead::frozenset<snakehead::Int>, snakehead::frozenset<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::list<snakehead::Int> snk_u_1 = snakehead::sorted(xs, false);
@@ -141,17 +137,13 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     // L9: filter(lambda v: v > 0, xs)))
     snakehead::fn<bool(snakehead::Int)> snk_u_3 = lambda_closure_1{};
     snakehead::shadow::root<16>(snk_roots_, snk_u_3);
-    snakehead::Iterator<snakehead::Int>* tmp_4 = snakehead::filter_iter(snk_u_3,
-                                                                        snakehead::iter_list(xs));
-    snakehead::shadow::root<17>(snk_roots_, tmp_4);
+    snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::filter_iter(snk_u_3,
+                                                                              snakehead::iter_list(xs));
+    snakehead::shadow::root<17>(snk_roots_, generator_3);
     snakehead::shadow::root<16>(snk_roots_, snk_u_3);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_3 = tmp_4;
-    snakehead::shadow::root<18>(snk_roots_, generator_3);
-    snakehead::shadow::unroot<17>(snk_roots_);
     while (generator_3->next(snk_h_elt_9_34)) {
         snakehead::shadow::root<15>(snk_roots_, snk_h_elt_9_34);
         snakehead::shadow::safe_point();
@@ -159,7 +151,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
         snk_h_comp_9_34.append(snk_h_elt_9_34);
     }
     snakehead::shadow::root<15>(snk_roots_, snk_h_elt_9_34);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(9);
     snakehead::print(snk_h_sum_of_comp_9_14, snk_h_comp_9_34);
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_9_34);
@@ -168,27 +160,27 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     // L10: print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-    snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(xs);
+    snakehead::frozenset<snakehead::Int> tmp_4 = snakehead::frozenset_of(xs);
+    snakehead::shadow::root<18>(snk_roots_, tmp_4);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(10);
+    snakehead::shadow::safe_point();
+    snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::sorted(xs,
+                                                                                           false));
     snakehead::shadow::root<19>(snk_roots_, tmp_5);
     snakehead::shadow::root<0>(snk_roots_, xs);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
-    snakehead::frozenset<snakehead::Int> tmp_6 = snakehead::frozenset_of(snakehead::sorted(xs,
-                                                                                           false));
+    snakehead::frozenset<snakehead::Int> tmp_6 = snakehead::frozenset_of(xs);
     snakehead::shadow::root<20>(snk_roots_, tmp_6);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<snakehead::Int> tmp_7 = snakehead::frozenset_of(xs);
-    snakehead::shadow::root<21>(snk_roots_, tmp_7);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_5 == tmp_6, tmp_7.sorted());
+    snakehead::print(tmp_4 == tmp_5, tmp_6.sorted());
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
 }

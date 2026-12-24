@@ -31,18 +31,12 @@ bool Key::ne_(snakehead::Any other)
 // L10: def __init__(self, v: int) -> None:
 SNK_SMALL void Key::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_any_dunder.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L13: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int Key::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "eq_any_dunder.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v % 3;
 }
 
@@ -158,13 +152,10 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, box_obj_5);
     Key* a = snakehead::init(snakehead::make<Key>(), 1);
     snakehead::shadow::root<8>(snk_roots_, a);
-    SNK_CHECK(36);
     Key* b = snakehead::init(snakehead::make<Key>(), 1);
     snakehead::shadow::root<9>(snk_roots_, b);
-    SNK_CHECK(37);
     Key* c = snakehead::init(snakehead::make<Key>(), 2);
     snakehead::shadow::root<10>(snk_roots_, c);
-    SNK_CHECK(38);
     // L39: print(a == b, a == c, a != b, a != c)
     bool eq_1 = snakehead::reflected(a, b,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
@@ -301,11 +292,9 @@ void main()
     snakehead::shadow::safe_point();
     Ne* n1 = snakehead::init(ne_obj.make(), 1);
     snakehead::shadow::root<22>(snk_roots_, n1);
-    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     Ne* n2 = snakehead::init(ne_obj_1.make(), 1);
     snakehead::shadow::root<23>(snk_roots_, n2);
-    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(n1 != n2, n1 == n2)
     bool ne_3 = n1->ne_(snakehead::box(n2));

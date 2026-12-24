@@ -239,10 +239,11 @@ void main()
     snakehead::list<snakehead::Int> out_;
     snakehead::list<::snk::threading::Thread*> snk_h_comp_44_9;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>,
-              snakehead::list<::snk::threading::Thread*>,
-              snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
+              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
+              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
+              ::snk::threading::Thread*, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::fn<void()>, snakehead::fn<void()>,
               ::snk::threading::Thread*, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_44_9);
@@ -253,36 +254,45 @@ void main()
         for (; snk_h_v_k_44_9 < snk_h_v_k_44_9_end_1; snk_h_v_k_44_9++) {
             snakehead::shadow::safe_point();
             // L44: [Thread(target=add, args=(500, k)) for k in range(4)]
+            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<snakehead::Int, snakehead::Int>(::snk::threads_array::add,
+                                                                                                      500,
+                                                                                                      snakehead::small(snk_h_v_k_44_9));
+            snakehead::shadow::root<2>(snk_roots_, _call2_1);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call2<snakehead::Int,
-                                                                        snakehead::Int>(::snk::threads_array::add, 500, snakehead::small(snk_h_v_k_44_9)),
+                                                                        _call2_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "add");
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(44);
             snk_h_comp_44_9.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_44_9;
-    snakehead::shadow::root<2>(snk_roots_, ts);
+    snakehead::shadow::root<3>(snk_roots_, ts);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L45: ts.append(Thread(target=take, args=(1000, out)))
+    snakehead::fn<void()> _call2_2 = ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::Int>>(::snk::threads_array::take,
+                                                                                                               1000,
+                                                                                                               out_);
+    snakehead::shadow::root<4>(snk_roots_, _call2_2);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call2<snakehead::Int,
-                                                                snakehead::list<snakehead::Int>>(::snk::threads_array::take, 1000, out_),
+                                                                _call2_2,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "take");
-    snakehead::shadow::root<3>(snk_roots_, thread_2);
+    snakehead::shadow::root<5>(snk_roots_, thread_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     ts.append(thread_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<5>(snk_roots_, t_item_1);
+        snakehead::shadow::root<7>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(46);
         t->start();
         SNK_CHECK(47);
@@ -290,50 +300,59 @@ void main()
     snakehead::load_global(::snk::threads_array::ready)->set();
     SNK_CHECK(48);
     for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_2);
+        snakehead::shadow::root<8>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(49);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(50);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<snakehead::Int> rest = snakehead::array_tolist(snakehead::load_global(::snk::threads_array::shared)) + out_;
-    snakehead::shadow::root<7>(snk_roots_, rest);
+    snakehead::shadow::root<9>(snk_roots_, rest);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L52: print(len(rest), [rest.count(k) for k in range(4)], floats)
     snakehead::Int snk_u = snakehead::len(rest);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<10>(snk_roots_, snk_u);
     snakehead::list<snakehead::Int> snk_h_comp_52_21;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_52_21);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_52_21);
     const bool snk_h_comp_52_21_own_1 = snk_h_comp_52_21.unshared();
     for (std::int64_t snk_h_v_k_52_21 = 0; snk_h_v_k_52_21 < 4; snk_h_v_k_52_21++) {
         snakehead::shadow::safe_point();
         snk_h_comp_52_21.append(rest.count(snk_h_v_k_52_21),
                                 snakehead::Asked{snk_h_comp_52_21_own_1});
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::print(snk_u, snk_h_comp_52_21, snakehead::load_global(::snk::threads_array::floats));
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_52_21);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::print(snk_u, snk_h_comp_52_21, snakehead::load_global(::snk::threads_array::floats));
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_52_21);
+    snakehead::shadow::root<10>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::array_erase_slice(snakehead::load_global(::snk::threads_array::shared), nullptr,
                                  nullptr);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_,
-                               t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), ::snk::threading::_call1<snakehead::Int>(::snk::threads_array::shuffle, 300), std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "shuffle"));
+    // L54: t = Thread(target=shuffle, args=(300,))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<snakehead::Int>(::snk::threads_array::shuffle,
+                                                                              300);
+    snakehead::shadow::root<12>(snk_roots_, _call1_1);
+    snakehead::shadow::root<6>(snk_roots_,
+                               t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "shuffle"));
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
+    // L55: u = Thread(target=shuffle, args=(300,))
+    snakehead::fn<void()> _call1_2 = ::snk::threading::_call1<snakehead::Int>(::snk::threads_array::shuffle,
+                                                                              300);
+    snakehead::shadow::root<13>(snk_roots_, _call1_2);
     ::snk::threading::Thread* u = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                         ::snk::threading::_call1<snakehead::Int>(::snk::threads_array::shuffle, 300),
-                                                         std::variant<snakehead::str,
+                                                         _call1_2, std::variant<snakehead::str,
                                                          std::monostate>{std::in_place_index<1>},
                                                          "shuffle");
-    snakehead::shadow::root<10>(snk_roots_, u);
+    snakehead::shadow::root<14>(snk_roots_, u);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     t->start();
@@ -341,21 +360,21 @@ void main()
     u->start();
     SNK_CHECK(57);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(58);
     u->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(59);
     // L60: print(len(shared), min(shared))
     snakehead::Int snk_u_1 = snakehead::len(snakehead::load_global(::snk::threads_array::shared));
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
     snakehead::Int tmp_1 = snakehead::list_min(snakehead::array_tolist(snakehead::load_global(::snk::threads_array::shared)));
-    snakehead::shadow::root<12>(snk_roots_, tmp_1);
+    snakehead::shadow::root<16>(snk_roots_, tmp_1);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, tmp_1);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<12>(snk_roots_, tmp_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<16>(snk_roots_, tmp_1);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }

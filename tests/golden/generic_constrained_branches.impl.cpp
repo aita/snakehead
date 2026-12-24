@@ -34,7 +34,7 @@ template <> snakehead::Int Text<snakehead::bytes>::code(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"code", "generic_constrained_branches.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     snakehead::bytes s = this->s;
     // L19: return s[i]
     snakehead::Int item_1{};
@@ -51,11 +51,9 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Text<snakehead::str>>,
               snakehead::stack<Text<snakehead::bytes>>, snakehead::stack<Text<snakehead::str>>,
               snakehead::stack<Text<snakehead::bytes>>, snakehead::stack<Text<snakehead::str>>,
-              snakehead::stack<Text<snakehead::bytes>>, Text<snakehead::str>*, snakehead::str,
-              Text<snakehead::bytes>*, snakehead::str, Text<snakehead::str>*, snakehead::str,
-              Text<snakehead::bytes>*, Text<snakehead::str>*, snakehead::Int,
-              Text<snakehead::bytes>*, snakehead::str, snakehead::bytes, snakehead::str,
-              snakehead::bytes, snakehead::str, snakehead::str);
+              snakehead::stack<Text<snakehead::bytes>>, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::bytes, snakehead::str, snakehead::bytes, snakehead::str, snakehead::str);
     snakehead::stack<Text<snakehead::str>> text_obj;
     snakehead::shadow::root<0>(snk_roots_, text_obj);
     snakehead::stack<Text<snakehead::bytes>> text_obj_1;
@@ -69,110 +67,91 @@ void main()
     snakehead::stack<Text<snakehead::bytes>> text_obj_5;
     snakehead::shadow::root<5>(snk_roots_, text_obj_5);
     // L53: print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
-    Text<snakehead::str>* text_1 = snakehead::init(text_obj.make(), "abc");
-    snakehead::shadow::root<6>(snk_roots_, text_1);
+    snakehead::str plain_1 = snakehead::init(text_obj.make(), "abc")->plain();
+    snakehead::shadow::root<6>(snk_roots_, plain_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::str plain_1 = text_1->plain();
-    snakehead::shadow::root<7>(snk_roots_, plain_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(53);
-    Text<snakehead::bytes>* text_2 = snakehead::init(text_obj_1.make(),
-                                                     snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<8>(snk_roots_, text_2);
+    snakehead::str plain_2 = snakehead::init(text_obj_1.make(),
+                                             snakehead::bytes_literal<"abc">())->plain();
+    snakehead::shadow::root<7>(snk_roots_, plain_2);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::str plain_2 = text_2->plain();
-    snakehead::shadow::root<9>(snk_roots_, plain_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(53);
-    Text<snakehead::str>* text_3 = snakehead::init(text_obj_2.make(), "abc");
-    snakehead::shadow::root<10>(snk_roots_, text_3);
+    snakehead::str part_1 = snakehead::init(text_obj_2.make(), "abc")->part(1);
+    snakehead::shadow::root<8>(snk_roots_, part_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::str part_1 = text_3->part(1);
-    snakehead::shadow::root<11>(snk_roots_, part_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(53);
-    Text<snakehead::bytes>* text_4 = snakehead::init(text_obj_3.make(),
-                                                     snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<12>(snk_roots_, text_4);
+    snakehead::bytes part_2 = snakehead::init(text_obj_3.make(),
+                                              snakehead::bytes_literal<"abc">())->part(2);
+    snakehead::shadow::root<9>(snk_roots_, part_2);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    snakehead::bytes part_2 = text_4->part(2);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(53);
     snakehead::print(plain_1, plain_2, part_1, part_2);
-    snakehead::shadow::root<11>(snk_roots_, part_1);
-    snakehead::shadow::root<7>(snk_roots_, plain_1);
-    snakehead::shadow::root<9>(snk_roots_, plain_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, part_1);
+    snakehead::shadow::root<9>(snk_roots_, part_2);
+    snakehead::shadow::root<6>(snk_roots_, plain_1);
+    snakehead::shadow::root<7>(snk_roots_, plain_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(Text("abc").code(1), Text(b"abc").code(1))
-    Text<snakehead::str>* text_5 = snakehead::init(text_obj_4.make(), "abc");
-    snakehead::shadow::root<13>(snk_roots_, text_5);
+    snakehead::Int code_1 = snakehead::init(text_obj_4.make(), "abc")->code(1);
+    snakehead::shadow::root<10>(snk_roots_, code_1);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    snakehead::Int code_1 = text_5->code(1);
-    snakehead::shadow::root<14>(snk_roots_, code_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(54);
-    Text<snakehead::bytes>* text_6 = snakehead::init(text_obj_5.make(),
-                                                     snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<15>(snk_roots_, text_6);
+    snakehead::Int code_2 = snakehead::init(text_obj_5.make(),
+                                            snakehead::bytes_literal<"abc">())->code(1);
+    snakehead::shadow::root<11>(snk_roots_, code_2);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    snakehead::Int code_2 = text_6->code(1);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(54);
     snakehead::print(code_1, code_2);
-    snakehead::shadow::root<14>(snk_roots_, code_1);
+    snakehead::shadow::root<10>(snk_roots_, code_1);
+    snakehead::shadow::root<11>(snk_roots_, code_2);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
     snakehead::str ends_1 = ::snk::generic_constrained_branches::ends<snakehead::str>("hello");
-    snakehead::shadow::root<16>(snk_roots_, ends_1);
+    snakehead::shadow::root<12>(snk_roots_, ends_1);
     SNK_CHECK(55);
     snakehead::bytes ends_2 = ::snk::generic_constrained_branches::ends<snakehead::bytes>(snakehead::bytes_literal<"hello">());
-    snakehead::shadow::root<17>(snk_roots_, ends_2);
+    snakehead::shadow::root<13>(snk_roots_, ends_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::str encoded_1 = ::snk::generic_constrained_branches::encoded<snakehead::str>("",
                                                                                             "xé");
-    snakehead::shadow::root<18>(snk_roots_, encoded_1);
+    snakehead::shadow::root<14>(snk_roots_, encoded_1);
     SNK_CHECK(55);
     snakehead::bytes encoded_2 = ::snk::generic_constrained_branches::encoded<snakehead::bytes>(snakehead::bytes_literal<"">(),
                                                                                                 "xé");
-    snakehead::shadow::root<19>(snk_roots_, encoded_2);
+    snakehead::shadow::root<15>(snk_roots_, encoded_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::print(ends_1, ends_2, encoded_1, encoded_2);
-    snakehead::shadow::root<18>(snk_roots_, encoded_1);
-    snakehead::shadow::root<19>(snk_roots_, encoded_2);
-    snakehead::shadow::root<16>(snk_roots_, ends_1);
-    snakehead::shadow::root<17>(snk_roots_, ends_2);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, encoded_1);
+    snakehead::shadow::root<15>(snk_roots_, encoded_2);
+    snakehead::shadow::root<12>(snk_roots_, ends_1);
+    snakehead::shadow::root<13>(snk_roots_, ends_2);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(kind("a"), kind(b"a"))
     snakehead::str kind_1 = ::snk::generic_constrained_branches::kind<snakehead::str>("a");
-    snakehead::shadow::root<20>(snk_roots_, kind_1);
+    snakehead::shadow::root<16>(snk_roots_, kind_1);
     SNK_CHECK(56);
     snakehead::str kind_2 = ::snk::generic_constrained_branches::kind<snakehead::bytes>(snakehead::bytes_literal<"a">());
-    snakehead::shadow::root<21>(snk_roots_, kind_2);
+    snakehead::shadow::root<17>(snk_roots_, kind_2);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(kind_1, kind_2);
-    snakehead::shadow::root<20>(snk_roots_, kind_1);
-    snakehead::shadow::root<21>(snk_roots_, kind_2);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<16>(snk_roots_, kind_1);
+    snakehead::shadow::root<17>(snk_roots_, kind_2);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }

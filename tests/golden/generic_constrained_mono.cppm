@@ -20,17 +20,11 @@ template <class T> T double_(T x);
 
 template <> inline snakehead::Int double_<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"double", "generic_constrained_mono.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 
 template <> inline double double_<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"double", "generic_constrained_mono.py", 7};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 
@@ -40,7 +34,6 @@ template <> inline double halve<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"halve", "generic_constrained_mono.py", 11};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L12: return x / 2
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(x, 2, truediv_1), 12);
@@ -49,9 +42,6 @@ template <> inline double halve<snakehead::Int>(snakehead::Int x)
 
 template <> inline double halve<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"halve", "generic_constrained_mono.py", 11};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x / 2.0;
 }
 
@@ -61,7 +51,7 @@ template <> inline snakehead::str shout<snakehead::str>(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"shout", "generic_constrained_mono.py", 15};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
@@ -112,7 +102,6 @@ template <> inline double scaled<snakehead::Int, snakehead::Int>(snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L27: return x * k * 1.0
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(x * k, value_1), 27);
@@ -123,7 +112,6 @@ template <> inline double scaled<snakehead::Int, double>(snakehead::Int x, doubl
 {
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L27: return x * k * 1.0
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(x, value_1), 27);
@@ -134,7 +122,6 @@ template <> inline double scaled<double, snakehead::Int>(double x, snakehead::In
 {
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L27: return x * k * 1.0
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(k, value_1), 27);
@@ -143,9 +130,6 @@ template <> inline double scaled<double, snakehead::Int>(double x, snakehead::In
 
 template <> inline double scaled<double, double>(double x, double k)
 {
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * k * 1.0;
 }
 
@@ -153,17 +137,11 @@ template <class T> T rem3(T x);
 
 template <> inline snakehead::Int rem3<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"rem3", "generic_constrained_mono.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x % 3;
 }
 
 template <> inline double rem3<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"rem3", "generic_constrained_mono.py", 30};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return snakehead::mod(x, 3.0);
 }
 

@@ -20,37 +20,36 @@ f 22 90 5 __init__
 311 18 self.sets = [set() for _ in range(n)]
 f 94 360 13 reset
 389 26 def area(self) -> int:
-394 27 return 4
-f 390 395 26 area
-411 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
-424 31 for v in ["a", "b"]:
-433 32 if v == "a":
-435 33 continue
-439 34 print(v.upper())
-444 35 print(v)
-447 36 for x in [1, 2]:
-456 37 print(x + 1)
-459 38 if x == 2:
-461 39 break
-467 40 print(x)
-470 41 for s in [Sq(), Sq()]:
-478 42 print(isinstance(s, Sq))
-482 43 for v in {"k": 1}:
-491 44 for v in ["in"]:
-500 45 v = None
-504 46 print(v)
-509 47 for x in range(2):
-514 48 x = str(x)
-519 49 print(x + "!")
-f 413 523 30 loops
-526 52 g = Grid(1, 2)
-543 53 g.rows[0].append(5)
-546 54 print(g.rows)
-549 55 g.reset(3)
-552 56 g.rows[1].append(6)
-556 57 g.by["2"].append(7)
-560 58 g.sets[0].add(1)
-566 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
-572 60 loops(None, 5, Shape())
-f 527 578 1 <module>
-581 52 g = Grid(1, 2)
+391 27 return 4
+408 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
+421 31 for v in ["a", "b"]:
+430 32 if v == "a":
+432 33 continue
+436 34 print(v.upper())
+441 35 print(v)
+444 36 for x in [1, 2]:
+453 37 print(x + 1)
+456 38 if x == 2:
+458 39 break
+464 40 print(x)
+467 41 for s in [Sq(), Sq()]:
+475 42 print(isinstance(s, Sq))
+479 43 for v in {"k": 1}:
+488 44 for v in ["in"]:
+497 45 v = None
+501 46 print(v)
+506 47 for x in range(2):
+511 48 x = str(x)
+516 49 print(x + "!")
+f 410 520 30 loops
+523 52 g = Grid(1, 2)
+540 53 g.rows[0].append(5)
+543 54 print(g.rows)
+546 55 g.reset(3)
+549 56 g.rows[1].append(6)
+553 57 g.by["2"].append(7)
+557 58 g.sets[0].add(1)
+563 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+569 60 loops(None, 5, Shape())
+f 524 575 1 <module>
+578 52 g = Grid(1, 2)

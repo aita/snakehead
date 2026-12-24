@@ -18,11 +18,9 @@ SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "module_var_augmented_unassigned.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     // L11: s += "b"
     SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_s, snakehead::FaultKind::NameError, "name 's' is not defined"),
                 11);
-    snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::s += "b";
     ::snk::module_var_augmented_unassigned::s = snakehead::stored_global<snakehead::str>(::snk::module_var_augmented_unassigned::s);
 }
@@ -32,7 +30,6 @@ SNK_SMALL void g()
 {
     static constexpr snakehead::Function fn_{"g", "module_var_augmented_unassigned.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     // L16: n += 1
     SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
                 16);

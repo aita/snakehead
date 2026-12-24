@@ -84,9 +84,6 @@ const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__m
 // L21: def getv(k: int) -> V | None:
 SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"getv", "eq_with_none_fields.py", 21};
-    SNK_FRAME(std::variant<V, std::monostate>);
-    SNK_ENTER_LEAF();
     return k != 0 ? std::variant<V, std::monostate>{std::in_place_index<0>,
                                                     V{1}} : std::variant<V, std::monostate>{std::in_place_index<1>};
 }
@@ -94,10 +91,7 @@ SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 // L25: def gete(k: int) -> E | None:
 SNK_SMALL E* gete(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"gete", "eq_with_none_fields.py", 25};
-    SNK_FRAME(E*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
                                            std::monostate>{std::in_place_index<1>},
@@ -113,7 +107,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), std::variant<V, std::monostate>, std::variant<V, std::monostate>,
               std::variant<V, std::monostate>, std::variant<V, std::monostate>, std::variant<V,
               std::monostate>, std::variant<V, std::monostate>, std::variant<V, std::monostate>,
-              E*);
+              snakehead::Int, E*);
     for (std::int64_t k_i_1 = 0; k_i_1 < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
@@ -124,10 +118,7 @@ void snk_h_top()
             ::snk::eq_with_none_fields::snk_h_set_k = true;
             // L30: v = getv(k)
             snakehead::Int k_1 = ::snk::eq_with_none_fields::k;
-            std::variant<V, std::monostate> getv_1 = ::snk::eq_with_none_fields::getv(k_1);
-            SNK_CHECK(30);
-            ::snk::eq_with_none_fields::v = snakehead::stored_global<std::variant<V, std::monostate>>(getv_1);
-            SNK_CHECK(30);
+            ::snk::eq_with_none_fields::v = snakehead::stored_global<std::variant<V, std::monostate>>(::snk::eq_with_none_fields::getv(k_1));
             ::snk::eq_with_none_fields::snk_h_set_v = true;
             // L31: print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
             std::variant<V, std::monostate> v_1 = ::snk::eq_with_none_fields::v;
@@ -166,10 +157,8 @@ void snk_h_top()
             snakehead::shadow::unroot<6>(snk_roots_);
             // L32: e = gete(k)
             snakehead::Int k_2 = ::snk::eq_with_none_fields::k;
-            E* gete_1 = ::snk::eq_with_none_fields::gete(k_2);
-            SNK_CHECK(32);
-            ::snk::eq_with_none_fields::e = snakehead::stored_global<E*>(gete_1);
-            SNK_CHECK(32);
+            snakehead::shadow::root<7>(snk_roots_, k_2);
+            ::snk::eq_with_none_fields::e = snakehead::stored_global<E*>(::snk::eq_with_none_fields::gete(k_2));
             ::snk::eq_with_none_fields::snk_h_set_e = true;
             // L33: print(E(1) == e, e == E(1), E(1) != e, e == None)
             E* e_1 = snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
@@ -178,11 +167,11 @@ void snk_h_top()
             bool eq_1 = snakehead::py_eq(e_1, e_2);
             SNK_CHECK(33);
             E* e_3 = ::snk::eq_with_none_fields::e;
-            snakehead::shadow::root<7>(snk_roots_, e_3);
+            snakehead::shadow::root<8>(snk_roots_, e_3);
             bool value_1 = snakehead::py_eq(e_3,
                                             snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr));
-            snakehead::shadow::root<7>(snk_roots_, e_3);
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::root<8>(snk_roots_, e_3);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(33);
             E* e_4 = snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
                                             std::monostate>{std::in_place_index<1>}, nullptr);

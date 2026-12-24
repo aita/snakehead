@@ -3,84 +3,79 @@ file name_spellings.cppm name_spellings.py
 0 115 main()
 103 83 class _Shape:
 131 90 def _corners(self) -> Iterator[int]:
-161 49 def inner() -> int:
+160 49 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 0 115 main()
 g 35
 g 41
 80 91 yield self.type
 91 92 yield self._area()
-c 67 111 90 _Shape__corners
-158 87 def _area(self) -> int:
-163 88 return self._side * self._side
-f 159 164 87 _area
-167 90 def _corners(self) -> Iterator[int]:
-f 168 173 90 _corners
-180 18 def pairs() -> None:
-185 19 __x = 1
-186 20 x__ = 2
-187 21 _X = 3
-188 22 X_ = 4
-189 23 __y_ = 5
-190 24 ___y = 6
-191 25 __z__ = 7
-192 26 z____ = 8
-193 27 type = 9
-194 28 type_ = 10
-195 29 _NULL = 11
-196 30 NULL = 12
-197 31 NULL_ = 13
-198 32 _ = 14
-199 33 __ = 15
-200 34 _w = 16
-201 35 w_ = 17
-202 36 __1 = 18
-203 37 case = 19
-204 38 case_ = 20
-205 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
-207 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
-208 41 print(__1, case, case_)
-f 181 209 18 pairs
-211 49 def inner() -> int:
-216 50 return __n * 10 + n__
-f 212 217 49 inner
-226 44 def nested() -> None:
-231 46 __n = 1
-232 47 n__ = 2
-233 49 def inner() -> int:
-237 52 print(inner())
-f 227 246 44 nested
-249 55 def params(__a: int, a__: int) -> int:
-254 56 return __a * 100 + a__
-f 250 255 55 params
-262 59 def _Foo() -> int:
-267 60 return 1
-f 263 268 59 _Foo
-275 63 def Foo_() -> int:
-280 64 return 2
-f 276 281 63 Foo_
-284 67 def escapes() -> None:
-289 69 __x = 1
-290 70 snk_u_ZuZux = 2
-291 71 a__b = 3
-292 72 a_Zub = 4
-293 73 snk_u_a_Zub = 5
-294 74 Z__ = 6
-295 75 ZZ_Zu = 7
-296 76 snk_h_x = 8
-297 77 snk_ret_ = 9
-298 78 __init__ = 10
-299 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 285 301 67 escapes
-304 100 def classes() -> None:
-313 101 s = _Shape(4, 3)
-317 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-355 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 305 386 100 classes
-389 106 def main() -> None:
-394 107 pairs()
-396 108 nested()
-400 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-409 110 escapes()
-411 111 classes()
-f 390 413 106 main
+c 67 104 90 _Shape__corners
+150 87 def _area(self) -> int:
+152 88 return self._side * self._side
+156 90 def _corners(self) -> Iterator[int]:
+f 157 162 90 _corners
+169 18 def pairs() -> None:
+174 19 __x = 1
+175 20 x__ = 2
+176 21 _X = 3
+177 22 X_ = 4
+178 23 __y_ = 5
+179 24 ___y = 6
+180 25 __z__ = 7
+181 26 z____ = 8
+182 27 type = 9
+183 28 type_ = 10
+184 29 _NULL = 11
+185 30 NULL = 12
+186 31 NULL_ = 13
+187 32 _ = 14
+188 33 __ = 15
+189 34 _w = 16
+190 35 w_ = 17
+191 36 __1 = 18
+192 37 case = 19
+193 38 case_ = 20
+194 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
+196 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
+197 41 print(__1, case, case_)
+f 170 198 18 pairs
+200 49 def inner() -> int:
+202 50 return __n * 10 + n__
+212 44 def nested() -> None:
+217 46 __n = 1
+218 47 n__ = 2
+219 49 def inner() -> int:
+222 52 print(inner())
+f 213 226 44 nested
+229 55 def params(__a: int, a__: int) -> int:
+231 56 return __a * 100 + a__
+239 59 def _Foo() -> int:
+241 60 return 1
+249 63 def Foo_() -> int:
+251 64 return 2
+255 67 def escapes() -> None:
+260 69 __x = 1
+261 70 snk_u_ZuZux = 2
+262 71 a__b = 3
+263 72 a_Zub = 4
+264 73 snk_u_a_Zub = 5
+265 74 Z__ = 6
+266 75 ZZ_Zu = 7
+267 76 snk_h_x = 8
+268 77 snk_ret_ = 9
+269 78 __init__ = 10
+270 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 256 272 67 escapes
+275 100 def classes() -> None:
+284 101 s = _Shape(4, 3)
+288 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+325 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 276 356 100 classes
+359 106 def main() -> None:
+364 107 pairs()
+366 108 nested()
+369 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+373 110 escapes()
+375 111 classes()
+f 360 377 106 main

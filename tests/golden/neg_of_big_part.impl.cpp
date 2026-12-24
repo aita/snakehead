@@ -17,9 +17,6 @@ namespace snk::neg_of_big_part {
 // L2: def two(n: int) -> int:
 SNK_SMALL snakehead::Int two(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"two", "neg_of_big_part.py", 2};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -30,28 +27,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int n = ::snk::neg_of_big_part::two(2);
-    SNK_CHECK(7);
-    // L8: print(-(10**19 - n), -(10**19 - two(2)), -(n + 2**63), -(2**64 * n - 1), -(-(2**63) - n))
-    snakehead::Int two_1 = ::snk::neg_of_big_part::two(2);
-    SNK_CHECK(8);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, two_1);
     snakehead::print(snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - n),
-                     snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - two_1),
+                     snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - ::snk::neg_of_big_part::two(2)),
                      snakehead::own::neg(n + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())),
                      snakehead::own::neg(snakehead::own::sub<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()) * n, snakehead::Int(1))),
                      snakehead::own::neg((-std::int64_t{9223372036854775807} - 1) - n));
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
-    // L9: print(-(n - 10**19) // 3, -(10**19) + n, -(2**63 - 1 + n), [-(10**19 - two(3)), n])
-    snakehead::Int two_2 = ::snk::neg_of_big_part::two(3);
-    snakehead::shadow::root<2>(snk_roots_, two_2);
-    SNK_CHECK(9);
     snakehead::print(snakehead::own::floordiv<1>(snakehead::own::neg(n - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }())), snakehead::Int(3)),
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) + n,
                      snakehead::own::neg(std::int64_t{9223372036854775807} + n),
-                     snakehead::list<snakehead::Int>{snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - two_2), n});
+                     snakehead::list<snakehead::Int>{snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - ::snk::neg_of_big_part::two(3)), n});
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }

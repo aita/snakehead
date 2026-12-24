@@ -137,6 +137,7 @@ from hir import (
     subclass,
     ordered_classes,
 )
+from leaves import Leaves
 from range_walk import Analysis
 from ranges import WORD, Range, Ranges
 from texts import Texts, holds_any, is_log_call
@@ -177,7 +178,7 @@ RESIZES = frozenset(["append", "extend", "insert", "pop", "remove", "clear", "er
 VALUE_ERROR = frozenset(
     [
         "snakehead::parse_int", "snakehead::parse_float", "snakehead::chr", "snakehead::pow_mod", "snakehead::str_maketrans",
-        "snakehead::str_translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
+        "snakehead::str_translate", "snakehead::bytes_maketrans", "translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
         "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
@@ -578,6 +579,7 @@ class Effects:
         self.threads = "threading" in self.library
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
+        self.leaves = Leaves(p, self.funcs, self.meths).keys
         self.recursive: dict[str, bool] = {}
         self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
@@ -590,6 +592,7 @@ class Effects:
         overflow = self.builtin["OverflowError"]
         self.converted: Cls = replace(overflow, base=overflow)
         self.converting = False
+        self.unlogged = False  # calls_of leaves out what a log call runs: what a __repr__ raises there stays in the record
         self.looked = ""
         self.params: list[Param] = []
         self.body: list[Stmt] = []
@@ -713,10 +716,10 @@ class Effects:
     def counts_func(self, f: Func) -> bool:
         if f.host or (is_made(f.name) and f.index not in self.inits):
             return False
-        return not self.is_library(f.module) or func_key(f) in self.recursive
+        return (not self.is_library(f.module) or func_key(f) in self.recursive) and func_key(f) not in self.leaves
 
     def counts_meth(self, m: Meth) -> bool:
-        return not m.host and (not self.is_library(m.cls.module) or meth_key(m) in self.recursive)
+        return not m.host and (not self.is_library(m.cls.module) or meth_key(m) in self.recursive) and meth_key(m) not in self.leaves
 
     def mark_polling(self, body: list[Stmt]) -> None:
         for s in body:
@@ -1692,10 +1695,13 @@ class Effects:
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):
+                if self.unlogged:
+                    xs = []
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
-                for m in self.texts.logged(x):
-                    out.append(NVirtual(m))
+                if not self.unlogged:
+                    for m in self.texts.logged(x):
+                        out.append(NVirtual(m))
             case Call(CBuiltin(Builtin(cpp="snakehead::free_var")), _):
                 pass
             case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:

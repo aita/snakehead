@@ -20,18 +20,12 @@ namespace snk::none_again_attribute {
 // L7: def __init__(self, name: str) -> None:
 SNK_SMALL void Item::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L10: def describe(self) -> str:
 SNK_SMALL snakehead::str Item::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "none_again_attribute.py", 10};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "item " + name;
 }
 
@@ -53,18 +47,12 @@ SNK_SMALL void Holder::init_()
     static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L16: self.item: Item | None = Item("a")
-    Item* item_1 = snakehead::init(snakehead::make<Item>(), "a");
-    SNK_CHECK(16);
-    item = item_1;
+    item = snakehead::init(snakehead::make<Item>(), "a");
 }
 
 // L18: def clear(self) -> None:
 SNK_SMALL void Holder::clear()
 {
-    static constexpr snakehead::Function fn_{"clear", "none_again_attribute.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     item = nullptr;
 }
 
@@ -100,7 +88,6 @@ void main()
         SNK_CHECK(25);
         snakehead::shadow::safe_point();
         h->clear();
-        SNK_CHECK(26);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -118,28 +105,20 @@ void main()
             }));
         SNK_PASS
     }
-    // L31: h.item = Item("b")
-    Item* item_1 = snakehead::init(snakehead::make<Item>(), "b");
-    SNK_CHECK(31);
-    h->item = item_1;
+    h->item = snakehead::init(snakehead::make<Item>(), "b");
     if (h->item != nullptr) {
         // L33: print(h.item.describe())
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 33);
-        snakehead::str describe_1 = snakehead::not_none(h->item)->describe();
-        SNK_CHECK(33);
-        snakehead::print(describe_1);
+        snakehead::print(snakehead::not_none(h->item)->describe());
         SNK_CHECK(33);
         snakehead::shadow::safe_point();
         h->clear();
-        SNK_CHECK(34);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L36: print(h.item.describe())
                 SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 36);
-                snakehead::str describe_2 = snakehead::not_none(h->item)->describe();
-                SNK_CHECK(36);
-                snakehead::print(describe_2);
+                snakehead::print(snakehead::not_none(h->item)->describe());
                 SNK_CHECK(36);
                 snakehead::shadow::safe_point();
             },
@@ -151,13 +130,9 @@ void main()
             }));
         SNK_PASS
     }
-    // L39: h.item = Item("c")
-    Item* item_2 = snakehead::init(snakehead::make<Item>(), "c");
-    SNK_CHECK(39);
-    h->item = item_2;
+    h->item = snakehead::init(snakehead::make<Item>(), "c");
     if (h->item != nullptr) {
         h->clear();
-        SNK_CHECK(41);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

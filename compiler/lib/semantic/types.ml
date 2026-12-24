@@ -36,8 +36,17 @@ let view_list (x : expr) =
       (TList (dview_elt w k v)) x.loc [ x ]
   | _ -> x
 
+let is_pool_future (c : cls) =
+  (match c.origin with Some g -> g | None -> c).cname = "Future" && Hashtbl.find_opt mod_pynames c.cmod = Some "concurrent.futures._base"
+
 (* The same for a dict view: its elements as a list (view_list). *)
-let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
+let as_seq (x : expr) = match x.ty with
+  | TDictView _ -> view_list x
+  (* a set of a thread pool's Futures (what wait() gives), which has no other order: CPython's is that of their
+     addresses, another at each run *)
+  | TSet (TClass c as t) when is_pool_future c ->
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "items") (TList t) x.loc [ x ]
+  | _ -> as_seq_tuple x
 
 (* A dict where its keys are taken at once (list(d), sorted(d), tuple(d), set(d), min(d)...): the
    list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
@@ -164,9 +173,13 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | (_, TLiteral (b, _)) :: _ when List.for_all (fun (_, t) -> match t with TLiteral (b', _) -> equal_ty b b' | _ -> false) members ->
     (* Literal['a'] | Literal['b'] is Literal['a', 'b'] *)
     literal_ty b (List.concat_map (fun (_, t) -> match t with TLiteral (_, ls) -> ls | _ -> []) members)
-  | _ when List.exists (fun (_, t) -> match t with TLiteral _ -> true | _ -> false) members ->
-    let l = fst (List.find (fun (_, t) -> match t with TLiteral _ -> true | _ -> false) members) in
+  | _ when List.exists (fun (_, t) -> match t with TLiteral (_, ls) -> not (List.for_all is_new_type ls) | _ -> false) members ->
+    let l = fst (List.find (fun (_, t) -> match t with TLiteral (_, ls) -> not (List.for_all is_new_type ls) | _ -> false) members) in
     Syntax.Diag.error l "a Literal in a union with other types is not supported yet (a union of Literals of one type is)"
+  | _ when (let base = function TLiteral (b, _) -> b | t -> t in
+            let bs = List.map (fun (_, t) -> base t) members in
+            List.exists (fun (_, t) -> (match t with TLiteral _ -> true | _ -> false) && List.length (List.filter (equal_ty (base t)) bs) > 1) members) ->
+    Syntax.Diag.error loc "a union of a NewType with its base, or with another of that base beside other types, is not supported yet: they are one type when the program runs"
   | _ ->
   let flat = List.concat_map (fun (l, t) ->
       match t with
@@ -190,6 +203,7 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   List.iter (fun (l, t) ->
       match t with
       | TVar n when constraints_of n <> None -> ()
+      | TLiteral _ -> ()   (* (a NewType's: the others are refused above) *)
       | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ | TClass _ | TEnum _ | TFunc _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
@@ -425,6 +439,10 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    (* a __hash__ of its own beside the __eq__ @dataclass generates, which finds the key (Passes.check_hashed) *)
+    | TClass c when find_method c "__hash__" <> None && has_gen_eq c ->
+      if not (generic_of c).hashed then Implicit.touch ();
+      (generic_of c).hashed <- true
     | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
       let root = Option.get (identity_root c) in
       if not root.hashed then Implicit.touch ();
@@ -522,8 +540,25 @@ let is_array_type menv (e : A.expr) = match e.desc with
   | A.Attribute ({ desc = A.Name m; _ }, ("array" | "ArrayType")) -> Hashtbl.find_opt menv.globals m = Some (GModule MArray)
   | _ -> false
 
+(* typing's names of the built-in types, from before `list[int]`; a LiteralString is a str (which one, a type checker says) *)
+let typing_names =
+  [ ("List", "list"); ("Dict", "dict"); ("Set", "set"); ("FrozenSet", "frozenset"); ("Tuple", "tuple"); ("Type", "type"); ("Text", "str"); ("LiteralString", "str") ]
+
+(* A result of Never or NoReturn: the function does not come back (Decl.never_returns) *)
+let is_never menv (e : A.expr) = match e.desc with
+  | A.Name (("Never" | "NoReturn") as n) -> Hashtbl.find_opt menv.globals n = Some (GTyping n)
+  | _ -> false
+
 let rec ann_ty menv (e : A.expr) : ty =
+  let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   match e.desc with
+  | A.Name n when List.mem_assoc n typing_names && of_typing n -> ann_ty menv { e with desc = A.Name (List.assoc n typing_names) }
+  | A.Subscript (({ desc = A.Name n; _ } as g), args) when List.mem_assoc n typing_names && of_typing n ->
+    ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
+  | A.Name "NoneType" when of_typing "NoneType" -> TNone
+  | A.Name n when is_never menv e -> error e.loc "%s is supported as a function's result alone yet" n
+  (* (a type checker refuses the writes) *)
+  | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, t) when of_typing "ReadOnly" -> ann_ty menv t
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
   | A.Name n when n = Syntax.Decorate.any_name -> TAny
@@ -566,6 +601,8 @@ let rec ann_ty menv (e : A.expr) : ty =
       error e.loc "%s takes %d type argument(s), not %d" n (List.length g.tparams) (List.length args);
     let tys = List.map (fun (a : A.expr) ->
         let t = ann_ty menv a in
+        (* (a thread pool's Future[None]: a Future[Any], which gives None) *)
+        let t = if t = TNone && is_pool_future g then TAny else t in
         if t = TNone then error a.loc "None as a type argument is not supported yet";
         t) args in
     (* each argument meets its parameter's bound or constraints (a type parameter of the code
@@ -605,6 +642,12 @@ let rec ann_ty menv (e : A.expr) : ty =
       | _ -> cycle_not_ready e.loc n; error e.loc "unknown type %s" n))
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
+  | A.Subscript ({ desc = A.Name n; _ }, base) when String.starts_with ~prefix:Syntax.New_types.form n ->
+    let k = String.length Syntax.New_types.form in
+    let name = String.sub n k (String.length n - k) in
+    (match ann_ty menv base with
+     | (TInt | TFloat | TStr | TBytes) as t -> TLiteral (t, [ LStr (Printf.sprintf "%s%s.%s" new_type_mark !Hir.cur_mod name) ])
+     | t -> error base.loc "NewType of a %s is not supported yet (of int, float, str and bytes it is)" (ty_name t))
   (* os.PathLike[str]: the Protocol of stdlib/os, which is of strs alone; as are its DirEntry and
      tempfile's TemporaryDirectory, generic in typeshed *)
   | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Name "str"; _ })
@@ -630,6 +673,10 @@ let rec ann_ty menv (e : A.expr) : ty =
       n (match n with "Iterable" -> "list[T] or Iterator[T]" | "Sequence" -> "list[T] or tuple[T, ...]" | _ -> "dict[K, V]")
   | A.Subscript ({ desc = A.Name "Generator"; _ }, { desc = A.Tuple [ y; s; r ]; _ }) ->
     TGen (ann_ty menv y, ann_ty menv s, ann_ty menv r)
+  | A.Subscript ({ desc = A.Name "Generator"; _ } as g, args) when (match args.desc with A.Tuple ts -> List.length ts = 2 | _ -> true) ->
+    (* (S and R are None where they are left out) *)
+    let none = A.mk (A.Constant A.None_) args.loc in
+    ann_ty menv { e with desc = A.Subscript (g, { args with desc = A.Tuple (match args.desc with A.Tuple ts -> ts @ [ none ] | _ -> [ args; none; none ]) }) }
   | A.Subscript ({ desc = A.Name "Generator"; _ }, _) -> error e.loc "write Generator[Y, S, R] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "Coroutine"; _ }, { desc = A.Tuple [ { desc = A.Constant A.None_; _ }; { desc = A.Constant A.None_; _ }; t ]; _ }) ->
     TCoro (ann_ty menv t)
@@ -814,9 +861,6 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
-(* Whether two default values are the same constant (Decl.const_same) *)
-let same_default : (expr -> expr -> bool) ref = ref (fun _ _ -> false)
-
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -846,16 +890,14 @@ let rec conform_error (c : cls) (p : cls) : string option =
         let pps = List.map (fun q -> q.pty) pm.msig.params in
         let ret_ok = equal_ty cr pm.msig.ret
                      || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
-        (* (a call through p that leaves an argument out gives p's default, where CPython's gives c's) *)
+        (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
-                | Some d, Some e -> not (!same_default d e)
                 | Some _, None -> true
-                | None, _ -> false) (List.combine pm.msig.params cm.msig.params) in
+                | _ -> false) (List.combine pm.msig.params cm.msig.params) in
         if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
-              if r.pdefault = None then Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname
-              else Printf.sprintf "the default value of %s in its method %s is not %s's, which a call through %s gives" r.pname pm.mname p.cname p.cname) other_default
+              Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
     match List.find_map field_err p.fields with
     | Some e -> Some e
@@ -902,7 +944,7 @@ let erase (p : cls) (e : expr) =
 (* The types snakehead.Ordered admits: those sorted() orders without a key (Builtins.sortable),
    which C++ orders as CPython does. *)
 let ordered = function
-  | TInt | TFloat | TStr | TBool | TFixed _ -> true
+  | TInt | TFloat | TStr | TBool | TFixed _ | TLiteral ((TInt | TFloat | TStr), _) -> true
   | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
   | _ -> false
 
@@ -1434,6 +1476,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | TMaybe _, Widen ({ ty = TMaybe _; _ } as x) -> x
   | TMaybe t, _ -> mk (Widen (expect_ty loc ~target:(or_none t) e)) target e.loc
   | TAny, _ -> to_any loc e
+  (* a value of typing.NewType's type, read as its base, where it or None is expected *)
+  | TUnion ts, Widen ({ ty = TLiteral (_, ls); _ } as x) when List.exists is_new_type ls && List.exists (equal_ty x.ty) ts -> expect_ty loc ~target x
   (* `return self` of a class with __next__ where an Iterator[T] is declared *)
   | TIter t, _ when (match iterate_object e with Some { ty = TIter u; _ } -> equal_ty t u | _ -> false) -> Option.get (iterate_object e)
   | _ when maybe_none e && not (takes_none target) ->
@@ -1445,10 +1489,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
-  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str *)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, or what else
+     it takes (a file, None), but no object of the Protocol, which could not be tested *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
-    expect_ty loc ~target (dyn_to loc ~target:TStr e)
+    let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->
@@ -1527,6 +1573,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     | IfExp (c, a, b') -> mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b')) target e.loc
     | _ -> (
       match lit_of_expr e with
+      | _ when List.exists is_new_type ls -> error loc "expected %s, got %s: write %s(...) of it" (ty_name target) (ty_name (match e.e with Widen x -> x.ty | _ -> e.ty)) (ty_name target)
       | Some (t, l) when equal_ty t b && List.mem l ls -> { e with ty = target }
       | Some (t, l) when equal_ty t b -> error loc "expected %s, got %s" (ty_name target) (ty_name (TLiteral (t, [ l ])))
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)))

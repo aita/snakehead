@@ -287,9 +287,6 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
 // L35: def plus(a: int, b: int) -> int:
 SNK_SMALL snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"plus", "enumerate_zip.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return a + b;
 }
 
@@ -309,8 +306,7 @@ void closing()
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<std::pair<snakehead::Int,
               snakehead::Int>>*, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*);
+              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snakehead::zip_iter(snk_u,
@@ -391,18 +387,14 @@ void closing()
     snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::Iterator<snakehead::Int>* snk_u_4 = snakehead::make<::snk::enumerate_zip::guarded>();
     snakehead::shadow::root<9>(snk_roots_, snk_u_4);
-    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::map_iter(snk_u_3, snk_u_4,
-                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{10}));
-    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+    snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::map_iter(snk_u_3, snk_u_4,
+                                                                           snakehead::iter_list(snakehead::list<snakehead::Int>{10}));
+    snakehead::shadow::root<10>(snk_roots_, generator_3);
     snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::shadow::root<9>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_3 = tmp_1;
-    snakehead::shadow::root<11>(snk_roots_, generator_3);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -416,10 +408,10 @@ void closing()
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_3);
-            snakehead::shadow::root<11>(snk_roots_, generator_3);
+            snakehead::shadow::root<10>(snk_roots_, generator_3);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(47);
     snakehead::print(snk_h_comp_47_15);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_47_15);

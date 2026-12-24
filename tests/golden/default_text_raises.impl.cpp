@@ -32,9 +32,6 @@ snakehead::str A::format_(snakehead::str)
 // L8: def __init__(self, n: int) -> None:
 SNK_SMALL void A::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "default_text_raises.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -125,7 +122,7 @@ snakehead::str P::repr_() const
     const auto snk_h_text_y = y ? y->repr_() : snakehead::str("None");
     if (snakehead::raised())
         return snakehead::str();
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snk_h_text_y, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", snk_h_text_y, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -331,8 +328,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<B>,
               snakehead::stack<B>, snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>,
-              snakehead::stack<Q>, snakehead::stack<Q>, A*, A*, B*, B*, snakehead::Int,
-              snakehead::str);
+              snakehead::stack<Q>, snakehead::stack<Q>, snakehead::Int, snakehead::str);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<A> a_obj_1;
@@ -351,38 +347,18 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, q_obj);
     snakehead::stack<Q> q_obj_1;
     snakehead::shadow::root<8>(snk_roots_, q_obj_1);
-    // L66: show(A(1))
-    A* a_1 = snakehead::init(a_obj.make(), 1);
-    snakehead::shadow::root<9>(snk_roots_, a_1);
+    ::snk::default_text_raises::show(snakehead::init(a_obj.make(), 1));
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
-    ::snk::default_text_raises::show(a_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(66);
-    // L67: show(A(3))
-    A* a_2 = snakehead::init(a_obj_1.make(), 3);
-    snakehead::shadow::root<10>(snk_roots_, a_2);
+    ::snk::default_text_raises::show(snakehead::init(a_obj_1.make(), 3));
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    ::snk::default_text_raises::show(a_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(67);
-    // L68: show(B(1))
-    B* b_1 = snakehead::init(b_obj.make(), 1);
-    snakehead::shadow::root<11>(snk_roots_, b_1);
+    ::snk::default_text_raises::show(snakehead::init(b_obj.make(), 1));
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
-    ::snk::default_text_raises::show(b_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(68);
-    // L69: show(B(3))
-    B* b_2 = snakehead::init(b_obj_1.make(), 3);
-    snakehead::shadow::root<12>(snk_roots_, b_2);
+    ::snk::default_text_raises::show(snakehead::init(b_obj_1.make(), 3));
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
-    ::snk::default_text_raises::show(b_2);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(69);
     ::snk::default_text_raises::showp(snakehead::init_rooted(p_obj.make(), 1, nullptr));
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
@@ -417,7 +393,7 @@ void snk_h_top()
             ::snk::default_text_raises::snk_h_set_i = true;
             // L77: deep = P(i, deep)
             snakehead::Int i_1 = ::snk::default_text_raises::i;
-            snakehead::shadow::root<13>(snk_roots_, i_1);
+            snakehead::shadow::root<9>(snk_roots_, i_1);
             ::snk::default_text_raises::deep = snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(),
                                                                                                    i_1,
                                                                                                    ::snk::default_text_raises::deep));
@@ -428,11 +404,11 @@ void snk_h_top()
             SNK_FRAME(void);
             // L79: s = f"{deep}"
             snakehead::str _format_1 = ::snk::default_text_raises::deep->format_("");
-            snakehead::shadow::root<14>(snk_roots_, _format_1);
+            snakehead::shadow::root<10>(snk_roots_, _format_1);
             SNK_CHECK(79);
             ::snk::default_text_raises::s = snakehead::stored_global<snakehead::str>(snakehead::format(_format_1));
-            snakehead::shadow::root<14>(snk_roots_, _format_1);
-            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::root<10>(snk_roots_, _format_1);
+            snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::safe_point();
             ::snk::default_text_raises::snk_h_set_s = true;
             snakehead::print("made");

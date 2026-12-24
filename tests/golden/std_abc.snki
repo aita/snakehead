@@ -7,17 +7,17 @@ class Shape(abc.ABC): heap
   def describe() -> str: may raise NotImplementedError, RecursionError; may allocate
 class Square(Shape): heap
   field side: float
-  def __init__(side: float) -> None: may raise RecursionError; noalloc; escapes side
-  def area() -> float: may raise RecursionError; noalloc
-  def name() -> str: may raise RecursionError; noalloc
+  def __init__(side: float) -> None: noalloc; escapes side
+  def area() -> float: noalloc
+  def name() -> str: noalloc
 class Circle(Shape): heap dataclass
   field r: float
   dataclass eq repr; init(r: float)
-  def area() -> float: may raise RecursionError; noalloc
-  def name() -> str: may raise RecursionError; noalloc
+  def area() -> float: noalloc
+  def name() -> str: noalloc
 class Named(abc.ABC): heap
   def label() -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in std_abc.Tag
 class Tag(Named): heap
-  def label() -> str: may raise RecursionError; noalloc
-def main() -> None: may raise RecursionError, UnicodeEncodeError, NotImplementedError, KeyboardInterrupt; may allocate
+  def label() -> str: noalloc
+def main() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, KeyboardInterrupt; may allocate
 cpp-interface b1e06b47bca3e66e8fbded075f2f5706

@@ -153,8 +153,9 @@ const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>, nullp
                                    &R::descriptor};
 const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
                                           snakehead::type_id("__main__", "R"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<R>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<R>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<R>};
 
 // (the __init__ @dataclass generates)
 void U::init_(snakehead::Int a)
@@ -165,9 +166,6 @@ void U::init_(snakehead::Int a)
 // L24: def __eq__(self, o):
 SNK_SMALL bool U::eq_(snakehead::Any o)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple_eq.py", 24};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -216,8 +214,9 @@ const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, nullp
                                    &U::descriptor};
 const snakehead::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
                                           snakehead::type_id("__main__", "U"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<U>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<U>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<U>};
 
 // L28: def show(f):
 void show(snakehead::Any f)

@@ -20,9 +20,6 @@ namespace snk::int_big_containers {
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -30,9 +27,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x % 7;
 }
 

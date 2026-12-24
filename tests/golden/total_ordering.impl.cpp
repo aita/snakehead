@@ -19,9 +19,6 @@ namespace snk::total_ordering {
 // L13: def __init__(self, n: int) -> None:
 SNK_SMALL void ByLt::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -108,9 +105,6 @@ const snakehead::Descriptor ByLt::descriptor{"ByLt", nullptr, &ByLt::gc_type, "_
 // L27: def __init__(self, n: int) -> None:
 SNK_SMALL void ByLe::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -197,9 +191,6 @@ const snakehead::Descriptor ByLe::descriptor{"ByLe", nullptr, &ByLe::gc_type, "_
 // L41: def __init__(self, n: int) -> None:
 SNK_SMALL void ByGt::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 41};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -286,9 +277,6 @@ const snakehead::Descriptor ByGt::descriptor{"ByGt", nullptr, &ByGt::gc_type, "_
 // L55: def __init__(self, n: int) -> None:
 SNK_SMALL void ByGe::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 55};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -382,7 +370,7 @@ void Version::init_(snakehead::Int major, snakehead::Int minor)
 // (the __repr__ @dataclass generates)
 snakehead::str Version::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(major=", major, ", minor=", minor,
+    return snakehead::format(snakehead::type_qual_name(type), "(major=", major, ", minor=", minor,
                              ")");
 }
 
@@ -485,18 +473,12 @@ const snakehead::Descriptor Pre::descriptor{"Pre", &Version::descriptor, &Pre::g
 // L84: def __init__(self, n: int) -> None:
 SNK_SMALL void Half::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "total_ordering.py", 84};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L87: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Half::eq_(Half* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "total_ordering.py", 87};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -541,14 +523,8 @@ SNK_SMALL bool Whole::snk_u_ZuZugt_Zu(Half* other)
     // L95: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);
     SNK_CHECK(95);
-    bool and_1 = !_lt_1;
-    if (and_1) {
-        bool ne_1 = snakehead::reflected(this, other,
-                                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-        SNK_CHECK(95);
-        and_1 = ne_1;
-    }
-    return and_1;
+    return !_lt_1 && snakehead::reflected(this, other,
+                                          [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
 }
 
 // L95: total_ordering class Whole(Half):
@@ -585,14 +561,8 @@ SNK_SMALL bool Inherits::snk_u_ZuZult_Zu(Half* other)
     // L102: total_ordering
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(102);
-    bool and_1 = _le_1;
-    if (and_1) {
-        bool ne_1 = snakehead::reflected(this, other,
+    return _le_1 && snakehead::reflected(this, other,
                                          [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-        SNK_CHECK(102);
-        and_1 = ne_1;
-    }
-    return and_1;
 }
 
 // L102: total_ordering class Inherits(Half):
@@ -616,14 +586,8 @@ SNK_SMALL bool Inherits::snk_u_ZuZuge_Zu(Half* other)
     // L102: total_ordering
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(102);
-    bool or_1 = !_le_1;
-    if (!or_1) {
-        bool eq_1 = snakehead::reflected(this, other,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        SNK_CHECK(102);
-        or_1 = eq_1;
-    }
-    return or_1;
+    return !_le_1 || snakehead::reflected(this, other,
+                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
 }
 
 void Inherits::trace_fields(snakehead::Tracer& t) const
@@ -821,8 +785,8 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, Inherits*, snakehead::Int, snakehead::Int, Inherits*,
               snakehead::Int, snakehead::Int, Inherits*, snakehead::Int, snakehead::Int, Inherits*,
               snakehead::Int, Version*, Version*, snakehead::list<Version*>, Pre*, Version*,
-              Version*, Pre*, ByLe*, ByLe*, snakehead::Int,
-              snakehead::fn<Version*(Version*, Version*)>, Version*, Raises*, Raises*);
+              Version*, Pre*, snakehead::Int, snakehead::fn<Version*(Version*, Version*)>, Version*,
+              Raises*, Raises*);
     snakehead::stack<ByLt> bylt_obj;
     snakehead::shadow::root<0>(snk_roots_, bylt_obj);
     snakehead::stack<ByLt> bylt_obj_1;
@@ -955,12 +919,10 @@ void snk_h_top()
             snakehead::shadow::root<56>(snk_roots_, i_1);
             ByLt* snk_h_part_ordered_125_10 = snakehead::init(bylt_obj.make(), i_1);
             snakehead::shadow::root<57>(snk_roots_, snk_h_part_ordered_125_10);
-            SNK_CHECK(125);
             // L125: ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
             snakehead::Int j_1 = ::snk::total_ordering::j;
             snakehead::shadow::root<58>(snk_roots_, j_1);
             ByLt* snk_h_part_ordered_with_125_10 = snakehead::init(bylt_obj_1.make(), j_1);
-            SNK_CHECK(125);
             bool snk_h_part_order_125_10 = snk_h_part_ordered_125_10->snk_u_ZuZult_Zu(snk_h_part_ordered_with_125_10);
             snakehead::shadow::unroot<57>(snk_roots_);
             SNK_CHECK(125);
@@ -969,12 +931,10 @@ void snk_h_top()
             snakehead::shadow::root<59>(snk_roots_, i_2);
             ByLt* snk_h_part_ordered_125_29 = snakehead::init(bylt_obj_2.make(), i_2);
             snakehead::shadow::root<60>(snk_roots_, snk_h_part_ordered_125_29);
-            SNK_CHECK(125);
             // L125: ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
             snakehead::Int j_2 = ::snk::total_ordering::j;
             snakehead::shadow::root<61>(snk_roots_, j_2);
             ByLt* snk_h_part_ordered_with_125_29 = snakehead::init(bylt_obj_3.make(), j_2);
-            SNK_CHECK(125);
             bool snk_h_part_order_125_29 = snk_h_part_ordered_125_29->snk_u_ZuZule_Zu(snk_h_part_ordered_with_125_29);
             snakehead::shadow::unroot<60>(snk_roots_);
             SNK_CHECK(125);
@@ -983,12 +943,10 @@ void snk_h_top()
             snakehead::shadow::root<62>(snk_roots_, i_3);
             ByLt* snk_h_part_ordered_125_49 = snakehead::init(bylt_obj_4.make(), i_3);
             snakehead::shadow::root<63>(snk_roots_, snk_h_part_ordered_125_49);
-            SNK_CHECK(125);
             // L125: ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
             snakehead::Int j_3 = ::snk::total_ordering::j;
             snakehead::shadow::root<64>(snk_roots_, j_3);
             ByLt* snk_h_part_ordered_with_125_49 = snakehead::init(bylt_obj_5.make(), j_3);
-            SNK_CHECK(125);
             bool snk_h_part_order_125_49 = snk_h_part_ordered_125_49->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_125_49);
             snakehead::shadow::unroot<63>(snk_roots_);
             SNK_CHECK(125);
@@ -997,12 +955,10 @@ void snk_h_top()
             snakehead::shadow::root<65>(snk_roots_, i_4);
             ByLt* snk_h_part_ordered_125_68 = snakehead::init(bylt_obj_6.make(), i_4);
             snakehead::shadow::root<66>(snk_roots_, snk_h_part_ordered_125_68);
-            SNK_CHECK(125);
             // L125: ByLt(i) >= ByLt(j))
             snakehead::Int j_4 = ::snk::total_ordering::j;
             snakehead::shadow::root<67>(snk_roots_, j_4);
             ByLt* snk_h_part_ordered_with_125_68 = snakehead::init(bylt_obj_7.make(), j_4);
-            SNK_CHECK(125);
             bool snk_h_part_order_125_68 = snk_h_part_ordered_125_68->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_125_68);
             snakehead::shadow::unroot<66>(snk_roots_);
             SNK_CHECK(125);
@@ -1014,12 +970,10 @@ void snk_h_top()
             snakehead::shadow::root<68>(snk_roots_, i_5);
             ByLe* snk_h_part_ordered_126_10 = snakehead::init(byle_obj.make(), i_5);
             snakehead::shadow::root<69>(snk_roots_, snk_h_part_ordered_126_10);
-            SNK_CHECK(126);
             // L126: ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
             snakehead::Int j_5 = ::snk::total_ordering::j;
             snakehead::shadow::root<70>(snk_roots_, j_5);
             ByLe* snk_h_part_ordered_with_126_10 = snakehead::init(byle_obj_1.make(), j_5);
-            SNK_CHECK(126);
             bool snk_h_part_order_126_10 = snk_h_part_ordered_126_10->snk_u_ZuZult_Zu(snk_h_part_ordered_with_126_10);
             snakehead::shadow::unroot<69>(snk_roots_);
             SNK_CHECK(126);
@@ -1028,12 +982,10 @@ void snk_h_top()
             snakehead::shadow::root<71>(snk_roots_, i_6);
             ByLe* snk_h_part_ordered_126_29 = snakehead::init(byle_obj_2.make(), i_6);
             snakehead::shadow::root<72>(snk_roots_, snk_h_part_ordered_126_29);
-            SNK_CHECK(126);
             // L126: ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
             snakehead::Int j_6 = ::snk::total_ordering::j;
             snakehead::shadow::root<73>(snk_roots_, j_6);
             ByLe* snk_h_part_ordered_with_126_29 = snakehead::init(byle_obj_3.make(), j_6);
-            SNK_CHECK(126);
             bool snk_h_part_order_126_29 = snk_h_part_ordered_126_29->snk_u_ZuZule_Zu(snk_h_part_ordered_with_126_29);
             snakehead::shadow::unroot<72>(snk_roots_);
             SNK_CHECK(126);
@@ -1042,12 +994,10 @@ void snk_h_top()
             snakehead::shadow::root<74>(snk_roots_, i_7);
             ByLe* snk_h_part_ordered_126_49 = snakehead::init(byle_obj_4.make(), i_7);
             snakehead::shadow::root<75>(snk_roots_, snk_h_part_ordered_126_49);
-            SNK_CHECK(126);
             // L126: ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
             snakehead::Int j_7 = ::snk::total_ordering::j;
             snakehead::shadow::root<76>(snk_roots_, j_7);
             ByLe* snk_h_part_ordered_with_126_49 = snakehead::init(byle_obj_5.make(), j_7);
-            SNK_CHECK(126);
             bool snk_h_part_order_126_49 = snk_h_part_ordered_126_49->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_126_49);
             snakehead::shadow::unroot<75>(snk_roots_);
             SNK_CHECK(126);
@@ -1056,12 +1006,10 @@ void snk_h_top()
             snakehead::shadow::root<77>(snk_roots_, i_8);
             ByLe* snk_h_part_ordered_126_68 = snakehead::init(byle_obj_6.make(), i_8);
             snakehead::shadow::root<78>(snk_roots_, snk_h_part_ordered_126_68);
-            SNK_CHECK(126);
             // L126: ByLe(i) >= ByLe(j))
             snakehead::Int j_8 = ::snk::total_ordering::j;
             snakehead::shadow::root<79>(snk_roots_, j_8);
             ByLe* snk_h_part_ordered_with_126_68 = snakehead::init(byle_obj_7.make(), j_8);
-            SNK_CHECK(126);
             bool snk_h_part_order_126_68 = snk_h_part_ordered_126_68->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_126_68);
             snakehead::shadow::unroot<78>(snk_roots_);
             SNK_CHECK(126);
@@ -1073,12 +1021,10 @@ void snk_h_top()
             snakehead::shadow::root<80>(snk_roots_, i_9);
             ByGt* snk_h_part_ordered_127_10 = snakehead::init(bygt_obj.make(), i_9);
             snakehead::shadow::root<81>(snk_roots_, snk_h_part_ordered_127_10);
-            SNK_CHECK(127);
             // L127: ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
             snakehead::Int j_9 = ::snk::total_ordering::j;
             snakehead::shadow::root<82>(snk_roots_, j_9);
             ByGt* snk_h_part_ordered_with_127_10 = snakehead::init(bygt_obj_1.make(), j_9);
-            SNK_CHECK(127);
             bool snk_h_part_order_127_10 = snk_h_part_ordered_127_10->snk_u_ZuZult_Zu(snk_h_part_ordered_with_127_10);
             snakehead::shadow::unroot<81>(snk_roots_);
             SNK_CHECK(127);
@@ -1087,12 +1033,10 @@ void snk_h_top()
             snakehead::shadow::root<83>(snk_roots_, i_10);
             ByGt* snk_h_part_ordered_127_29 = snakehead::init(bygt_obj_2.make(), i_10);
             snakehead::shadow::root<84>(snk_roots_, snk_h_part_ordered_127_29);
-            SNK_CHECK(127);
             // L127: ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
             snakehead::Int j_10 = ::snk::total_ordering::j;
             snakehead::shadow::root<85>(snk_roots_, j_10);
             ByGt* snk_h_part_ordered_with_127_29 = snakehead::init(bygt_obj_3.make(), j_10);
-            SNK_CHECK(127);
             bool snk_h_part_order_127_29 = snk_h_part_ordered_127_29->snk_u_ZuZule_Zu(snk_h_part_ordered_with_127_29);
             snakehead::shadow::unroot<84>(snk_roots_);
             SNK_CHECK(127);
@@ -1101,12 +1045,10 @@ void snk_h_top()
             snakehead::shadow::root<86>(snk_roots_, i_11);
             ByGt* snk_h_part_ordered_127_49 = snakehead::init(bygt_obj_4.make(), i_11);
             snakehead::shadow::root<87>(snk_roots_, snk_h_part_ordered_127_49);
-            SNK_CHECK(127);
             // L127: ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
             snakehead::Int j_11 = ::snk::total_ordering::j;
             snakehead::shadow::root<88>(snk_roots_, j_11);
             ByGt* snk_h_part_ordered_with_127_49 = snakehead::init(bygt_obj_5.make(), j_11);
-            SNK_CHECK(127);
             bool snk_h_part_order_127_49 = snk_h_part_ordered_127_49->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_127_49);
             snakehead::shadow::unroot<87>(snk_roots_);
             SNK_CHECK(127);
@@ -1115,12 +1057,10 @@ void snk_h_top()
             snakehead::shadow::root<89>(snk_roots_, i_12);
             ByGt* snk_h_part_ordered_127_68 = snakehead::init(bygt_obj_6.make(), i_12);
             snakehead::shadow::root<90>(snk_roots_, snk_h_part_ordered_127_68);
-            SNK_CHECK(127);
             // L127: ByGt(i) >= ByGt(j))
             snakehead::Int j_12 = ::snk::total_ordering::j;
             snakehead::shadow::root<91>(snk_roots_, j_12);
             ByGt* snk_h_part_ordered_with_127_68 = snakehead::init(bygt_obj_7.make(), j_12);
-            SNK_CHECK(127);
             bool snk_h_part_order_127_68 = snk_h_part_ordered_127_68->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_127_68);
             snakehead::shadow::unroot<90>(snk_roots_);
             SNK_CHECK(127);
@@ -1132,12 +1072,10 @@ void snk_h_top()
             snakehead::shadow::root<92>(snk_roots_, i_13);
             ByGe* snk_h_part_ordered_128_10 = snakehead::init(byge_obj.make(), i_13);
             snakehead::shadow::root<93>(snk_roots_, snk_h_part_ordered_128_10);
-            SNK_CHECK(128);
             // L128: ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
             snakehead::Int j_13 = ::snk::total_ordering::j;
             snakehead::shadow::root<94>(snk_roots_, j_13);
             ByGe* snk_h_part_ordered_with_128_10 = snakehead::init(byge_obj_1.make(), j_13);
-            SNK_CHECK(128);
             bool snk_h_part_order_128_10 = snk_h_part_ordered_128_10->snk_u_ZuZult_Zu(snk_h_part_ordered_with_128_10);
             snakehead::shadow::unroot<93>(snk_roots_);
             SNK_CHECK(128);
@@ -1146,12 +1084,10 @@ void snk_h_top()
             snakehead::shadow::root<95>(snk_roots_, i_14);
             ByGe* snk_h_part_ordered_128_29 = snakehead::init(byge_obj_2.make(), i_14);
             snakehead::shadow::root<96>(snk_roots_, snk_h_part_ordered_128_29);
-            SNK_CHECK(128);
             // L128: ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
             snakehead::Int j_14 = ::snk::total_ordering::j;
             snakehead::shadow::root<97>(snk_roots_, j_14);
             ByGe* snk_h_part_ordered_with_128_29 = snakehead::init(byge_obj_3.make(), j_14);
-            SNK_CHECK(128);
             bool snk_h_part_order_128_29 = snk_h_part_ordered_128_29->snk_u_ZuZule_Zu(snk_h_part_ordered_with_128_29);
             snakehead::shadow::unroot<96>(snk_roots_);
             SNK_CHECK(128);
@@ -1160,12 +1096,10 @@ void snk_h_top()
             snakehead::shadow::root<98>(snk_roots_, i_15);
             ByGe* snk_h_part_ordered_128_49 = snakehead::init(byge_obj_4.make(), i_15);
             snakehead::shadow::root<99>(snk_roots_, snk_h_part_ordered_128_49);
-            SNK_CHECK(128);
             // L128: ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
             snakehead::Int j_15 = ::snk::total_ordering::j;
             snakehead::shadow::root<100>(snk_roots_, j_15);
             ByGe* snk_h_part_ordered_with_128_49 = snakehead::init(byge_obj_5.make(), j_15);
-            SNK_CHECK(128);
             bool snk_h_part_order_128_49 = snk_h_part_ordered_128_49->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_128_49);
             snakehead::shadow::unroot<99>(snk_roots_);
             SNK_CHECK(128);
@@ -1174,12 +1108,10 @@ void snk_h_top()
             snakehead::shadow::root<101>(snk_roots_, i_16);
             ByGe* snk_h_part_ordered_128_68 = snakehead::init(byge_obj_6.make(), i_16);
             snakehead::shadow::root<102>(snk_roots_, snk_h_part_ordered_128_68);
-            SNK_CHECK(128);
             // L128: ByGe(i) >= ByGe(j))
             snakehead::Int j_16 = ::snk::total_ordering::j;
             snakehead::shadow::root<103>(snk_roots_, j_16);
             ByGe* snk_h_part_ordered_with_128_68 = snakehead::init(byge_obj_7.make(), j_16);
-            SNK_CHECK(128);
             bool snk_h_part_order_128_68 = snk_h_part_ordered_128_68->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_128_68);
             snakehead::shadow::unroot<102>(snk_roots_);
             SNK_CHECK(128);
@@ -1196,12 +1128,10 @@ void snk_h_top()
             snakehead::shadow::root<104>(snk_roots_, i_17);
             Whole* snk_h_part_ordered_130_8 = snakehead::init(whole_obj.make(), i_17);
             snakehead::shadow::root<105>(snk_roots_, snk_h_part_ordered_130_8);
-            SNK_CHECK(130);
             // L130: Whole(i) < Whole(j),
             snakehead::Int j_17 = ::snk::total_ordering::j;
             snakehead::shadow::root<106>(snk_roots_, j_17);
             Whole* snk_h_part_ordered_with_130_8 = snakehead::init(whole_obj_1.make(), j_17);
-            SNK_CHECK(130);
             bool snk_h_part_order_130_8 = snk_h_part_ordered_130_8->snk_u_ZuZult_Zu(snk_h_part_ordered_with_130_8);
             snakehead::shadow::unroot<105>(snk_roots_);
             SNK_CHECK(130);
@@ -1210,12 +1140,10 @@ void snk_h_top()
             snakehead::shadow::root<107>(snk_roots_, i_18);
             Whole* snk_h_part_ordered_131_8 = snakehead::init(whole_obj_2.make(), i_18);
             snakehead::shadow::root<108>(snk_roots_, snk_h_part_ordered_131_8);
-            SNK_CHECK(131);
             // L131: Whole(i) <= Whole(j),
             snakehead::Int j_18 = ::snk::total_ordering::j;
             snakehead::shadow::root<109>(snk_roots_, j_18);
             Whole* snk_h_part_ordered_with_131_8 = snakehead::init(whole_obj_3.make(), j_18);
-            SNK_CHECK(131);
             bool snk_h_part_order_131_8 = snk_h_part_ordered_131_8->snk_u_ZuZule_Zu(snk_h_part_ordered_with_131_8);
             snakehead::shadow::unroot<108>(snk_roots_);
             SNK_CHECK(131);
@@ -1224,12 +1152,10 @@ void snk_h_top()
             snakehead::shadow::root<110>(snk_roots_, i_19);
             Whole* snk_h_part_ordered_132_8 = snakehead::init(whole_obj_4.make(), i_19);
             snakehead::shadow::root<111>(snk_roots_, snk_h_part_ordered_132_8);
-            SNK_CHECK(132);
             // L132: Whole(i) > Whole(j),
             snakehead::Int j_19 = ::snk::total_ordering::j;
             snakehead::shadow::root<112>(snk_roots_, j_19);
             Whole* snk_h_part_ordered_with_132_8 = snakehead::init(whole_obj_5.make(), j_19);
-            SNK_CHECK(132);
             bool snk_h_part_order_132_8 = snk_h_part_ordered_132_8->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_132_8);
             snakehead::shadow::unroot<111>(snk_roots_);
             SNK_CHECK(132);
@@ -1238,12 +1164,10 @@ void snk_h_top()
             snakehead::shadow::root<113>(snk_roots_, i_20);
             Whole* snk_h_part_ordered_133_8 = snakehead::init(whole_obj_6.make(), i_20);
             snakehead::shadow::root<114>(snk_roots_, snk_h_part_ordered_133_8);
-            SNK_CHECK(133);
             // L133: Whole(i) >= Whole(j),
             snakehead::Int j_20 = ::snk::total_ordering::j;
             snakehead::shadow::root<115>(snk_roots_, j_20);
             Whole* snk_h_part_ordered_with_133_8 = snakehead::init(whole_obj_7.make(), j_20);
-            SNK_CHECK(133);
             bool snk_h_part_order_133_8 = snk_h_part_ordered_133_8->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_133_8);
             snakehead::shadow::unroot<114>(snk_roots_);
             SNK_CHECK(133);
@@ -1260,12 +1184,10 @@ void snk_h_top()
             snakehead::shadow::root<116>(snk_roots_, i_21);
             Inherits* snk_h_part_ordered_136_8 = snakehead::init(inherits_obj.make(), i_21);
             snakehead::shadow::root<117>(snk_roots_, snk_h_part_ordered_136_8);
-            SNK_CHECK(136);
             // L136: Inherits(i) < Inherits(j),
             snakehead::Int j_21 = ::snk::total_ordering::j;
             snakehead::shadow::root<118>(snk_roots_, j_21);
             Inherits* snk_h_part_ordered_with_136_8 = snakehead::init(inherits_obj_1.make(), j_21);
-            SNK_CHECK(136);
             bool snk_h_part_order_136_8 = snk_h_part_ordered_136_8->snk_u_ZuZult_Zu(snk_h_part_ordered_with_136_8);
             snakehead::shadow::unroot<117>(snk_roots_);
             SNK_CHECK(136);
@@ -1274,12 +1196,10 @@ void snk_h_top()
             snakehead::shadow::root<119>(snk_roots_, i_22);
             Inherits* snk_h_part_ordered_137_8 = snakehead::init(inherits_obj_2.make(), i_22);
             snakehead::shadow::root<120>(snk_roots_, snk_h_part_ordered_137_8);
-            SNK_CHECK(137);
             // L137: Inherits(i) <= Inherits(j),
             snakehead::Int j_22 = ::snk::total_ordering::j;
             snakehead::shadow::root<121>(snk_roots_, j_22);
             Inherits* snk_h_part_ordered_with_137_8 = snakehead::init(inherits_obj_3.make(), j_22);
-            SNK_CHECK(137);
             bool snk_h_part_order_137_8 = snk_h_part_ordered_137_8->snk_u_ZuZule_Zu(snk_h_part_ordered_with_137_8);
             snakehead::shadow::unroot<120>(snk_roots_);
             SNK_CHECK(137);
@@ -1288,12 +1208,10 @@ void snk_h_top()
             snakehead::shadow::root<122>(snk_roots_, i_23);
             Inherits* snk_h_part_ordered_138_8 = snakehead::init(inherits_obj_4.make(), i_23);
             snakehead::shadow::root<123>(snk_roots_, snk_h_part_ordered_138_8);
-            SNK_CHECK(138);
             // L138: Inherits(i) > Inherits(j),
             snakehead::Int j_23 = ::snk::total_ordering::j;
             snakehead::shadow::root<124>(snk_roots_, j_23);
             Inherits* snk_h_part_ordered_with_138_8 = snakehead::init(inherits_obj_5.make(), j_23);
-            SNK_CHECK(138);
             bool snk_h_part_order_138_8 = snk_h_part_ordered_138_8->snk_u_ZuZugt_Zu(snk_h_part_ordered_with_138_8);
             snakehead::shadow::unroot<123>(snk_roots_);
             SNK_CHECK(138);
@@ -1302,12 +1220,10 @@ void snk_h_top()
             snakehead::shadow::root<125>(snk_roots_, i_24);
             Inherits* snk_h_part_ordered_139_8 = snakehead::init(inherits_obj_6.make(), i_24);
             snakehead::shadow::root<126>(snk_roots_, snk_h_part_ordered_139_8);
-            SNK_CHECK(139);
             // L139: Inherits(i) >= Inherits(j),
             snakehead::Int j_24 = ::snk::total_ordering::j;
             snakehead::shadow::root<127>(snk_roots_, j_24);
             Inherits* snk_h_part_ordered_with_139_8 = snakehead::init(inherits_obj_7.make(), j_24);
-            SNK_CHECK(139);
             bool snk_h_part_order_139_8 = snk_h_part_ordered_139_8->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_139_8);
             snakehead::shadow::unroot<126>(snk_roots_);
             SNK_CHECK(139);
@@ -1400,32 +1316,25 @@ void snk_h_top()
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
     // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-    ByLe* byle_1 = snakehead::init(snakehead::make<ByLe>(), 4);
-    snakehead::shadow::root<135>(snk_roots_, byle_1);
-    SNK_CHECK(149);
-    ByLe* byle_2 = snakehead::init(snakehead::make<ByLe>(), 7);
-    snakehead::shadow::root<136>(snk_roots_, byle_2);
-    SNK_CHECK(149);
-    ByLe* largest_1 = ::snk::total_ordering::largest<ByLe*>(snakehead::list<ByLe*>{byle_1, byle_2});
-    snakehead::shadow::unroot<135>(snk_roots_);
-    snakehead::shadow::unroot<136>(snk_roots_);
+    ByLe* largest_1 = ::snk::total_ordering::largest<ByLe*>(snakehead::list<ByLe*>{snakehead::init(snakehead::make<ByLe>(), 4),
+                                                                                   snakehead::init(snakehead::make<ByLe>(), 7)});
     SNK_CHECK(149);
     snakehead::Int snk_u = largest_1->n;
-    snakehead::shadow::root<137>(snk_roots_, snk_u);
+    snakehead::shadow::root<135>(snk_roots_, snk_u);
     snakehead::fn<Version*(Version*, Version*)> function = lambda_closure_2{};
-    snakehead::shadow::root<138>(snk_roots_, function);
+    snakehead::shadow::root<136>(snk_roots_, function);
     Version* reduce_1 = ::snk::functools::reduce<Version*>(function,
                                                            snakehead::iter_list(::snk::total_ordering::vs),
                                                            snakehead::tuple_of<Version*>());
-    snakehead::shadow::root<139>(snk_roots_, reduce_1);
-    snakehead::shadow::unroot<138>(snk_roots_);
+    snakehead::shadow::root<137>(snk_roots_, reduce_1);
+    snakehead::shadow::unroot<136>(snk_roots_);
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
     snakehead::str _str_1 = reduce_1->str_();
-    snakehead::shadow::unroot<139>(snk_roots_);
+    snakehead::shadow::unroot<137>(snk_roots_);
     SNK_CHECK(149);
     snakehead::print(snk_u, _str_1);
-    snakehead::shadow::root<137>(snk_roots_, snk_u);
+    snakehead::shadow::root<135>(snk_roots_, snk_u);
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -1433,14 +1342,14 @@ void snk_h_top()
             SNK_FRAME(void);
             // L151: print(Raises() >= Raises())
             Raises* snk_h_part_ordered_151_10 = raises_obj.make();
-            snakehead::shadow::root<140>(snk_roots_, snk_h_part_ordered_151_10);
+            snakehead::shadow::root<138>(snk_roots_, snk_h_part_ordered_151_10);
             snakehead::shadow::safe_point();
             Raises* snk_h_part_ordered_with_151_10 = raises_obj_1.make();
-            snakehead::shadow::root<141>(snk_roots_, snk_h_part_ordered_with_151_10);
+            snakehead::shadow::root<139>(snk_roots_, snk_h_part_ordered_with_151_10);
             snakehead::shadow::safe_point();
             bool snk_h_part_order_151_10 = snk_h_part_ordered_151_10->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_151_10);
-            snakehead::shadow::unroot<140>(snk_roots_);
-            snakehead::shadow::unroot<141>(snk_roots_);
+            snakehead::shadow::unroot<138>(snk_roots_);
+            snakehead::shadow::unroot<139>(snk_roots_);
             SNK_CHECK(151);
             snakehead::print(snk_h_part_order_151_10);
             snakehead::shadow::safe_point();

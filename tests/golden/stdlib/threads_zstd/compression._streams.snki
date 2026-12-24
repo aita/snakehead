@@ -1,0 +1,62 @@
+snakehead-interface 1
+module compression._streams (../../stdlib/compression/_streams.py)
+imports io snakehead_files
+def end_of_file() -> EOFError: may allocate
+def underlying(file: PathLike | _BinaryBase | str, mode: str) -> _BinaryBase: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation; may allocate; escapes file
+def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool: may raise ValueError; noalloc
+class Decoder: heap
+  def decompress(data: bytes, max_length: int) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
+  def ended() -> bool: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
+  def needs_input() -> bool: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
+  def unused_data() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
+  def another() -> Decoder: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
+  def follows(data: bytes, max_length: int) -> bytes | None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _zstd.ZstdError, EOFError, Exception, MemoryError; may allocate; escapes data, max_length
+class DecompressReader: heap
+  field _fp: _BinaryBase
+  field _decoder: Decoder
+  field _finished: bool
+  field _end: int
+  field _size: int
+  field _data: bytes
+  field _at: int
+  def __init__(fp: _BinaryBase, decoder: Decoder) -> None: noalloc; escapes fp, decoder
+  def more(size: int) -> bytes: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate; escapes size
+  def rewind() -> None: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def _fill() -> bool: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def _next(n: int) -> bytes: may allocate
+  def read(size: int) -> bytes: may raise ValueError, NotImplementedError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def read1(size: int) -> bytes: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate; escapes size
+  def peek() -> bytes: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def readline(limit: int) -> bytes: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def tell() -> int: may allocate
+  def seekable() -> bool: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation; may allocate
+  def seek(offset: int, whence: int) -> int: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes offset
+class CompressedFile(io.BufferedIOBase): heap
+  field _fp: _BinaryBase
+  field _owned: bool
+  field _reader: DecompressReader | None
+  field _written: int
+  field _wrote: bool
+  def __init__(fp: _BinaryBase, owned: bool) -> None: noalloc; escapes fp, owned
+  def _abandon() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, BaseException; may allocate
+  def _packed(data: bytes) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd.ZstdFile
+  def _rest() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd.ZstdFile
+  def _check_not_closed() -> None: may raise ValueError; noalloc
+  def _reading() -> DecompressReader: may raise ValueError, io.UnsupportedOperation; noalloc
+  def close() -> None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, BaseException; may allocate
+  def name() -> str: may raise ValueError, TypeError, AttributeError; noalloc
+  def mode() -> str: virtual; noalloc; overridden in compression.zstd.ZstdFile
+  def fileno() -> int: may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; noalloc
+  def seekable() -> bool: may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt; may allocate
+  def readable() -> bool: may raise ValueError; noalloc
+  def writable() -> bool: may raise ValueError; noalloc
+  def peek(size: int) -> bytes: may raise ValueError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def read(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def read1(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate; escapes size
+  def readline(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
+  def write(data: bytes) -> int: may raise ValueError, io.UnsupportedOperation, NotImplementedError, AttributeError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt; may allocate
+  def flush() -> None: virtual; may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; overridden in compression.zstd.ZstdFile
+  def seek(offset: int, whence: int) -> int: virtual; may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes offset; overridden in compression.zstd.ZstdFile
+  def tell() -> int: may raise ValueError; may allocate
+def $init() -> None: noalloc
+cpp-interface 4ac701bade52cba7f456bb5461c9a443

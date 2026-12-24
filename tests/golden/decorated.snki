@@ -1,8 +1,8 @@
 snakehead-interface 1
 module decorated (decorated.py)
 imports decolib classreg
-def _decorated_a(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_b(x: int) -> int: may raise RecursionError; may allocate
+def _decorated_a(x: int) -> int: may allocate
+def _decorated_b(x: int) -> int: may allocate
 class K: heap
   def m(k: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes k
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate

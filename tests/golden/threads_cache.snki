@@ -15,11 +15,11 @@ def $info_every() -> CacheInfo: may allocate
 def $clear_every() -> None: noalloc
 class Shape: heap
   field side: int
-  def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
-  def _cached_threads_cache_5_Shape_area(times: int) -> int: may raise RecursionError; may allocate
+  def __init__(side: int) -> None: noalloc; escapes side
+  def _cached_threads_cache_5_Shape_area(times: int) -> int: may allocate
   def area(times: int) -> int: may raise RecursionError; may allocate; escapes self, times
-def $cached_Shape$_area($how: int, $self: Shape, times: int) -> int: may raise RecursionError; may allocate; escapes $how, $self, times
-def $value_Shape$_area($self: Shape, times: int) -> int: may raise RecursionError; may allocate; escapes $self, times
+def $cached_Shape$_area($how: int, $self: Shape, times: int) -> int: may allocate; escapes $how, $self, times
+def $value_Shape$_area($self: Shape, times: int) -> int: may allocate; escapes $self, times
 def $info_Shape$_area() -> CacheInfo: may allocate
 def $clear_Shape$_area() -> None: noalloc
 def work(seed: int, bad: list[str]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate

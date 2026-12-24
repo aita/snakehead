@@ -53,7 +53,8 @@ const snakehead::GcType Row::gc_type{sizeof(Row), &snakehead::trace_object<Row>,
 const snakehead::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Row"),
                                             snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Row>};
+                                            snakehead::object_offset_of<Row>, 0, nullptr, nullptr,
+                                            &snakehead::detail::namedtuple_items<Row>};
 
 gen::gen(snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
          snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,

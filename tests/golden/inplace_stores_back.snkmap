@@ -6,54 +6,52 @@ file inplace_stores_back.cppm inplace_stores_back.py
 file inplace_stores_back.impl.cpp inplace_stores_back.py
 30 19 def __init__(self) -> None:
 36 20 self.s = {K(1), K(2)}
-44 21 self.d = {K(1): 1}
-f 31 49 19 __init__
-65 6 def __init__(self, x: int) -> None:
-70 7 self.x = x
-f 66 71 6 __init__
-74 9 def __hash__(self) -> int:
-79 10 return 1
-f 75 80 9 __hash__
-83 12 def __eq__(self, o: object) -> bool:
-91 13 if ACT:
-92 14 ACT.pop()()
-96 15 return isinstance(o, K) and self.x == o.x
-f 84 97 12 __eq__
-100 28 def swap() -> None:
-106 30 G = {K(9)}
-f 101 112 28 swap
-114 37 def field() -> None:
-120 38 h.s = {K(9)}
-126 39 h.d = {K(8): 8}
-f 115 131 37 field
-139 33 def main() -> None:
-148 35 h = H()
-152 37 def field() -> None:
-154 41 ACT.append(field)
-157 42 h.s |= {K(3)}
-171 43 print(len(h.s))
-175 44 ACT.append(field)
-178 45 h.s -= {K(3), K(1)}
-194 46 print(len(h.s))
-198 47 ACT.append(field)
-201 48 h.s &= {K(3), K(1)}
-217 49 print(len(h.s))
-222 50 h.s = {K(1), K(4)}
-229 51 ACT.append(field)
-232 52 h.s ^= {K(3), K(1)}
-248 53 print(len(h.s))
-252 54 ACT.append(field)
-256 55 h.d.update({K(3): 3})
-267 56 print(len(h.d))
-272 57 ACT.append(swap)
-275 58 G |= {K(3)}
-290 59 print(len(G))
-294 60 ACT.append(swap)
-297 61 G -= {K(3)}
-312 62 print(len(G))
-f 140 316 33 main
-319 24 ACT: list[Callable[[], None]] = []
-327 25 G = {K(1), K(2)}
-335 65 main()
-f 320 337 1 <module>
-340 24 ACT: list[Callable[[], None]] = []
+41 21 self.d = {K(1): 1}
+f 31 45 19 __init__
+61 6 def __init__(self, x: int) -> None:
+63 7 self.x = x
+67 9 def __hash__(self) -> int:
+69 10 return 1
+73 12 def __eq__(self, o: object) -> bool:
+81 13 if ACT:
+82 14 ACT.pop()()
+86 15 return isinstance(o, K) and self.x == o.x
+f 74 87 12 __eq__
+90 28 def swap() -> None:
+96 30 G = {K(9)}
+f 91 100 28 swap
+102 37 def field() -> None:
+108 38 h.s = {K(9)}
+112 39 h.d = {K(8): 8}
+f 103 116 37 field
+124 33 def main() -> None:
+133 35 h = H()
+137 37 def field() -> None:
+139 41 ACT.append(field)
+142 42 h.s |= {K(3)}
+154 43 print(len(h.s))
+158 44 ACT.append(field)
+161 45 h.s -= {K(3), K(1)}
+174 46 print(len(h.s))
+178 47 ACT.append(field)
+181 48 h.s &= {K(3), K(1)}
+194 49 print(len(h.s))
+199 50 h.s = {K(1), K(4)}
+203 51 ACT.append(field)
+206 52 h.s ^= {K(3), K(1)}
+219 53 print(len(h.s))
+223 54 ACT.append(field)
+227 55 h.d.update({K(3): 3})
+237 56 print(len(h.d))
+242 57 ACT.append(swap)
+245 58 G |= {K(3)}
+258 59 print(len(G))
+262 60 ACT.append(swap)
+265 61 G -= {K(3)}
+278 62 print(len(G))
+f 125 282 33 main
+285 24 ACT: list[Callable[[], None]] = []
+293 25 G = {K(1), K(2)}
+298 65 main()
+f 286 300 1 <module>
+303 24 ACT: list[Callable[[], None]] = []

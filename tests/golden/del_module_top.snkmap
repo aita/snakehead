@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file del_module_top.cppm del_module_top.py
+20 2 class C:
+file del_module_top.impl.cpp del_module_top.py
+20 3 def __init__(self) -> None:
+25 4 self.d = {"a": 1, "b": 2}
+f 21 28 3 __init__
+43 29 def main() -> None:
+48 30 xs = [1, 2, 3]
+49 31 d = {1: 2, 3: 4}
+55 32 del (xs[0], d[3]), xs[0]
+64 33 print(xs, d)
+f 44 71 29 main
+74 6 a: list[int] = [1, 2, 3, 4]
+84 7 del a[1:]
+87 8 print(a)
+90 9 b: list[int] = [1, 2, 3, 4, 5, 6, 7]
+97 10 del b[0]
+100 11 del b[::2]
+103 12 print(b)
+106 13 del b[-1:], b[0]
+112 14 print(b)
+116 15 c = C()
+123 16 del c.d["a"]
+126 17 print(c.d)
+129 18 ba = bytearray(b"abcdef")
+131 19 del ba[1:3]
+134 20 print(ba)
+136 21 try:
+139 22 del c.d["zz"]
+l 137 142
+145 24 print("KeyError", e)
+l 143 148
+149 21 try:
+150 25 if len(a) == 1:
+151 26 del a[0]
+155 27 print(a)
+158 35 main()
+f 75 160 1 <module>
+163 6 a: list[int] = [1, 2, 3, 4]

@@ -20,9 +20,6 @@ namespace snk::globals {
 // L9: def double() -> None:
 SNK_SMALL void double_()
 {
-    static constexpr snakehead::Function fn_{"double", "globals.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::globals::LOCAL = snakehead::stored_global<snakehead::Int>(::snk::globals::LOCAL * 2);
 }
 
@@ -38,12 +35,9 @@ void main()
     snakehead::stack<::snk::score::Board> board_obj;
     snakehead::shadow::root<0>(snk_roots_, board_obj);
     ::snk::score::add(3);
-    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::score::add(4);
-    SNK_CHECK(16);
     ::snk::score::rename("hero");
-    SNK_CHECK(17);
     snakehead::print(::snk::score::SCORE, ::snk::globals::SCORE, ::snk::score::HISTORY,
                      ::snk::globals::HISTORY, ::snk::score::NAME, ::snk::globals::NAME);
     SNK_CHECK(18);
@@ -81,9 +75,7 @@ void main()
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     ::snk::globals::double_();
-    SNK_CHECK(22);
     ::snk::globals::double_();
-    SNK_CHECK(23);
     snakehead::print(::snk::globals::LOCAL);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();

@@ -5,87 +5,86 @@ file unpack_counted.cppm unpack_counted.py
 68 84 f, g = map(int, "7 8".split())
 file unpack_counted.impl.cpp unpack_counted.py
 21 21 def __init__(self) -> None:
-26 22 self.x = 0
-27 23 self.y = 0
-f 22 28 21 __init__
-58 8 n = 0
-59 9 while True:
-65 10 print("yield", n)
-72 11 yield n
-81 12 n += 1
-c 47 86 7 count
-125 26 def size(s: str) -> tuple[int, int]:
-133 27 a, b = s.split("x")
-153 28 return int(a), int(b)
-f 126 164 26 size
-167 31 def attempt(k: int) -> None:
-172 32 xs = [1, 2, 3]
-190 33 t: tuple[int, ...] = tuple(xs)
-194 34 d = {"a": 1, "b": 2, "c": 3}
-198 35 one = [1]
-200 36 try:
-207 37 if k == 0:
-208 38 a, b = xs
-229 39 elif k == 1:
-230 40 a, b = one
-251 41 elif k == 2:
-252 42 a, b = t
-278 43 elif k == 3:
-279 44 c, e = d
-316 45 elif k == 4:
-317 46 a, b = range(3)
-339 47 elif k == 5:
-340 48 a, b = range(1)
-362 49 elif k == 6:
-363 50 a, b = count()
-398 51 elif k == 7:
-399 52 a, b = d.values()
-427 53 elif k == 8:
-428 54 a, b = iter(one)
-465 55 elif k == 9:
-466 56 (c, a), (e, b) = d.items()
-503 57 elif k == 10:
-504 58 a, b = sorted({5})
-520 59 elif k == 11:
-521 60 a, b = [x for x in xs if x > 5]
-551 61 print("no error", k)
-l 201 555
-558 63 print(k, err)
-l 556 562
-563 36 try:
-f 168 564 31 attempt
-566 84 f, g = map(int, "7 8".split())
-f 567 575 84 <lambda>
-580 66 def main() -> None:
-604 67 print(size("3x4"))
-612 68 p = P()
-616 69 p.x, p.y = [5, 6]
-634 70 print(p.x, p.y)
-637 71 xs = [1, 2]
-639 72 a, b = xs
-655 73 xs[0], xs[1] = xs[1:] + xs[:1]
-675 74 print(a, b, xs)
-681 75 for i, j in [[1, 2], [3, 4]]:
-706 76 print(i + j)
-711 77 print([i * j for i, j in [[1, 2], [3, 4]]])
-743 78 (m, n), o = [7, 8], 9
-765 79 print(m, n, o)
-771 80 _, y, _ = [1, 2, 3]
-789 81 print(y)
-793 82 k, v = {"k": 1, "v": 2}
-831 83 print(k, v)
-837 84 f, g = map(int, "7 8".split())
-877 85 print(f, g)
-882 86 a, a = [3, 4]
-897 87 print(a)
-901 88 q, r = sorted({9, 8})
-936 89 print(q, r)
-939 90 for z in range(12):
-945 91 attempt(z)
-f 581 949 66 main
-952 15 A, B, C = range(3)
-980 16 w, h = "640x480".split("x")
-998 17 print(A, B, C, w, h)
-1002 94 main()
-f 953 1004 1 <module>
-1007 15 A, B, C = range(3)
+23 22 self.x = 0
+24 23 self.y = 0
+55 8 n = 0
+56 9 while True:
+62 10 print("yield", n)
+69 11 yield n
+78 12 n += 1
+c 44 83 7 count
+122 26 def size(s: str) -> tuple[int, int]:
+130 27 a, b = s.split("x")
+150 28 return int(a), int(b)
+f 123 161 26 size
+164 31 def attempt(k: int) -> None:
+169 32 xs = [1, 2, 3]
+187 33 t: tuple[int, ...] = tuple(xs)
+191 34 d = {"a": 1, "b": 2, "c": 3}
+195 35 one = [1]
+197 36 try:
+204 37 if k == 0:
+205 38 a, b = xs
+226 39 elif k == 1:
+227 40 a, b = one
+248 41 elif k == 2:
+249 42 a, b = t
+275 43 elif k == 3:
+276 44 c, e = d
+313 45 elif k == 4:
+314 46 a, b = range(3)
+336 47 elif k == 5:
+337 48 a, b = range(1)
+359 49 elif k == 6:
+360 50 a, b = count()
+395 51 elif k == 7:
+396 52 a, b = d.values()
+424 53 elif k == 8:
+425 54 a, b = iter(one)
+462 55 elif k == 9:
+463 56 (c, a), (e, b) = d.items()
+500 57 elif k == 10:
+501 58 a, b = sorted({5})
+517 59 elif k == 11:
+518 60 a, b = [x for x in xs if x > 5]
+548 61 print("no error", k)
+l 198 552
+555 63 print(k, err)
+l 553 559
+560 36 try:
+f 165 561 31 attempt
+563 84 f, g = map(int, "7 8".split())
+f 564 572 84 <lambda>
+577 66 def main() -> None:
+601 67 print(size("3x4"))
+609 68 p = P()
+612 69 p.x, p.y = [5, 6]
+630 70 print(p.x, p.y)
+633 71 xs = [1, 2]
+635 72 a, b = xs
+651 73 xs[0], xs[1] = xs[1:] + xs[:1]
+671 74 print(a, b, xs)
+677 75 for i, j in [[1, 2], [3, 4]]:
+702 76 print(i + j)
+707 77 print([i * j for i, j in [[1, 2], [3, 4]]])
+739 78 (m, n), o = [7, 8], 9
+761 79 print(m, n, o)
+767 80 _, y, _ = [1, 2, 3]
+785 81 print(y)
+789 82 k, v = {"k": 1, "v": 2}
+827 83 print(k, v)
+833 84 f, g = map(int, "7 8".split())
+873 85 print(f, g)
+878 86 a, a = [3, 4]
+893 87 print(a)
+897 88 q, r = sorted({9, 8})
+932 89 print(q, r)
+935 90 for z in range(12):
+941 91 attempt(z)
+f 578 945 66 main
+948 15 A, B, C = range(3)
+976 16 w, h = "640x480".split("x")
+994 17 print(A, B, C, w, h)
+998 94 main()
+f 949 1000 1 <module>
+1003 15 A, B, C = range(3)

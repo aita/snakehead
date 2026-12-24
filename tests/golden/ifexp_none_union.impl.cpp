@@ -24,21 +24,17 @@ SNK_SMALL snakehead::str f(bool flag)
 {
     static constexpr snakehead::Function fn_{"f", "ifexp_none_union.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     std::variant<snakehead::str, std::monostate> z = flag ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                          "q"} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (z.index() == 1) {
         return "none";
     }
     // L15: return z * 2
-    SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, z);
     snakehead::str value_1 = *std::get_if<0>(&z) * 2;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
     snakehead::shadow::root<0>(snk_roots_, z);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     return value_1;
 }
 

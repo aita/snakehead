@@ -218,9 +218,6 @@ const snakehead::Descriptor Bag_items::descriptor{"Bag_items", nullptr, &Bag_ite
 // L8: def __init__(self, xs: list[int]) -> None:
 void Bag::init_(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "from_iterables.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -236,9 +233,6 @@ snakehead::Iterator<snakehead::Int>* Bag::items()
 // L15: def me(self) -> "Bag":
 Bag* Bag::me()
 {
-    static constexpr snakehead::Function fn_{"me", "from_iterables.py", 15};
-    SNK_FRAME(Bag*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -421,16 +415,12 @@ void main()
     snakehead::shadow::safe_point();
     Bag* b = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1, 2, 2});
     snakehead::shadow::root<10>(snk_roots_, b);
-    SNK_CHECK(44);
     // L45: print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
     snakehead::list<snakehead::Int> snk_h_comp_45_15;
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_45_15);
     snakehead::Int snk_h_elt_45_15;
     snakehead::shadow::root<12>(snk_roots_, snk_h_elt_45_15);
-    // L45: b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
-    Bag* me_1 = b->me();
-    SNK_CHECK(45);
-    ::snk::from_iterables::Bag_items* Bag_items_1 = snakehead::make<::snk::from_iterables::Bag_items>(me_1);
+    ::snk::from_iterables::Bag_items* Bag_items_1 = snakehead::make<::snk::from_iterables::Bag_items>(b->me());
     snakehead::shadow::root<13>(snk_roots_, Bag_items_1);
     while (Bag_items_1->snk_h_next(snk_h_elt_45_15)) {
         snakehead::shadow::root<12>(snk_roots_, snk_h_elt_45_15);
@@ -445,10 +435,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_45_38);
     snakehead::Int snk_h_elt_45_38;
     snakehead::shadow::root<15>(snk_roots_, snk_h_elt_45_38);
-    // L45: b.me().items()), sorted(set(b.me().items())))
-    Bag* me_2 = b->me();
-    SNK_CHECK(45);
-    ::snk::from_iterables::Bag_items* Bag_items_2 = snakehead::make<::snk::from_iterables::Bag_items>(me_2);
+    ::snk::from_iterables::Bag_items* Bag_items_2 = snakehead::make<::snk::from_iterables::Bag_items>(b->me());
     snakehead::shadow::root<16>(snk_roots_, Bag_items_2);
     while (Bag_items_2->snk_h_next(snk_h_elt_45_38)) {
         snakehead::shadow::root<15>(snk_roots_, snk_h_elt_45_38);
@@ -468,12 +455,9 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, snk_h_comp_45_62);
     snakehead::Int snk_h_elt_45_62;
     snakehead::shadow::root<19>(snk_roots_, snk_h_elt_45_62);
-    // L45: set(b.me().items())))
-    Bag* me_3 = b->me();
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(45);
-    ::snk::from_iterables::Bag_items* Bag_items_3 = snakehead::make<::snk::from_iterables::Bag_items>(me_3);
+    ::snk::from_iterables::Bag_items* Bag_items_3 = snakehead::make<::snk::from_iterables::Bag_items>(b->me());
     snakehead::shadow::root<20>(snk_roots_, Bag_items_3);
+    snakehead::shadow::unroot<10>(snk_roots_);
     while (Bag_items_3->snk_h_next(snk_h_elt_45_62)) {
         snakehead::shadow::root<19>(snk_roots_, snk_h_elt_45_62);
         snakehead::shadow::safe_point();

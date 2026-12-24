@@ -4,12 +4,11 @@ file generic_constrained_default.cppm generic_constrained_default.py
 26 4 return a + b
 f 22 27 3 dflt
 30 7 def second[T: (int, str)](a: T, b: T | None = None) -> T:
-36 8 return a if b is None else b
-f 32 37 7 second
+33 8 return a if b is None else b
 file generic_constrained_default.impl.cpp generic_constrained_default.py
 21 11 def run() -> None:
 27 12 print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
-38 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
-f 22 56 11 run
-59 16 run()
-f 60 66 1 <module>
+37 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
+f 22 42 11 run
+45 16 run()
+f 46 52 1 <module>

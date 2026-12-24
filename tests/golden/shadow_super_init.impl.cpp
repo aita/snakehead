@@ -21,19 +21,11 @@ import snakehead;
 namespace snk::shadow_super_init {
 
 // L10: def __enter__(self) -> None:
-SNK_SMALL void Quiet::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "shadow_super_init.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Quiet::enter_() {}
 
 // L13: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "shadow_super_init.py", 13};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -257,10 +249,15 @@ void Base::init_(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
-    snakehead::with_(snk_fn_, 23, ::snk::shadow_super_init::quiet, [&](void) {
+    snakehead::with_(::snk::shadow_super_init::quiet, [&](void) {
     });
-    SNK_PASS
+    SNK_ROOTS(depth_.context(), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
     snakehead::print("base", k);
+    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
 }
@@ -271,9 +268,10 @@ void Point::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "shadow_super_init.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::with_(snk_fn_, 49, ::snk::shadow_super_init::quiet, [&](void) {
+    snakehead::with_(::snk::shadow_super_init::quiet, [&](void) {
     });
-    SNK_PASS
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
     snakehead::print("point", x);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
@@ -435,9 +433,6 @@ void main()
 // shadow_super_init.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "shadow_super_init.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::shadow_super_init::quiet = snakehead::stored_global<Quiet*>(snakehead::make<Quiet>());
 }
 
@@ -465,7 +460,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::shadow_super_init::snk_h_init();
-    SNK_CHECK(81);
     ::snk::shadow_super_init::main();
     SNK_CHECK(103);
 }

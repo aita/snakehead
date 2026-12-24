@@ -6,19 +6,18 @@ g 65
 66 7 class Q(P):
 file dynamic_type_values.impl.cpp dynamic_type_values.py
 17 3 def __init__(self, x):
-22 4 self.x = x
-f 18 23 3 __init__
-51 11 def make(t, v):
-60 12 return t(v)
-f 52 67 11 make
-70 0 
-83 15 t = Q
-86 16 print(t.__name__, t)
-96 17 print(type(Q(1)) is t, t == Q, t is P)
-112 18 print(make(P, 3).x)
-125 19 print([P, Q])
-130 20 d = {P: 1, Q: 2}
-138 21 print(d[Q])
-148 22 print(hasattr(t, "nothing"))
-f 71 164 1 <module>
-167 0 
+19 4 self.x = x
+48 11 def make(t, v):
+57 12 return t(v)
+f 49 64 11 make
+67 0 
+80 15 t = Q
+83 16 print(t.__name__, t)
+93 17 print(type(Q(1)) is t, t == Q, t is P)
+105 18 print(make(P, 3).x)
+118 19 print([P, Q])
+123 20 d = {P: 1, Q: 2}
+131 21 print(d[Q])
+141 22 print(hasattr(t, "nothing"))
+f 68 156 1 <module>
+159 0 

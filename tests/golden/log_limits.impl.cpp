@@ -84,9 +84,6 @@ static const bool Leaves_repr_registered_ = snakehead::register_object_repr(&Lea
 
 void lambda_closure_0::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "log_limits.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
@@ -107,9 +104,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_2::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "log_limits.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
@@ -538,9 +532,6 @@ snakehead::list<snakehead::Any> nested(snakehead::Int n)
 
 void lambda_closure_4::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "log_limits.py", 60};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 

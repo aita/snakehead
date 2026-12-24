@@ -33,9 +33,6 @@ SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
 // L5: def thrice(n: int) -> int:
 SNK_SMALL snakehead::Int thrice(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"thrice", "pkg/slow.py", 5};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(n + n, n);
 }
 

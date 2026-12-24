@@ -4,12 +4,12 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 526 def run() -> None:
-386 527 function(a, b, c, d, e, f)
-402 524 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
-410 526 def run() -> None:
-411 528 return run
+261 577 class Thread:
+369 689 def run() -> None:
+386 690 function(a, b, c, d, e, f)
+402 687 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
+410 689 def run() -> None:
+411 691 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -187,32 +187,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -234,15 +234,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -254,43 +254,42 @@ file threads_generators.cppm threads_generators.py
 file threads_generators.impl.cpp threads_generators.py
 0 66 main()
 24 14 def __init__(self) -> None:
-29 15 self.held: Iterator[int] | None = None
-f 25 31 14 __init__
-61 8 word = f"g{n}"
-70 9 for i in range(3):
-73 10 yield n + i + len(word)
-c 49 87 7 gen
-132 18 def churn(k: int) -> int:
-137 19 xs: list[list[int]] = []
-138 20 for i in range(k):
-167 21 xs.append([i])
-168 22 if len(xs) > 100:
-169 23 xs.pop()
-176 20 for i in range(k):
-180 21 xs.append([i])
-181 22 if len(xs) > 100:
-182 23 xs.pop()
-187 24 return len(xs)
-f 133 188 18 churn
-191 27 def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken: Event, out: list[int]) -> None:
-209 28 for i in range(8):
-215 29 box.append(gen(i))
-219 30 h.held = gen(100)
-221 31 made.set()
-225 32 taken.wait()
-228 33 churn(100000)
-230 35 for g in back:
-235 36 out.append(sum(g))
-255 37 out.append(next(h.held))
-f 195 267 27 make
-270 40 def main() -> None:
-284 41 box: list[Iterator[int]] = []
-286 42 back: list[Iterator[int]] = []
-288 43 h = Holder()
-291 44 h2 = Holder()
-295 45 out: list[int] = []
-297 46 made, taken = Event(), Event()
-302 47 t = Thread(target=make, args=(box, back, h, made, taken, out))
+26 15 self.held: Iterator[int] | None = None
+58 8 word = f"g{n}"
+67 9 for i in range(3):
+70 10 yield n + i + len(word)
+c 46 84 7 gen
+129 18 def churn(k: int) -> int:
+134 19 xs: list[list[int]] = []
+135 20 for i in range(k):
+164 21 xs.append([i])
+165 22 if len(xs) > 100:
+166 23 xs.pop()
+173 20 for i in range(k):
+177 21 xs.append([i])
+178 22 if len(xs) > 100:
+179 23 xs.pop()
+184 24 return len(xs)
+f 130 185 18 churn
+188 27 def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken: Event, out: list[int]) -> None:
+206 28 for i in range(8):
+212 29 box.append(gen(i))
+216 30 h.held = gen(100)
+218 31 made.set()
+222 32 taken.wait()
+225 33 churn(100000)
+227 35 for g in back:
+232 36 out.append(sum(g))
+252 37 out.append(next(h.held))
+f 192 264 27 make
+267 40 def main() -> None:
+281 41 box: list[Iterator[int]] = []
+283 42 back: list[Iterator[int]] = []
+285 43 h = Holder()
+287 44 h2 = Holder()
+290 45 out: list[int] = []
+292 46 made, taken = Event(), Event()
+298 47 t = Thread(target=make, args=(box, back, h, made, taken, out))
 315 48 t.start()
 317 49 made.wait()
 319 50 mine = [box.pop() for _ in range(4)]
@@ -306,7 +305,7 @@ f 195 267 27 make
 358 60 churn(100000)
 360 61 t.join()
 363 62 print(out, len(back), h2.held is not None)
-f 271 370 40 main
+f 268 370 40 main
 373 1 """Generators that other threads hold, pass on and store: each stays whole while something refers to
 f 374 380 1 <module>
 394 40 def main() -> None:

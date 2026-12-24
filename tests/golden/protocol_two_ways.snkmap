@@ -18,26 +18,22 @@ f 166 176 41 first
 f 181 196 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
 18 7 def __init__(self, items: list[int]) -> None:
-23 8 self.items = items
-24 9 self.unit = "item"
-f 19 25 7 __init__
-28 11 def size(self) -> int:
-33 12 return len(self.items)
-f 29 34 11 size
-50 16 def __init__(self, text: str) -> None:
-55 17 self.pad = 7
-56 18 self.text = text
-57 19 self.unit = "metre"
-f 51 58 16 __init__
-61 21 def size(self) -> int:
-66 22 return len(self.text) * 2
-f 62 67 21 size
-87 49 def main() -> None:
-105 50 b = Bag([1, 2])
-109 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
-149 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
-179 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
-202 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
-f 88 226 49 main
-229 57 main()
-f 230 237 1 <module>
+20 8 self.items = items
+21 9 self.unit = "item"
+25 11 def size(self) -> int:
+27 12 return len(self.items)
+44 16 def __init__(self, text: str) -> None:
+46 17 self.pad = 7
+47 18 self.text = text
+48 19 self.unit = "metre"
+52 21 def size(self) -> int:
+54 22 return len(self.text) * 2
+75 49 def main() -> None:
+92 50 b = Bag([1, 2])
+95 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
+116 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
+133 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
+150 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
+f 76 163 49 main
+166 57 main()
+f 167 174 1 <module>

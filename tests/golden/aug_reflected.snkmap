@@ -10,73 +10,69 @@ file aug_reflected.cppm aug_reflected.py
 128 31 def __iter__(self) -> Iterator[int]:
 file aug_reflected.impl.cpp aug_reflected.py
 20 8 def __init__(self, n: int) -> None:
-25 9 self.n = n
-f 21 26 8 __init__
-29 11 def __radd__(self, o: int) -> int:
-34 12 return o + self.n
-f 30 35 11 __radd__
-38 14 def __rmul__(self, o: str) -> str:
-46 15 return o * self.n
-f 39 52 14 __rmul__
-87 36 def __init__(self, n: int) -> None:
-92 37 self.n = n
-f 88 93 36 __init__
-108 41 def __radd__(self, o: Plain) -> Plain:
-114 42 return Plain(o.n + 100)
-f 109 117 41 __radd__
-128 46 def __init__(self) -> None:
-133 47 self.n = 1
-134 48 self.xs = [1, 2]
-137 49 self.p = Plain(1)
-f 129 140 46 __init__
-173 27 yield -1
-c 160 186 26 Tail___iter__
-243 32 yield 8
-c 230 256 31 Many___iter__
-297 20 def __init__(self, items: list[int]) -> None:
-302 21 self.items = items
-f 298 303 20 __init__
-306 23 def __radd__(self, o: list[int]) -> list[int]:
-313 24 return o + self.items
-f 307 314 23 __radd__
-317 26 def __iter__(self) -> Iterator[int]:
-f 318 323 26 __iter__
-326 31 def __iter__(self) -> Iterator[int]:
-f 327 332 31 __iter__
-335 52 def noisy(name: str, h: Holder) -> Holder:
-340 53 print(name)
-342 54 return h
-f 336 343 52 noisy
-346 62 def main() -> None:
-381 63 s = "ab"
-384 64 s *= More(3)
-391 65 print(s)
-396 66 h = Holder()
-400 67 noisy("h", h).n += More(5)
-417 68 noisy("xs", h).xs[len(h.xs) - 1] += More(6)
-438 69 kept = h.xs
-440 70 h.xs += Tail([7])
-453 71 print(h.n, h.xs, kept)
-458 72 ys = [1]
-460 73 zs = ys
-463 74 ys += Tail([2, 3])
-470 75 print(ys, zs)
-476 76 p = Plain(1)
-480 77 p += Adds()
-483 78 h.p += Adds()
-491 79 print(p.n, h.p.n)
-496 80 grid = {"a": [1], "b": [2]}
-500 81 grid["a"] += Tail([9])
-515 82 print(grid)
-520 83 for i in range(2):
-527 84 ys += Tail([i])
-535 85 ys += [5]
-538 86 ys += list(Many())
-556 87 print(ys)
-f 347 561 62 main
-564 57 k = 1
-574 58 k += More(4)
-583 59 print(k)
-586 90 main()
-f 565 588 1 <module>
-591 57 k = 1
+22 9 self.n = n
+26 11 def __radd__(self, o: int) -> int:
+28 12 return o + self.n
+32 14 def __rmul__(self, o: str) -> str:
+39 15 return o * self.n
+f 33 42 14 __rmul__
+77 36 def __init__(self, n: int) -> None:
+79 37 self.n = n
+95 41 def __radd__(self, o: Plain) -> Plain:
+100 42 return Plain(o.n + 100)
+f 96 101 41 __radd__
+112 46 def __init__(self) -> None:
+117 47 self.n = 1
+118 48 self.xs = [1, 2]
+120 49 self.p = Plain(1)
+f 113 121 46 __init__
+154 27 yield -1
+c 141 167 26 Tail___iter__
+224 32 yield 8
+c 211 237 31 Many___iter__
+278 20 def __init__(self, items: list[int]) -> None:
+280 21 self.items = items
+284 23 def __radd__(self, o: list[int]) -> list[int]:
+291 24 return o + self.items
+f 285 292 23 __radd__
+295 26 def __iter__(self) -> Iterator[int]:
+f 296 301 26 __iter__
+304 31 def __iter__(self) -> Iterator[int]:
+f 305 310 31 __iter__
+313 52 def noisy(name: str, h: Holder) -> Holder:
+318 53 print(name)
+320 54 return h
+f 314 321 52 noisy
+324 62 def main() -> None:
+359 63 s = "ab"
+361 64 s *= More(3)
+365 65 print(s)
+370 66 h = Holder()
+374 67 noisy("h", h).n += More(5)
+385 68 noisy("xs", h).xs[len(h.xs) - 1] += More(6)
+400 69 kept = h.xs
+402 70 h.xs += Tail([7])
+410 71 print(h.n, h.xs, kept)
+415 72 ys = [1]
+417 73 zs = ys
+419 74 ys += Tail([2, 3])
+423 75 print(ys, zs)
+429 76 p = Plain(1)
+432 77 p += Adds()
+435 78 h.p += Adds()
+443 79 print(p.n, h.p.n)
+448 80 grid = {"a": [1], "b": [2]}
+452 81 grid["a"] += Tail([9])
+462 82 print(grid)
+467 83 for i in range(2):
+473 84 ys += Tail([i])
+478 85 ys += [5]
+481 86 ys += list(Many())
+499 87 print(ys)
+f 325 504 62 main
+507 57 k = 1
+516 58 k += More(4)
+519 59 print(k)
+522 90 main()
+f 508 524 1 <module>
+527 57 k = 1

@@ -21,9 +21,6 @@ namespace snk::generator_fault_inside {
 // L9: def __init__(self, name: str) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_fault_inside.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -71,13 +68,7 @@ bool inner::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L23: with Scope("inner"):
-        scope_1 = snakehead::init(snakehead::make<Scope>(), "inner");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 23);
-            tstate_1 = 0;
-            return false;
-        }
-        with_2 = scope_1;
+        with_2 = snakehead::init(snakehead::make<Scope>(), "inner");
         with_2->enter_();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 23);
@@ -237,7 +228,6 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->i);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -298,13 +288,7 @@ bool middle::body_2(snakehead::Int& out)
                 return false;
             }
             // L36: with Scope("middle"):
-            scope_1 = snakehead::init(snakehead::make<Scope>(), "middle");
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 36);
-                tstate_2 = 0;
-                return false;
-            }
-            with_3 = scope_1;
+            with_3 = snakehead::init(snakehead::make<Scope>(), "middle");
             with_3->enter_();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 36);
@@ -433,7 +417,6 @@ void middle::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->v);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

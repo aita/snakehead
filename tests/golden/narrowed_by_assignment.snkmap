@@ -16,20 +16,19 @@ f 23 31 7 __init__
 71 19 return t
 f 49 72 13 f
 75 22 def g(v: int | str, c: bool) -> int:
-80 23 v = 3
-81 24 if c:
-82 25 v = "abc"
-83 26 return len(v)
-85 27 v += 1
-87 28 return v + 1
-f 76 88 22 g
-91 31 def h(n: Node | None) -> int:
-100 32 while n is not None:
-102 33 n = n.nxt
-103 34 if n is None:
-105 35 n = Node(9, None)
-108 36 return n.k
-111 37 return 0
-f 92 112 31 h
-115 40 print(f(), g(1, True), g("x", False), h(Node(1, None)))
-f 116 152 1 <module>
+77 23 v = 3
+78 24 if c:
+79 25 v = "abc"
+80 26 return len(v)
+82 27 v += 1
+84 28 return v + 1
+88 31 def h(n: Node | None) -> int:
+97 32 while n is not None:
+99 33 n = n.nxt
+100 34 if n is None:
+102 35 n = Node(9, None)
+105 36 return n.k
+108 37 return 0
+f 89 109 31 h
+112 40 print(f(), g(1, True), g("x", False), h(Node(1, None)))
+f 113 147 1 <module>

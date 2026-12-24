@@ -22,9 +22,6 @@ namespace snk::optional_truth {
 // L6: def __init__(self, name: str, next: "Node | None") -> None:
 SNK_SMALL void Node::init_(snakehead::str name, Node* next)
 {
-    static constexpr snakehead::Function fn_{"__init__", "optional_truth.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->next = next;
 }
@@ -123,9 +120,6 @@ SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s)
 // L35: def size(s: str | None) -> int:
 SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s)
 {
-    static constexpr snakehead::Function fn_{"size", "optional_truth.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return s.index() != 1 &&
            snakehead::len(*std::get_if<0>(&s)) != 0 ? snakehead::len(*std::get_if<0>(&s)) : snakehead::Int(-1);
 }
@@ -134,9 +128,6 @@ SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s)
 SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
                                std::variant<snakehead::Int, std::monostate> k)
 {
-    static constexpr snakehead::Function fn_{"early", "optional_truth.py", 39};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (!(s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0) || !(k.index() != 1 && *std::get_if<0>(&k) != 0)) {
         return 0;
     }
@@ -176,70 +167,50 @@ void main()
     static constexpr snakehead::Function fn_{"main", "optional_truth.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, Node*, Node*,
-              snakehead::list<snakehead::str>, snakehead::str, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>,
-              snakehead::str, snakehead::Int, std::variant<snakehead::str, std::monostate>,
+    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, Node*, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
+              snakehead::Int, std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
-    // L50: n = Node("a", Node("b", None))
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), "b", nullptr);
-    snakehead::shadow::root<1>(snk_roots_, node_1);
-    SNK_CHECK(50);
-    Node* n = snakehead::init(node_obj.make(), "a", node_1);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(50);
+    Node* n = snakehead::init(node_obj.make(), "a",
+                              snakehead::init(snakehead::make<Node>(), "b", nullptr));
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::safe_point();
     // L51: print(names(n), names(None), second(n), second(n.next), second(None))
     snakehead::list<snakehead::str> names_1 = ::snk::optional_truth::names(n);
-    snakehead::shadow::root<3>(snk_roots_, names_1);
+    snakehead::shadow::root<2>(snk_roots_, names_1);
     SNK_CHECK(51);
     snakehead::list<snakehead::str> names_2 = ::snk::optional_truth::names(nullptr);
     SNK_CHECK(51);
     snakehead::str second_1 = ::snk::optional_truth::second(n);
     SNK_CHECK(51);
     snakehead::str second_2 = ::snk::optional_truth::second(n->next);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(51);
     snakehead::str second_3 = ::snk::optional_truth::second(nullptr);
     SNK_CHECK(51);
     snakehead::print(names_1, names_2, second_1, second_2, second_3);
-    snakehead::shadow::root<3>(snk_roots_, names_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, names_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
     snakehead::str text_1 = ::snk::optional_truth::text(std::variant<snakehead::str,
                                                         std::monostate>{std::in_place_index<0>, "x"});
+    snakehead::shadow::root<3>(snk_roots_, text_1);
     SNK_CHECK(52);
-    snakehead::Int size_1 = ::snk::optional_truth::size(std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<0>, "abc"});
-    SNK_CHECK(52);
-    snakehead::Int size_2 = ::snk::optional_truth::size(std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(52);
-    snakehead::Int size_3 = ::snk::optional_truth::size(std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<0>, ""});
-    SNK_CHECK(52);
-    snakehead::Int early_1 = ::snk::optional_truth::early(std::variant<snakehead::str,
-                                                          std::monostate>{std::in_place_index<0>, "ab"},
-                                                          std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<0>, 3});
-    SNK_CHECK(52);
-    snakehead::Int early_2 = ::snk::optional_truth::early(std::variant<snakehead::str,
-                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                          std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<0>, 3});
-    SNK_CHECK(52);
-    snakehead::Int early_3 = ::snk::optional_truth::early(std::variant<snakehead::str,
-                                                          std::monostate>{std::in_place_index<0>, "ab"},
-                                                          std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(52);
-    snakehead::print(text_1, size_1, size_2, size_3, early_1, early_2, early_3);
+    snakehead::print(text_1,
+                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}),
+                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}),
+                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ab"}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
+                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
+                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ab"}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
+    snakehead::shadow::root<3>(snk_roots_, text_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::try_(

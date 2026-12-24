@@ -22,9 +22,6 @@ namespace snk::genexp_stop_consumer {
 // L29: def __init__(self, n: int, how: str) -> None:
 SNK_SMALL void H::init_(snakehead::Int n, snakehead::str how)
 {
-    static constexpr snakehead::Function fn_{"__init__", "genexp_stop_consumer.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->how = snakehead::stored<snakehead::str>(this, how);
 }
@@ -730,22 +727,15 @@ void main()
                 const std::int64_t k_end_1 = snakehead::range_block_end(k, 10, 1);
                 for (; k < k_end_1; k++) {
                     snakehead::shadow::safe_point();
-                    // L85: hs = [H(0, "none"), H(1, how), H(2, how)]
-                    H* h_1 = snakehead::init(snakehead::make<H>(), 0, "none");
-                    SNK_CHECK(85);
-                    H* h_2 = snakehead::init(snakehead::make<H>(), 1, how);
-                    SNK_CHECK(85);
-                    H* h_3 = snakehead::init(snakehead::make<H>(), 2, how);
-                    SNK_CHECK(85);
-                    snakehead::list<H*> hs{h_1, h_2, h_3};
+                    snakehead::list<H*> hs{snakehead::init(snakehead::make<H>(), 0, "none"),
+                                           snakehead::init(snakehead::make<H>(), 1, how),
+                                           snakehead::init(snakehead::make<H>(), 2, how)};
                     snakehead::shadow::root<6>(snk_roots_, hs);
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
                             // L87: print(how, k, runs(k, hs, {H(0, "none"): 1}))
-                            H* h_4 = snakehead::init(snakehead::make<H>(), 0, "none");
-                            SNK_CHECK(87);
-                            snakehead::dict<H*, snakehead::Int> tmp_3 = snakehead::dict<H*, snakehead::Int>{{h_4,
+                            snakehead::dict<H*, snakehead::Int> tmp_3 = snakehead::dict<H*, snakehead::Int>{{snakehead::init(snakehead::make<H>(), 0, "none"),
                                                                                                              1}};
                             snakehead::shadow::root<7>(snk_roots_, tmp_3);
                             SNK_CHECK(87);

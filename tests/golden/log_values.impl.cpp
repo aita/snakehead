@@ -87,9 +87,6 @@ static const bool Point_repr_registered_ = snakehead::register_object_repr(&Poin
 // L46: def __init__(self, name: str) -> None:
 SNK_SMALL void Named::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "log_values.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -165,9 +162,6 @@ static const bool Quiet_repr_registered_ = snakehead::register_object_repr(&Quie
 // L63: def optional(n: int) -> int | None:
 SNK_SMALL std::variant<snakehead::Int, std::monostate> optional(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"optional", "log_values.py", 63};
-    SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER_LEAF();
     return n > 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                 n} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
@@ -175,9 +169,6 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> optional(snakehead::Int n
 // L67: def either(n: int) -> int | str:
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> either(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"either", "log_values.py", 67};
-    SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER_LEAF();
     return n > 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                                 n} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "none"};
 }
@@ -418,16 +409,12 @@ void scalars()
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> a_84_78_ = ::snk::log_values::optional(1);
     snakehead::shadow::root<11>(snk_roots_, a_84_78_);
-    SNK_CHECK(84);
     std::variant<snakehead::Int, std::monostate> b_84_78_ = ::snk::log_values::optional(0);
     snakehead::shadow::root<12>(snk_roots_, b_84_78_);
-    SNK_CHECK(84);
     std::variant<snakehead::Int, snakehead::str> c_84_78_ = ::snk::log_values::either(1);
     snakehead::shadow::root<13>(snk_roots_, c_84_78_);
-    SNK_CHECK(84);
     std::variant<snakehead::Int, snakehead::str> d_84_78_ = ::snk::log_values::either(0);
     snakehead::shadow::root<14>(snk_roots_, d_84_78_);
-    SNK_CHECK(84);
     if (snakehead::log::on<"log_values", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_84_78_ = snakehead::log::emit("log_values",
                                                                                                                          20,
@@ -636,10 +623,9 @@ void objects()
               snakehead::stack<::snk::datetime::timedelta>, Perm, Perm,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>, Point*,
-              Named*, snakehead::Any, snakehead::list<snakehead::Any>, Named*,
-              snakehead::dict<snakehead::str, snakehead::Any>,
-              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
-              Broken*, Quiet*, snakehead::list<snakehead::Any>,
+              Named*, snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str,
+              snakehead::Any>, std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
+              std::monostate>, Broken*, Quiet*, snakehead::list<snakehead::Any>,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
               snakehead::bytes, snakehead::bytearray, std::variant<snakehead::dict<snakehead::str,
               snakehead::Any>, std::monostate>, ::snk::datetime::datetime*,
@@ -746,29 +732,14 @@ void objects()
     snakehead::shadow::safe_point();
     Named* n_101_110_ = snakehead::init(named_obj.make(), "a b");
     snakehead::shadow::root<18>(snk_roots_, n_101_110_);
-    SNK_CHECK(101);
     snakehead::shadow::safe_point();
-    // L101: log.info("objects", p=Point(1, "seen"), n=Named("a b"), ns=[Named("x"), Named("y")], by={"k": Named("z")})
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), "x");
-    SNK_CHECK(101);
-    snakehead::Any tmp_1 = snakehead::box(named_1);
-    snakehead::shadow::root<19>(snk_roots_, tmp_1);
+    snakehead::list<snakehead::Any> ns_101_110_{snakehead::box(snakehead::init(snakehead::make<Named>(), "x")),
+                                                snakehead::box(snakehead::init(snakehead::make<Named>(), "y"))};
+    snakehead::shadow::root<19>(snk_roots_, ns_101_110_);
     snakehead::shadow::safe_point();
-    Named* named_2 = snakehead::init(snakehead::make<Named>(), "y");
-    SNK_CHECK(101);
-    snakehead::list<snakehead::Any> ns_101_110_{tmp_1, snakehead::box(named_2)};
-    snakehead::shadow::root<20>(snk_roots_, ns_101_110_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::safe_point();
-    // L101: log.info("objects", p=Point(1, "seen"), n=Named("a b"), ns=[Named("x"), Named("y")], by={"k": Named("z")})
-    Named* named_3 = snakehead::init(snakehead::make<Named>(), "z");
-    snakehead::shadow::root<21>(snk_roots_, named_3);
-    SNK_CHECK(101);
     snakehead::dict<snakehead::str, snakehead::Any> by_101_110_ = snakehead::dict<snakehead::str, snakehead::Any>{{"k",
-                                                                                                                   snakehead::box(named_3)}};
-    snakehead::shadow::root<22>(snk_roots_, by_101_110_);
-    snakehead::shadow::root<21>(snk_roots_, named_3);
-    snakehead::shadow::unroot<21>(snk_roots_);
+                                                                                                                   snakehead::box(snakehead::init(snakehead::make<Named>(), "z"))}};
+    snakehead::shadow::root<20>(snk_roots_, by_101_110_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_values", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_101_110_ = snakehead::log::emit("log_values",
@@ -782,35 +753,35 @@ void objects()
                                                                                                                            n_101_110_,
                                                                                                                            ns_101_110_,
                                                                                                                            by_101_110_);
-        snakehead::shadow::root<23>(snk_roots_, made_101_110_);
+        snakehead::shadow::root<21>(snk_roots_, made_101_110_);
         snakehead::shadow::root<17>(snk_roots_, p_101_110_);
         snakehead::shadow::root<18>(snk_roots_, n_101_110_);
-        snakehead::shadow::root<20>(snk_roots_, ns_101_110_);
-        snakehead::shadow::root<22>(snk_roots_, by_101_110_);
+        snakehead::shadow::root<19>(snk_roots_, ns_101_110_);
+        snakehead::shadow::root<20>(snk_roots_, by_101_110_);
         SNK_CHECK(101);
         snakehead::shadow::safe_point();
         if (made_101_110_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_101_110_), "log_values", 20,
                                             "objects", "log_values.py", 101, "objects");
-            snakehead::shadow::root<23>(snk_roots_, made_101_110_);
+            snakehead::shadow::root<21>(snk_roots_, made_101_110_);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<23>(snk_roots_);
+        snakehead::shadow::unroot<21>(snk_roots_);
     }
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     Broken* b_102_60_ = broken_obj.make();
-    snakehead::shadow::root<24>(snk_roots_, b_102_60_);
+    snakehead::shadow::root<22>(snk_roots_, b_102_60_);
     snakehead::shadow::safe_point();
     Quiet* q_102_60_ = quiet_obj.make();
-    snakehead::shadow::root<25>(snk_roots_, q_102_60_);
+    snakehead::shadow::root<23>(snk_roots_, q_102_60_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> bs_102_60_{snakehead::box(snakehead::make<Broken>())};
-    snakehead::shadow::root<26>(snk_roots_, bs_102_60_);
+    snakehead::shadow::root<24>(snk_roots_, bs_102_60_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_values", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_102_60_ = snakehead::log::emit("log_values",
@@ -823,30 +794,30 @@ void objects()
                                                                                                                           b_102_60_,
                                                                                                                           q_102_60_,
                                                                                                                           bs_102_60_);
-        snakehead::shadow::root<27>(snk_roots_, made_102_60_);
-        snakehead::shadow::root<24>(snk_roots_, b_102_60_);
-        snakehead::shadow::root<25>(snk_roots_, q_102_60_);
-        snakehead::shadow::root<26>(snk_roots_, bs_102_60_);
+        snakehead::shadow::root<25>(snk_roots_, made_102_60_);
+        snakehead::shadow::root<22>(snk_roots_, b_102_60_);
+        snakehead::shadow::root<23>(snk_roots_, q_102_60_);
+        snakehead::shadow::root<24>(snk_roots_, bs_102_60_);
         SNK_CHECK(102);
         snakehead::shadow::safe_point();
         if (made_102_60_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_102_60_), "log_values", 20,
                                             "broken", "log_values.py", 102, "objects");
-            snakehead::shadow::root<27>(snk_roots_, made_102_60_);
+            snakehead::shadow::root<25>(snk_roots_, made_102_60_);
             SNK_CHECK(102);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<27>(snk_roots_);
+        snakehead::shadow::unroot<25>(snk_roots_);
     }
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytes a_103_55_ = snakehead::bytes_literal<"a\000b">();
-    snakehead::shadow::root<28>(snk_roots_, a_103_55_);
+    snakehead::shadow::root<26>(snk_roots_, a_103_55_);
     snakehead::shadow::safe_point();
     snakehead::bytearray b_103_55_ = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
-    snakehead::shadow::root<29>(snk_roots_, b_103_55_);
+    snakehead::shadow::root<27>(snk_roots_, b_103_55_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_values", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_103_55_ = snakehead::log::emit("log_values",
@@ -858,46 +829,46 @@ void objects()
                                                                                                                           "objects",
                                                                                                                           a_103_55_,
                                                                                                                           b_103_55_);
-        snakehead::shadow::root<30>(snk_roots_, made_103_55_);
-        snakehead::shadow::root<28>(snk_roots_, a_103_55_);
-        snakehead::shadow::root<29>(snk_roots_, b_103_55_);
+        snakehead::shadow::root<28>(snk_roots_, made_103_55_);
+        snakehead::shadow::root<26>(snk_roots_, a_103_55_);
+        snakehead::shadow::root<27>(snk_roots_, b_103_55_);
         snakehead::shadow::safe_point();
         if (made_103_55_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_103_55_), "log_values", 20,
                                             "bytes", "log_values.py", 103, "objects");
-            snakehead::shadow::root<30>(snk_roots_, made_103_55_);
+            snakehead::shadow::root<28>(snk_roots_, made_103_55_);
             SNK_CHECK(103);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<30>(snk_roots_);
+        snakehead::shadow::unroot<28>(snk_roots_);
     }
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::datetime::datetime* a_105_50_ = snakehead::init(datetime_obj.make(), 2026, 12, 24, 9, 57,
                                                            16, 0, nullptr, 0);
-    snakehead::shadow::root<31>(snk_roots_, a_105_50_);
+    snakehead::shadow::root<29>(snk_roots_, a_105_50_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     ::snk::datetime::datetime* b_105_50_ = snakehead::init(datetime_obj_1.make(), 2026, 12, 24, 9,
                                                            57, 16, 5,
                                                            ::snk::datetime::snk_h_class_timezoneZd_utc,
                                                            0);
-    snakehead::shadow::root<32>(snk_roots_, b_105_50_);
+    snakehead::shadow::root<30>(snk_roots_, b_105_50_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     ::snk::datetime::snk_h_type_date* c_105_50_ = snakehead::init(date_obj.make(), 2026, 1, 2);
-    snakehead::shadow::root<33>(snk_roots_, c_105_50_);
+    snakehead::shadow::root<31>(snk_roots_, c_105_50_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     ::snk::datetime::snk_h_type_time* d_105_50_ = snakehead::init(time_obj.make(), 1, 2, 3, 0,
                                                                   nullptr, 0);
-    snakehead::shadow::root<34>(snk_roots_, d_105_50_);
+    snakehead::shadow::root<32>(snk_roots_, d_105_50_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     ::snk::datetime::snk_h_type_time* e_105_50_ = snakehead::init(time_obj_1.make(), 1, 2, 3, 40,
                                                                   nullptr, 0);
-    snakehead::shadow::root<35>(snk_roots_, e_105_50_);
+    snakehead::shadow::root<33>(snk_roots_, e_105_50_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_values", 20>()) {
@@ -913,28 +884,28 @@ void objects()
                                                                                                                           c_105_50_,
                                                                                                                           d_105_50_,
                                                                                                                           e_105_50_);
-        snakehead::shadow::root<36>(snk_roots_, made_105_50_);
-        snakehead::shadow::root<31>(snk_roots_, a_105_50_);
-        snakehead::shadow::root<32>(snk_roots_, b_105_50_);
-        snakehead::shadow::root<33>(snk_roots_, c_105_50_);
-        snakehead::shadow::root<34>(snk_roots_, d_105_50_);
-        snakehead::shadow::root<35>(snk_roots_, e_105_50_);
+        snakehead::shadow::root<34>(snk_roots_, made_105_50_);
+        snakehead::shadow::root<29>(snk_roots_, a_105_50_);
+        snakehead::shadow::root<30>(snk_roots_, b_105_50_);
+        snakehead::shadow::root<31>(snk_roots_, c_105_50_);
+        snakehead::shadow::root<32>(snk_roots_, d_105_50_);
+        snakehead::shadow::root<33>(snk_roots_, e_105_50_);
         SNK_CHECK(104);
         snakehead::shadow::safe_point();
         if (made_105_50_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_105_50_), "log_values", 20,
                                             "datetimes", "log_values.py", 104, "objects");
-            snakehead::shadow::root<36>(snk_roots_, made_105_50_);
+            snakehead::shadow::root<34>(snk_roots_, made_105_50_);
             SNK_CHECK(104);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<36>(snk_roots_);
+        snakehead::shadow::unroot<34>(snk_roots_);
     }
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* a_107_36_ = snakehead::init_rooted(timedelta_obj.make(),
                                                                    std::variant<double,
@@ -951,7 +922,7 @@ void objects()
                                                                    snakehead::Int>{std::in_place_index<1>, 0},
                                                                    std::variant<double,
                                                                    snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<37>(snk_roots_, a_107_36_);
+    snakehead::shadow::root<35>(snk_roots_, a_107_36_);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* b_107_36_ = snakehead::init_rooted(timedelta_obj_1.make(),
@@ -969,7 +940,7 @@ void objects()
                                                                    snakehead::Int>{std::in_place_index<1>, 0},
                                                                    std::variant<double,
                                                                    snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<38>(snk_roots_, b_107_36_);
+    snakehead::shadow::root<36>(snk_roots_, b_107_36_);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* c_107_36_ = snakehead::init_rooted(timedelta_obj_2.make(),
@@ -987,7 +958,7 @@ void objects()
                                                                    snakehead::Int>{std::in_place_index<1>, 0},
                                                                    std::variant<double,
                                                                    snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<39>(snk_roots_, c_107_36_);
+    snakehead::shadow::root<37>(snk_roots_, c_107_36_);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* d_107_36_ = snakehead::init_rooted(timedelta_obj_3.make(),
@@ -1005,7 +976,7 @@ void objects()
                                                                    snakehead::Int>{std::in_place_index<1>, 0},
                                                                    std::variant<double,
                                                                    snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<40>(snk_roots_, d_107_36_);
+    snakehead::shadow::root<38>(snk_roots_, d_107_36_);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L106: log.info("deltas", a=timedelta(seconds=1.5), b=timedelta(days=-1, microseconds=1), c=timedelta(days=999999999), d=timedelta(0),
@@ -1025,13 +996,13 @@ void objects()
                                                                      snakehead::Int>{std::in_place_index<1>, 3},
                                                                      std::variant<double,
                                                                      snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<41>(snk_roots_, timedelta_1);
+    snakehead::shadow::root<39>(snk_roots_, timedelta_1);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> e_107_36_{snakehead::box(
             snakehead::line_arg(timedelta_1))};
-    snakehead::shadow::root<42>(snk_roots_, e_107_36_);
-    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::root<40>(snk_roots_, e_107_36_);
+    snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_values", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_107_36_ = snakehead::log::emit("log_values",
@@ -1046,28 +1017,28 @@ void objects()
                                                                                                                           c_107_36_,
                                                                                                                           d_107_36_,
                                                                                                                           e_107_36_);
-        snakehead::shadow::root<43>(snk_roots_, made_107_36_);
-        snakehead::shadow::root<37>(snk_roots_, a_107_36_);
-        snakehead::shadow::root<38>(snk_roots_, b_107_36_);
-        snakehead::shadow::root<39>(snk_roots_, c_107_36_);
-        snakehead::shadow::root<40>(snk_roots_, d_107_36_);
-        snakehead::shadow::root<42>(snk_roots_, e_107_36_);
+        snakehead::shadow::root<41>(snk_roots_, made_107_36_);
+        snakehead::shadow::root<35>(snk_roots_, a_107_36_);
+        snakehead::shadow::root<36>(snk_roots_, b_107_36_);
+        snakehead::shadow::root<37>(snk_roots_, c_107_36_);
+        snakehead::shadow::root<38>(snk_roots_, d_107_36_);
+        snakehead::shadow::root<40>(snk_roots_, e_107_36_);
         SNK_CHECK(106);
         snakehead::shadow::safe_point();
         if (made_107_36_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_107_36_), "log_values", 20,
                                             "deltas", "log_values.py", 106, "objects");
-            snakehead::shadow::root<43>(snk_roots_, made_107_36_);
+            snakehead::shadow::root<41>(snk_roots_, made_107_36_);
             SNK_CHECK(106);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<43>(snk_roots_);
+        snakehead::shadow::unroot<41>(snk_roots_);
     }
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<42>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -1113,7 +1084,6 @@ void anys()
     static constexpr snakehead::Function fn_{"anys", "log_values.py", 114};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Named*);
     ::snk::log_values::held(snakehead::box(snakehead::Int(1)));
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
@@ -1134,13 +1104,7 @@ void anys()
                                            snakehead::Any>{{"token", snakehead::box(snakehead::Int(1))}, {"secret", snakehead::box(snakehead::Int(2))}, {"deep", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"API_KEY", snakehead::box(snakehead::Int(3))}})})}}));
     SNK_CHECK(119);
     snakehead::shadow::safe_point();
-    // L120: held(Named("in an any"))
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), "in an any");
-    snakehead::shadow::root<0>(snk_roots_, named_1);
-    SNK_CHECK(120);
-    ::snk::log_values::held(snakehead::box(named_1));
-    snakehead::shadow::root<0>(snk_roots_, named_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    ::snk::log_values::held(snakehead::box(snakehead::init(snakehead::make<Named>(), "in an any")));
     SNK_CHECK(120);
     snakehead::shadow::safe_point();
     ::snk::log_values::held(snakehead::Any());

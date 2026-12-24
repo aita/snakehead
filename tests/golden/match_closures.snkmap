@@ -8,17 +8,16 @@ file match_closures.impl.cpp match_closures.py
 20 11 fs.append(lambda: f"int {n}")
 f 21 32 11 <lambda>
 39 13 fs.append(lambda: "str " + s)
-f 40 45 13 <lambda>
-53 6 def describe_all(xs: list[int | str]) -> None:
-60 7 fs: list[Callable[[], str]] = []
-68 8 for x in xs:
-71 10 case int(n):
-75 11 fs.append(lambda: f"int {n}")
-79 12 case str(s):
-81 13 fs.append(lambda: "str " + s)
-88 14 for g in fs:
-93 15 print(g())
-f 54 98 6 describe_all
-101 18 def main() -> None:
-106 19 describe_all([1, "a", 2, "b"])
-f 102 110 18 main
+50 6 def describe_all(xs: list[int | str]) -> None:
+57 7 fs: list[Callable[[], str]] = []
+65 8 for x in xs:
+68 10 case int(n):
+72 11 fs.append(lambda: f"int {n}")
+76 12 case str(s):
+78 13 fs.append(lambda: "str " + s)
+85 14 for g in fs:
+90 15 print(g())
+f 51 95 6 describe_all
+98 18 def main() -> None:
+103 19 describe_all([1, "a", 2, "b"])
+f 99 107 18 main

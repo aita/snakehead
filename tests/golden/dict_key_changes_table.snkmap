@@ -10,68 +10,64 @@ file dict_key_changes_table.impl.cpp dict_key_changes_table.py
 79 6 self.armed = False
 f 70 80 4 __init__
 83 13 def __init__(self, n: int, name: str) -> None:
-88 14 self.n = n
-89 15 self.name = name
-f 84 90 13 __init__
-93 17 def __eq__(self, other: object) -> bool:
-101 18 if BOX.armed:
-102 19 BOX.armed = False
-103 20 for i in range(200):   # the table is made again while it is searched
-110 21 BOX.d[Key(1000 + i, "x" + str(i))] = i
-121 22 return isinstance(other, Key) and self.n == other.n and self.name == other.name
-f 94 122 17 __eq__
-125 24 def __hash__(self) -> int:
-130 25 return self.n % 8
-f 126 131 24 __hash__
-134 29 def __init__(self) -> None:
-141 30 self.d: dict[Key2, int] = {}
-144 31 self.armed = False
-f 135 145 29 __init__
-148 38 def __init__(self, n: int) -> None:
-153 39 self.n = n
-f 149 154 38 __init__
-157 41 def __eq__(self, other: object) -> bool:
-162 42 if CLEAR.armed:
-163 43 CLEAR.armed = False
-164 44 CLEAR.d.clear()
-166 45 return isinstance(other, Key2) and self.n == other.n
-f 158 167 41 __eq__
-170 47 def __hash__(self) -> int:
-175 48 return 1
-f 171 176 47 __hash__
-179 51 def main() -> None:
-184 52 d = BOX.d
-190 53 for i in range(5):
-197 54 d[Key(8 * i, "k" + str(i))] = i
-204 55 BOX.armed = True
-206 56 print(d.get(Key(32, "k4"), -1), len(d))
-218 57 BOX.armed = True
-220 58 d[Key(40, "new")] = 7
-225 59 print(len(d), d[Key(40, "new")])
-240 60 e = CLEAR.d
-242 61 for i in range(5):
-249 62 e[Key2(i)] = i
-255 63 CLEAR.armed = True
-257 64 print(e.get(Key2(4), -1), len(e))
-269 65 for i in range(5):
-276 66 e[Key2(i)] = i
-282 67 CLEAR.armed = True
-284 68 e[Key2(3)] = 9
-289 69 print(len(e), [k.n for k in e])
-f 180 307 51 main
-310 76 def signs(s: set[float]) -> list[float]:
-317 77 return sorted(s)
-f 311 318 76 signs
-321 9 BOX = Box()
-339 34 CLEAR = Clear()
-346 72 main()
-349 80 a = {0.0, 1.0}
-354 81 b = {-0.0, 1.0}
-359 82 c = {-0.0}
-364 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-412 84 a &= c
-416 85 print(signs(a))
-421 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-433 87 print(sorted(f))
-f 322 435 1 <module>
-438 9 BOX = Box()
+85 14 self.n = n
+86 15 self.name = name
+90 17 def __eq__(self, other: object) -> bool:
+98 18 if BOX.armed:
+99 19 BOX.armed = False
+100 20 for i in range(200):   # the table is made again while it is searched
+106 21 BOX.d[Key(1000 + i, "x" + str(i))] = i
+112 22 return isinstance(other, Key) and self.n == other.n and self.name == other.name
+f 91 113 17 __eq__
+116 24 def __hash__(self) -> int:
+118 25 return self.n % 8
+122 29 def __init__(self) -> None:
+129 30 self.d: dict[Key2, int] = {}
+132 31 self.armed = False
+f 123 133 29 __init__
+136 38 def __init__(self, n: int) -> None:
+138 39 self.n = n
+142 41 def __eq__(self, other: object) -> bool:
+147 42 if CLEAR.armed:
+148 43 CLEAR.armed = False
+149 44 CLEAR.d.clear()
+151 45 return isinstance(other, Key2) and self.n == other.n
+f 143 152 41 __eq__
+155 47 def __hash__(self) -> int:
+157 48 return 1
+161 51 def main() -> None:
+166 52 d = BOX.d
+172 53 for i in range(5):
+178 54 d[Key(8 * i, "k" + str(i))] = i
+183 55 BOX.armed = True
+185 56 print(d.get(Key(32, "k4"), -1), len(d))
+195 57 BOX.armed = True
+196 58 d[Key(40, "new")] = 7
+199 59 print(len(d), d[Key(40, "new")])
+212 60 e = CLEAR.d
+214 61 for i in range(5):
+220 62 e[Key2(i)] = i
+224 63 CLEAR.armed = True
+226 64 print(e.get(Key2(4), -1), len(e))
+236 65 for i in range(5):
+242 66 e[Key2(i)] = i
+246 67 CLEAR.armed = True
+247 68 e[Key2(3)] = 9
+250 69 print(len(e), [k.n for k in e])
+f 162 268 51 main
+271 76 def signs(s: set[float]) -> list[float]:
+278 77 return sorted(s)
+f 272 279 76 signs
+282 9 BOX = Box()
+300 34 CLEAR = Clear()
+307 72 main()
+310 80 a = {0.0, 1.0}
+315 81 b = {-0.0, 1.0}
+320 82 c = {-0.0}
+325 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+373 84 a &= c
+377 85 print(signs(a))
+382 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+394 87 print(sorted(f))
+f 283 396 1 <module>
+399 9 BOX = Box()

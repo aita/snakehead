@@ -88,11 +88,9 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     snakehead::Int n;
     Acc* a = nullptr;
     snakehead::Int i;
-    Acc* acc_1 = nullptr;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
-    Acc* acc_2 = nullptr;
     snakehead::Int item_1;
 
     explicit gen(snakehead::Int n);

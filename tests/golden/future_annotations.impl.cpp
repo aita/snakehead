@@ -160,7 +160,6 @@ Node* Node::add(snakehead::Int value)
         // L22: self.tree.grew()
         SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
         snakehead::not_none(tree)->grew();
-        SNK_CHECK(22);
     }
     return child;
 }
@@ -194,9 +193,6 @@ void Tree::init_(snakehead::Int root_value)
 // L39: def grew(self) -> None:
 void Tree::grew()
 {
-    static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     count += 1;
 }
 

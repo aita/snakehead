@@ -2,8 +2,8 @@ snakehead-interface 1
 module exception_in_args_text (exception_in_args_text.py)
 imports traceback
 class Loud(Exception): heap
-  def __str__() -> str: may raise RecursionError; noalloc
-  def __repr__() -> str: may raise RecursionError; noalloc
+  def __str__() -> str: noalloc
+  def __repr__() -> str: noalloc
 class Bad(Exception): heap
   def __repr__() -> str: may raise KeyError, RecursionError; noalloc
 class Wrap(Exception): heap

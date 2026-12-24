@@ -43,9 +43,6 @@ struct Box : snakehead::Object {
 // L23: def label(self) -> str:
 template <class T> snakehead::str Box<T>::label()
 {
-    static constexpr snakehead::Function fn_{"label", "generic_class_constrained.py", 23};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "box";
 }
 
@@ -93,9 +90,6 @@ template <class T> void Acc<T>::init_(T first)
 // L31: def add(self, x: T) -> None:
 template <class T> void Acc<T>::add(T x)
 {
-    static constexpr snakehead::Function fn_{"add", "generic_class_constrained.py", 31};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     items.append(x);
 }
 

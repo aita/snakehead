@@ -4,46 +4,43 @@ file exit_literal.cppm exit_literal.py
 35 14 class Loud:
 file exit_literal.impl.cpp exit_literal.py
 21 7 def __enter__(self) -> None:
-f 22 26 7 __enter__
-29 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-34 11 return True
-f 30 35 10 __exit__
-47 15 def __enter__(self) -> None:
-f 48 52 15 __enter__
-55 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-60 19 print("out")
-61 20 return False
-f 56 62 18 __exit__
-73 23 def after() -> int:
-85 24 y = 1
-87 25 with Quiet():
-94 26 y = int("a")
-99 27 return 5
-l 91 101
-105 25 with Quiet():
-108 28 return y + 1
-f 74 109 23 after
-112 31 def narrowed() -> str:
-122 32 x: int | None = None
-124 33 with Quiet():
-131 34 print(int("b"))
-139 35 x = 1
-l 128 141
-143 33 with Quiet():
-145 36 return "none" if x is None else str(x + 1)
-f 113 158 31 narrowed
-161 39 def loud(text: str) -> int:
-173 40 with Loud():
-180 41 return int(text)
-l 177 186
-188 40 with Loud():
-f 162 190 39 loud
-193 44 print(after(), narrowed(), loud("3"))
-215 45 try:
-218 46 loud("c")
-l 216 220
-223 48 print(e)
-l 221 226
-227 45 try:
-f 194 228 1 <module>
-231 44 print(after(), narrowed(), loud("3"))
+24 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
+26 11 return True
+39 15 def __enter__(self) -> None:
+42 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
+47 19 print("out")
+48 20 return False
+f 43 49 18 __exit__
+60 23 def after() -> int:
+72 24 y = 1
+74 25 with Quiet():
+81 26 y = int("a")
+86 27 return 5
+l 78 88
+92 25 with Quiet():
+95 28 return y + 1
+f 61 96 23 after
+99 31 def narrowed() -> str:
+109 32 x: int | None = None
+111 33 with Quiet():
+118 34 print(int("b"))
+126 35 x = 1
+l 115 128
+130 33 with Quiet():
+132 36 return "none" if x is None else str(x + 1)
+f 100 145 31 narrowed
+148 39 def loud(text: str) -> int:
+160 40 with Loud():
+167 41 return int(text)
+l 164 173
+175 40 with Loud():
+f 149 177 39 loud
+180 44 print(after(), narrowed(), loud("3"))
+202 45 try:
+205 46 loud("c")
+l 203 207
+210 48 print(e)
+l 208 213
+214 45 try:
+f 181 215 1 <module>
+218 44 print(after(), narrowed(), loud("3"))

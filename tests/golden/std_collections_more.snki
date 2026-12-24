@@ -14,10 +14,10 @@ class M: heap
 class Tree: heap
   field v: T
   field kids: list[Tree[T]]
-  def __init__(v: T, kids: list[Tree[T]]) -> None: may raise RecursionError; noalloc; escapes v, kids
+  def __init__(v: T, kids: list[Tree[T]]) -> None: noalloc; escapes v, kids
   def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
-def one() -> int: may raise RecursionError; noalloc
+def one() -> int: noalloc
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface 5ef5a835ed5023f4d6e0b3cf76b453ed
+cpp-interface f620c7226f7b0c01e351405943f53134

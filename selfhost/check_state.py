@@ -83,6 +83,8 @@ class ModuleState:
     dynamic: bool
     names: dict[str, Binding]
     tree: str = ""  # its syntax tree after the passes over it, as ast_text.py writes one
+    # the members of its Enums of dynamic code, by the class: each with the one it is another name of (Dynamic.own_enums)
+    enums: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 class ProgramState:

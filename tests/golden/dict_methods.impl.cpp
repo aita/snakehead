@@ -41,9 +41,6 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 // L18: def __init__(self, n: int) -> None:
 SNK_SMALL void Box::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_methods.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -187,11 +184,8 @@ void main()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L41: boxes: dict[str, Box] = {"b": Box(3)}
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), 3);
-    SNK_CHECK(41);
     snakehead::dict<snakehead::str, Box*> boxes = snakehead::dict<snakehead::str, Box*>{{"b",
-                                                                                         box_1}};
+                                                                                         snakehead::init(snakehead::make<Box>(), 3)}};
     snakehead::shadow::root<3>(snk_roots_, boxes);
     Box* box = boxes.get_or_none("b");
     snakehead::shadow::root<4>(snk_roots_, box);

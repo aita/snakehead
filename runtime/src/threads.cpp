@@ -22,7 +22,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
-#include <cstdio>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -43,6 +42,7 @@
 #endif
 
 #include "fault_state.hpp"
+#include "message.hpp"
 #include "pauses.hpp"
 
 // (the runtime's own macros do not cross a module's boundary)
@@ -599,10 +599,46 @@ void cut_short() noexcept
         run();
 }
 
+namespace {
+fn<void()> end_work;
+std::atomic<bool> has_end_work{false};
+[[maybe_unused]] const bool end_work_rooted = (snakehead::add_module_roots([](Tracer& t, void*) noexcept {
+    if (has_end_work.load(std::memory_order_acquire))
+        trace(t, end_work);
+}, nullptr), true);
+}
+
+void at_end(fn<void()> run)
+{
+    open_main();
+    snakehead::detail::begin_sharing();
+    snakehead::detail::publish(run);   // (the main thread calls it, whichever gave it)
+    end_work = run;
+    has_end_work.store(true, std::memory_order_release);
+}
+
+Int usable_cores() noexcept
+{
+#if defined(__linux__) && defined(CPU_COUNT)
+    cpu_set_t set;
+    if (sched_getaffinity(0, sizeof set, &set) == 0 && CPU_COUNT(&set) > 0)
+        return CPU_COUNT(&set);
+#endif
+    const unsigned n = std::thread::hardware_concurrency();
+    return n > 0 ? static_cast<std::int64_t>(n) : 1;
+}
+
 bool wait_all()
 {
     if (self == nullptr)
         return true;
+    if (has_end_work.load(std::memory_order_acquire)) {
+        // (what ended the program was reported)
+        ctx().raised = nullptr;
+        ctx().fault_object = nullptr;
+        auto work = [] { end_work(); };
+        (void)enter(work);
+    }
     const Blocked waiting;
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
@@ -963,9 +999,10 @@ PauseStats pause_stats() noexcept
 void report_pauses()
 {
     const PauseStats s = pause_stats();
-    std::fprintf(stderr, "stops %llu (withdrawn %llu), cycles marked beside the threads %llu (regions marked in their last stop %llu)\n",
-                 static_cast<unsigned long long>(s.stops), static_cast<unsigned long long>(s.withdrawn),
-                 static_cast<unsigned long long>(s.cycles), static_cast<unsigned long long>(s.marked_in_stop));
+    char line[256];
+    snakehead::detail::message(line, "stops ", s.stops, " (withdrawn ", s.withdrawn, "), cycles marked beside the threads ", s.cycles,
+                               " (regions marked in their last stop ", s.marked_in_stop, ")\n");
+    snakehead::detail::write_report(line);
     snakehead::detail::report_pauses();
 }
 #endif

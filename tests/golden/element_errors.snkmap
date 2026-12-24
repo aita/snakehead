@@ -2,86 +2,86 @@ snakehead-sourcemap 1
 file element_errors.cppm element_errors.py
 file element_errors.impl.cpp element_errors.py
 22 5 def get(xs: list[int], i: int) -> int:
-28 6 return xs[i]
-f 23 31 5 get
-34 9 def put(xs: list[int], i: int, v: int) -> None:
-39 10 xs[i] = v
-f 35 40 9 put
-43 13 def aug(xs: list[int], i: int, v: int) -> None:
-49 14 xs[i] += v
-f 44 52 13 aug
-55 17 def daug(d: dict[str, int], k: str) -> None:
-60 18 d[k] += 1
-f 56 61 17 daug
-64 21 def daug2(d: dict[str, list[int]], k: str) -> None:
-71 22 d[k] += [1]
-f 66 81 21 daug2
-84 25 def text(s: str, i: int) -> bool:
-90 26 return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
-f 85 97 25 text
-100 29 def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-107 30 return d[k, f]
-f 102 110 29 key
-113 33 def tup(t: tuple[int, ...], i: int) -> int:
-119 34 return t[i]
-f 114 122 33 tup
-125 37 def by(b: bytearray, i: int, v: int) -> int:
-130 38 b[i] = v
-131 39 b[i] += 1
-132 40 return b[i]
-f 126 133 37 by
-136 43 def one(
-143 51 none: dict[tuple[int, float], str] = {}
-154 53 case 1:
-155 54 get(xs, 5)
-157 55 case 2:
-158 56 get(xs, big)
-160 57 case 3:
-161 58 put(xs, -9, 1)
-163 59 case 4:
-164 60 aug(xs, 3, 1)
-166 61 case 5:
-167 62 daug(d, "z")
-169 63 case 6:
-170 64 daug2(e, "y")
-173 65 case 7:
-174 66 text("a", 4)
-177 67 case 8:
-178 68 key(none, 1, 2.0)
-180 69 case 9:
-182 70 key(none, 1, float("inf"))
-187 71 case 10:
-188 72 tup((1, 2), 2)
-190 73 case 11:
-191 74 by(b, 0, 256)
-193 75 case 12:
-194 76 by(b, 3, 2)
-196 77 case 13:
-197 78 by(b, 0, 255)
-201 80 print(b"a"[xs[1]])
-f 139 213 43 one
-216 83 def main() -> None:
-221 84 xs = [1, 2, 3]
-222 85 big = 10**30
-226 86 print(get(xs, -1))
-237 87 aug(xs, 1, 5)
-239 88 put(xs, 0, 9)
-241 89 print(xs)
-245 90 d = {"a": 1}
-248 91 daug(d, "a")
-251 92 print(d, text("xa", 1))
-257 93 e = {"k": [0]}
-260 94 daug2(e, "k")
-262 95 print(e)
-266 96 b = bytearray(b"abc")
-270 97 print(by(b, 0, 7))
-275 98 for n in range(1, 15):
-281 99 try:
-284 100 one(n, xs, big, d, e, b)
-l 282 286
-290 102 print(n, type(x).__name__, x, repr(x))
-l 287 302
-303 99 try:
-f 217 306 83 main
-309 105 main()
-f 310 317 1 <module>
+27 6 return xs[i]
+f 23 30 5 get
+33 9 def put(xs: list[int], i: int, v: int) -> None:
+37 10 xs[i] = v
+f 34 38 9 put
+41 13 def aug(xs: list[int], i: int, v: int) -> None:
+46 14 xs[i] += v
+f 42 49 13 aug
+52 17 def daug(d: dict[str, int], k: str) -> None:
+57 18 d[k] += 1
+f 53 58 17 daug
+61 21 def daug2(d: dict[str, list[int]], k: str) -> None:
+68 22 d[k] += [1]
+f 63 78 21 daug2
+81 25 def text(s: str, i: int) -> bool:
+87 26 return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
+f 82 94 25 text
+97 29 def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
+104 30 return d[k, f]
+f 99 107 29 key
+110 33 def tup(t: tuple[int, ...], i: int) -> int:
+115 34 return t[i]
+f 111 118 33 tup
+121 37 def by(b: bytearray, i: int, v: int) -> int:
+126 38 b[i] = v
+127 39 b[i] += 1
+128 40 return b[i]
+f 122 129 37 by
+132 43 def one(
+139 51 none: dict[tuple[int, float], str] = {}
+150 53 case 1:
+151 54 get(xs, 5)
+153 55 case 2:
+154 56 get(xs, big)
+156 57 case 3:
+157 58 put(xs, -9, 1)
+159 59 case 4:
+160 60 aug(xs, 3, 1)
+162 61 case 5:
+163 62 daug(d, "z")
+165 63 case 6:
+166 64 daug2(e, "y")
+169 65 case 7:
+170 66 text("a", 4)
+173 67 case 8:
+174 68 key(none, 1, 2.0)
+176 69 case 9:
+178 70 key(none, 1, float("inf"))
+183 71 case 10:
+184 72 tup((1, 2), 2)
+186 73 case 11:
+187 74 by(b, 0, 256)
+189 75 case 12:
+190 76 by(b, 3, 2)
+192 77 case 13:
+193 78 by(b, 0, 255)
+197 80 print(b"a"[xs[1]])
+f 135 209 43 one
+212 83 def main() -> None:
+217 84 xs = [1, 2, 3]
+218 85 big = 10**30
+222 86 print(get(xs, -1))
+233 87 aug(xs, 1, 5)
+235 88 put(xs, 0, 9)
+237 89 print(xs)
+241 90 d = {"a": 1}
+244 91 daug(d, "a")
+247 92 print(d, text("xa", 1))
+253 93 e = {"k": [0]}
+256 94 daug2(e, "k")
+258 95 print(e)
+262 96 b = bytearray(b"abc")
+266 97 print(by(b, 0, 7))
+271 98 for n in range(1, 15):
+277 99 try:
+280 100 one(n, xs, big, d, e, b)
+l 278 282
+286 102 print(n, type(x).__name__, x, repr(x))
+l 283 298
+299 99 try:
+f 213 302 83 main
+305 105 main()
+f 306 313 1 <module>

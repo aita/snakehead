@@ -3,16 +3,16 @@ module initorder (initorder.py)
 imports sizes state_ flaky late
 class Box: heap
   field name: str
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def show() -> str: may raise RecursionError; may allocate
-  def count() -> int: may raise RecursionError; noalloc
+  def count() -> int: noalloc
 class Point: heap
   field v: int
-  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
-  def __eq__(other: Point) -> bool: may raise RecursionError; may allocate
-  def __hash__() -> int: may raise RecursionError; noalloc
-def helper() -> int: may raise RecursionError; noalloc
-def no_later() -> int: may raise RecursionError; noalloc
+  def __init__(v: int) -> None: noalloc; escapes v
+  def __eq__(other: Point) -> bool: may allocate
+  def __hash__() -> int: noalloc
+def helper() -> int: noalloc
+def no_later() -> int: noalloc
 class Later: heap
 def load() -> int: may raise RecursionError, state.Flaky; may allocate
 def late_count() -> int: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate

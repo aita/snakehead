@@ -1,0 +1,23 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+_hold: noraise; noalloc
+_held: noraise; noalloc
+enable: noraise; noalloc
+disable: noraise; noalloc
+isenabled: noraise; noalloc
+collect: may raise ValueError; noalloc
+[../../stdlib/_snakehead_heap.py]
+_live_bytes: noraise; noalloc
+_used_bytes: noraise; noalloc
+_collections: noraise; noalloc
+_shared_bytes: noraise; noalloc
+_shared_collections: noraise; noalloc
+_last_pause: noraise; noalloc
+_longest_pause: noraise; noalloc
+heap_info: noraise; noalloc
+[gc_module.py]
+Node.__init__: noraise; noalloc
+churn: may raise AssertionError, AttributeError; may allocate: line 20 allocates a Node object (its __init__ keeps self)
+held: may raise AssertionError, AttributeError; may allocate: line 30 calls churn, which allocates a Node object (its __init__ keeps self) (line 20)
+figures: may raise AssertionError, AttributeError, ValueError; may allocate: line 39 calls churn, which allocates a Node object (its __init__ keeps self) (line 20)
+main: may raise AssertionError, AttributeError, ValueError; may allocate: line 54 allocates a list

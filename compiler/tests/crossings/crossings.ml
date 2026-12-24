@@ -190,7 +190,13 @@ let beside result w =
   let states = Hashtbl.create 64 in
   let environment = W.list (fun (md, names) ->
       let tree = match Hashtbl.find_opt Check.module_bodies md with Some b -> Tree_text.block b | None -> "" in
-      W.obj [ ("module", W.str md); ("tree", W.str tree); ("names", W.list (named (global w)) (pairs names)) ])
+      (* the members of its own Enums of dynamic code, each with the one it is another name of *)
+      let enums = List.filter_map (function
+          | n, GClass c when c.cmod = md && c.cname = n -> Option.map (fun ms -> (n, ms)) (Dynamic.enum_members c)
+          | _ -> None) (pairs names) in
+      let member (n, first) = W.obj [ ("name", W.str n); ("first", W.str first) ] in
+      W.obj [ ("module", W.str md); ("tree", W.str tree); ("names", W.list (named (global w)) (pairs names));
+              ("enums", W.list (fun (n, ms) -> W.obj [ ("name", W.str n); ("members", W.list member ms) ]) enums) ])
       (pairs pctx.module_globals) in
   [ ("environment", environment);
     ("checked", (match result with None -> W.node "whole" [] | Some e -> error e));

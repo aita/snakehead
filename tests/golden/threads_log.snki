@@ -4,7 +4,7 @@ imports threading _snakehead_log
 class Lines: heap
   field lines: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
-  def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
+  def write(s: str) -> int: may allocate; escapes s
 def work(k: int, n: int) -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes k
 def apart(k: int, out: list[int]) -> None: may raise KeyboardInterrupt, RecursionError, TypeError, IndexError, KeyError, ValueError; may allocate
 def changes(done: Event) -> None: may raise RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate

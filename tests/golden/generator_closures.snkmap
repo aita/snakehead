@@ -8,32 +8,30 @@ file generator_closures.cppm generator_closures.py
 file generator_closures.impl.cpp generator_closures.py
 0 40 main()
 21 10 def add(k: int) -> None:
-26 12 total += k
-f 22 27 10 add
-51 8 total = 0
-52 10 def add(k: int) -> None:
-53 14 for i in range(n):
-63 15 add(i)
-70 16 yield total
-c 38 84 7 counter
-128 21 peek: Callable[[], int] = lambda: seen * 10
-f 129 134 21 <lambda>
-158 20 seen = 1
-159 21 peek: Callable[[], int] = lambda: seen * 10
-161 22 yield peek
-171 23 seen = 2
-173 24 yield peek
-183 25 seen = 3
-c 145 187 19 watcher
-227 28 def main() -> None:
-233 29 for t in counter(4):
-243 30 print("total", t)
-249 29 for t in counter(4):
-251 31 peeks: list[Callable[[], int]] = []
-255 32 for p in watcher():
-262 33 print("peek now", p())
-266 34 peeks.append(p)
-271 32 for p in watcher():
-272 35 for p in peeks:
-278 36 print("peek after", p())
-f 228 283 28 main
+23 12 total += k
+48 8 total = 0
+49 10 def add(k: int) -> None:
+50 14 for i in range(n):
+60 15 add(i)
+62 16 yield total
+c 35 76 7 counter
+120 21 peek: Callable[[], int] = lambda: seen * 10
+147 20 seen = 1
+148 21 peek: Callable[[], int] = lambda: seen * 10
+150 22 yield peek
+160 23 seen = 2
+162 24 yield peek
+172 25 seen = 3
+c 134 176 19 watcher
+216 28 def main() -> None:
+222 29 for t in counter(4):
+232 30 print("total", t)
+238 29 for t in counter(4):
+240 31 peeks: list[Callable[[], int]] = []
+244 32 for p in watcher():
+250 33 print("peek now", p())
+252 34 peeks.append(p)
+256 32 for p in watcher():
+257 35 for p in peeks:
+262 36 print("peek after", p())
+f 217 265 28 main

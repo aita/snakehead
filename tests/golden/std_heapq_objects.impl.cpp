@@ -29,9 +29,6 @@ snakehead::str Job::str_()
 // L11: def __init__(self, at: int, name: str) -> None:
 SNK_SMALL void Job::init_(snakehead::Int at, snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_heapq_objects.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->at = snakehead::stored<snakehead::Int>(this, at);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -443,8 +440,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L41: q = Queue()
-    SNK_ROOTS(depth_.context(), Queue*, snakehead::Int, snakehead::Int, snakehead::list<Job*>,
-              snakehead::list<Job*>, Job*, Job*, Job*, Job*, Job*, snakehead::str,
+    SNK_ROOTS(depth_.context(), Queue*, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::list<Job*>, snakehead::list<Job*>, Job*, Job*, snakehead::str,
               snakehead::list<Job*>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<Job*>, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::shadow::ErasedWide, Task*);
@@ -469,12 +466,12 @@ void snk_h_top()
             snakehead::Int i_2 = ::snk::std_heapq_objects::i;
             snakehead::shadow::root<2>(snk_roots_, i_2);
             snakehead::str tmp_1 = snakehead::chr(97 + i_2.value());
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(43);
-            Job* job_1 = snakehead::init(snakehead::make<Job>(),
-                                         snakehead::small(snakehead::mod64(i_1.value() * 7, 5)),
-                                         tmp_1);
-            SNK_CHECK(43);
-            ::snk::std_heapq_objects::q->push(job_1);
+            ::snk::std_heapq_objects::q->push(snakehead::init(snakehead::make<Job>(),
+                                                              snakehead::small(snakehead::mod64(i_1.value() * 7, 5)),
+                                                              tmp_1));
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(43);
         }
     }
@@ -483,7 +480,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L45: print([q.pop() for _ in range(12)])
     snakehead::list<Job*> snk_h_comp_45_6;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_45_6);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_45_6);
     for (std::int64_t snk_h_v_ZuZu45_6 = 0; snk_h_v_ZuZu45_6 < 12; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
@@ -498,28 +495,25 @@ void snk_h_top()
         }
     }
     snakehead::print(snk_h_comp_45_6);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_45_6);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_45_6);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::list<Job*> snk_h_comp_46_7;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_46_7);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_46_7);
     for (std::int64_t snk_h_v_i_46_7 = 0; snk_h_v_i_46_7 < 20; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
         const std::int64_t snk_h_v_i_46_7_end_1 = snakehead::range_block_end(snk_h_v_i_46_7, 20, 1);
         for (; snk_h_v_i_46_7 < snk_h_v_i_46_7_end_1; snk_h_v_i_46_7++) {
             snakehead::shadow::safe_point();
-            // L46: [Job(i * 37 % 11, str(i)) for i in range(20)]
-            Job* job_2 = snakehead::init(snakehead::make<Job>(),
-                                         snakehead::small(snakehead::mod64(snk_h_v_i_46_7 * 37, 11)),
-                                         snakehead::to_str(snakehead::Int(snk_h_v_i_46_7)));
-            SNK_CHECK(46);
-            snk_h_comp_46_7.append(job_2);
+            snk_h_comp_46_7.append(snakehead::init(snakehead::make<Job>(),
+                                                   snakehead::small(snakehead::mod64(snk_h_v_i_46_7 * 37, 11)),
+                                                   snakehead::to_str(snakehead::Int(snk_h_v_i_46_7))));
         }
     }
     ::snk::std_heapq_objects::jobs = snakehead::stored_global<snakehead::list<Job*>>(snk_h_comp_46_7);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::heapq::_heapify_objects<Job*>(::snk::std_heapq_objects::jobs, lambda_closure_0{});
     SNK_CHECK(47);
     snakehead::print(::snk::std_heapq_objects::jobs);
@@ -535,44 +529,38 @@ void snk_h_top()
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* job_3 = snakehead::init(snakehead::make<Job>(), 4, "r");
-    snakehead::shadow::root<5>(snk_roots_, job_3);
-    SNK_CHECK(50);
+    Job* item = snakehead::init(snakehead::make<Job>(), 4, "r");
+    snakehead::fn<bool(Job*, Job*)> less = lambda_closure_1{};
     Job* snk_h_print_arg0_49_0 = ::snk::heapq::_heapreplace_objects<Job*>(::snk::std_heapq_objects::jobs,
-            snakehead::line_arg(job_3), lambda_closure_1{});
+                                                                          item, less);
     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg0_49_0);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(50);
+    SNK_CHECK(49);
     // L49: print(
     //          heapq.heapreplace(jobs, Job(4, "r")),
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* job_4 = snakehead::init(snakehead::make<Job>(), 0, "p");
-    snakehead::shadow::root<7>(snk_roots_, job_4);
-    SNK_CHECK(51);
+    Job* item_1 = snakehead::init(snakehead::make<Job>(), 0, "p");
+    snakehead::fn<bool(Job*, Job*)> less_1 = lambda_closure_2{};
     Job* snk_h_print_arg1_49_0 = ::snk::heapq::_heappushpop_objects<Job*>(::snk::std_heapq_objects::jobs,
-            snakehead::line_arg(job_4), lambda_closure_2{});
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg1_49_0);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(51);
+                                                                          item_1, less_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_49_0);
+    SNK_CHECK(49);
     // L49: print(
     //          heapq.heapreplace(jobs, Job(4, "r")),
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* job_5 = snakehead::init(snakehead::make<Job>(), -0, "z");
-    snakehead::shadow::root<9>(snk_roots_, job_5);
-    SNK_CHECK(52);
+    Job* item_2 = snakehead::init(snakehead::make<Job>(), -0, "z");
+    snakehead::fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
     Job* snk_h_print_arg2_49_0 = ::snk::heapq::_heappushpop_objects<Job*>(::snk::std_heapq_objects::jobs,
-            snakehead::line_arg(job_5), lambda_closure_3{});
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(52);
+                                                                          item_2, less_2);
+    SNK_CHECK(49);
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(49);
     snakehead::str snk_h_print_text1_49_0 = snk_h_print_arg1_49_0->str_();
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(49);
     snakehead::str snk_h_print_text2_49_0 = snk_h_print_arg2_49_0->str_();
     SNK_CHECK(49);
@@ -581,9 +569,9 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L54: print(jobs[0], len(jobs))
     // L54: print(jobs[0], len(jobs))
-    Job* item_1 = nullptr;
-    SNK_REQUIRE(::snk::std_heapq_objects::jobs.item(0, item_1), 54);
-    Job* snk_h_print_arg0_54_0 = item_1;
+    Job* item_3 = nullptr;
+    SNK_REQUIRE(::snk::std_heapq_objects::jobs.item(0, item_3), 54);
+    Job* snk_h_print_arg0_54_0 = item_3;
     std::int64_t snk_h_print_arg1_54_0 = snakehead::len(::snk::std_heapq_objects::jobs).value();
     snakehead::str snk_h_print_text0_54_0 = snk_h_print_arg0_54_0->str_();
     SNK_CHECK(54);
@@ -594,10 +582,9 @@ void snk_h_top()
         [&] {
             SNK_FRAME(void);
             // L56: heapq.heappush(jobs, Job(-1, "bad"))
-            Job* job_6 = snakehead::init(snakehead::make<Job>(), -1, "bad");
-            SNK_CHECK(56);
-            ::snk::heapq::_heappush_objects<Job*>(::snk::std_heapq_objects::jobs, job_6,
-                                                  lambda_closure_4{});
+            Job* item_4 = snakehead::init(snakehead::make<Job>(), -1, "bad");
+            snakehead::fn<bool(Job*, Job*)> less_3 = lambda_closure_4{};
+            ::snk::heapq::_heappush_objects<Job*>(::snk::std_heapq_objects::jobs, item_4, less_3);
             SNK_CHECK(56);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -605,46 +592,40 @@ void snk_h_top()
             // L58: print(e, len(jobs))
             std::int64_t snk_h_print_arg1_58_4 = snakehead::len(::snk::std_heapq_objects::jobs).value();
             snakehead::str snk_h_print_text0_58_4 = snakehead::exception_str(e);
-            snakehead::shadow::root<10>(snk_roots_, snk_h_print_text0_58_4);
+            snakehead::shadow::root<8>(snk_roots_, snk_h_print_text0_58_4);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_58_4, snk_h_print_arg1_58_4);
-            snakehead::shadow::root<10>(snk_roots_, snk_h_print_text0_58_4);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::root<8>(snk_roots_, snk_h_print_text0_58_4);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(58);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L59: xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
     snakehead::list<Job*> snk_h_comp_59_12;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_59_12);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_59_12);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 3, 3, 5};
-        snakehead::shadow::root<12>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_1);
         for (snakehead::Int snk_h_v_n_59_12 : snk_held_1) {
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_n_59_12);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_n_59_12);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
-            // L59: [Job(n, "x") for n in [1, 3, 3, 5]])
-            Job* job_7 = snakehead::init(snakehead::make<Job>(), snk_h_v_n_59_12, "x");
-            SNK_CHECK(59);
-            snk_h_comp_59_12.append(job_7);
+            snk_h_comp_59_12.append(snakehead::init(snakehead::make<Job>(), snk_h_v_n_59_12, "x"));
         }
     }
     snakehead::list<Job*> tmp_2 = snakehead::sorted_less(snk_h_comp_59_12, lambda_closure_5{},
                                                          false);
-    snakehead::shadow::root<14>(snk_roots_, tmp_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_59_12);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, tmp_2);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_59_12);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::std_heapq_objects::xs = snakehead::stored_global<snakehead::list<Job*>>(tmp_2);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(59);
-    // L60: j = Job(3, "new")
-    Job* job_8 = snakehead::init(snakehead::make<Job>(), 3, "new");
-    SNK_CHECK(60);
-    ::snk::std_heapq_objects::j = snakehead::stored_global<Job*>(job_8);
-    SNK_CHECK(60);
+    ::snk::std_heapq_objects::j = snakehead::stored_global<Job*>(snakehead::init(snakehead::make<Job>(),
+                                                                                 3, "new"));
     // L61: print(
     //          bisect(xs, j),
     //          bisect_left(xs, j),
@@ -657,7 +638,7 @@ void snk_h_top()
                                                                                         std::variant<snakehead::Int,
                                                                                         std::monostate>{std::in_place_index<1>},
                                                                                         lambda_closure_6{});
-    snakehead::shadow::root<15>(snk_roots_, _bisect_right_objects_1);
+    snakehead::shadow::root<13>(snk_roots_, _bisect_right_objects_1);
     SNK_CHECK(62);
     snakehead::Int _bisect_left_objects_1 = ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
                                                                                       ::snk::std_heapq_objects::j,
@@ -665,7 +646,7 @@ void snk_h_top()
                                                                                       std::variant<snakehead::Int,
                                                                                       std::monostate>{std::in_place_index<1>},
                                                                                       lambda_closure_7{});
-    snakehead::shadow::root<16>(snk_roots_, _bisect_left_objects_1);
+    snakehead::shadow::root<14>(snk_roots_, _bisect_left_objects_1);
     SNK_CHECK(63);
     snakehead::Int _bisect_right_objects_2 = ::snk::bisect::_bisect_right_objects<Job*>(::snk::std_heapq_objects::xs,
                                                                                         ::snk::std_heapq_objects::j,
@@ -673,7 +654,7 @@ void snk_h_top()
                                                                                         std::variant<snakehead::Int,
                                                                                         std::monostate>{std::in_place_index<0>, 2},
                                                                                         lambda_closure_8{});
-    snakehead::shadow::root<17>(snk_roots_, _bisect_right_objects_2);
+    snakehead::shadow::root<15>(snk_roots_, _bisect_right_objects_2);
     SNK_CHECK(64);
     snakehead::Int _bisect_left_objects_2 = ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
                                                                                       ::snk::std_heapq_objects::j,
@@ -681,7 +662,7 @@ void snk_h_top()
                                                                                       std::variant<snakehead::Int,
                                                                                       std::monostate>{std::in_place_index<1>},
                                                                                       lambda_closure_9{});
-    snakehead::shadow::root<18>(snk_roots_, _bisect_left_objects_2);
+    snakehead::shadow::root<16>(snk_roots_, _bisect_left_objects_2);
     SNK_CHECK(65);
     snakehead::print(
             snakehead::line_arg(_bisect_right_objects_1),
@@ -697,12 +678,11 @@ void snk_h_top()
                                                lambda_closure_10{});
     SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))
-    Job* job_9 = snakehead::init(snakehead::make<Job>(), 3, "first");
-    SNK_CHECK(68);
-    ::snk::bisect::_insort_left_objects<Job*>(::snk::std_heapq_objects::xs, job_9, 0,
+    Job* x = snakehead::init(snakehead::make<Job>(), 3, "first");
+    snakehead::fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
+    ::snk::bisect::_insort_left_objects<Job*>(::snk::std_heapq_objects::xs, x, 0,
                                               std::variant<snakehead::Int,
-                                              std::monostate>{std::in_place_index<1>},
-                                              lambda_closure_11{});
+                                              std::monostate>{std::in_place_index<1>}, less_4);
     SNK_CHECK(68);
     snakehead::print(::snk::std_heapq_objects::xs);
     SNK_CHECK(69);
@@ -713,10 +693,10 @@ void snk_h_top()
         auto&& snk_held_2 = snakehead::list<Task*>{snakehead::init_rooted(snakehead::make<Task>(), 3, "c"),
                                                    snakehead::init_rooted(snakehead::make<Task>(), 1, "b"),
                                                    snakehead::init_rooted(snakehead::make<Task>(), 1, "a")};
-        snakehead::shadow::root<19>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<17>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (Task* t_item_1 : snk_held_2) {
-            snakehead::shadow::root<20>(snk_roots_, t_item_1);
+            snakehead::shadow::root<18>(snk_roots_, t_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_heapq_objects::t = t_item_1;
             SNK_SAFEPOINT(71);

@@ -20,6 +20,6 @@ f 26 38 12 __init__
 59 28 self.vy = -self.vy
 f 42 61 21 update
 64 30 def on_bounce(self) -> None:
-69 31 self.hits += 1
-71 32 self.slots[self.hits] += 1
-f 65 76 30 on_bounce
+68 31 self.hits += 1
+70 32 self.slots[self.hits] += 1
+f 65 75 30 on_bounce

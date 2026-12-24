@@ -59,9 +59,6 @@ const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::de
 // L21: def __init__(self, name: str, swallow: bool) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name, bool swallow)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_regions.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
@@ -551,13 +548,7 @@ bool scoped::body_1(snakehead::Int& out)
             }
         }
         // L75: with Scope("b", False):
-        scope_2 = snakehead::init(snakehead::make<Scope>(), "b", false);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 75);
-            tstate_1 = 0;
-            return false;
-        }
-        with_2 = scope_2;
+        with_2 = snakehead::init(snakehead::make<Scope>(), "b", false);
         with_2->enter_();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 75);
@@ -613,14 +604,7 @@ bool scoped::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L71: with Scope("a", swallow) as sc:
-        scope_1 = snakehead::init(snakehead::make<Scope>(), "a", swallow);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 71);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = scope_1;
+        with_1 = snakehead::init(snakehead::make<Scope>(), "a", swallow);
         sc = with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -686,11 +670,9 @@ void scoped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->swallow);
     snakehead::trace(t, this->sc);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->x_seq_1);
     snakehead::trace(t, this->x_it_1);
     snakehead::trace(t, this->check_1);
-    snakehead::trace(t, this->scope_2);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -1574,13 +1556,7 @@ bool with_jumps::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            scope_1 = snakehead::init(snakehead::make<Scope>(), tmp_1, false);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 147);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            with_1 = scope_1;
+            with_1 = snakehead::init(snakehead::make<Scope>(), tmp_1, false);
             with_1->enter_();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 147);
@@ -1659,7 +1635,6 @@ void with_jumps::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x_it_1);
     snakehead::trace(t, this->breaking);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->suppressed_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);

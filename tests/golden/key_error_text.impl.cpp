@@ -57,18 +57,12 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, &Spot::gc_type, "_
 // L24: def __init__(self, name: str) -> None:
 SNK_SMALL void Named::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "key_error_text.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L27: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Named::eq_(Named* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "key_error_text.py", 27};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return name == other->name;
 }
 
@@ -274,10 +268,7 @@ void objects()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L63: d = {Named("a"): 1}
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), "a");
-    SNK_CHECK(63);
-    snakehead::dict<Named*, snakehead::Int> d = snakehead::dict<Named*, snakehead::Int>{{named_1,
+    snakehead::dict<Named*, snakehead::Int> d = snakehead::dict<Named*, snakehead::Int>{{snakehead::init(snakehead::make<Named>(), "a"),
                                                                                          1}};
     snakehead::shadow::root<4>(snk_roots_, d);
     SNK_CHECK(63);
@@ -285,9 +276,7 @@ void objects()
         [&] {
             SNK_FRAME(void);
             // L65: print(d.pop(Named("b")))
-            Named* named_2 = snakehead::init(snakehead::make<Named>(), "b");
-            SNK_CHECK(65);
-            snakehead::Int tmp_1 = d.pop(named_2);
+            snakehead::Int tmp_1 = d.pop(snakehead::init(snakehead::make<Named>(), "b"));
             snakehead::shadow::root<5>(snk_roots_, tmp_1);
             SNK_CHECK(65);
             snakehead::shadow::safe_point();

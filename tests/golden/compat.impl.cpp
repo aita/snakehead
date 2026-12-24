@@ -29,7 +29,6 @@ void snk_h_top()
     SNK_CHECK(4);
     ::snk::compat::HAVE_FAST = true;
     ::snk::pkg::snk_h_init();
-    SNK_CHECK(13);
     ::snk::math::snk_h_init();
     SNK_CHECK(21);
     ::snk::compat::LEVEL = 2;

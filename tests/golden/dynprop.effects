@@ -10,7 +10,7 @@ by_name: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 row: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 allocates a list
 other: noraise; may allocate: line 53 allocates a list
 [dynprop.py]
-shown: may raise TypeError, AttributeError, IndexError; may allocate: line 10 allocates a str
+shown: may raise TypeError, AttributeError, IndexError; may allocate: line 10 makes a NamedTuple's tuple of an object
 member: noraise; may allocate: line 25 allocates a str
 packed: noraise; noalloc
 twice: noraise; may allocate: line 34 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

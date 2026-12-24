@@ -3,11 +3,11 @@ module log_sinks (log_sinks.py)
 imports _snakehead_log
 class Out: heap
   field name: str
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; noalloc
 class Counter: heap
   field n: int
-  def __init__() -> None: may raise RecursionError; noalloc
+  def __init__() -> None: noalloc
   def count(r: Record) -> None: may raise ValueError, RecursionError; may allocate
 def shown(r: Record) -> None: may raise ValueError, RecursionError; may allocate
 def kinds() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError; may allocate

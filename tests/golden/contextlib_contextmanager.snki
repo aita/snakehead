@@ -27,11 +27,11 @@ def _contextmanager_late_error() -> Generator[int, None, None]: generator; may r
 def late_error() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_short() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def short() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
-def _contextmanager_tag() -> str: may raise RecursionError; noalloc
+def _contextmanager_tag() -> str: noalloc
 def nested(prefix: str) -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate; escapes prefix
 class Account: heap
   field balance: int
-  def __init__(balance: int) -> None: may raise RecursionError; noalloc; escapes balance
+  def __init__(balance: int) -> None: noalloc; escapes balance
   def _contextmanager_transaction(amount: int) -> Generator[int, None, None]: may raise RecursionError; may allocate; escapes self, amount
   def transaction(amount: int) -> _GeneratorContextManager[int]: may raise RecursionError; may allocate; escapes self, amount
 def inside() -> Generator[str, None, None]: generator; may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
@@ -43,4 +43,4 @@ def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may ra
 def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes prefix, n
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-cpp-interface f937cf2c3b39a405c56faf9afe168cb9
+cpp-interface aeae6ef2af3e6ecea7b0de0da9f438ea

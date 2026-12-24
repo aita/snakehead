@@ -1,0 +1,45 @@
+snakehead-sourcemap 1
+file type_statement.cppm type_statement.py
+22 18 class Circle:
+38 23 class Rect:
+54 54 class Held:
+97 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+file type_statement.impl.cpp type_statement.py
+g 27
+g 52
+70 55 def __init__(self, t: Table) -> None:
+73 56 self.t = t
+75 57 self.last: Maybe = None
+82 59 def put(self, k: str, v: Pair) -> Shapes:
+89 60 self.t[k] = v
+90 61 out: Shapes = []
+91 62 return out
+f 85 92 59 put
+108 28 def area(s: Shape) -> float:
+110 30 case Circle(r):
+112 31 return 3 * r * r
+114 32 case Rect(w, h):
+116 33 return w * h
+121 38 def total(xs: Shapes) -> float:
+127 39 return sum([area(x) for x in xs], 0.0)
+f 122 150 38 total
+153 42 def speed(m: Mode) -> int:
+155 43 return 2 if m == "fast" else 1
+159 46 def twice(f: Step, x: int) -> int:
+167 47 return f(f(x))
+f 160 168 46 twice
+171 50 def first(m: Maybe = None) -> str:
+178 51 return "none" if m is None else f"{area(m)}"
+f 172 180 50 first
+183 65 def size(n: Number) -> str:
+185 66 return "int" if isinstance(n, int) else "float"
+188 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+196 69 type = 3
+202 70 type += 1
+206 71 print(type)
+209 72 c: Same = Circle(1.0)
+213 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+236 74 h = Held({"a": (1, "x")})
+241 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
+f 197 253 1 <module>
+256 69 type = 3

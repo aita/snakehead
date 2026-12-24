@@ -30,35 +30,33 @@ file exception_in_args_text.cppm exception_in_args_text.py
 42 17 class Wrap(Exception):
 file exception_in_args_text.impl.cpp exception_in_args_text.py
 18 5 def __str__(self) -> str:
-23 6 return "loud"
-f 19 24 5 __str__
-27 8 def __repr__(self) -> str:
-32 9 return "Loud!"
-f 28 33 8 __repr__
-52 13 def __repr__(self) -> str:
-58 14 raise KeyError("in repr")
-f 53 60 13 __repr__
-76 18 def __init__(self, e: Exception, n: int) -> None:
-85 19 super().__init__(e, n)
-90 20 self.n = n
-f 77 91 18 __init__
-109 23 def show(e: Exception) -> None:
-117 24 try:
-121 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 118 190
-194 27 print("KeyError", k)
-l 191 203
-204 24 try:
-f 110 205 23 show
-208 1 import traceback
-222 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-270 33 for x in errors:
-280 34 show(x)
-285 35 try:
-289 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 286 297
-301 38 print("".join(traceback.format_exception_only(v)), end="")
-l 298 309
-310 35 try:
-f 209 311 1 <module>
-314 1 import traceback
+20 6 return "loud"
+24 8 def __repr__(self) -> str:
+26 9 return "Loud!"
+46 13 def __repr__(self) -> str:
+52 14 raise KeyError("in repr")
+f 47 54 13 __repr__
+70 18 def __init__(self, e: Exception, n: int) -> None:
+79 19 super().__init__(e, n)
+84 20 self.n = n
+f 71 85 18 __init__
+103 23 def show(e: Exception) -> None:
+111 24 try:
+115 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 112 181
+185 27 print("KeyError", k)
+l 182 194
+195 24 try:
+f 104 196 23 show
+199 1 import traceback
+213 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+261 33 for x in errors:
+271 34 show(x)
+276 35 try:
+280 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 277 288
+292 38 print("".join(traceback.format_exception_only(v)), end="")
+l 289 300
+301 35 try:
+f 200 302 1 <module>
+305 1 import traceback

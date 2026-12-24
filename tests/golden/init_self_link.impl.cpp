@@ -17,9 +17,6 @@ namespace snk::init_self_link {
 // L6: def __init__(self, value: int) -> None:
 SNK_SMALL void Link::init_(snakehead::Int value)
 {
-    static constexpr snakehead::Function fn_{"__init__", "init_self_link.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     next = this;
     prev = this;
     this->value = snakehead::stored<snakehead::Int>(this, value);
@@ -32,7 +29,6 @@ SNK_SMALL Link* Link::add(snakehead::Int value)
     SNK_FRAME(Link*);
     SNK_ENTER();
     Link* new_ = snakehead::init(snakehead::make<Link>(), value);
-    SNK_CHECK(12);
     new_->next = next;
     new_->prev = this;
     next->prev = new_;
@@ -61,7 +57,6 @@ SNK_SMALL void Named::init_(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     Link::init_(0);
-    SNK_CHECK(22);
     snakehead::set_field(this, &Named::owner, &Named::fields_set_, 0) = this;
     snakehead::set_field(this, &Named::name, &Named::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, name);
@@ -109,11 +104,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "init_self_link.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L36: ring = Link(0)
-    Link* link_1 = snakehead::init(snakehead::make<Link>(), 0);
-    SNK_CHECK(36);
-    ::snk::init_self_link::ring = snakehead::stored_global<Link*>(link_1);
-    SNK_CHECK(36);
+    ::snk::init_self_link::ring = snakehead::stored_global<Link*>(snakehead::init(snakehead::make<Link>(),
+                                                                                  0));
     // L37: print(values(ring), ring.next is ring)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, Link*, snakehead::Int,
               snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>);

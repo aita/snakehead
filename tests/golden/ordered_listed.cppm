@@ -93,10 +93,7 @@ template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_ri
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_listed.py", 36};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L36: orted(xs)[len(xs) // 2]
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(36);
-    return order_1;
+    return snakehead::param_lt<T>(snk_h_left, snk_h_right);
 }
 
 template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) const {}

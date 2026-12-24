@@ -33,30 +33,28 @@ f 28 62 61 describe
 291 89 crimson = Color.CRIMSON
 294 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
 316 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-330 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-341 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-373 94 print(Perm(8))
-f 66 382 70 main
-385 29 def parse(s: str) -> "Color":
-393 30 return Color[s.upper()]
-f 386 407 29 Color_parse
-410 33 def first(cls) -> "Color":
-415 34 for c in cls:
-417 35 return c
-419 36 return cls.RED
-f 411 420 33 Color_first
-423 39 def count(cls) -> int:
-428 40 return len(cls)
-f 424 429 39 Color_count
-432 43 def warm(self) -> bool:
-437 44 return self is Color.RED
-f 433 438 43 Color_warm
-441 46 def mix(self, other: "Color") -> str:
-446 47 return self.name + "+" + other.name
-f 442 448 46 Color_mix
-451 54 def __str__(self) -> str:
-456 55 return self.name.lower()
-f 452 457 54 Suit_str_
-460 57 def __repr__(self) -> str:
-465 58 return "Suit(" + self.value + ")"
-f 461 466 57 Suit_repr_
+332 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+343 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+375 94 print(Perm(8))
+f 66 384 70 main
+387 29 def parse(s: str) -> "Color":
+395 30 return Color[s.upper()]
+f 388 409 29 Color_parse
+412 33 def first(cls) -> "Color":
+417 34 for c in cls:
+419 35 return c
+421 36 return cls.RED
+f 413 422 33 Color_first
+425 39 def count(cls) -> int:
+427 40 return len(cls)
+431 43 def warm(self) -> bool:
+433 44 return self is Color.RED
+437 46 def mix(self, other: "Color") -> str:
+442 47 return self.name + "+" + other.name
+f 438 444 46 Color_mix
+447 54 def __str__(self) -> str:
+452 55 return self.name.lower()
+f 448 453 54 Suit_str_
+456 57 def __repr__(self) -> str:
+461 58 return "Suit(" + self.value + ")"
+f 457 462 57 Suit_repr_

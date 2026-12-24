@@ -26,9 +26,6 @@ namespace snk::super_init_skipped_word_edges {
 // L8: def __init__(self) -> None:
 void W64::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W64::a000, &W64::fields_set_, 0, &W64::fields_order_, 0) = 0;
     snakehead::set_field(this, &W64::a001, &W64::fields_set_, 1, &W64::fields_order_, 1) = 1;
     snakehead::set_field(this, &W64::a002, &W64::fields_set_, 2, &W64::fields_order_, 2) = 2;
@@ -181,7 +178,6 @@ SNK_SMALL void LazyW64::init_(bool go)
     snakehead::stamp_field(this->go, this->fields_order_, 64) = go;
     if (go) {
         W64::init_();
-        SNK_CHECK(79);
     }
 }
 
@@ -204,9 +200,6 @@ const snakehead::Descriptor LazyW64::descriptor{"LazyW64", &W64::descriptor, &La
 // L83: def __init__(self) -> None:
 void W65::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 83};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W65::a000, &W65::fields_set_, 0, &W65::fields_order_, 0) = 0;
     snakehead::set_field(this, &W65::a001, &W65::fields_set_, 1, &W65::fields_order_, 1) = 1;
     snakehead::set_field(this, &W65::a002, &W65::fields_set_, 2, &W65::fields_order_, 2) = 2;
@@ -361,7 +354,6 @@ SNK_SMALL void LazyW65::init_(bool go)
     snakehead::stamp_field(this->go, this->fields_order_, 65) = go;
     if (go) {
         W65::init_();
-        SNK_CHECK(155);
     }
 }
 
@@ -386,7 +378,7 @@ void W128::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 159};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     snakehead::set_field(this, &W128::a000, &W128::fields_set_, 0, &W128::fields_order_, 0) = 0;
     snakehead::set_field(this, &W128::a001, &W128::fields_set_, 1, &W128::fields_order_, 1) = 1;
     snakehead::set_field(this, &W128::a002, &W128::fields_set_, 2, &W128::fields_order_, 2) = 2;
@@ -720,7 +712,7 @@ void W129::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 298};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     snakehead::set_field(this, &W129::a000, &W129::fields_set_, 0, &W129::fields_order_, 0) = 0;
     snakehead::set_field(this, &W129::a001, &W129::fields_set_, 1, &W129::fields_order_, 1) = 1;
     snakehead::set_field(this, &W129::a002, &W129::fields_set_, 2, &W129::fields_order_, 2) = 2;
@@ -1064,12 +1056,7 @@ SNK_SMALL void Base::init_()
 }
 
 // L442: def peek(self) -> None:
-void Base::peek()
-{
-    static constexpr snakehead::Function fn_{"peek", "super_init_skipped_word_edges.py", 442};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+void Base::peek() {}
 
 void Base::trace_fields(snakehead::Tracer& t) const
 {

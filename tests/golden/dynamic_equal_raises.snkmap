@@ -19,135 +19,133 @@ g 198
 199 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 file dynamic_equal_raises.impl.cpp dynamic_equal_raises.py
 23 7 def __init__(self, n):
-28 8 self.n = n
-f 24 29 7 __init__
-32 10 def __eq__(self, other):
-38 11 raise KeyError("eq")
-f 33 40 10 __eq__
-43 13 def __hash__(self):
-48 14 return 1
-f 44 49 13 __hash__
-65 17 def nest(n: int, make):
-74 18 x = make(None)
-88 19 for i in range(n):
-116 20 x = make(x)
-124 19 for i in range(n):
-131 20 x = make(x)
-137 21 return x
-f 66 138 17 nest
-141 24 def tuple_nest(n: int):
-149 25 x = ()
-161 26 for _ in range(n):
-191 27 x = (x,)
-198 26 for _ in range(n):
-206 27 x = (x,)
-211 28 return x
-f 142 212 24 tuple_nest
-215 31 def tried(f):
-225 32 try:
-229 33 return f()
-l 226 236
-239 35 return type(e).__name__
-l 237 243
-245 32 try:
-f 216 250 31 tried
-253 38 def idx(t, e):
-262 39 return t.index(e)
-f 254 269 38 idx
-271 46 tried(lambda: a.index(e)),
-f 272 284 46 <lambda>
-292 47 tried(lambda: a.count(e)),
-f 293 305 47 <lambda>
-313 48 tried(lambda: a.remove(e)),
-f 314 326 48 <lambda>
-334 49 tried(lambda: e in a),
-f 335 345 49 <lambda>
-353 50 tried(lambda: idx((E(1), 2), e)),
-f 354 378 50 <lambda>
-385 53 tried(lambda: [E(1)] < [e]),
-f 386 403 53 <lambda>
-410 54 tried(lambda: {E(1), e}),
-f 411 434 54 <lambda>
-441 55 tried(lambda: iter(a) and e in iter(a)),
-f 442 476 55 <lambda>
-484 56 tried(lambda: {E(1): 1}[e]),
-f 485 513 56 <lambda>
-520 58 print(len(a), tried(lambda: [E(1)] == [e]))
-f 521 538 58 <lambda>
-545 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-f 546 553 59 <lambda>
-f 558 565 59 <lambda>
-g 578
-579 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-g 587
-588 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-f 570 603 59 <lambda>
-607 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-f 608 625 62 <lambda>
-f 633 651 62 <lambda>
-659 42 def main():
-681 43 a = [E(1), 2]
-723 44 e = E(2)
-741 46 tried(lambda: a.index(e)),
-g 743
-744 46 tried(lambda: a.index(e)),
+25 8 self.n = n
+29 10 def __eq__(self, other):
+35 11 raise KeyError("eq")
+f 30 37 10 __eq__
+40 13 def __hash__(self):
+42 14 return 1
+59 17 def nest(n: int, make):
+68 18 x = make(None)
+82 19 for i in range(n):
+110 20 x = make(x)
+118 19 for i in range(n):
+125 20 x = make(x)
+131 21 return x
+f 60 132 17 nest
+135 24 def tuple_nest(n: int):
+143 25 x = ()
+155 26 for _ in range(n):
+185 27 x = (x,)
+192 26 for _ in range(n):
+200 27 x = (x,)
+205 28 return x
+f 136 206 24 tuple_nest
+209 31 def tried(f):
+219 32 try:
+223 33 return f()
+l 220 230
+233 35 return type(e).__name__
+l 231 237
+239 32 try:
+f 210 244 31 tried
+247 38 def idx(t, e):
+256 39 return t.index(e)
+f 248 263 38 idx
+265 46 tried(lambda: a.index(e)),
+f 266 278 46 <lambda>
+286 47 tried(lambda: a.count(e)),
+f 287 299 47 <lambda>
+307 48 tried(lambda: a.remove(e)),
+f 308 320 48 <lambda>
+328 49 tried(lambda: e in a),
+f 329 339 49 <lambda>
+347 50 tried(lambda: idx((E(1), 2), e)),
+f 348 367 50 <lambda>
+374 53 tried(lambda: [E(1)] < [e]),
+f 375 388 53 <lambda>
+395 54 tried(lambda: {E(1), e}),
+f 396 414 54 <lambda>
+421 55 tried(lambda: iter(a) and e in iter(a)),
+f 422 456 55 <lambda>
+464 56 tried(lambda: {E(1): 1}[e]),
+f 465 488 56 <lambda>
+495 58 print(len(a), tried(lambda: [E(1)] == [e]))
+f 496 509 58 <lambda>
+516 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+f 517 524 59 <lambda>
+f 529 536 59 <lambda>
+g 549
+550 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+g 558
+559 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+f 541 574 59 <lambda>
+578 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+f 579 596 62 <lambda>
+f 604 622 62 <lambda>
+630 42 def main():
+651 43 a = [E(1), 2]
+689 44 e = E(2)
+703 46 tried(lambda: a.index(e)),
+g 705
+706 46 tried(lambda: a.index(e)),
+712 47 tried(lambda: a.count(e)),
+g 714
+715 47 tried(lambda: a.count(e)),
+721 48 tried(lambda: a.remove(e)),
+g 723
+724 48 tried(lambda: a.remove(e)),
+730 49 tried(lambda: e in a),
+g 732
+733 49 tried(lambda: e in a),
+739 50 tried(lambda: idx((E(1), 2), e)),
+g 741
+742 50 tried(lambda: idx((E(1), 2), e)),
+748 45 print(
+749 46 tried(lambda: a.index(e)),
 750 47 tried(lambda: a.count(e)),
-g 752
-753 47 tried(lambda: a.count(e)),
-759 48 tried(lambda: a.remove(e)),
-g 761
-762 48 tried(lambda: a.remove(e)),
-768 49 tried(lambda: e in a),
-g 770
-771 49 tried(lambda: e in a),
-777 50 tried(lambda: idx((E(1), 2), e)),
-g 779
-780 50 tried(lambda: idx((E(1), 2), e)),
-786 45 print(
-787 46 tried(lambda: a.index(e)),
-788 47 tried(lambda: a.count(e)),
-789 48 tried(lambda: a.remove(e)),
-790 49 tried(lambda: e in a),
-791 50 tried(lambda: idx((E(1), 2), e)),
-792 45 print(
-800 53 tried(lambda: [E(1)] < [e]),
-g 802
-803 53 tried(lambda: [E(1)] < [e]),
-809 54 tried(lambda: {E(1), e}),
-g 811
-812 54 tried(lambda: {E(1), e}),
-818 55 tried(lambda: iter(a) and e in iter(a)),
-g 820
-821 55 tried(lambda: iter(a) and e in iter(a)),
-827 56 tried(lambda: {E(1): 1}[e]),
-g 829
-830 56 tried(lambda: {E(1): 1}[e]),
-836 52 print(
-837 53 tried(lambda: [E(1)] < [e]),
-838 54 tried(lambda: {E(1), e}),
-839 55 tried(lambda: iter(a) and e in iter(a)),
-840 56 tried(lambda: {E(1): 1}[e]),
-841 52 print(
-844 58 print(len(a), tried(lambda: [E(1)] == [e]))
-g 851
-852 58 print(len(a), tried(lambda: [E(1)] == [e]))
-864 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-g 866
-867 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-878 61 deep = tuple_nest(80000)
-884 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 886
-887 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 895
-896 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-911 64 in_set == 1 or in_set == "RecursionError",
-915 63 print(
-916 64 in_set == 1 or in_set == "RecursionError",
-917 63 print(
-924 65 in_dict == 1 or in_dict == "RecursionError",
-928 63 print(
-929 65 in_dict == 1 or in_dict == "RecursionError",
-930 63 print(
-f 660 979 42 main
-982 69 main()
-f 983 990 1 <module>
+751 48 tried(lambda: a.remove(e)),
+752 49 tried(lambda: e in a),
+753 50 tried(lambda: idx((E(1), 2), e)),
+754 45 print(
+762 53 tried(lambda: [E(1)] < [e]),
+g 764
+765 53 tried(lambda: [E(1)] < [e]),
+771 54 tried(lambda: {E(1), e}),
+g 773
+774 54 tried(lambda: {E(1), e}),
+780 55 tried(lambda: iter(a) and e in iter(a)),
+g 782
+783 55 tried(lambda: iter(a) and e in iter(a)),
+789 56 tried(lambda: {E(1): 1}[e]),
+g 791
+792 56 tried(lambda: {E(1): 1}[e]),
+798 52 print(
+799 53 tried(lambda: [E(1)] < [e]),
+800 54 tried(lambda: {E(1), e}),
+801 55 tried(lambda: iter(a) and e in iter(a)),
+802 56 tried(lambda: {E(1): 1}[e]),
+803 52 print(
+806 58 print(len(a), tried(lambda: [E(1)] == [e]))
+g 813
+814 58 print(len(a), tried(lambda: [E(1)] == [e]))
+826 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+g 828
+829 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+840 61 deep = tuple_nest(80000)
+846 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+g 848
+849 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+g 857
+858 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+873 64 in_set == 1 or in_set == "RecursionError",
+877 63 print(
+878 64 in_set == 1 or in_set == "RecursionError",
+879 63 print(
+886 65 in_dict == 1 or in_dict == "RecursionError",
+890 63 print(
+891 65 in_dict == 1 or in_dict == "RecursionError",
+892 63 print(
+f 631 939 42 main
+942 69 main()
+f 943 950 1 <module>

@@ -123,9 +123,6 @@ const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__ma
 // L102: def __init__(self, steps: Iterator[str]) -> None:
 SNK_SMALL void Steps::init_(snakehead::Iterator<snakehead::str>* steps)
 {
-    static constexpr snakehead::Function fn_{"__init__", "io_in_scope.py", 102};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->steps = snakehead::stored<snakehead::Iterator<snakehead::str>*>(this, steps);
 }
 
@@ -167,9 +164,6 @@ void Job::init_()
 // L97: def path(self) -> str:
 snakehead::str Job::path()
 {
-    static constexpr snakehead::Function fn_{"path", "io_in_scope.py", 97};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return dir->name;
 }
 
@@ -763,9 +757,6 @@ void held()
 
 snakehead::str lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "io_in_scope.py", 108};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return d->name;
 }
 
@@ -804,8 +795,8 @@ void indirect()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Named_of<Job*>>,
               snakehead::Iterator<snakehead::str>*, snakehead::str, Job*, Named*, snakehead::str,
-              snakehead::fn<snakehead::str()>, snakehead::str, snakehead::str, Steps*,
-              snakehead::str, snakehead::list<bool>, snakehead::shadow::ErasedWide, snakehead::str);
+              snakehead::fn<snakehead::str()>, snakehead::str, Steps*, snakehead::str,
+              snakehead::list<bool>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::stack<Named_of<Job*>> named_of_obj;
     snakehead::shadow::root<0>(snk_roots_, named_of_obj);
     snakehead::Iterator<snakehead::str>* g = snakehead::make<::snk::io_in_scope::workdir>();
@@ -831,32 +822,26 @@ void indirect()
     snakehead::fn<snakehead::str()> call = ::snk::io_in_scope::maker();
     snakehead::shadow::root<6>(snk_roots_, call);
     SNK_CHECK(116);
-    // L117: r = call()
-    snakehead::str result_1 = call();
-    snakehead::shadow::root<7>(snk_roots_, result_1);
-    SNK_CHECK(117);
+    snakehead::str r = call();
+    snakehead::shadow::root<7>(snk_roots_, r);
     snakehead::shadow::safe_point();
-    snakehead::str r = result_1;
-    snakehead::shadow::root<8>(snk_roots_, r);
-    snakehead::shadow::unroot<7>(snk_roots_);
     Steps* steps = snakehead::init(snakehead::make<Steps>(),
                                    snakehead::make<::snk::io_in_scope::workdir>());
-    snakehead::shadow::root<9>(snk_roots_, steps);
-    SNK_CHECK(118);
+    snakehead::shadow::root<8>(snk_roots_, steps);
     snakehead::str s = snakehead::next_or_stop(steps->steps);
-    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::root<9>(snk_roots_, s);
     SNK_CHECK(119);
     snakehead::shadow::safe_point();
     ::snk::io_in_scope::work();
     SNK_CHECK(120);
     // L121: print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
     snakehead::list<bool> snk_h_comp_121_22;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_121_22);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_121_22);
     {
         auto&& snk_held_28 = snakehead::list<snakehead::str>{p, q, r, s};
-        snakehead::shadow::root<12>(snk_roots_, snk_held_28);
+        snakehead::shadow::root<11>(snk_roots_, snk_held_28);
         for (snakehead::str snk_h_v_x_121_22 : snk_held_28) {
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_x_121_22);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_x_121_22);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(121);
             // L121: [os.path.isdir(x) for x in [p, q, r, s]])
@@ -868,8 +853,8 @@ void indirect()
         }
     }
     snakehead::print("indirect", snk_h_comp_121_22);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_121_22);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_121_22);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

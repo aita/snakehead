@@ -3,53 +3,52 @@ file runtime_calls_ordered.cppm runtime_calls_ordered.py
 19 6 class K:
 file runtime_calls_ordered.impl.cpp runtime_calls_ordered.py
 31 7 def __init__(self, x: int) -> None:
-36 8 self.x = x
-f 32 37 7 __init__
-40 10 def __eq__(self, other: object) -> bool:
-46 11 LOG[0] = LOG[0] * 3 + 1
-50 12 return isinstance(other, K) and self.x == other.x
-f 41 51 10 __eq__
-54 14 def __hash__(self) -> int:
-60 15 LOG[0] = LOG[0] * 5 + 2
-64 16 return self.x % 2
-f 55 65 14 __hash__
-68 19 def both(a: int, b: bool) -> int:
-73 20 return a * 2 + int(b)
-f 69 74 19 both
-77 23 def main() -> None:
-92 24 d = {K(1): 1, K(3): 2}
-100 25 e = {K(1): 1, K(3): 2}
-107 26 print(LOG)
-111 27 LOG[0] += 1 if d == e else 0
-121 28 print("a", LOG)
-125 29 LOG[0] += int(d == e)
-134 30 print("b", LOG)
-138 31 print("c", both(LOG[0], d == e), LOG)
-151 32 print("d", LOG[0] + (1 if d == e else 0), LOG)
-164 33 LOG[0] += 1 if K(1) in d else 0
-178 34 print("e", LOG)
-182 35 LOG[0] += d.get(K(3), 0)
-191 36 print("f", LOG)
-195 37 print("g", LOG[0] + d[K(3)], LOG)
-207 38 LOG[0] += len({K(5), K(7)})
-218 39 print("h", LOG)
-222 40 LOG[0] += len({K(5): 1})
-231 41 print("i", LOG)
-235 42 LOG[0] += len(d.copy() | e)
-247 43 print("j", LOG)
-251 44 xs = [K(1), K(2)]
-258 45 LOG[0] += xs.count(K(2))
-268 46 print("k", LOG)
-272 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
-290 48 print("l", LOG)
-294 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
-309 50 print("m", LOG)
-313 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
-328 52 print("n", LOG)
-332 53 LOG[0] += 1 if set(d) == set(e) else 0
-366 54 print("o", LOG)
-f 78 369 23 main
-372 3 LOG = [1]
-378 57 main()
-f 373 381 1 <module>
-384 3 LOG = [1]
+33 8 self.x = x
+37 10 def __eq__(self, other: object) -> bool:
+42 11 LOG[0] = LOG[0] * 3 + 1
+46 12 return isinstance(other, K) and self.x == other.x
+f 38 47 10 __eq__
+50 14 def __hash__(self) -> int:
+55 15 LOG[0] = LOG[0] * 5 + 2
+59 16 return self.x % 2
+f 51 60 14 __hash__
+63 19 def both(a: int, b: bool) -> int:
+68 20 return a * 2 + int(b)
+f 64 69 19 both
+72 23 def main() -> None:
+86 24 d = {K(1): 1, K(3): 2}
+90 25 e = {K(1): 1, K(3): 2}
+94 26 print(LOG)
+98 27 LOG[0] += 1 if d == e else 0
+108 28 print("a", LOG)
+112 29 LOG[0] += int(d == e)
+121 30 print("b", LOG)
+125 31 print("c", both(LOG[0], d == e), LOG)
+138 32 print("d", LOG[0] + (1 if d == e else 0), LOG)
+151 33 LOG[0] += 1 if K(1) in d else 0
+159 34 print("e", LOG)
+163 35 LOG[0] += d.get(K(3), 0)
+170 36 print("f", LOG)
+174 37 print("g", LOG[0] + d[K(3)], LOG)
+184 38 LOG[0] += len({K(5), K(7)})
+192 39 print("h", LOG)
+196 40 LOG[0] += len({K(5): 1})
+204 41 print("i", LOG)
+208 42 LOG[0] += len(d.copy() | e)
+220 43 print("j", LOG)
+223 44 xs = [K(1), K(2)]
+227 45 LOG[0] += xs.count(K(2))
+235 46 print("k", LOG)
+239 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
+250 48 print("l", LOG)
+254 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
+265 50 print("m", LOG)
+269 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
+280 52 print("n", LOG)
+284 53 LOG[0] += 1 if set(d) == set(e) else 0
+318 54 print("o", LOG)
+f 73 321 23 main
+324 3 LOG = [1]
+330 57 main()
+f 325 333 1 <module>
+336 3 LOG = [1]

@@ -134,7 +134,6 @@ struct Shape_ZuZucorners final : snakehead::Generator<snakehead::Int, snakehead:
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Shape_* self = nullptr;
-    snakehead::Int _area_1;
 
     explicit Shape_ZuZucorners(Shape_* self);
 

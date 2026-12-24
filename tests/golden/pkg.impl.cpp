@@ -17,9 +17,6 @@ namespace snk::pkg {
 // pkg/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "pkg/__init__.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::pkg::SPEED = snakehead::stored_global<snakehead::str>("slow");
 }
 

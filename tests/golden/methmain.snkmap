@@ -3,19 +3,18 @@ file methlib.cppm methlib.py
 19 14 class C:
 file methlib.impl.cpp methlib.py
 19 15 @log
-24 17 return x + 1
-f 20 25 15 m
-28 15 @log
-33 8 print("lib", f.__name__)
-35 9 return f(*args, **kwargs)
-f 29 38 15 wrapper
-41 19 @log
-47 21 return self.m(x) * 2
-f 42 50 19 n
-53 19 @log
-58 8 print("lib", f.__name__)
-60 9 return f(*args, **kwargs)
-f 54 63 19 wrapper
+21 17 return x + 1
+25 15 @log
+30 8 print("lib", f.__name__)
+31 9 return f(*args, **kwargs)
+f 26 32 15 wrapper
+35 19 @log
+41 21 return self.m(x) * 2
+f 36 44 19 n
+47 19 @log
+52 8 print("lib", f.__name__)
+54 9 return f(*args, **kwargs)
+f 48 57 19 wrapper
 file methmain.cppm methmain.py
 20 15 class C(methlib.C):
 file methmain.impl.cpp methmain.py

@@ -17,9 +17,6 @@ namespace snk::eq_declined_finally {
 // L7: def __init__(self, s: str) -> None:
 SNK_SMALL void Tag::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined_finally.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -67,10 +64,7 @@ SNK_SMALL void K::init_(std::variant<snakehead::Int, std::monostate> n)
     SNK_FRAME(void);
     SNK_ENTER();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
-    // L23: self.tag = Tag("a")
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "a");
-    SNK_CHECK(23);
-    tag = tag_1;
+    tag = snakehead::init(snakehead::make<Tag>(), "a");
 }
 
 // L25: def __eq__(self, other: object) -> bool:
@@ -147,10 +141,7 @@ bool Tried::eq_(K* other)
             bool snk_h_declined39_8_1 = snakehead::put_aside();
             // L42: if self.tag == Tag("a"):
             //          print("same tag")
-            Tag* tmp_1 = tag;
-            Tag* tag_1 = snakehead::init(tag_obj.make(), "a");
-            SNK_CHECK(42);
-            bool eq_1 = snakehead::asked<false>(tmp_1, tag_1,
+            bool eq_1 = snakehead::asked<false>(tag, snakehead::init(tag_obj.make(), "a"),
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(42);
             if (eq_1) {
@@ -195,11 +186,8 @@ bool Told::eq_(K* other)
             bool eq_1 = snakehead::asked<false>(tag, tag,
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(51);
-            Tag* tag_1 = snakehead::init(tag_obj.make(), "");
-            SNK_CHECK(51);
-            Tag* tag_2 = snakehead::init(tag_obj_1.make(), "");
-            SNK_CHECK(51);
-            bool eq_2 = snakehead::asked<false>(tag_1, tag_2,
+            bool eq_2 = snakehead::asked<false>(snakehead::init(tag_obj.make(), ""),
+                                                snakehead::init(tag_obj_1.make(), ""),
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(51);
             snakehead::print(eq_1, eq_2);

@@ -268,9 +268,6 @@ const snakehead::Descriptor C_it::descriptor{"C_it", nullptr, &C_it::gc_type, nu
 // L7: def __init__(self) -> None:
 void C::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "list_of_generator_method.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 3;
 }
 
@@ -346,7 +343,6 @@ snakehead::list<snakehead::str> local()
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     C* c = snakehead::init(snakehead::make<C>());
-    SNK_CHECK(27);
     // L28: return list(c.it())
     snakehead::list<snakehead::str> snk_h_comp_28_16;
     snakehead::str snk_h_elt_28_16;
@@ -376,11 +372,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "list_of_generator_method.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L31: obj = C()
-    C* c_1 = snakehead::init(snakehead::make<C>());
-    SNK_CHECK(31);
-    ::snk::list_of_generator_method::obj = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(31);
+    ::snk::list_of_generator_method::obj = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>()));
     // L32: print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
     snakehead::list<snakehead::Int> snk_h_comp_32_11;
     snakehead::Int snk_h_elt_32_11;

@@ -20,9 +20,6 @@ namespace snk::global_narrowed_again {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void C::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "global_narrowed_again.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -41,9 +38,6 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 // L11: def low(self) -> int:
 SNK_SMALL snakehead::Int D::low()
 {
-    static constexpr snakehead::Function fn_{"low", "global_narrowed_again.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -n;
 }
 
@@ -62,9 +56,6 @@ const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__m
 // L19: def clear() -> None:
 SNK_SMALL void clear()
 {
-    static constexpr snakehead::Function fn_{"clear", "global_narrowed_again.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(nullptr);
     ::snk::global_narrowed_again::U = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                              snakehead::str,
@@ -79,11 +70,8 @@ snakehead::str kept()
     SNK_ENTER();
     snakehead::str result = {};
     bool returning = false;
-    // L27: LAST = C(1)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 1);
-    SNK_CHECK(27);
-    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(27);
+    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                                      1));
     ::snk::global_narrowed_again::U = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                              snakehead::str,
                                                                                                                              std::monostate>{std::in_place_index<0>, 5});
@@ -93,7 +81,6 @@ snakehead::str kept()
         snakehead::Int n = ::snk::global_narrowed_again::LAST->n;
         snakehead::shadow::root<1>(snk_roots_, n);
         ::snk::global_narrowed_again::clear();
-        SNK_CHECK(31);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -130,11 +117,8 @@ snakehead::Int sub()
     SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
-    // L41: LAST = D(4)
-    D* d_1 = snakehead::init(snakehead::make<D>(), 4);
-    SNK_CHECK(41);
-    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(d_1);
-    SNK_CHECK(41);
+    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(snakehead::init(snakehead::make<D>(),
+                                                                                      4));
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, result);
     if (snakehead::is<D>(::snk::global_narrowed_again::LAST)) {
@@ -143,18 +127,15 @@ snakehead::Int sub()
                     43);
         snakehead::Int k = snakehead::narrowed_cast<D, C>(::snk::global_narrowed_again::LAST)->low();
         snakehead::shadow::root<1>(snk_roots_, k);
-        SNK_CHECK(43);
         ::snk::global_narrowed_again::clear();
-        SNK_CHECK(44);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L46: return LAST.low()
                 SNK_REQUIRE((snakehead::narrowed_ok<D, C>(::snk::global_narrowed_again::LAST, nullptr, "low", false)),
                             46);
-                snakehead::Int low_1 = snakehead::narrowed_cast<D, C>(::snk::global_narrowed_again::LAST)->low();
-                SNK_CHECK(46);
-                snakehead::shadow::root<0>(snk_roots_, result = low_1);
+                snakehead::shadow::root<0>(snk_roots_, result = snakehead::narrowed_cast<D,
+                                           C>(::snk::global_narrowed_again::LAST)->low());
                 returning = true;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -175,9 +156,6 @@ snakehead::Int sub()
 // L68: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "global_narrowed_again.py", 68};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_again::V = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                              snakehead::str>{std::in_place_index<1>, "s"});
 }
@@ -194,7 +172,6 @@ snakehead::Int member()
     snakehead::shadow::root<0>(snk_roots_, result);
     if (::snk::global_narrowed_again::V.index() == 0) {
         ::snk::global_narrowed_again::other();
-        SNK_CHECK(76);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -243,17 +220,13 @@ void snk_h_top()
     snakehead::print(sub_1);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    // L55: LAST = C(2)
-    C* c_1 = snakehead::init(snakehead::make<C>(), 2);
-    SNK_CHECK(55);
-    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(c_1);
-    SNK_CHECK(55);
+    ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
+                                                                                      2));
     if (::snk::global_narrowed_again::LAST != nullptr) {
         snakehead::print(::snk::global_narrowed_again::LAST->n);
         SNK_CHECK(57);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
-        SNK_CHECK(58);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

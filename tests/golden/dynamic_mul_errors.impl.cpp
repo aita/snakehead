@@ -80,9 +80,6 @@ const snakehead::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
 // L21: def __index__(self):
 SNK_SMALL snakehead::Int Three::snk_u_ZuZuindex_Zu()
 {
-    static constexpr snakehead::Function fn_{"__index__", "dynamic_mul_errors.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 3;
 }
 

@@ -4,17 +4,17 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 495 def run() -> None:
-381 496 function(a)
-392 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-394 495 def run() -> None:
-395 497 return run
-399 501 def run() -> None:
-412 502 function(a, b)
-424 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-427 501 def run() -> None:
-428 503 return run
+261 577 class Thread:
+369 658 def run() -> None:
+381 659 function(a)
+392 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+394 658 def run() -> None:
+395 660 return run
+399 664 def run() -> None:
+412 665 function(a, b)
+424 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+427 664 def run() -> None:
+428 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -192,32 +192,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -239,15 +239,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -321,53 +321,53 @@ l 281 297
 298 60 with lock:
 f 275 300 59 chain
 303 67 def main() -> None:
-320 68 out: list[str] = []
-322 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-345 70 for t in ts:
-350 71 t.start()
-353 72 for t in ts:
-358 73 t.join()
-361 74 for line in sorted(out):
-370 75 print(line)
-375 76 out = []
-377 77 gate = Event()
-380 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-402 79 for t in ts:
-407 80 t.start()
-410 81 gate.set()
-413 82 for t in ts:
-418 83 t.join()
-422 84 print(sorted(out))
-427 85 done = Event()
-430 86 t = Thread(target=leave, args=(done,))
-434 87 t.start()
-436 88 t.join()
-438 89 print("left", done.is_set(), t.is_alive())
-441 90 ws = [Worker(n) for n in (10, 100, 1000)]
-460 91 for w in ws:
-465 92 w.start()
-468 93 for w in ws:
-473 94 w.join()
-478 95 print([(w.name, w.result) for w in ws])
-496 96 lock = Lock()
-498 97 t = Thread(target=chain, args=(lock,), name="chained")
-502 98 t.start()
-504 99 t.join()
-506 100 print("after", lock.locked())
-508 101 try:
-511 102 t.start()
-l 509 513
-516 104 print(e)
-l 514 519
-521 101 try:
-522 105 try:
-526 106 Thread(target=chain, args=(lock,)).join()
-l 523 536
-539 108 print(e)
-l 537 542
-543 105 try:
-f 304 544 67 main
-547 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 548 554 1 <module>
-568 67 def main() -> None:
-573 112 main()
+322 68 out: list[str] = []
+324 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+351 70 for t in ts:
+356 71 t.start()
+359 72 for t in ts:
+364 73 t.join()
+367 74 for line in sorted(out):
+376 75 print(line)
+381 76 out = []
+383 77 gate = Event()
+386 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+412 79 for t in ts:
+417 80 t.start()
+420 81 gate.set()
+423 82 for t in ts:
+428 83 t.join()
+432 84 print(sorted(out))
+437 85 done = Event()
+441 86 t = Thread(target=leave, args=(done,))
+449 87 t.start()
+451 88 t.join()
+453 89 print("left", done.is_set(), t.is_alive())
+456 90 ws = [Worker(n) for n in (10, 100, 1000)]
+475 91 for w in ws:
+480 92 w.start()
+483 93 for w in ws:
+488 94 w.join()
+493 95 print([(w.name, w.result) for w in ws])
+511 96 lock = Lock()
+514 97 t = Thread(target=chain, args=(lock,), name="chained")
+522 98 t.start()
+524 99 t.join()
+526 100 print("after", lock.locked())
+528 101 try:
+531 102 t.start()
+l 529 533
+536 104 print(e)
+l 534 539
+541 101 try:
+542 105 try:
+546 106 Thread(target=chain, args=(lock,)).join()
+l 543 559
+562 108 print(e)
+l 560 565
+566 105 try:
+f 304 567 67 main
+570 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 571 577 1 <module>
+591 67 def main() -> None:
+596 112 main()

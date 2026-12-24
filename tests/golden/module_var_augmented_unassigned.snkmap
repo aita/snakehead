@@ -2,37 +2,37 @@ snakehead-sourcemap 1
 file module_var_augmented_unassigned.cppm module_var_augmented_unassigned.py
 file module_var_augmented_unassigned.impl.cpp module_var_augmented_unassigned.py
 17 9 def f() -> None:
-23 11 s += "b"
-f 18 28 9 f
-31 14 def g() -> None:
-37 16 n += 1
-f 32 41 14 g
-44 19 def h() -> None:
-50 21 xs += [2]
-f 45 56 19 h
-59 31 def inner() -> None:
-64 33 try:
-68 34 n *= 2
-l 65 73
-76 36 print("inner", e)
-l 74 79
-80 33 try:
-81 37 n = 5
-84 38 n -= 1
-90 39 print(n)
-f 60 96 31 inner
-99 3 if len(sys.argv) > 50:
-105 4 s = "a"
-107 5 n = 1
-109 6 xs = [1]
-114 24 for k in (f, g, h):
-125 25 try:
-129 26 k()
-l 126 134
-137 28 print(e)
-l 135 139
-140 25 try:
-143 42 inner()
-146 43 g()
-f 100 148 1 <module>
-151 3 if len(sys.argv) > 50:
+22 11 s += "b"
+f 18 26 9 f
+29 14 def g() -> None:
+34 16 n += 1
+f 30 38 14 g
+41 19 def h() -> None:
+47 21 xs += [2]
+f 42 53 19 h
+56 31 def inner() -> None:
+61 33 try:
+65 34 n *= 2
+l 62 70
+73 36 print("inner", e)
+l 71 76
+77 33 try:
+78 37 n = 5
+81 38 n -= 1
+87 39 print(n)
+f 57 93 31 inner
+96 3 if len(sys.argv) > 50:
+102 4 s = "a"
+104 5 n = 1
+106 6 xs = [1]
+111 24 for k in (f, g, h):
+122 25 try:
+126 26 k()
+l 123 131
+134 28 print(e)
+l 132 136
+137 25 try:
+140 42 inner()
+143 43 g()
+f 97 145 1 <module>
+148 3 if len(sys.argv) > 50:

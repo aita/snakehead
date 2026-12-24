@@ -16,18 +16,12 @@ namespace snk::sorting_inherited {
 // L4: def __init__(self, n: int) -> None:
 SNK_SMALL void Base::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "sorting_inherited.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L7: def __lt__(self, other: "Base") -> bool:
 SNK_SMALL bool Base::snk_u_ZuZult_Zu(Base* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "sorting_inherited.py", 7};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -62,7 +56,6 @@ SNK_SMALL void B::init_(snakehead::Int n, snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     Base::init_(n);
-    SNK_CHECK(17);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -84,10 +77,7 @@ bool lambda_closure_0::operator()(A* snk_h_left, A* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 23};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L23: orted(xs)], min(xs).n, max(A(1), A(5)).n)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(23);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -97,10 +87,7 @@ bool lambda_closure_1::operator()(A* snk_h_left, A* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 23};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L23: in(xs).n, max(A(1), A(5)).n)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(23);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
@@ -110,10 +97,7 @@ bool lambda_closure_2::operator()(A* snk_h_left, A* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 23};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L23: ax(A(1), A(5)).n)
-    bool _lt_1 = snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
-    SNK_CHECK(23);
-    return _lt_1;
+    return snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
@@ -123,10 +107,7 @@ bool lambda_closure_3::operator()(A* snk_h_left, A* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 24};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L24: s.sort(reverse=True)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(24);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
@@ -136,10 +117,7 @@ bool lambda_closure_4::operator()(B* snk_h_left, B* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 26};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L26: orted([B(2, "two"), B(1, "one"), B(2, "again")])])
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(26);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
@@ -149,10 +127,7 @@ bool lambda_closure_5::operator()(Base* snk_h_left, Base* snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "sorting_inherited.py", 28};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L28: orted(mixed)])
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(28);
-    return _lt_1;
+    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
@@ -163,14 +138,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "sorting_inherited.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L22: xs = [A(3), A(1), A(2)]
-    A* a_1 = snakehead::init(snakehead::make<A>(), 3);
-    SNK_CHECK(22);
-    A* a_2 = snakehead::init(snakehead::make<A>(), 1);
-    SNK_CHECK(22);
-    A* a_3 = snakehead::init(snakehead::make<A>(), 2);
-    SNK_CHECK(22);
-    snakehead::list<A*> xs{a_1, a_2, a_3};
+    snakehead::list<A*> xs{snakehead::init(snakehead::make<A>(), 3),
+                           snakehead::init(snakehead::make<A>(), 1),
+                           snakehead::init(snakehead::make<A>(), 2)};
     // L23: print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
     snakehead::list<snakehead::Int> snk_h_comp_23_10;
     // L23: [x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
@@ -200,11 +170,8 @@ void main()
     snakehead::Int snk_u_1 = tmp_2->n;
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<4>(snk_roots_);
-    A* a_4 = snakehead::init(snakehead::make<A>(), 1);
-    SNK_CHECK(23);
-    A* a_5 = snakehead::init(snakehead::make<A>(), 5);
-    SNK_CHECK(23);
-    snakehead::list<A*> snk_u = snakehead::list<A*>{a_4, a_5};
+    snakehead::list<A*> snk_u = snakehead::list<A*>{snakehead::init(snakehead::make<A>(), 1),
+                                                    snakehead::init(snakehead::make<A>(), 5)};
     snakehead::fn<bool(A*, A*)> snk_u_2 = lambda_closure_2{};
     A* tmp_3 = snakehead::list_max_less(snk_u, snk_u_2);
     snakehead::shadow::root<6>(snk_roots_, tmp_3);
@@ -267,11 +234,8 @@ void main()
     // L27: mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
     B* b_4 = snakehead::init(snakehead::make<B>(), 4, "four");
     SNK_CHECK(27);
-    A* a_6 = snakehead::init(snakehead::make<A>(), 2);
-    SNK_CHECK(27);
-    Base* base_1 = snakehead::init(snakehead::make<Base>(), 3);
-    SNK_CHECK(27);
-    snakehead::list<Base*> mixed{b_4, a_6, base_1};
+    snakehead::list<Base*> mixed{b_4, snakehead::init(snakehead::make<A>(), 2),
+                                 snakehead::init(snakehead::make<Base>(), 3)};
     // L28: print([x.n for x in sorted(mixed)])
     snakehead::list<snakehead::Int> snk_h_comp_28_10;
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_28_10);

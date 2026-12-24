@@ -50,18 +50,12 @@ const snakehead::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
 // L8: def set_n(v: int) -> int:
 SNK_SMALL snakehead::Int set_n(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"set_n", "taken_source_first.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::taken_source_first::N = snakehead::stored_global<snakehead::Int>(v);
     return 0;
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "taken_source_first.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -69,9 +63,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "taken_source_first.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -148,7 +139,6 @@ void main()
     // L26: max((x for x in range(N)), default=set_n(6)))
     snakehead::Int snk_h_arg1_of_comp_26_14 = ::snk::taken_source_first::set_n(6);
     snakehead::shadow::root<9>(snk_roots_, snk_h_arg1_of_comp_26_14);
-    SNK_CHECK(26);
     snakehead::Int snk_h_max_of_comp_26_14 = 0;
     snakehead::shadow::root<10>(snk_roots_, snk_h_max_of_comp_26_14);
     bool snk_h_seen_of_comp_26_14 = false;
@@ -298,7 +288,6 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, snk_h_taken32_17);
     snakehead::shadow::root<23>(snk_roots_, snk_u);
     snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     // L32: sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     // L32: h.swap() == 1))

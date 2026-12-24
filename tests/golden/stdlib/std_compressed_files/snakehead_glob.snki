@@ -1,0 +1,19 @@
+snakehead-interface 1
+module snakehead_glob (../../stdlib/snakehead_glob.py)
+imports os snakehead_pattern os.path
+class Globber: heap
+  field sep: str
+  field fold: bool
+  field pedantic: bool
+  field follow_symlinks: bool
+  def __init__(sep: str, fold: bool, pedantic: bool, follow_symlinks: bool) -> None: noalloc; escapes sep, fold, pedantic, follow_symlinks
+  def select(path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self, path, parts, at, exists
+  def _children(path: str, part: str, parts: list[str], at: int) -> Iterator[str]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self, path, part, parts, at
+  def _recursive(path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self, path, joined, parts, at, exists
+def _special(part: str) -> bool: noalloc
+def _entries(path: str) -> list[DirEntry]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, ZeroDivisionError, NotImplementedError, EOFError, zlib.error, AttributeError, AssertionError, NameError, struct.error, _lzma.LZMAError, _zstd.ZstdError, BaseException; may allocate; escapes path
+def Globber_select(self: Globber, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]: generator; may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, KeyboardInterrupt, RecursionError, ValueError, io.UnsupportedOperation, UnicodeDecodeError, OSError, ZeroDivisionError, NotImplementedError, EOFError, zlib.error, AttributeError, KeyError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes self, path, parts, at, exists
+def Globber__children(self: Globber, path: str, part: str, parts: list[str], at: int) -> Iterator[str]: generator; may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, RecursionError, KeyboardInterrupt, ZeroDivisionError, NotImplementedError, EOFError, zlib.error, AttributeError, AssertionError, NameError, struct.error, _lzma.LZMAError, _zstd.ZstdError, BaseException, io.UnsupportedOperation, OSError, _gzip.BadGzipFile, shutil.Error, shutil.SameFileError, shutil.SpecialFileError; may allocate; escapes self, path, part, parts, at
+def Globber__recursive(self: Globber, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]: generator; may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, zlib.error, AttributeError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes self, path, joined, parts, at, exists
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 52b740c2dfe57c6fcf9f8c429b5e06df

@@ -41,9 +41,6 @@ const snakehead::Descriptor Oops::descriptor{"guarded.Oops", &snakehead::Excepti
 // L11: def __init__(self, tag: str) -> None:
 SNK_SMALL void Box::init_(snakehead::str tag)
 {
-    static constexpr snakehead::Function fn_{"__init__", "guarded.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
 }
 
@@ -87,22 +84,20 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "guarded.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L23: with Box("b") as OPENED:
-    //          print("inside", OPENED.tag)
-    //          TAG = OPENED.tag
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), "b");
-    SNK_CHECK(23);
-    SNK_ROOTS(depth_.context(), Box*, Box*);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
-    snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<1>(snk_roots_, OPENED_1);
-        ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
-        snakehead::print("inside", ::snk::guarded::OPENED->tag);
-        SNK_CHECK(24);
-        snakehead::shadow::safe_point();
-        ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
-    });
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, Box*);
+    {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Box>(), "b");
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 23, snk_held_1, [&](Box* OPENED_1) {
+            SNK_FRAME(void);
+            snakehead::shadow::root<1>(snk_roots_, OPENED_1);
+            ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
+            snakehead::print("inside", ::snk::guarded::OPENED->tag);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
+        });
+    }
     SNK_PASS
     snakehead::try_(
         [&] {

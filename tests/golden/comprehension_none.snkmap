@@ -5,38 +5,36 @@ file comprehension_none.cppm comprehension_none.py
 file comprehension_none.impl.cpp comprehension_none.py
 g 26
 44 20 def size(self) -> int:
-49 21 return 7
-f 45 50 20 size
-61 24 def make(n: int) -> list[Node | None]:
-66 25 return [None for _ in range(n)]
-f 62 113 24 make
-116 28 def count(xs: list[Node | None]) -> int:
-122 29 return len([x for x in xs if x is not None])
-f 117 130 28 count
-133 32 def twice(x: int) -> int:
-138 33 return 2 * x
-f 134 139 32 twice
-142 36 def main() -> None:
-156 37 slots = make(3)
-161 38 print(slots, count(slots))
-166 39 slots[1] = Node(5)
-170 40 print(slots, count(slots))
-177 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
-199 43 grid[1][0] = Node(1)
-201 44 print(grid)
-206 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
-221 47 by_name["b"] = Node(2)
-223 48 print(by_name)
-228 50 boxes: list[Sized | None] = [None for _ in range(2)]
-237 51 boxes[0] = Box()
-239 52 print([0 if b is None else b.size() for b in boxes])
-262 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
-271 55 calls[1] = twice
-272 56 for f in calls:
-277 57 print(-1 if f is None else f(4))
-291 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
-306 60 print(mixed)
-310 61 print(count([None for _ in range(4)]))
-f 143 322 36 main
-325 64 main()
-f 326 333 1 <module>
+46 21 return 7
+58 24 def make(n: int) -> list[Node | None]:
+63 25 return [None for _ in range(n)]
+f 59 110 24 make
+113 28 def count(xs: list[Node | None]) -> int:
+119 29 return len([x for x in xs if x is not None])
+f 114 127 28 count
+130 32 def twice(x: int) -> int:
+132 33 return 2 * x
+136 36 def main() -> None:
+150 37 slots = make(3)
+155 38 print(slots, count(slots))
+160 39 slots[1] = Node(5)
+164 40 print(slots, count(slots))
+171 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
+193 43 grid[1][0] = Node(1)
+195 44 print(grid)
+200 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
+215 47 by_name["b"] = Node(2)
+217 48 print(by_name)
+222 50 boxes: list[Sized | None] = [None for _ in range(2)]
+231 51 boxes[0] = Box()
+233 52 print([0 if b is None else b.size() for b in boxes])
+256 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
+265 55 calls[1] = twice
+266 56 for f in calls:
+270 57 print(-1 if f is None else f(4))
+274 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
+289 60 print(mixed)
+293 61 print(count([None for _ in range(4)]))
+f 137 305 36 main
+308 64 main()
+f 309 316 1 <module>

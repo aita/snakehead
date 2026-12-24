@@ -50,9 +50,6 @@ void Lam::init_(snakehead::Int n)
 // L17: def step(self) -> int:
 snakehead::Int Lam::step()
 {
-    static constexpr snakehead::Function fn_{"step", "init_dispatch_more.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -72,9 +69,6 @@ const snakehead::Descriptor Lam::descriptor{"Lam", nullptr, &Lam::gc_type, "__ma
 // L22: def step(self) -> int:
 SNK_SMALL snakehead::Int BigLam::step()
 {
-    static constexpr snakehead::Function fn_{"step", "init_dispatch_more.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 100;
 }
 
@@ -112,41 +106,24 @@ SNK_SMALL void Shown::init_()
     r = snakehead::stored<snakehead::str>(this, "");
     f = snakehead::stored<snakehead::str>(this, "");
     s = snakehead::stored<snakehead::str>(this, "");
-    // L31: self.r = repr(self)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
+    r = snakehead::stored<snakehead::str>(this, snakehead::str(repr_text(this)));
+    snakehead::shadow::safe_point();
+    // L32: self.f = f"{self!r}|{self}"
     snakehead::str tmp_1 = snakehead::str(repr_text(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    r = snakehead::stored<snakehead::str>(this, tmp_1);
+    f = snakehead::stored<snakehead::str>(this, snakehead::format(tmp_1, "|", format_("")));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L32: self.f = f"{self!r}|{self}"
-    snakehead::str tmp_2 = snakehead::str(repr_text(this));
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    SNK_CHECK(32);
     snakehead::shadow::safe_point();
-    snakehead::str _format_1 = format_("");
-    snakehead::shadow::root<3>(snk_roots_, _format_1);
-    SNK_CHECK(32);
-    f = snakehead::stored<snakehead::str>(this, snakehead::format(tmp_2, "|", _format_1));
-    snakehead::shadow::root<3>(snk_roots_, _format_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
-    // L33: self.s = str(self)
-    snakehead::str _str_1 = str_();
-    SNK_CHECK(33);
-    s = snakehead::stored<snakehead::str>(this, _str_1);
+    s = snakehead::stored<snakehead::str>(this, str_());
 }
 
 // L35: def __repr__(self) -> str:
 snakehead::str Shown::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "init_dispatch_more.py", 35};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "Shown()";
 }
 
@@ -167,9 +144,6 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 // L40: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Shown2::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "init_dispatch_more.py", 40};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "Shown2()";
 }
 
@@ -206,9 +180,6 @@ SNK_SMALL void Labelled::init_()
 // L59: def show(self) -> str:
 snakehead::str Labelled::show()
 {
-    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 59};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "labelled";
 }
 
@@ -234,16 +205,12 @@ SNK_SMALL void Root::init_()
     tag = snakehead::stored<snakehead::str>(this, "");
     // L75: self.tag = self.kind()
     snakehead::str kind_1 = kind();
-    SNK_CHECK(75);
     tag = snakehead::stored<snakehead::str>(this, kind_1);
 }
 
 // L77: def kind(self) -> str:
 snakehead::str Root::kind()
 {
-    static constexpr snakehead::Function fn_{"kind", "init_dispatch_more.py", 77};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "root";
 }
 
@@ -262,9 +229,6 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
 // L82: def kind(self) -> str:
 SNK_SMALL snakehead::str Mid::kind()
 {
-    static constexpr snakehead::Function fn_{"kind", "init_dispatch_more.py", 82};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "mid";
 }
 
@@ -313,19 +277,13 @@ SNK_SMALL void EqA::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     same = false;
-    // L95: self.same = self == self
-    bool eq_1 = snakehead::reflected(this, this,
-                                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(95);
-    same = eq_1;
+    same = snakehead::reflected(this, this,
+                                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
 }
 
 // L97: def __eq__(self, other: object) -> bool:
 bool EqA::eq_(EqA* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "init_dispatch_more.py", 97};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -343,9 +301,6 @@ const snakehead::Descriptor EqA::descriptor{"EqA", nullptr, &EqA::gc_type, "__ma
 // L102: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool EqB::eq_(EqA* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "init_dispatch_more.py", 102};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -370,7 +325,6 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int k)
     SNK_ENTER();
     // L14: self.step() * k
     snakehead::Int step_1 = self_->step();
-    SNK_CHECK(14);
     return step_1 * k;
 }
 

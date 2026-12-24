@@ -95,10 +95,13 @@ CASES: list[tuple[str | None, str | None, bool]] = [
 TIMES = [(re.compile(rb'"time":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z"'), b'"time":"T"'), (re.compile(rb"\d\d:\d\d:\d\d\.\d{3}"), b"T")]
 
 
+# (without PYTHONUNBUFFERED, which changes CPython's exit status where a stream is full)
+ENVIRON = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEAD_LOG", "NO_COLOR", "PYTHONUNBUFFERED")}
+
+
 def run(argv: list[str], case: tuple[str | None, str | None, bool], pythonpath: str) -> tuple[int, bytes]:
     spec, no_color, terminal = case
-    env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEAD_LOG", "NO_COLOR")}
-    env.update(PYTHONPATH=pythonpath, TERM="xterm")
+    env = {**ENVIRON, "PYTHONPATH": pythonpath, "TERM": "xterm"}
     if spec is not None:
         env["SNAKEHEAD_LOG"] = spec
     if no_color is not None:
@@ -130,13 +133,13 @@ def run(argv: list[str], case: tuple[str | None, str | None, bool], pythonpath: 
 
 def no_stderr(argv: list[str], how: str, pythonpath: str) -> tuple[int, bytes]:
     """The program with a full or a closed stderr: it goes on."""
-    r = subprocess.run(["sh", "-c", f'"$@" {how}', "sh", *argv], env={**os.environ, "PYTHONPATH": pythonpath}, stdout=subprocess.PIPE, timeout=60)
+    r = subprocess.run(["sh", "-c", f'"$@" {how}', "sh", *argv], env={**ENVIRON, "PYTHONPATH": pythonpath}, stdout=subprocess.PIPE, timeout=60)
     return r.returncode, r.stdout
 
 
 def interrupted(argv: list[str], library: Path) -> str:
     """What is wrong with the records that arrive, read slowly from a pipe while signals interrupt the writes."""
-    p = subprocess.Popen(argv, env={**os.environ, "LD_PRELOAD": str(library)}, stderr=subprocess.PIPE)
+    p = subprocess.Popen(argv, env={**ENVIRON, "LD_PRELOAD": str(library)}, stderr=subprocess.PIPE)
     assert p.stderr is not None
     parts: list[bytes] = []
     while part := os.read(p.stderr.fileno(), 65536):

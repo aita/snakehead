@@ -58,9 +58,6 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L27: def __init__(self, name: str) -> None:
 SNK_SMALL void Span::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -738,14 +735,7 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
             return snakehead::raised_out(this);
         }
         // L80: with Span("walk"):
-        span_1 = snakehead::init(snakehead::make<Span>(), "walk");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 80);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = span_1;
+        with_1 = snakehead::init(snakehead::make<Span>(), "walk");
         with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -873,7 +863,6 @@ void walker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->frame_2);
     snakehead::trace(t, this->frame_3);
-    snakehead::trace(t, this->span_1);
     snakehead::trace(t, this->counter_1);
     snakehead::trace(t, this->frame_4);
     snakehead::trace(t, this->sleep_1);

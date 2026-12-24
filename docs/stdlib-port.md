@@ -22,7 +22,7 @@ A module may have both, as `json` does: the typed part answers for the common ca
 
 | Module | Waits for |
 |---|---|
-| `argparse` | `re`; it also reads `os` and `gettext` |
+| `argparse` | two gaps of the compiler: `vars()` of dynamic code leaves out the attributes `setattr` made (an empty `Namespace`), and `vars()` with `re` does not build as C++. With the file's own class bodies, `super()` calls and imports rewritten it compiles and parses on the VM |
 
 ## Not ported, and why
 
@@ -37,7 +37,8 @@ Of the modules that need neither `re` nor files:
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 
-Of `posixpath` a program without files has only the functions that read the string (`stdlib/nofiles/`).
+Of `posixpath` a program without files has only the functions that read the string, and of `gzip`, `bz2`,
+`lzma` and `compression.zstd` what is of bytes alone (`stdlib/nofiles/`).
 
 Not ported at all are the modules that CPython writes over a C library: `zlib`, `sqlite3`,
 `hashlib`, `bz2`, `lzma`, `compression.zstd`, and later others, use that library ([native-libs.md](design/native-libs.md)).

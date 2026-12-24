@@ -45,48 +45,47 @@ f 24 36 12 __init__
 46 16 return Node(100)
 f 40 51 15 __enter__
 54 18 def __exit__(self, a: object, b: object, c: object) -> None:
-f 55 60 18 __exit__
-76 22 def churn(n: int) -> int:
-81 23 total = 0
-85 24 for i in range(n):
-110 25 xs = [str(i), str(i + 1), str(i + 2)]
-122 26 total += len(xs[1])
-129 24 for i in range(n):
-133 25 xs = [str(i), str(i + 1), str(i + 2)]
-136 26 total += len(xs[1])
-141 27 return total
-f 77 142 22 churn
-145 30 def seen() -> str:
-152 31 return node.text + " " + str(number) + " " + word
-f 146 161 30 seen
-164 4 import threading
-178 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
-181 10 next: "Node | None" = None
-183 34 number = 0
-184 35 word = ""
-187 36 node = Node(0)
-199 37 for node in [Node(1), Node(2), Node(3)]:
-221 38 churn(400)
-223 39 print(node.text)
-232 40 for number in range(1 << 70, (1 << 70) + 2):
-252 41 churn(400)
-254 42 print(number)
-258 43 for number, node in enumerate([Node(4), Node(5)]):
-287 44 churn(400)
-290 45 print(seen())
-299 46 node, word = Node(6), "w" + str(number)
-318 47 churn(400)
-321 48 print(seen())
-329 49 with Node(7) as node:
-339 50 churn(400)
-341 51 print(node.text)
-l 333 344
-346 49 with Node(7) as node:
-348 52 node.next = Node(8)
-355 53 churn(400)
-358 54 print(node.next.text, KINDS, threading.get_ident() > 0)
-384 55 for word in ["x" + str(k) for k in range(3)]:
-399 56 churn(400)
-402 57 print(seen())
-f 165 407 1 <module>
-410 4 import threading
+73 22 def churn(n: int) -> int:
+78 23 total = 0
+82 24 for i in range(n):
+107 25 xs = [str(i), str(i + 1), str(i + 2)]
+119 26 total += len(xs[1])
+126 24 for i in range(n):
+130 25 xs = [str(i), str(i + 1), str(i + 2)]
+133 26 total += len(xs[1])
+138 27 return total
+f 74 139 22 churn
+142 30 def seen() -> str:
+149 31 return node.text + " " + str(number) + " " + word
+f 143 158 30 seen
+161 4 import threading
+175 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
+178 10 next: "Node | None" = None
+180 34 number = 0
+181 35 word = ""
+184 36 node = Node(0)
+196 37 for node in [Node(1), Node(2), Node(3)]:
+218 38 churn(400)
+220 39 print(node.text)
+229 40 for number in range(1 << 70, (1 << 70) + 2):
+249 41 churn(400)
+251 42 print(number)
+255 43 for number, node in enumerate([Node(4), Node(5)]):
+284 44 churn(400)
+287 45 print(seen())
+296 46 node, word = Node(6), "w" + str(number)
+315 47 churn(400)
+318 48 print(seen())
+326 49 with Node(7) as node:
+336 50 churn(400)
+338 51 print(node.text)
+l 330 341
+343 49 with Node(7) as node:
+345 52 node.next = Node(8)
+352 53 churn(400)
+355 54 print(node.next.text, KINDS, threading.get_ident() > 0)
+381 55 for word in ["x" + str(k) for k in range(3)]:
+396 56 churn(400)
+399 57 print(seen())
+f 162 404 1 <module>
+407 4 import threading

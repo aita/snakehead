@@ -10,28 +10,27 @@ file fault_class_method.impl.cpp fault_class_method.py
 26 8 self.n = n
 f 21 29 6 __init__
 32 11 def n(self) -> int:
-37 12 return self._n
-f 33 38 11 n
-41 15 def n(self, value: int) -> None:
-49 16 if value > 9:
-51 17 raise ValueError(self.text(value))
-57 18 self._n = value
-f 42 58 15 n
-61 21 def text(value: int) -> str:
-68 22 return "level " + str(value)
-f 62 73 21 text
-76 25 def parse(cls, s: str) -> "Level":
-83 26 return cls(int(s))
-f 77 90 25 parse
-93 25 def parse(cls, s: str) -> "Level":
-122 29 class Deep(Level):
-152 33 def main() -> None:
-159 34 print(Deep.parse("4").n)
-169 35 try:
-172 36 Level.parse("x")
-l 170 175
-178 38 print(e)
-l 176 181
-182 35 try:
-184 39 print(Deep.parse("12").n)
-f 153 194 33 main
+34 12 return self._n
+38 15 def n(self, value: int) -> None:
+46 16 if value > 9:
+48 17 raise ValueError(self.text(value))
+54 18 self._n = value
+f 39 55 15 n
+58 21 def text(value: int) -> str:
+65 22 return "level " + str(value)
+f 59 70 21 text
+73 25 def parse(cls, s: str) -> "Level":
+80 26 return cls(int(s))
+f 74 87 25 parse
+90 25 def parse(cls, s: str) -> "Level":
+119 29 class Deep(Level):
+149 33 def main() -> None:
+156 34 print(Deep.parse("4").n)
+164 35 try:
+167 36 Level.parse("x")
+l 165 170
+173 38 print(e)
+l 171 176
+177 35 try:
+179 39 print(Deep.parse("12").n)
+f 150 187 33 main

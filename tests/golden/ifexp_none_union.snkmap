@@ -2,15 +2,15 @@ snakehead-sourcemap 1
 file ifexp_none_union.cppm ifexp_none_union.py
 file ifexp_none_union.impl.cpp ifexp_none_union.py
 23 11 def f(flag: bool) -> str:
-28 12 z = "q" if flag else None
-30 13 if z is None:
-31 14 return "none"
-36 15 return z * 2
-f 24 43 11 f
-46 5 c = len(sys.argv) > 5
-52 6 x = "b" if c else None
-55 7 y = None if c else 3
-59 8 print(x, y)
-64 18 print(f(True), f(False))
-f 47 74 1 <module>
-77 5 c = len(sys.argv) > 5
+27 12 z = "q" if flag else None
+29 13 if z is None:
+30 14 return "none"
+35 15 return z * 2
+f 24 39 11 f
+42 5 c = len(sys.argv) > 5
+48 6 x = "b" if c else None
+51 7 y = None if c else 3
+55 8 print(x, y)
+60 18 print(f(True), f(False))
+f 43 70 1 <module>
+73 5 c = len(sys.argv) > 5

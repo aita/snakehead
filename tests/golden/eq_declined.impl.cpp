@@ -22,18 +22,12 @@ namespace snk::eq_declined {
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def __eq__(self, other: object) -> bool:
 bool Animal::eq_(Animal* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_declined.py", 11};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return name == other->name;
 }
 
@@ -65,7 +59,6 @@ SNK_SMALL void Dog::init_(snakehead::str name, snakehead::str breed)
     SNK_FRAME(void);
     SNK_ENTER();
     Animal::init_(name);
-    SNK_CHECK(22);
     this->breed = snakehead::stored<snakehead::str>(this, breed);
 }
 
@@ -120,9 +113,6 @@ const snakehead::Descriptor Cat::descriptor{"Cat", &Animal::descriptor, &Cat::gc
 // L39: def __init__(self, n: int | None) -> None:
 SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 
@@ -162,18 +152,12 @@ const snakehead::Descriptor Draft::descriptor{"Draft", nullptr, &Draft::gc_type,
 // L50: def __init__(self, n: int) -> None:
 SNK_SMALL void Odd::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 50};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L53: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Odd::eq_(Odd* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_declined.py", 53};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -243,9 +227,6 @@ SNK_SMALL bool Kennel::eq_(Animal* other)
 // L72: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int Kennel::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "eq_declined.py", 72};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -269,14 +250,13 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Pen>, snakehead::stack<Pen>, snakehead::stack<Pen>,
-              snakehead::stack<Pen>, snakehead::stack<Odd>, Animal*, Dog*, Dog*, Cat*,
+              snakehead::stack<Pen>, snakehead::stack<Odd>, Animal*, Dog*, Dog*,
               snakehead::shadow::ErasedWide, Kennel*, snakehead::list<Animal*>, Animal*,
               snakehead::list<bool>, Animal*, snakehead::list<bool>, Animal*,
               snakehead::list<Animal*>, snakehead::Int, snakehead::Int, snakehead::dict<Animal*,
               snakehead::Int>, std::variant<snakehead::Int, std::monostate>,
-              snakehead::set<Animal*>, snakehead::Int, Draft*, Draft*, Draft*,
-              snakehead::shadow::ErasedWide, Draft*, snakehead::Int, Odd*, Odd*,
-              snakehead::shadow::ErasedWide, Odd*);
+              snakehead::set<Animal*>, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::stack<Pen> pen_obj;
     snakehead::shadow::root<0>(snk_roots_, pen_obj);
     snakehead::stack<Pen> pen_obj_1;
@@ -290,63 +270,60 @@ void main()
     // L77: rex, dog, pug, cat = Animal("rex"), Dog("rex", "lab"), Dog("rex", "pug"), Cat("rex")
     Animal* animal_1 = snakehead::init(snakehead::make<Animal>(), "rex");
     snakehead::shadow::root<5>(snk_roots_, animal_1);
-    SNK_CHECK(77);
     Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex", "lab");
     snakehead::shadow::root<6>(snk_roots_, dog_1);
     SNK_CHECK(77);
     Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "rex", "pug");
     snakehead::shadow::root<7>(snk_roots_, dog_2);
     SNK_CHECK(77);
-    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "rex");
-    snakehead::shadow::root<8>(snk_roots_, cat_1);
-    SNK_CHECK(77);
-    auto snk_held_1 = std::tuple<Animal*, Dog*, Dog*, Cat*>{animal_1, dog_1, dog_2, cat_1};
-    snakehead::shadow::root<9>(snk_roots_, snk_held_1);
+    auto snk_held_1 = std::tuple<Animal*, Dog*, Dog*, Cat*>{animal_1, dog_1, dog_2,
+                                                            snakehead::init(snakehead::make<Cat>(), "rex")};
+    snakehead::shadow::root<8>(snk_roots_, snk_held_1);
     auto& [rex, dog, pug, cat] = snk_held_1;
     // L78: all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
     Kennel* kennel_1 = snakehead::init(snakehead::make<Kennel>(), "rex", "lab");
-    snakehead::shadow::root<10>(snk_roots_, kennel_1);
+    snakehead::shadow::root<9>(snk_roots_, kennel_1);
     SNK_CHECK(78);
     snakehead::list<Animal*> all_{rex, dog, pug, cat, kennel_1};
-    snakehead::shadow::root<11>(snk_roots_, all_);
+    snakehead::shadow::root<10>(snk_roots_, all_);
     for (Animal* a : all_) {
-        snakehead::shadow::root<12>(snk_roots_, a);
+        snakehead::shadow::root<11>(snk_roots_, a);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(79);
         // L80: print([a == b for b in all_], [a != b for b in all_])
         snakehead::list<bool> snk_h_comp_80_14;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_80_14);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_comp_80_14);
         for (Animal* snk_h_v_b_80_14 : all_) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_b_80_14);
+            snakehead::shadow::root<13>(snk_roots_, snk_h_v_b_80_14);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(80);
             // L80: [a == b for b in all_], [a != b for b in all_])
             bool eq_1 = snakehead::asked<false>(a, snk_h_v_b_80_14,
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            snakehead::shadow::root<12>(snk_roots_, a);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_b_80_14);
+            snakehead::shadow::root<11>(snk_roots_, a);
+            snakehead::shadow::root<13>(snk_roots_, snk_h_v_b_80_14);
             SNK_CHECK(80);
             snk_h_comp_80_14.append(eq_1);
         }
         snakehead::list<bool> snk_h_comp_80_38;
-        snakehead::shadow::root<15>(snk_roots_, snk_h_comp_80_38);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_comp_80_38);
         for (Animal* snk_h_v_b_80_38 : all_) {
-            snakehead::shadow::root<16>(snk_roots_, snk_h_v_b_80_38);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_v_b_80_38);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(80);
             // L80: [a != b for b in all_])
             bool ne_1 = snakehead::asked<true>(a, snk_h_v_b_80_38,
                                                [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-            snakehead::shadow::root<12>(snk_roots_, a);
-            snakehead::shadow::root<16>(snk_roots_, snk_h_v_b_80_38);
+            snakehead::shadow::root<11>(snk_roots_, a);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_v_b_80_38);
             SNK_CHECK(80);
             snk_h_comp_80_38.append(ne_1);
         }
         snakehead::print(snk_h_comp_80_14, snk_h_comp_80_38);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_80_14);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_comp_80_38);
-        snakehead::shadow::unroot<13>(snk_roots_);
-        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_comp_80_14);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_comp_80_38);
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
     }
     // L81: print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
     bool eq_2 = snakehead::asked<false>(rex, static_cast<Animal*>(dog),
@@ -372,20 +349,20 @@ void main()
     snakehead::print(eq_2, eq_3, ne_2, eq_4, ne_3);
     snakehead::shadow::safe_point();
     snakehead::list<Animal*> dogs{dog};
-    snakehead::shadow::root<17>(snk_roots_, dogs);
+    snakehead::shadow::root<16>(snk_roots_, dogs);
     // L83: print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
     bool tmp_1 = snakehead::py_contains(dogs, rex);
-    snakehead::shadow::root<17>(snk_roots_, dogs);
+    snakehead::shadow::root<16>(snk_roots_, dogs);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::py_index(all_, dog);
-    snakehead::shadow::root<18>(snk_roots_, tmp_2);
-    snakehead::shadow::root<11>(snk_roots_, all_);
+    snakehead::shadow::root<17>(snk_roots_, tmp_2);
+    snakehead::shadow::root<10>(snk_roots_, all_);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::py_count(all_, pug);
-    snakehead::shadow::root<19>(snk_roots_, tmp_3);
-    snakehead::shadow::root<11>(snk_roots_, all_);
+    snakehead::shadow::root<18>(snk_roots_, tmp_3);
+    snakehead::shadow::root<10>(snk_roots_, all_);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     bool value_1 = snakehead::py_eq(snakehead::list<Animal*>{rex, dog},
@@ -396,8 +373,8 @@ void main()
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2, tmp_3, value_1, value_2);
-    snakehead::shadow::root<18>(snk_roots_, tmp_2);
-    snakehead::shadow::root<19>(snk_roots_, tmp_3);
+    snakehead::shadow::root<17>(snk_roots_, tmp_2);
+    snakehead::shadow::root<18>(snk_roots_, tmp_3);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
@@ -417,7 +394,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::dict<Animal*, snakehead::Int> owners = snakehead::dict<Animal*, snakehead::Int>{{dog,
                                                                                                 1}};
-    snakehead::shadow::root<20>(snk_roots_, owners);
+    snakehead::shadow::root<19>(snk_roots_, owners);
     SNK_CHECK(85);
     // L86: print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
     bool tmp_4 = owners.contains(rex);
@@ -427,34 +404,23 @@ void main()
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> tmp_6 = owners.get_or_none(cat);
-    snakehead::shadow::root<21>(snk_roots_, tmp_6);
+    snakehead::shadow::root<20>(snk_roots_, tmp_6);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::set<Animal*> tmp_7 = snakehead::set<Animal*>{rex, dog, pug};
-    snakehead::shadow::root<22>(snk_roots_, tmp_7);
+    snakehead::shadow::root<21>(snk_roots_, tmp_7);
     SNK_CHECK(86);
     snakehead::Int tmp_8 = snakehead::len(tmp_7);
-    snakehead::shadow::root<23>(snk_roots_, tmp_8);
+    snakehead::shadow::root<22>(snk_roots_, tmp_8);
     SNK_CHECK(86);
     snakehead::print(tmp_4, tmp_5, ::snk::eq_declined::union_text_(tmp_6), tmp_8);
-    snakehead::shadow::root<23>(snk_roots_, tmp_8);
+    snakehead::shadow::root<22>(snk_roots_, tmp_8);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
-    // L87: none, other, one = Draft(None), Draft(None), Draft(1)
-    Draft* draft_1 = snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<24>(snk_roots_, draft_1);
-    SNK_CHECK(87);
-    Draft* draft_2 = snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<25>(snk_roots_, draft_2);
-    SNK_CHECK(87);
-    Draft* draft_3 = snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<26>(snk_roots_, draft_3);
-    SNK_CHECK(87);
-    auto snk_held_2 = std::tuple<Draft*, Draft*, Draft*>{draft_1, draft_2, draft_3};
-    snakehead::shadow::root<27>(snk_roots_, snk_held_2);
+    auto snk_held_2 = std::tuple<Draft*, Draft*, Draft*>{snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                                                         snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                                                         snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1})};
+    snakehead::shadow::root<23>(snk_roots_, snk_held_2);
     auto& [none, other, one] = snk_held_2;
     // L88: print(none == none, none == other, none != none, none != other)
     bool eq_7 = snakehead::asked<false>(none, none,
@@ -484,13 +450,9 @@ void main()
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
-    Draft* draft_4 = snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int,
-                                     std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<28>(snk_roots_, draft_4);
-    SNK_CHECK(89);
-    bool eq_11 = snakehead::asked<false>(one, draft_4,
+    bool eq_11 = snakehead::asked<false>(one,
+                                         snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    snakehead::shadow::root<28>(snk_roots_, draft_4);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     bool ne_6 = snakehead::asked<true>(one, none,
@@ -507,22 +469,16 @@ void main()
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_11 = snakehead::py_index(snakehead::list<Draft*>{none}, none);
-    snakehead::shadow::root<29>(snk_roots_, tmp_11);
+    snakehead::shadow::root<24>(snk_roots_, tmp_11);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_9, tmp_10, tmp_11);
-    snakehead::shadow::root<29>(snk_roots_, tmp_11);
+    snakehead::shadow::root<24>(snk_roots_, tmp_11);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
-    // L91: o, z = Odd(1), Odd(0)
-    Odd* odd_1 = snakehead::init(snakehead::make<Odd>(), 1);
-    snakehead::shadow::root<30>(snk_roots_, odd_1);
-    SNK_CHECK(91);
-    Odd* odd_2 = snakehead::init(snakehead::make<Odd>(), 0);
-    snakehead::shadow::root<31>(snk_roots_, odd_2);
-    SNK_CHECK(91);
-    auto snk_held_3 = std::pair<Odd*, Odd*>{odd_1, odd_2};
-    snakehead::shadow::root<32>(snk_roots_, snk_held_3);
+    auto snk_held_3 = std::pair<Odd*, Odd*>{snakehead::init(snakehead::make<Odd>(), 1),
+                                            snakehead::init(snakehead::make<Odd>(), 0)};
+    snakehead::shadow::root<25>(snk_roots_, snk_held_3);
     auto& [o, z] = snk_held_3;
     // L92: print(o != z, z != o, z != z, z != Odd(0), o != o)
     bool ne_7 = snakehead::asked<true>(o, z,
@@ -537,34 +493,21 @@ void main()
                                        [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
-    Odd* odd_3 = snakehead::init(odd_obj.make(), 0);
-    snakehead::shadow::root<33>(snk_roots_, odd_3);
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
-    bool ne_10 = snakehead::asked<true>(z, odd_3,
+    bool ne_10 = snakehead::asked<true>(z, snakehead::init(odd_obj.make(), 0),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
-    snakehead::shadow::root<33>(snk_roots_, odd_3);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     bool ne_11 = snakehead::asked<true>(o, o,
                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::print(ne_7, ne_8, ne_9, ne_10, ne_11);

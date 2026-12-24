@@ -51,9 +51,6 @@ const snakehead::Descriptor DiskError::descriptor{"DiskError", &AppError::descri
 // L20: def __init__(self, name: str) -> None:
 SNK_SMALL void Resource::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     closed = false;
 }
@@ -86,9 +83,6 @@ const snakehead::Descriptor Resource::descriptor{"Resource", nullptr, &Resource:
 // L32: def __init__(self, kind: type[BaseException], other: type[BaseException]) -> None:
 SNK_SMALL void Only::init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other)
 {
-    static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->kind = kind;
     this->other = other;
 }
@@ -96,9 +90,6 @@ SNK_SMALL void Only::init_(const snakehead::Descriptor* kind, const snakehead::D
 // L36: def __enter__(self) -> "Only":
 SNK_SMALL Only* Only::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "contextlib_suppress.py", 36};
-    SNK_FRAME(Only*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -293,9 +284,10 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::contextlib_suppress::lookups*, Resource*, snakehead::shadow::ErasedWide,
-              Resource*, Resource*, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              Resource*, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::shadow::ErasedWide, Only*, Only*, Only*,
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide);
     snakehead::stack<::snk::contextlib::suppress> suppress_obj;
     snakehead::shadow::root<0>(snk_roots_, suppress_obj);
@@ -530,7 +522,6 @@ void main()
     snakehead::shadow::safe_point();
     Resource* r = snakehead::init(snakehead::make<Resource>(), "a");
     snakehead::shadow::root<30>(snk_roots_, r);
-    SNK_CHECK(88);
     {
         auto&& snk_held_11 = snakehead::init(closing_obj.make(), r);
         snakehead::shadow::root<31>(snk_roots_, snk_held_11);
@@ -549,14 +540,10 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L93: with closing(Resource("b")):
-            //          raise KeyError("b")
-            Resource* resource_1 = snakehead::init(snakehead::make<Resource>(), "b");
-            snakehead::shadow::root<33>(snk_roots_, resource_1);
-            SNK_CHECK(93);
             {
-                auto&& snk_held_12 = snakehead::init(closing_obj_1.make(), resource_1);
-                snakehead::shadow::root<34>(snk_roots_, snk_held_12);
+                auto&& snk_held_12 = snakehead::init(closing_obj_1.make(),
+                                                     snakehead::init(snakehead::make<Resource>(), "b"));
+                snakehead::shadow::root<33>(snk_roots_, snk_held_12);
                 snakehead::shadow::safe_point();
                 snakehead::with_(snk_fn_, 93, snk_held_12, [&](Resource*) {
                     SNK_FRAME(void);
@@ -576,7 +563,7 @@ void main()
     SNK_PASS
     {
         auto&& snk_held_13 = _nullcontext_obj.make();
-        snakehead::shadow::root<35>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<34>(snk_roots_, snk_held_13);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_held_13, [&](void) {
             snakehead::print("nothing");
@@ -587,11 +574,11 @@ void main()
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_14 = snakehead::init(nullcontext_obj.make(), 7);
-        snakehead::shadow::root<36>(snk_roots_, snk_held_14);
+        snakehead::shadow::root<35>(snk_roots_, snk_held_14);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 99, snk_held_14, [&](snakehead::Int seven) {
             SNK_FRAME(void);
-            snakehead::shadow::root<37>(snk_roots_, seven);
+            snakehead::shadow::root<36>(snk_roots_, seven);
             snakehead::print(seven + 1);
             SNK_CHECK(100);
             snakehead::shadow::safe_point();
@@ -600,15 +587,15 @@ void main()
     SNK_PASS
     {
         auto&& snk_held_15 = snakehead::init(nullcontext_obj_1.make(), "s");
-        snakehead::shadow::root<38>(snk_roots_, snk_held_15);
+        snakehead::shadow::root<37>(snk_roots_, snk_held_15);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 101, snk_held_15, [&](snakehead::str s) {
             SNK_FRAME(void);
-            snakehead::shadow::root<39>(snk_roots_, s);
+            snakehead::shadow::root<38>(snk_roots_, s);
             {
                 auto&& snk_held_16 = snakehead::init(suppress_obj_10.make(),
                                                      snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::KeyError::descriptor});
-                snakehead::shadow::root<40>(snk_roots_, snk_held_16);
+                snakehead::shadow::root<39>(snk_roots_, snk_held_16);
                 snakehead::shadow::safe_point();
                 snakehead::with_(snk_fn_, 101, snk_held_16, [&](void) {
                     SNK_FRAME(void);
@@ -624,47 +611,46 @@ void main()
         });
     }
     SNK_PASS
-    // L104: with Only(AppError, ValueError):
-    //           raise DiskError("d")
-    Only* only_1 = snakehead::init(snakehead::make<Only>(), &AppError::descriptor,
-                                   &snakehead::ValueError::descriptor);
-    snakehead::shadow::root<41>(snk_roots_, only_1);
-    SNK_CHECK(104);
-    snakehead::with_(snk_fn_, 104, only_1, [&](Only*) {
-        SNK_FRAME(void);
-        // L105: raise DiskError("d")
-        SNK_RAISE(snakehead::exception_with<DiskError>(snakehead::box(snakehead::str("d"))), 105);
-    });
+    {
+        auto&& snk_held_17 = snakehead::init(snakehead::make<Only>(), &AppError::descriptor,
+                                             &snakehead::ValueError::descriptor);
+        snakehead::shadow::root<40>(snk_roots_, snk_held_17);
+        snakehead::with_(snk_fn_, 104, snk_held_17, [&](Only*) {
+            SNK_FRAME(void);
+            // L105: raise DiskError("d")
+            SNK_RAISE(snakehead::exception_with<DiskError>(snakehead::box(snakehead::str("d"))),
+                      105);
+        });
+    }
     SNK_PASS
-    // L106: with Only(ValueError, TypeError):
-    //           raise KeyError("k")
-    Only* only_2 = snakehead::init(snakehead::make<Only>(), &snakehead::ValueError::descriptor,
-                                   &snakehead::TypeError::descriptor);
-    snakehead::shadow::root<42>(snk_roots_, only_2);
-    SNK_CHECK(106);
-    snakehead::with_(snk_fn_, 106, only_2, [&](Only*) {
-        SNK_FRAME(void);
-        // L107: raise KeyError("k")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
-                  107);
-    });
+    {
+        auto&& snk_held_18 = snakehead::init(snakehead::make<Only>(),
+                                             &snakehead::ValueError::descriptor,
+                                             &snakehead::TypeError::descriptor);
+        snakehead::shadow::root<41>(snk_roots_, snk_held_18);
+        snakehead::with_(snk_fn_, 106, snk_held_18, [&](Only*) {
+            SNK_FRAME(void);
+            // L107: raise KeyError("k")
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
+                      107);
+        });
+    }
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L109: with Only(ValueError, TypeError):
-            //           raise AppError("a")
-            Only* only_3 = snakehead::init(snakehead::make<Only>(),
-                                           &snakehead::ValueError::descriptor,
-                                           &snakehead::TypeError::descriptor);
-            snakehead::shadow::root<43>(snk_roots_, only_3);
-            SNK_CHECK(109);
-            snakehead::with_(snk_fn_, 109, only_3, [&](Only*) {
-                SNK_FRAME(void);
-                // L110: raise AppError("a")
-                SNK_RAISE(snakehead::exception_with<AppError>(snakehead::box(snakehead::str("a"))),
-                          110);
-            });
+            {
+                auto&& snk_held_19 = snakehead::init(snakehead::make<Only>(),
+                                                     &snakehead::ValueError::descriptor,
+                                                     &snakehead::TypeError::descriptor);
+                snakehead::shadow::root<42>(snk_roots_, snk_held_19);
+                snakehead::with_(snk_fn_, 109, snk_held_19, [&](Only*) {
+                    SNK_FRAME(void);
+                    // L110: raise AppError("a")
+                    SNK_RAISE(snakehead::exception_with<AppError>(snakehead::box(snakehead::str("a"))),
+                              110);
+                });
+            }
             SNK_PASS
         },
         snakehead::except<AppError>([&](AppError* e) {
@@ -675,11 +661,11 @@ void main()
         }));
     SNK_PASS
     {
-        auto&& snk_held_17 = snakehead::init(suppress_obj_11.make(),
+        auto&& snk_held_20 = snakehead::init(suppress_obj_11.make(),
                                              snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::KeyError::descriptor});
-        snakehead::shadow::root<44>(snk_roots_, snk_held_17);
+        snakehead::shadow::root<43>(snk_roots_, snk_held_20);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 113, snk_held_17, [&](void) {
+        snakehead::with_(snk_fn_, 113, snk_held_20, [&](void) {
             SNK_FRAME(void);
             // L114: raise IndexError("uncaught")
             SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("uncaught"))),

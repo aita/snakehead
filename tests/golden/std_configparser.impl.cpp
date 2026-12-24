@@ -25,9 +25,6 @@ namespace snk::std_configparser {
 // L108: def optionxform(self, optionstr: str) -> str:
 SNK_SMALL snakehead::str KeepCase::optionxform(snakehead::str optionstr)
 {
-    static constexpr snakehead::Function fn_{"optionxform", "std_configparser.py", 108};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return optionstr;
 }
 

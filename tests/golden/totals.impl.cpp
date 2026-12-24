@@ -20,9 +20,6 @@ namespace snk::totals {
 // L6: def __init__(self, name: str) -> None:
 SNK_SMALL void Tally::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "totals.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     added = 0;
 }

@@ -20,18 +20,12 @@ namespace snk::threads_given_dict {
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_dict.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_dict::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_dict.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_dict::SEEN).append("other");
 }
 
@@ -60,9 +54,10 @@ void snk_h_top()
     // L20: t = Thread(target=CALLBACKS["a"])
     snakehead::fn<void()> item_1{};
     SNK_REQUIRE(snakehead::load_global(::snk::threads_given_dict::CALLBACKS).item("a", item_1), 20);
-    snakehead::shadow::root<0>(snk_roots_, item_1);
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(item_1, false);
+    snakehead::shadow::root<0>(snk_roots_, _call0_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call0<bool>(item_1, false),
+                                                                _call0_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "");

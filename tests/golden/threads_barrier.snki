@@ -1,0 +1,21 @@
+snakehead-interface 1
+module threads_barrier (threads_barrier.py)
+imports threading
+def note(text: str) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes text
+def drain() -> list[str]: may raise RecursionError; may allocate
+def action() -> None: may raise IndexError; may allocate
+def run(barrier: Barrier, indexes: list[int]) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError; may allocate; escapes barrier
+def check_rounds() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException; may allocate
+def waits(barrier: Barrier, timeout: float | None) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, BaseException, RecursionError, IndexError; may allocate; escapes barrier
+def until_waiting(barrier: Barrier, n: int) -> None: may raise KeyboardInterrupt, RecursionError; noalloc
+def start(barrier: Barrier, n: int, timeout: float | None) -> list[Thread]: may raise KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, ValueError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException; may allocate; escapes barrier, timeout
+def check_abort() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
+def check_reset() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
+def check_timeout() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, BaseException, RecursionError, IndexError, UnicodeEncodeError; may allocate
+def fails() -> None: may raise KeyError, RecursionError; noalloc
+def meets(barrier: Barrier) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, BaseException, RecursionError, IndexError; may allocate; escapes barrier
+def check_action_error() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, UnicodeEncodeError, threading.BrokenBarrierError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, UnicodeEncodeError, threading.BrokenBarrierError; may allocate
+cpp-interface 61d4bfae5731db290774466f51e93c61

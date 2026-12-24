@@ -39,7 +39,6 @@ template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generics.py", 16};
     SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     // L17: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 17);
@@ -51,7 +50,6 @@ template <class T> T last(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"last", "generics.py", 20};
     SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     // L21: return xs[len(xs) - 1]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(snakehead::len(xs).value() - 1, item_1), 21);
@@ -98,13 +96,11 @@ template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<
         snakehead::shadow::root<3>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(33);
-        // L34: if test(x):
-        //          out.append(x)
-        bool result_1 = test(x);
-        snakehead::shadow::root<3>(snk_roots_, x);
-        SNK_CHECK(34);
-        if (result_1) {
+        if (test(x)) {
+            snakehead::shadow::root<3>(snk_roots_, x);
             out_.append(x);
+        } else {
+            snakehead::shadow::root<3>(snk_roots_, x);
         }
     }
     return out_;

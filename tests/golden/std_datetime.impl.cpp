@@ -58,18 +58,12 @@ SNK_SMALL void Fixed::init_(snakehead::Int minutes, snakehead::str name)
 // L12: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
 SNK_SMALL ::snk::datetime::timedelta* Fixed::utcoffset(::snk::datetime::datetime* dt)
 {
-    static constexpr snakehead::Function fn_{"utcoffset", "std_datetime.py", 12};
-    SNK_FRAME(::snk::datetime::timedelta*);
-    SNK_ENTER_LEAF();
     return _offset;
 }
 
 // L15: def tzname(self, dt: datetime | None, /) -> str | None:
 SNK_SMALL std::variant<snakehead::str, std::monostate> Fixed::tzname(::snk::datetime::datetime* dt)
 {
-    static constexpr snakehead::Function fn_{"tzname", "std_datetime.py", 15};
-    SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER_LEAF();
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _label};
 }
 

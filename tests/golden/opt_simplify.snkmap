@@ -5,25 +5,24 @@ file opt_simplify.cppm opt_simplify.py
 45 61 def one() -> Iterator[int]:
 75 71 def twice(x: int) -> int:
 86 77 def scaled[T: (int, float)](x: T, n: int) -> T:
-91 80 return x * 2 + n
-f 87 92 77 scaled
-94 77 def scaled[T: (int, float)](x: T, n: int) -> T:
-100 80 return x * 2 + n
-f 95 103 77 scaled
-106 84 def filled[T: (int, float)](x: T, n: int) -> T:
-111 85 y = x
-117 86 for i in range(n):
-142 87 while not False:
-145 88 y = y + x
-146 89 if i >= 0:
-147 90 break
-155 86 for i in range(n):
-159 87 while not False:
-162 88 y = y + x
-163 89 if i >= 0:
-164 90 break
-170 91 return y
-f 107 171 84 filled
+88 80 return x * 2 + n
+91 77 def scaled[T: (int, float)](x: T, n: int) -> T:
+96 80 return x * 2 + n
+f 92 99 77 scaled
+102 84 def filled[T: (int, float)](x: T, n: int) -> T:
+107 85 y = x
+113 86 for i in range(n):
+138 87 while not False:
+141 88 y = y + x
+142 89 if i >= 0:
+143 90 break
+151 86 for i in range(n):
+155 87 while not False:
+158 88 y = y + x
+159 89 if i >= 0:
+160 90 break
+166 91 return y
+f 103 167 84 filled
 file opt_simplify.impl.cpp opt_simplify.py
 0 114 main()
 34 57 return
@@ -72,32 +71,30 @@ l 285 290
 295 53 return total
 f 247 296 34 jumps
 298 71 def twice(x: int) -> int:
-303 72 return 2 * x
-f 299 304 71 twice
-309 70 def nested() -> Callable[[int], int]:
-314 71 def twice(x: int) -> int:
-315 74 return twice
-f 310 316 70 nested
-319 94 def instances() -> None:
-325 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
-344 96 for n in (4, 10**400):
-352 97 try:
-356 98 print(scaled(0.5, n))
-l 353 359
-362 100 print("OverflowError", e)
-l 360 364
-365 97 try:
-f 320 368 94 instances
-371 103 def main() -> None:
-381 104 instances()
-385 105 print(conditions(1), "/", conditions(3))
-396 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
-410 107 print(list(nothing()), list(one()), nested()(4))
-456 108 if DEBUG:
-457 109 print("debug")
-461 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 372 482 103 main
-485 5 DEBUG = False
-f 486 491 1 <module>
-508 103 def main() -> None:
-513 114 main()
+300 72 return 2 * x
+306 70 def nested() -> Callable[[int], int]:
+311 71 def twice(x: int) -> int:
+312 74 return twice
+f 307 313 70 nested
+316 94 def instances() -> None:
+322 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
+341 96 for n in (4, 10**400):
+349 97 try:
+353 98 print(scaled(0.5, n))
+l 350 356
+359 100 print("OverflowError", e)
+l 357 361
+362 97 try:
+f 317 365 94 instances
+368 103 def main() -> None:
+378 104 instances()
+382 105 print(conditions(1), "/", conditions(3))
+393 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+407 107 print(list(nothing()), list(one()), nested()(4))
+448 108 if DEBUG:
+449 109 print("debug")
+453 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 369 474 103 main
+477 5 DEBUG = False
+497 103 def main() -> None:
+501 114 main()

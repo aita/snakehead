@@ -23,7 +23,6 @@ SNK_SMALL void B::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::tcheck_shapes::Shape::init_(n);
-    SNK_CHECK(10);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

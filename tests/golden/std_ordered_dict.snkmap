@@ -195,17 +195,17 @@ l 1287 1289
 1538 738 return self.copy()
 1544 740 def __eq__(self, other: object) -> bool:
 1552 743 return self._d == other._d and list(self) == list(other)
-l 1562 1568
-l 1569 1572
-l 1584 1590
-l 1591 1594
-1606 745 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-1612 746 d = self.copy()
-1615 747 d.update(_mapping=value)
-1618 748 return d
-1622 750 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-1629 751 self.update(_mapping=value)
-1632 752 return self
+l 1563 1569
+l 1570 1573
+l 1586 1592
+l 1593 1596
+1608 745 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1614 746 d = self.copy()
+1617 747 d.update(_mapping=value)
+1620 748 return d
+1624 750 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1631 751 self.update(_mapping=value)
+1634 752 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file std_ordered_dict.cppm std_ordered_dict.py
 52 33 class LRU:
@@ -226,122 +226,122 @@ f 26 43 34 __init__
 f 47 82 38 get
 98 6 def show(o: OrderedDict[str, int]) -> None:
 104 7 print(o, len(o), list(o), list(reversed(o)))
-l 122 131
-l 132 136
-l 152 161
-l 162 166
-182 8 print(o.keys(), o.values(), o.items())
-f 99 199 6 show
-202 11 def attempt(how: int) -> None:
-210 12 o = OrderedDict([("a", 1), ("b", 2), ("c", 3)])
-219 13 try:
-238 14 for k in o:
-247 15 print(k, end=" ")
-250 16 if how == 0:
-251 17 o[k + "x"] = 1
-253 18 elif how == 1:
-254 19 o.move_to_end(k)
-256 20 elif how == 2:
-257 21 del o[k]
-259 22 elif how == 3:
-260 23 o[k] = 10
-262 24 elif how == 4:
-263 25 o.move_to_end("c")
-265 26 elif how == 5:
-266 27 o.clear()
-l 241 270
-l 271 275
-278 14 for k in o:
-280 28 print("done", o)
-l 220 285
-288 30 print("RuntimeError", e)
-l 286 291
-292 13 try:
-f 203 293 11 attempt
-296 49 def main() -> None:
-323 50 o = OrderedDict([("a", 1), ("b", 2), ("c", 3)])
-332 51 show(o)
-334 52 o.move_to_end("a")
-336 53 o.move_to_end("c", last=False)
-338 54 show(o)
-340 55 o["d"] = 4
-342 56 o["b"] = 20
-344 57 o["b"] += 1
-349 58 del o["c"]
-351 59 show(o)
-354 60 print(o.popitem(), o.popitem(last=False), o)
-363 61 show(o)
-365 62 o.update([("x", 1), ("a", 2)])
-370 63 o.update({"y": 5})
-373 64 show(o)
-376 65 print(o.pop("x"), o.pop("zz", -1), o.get("y"), o.get("zz"), o.get("zz", 3), o.setdefault("y", 9), o.setdefault("w", 9))
-410 66 show(o)
-412 67 c = o.copy()
-416 68 print(c == o, c != o, c is o)
-426 69 c.move_to_end("a")
-429 70 print(c == o, c == {"a": 2, "y": 5, "w": 9}, dict(c), dict(c) == dict(o))
-469 71 c.clear()
-470 72 show(c)
-478 73 for k, v in o.items():
-491 74 print(k, v)
-l 481 496
-l 497 501
-504 73 for k, v in o.items():
-507 75 for v in o.values():
-516 76 print(v, end=" ")
-l 510 521
-l 522 526
-528 75 for v in o.values():
-530 77 print("a" in o, "a" in o.keys(), 5 in o.values(), sorted(o.items()), bool(o), bool(c))
-l 544 553
-l 554 558
-571 78 print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
-615 79 for f in range(6):
-621 80 attempt(f)
-625 81 try:
-628 82 c.popitem()
-l 626 630
-633 84 print("KeyError", e)
-l 631 636
-637 81 try:
-638 85 try:
-641 86 c.move_to_end("no")
-l 639 643
-646 88 print("KeyError", e)
-l 644 649
-650 85 try:
-651 89 try:
-654 90 c.pop("no")
-l 652 657
-660 92 print("KeyError", e)
-l 658 663
-664 89 try:
-665 93 try:
-669 94 print(c["no"])
-l 666 674
-677 96 print("KeyError", e)
-l 675 680
-681 93 try:
-682 97 try:
-685 98 del c["no"]
-l 683 687
-690 100 print("KeyError", e)
-l 688 693
-695 97 try:
-696 101 it = iter(o.items())
-698 102 o["late"] = 0
-701 103 try:
-704 104 next(it)
-l 702 708
-711 106 print("RuntimeError", e2)
-l 709 714
-716 103 try:
-717 107 lru = LRU(3)
-721 108 for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
-740 109 lru.get(k2)
-745 110 print(lru.items)
-f 297 751 49 main
-754 3 from collections import OrderedDict
-759 113 main()
-f 755 762 1 <module>
-765 3 from collections import OrderedDict
+l 126 135
+l 136 140
+l 157 166
+l 167 171
+187 8 print(o.keys(), o.values(), o.items())
+f 99 204 6 show
+207 11 def attempt(how: int) -> None:
+215 12 o = OrderedDict([("a", 1), ("b", 2), ("c", 3)])
+224 13 try:
+243 14 for k in o:
+253 15 print(k, end=" ")
+256 16 if how == 0:
+257 17 o[k + "x"] = 1
+259 18 elif how == 1:
+260 19 o.move_to_end(k)
+262 20 elif how == 2:
+263 21 del o[k]
+265 22 elif how == 3:
+266 23 o[k] = 10
+268 24 elif how == 4:
+269 25 o.move_to_end("c")
+271 26 elif how == 5:
+272 27 o.clear()
+l 247 276
+l 277 281
+284 14 for k in o:
+286 28 print("done", o)
+l 225 291
+294 30 print("RuntimeError", e)
+l 292 297
+298 13 try:
+f 208 299 11 attempt
+302 49 def main() -> None:
+329 50 o = OrderedDict([("a", 1), ("b", 2), ("c", 3)])
+338 51 show(o)
+340 52 o.move_to_end("a")
+342 53 o.move_to_end("c", last=False)
+344 54 show(o)
+346 55 o["d"] = 4
+348 56 o["b"] = 20
+350 57 o["b"] += 1
+355 58 del o["c"]
+357 59 show(o)
+360 60 print(o.popitem(), o.popitem(last=False), o)
+369 61 show(o)
+371 62 o.update([("x", 1), ("a", 2)])
+376 63 o.update({"y": 5})
+379 64 show(o)
+382 65 print(o.pop("x"), o.pop("zz", -1), o.get("y"), o.get("zz"), o.get("zz", 3), o.setdefault("y", 9), o.setdefault("w", 9))
+416 66 show(o)
+418 67 c = o.copy()
+422 68 print(c == o, c != o, c is o)
+432 69 c.move_to_end("a")
+435 70 print(c == o, c == {"a": 2, "y": 5, "w": 9}, dict(c), dict(c) == dict(o))
+475 71 c.clear()
+476 72 show(c)
+484 73 for k, v in o.items():
+498 74 print(k, v)
+l 488 503
+l 504 508
+511 73 for k, v in o.items():
+514 75 for v in o.values():
+524 76 print(v, end=" ")
+l 518 529
+l 530 534
+536 75 for v in o.values():
+538 77 print("a" in o, "a" in o.keys(), 5 in o.values(), sorted(o.items()), bool(o), bool(c))
+l 553 562
+l 563 567
+580 78 print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
+624 79 for f in range(6):
+630 80 attempt(f)
+634 81 try:
+637 82 c.popitem()
+l 635 639
+642 84 print("KeyError", e)
+l 640 645
+646 81 try:
+647 85 try:
+650 86 c.move_to_end("no")
+l 648 652
+655 88 print("KeyError", e)
+l 653 658
+659 85 try:
+660 89 try:
+663 90 c.pop("no")
+l 661 666
+669 92 print("KeyError", e)
+l 667 672
+673 89 try:
+674 93 try:
+678 94 print(c["no"])
+l 675 683
+686 96 print("KeyError", e)
+l 684 689
+690 93 try:
+691 97 try:
+694 98 del c["no"]
+l 692 696
+699 100 print("KeyError", e)
+l 697 702
+704 97 try:
+705 101 it = iter(o.items())
+707 102 o["late"] = 0
+710 103 try:
+713 104 next(it)
+l 711 717
+720 106 print("RuntimeError", e2)
+l 718 723
+725 103 try:
+726 107 lru = LRU(3)
+730 108 for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
+749 109 lru.get(k2)
+754 110 print(lru.items)
+f 303 760 49 main
+763 3 from collections import OrderedDict
+768 113 main()
+f 764 771 1 <module>
+774 3 from collections import OrderedDict

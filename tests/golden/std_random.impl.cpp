@@ -20,9 +20,6 @@ namespace snk::std_random {
 // L8: def __init__(self, n: int) -> None:
 SNK_SMALL void Card::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_random.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -69,7 +66,7 @@ void shared(snakehead::Int seed)
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str, Card*, Card*, Card*,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str, Card*,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
@@ -260,95 +257,88 @@ void shared(snakehead::Int seed)
                                                                                                     "c"});
     snakehead::shadow::root<14>(snk_roots_, choice_2);
     SNK_CHECK(25);
-    Card* card_1 = snakehead::init(snakehead::make<Card>(), 1);
-    snakehead::shadow::root<15>(snk_roots_, card_1);
-    SNK_CHECK(25);
-    Card* card_2 = snakehead::init(snakehead::make<Card>(), 2);
-    snakehead::shadow::root<16>(snk_roots_, card_2);
-    SNK_CHECK(25);
-    Card* choice_3 = ::snk::random::choice<Card*>(snakehead::list<Card*>{card_1, card_2});
-    snakehead::shadow::root<17>(snk_roots_, choice_3);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    Card* choice_3 = ::snk::random::choice<Card*>(snakehead::list<Card*>{snakehead::init(snakehead::make<Card>(), 1),
+                                                                         snakehead::init(snakehead::make<Card>(), 2)});
+    snakehead::shadow::root<15>(snk_roots_, choice_3);
     SNK_CHECK(25);
     snakehead::print(xs, choice_1, choice_2, choice_3->n);
     snakehead::shadow::root<13>(snk_roots_, choice_1);
     snakehead::shadow::root<14>(snk_roots_, choice_2);
     snakehead::shadow::root<12>(snk_roots_, xs);
     snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(random.sample(range(100), 5), random.sample(range(30), 25), random.sample(list("abcdefgh"), 3),
     //            random.sample("snakehead", 4), random.sample(range(10), 0), random.sample((5, 6, 7), 3))
     snakehead::list<snakehead::Int> snk_h_comp_26_24;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_26_24);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_26_24);
     for (std::int64_t snk_h_elt_26_24 = 0; snk_h_elt_26_24 < 100; snk_h_elt_26_24++) {
         snakehead::shadow::safe_point();
         snk_h_comp_26_24.append(snakehead::small(snk_h_elt_26_24));
     }
     snakehead::list<snakehead::Int> sample_1 = ::snk::random::sample<snakehead::Int>(snakehead::iter_list(snk_h_comp_26_24),
                                                                                      5);
-    snakehead::shadow::root<19>(snk_roots_, sample_1);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_26_24);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, sample_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_26_24);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_26_54;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_26_54);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_26_54);
     for (std::int64_t snk_h_elt_26_54 = 0; snk_h_elt_26_54 < 30; snk_h_elt_26_54++) {
         snakehead::shadow::safe_point();
         snk_h_comp_26_54.append(snakehead::small(snk_h_elt_26_54));
     }
     snakehead::list<snakehead::Int> sample_2 = ::snk::random::sample<snakehead::Int>(snakehead::iter_list(snk_h_comp_26_54),
                                                                                      25);
-    snakehead::shadow::root<21>(snk_roots_, sample_2);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_26_54);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<19>(snk_roots_, sample_2);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_26_54);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> sample_3 = ::snk::random::sample<snakehead::str>(snakehead::iter_list(snakehead::str("abcdefgh").chars()),
                                                                                      3);
-    snakehead::shadow::root<22>(snk_roots_, sample_3);
+    snakehead::shadow::root<20>(snk_roots_, sample_3);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> sample_4 = ::snk::random::sample<snakehead::str>(snakehead::iter_list(snakehead::str("snakehead").chars()),
                                                                                      4);
-    snakehead::shadow::root<23>(snk_roots_, sample_4);
+    snakehead::shadow::root<21>(snk_roots_, sample_4);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_27_55;
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_27_55);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_27_55);
     for (std::int64_t snk_h_elt_27_55 = 0; snk_h_elt_27_55 < 10; snk_h_elt_27_55++) {
         snakehead::shadow::safe_point();
         snk_h_comp_27_55.append(snakehead::small(snk_h_elt_27_55));
     }
     snakehead::list<snakehead::Int> sample_5 = ::snk::random::sample<snakehead::Int>(snakehead::iter_list(snk_h_comp_27_55),
                                                                                      0);
-    snakehead::shadow::root<25>(snk_roots_, sample_5);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_27_55);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::root<23>(snk_roots_, sample_5);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_27_55);
+    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> sample_6 = ::snk::random::sample<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{5, 6, 7}),
                                                                                      3);
-    snakehead::shadow::root<26>(snk_roots_, sample_6);
+    snakehead::shadow::root<24>(snk_roots_, sample_6);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::print(sample_1, sample_2, sample_3,
             snakehead::line_arg(sample_4), sample_5, sample_6);
-    snakehead::shadow::root<19>(snk_roots_, sample_1);
-    snakehead::shadow::root<21>(snk_roots_, sample_2);
-    snakehead::shadow::root<22>(snk_roots_, sample_3);
-    snakehead::shadow::root<25>(snk_roots_, sample_5);
-    snakehead::shadow::root<26>(snk_roots_, sample_6);
+    snakehead::shadow::root<17>(snk_roots_, sample_1);
+    snakehead::shadow::root<19>(snk_roots_, sample_2);
+    snakehead::shadow::root<20>(snk_roots_, sample_3);
+    snakehead::shadow::root<23>(snk_roots_, sample_5);
+    snakehead::shadow::root<24>(snk_roots_, sample_6);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(random.choices(["x", "y", "z"], k=10), random.choices([1, 2, 3], [1, 5, 2], k=12),
@@ -356,19 +346,19 @@ void shared(snakehead::Int seed)
     snakehead::list<snakehead::str> choices_1 = ::snk::random::choices<snakehead::str>(snakehead::list<snakehead::str>{"x", "y", "z"},
                                                                                        nullptr,
                                                                                        nullptr, 10);
-    snakehead::shadow::root<27>(snk_roots_, choices_1);
+    snakehead::shadow::root<25>(snk_roots_, choices_1);
     SNK_CHECK(28);
     snakehead::list<snakehead::Int> choices_2 = ::snk::random::choices<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                                        snakehead::iter_list(snakehead::list_as_floats(snakehead::list<snakehead::Int>{1, 5, 2})),
                                                                                        nullptr, 12);
-    snakehead::shadow::root<28>(snk_roots_, choices_2);
+    snakehead::shadow::root<26>(snk_roots_, choices_2);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> choices_3 = ::snk::random::choices<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                                        nullptr,
                                                                                        snakehead::iter_list(snakehead::list<double>{0.1, 0.9, 1.0}),
                                                                                        8);
-    snakehead::shadow::root<29>(snk_roots_, choices_3);
+    snakehead::shadow::root<27>(snk_roots_, choices_3);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> choices_4 = ::snk::random::choices<snakehead::Int>(snakehead::list<snakehead::Int>{4},
@@ -377,50 +367,50 @@ void shared(snakehead::Int seed)
     SNK_CHECK(29);
     snakehead::print(choices_1, choices_2,
             snakehead::line_arg(choices_3), choices_4);
-    snakehead::shadow::root<27>(snk_roots_, choices_1);
-    snakehead::shadow::root<28>(snk_roots_, choices_2);
+    snakehead::shadow::root<25>(snk_roots_, choices_1);
+    snakehead::shadow::root<26>(snk_roots_, choices_2);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> weights{3, 1};
-    snakehead::shadow::root<30>(snk_roots_, weights);
+    snakehead::shadow::root<28>(snk_roots_, weights);
     // L31: print(random.choices("AB".split("|"), k=2), random.choices(["h", "t"], weights, k=8))
     snakehead::list<snakehead::str> tmp_1 = snakehead::str("AB").split("|");
-    snakehead::shadow::root<31>(snk_roots_, tmp_1);
+    snakehead::shadow::root<29>(snk_roots_, tmp_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> choices_5 = ::snk::random::choices<snakehead::str>(tmp_1,
                                                                                        nullptr,
                                                                                        nullptr, 2);
-    snakehead::shadow::root<32>(snk_roots_, choices_5);
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::root<30>(snk_roots_, choices_5);
+    snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(31);
     snakehead::list<snakehead::str> choices_6 = ::snk::random::choices<snakehead::str>(snakehead::list<snakehead::str>{"h", "t"},
                                                                                        snakehead::iter_list(snakehead::list_as_floats(weights)),
                                                                                        nullptr, 8);
-    snakehead::shadow::root<33>(snk_roots_, choices_6);
-    snakehead::shadow::root<30>(snk_roots_, weights);
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, choices_6);
+    snakehead::shadow::root<28>(snk_roots_, weights);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(choices_5, choices_6);
-    snakehead::shadow::root<32>(snk_roots_, choices_5);
-    snakehead::shadow::root<33>(snk_roots_, choices_6);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::root<30>(snk_roots_, choices_5);
+    snakehead::shadow::root<31>(snk_roots_, choices_6);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(random.randbytes(0), random.randbytes(13))
     snakehead::bytes randbytes_1 = ::snk::random::randbytes(0);
-    snakehead::shadow::root<34>(snk_roots_, randbytes_1);
+    snakehead::shadow::root<32>(snk_roots_, randbytes_1);
     SNK_CHECK(32);
     snakehead::bytes randbytes_2 = ::snk::random::randbytes(13);
     SNK_CHECK(32);
     snakehead::print(randbytes_1, randbytes_2);
-    snakehead::shadow::root<34>(snk_roots_, randbytes_1);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, randbytes_1);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     // L33: print(floats([random.uniform(1, 10), random.uniform(5.5, -5.5), random.triangular(),
     //                    random.triangular(10, 20), random.triangular(0, 10, 9), random.triangular(2, 2)]))
@@ -447,7 +437,7 @@ void shared(snakehead::Int seed)
     // L35: print(floats([random.gauss() for _ in range(5)] + [random.gauss(10, 2.5), random.normalvariate(),
     //                    random.normalvariate(5, 0.1), random.lognormvariate(0, 0.5)]))
     snakehead::list<double> snk_h_comp_35_17;
-    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_35_17);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_35_17);
     for (std::int64_t snk_h_v_ZuZu35_17 = 0; snk_h_v_ZuZu35_17 < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(35);
@@ -471,13 +461,13 @@ void shared(snakehead::Int seed)
     SNK_CHECK(36);
     snakehead::str floats_3 = ::snk::std_random::floats(snk_h_comp_35_17 + snakehead::list<double>{gauss_2, normalvariate_1,
             normalvariate_2, lognormvariate_1});
-    snakehead::shadow::root<36>(snk_roots_, floats_3);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::root<34>(snk_roots_, floats_3);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(floats_3);
-    snakehead::shadow::root<36>(snk_roots_, floats_3);
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::root<34>(snk_roots_, floats_3);
+    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(floats([random.expovariate(), random.expovariate(3.5), random.vonmisesvariate(0, 4),
@@ -503,10 +493,10 @@ void shared(snakehead::Int seed)
     // L39: print(floats([random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] + [random.betavariate(2, 3),
     //                    random.betavariate(0.5, 0.5)]))
     snakehead::list<double> snk_h_comp_39_17;
-    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_39_17);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_39_17);
     {
         auto&& snk_held_6 = snakehead::list<double>{0.3, 1.0, 2.7, 9.0};
-        snakehead::shadow::root<38>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<36>(snk_roots_, snk_held_6);
         for (double snk_h_v_a_39_17 : snk_held_6) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(39);
@@ -522,13 +512,13 @@ void shared(snakehead::Int seed)
     SNK_CHECK(40);
     snakehead::str floats_5 = ::snk::std_random::floats(snk_h_comp_39_17 + snakehead::list<double>{betavariate_1,
             betavariate_2});
-    snakehead::shadow::root<39>(snk_roots_, floats_5);
-    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::root<37>(snk_roots_, floats_5);
+    snakehead::shadow::unroot<35>(snk_roots_);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::print(floats_5);
-    snakehead::shadow::root<39>(snk_roots_, floats_5);
-    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::root<37>(snk_roots_, floats_5);
+    snakehead::shadow::unroot<37>(snk_roots_);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
 }

@@ -3,25 +3,24 @@ file identity_numbers.cppm identity_numbers.py
 20 4 class P:
 file identity_numbers.impl.cpp identity_numbers.py
 20 5 def __init__(self, n: int) -> None:
-25 6 self.n = n
-f 21 26 5 __init__
-41 9 def main() -> None:
-46 10 ps = [P(i) for i in range(60000)]
-72 11 d = {p: p.n for p in ps}
-83 12 for r in range(3):
-89 13 ps = [p for p in ps if p.n % 3 != r]
-101 14 d = {p: d[p] for p in ps}
-116 15 ps += [P(-1 - i) for i in range(8000)]
-134 16 for p in ps:
-138 17 if p not in d:
-140 18 d[p] = p.n
-146 19 print(len(d), all(d[p] == p.n for p in ps))
-167 20 few = [id(p) for p in ps[:20]]
-184 21 junk = [[i] for i in range(60000)]
-204 23 few == [id(p) for p in ps[:20]],
-218 22 print(
-224 24 len(set(id(p) for p in ps)) == len(ps),
-233 22 print(
-f 42 239 9 main
-242 29 main()
-f 243 250 1 <module>
+22 6 self.n = n
+38 9 def main() -> None:
+43 10 ps = [P(i) for i in range(60000)]
+67 11 d = {p: p.n for p in ps}
+78 12 for r in range(3):
+84 13 ps = [p for p in ps if p.n % 3 != r]
+96 14 d = {p: d[p] for p in ps}
+111 15 ps += [P(-1 - i) for i in range(8000)]
+126 16 for p in ps:
+130 17 if p not in d:
+132 18 d[p] = p.n
+138 19 print(len(d), all(d[p] == p.n for p in ps))
+159 20 few = [id(p) for p in ps[:20]]
+176 21 junk = [[i] for i in range(60000)]
+196 23 few == [id(p) for p in ps[:20]],
+210 22 print(
+216 24 len(set(id(p) for p in ps)) == len(ps),
+225 22 print(
+f 39 231 9 main
+234 29 main()
+f 235 242 1 <module>

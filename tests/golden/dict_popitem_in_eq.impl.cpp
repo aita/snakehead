@@ -32,9 +32,6 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L9: def __init__(self, n: int, h: int, pops: int) -> None:
 void K::init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_popitem_in_eq.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->h = snakehead::stored<snakehead::Int>(this, h);
     this->pops = snakehead::stored<snakehead::Int>(this, pops);
@@ -132,10 +129,8 @@ void fill(snakehead::Int n, snakehead::Int pops)
             // L32: D[K(i, i // 3, 0)] = "v" * i
             snakehead::str value_1 = snakehead::str("v") * i_big_1;
             SNK_CHECK(32);
-            K* k_1 = snakehead::init(snakehead::make<K>(), i_big_1,
-                                     snakehead::floordiv(i_big_1, snakehead::Int(3)), 0);
-            SNK_CHECK(32);
-            ::snk::dict_popitem_in_eq::D.set(k_1, value_1);
+            ::snk::dict_popitem_in_eq::D.set(snakehead::init(snakehead::make<K>(), i_big_1, snakehead::floordiv(i_big_1, snakehead::Int(3)), 0),
+                                             value_1);
             SNK_CHECK(32);
         }
         snakehead::shadow::safe_point();
@@ -149,11 +144,8 @@ void fill(snakehead::Int n, snakehead::Int pops)
                 // L32: D[K(i, i // 3, 0)] = "v" * i
                 snakehead::str value_2 = snakehead::str("v") * i;
                 SNK_CHECK(32);
-                K* k_2 = snakehead::init(snakehead::make<K>(), i,
-                                         snakehead::floordiv(snakehead::Int(i), snakehead::Int(3)),
-                                         0);
-                SNK_CHECK(32);
-                ::snk::dict_popitem_in_eq::D.set(k_2, value_2);
+                ::snk::dict_popitem_in_eq::D.set(snakehead::init(snakehead::make<K>(), i, snakehead::floordiv(snakehead::Int(i), snakehead::Int(3)), 0),
+                                                 value_2);
                 SNK_CHECK(32);
             }
         }
@@ -196,11 +188,8 @@ void main()
                     SNK_SAFEPOINT(40);
                     ::snk::dict_popitem_in_eq::fill(6, snakehead::small(pops));
                     SNK_CHECK(41);
-                    // L42: found = D.get(K(wanted, wanted // 3, 0), "none")
-                    K* k_1 = snakehead::init(snakehead::make<K>(), wanted,
-                                             snakehead::floordiv(wanted, snakehead::Int(3)), 0);
-                    SNK_CHECK(42);
-                    snakehead::str found = ::snk::dict_popitem_in_eq::D.get(k_1, "none");
+                    snakehead::str found = ::snk::dict_popitem_in_eq::D.get(snakehead::init(snakehead::make<K>(), wanted, snakehead::floordiv(wanted, snakehead::Int(3)), 0),
+                                                                            "none");
                     SNK_CHECK(42);
                     // L43: print(pops, wanted, found, len(D), LOG)
                     snakehead::Int tmp_1 = snakehead::len(::snk::dict_popitem_in_eq::D);
@@ -210,11 +199,8 @@ void main()
                     SNK_CHECK(43);
                     ::snk::dict_popitem_in_eq::fill(6, snakehead::small(pops));
                     SNK_CHECK(44);
-                    // L45: D[K(wanted, wanted // 3, 0)] = "new"
-                    K* k_2 = snakehead::init(snakehead::make<K>(), wanted,
-                                             snakehead::floordiv(wanted, snakehead::Int(3)), 0);
-                    SNK_CHECK(45);
-                    ::snk::dict_popitem_in_eq::D.set(k_2, "new");
+                    ::snk::dict_popitem_in_eq::D.set(snakehead::init(snakehead::make<K>(), wanted, snakehead::floordiv(wanted, snakehead::Int(3)), 0),
+                                                     "new");
                     SNK_CHECK(45);
                     // L46: print([k.n for k in D], list(D.values()), LOG)
                     snakehead::list<snakehead::Int> snk_h_comp_46_18;

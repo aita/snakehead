@@ -25,9 +25,6 @@ namespace snk::super_init_skipped_vars {
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void Base::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
@@ -58,7 +55,6 @@ SNK_SMALL void Lazy::init_(bool ready)
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Base::init_(4);
-        SNK_CHECK(18);
     }
 }
 
@@ -79,9 +75,6 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::g
 // L22: def __init__(self, k: int) -> None:
 SNK_SMALL void Patch::init_(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::stamp_field(this->k, this->fields_order_,
                            2) = snakehead::stored<snakehead::Int>(this, k);
     if (k == 1) {
@@ -194,25 +187,16 @@ void main()
                          1) = snakehead::stored<snakehead::str>(c, "direct");
     ::snk::super_init_skipped_vars::show(c);
     SNK_CHECK(50);
-    // L51: show(Patch(1))
-    Patch* patch_1 = snakehead::init(snakehead::make<Patch>(), 1);
+    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
     SNK_CHECK(51);
-    ::snk::super_init_skipped_vars::show(patch_1);
-    SNK_CHECK(51);
-    // L52: show(Patch(0))
-    Patch* patch_2 = snakehead::init(snakehead::make<Patch>(), 0);
-    SNK_CHECK(52);
-    ::snk::super_init_skipped_vars::show(patch_2);
+    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
     SNK_CHECK(52);
     // L53: show(Top())
     Top* top_1 = snakehead::init(snakehead::make<Top>());
     SNK_CHECK(53);
     ::snk::super_init_skipped_vars::show(top_1);
     SNK_CHECK(53);
-    // L54: show(Base(2))
-    Base* base_1 = snakehead::init(snakehead::make<Base>(), 2);
-    SNK_CHECK(54);
-    ::snk::super_init_skipped_vars::show(base_1);
+    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
     SNK_CHECK(54);
 }
 

@@ -38,9 +38,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 13};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "str " + s->value;
 }
 

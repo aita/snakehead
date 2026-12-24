@@ -6,34 +6,33 @@ file identity.cppm identity.py
 file identity.impl.cpp identity.py
 0 48 main()
 21 7 def __init__(self, name: str) -> None:
-26 8 self.name = name
-27 9 self.parent: Node | None = None
-f 22 28 7 __init__
-31 11 def __eq__(self, other: object) -> bool:
-36 12 print("eq called")
-37 13 return isinstance(other, Node) and other.name == self.name
-f 32 38 11 __eq__
-67 20 def root_of(n: Node) -> Node:
-72 21 while n.parent is not None:
-75 22 n = n.parent
-78 23 return n
-f 68 79 20 root_of
-82 26 def main() -> None:
-93 27 a = Node("a")
-96 28 b = Node("a")
-99 29 leaf = Leaf("x")
-102 30 leaf.parent = a
-104 31 print(a is b, a is not b, a == b)
-117 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-129 33 base: Node = leaf
-131 34 print(base is leaf, leaf is base, leaf is not a)
-140 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-151 36 seen: list[Node] = [a, b]
-154 37 print([n.name for n in seen if n is b])
-173 38 same = seen[0] is a
-177 39 print(same)
-179 41 p = Node("p")
-183 42 q = p
-185 43 r = Leaf("r")
-190 44 print(p is q, p is r, r is not q)
-f 83 201 26 main
+23 8 self.name = name
+24 9 self.parent: Node | None = None
+28 11 def __eq__(self, other: object) -> bool:
+33 12 print("eq called")
+34 13 return isinstance(other, Node) and other.name == self.name
+f 29 35 11 __eq__
+64 20 def root_of(n: Node) -> Node:
+69 21 while n.parent is not None:
+72 22 n = n.parent
+75 23 return n
+f 65 76 20 root_of
+79 26 def main() -> None:
+90 27 a = Node("a")
+92 28 b = Node("a")
+94 29 leaf = Leaf("x")
+96 30 leaf.parent = a
+98 31 print(a is b, a is not b, a == b)
+111 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+123 33 base: Node = leaf
+125 34 print(base is leaf, leaf is base, leaf is not a)
+134 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+145 36 seen: list[Node] = [a, b]
+148 37 print([n.name for n in seen if n is b])
+167 38 same = seen[0] is a
+171 39 print(same)
+173 41 p = Node("p")
+176 42 q = p
+178 43 r = Leaf("r")
+182 44 print(p is q, p is r, r is not q)
+f 80 193 26 main

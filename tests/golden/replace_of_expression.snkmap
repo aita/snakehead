@@ -11,18 +11,16 @@ g 72
 98 21 return A(1, "q")
 f 92 99 19 mk
 102 28 def ch(h: H) -> H:
-109 29 h.a = A(100, "changed")
-111 30 return h
-f 103 112 28 ch
-115 33 def later(h: H) -> int:
-122 34 h.a = A(50, "later")
-125 35 return 5
-f 116 126 33 later
-129 24 h = H(A(1, "z"), None)
-158 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-205 38 print(replace(ch(h).a, x=later(h)), h)
-225 39 hh = H(A(1, "a"), H(A(2, "b"), None))
-229 40 if hh.b is not None:
-233 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
-f 130 286 1 <module>
-289 24 h = H(A(1, "z"), None)
+106 29 h.a = A(100, "changed")
+107 30 return h
+111 33 def later(h: H) -> int:
+115 34 h.a = A(50, "later")
+116 35 return 5
+120 24 h = H(A(1, "z"), None)
+149 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
+196 38 print(replace(ch(h).a, x=later(h)), h)
+214 39 hh = H(A(1, "a"), H(A(2, "b"), None))
+218 40 if hh.b is not None:
+222 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
+f 121 275 1 <module>
+278 24 h = H(A(1, "z"), None)

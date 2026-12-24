@@ -17,9 +17,6 @@ namespace snk::round_default_overridden {
 // L4: def __round__(self, ndigits: int = 1) -> int:
 snakehead::Int A::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
-    static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 4};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return ndigits;
 }
 
@@ -49,9 +46,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L9: def __round__(self, ndigits: int = 7) -> int:
 snakehead::Int B::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
-    static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return ndigits * 10;
 }
 
@@ -100,10 +94,7 @@ SNK_SMALL snakehead::Int D::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
     static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L23: return super().__round__(ndigits)
-    snakehead::Int _round_1 = B::snk_u_ZuZuround_Zu(ndigits);
-    SNK_CHECK(23);
-    return _round_1;
+    return B::snk_u_ZuZuround_Zu(ndigits);
 }
 
 // L22: def __round__(self, ndigits: int = 2) -> int:

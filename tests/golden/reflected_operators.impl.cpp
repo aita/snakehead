@@ -18,9 +18,6 @@ namespace snk::reflected_operators {
 // L5: def __init__(self, cents: int) -> None:
 SNK_SMALL void Money::init_(snakehead::Int cents)
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflected_operators.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Int>(this, cents);
 }
 
@@ -31,10 +28,7 @@ SNK_SMALL Money* Money::operator+(snakehead::Int other)
     SNK_FRAME(Money*);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    // L9: return Money(self.cents + other)
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), cents + other);
-    SNK_CHECK(9);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), cents + other);
 }
 
 // L11: def __radd__(self, other: int) -> "Money":
@@ -49,18 +43,12 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(snakehead::Int other)
     snakehead::shadow::root<0>(snk_roots_, other);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
-    // L13: return Money(other + self.cents)
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), other + cents);
-    SNK_CHECK(13);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), other + cents);
 }
 
 // L15: def __rsub__(self, other: int) -> int:
 SNK_SMALL snakehead::Int Money::snk_u_ZuZursub_Zu(snakehead::Int other)
 {
-    static constexpr snakehead::Function fn_{"__rsub__", "reflected_operators.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return other - cents;
 }
 
@@ -84,7 +72,6 @@ SNK_SMALL double Money::snk_u_ZuZurmul_Zu(double other)
 {
     static constexpr snakehead::Function fn_{"__rmul__", "reflected_operators.py", 21};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L22: return other * self.cents
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(cents, value_1), 22);
@@ -126,10 +113,7 @@ SNK_SMALL Money* made(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    // L32: return Money(n)
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), n);
-    SNK_CHECK(32);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), n);
 }
 
 // L35: def main() -> None:
@@ -144,7 +128,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, money_obj);
     Money* m = snakehead::init(money_obj.make(), 5);
     snakehead::shadow::root<1>(snk_roots_, m);
-    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
     Money* _radd_1 = m->snk_u_ZuZuradd_Zu(1);
@@ -155,18 +138,17 @@ void main()
     SNK_CHECK(37);
     snakehead::Int snk_u_1 = _add_1->cents;
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-    snakehead::Int _rsub_1 = m->snk_u_ZuZursub_Zu(20);
-    snakehead::shadow::root<4>(snk_roots_, _rsub_1);
-    SNK_CHECK(37);
+    snakehead::Int snk_u_2 = m->snk_u_ZuZursub_Zu(20);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::str _rtruediv_1 = m->snk_u_ZuZurtruediv_Zu("a");
     SNK_CHECK(37);
     double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(37);
-    snakehead::print(snk_u, snk_u_1, _rsub_1, _rtruediv_1, _rmul_1);
-    snakehead::shadow::root<4>(snk_roots_, _rsub_1);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print((said(1) + made(2)).cents, said(9) - made(4))
@@ -179,17 +161,16 @@ void main()
     Money* _radd_2 = made_1->snk_u_ZuZuradd_Zu(said_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(38);
-    snakehead::Int snk_u_2 = _radd_2->cents;
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::Int snk_u_3 = _radd_2->cents;
+    snakehead::shadow::root<7>(snk_roots_, snk_u_3);
     snakehead::Int said_2 = ::snk::reflected_operators::said(9);
     snakehead::shadow::root<8>(snk_roots_, said_2);
     SNK_CHECK(38);
     Money* made_2 = ::snk::reflected_operators::made(4);
     SNK_CHECK(38);
-    snakehead::Int _rsub_2 = made_2->snk_u_ZuZursub_Zu(said_2);
-    SNK_CHECK(38);
-    snakehead::print(snk_u_2, _rsub_2);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(said_2);
+    snakehead::print(snk_u_3, snk_u_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_3);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }

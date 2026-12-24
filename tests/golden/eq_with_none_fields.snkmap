@@ -7,16 +7,14 @@ file eq_with_none_fields.impl.cpp eq_with_none_fields.py
 g 19
 g 41
 85 21 def getv(k: int) -> V | None:
-90 22 return V(1) if k else None
-f 86 92 21 getv
-95 25 def gete(k: int) -> E | None:
-102 26 return E(1) if k else None
-f 96 105 25 gete
-108 29 for k in range(2):
-126 30 v = getv(k)
-133 31 print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
-168 32 e = gete(k)
-175 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
-199 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
-f 109 221 1 <module>
-224 29 for k in range(2):
+87 22 return V(1) if k else None
+92 25 def gete(k: int) -> E | None:
+96 26 return E(1) if k else None
+102 29 for k in range(2):
+120 30 v = getv(k)
+124 31 print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
+159 32 e = gete(k)
+164 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
+188 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
+f 103 210 1 <module>
+213 29 for k in range(2):

@@ -48,7 +48,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -58,25 +58,14 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   39);
     }
-    // L40: end = len(a) if hi is None or hi == -1 else hi
-    snakehead::Int value_1;
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    if (hi.index() == 1 || *std::get_if<0>(&hi) == -1) {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::Int tmp_1 = snakehead::len(a);
-        SNK_CHECK(40);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_1);
-    } else {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = *std::get_if<0>(&hi));
-        snakehead::shadow::root<3>(snk_roots_, hi);
-    }
+    snakehead::Int end = hi.index() == 1 ||
+                         *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
+    snakehead::shadow::root<4>(snk_roots_, end);
+    snakehead::shadow::root<3>(snk_roots_, hi);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int end = value_1;
-    snakehead::shadow::root<5>(snk_roots_, end);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<6>(snk_roots_, mid);
+        snakehead::shadow::root<5>(snk_roots_, mid);
         // L43: if x < a[mid]:
         //          end = mid
         //      else:
@@ -87,7 +76,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(43);
         if (order_1) {
-            snakehead::shadow::root<5>(snk_roots_, end = mid);
+            snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
@@ -115,7 +104,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -125,25 +114,14 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   65);
     }
-    // L66: end = len(a) if hi is None or hi == -1 else hi
-    snakehead::Int value_1;
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    if (hi.index() == 1 || *std::get_if<0>(&hi) == -1) {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::Int tmp_1 = snakehead::len(a);
-        SNK_CHECK(66);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_1);
-    } else {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = *std::get_if<0>(&hi));
-        snakehead::shadow::root<3>(snk_roots_, hi);
-    }
+    snakehead::Int end = hi.index() == 1 ||
+                         *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
+    snakehead::shadow::root<4>(snk_roots_, end);
+    snakehead::shadow::root<3>(snk_roots_, hi);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int end = value_1;
-    snakehead::shadow::root<5>(snk_roots_, end);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<6>(snk_roots_, mid);
+        snakehead::shadow::root<5>(snk_roots_, mid);
         // L69: if a[mid] < x:
         //          lo = mid + 1
         //      else:
@@ -156,7 +134,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         if (order_1) {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
-            snakehead::shadow::root<5>(snk_roots_, end = mid);
+            snakehead::shadow::root<4>(snk_roots_, end = mid);
         }
     }
     return lo;
@@ -196,7 +174,7 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              decltype(less), snakehead::Int, snakehead::Int, snakehead::Int);
+              decltype(less), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -207,25 +185,14 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   140);
     }
-    // L141: end = len(a) if hi is None or hi == -1 else hi
-    snakehead::Int value_1;
-    snakehead::shadow::root<5>(snk_roots_, value_1);
-    if (hi.index() == 1 || *std::get_if<0>(&hi) == -1) {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::Int tmp_1 = snakehead::len(a);
-        SNK_CHECK(141);
-        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
-    } else {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::shadow::root<5>(snk_roots_, value_1 = *std::get_if<0>(&hi));
-        snakehead::shadow::root<3>(snk_roots_, hi);
-    }
+    snakehead::Int end = hi.index() == 1 ||
+                         *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
+    snakehead::shadow::root<5>(snk_roots_, end);
+    snakehead::shadow::root<3>(snk_roots_, hi);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int end = value_1;
-    snakehead::shadow::root<6>(snk_roots_, end);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<7>(snk_roots_, mid);
+        snakehead::shadow::root<6>(snk_roots_, mid);
         // L144: if less(x, a[mid]):
         //           end = mid
         //       else:
@@ -236,7 +203,7 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(144);
         if (result_1) {
-            snakehead::shadow::root<6>(snk_roots_, end = mid);
+            snakehead::shadow::root<5>(snk_roots_, end = mid);
         } else {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
@@ -252,7 +219,7 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              decltype(less), snakehead::Int, snakehead::Int, snakehead::Int);
+              decltype(less), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -263,25 +230,14 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   153);
     }
-    // L154: end = len(a) if hi is None or hi == -1 else hi
-    snakehead::Int value_1;
-    snakehead::shadow::root<5>(snk_roots_, value_1);
-    if (hi.index() == 1 || *std::get_if<0>(&hi) == -1) {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::Int tmp_1 = snakehead::len(a);
-        SNK_CHECK(154);
-        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
-    } else {
-        snakehead::shadow::root<3>(snk_roots_, hi);
-        snakehead::shadow::root<5>(snk_roots_, value_1 = *std::get_if<0>(&hi));
-        snakehead::shadow::root<3>(snk_roots_, hi);
-    }
+    snakehead::Int end = hi.index() == 1 ||
+                         *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
+    snakehead::shadow::root<5>(snk_roots_, end);
+    snakehead::shadow::root<3>(snk_roots_, hi);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int end = value_1;
-    snakehead::shadow::root<6>(snk_roots_, end);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<7>(snk_roots_, mid);
+        snakehead::shadow::root<6>(snk_roots_, mid);
         // L157: if less(a[mid], x):
         //           lo = mid + 1
         //       else:
@@ -294,7 +250,7 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         if (result_1) {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
-            snakehead::shadow::root<6>(snk_roots_, end = mid);
+            snakehead::shadow::root<5>(snk_roots_, end = mid);
         }
     }
     return lo;

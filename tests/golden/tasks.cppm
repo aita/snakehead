@@ -233,7 +233,6 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_1;
     std::int64_t frame_2;
     std::int64_t frame_3;
-    Span* span_1 = nullptr;
     Counter* counter_1 = nullptr;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_1 = nullptr;
@@ -302,7 +301,7 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::state;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::returned;
-    T x{};
+    T x = snakehead::unset<T>();
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
@@ -844,7 +843,7 @@ struct tagged<snakehead::Int, U> final : snakehead::Generator<snakehead::Awaitab
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::returned;
     snakehead::Int x_1;
-    U tag{};
+    U tag = snakehead::unset<U>();
 
     tagged(snakehead::Int x_1, U tag);
 
@@ -944,7 +943,7 @@ struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, sna
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double>::returned;
     double x_2;
-    U tag{};
+    U tag = snakehead::unset<U>();
 
     tagged(double x_2, U tag);
 

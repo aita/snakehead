@@ -10,64 +10,63 @@ g 28
 40 9 raise ValueError("no repr")
 f 35 42 8 __repr__
 53 13 def __init__(self, n: int) -> None:
-58 14 self.n = n
-f 54 59 13 __init__
-62 16 def __eq__(self, o: object) -> bool:
-67 17 if self.n == 3:
-69 18 raise RuntimeError("no eq")
-72 19 return isinstance(o, Odd) and o.n == self.n
-f 63 73 16 __eq__
-76 21 def __hash__(self) -> int:
-81 22 if self.n == 4:
-83 23 raise KeyError("no hash")
-86 24 return 1
-f 77 87 21 __hash__
-g 109
-g 118
-137 33 def show(k: int) -> None:
-151 35 case 0:
-152 36 print("x", [Bad()], 2)
-155 37 case 1:
-156 38 print("x", {1: Bad()})
-159 39 case 2:
-161 40 print(str((1, Bad())))
-171 41 case 3:
-173 42 print(f"a{Bad()}b{k}")
-189 43 case 4:
-191 44 print(Box(Bad(), 1))
-201 45 case 5:
-203 46 print([Odd(3)] == [Odd(3)])
-215 47 case 6:
-217 48 print(Odd(1) in [Odd(3)])
-228 49 case 7:
-230 50 print({Odd(3): 1}[Odd(1)])
-247 51 case 8:
-249 52 print(len({Odd(4): 1}))
-258 53 case 9:
-260 54 print([Odd(3)].index(Odd(2)))
-273 55 case 10:
-275 56 [Odd(3)].remove(Odd(2))
-283 57 case 11:
-285 58 print([Odd(2), Odd(3)].count(Odd(1)))
-300 59 case 12:
-301 60 print("a\ud800", "b")
-304 61 case 13:
-306 62 print("b", chr(0xD801))
-315 63 case 14:
-317 64 print(len({Odd(1), Odd(4)}))
-327 65 case 15:
-329 66 print(repr([[Bad()]]), "after")
-339 68 print("end")
-f 138 342 33 show
-345 71 def main() -> None:
-350 72 for k in range(19):
-356 73 try:
-359 74 show(k)
-l 357 361
-364 76 print()
-365 77 print(k, type(e).__name__, e)
-l 362 368
-369 73 try:
-f 346 372 71 main
-375 80 main()
-f 376 383 1 <module>
+55 14 self.n = n
+59 16 def __eq__(self, o: object) -> bool:
+64 17 if self.n == 3:
+66 18 raise RuntimeError("no eq")
+69 19 return isinstance(o, Odd) and o.n == self.n
+f 60 70 16 __eq__
+73 21 def __hash__(self) -> int:
+78 22 if self.n == 4:
+80 23 raise KeyError("no hash")
+83 24 return 1
+f 74 84 21 __hash__
+g 106
+g 115
+134 33 def show(k: int) -> None:
+148 35 case 0:
+149 36 print("x", [Bad()], 2)
+152 37 case 1:
+153 38 print("x", {1: Bad()})
+156 39 case 2:
+158 40 print(str((1, Bad())))
+168 41 case 3:
+170 42 print(f"a{Bad()}b{k}")
+186 43 case 4:
+188 44 print(Box(Bad(), 1))
+198 45 case 5:
+200 46 print([Odd(3)] == [Odd(3)])
+206 47 case 6:
+208 48 print(Odd(1) in [Odd(3)])
+214 49 case 7:
+216 50 print({Odd(3): 1}[Odd(1)])
+229 51 case 8:
+231 52 print(len({Odd(4): 1}))
+238 53 case 9:
+240 54 print([Odd(3)].index(Odd(2)))
+249 55 case 10:
+250 56 [Odd(3)].remove(Odd(2))
+254 57 case 11:
+256 58 print([Odd(2), Odd(3)].count(Odd(1)))
+265 59 case 12:
+266 60 print("a\ud800", "b")
+269 61 case 13:
+271 62 print("b", chr(0xD801))
+280 63 case 14:
+282 64 print(len({Odd(1), Odd(4)}))
+289 65 case 15:
+291 66 print(repr([[Bad()]]), "after")
+301 68 print("end")
+f 135 304 33 show
+307 71 def main() -> None:
+312 72 for k in range(19):
+318 73 try:
+321 74 show(k)
+l 319 323
+326 76 print()
+327 77 print(k, type(e).__name__, e)
+l 324 330
+331 73 try:
+f 308 334 71 main
+337 80 main()
+f 338 345 1 <module>

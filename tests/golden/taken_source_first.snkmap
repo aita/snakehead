@@ -12,49 +12,46 @@ f 19 25 15 __init__
 35 20 return 0
 f 29 36 18 swap
 51 8 def set_n(v: int) -> int:
-56 10 N = v
-57 11 return 0
-f 52 58 8 set_n
-60 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-f 61 66 32 <lambda>
-f 71 76 32 <lambda>
-80 35 def put() -> int:
-85 37 ys = [7]
-87 38 return 0
-f 81 88 35 put
-96 23 def main() -> None:
-122 24 h = H()
-127 25 print(sum((x for x in h.xs), h.swap()))
-147 26 print(max((x for x in range(N)), default=set_n(6)))
-217 27 h = H()
-221 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
-253 29 h = H()
-257 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
-289 31 h = H()
-294 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-333 33 ys = [1, 2]
-335 35 def put() -> int:
-338 40 print(sum((y for y in ys), put()))
-f 97 363 23 main
-366 45 def grow(d: dict[int, int]) -> int:
-371 46 d[9] = 9
-372 47 return 0
-f 367 373 45 grow
-376 5 N = 3
-386 43 main()
-389 50 d = {1: 1, 2: 2}
-391 51 try:
-395 52 print(sum((k for k in d.keys()), grow(d)))
-l 392 422
-425 54 print(e)
-l 423 428
-429 51 try:
-430 55 d = {1: 1, 2: 2}
-432 56 try:
-436 57 print(sum((k for k in d), grow(d)))
-l 433 463
-466 59 print(e)
-l 464 469
-470 56 try:
-f 377 471 1 <module>
-474 5 N = 3
+53 10 N = v
+54 11 return 0
+57 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+71 35 def put() -> int:
+76 37 ys = [7]
+78 38 return 0
+f 72 79 35 put
+87 23 def main() -> None:
+113 24 h = H()
+118 25 print(sum((x for x in h.xs), h.swap()))
+138 26 print(max((x for x in range(N)), default=set_n(6)))
+207 27 h = H()
+211 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
+243 29 h = H()
+247 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
+279 31 h = H()
+284 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+322 33 ys = [1, 2]
+324 35 def put() -> int:
+327 40 print(sum((y for y in ys), put()))
+f 88 352 23 main
+355 45 def grow(d: dict[int, int]) -> int:
+360 46 d[9] = 9
+361 47 return 0
+f 356 362 45 grow
+365 5 N = 3
+375 43 main()
+378 50 d = {1: 1, 2: 2}
+380 51 try:
+384 52 print(sum((k for k in d.keys()), grow(d)))
+l 381 411
+414 54 print(e)
+l 412 417
+418 51 try:
+419 55 d = {1: 1, 2: 2}
+421 56 try:
+425 57 print(sum((k for k in d), grow(d)))
+l 422 452
+455 59 print(e)
+l 453 458
+459 56 try:
+f 366 460 1 <module>
+463 5 N = 3

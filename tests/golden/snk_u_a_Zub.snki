@@ -1,5 +1,5 @@
 snakehead-interface 1
 module snk_u_a_Zub (a__b.py)
 imports 
-def twice(x: int) -> int: may raise RecursionError; may allocate
+def twice(x: int) -> int: may allocate
 cpp-interface 0060041d3357a16283b88f11644a37df

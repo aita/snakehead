@@ -215,6 +215,17 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
 
+(* bytes.maketrans(a, b), bytearray.maketrans(a, b): a table of 256 bytes, a bytes of either *)
+let maketrans (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list) =
+  let what = ty_name t ^ ".maketrans()" in
+  if kws <> [] then error loc "%s takes no keyword arguments" what;
+  match args with
+  | [ a; b ] ->
+    let a = byte_like chk what a in
+    let b = byte_like chk what b in
+    call_rt (runtime ~fails:true ~allocates:(Some (alloc_of TBytes)) (CFunc "snakehead::bytes_maketrans")) TBytes loc [ a; b ]
+  | _ -> error loc "%s takes exactly two arguments" what
+
 (* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
    made a bytes first as CPython does; the arguments are evaluated as written *)
 let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
@@ -315,6 +326,19 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
     call_method loc b t attr ~writes:false ~fails:false ~allocates:(Some alloc) []
+  | "translate", _ -> (
+    let deleted (d : A.expr) = byte_like chk what d in
+    let deletes = match args, kws with
+      | [ _ ], [] -> None
+      | [ _; d ], [] | [ _ ], [ { arg = Some "delete"; value = d; _ } ] -> Some d
+      | _ -> error loc "%s takes a table (or None) and the bytes to delete" what in
+    match (List.hd args).desc, deletes with
+    | A.Constant A.None_, d ->
+      let d = match d with None -> mk (Bytes "") TBytes loc | Some d -> deleted d in
+      call_method loc b t "delete_bytes" ~writes:false ~fails:false ~allocates:(Some alloc) [ d ]
+    | _, d ->
+      let table = byte_like chk what (List.hd args) in
+      call_method loc b t "translate" ~writes:false ~fails:true ~allocates:(Some alloc) (table :: List.map deleted (Option.to_list d)))
   (* a bytearray's own *)
   | "append", TByteArray -> (
     no_kws ();

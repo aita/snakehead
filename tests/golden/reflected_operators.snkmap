@@ -3,36 +3,34 @@ file reflected_operators.cppm reflected_operators.py
 19 4 class Money:
 file reflected_operators.impl.cpp reflected_operators.py
 19 5 def __init__(self, cents: int) -> None:
-24 6 self.cents = cents
-f 20 25 5 __init__
-28 8 def __add__(self, other: int) -> "Money":
-35 9 return Money(self.cents + other)
-f 29 38 8 __add__
-41 11 def __radd__(self, other: int) -> "Money":
-48 12 print("radd", other)
-53 13 return Money(other + self.cents)
-f 42 56 11 __radd__
-59 15 def __rsub__(self, other: int) -> int:
-64 16 return other - self.cents
-f 60 65 15 __rsub__
-68 18 def __rtruediv__(self, other: str) -> str:
-75 19 return f"{other}/{self.cents}"
-f 69 80 18 __rtruediv__
-83 21 def __rmul__(self, other: float) -> float:
-89 22 return other * self.cents
-f 84 92 21 __rmul__
-107 25 def said(n: int) -> int:
-112 26 print("left", n)
-114 27 return n
-f 108 115 25 said
-118 30 def made(n: int) -> Money:
-125 31 print("right", n)
-130 32 return Money(n)
-f 119 133 30 made
-136 35 def main() -> None:
-145 36 m = Money(5)
-150 37 print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
-173 38 print((said(1) + made(2)).cents, said(9) - made(4))
-f 137 195 35 main
-198 41 main()
-f 199 206 1 <module>
+21 6 self.cents = cents
+25 8 def __add__(self, other: int) -> "Money":
+31 9 return Money(self.cents + other)
+f 26 32 8 __add__
+35 11 def __radd__(self, other: int) -> "Money":
+42 12 print("radd", other)
+46 13 return Money(other + self.cents)
+f 36 47 11 __radd__
+50 15 def __rsub__(self, other: int) -> int:
+52 16 return other - self.cents
+56 18 def __rtruediv__(self, other: str) -> str:
+63 19 return f"{other}/{self.cents}"
+f 57 68 18 __rtruediv__
+71 21 def __rmul__(self, other: float) -> float:
+76 22 return other * self.cents
+f 72 79 21 __rmul__
+94 25 def said(n: int) -> int:
+99 26 print("left", n)
+101 27 return n
+f 95 102 25 said
+105 30 def made(n: int) -> Money:
+112 31 print("right", n)
+116 32 return Money(n)
+f 106 117 30 made
+120 35 def main() -> None:
+129 36 m = Money(5)
+133 37 print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
+155 38 print((said(1) + made(2)).cents, said(9) - made(4))
+f 121 176 35 main
+179 41 main()
+f 180 187 1 <module>

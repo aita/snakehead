@@ -3,137 +3,122 @@ file generic_class_constrained.cppm generic_class_constrained.py
 0 104 main()
 23 10 class Box[T: (int, float)]:
 44 23 def label(self) -> str:
-49 24 return "box"
-f 45 50 23 label
-67 27 class Acc[T: (int, float)]:
-85 28 def __init__(self, first: T) -> None:
-90 29 self.items: list[T] = [first]
-f 86 91 28 __init__
-94 31 def add(self, x: T) -> None:
-99 32 self.items.append(x)
-f 95 100 31 add
-117 41 class Grid[T: (int, float), U: (int, float)]:
-151 50 class Show[T: (int, float)]:
-169 58 def show(self) -> None:
-174 59 print(self.tag, self.x)
-f 170 177 58 show
-197 63 class Pair[T: (int, float)]:
-g 229
-g 242
-248 67 def total(self) -> T:
-253 68 return self.a + self.b
-f 249 254 67 total
+46 24 return "box"
+64 27 class Acc[T: (int, float)]:
+82 28 def __init__(self, first: T) -> None:
+87 29 self.items: list[T] = [first]
+f 83 88 28 __init__
+91 31 def add(self, x: T) -> None:
+93 32 self.items.append(x)
+111 41 class Grid[T: (int, float), U: (int, float)]:
+145 50 class Show[T: (int, float)]:
+163 58 def show(self) -> None:
+168 59 print(self.tag, self.x)
+f 164 171 58 show
+191 63 class Pair[T: (int, float)]:
+g 223
+g 236
+242 67 def total(self) -> T:
+247 68 return self.a + self.b
+f 243 248 67 total
 file generic_class_constrained.impl.cpp generic_class_constrained.py
 0 104 main()
 24 11 def __init__(self, x: T) -> None:
-29 12 self.x: T = x * 2
-f 25 30 11 __init__
-33 11 def __init__(self, x: T) -> None:
-38 12 self.x: T = x * 2
-f 34 39 11 __init__
+26 12 self.x: T = x * 2
+30 11 def __init__(self, x: T) -> None:
+32 12 self.x: T = x * 2
+36 14 def twice(self) -> T:
+38 15 return self.x * 2
 42 14 def twice(self) -> T:
-47 15 return self.x * 2
-f 43 48 14 twice
-51 14 def twice(self) -> T:
-56 15 return self.x * 2
-f 52 57 14 twice
-60 17 def bump(self) -> None:
-65 18 self.x = self.x + 1
-f 61 66 17 bump
-69 17 def bump(self) -> None:
-74 18 self.x = self.x + 1
-f 70 75 17 bump
-78 20 def show(self) -> str:
-84 21 return "twice=" + str(self.twice())
-f 79 92 20 show
-95 20 def show(self) -> str:
-101 21 return "twice=" + str(self.twice())
-f 96 104 20 show
-107 34 def sum2(self) -> T:
-113 35 t = self.items[0] * 2
-118 36 for x in self.items[1:]:
-127 37 t = t + x
-130 38 return t
-f 108 131 34 sum2
-134 34 def sum2(self) -> T:
-140 35 t = self.items[0] * 2
-144 36 for x in self.items[1:]:
-152 37 t = t + x
-155 38 return t
-f 135 156 34 sum2
-159 42 def __init__(self, x: T, y: U) -> None:
-164 43 self.x: T = x * 2
-165 44 self.y: U = y * 3
-f 160 166 42 __init__
-169 42 def __init__(self, x: T, y: U) -> None:
-174 43 self.x: T = x * 2
-175 44 self.y: U = y * 3
-f 170 176 42 __init__
-179 42 def __init__(self, x: T, y: U) -> None:
-184 43 self.x: T = x * 2
-185 44 self.y: U = y * 3
-f 180 186 42 __init__
-189 42 def __init__(self, x: T, y: U) -> None:
-194 43 self.x: T = x * 2
-195 44 self.y: U = y * 3
-f 190 196 42 __init__
-199 46 def total(self) -> float:
-205 47 return self.x * self.y * 1.0
-f 200 208 46 total
-211 46 def total(self) -> float:
-217 47 return self.x * self.y * 1.0
-f 212 220 46 total
-223 46 def total(self) -> float:
-229 47 return self.x * self.y * 1.0
-f 224 233 46 total
-236 46 def total(self) -> float:
-241 47 return self.x * self.y * 1.0
-f 237 242 46 total
-245 51 def __init__(self, x: T) -> None:
-250 52 self.x: T = abs(x)
-254 53 self.tag = "v=" + str(x)
-f 246 259 51 __init__
-262 51 def __init__(self, x: T) -> None:
-267 52 self.x: T = abs(x)
-270 53 self.tag = "v=" + str(x)
-f 263 272 51 __init__
-275 55 def doubled(self) -> T:
-280 56 return self.x * 2
-f 276 281 55 doubled
-284 55 def doubled(self) -> T:
-289 56 return self.x * 2
-f 285 290 55 doubled
-293 70 def twice(self) -> T:
-299 71 return self.total() * 2
-f 294 302 70 twice
-305 70 def twice(self) -> T:
-311 71 return self.total() * 2
-f 306 314 70 twice
-317 74 def main() -> None:
-352 75 b = Box(3)
-356 76 b.bump()
-359 77 print(b.x, b.twice(), b.show(), b.label())
-374 78 f: Box[float] = Box(1.5)
-378 79 f.bump()
-381 80 print(f.x, f.twice(), f.show(), f.label())
-392 81 a = Acc(4)
-396 82 a.add(5)
-399 83 print(a.sum2())
-405 84 c: Acc[float] = Acc(0.5)
-409 85 c.add(1.25)
-412 86 print(c.sum2())
-417 87 g = Grid(2, 3)
-422 88 print(g.x, g.y, g.total())
-430 89 h: Grid[float, int] = Grid(0.5, 4)
-435 90 print(h.x, h.y, h.total())
-443 91 p = Pair(2, 3)
-447 92 print(p, p.total(), p.twice())
-457 93 q: Pair[float] = Pair(1.5, 2.5)
-461 94 print(q, q.total(), q.twice())
-471 95 s = Show(-3)
-475 96 s.show()
-478 97 print(s.doubled())
-484 98 t: Show[float] = Show(-1.5)
-488 99 t.show()
-491 100 print(t.doubled())
-f 318 496 74 main
+44 15 return self.x * 2
+48 17 def bump(self) -> None:
+50 18 self.x = self.x + 1
+54 17 def bump(self) -> None:
+56 18 self.x = self.x + 1
+60 20 def show(self) -> str:
+67 21 return "twice=" + str(self.twice())
+f 61 72 20 show
+75 20 def show(self) -> str:
+80 21 return "twice=" + str(self.twice())
+f 76 81 20 show
+84 34 def sum2(self) -> T:
+90 35 t = self.items[0] * 2
+95 36 for x in self.items[1:]:
+104 37 t = t + x
+107 38 return t
+f 85 108 34 sum2
+111 34 def sum2(self) -> T:
+117 35 t = self.items[0] * 2
+121 36 for x in self.items[1:]:
+129 37 t = t + x
+132 38 return t
+f 112 133 34 sum2
+136 42 def __init__(self, x: T, y: U) -> None:
+138 43 self.x: T = x * 2
+139 44 self.y: U = y * 3
+143 42 def __init__(self, x: T, y: U) -> None:
+145 43 self.x: T = x * 2
+146 44 self.y: U = y * 3
+150 42 def __init__(self, x: T, y: U) -> None:
+152 43 self.x: T = x * 2
+153 44 self.y: U = y * 3
+157 42 def __init__(self, x: T, y: U) -> None:
+159 43 self.x: T = x * 2
+160 44 self.y: U = y * 3
+164 46 def total(self) -> float:
+169 47 return self.x * self.y * 1.0
+f 165 172 46 total
+175 46 def total(self) -> float:
+180 47 return self.x * self.y * 1.0
+f 176 183 46 total
+186 46 def total(self) -> float:
+191 47 return self.x * self.y * 1.0
+f 187 195 46 total
+198 46 def total(self) -> float:
+200 47 return self.x * self.y * 1.0
+204 51 def __init__(self, x: T) -> None:
+209 52 self.x: T = abs(x)
+213 53 self.tag = "v=" + str(x)
+f 205 218 51 __init__
+221 51 def __init__(self, x: T) -> None:
+226 52 self.x: T = abs(x)
+229 53 self.tag = "v=" + str(x)
+f 222 231 51 __init__
+234 55 def doubled(self) -> T:
+236 56 return self.x * 2
+240 55 def doubled(self) -> T:
+242 56 return self.x * 2
+246 70 def twice(self) -> T:
+252 71 return self.total() * 2
+f 247 255 70 twice
+258 70 def twice(self) -> T:
+264 71 return self.total() * 2
+f 259 267 70 twice
+270 74 def main() -> None:
+305 75 b = Box(3)
+308 76 b.bump()
+310 77 print(b.x, b.twice(), b.show(), b.label())
+325 78 f: Box[float] = Box(1.5)
+328 79 f.bump()
+330 80 print(f.x, f.twice(), f.show(), f.label())
+341 81 a = Acc(4)
+345 82 a.add(5)
+347 83 print(a.sum2())
+353 84 c: Acc[float] = Acc(0.5)
+357 85 c.add(1.25)
+359 86 print(c.sum2())
+364 87 g = Grid(2, 3)
+368 88 print(g.x, g.y, g.total())
+376 89 h: Grid[float, int] = Grid(0.5, 4)
+380 90 print(h.x, h.y, h.total())
+388 91 p = Pair(2, 3)
+392 92 print(p, p.total(), p.twice())
+402 93 q: Pair[float] = Pair(1.5, 2.5)
+406 94 print(q, q.total(), q.twice())
+416 95 s = Show(-3)
+420 96 s.show()
+422 97 print(s.doubled())
+426 98 t: Show[float] = Show(-1.5)
+430 99 t.show()
+432 100 print(t.doubled())
+f 271 435 74 main

@@ -4,17 +4,17 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 489 def run() -> None:
-381 490 function()
-392 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-394 489 def run() -> None:
-395 491 return run
-399 495 def run() -> None:
-412 496 function(a)
-424 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-426 495 def run() -> None:
-427 497 return run
+261 577 class Thread:
+369 652 def run() -> None:
+381 653 function()
+392 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+394 652 def run() -> None:
+395 654 return run
+399 658 def run() -> None:
+412 659 function(a)
+424 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+426 658 def run() -> None:
+427 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -192,32 +192,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -239,15 +239,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-926 410 return f"Thread-{n} ({target})"
-934 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+926 573 return f"Thread-{n} ({target})"
+934 574 return f"Thread-{n}"
 945 30 TIMEOUT_MAX: float = 9223372036.0
 948 400 _counter_lock = Lock()
 950 401 _counter: int = 0
@@ -315,65 +315,65 @@ f 216 232 78 on_result
 f 236 249 82 begin
 252 87 def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
 261 88 STARTED.clear()
-264 89 waiter = Thread(target=begin, args=(wait,))
-273 90 waiter.start()
-275 91 STARTED.wait()   # (a loaded machine may start it late)
-278 92 sleep(0.05)
-281 93 replace()
-286 94 n = garbage() + garbage()
-293 95 waiter.join()
-297 96 print(OUT.pop(), n)
-f 253 307 87 during
-310 99 def new_lock() -> None:
-315 101 LOCK = Lock()
-f 311 317 99 new_lock
-320 104 def let_go_and_new_lock() -> None:
-325 106 old = LOCK
-326 107 LOCK = Lock()
-328 108 old.release()
-f 321 330 104 let_go_and_new_lock
-333 111 def new_rlock() -> None:
-338 113 RLOCK = RLock()
-f 334 341 111 new_rlock
-344 116 def new_condition() -> None:
-349 118 CONDITION = Condition()
-f 345 352 116 new_condition
-355 121 def new_event() -> None:
-360 123 EVENT = Event()
-f 356 363 121 new_event
-366 126 def new_thread() -> None:
-373 128 THREAD = Thread(target=nap)
-f 367 384 126 new_thread
-387 131 def new_future() -> None:
-394 133 FUTURE = POOL.submit(slow, 1)
-f 388 403 131 new_future
-406 136 def main() -> None:
-411 138 for round_ in range(2):
-417 139 LOCK.acquire()
-419 140 during(on_lock, new_lock)
-422 141 LOCK.acquire()
-424 142 during(on_with, let_go_and_new_lock)
-427 143 RLOCK.acquire()
-429 144 during(on_rlock, new_rlock)
-432 145 during(on_condition, new_condition)
-435 146 during(on_event, new_event)
-438 147 THREAD.start()
-440 148 during(on_join, new_thread)
-444 149 FUTURE = POOL.submit(slow, round_ + 10)
-451 150 during(on_result, new_future)
-456 151 POOL.shutdown()
-f 407 458 136 main
-461 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
-470 26 LOCK = Lock()
-472 27 RLOCK = RLock()
-475 28 CONDITION = Condition()
-478 29 EVENT = Event()
-482 30 THREAD = Thread(target=nap)
-494 31 POOL = InterpreterPoolExecutor(2)
-502 32 FUTURE: Future[int] = POOL.submit(slow, 0)
-514 33 OUT: list[str] = []
-517 34 STARTED = Event()
-f 462 520 1 <module>
-523 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
-539 136 def main() -> None:
-544 155 main()
+265 89 waiter = Thread(target=begin, args=(wait,))
+277 90 waiter.start()
+279 91 STARTED.wait()   # (a loaded machine may start it late)
+282 92 sleep(0.05)
+285 93 replace()
+290 94 n = garbage() + garbage()
+297 95 waiter.join()
+301 96 print(OUT.pop(), n)
+f 253 311 87 during
+314 99 def new_lock() -> None:
+319 101 LOCK = Lock()
+f 315 321 99 new_lock
+324 104 def let_go_and_new_lock() -> None:
+329 106 old = LOCK
+330 107 LOCK = Lock()
+332 108 old.release()
+f 325 334 104 let_go_and_new_lock
+337 111 def new_rlock() -> None:
+342 113 RLOCK = RLock()
+f 338 345 111 new_rlock
+348 116 def new_condition() -> None:
+353 118 CONDITION = Condition()
+f 349 356 116 new_condition
+359 121 def new_event() -> None:
+364 123 EVENT = Event()
+f 360 367 121 new_event
+370 126 def new_thread() -> None:
+377 128 THREAD = Thread(target=nap)
+f 371 393 126 new_thread
+396 131 def new_future() -> None:
+403 133 FUTURE = POOL.submit(slow, 1)
+f 397 412 131 new_future
+415 136 def main() -> None:
+420 138 for round_ in range(2):
+426 139 LOCK.acquire()
+428 140 during(on_lock, new_lock)
+431 141 LOCK.acquire()
+433 142 during(on_with, let_go_and_new_lock)
+436 143 RLOCK.acquire()
+438 144 during(on_rlock, new_rlock)
+441 145 during(on_condition, new_condition)
+444 146 during(on_event, new_event)
+447 147 THREAD.start()
+449 148 during(on_join, new_thread)
+453 149 FUTURE = POOL.submit(slow, round_ + 10)
+460 150 during(on_result, new_future)
+465 151 POOL.shutdown()
+f 416 467 136 main
+470 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
+479 26 LOCK = Lock()
+481 27 RLOCK = RLock()
+484 28 CONDITION = Condition()
+487 29 EVENT = Event()
+491 30 THREAD = Thread(target=nap)
+506 31 POOL = InterpreterPoolExecutor(2)
+514 32 FUTURE: Future[int] = POOL.submit(slow, 0)
+527 33 OUT: list[str] = []
+530 34 STARTED = Event()
+f 471 533 1 <module>
+536 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
+552 136 def main() -> None:
+557 155 main()

@@ -22,7 +22,7 @@ void P::init_(snakehead::Int x)
 // (the __repr__ @dataclass generates)
 snakehead::str P::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -80,7 +80,7 @@ void R::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 // (the __repr__ @dataclass generates)
 snakehead::str R::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", z=", z, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", z=", z, ")");
 }
 
 void R::trace_fields(snakehead::Tracer& t) const
@@ -139,9 +139,6 @@ snakehead::str V::repr_() const
 // L29: def __repr__(self) -> str:
 SNK_SMALL snakehead::str V::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "dataclass_repr_inherited.py", 29};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "V!";
 }
 

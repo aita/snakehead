@@ -100,9 +100,6 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
 // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
 SNK_SMALL void Own::init_(snakehead::Int k, Own* o)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_of_fields.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
     this->o = o;
 }
@@ -178,14 +175,8 @@ void L::init_()
     items = snakehead::stored<snakehead::list<Node*>>(this,
                                                       snakehead::list<Node*>{snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr), snakehead::init_rooted(snakehead::make<Node>(), 2, nullptr)});
     snakehead::shadow::safe_point();
-    // L46: self.own: Own | None = Sub(1)
-    Sub* sub_1 = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
-    SNK_CHECK(46);
-    own = sub_1;
-    // L47: self.sub = Sub(1)
-    Sub* sub_2 = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
-    SNK_CHECK(47);
-    sub = sub_2;
+    own = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
+    sub = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
 }
 
 // L49: def has(self, n: Node) -> str:
@@ -272,7 +263,6 @@ void go(L* l, P* b, P* ob)
     snakehead::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q),
                      l->qq->eq_(b));
     Own* o = snakehead::init(own_obj.make(), 1, nullptr);
-    SNK_CHECK(67);
     // L68: print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
     bool eq_1 = snakehead::reflected(o, l->sub,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });

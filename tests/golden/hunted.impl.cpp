@@ -92,9 +92,6 @@ const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "_
 // L141: def name(self) -> str:
 snakehead::str Shade::name()
 {
-    static constexpr snakehead::Function fn_{"name", "hunted.py", 141};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "shade";
 }
 
@@ -110,9 +107,6 @@ const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type,
 // L146: def name(self) -> str:
 SNK_SMALL snakehead::str Light::name()
 {
-    static constexpr snakehead::Function fn_{"name", "hunted.py", 146};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "light";
 }
 
@@ -145,9 +139,6 @@ const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::
 // L188: def __init__(self, name: str) -> None:
 SNK_SMALL void Tree::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "hunted.py", 188};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
                                                                                    std::variant<snakehead::list<Tree*>,
@@ -807,18 +798,12 @@ void narrowed_in_values()
 // L154: def shade_of(k: int) -> Shade:
 SNK_SMALL Shade* shade_of(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"shade_of", "hunted.py", 154};
-    SNK_FRAME(Shade*);
-    SNK_ENTER_LEAF();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Light>()) : snakehead::make<Shade>();
 }
 
 // L158: def maybe_shade(k: int) -> Shade | None:
 SNK_SMALL Shade* maybe_shade(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"maybe_shade", "hunted.py", 158};
-    SNK_FRAME(Shade*);
-    SNK_ENTER_LEAF();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Dark>()) : k == 1 ? static_cast<Shade*>(snakehead::make<Light>()) : nullptr;
 }
 
@@ -829,7 +814,7 @@ void subclass_branches()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Light>, snakehead::stack<Dark>, Shade*, Shade*,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::str, Shade*);
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
     snakehead::stack<Light> light_obj;
     snakehead::shadow::root<0>(snk_roots_, light_obj);
     snakehead::stack<Dark> dark_obj;
@@ -839,12 +824,10 @@ void subclass_branches()
     snakehead::shadow::safe_point();
     Shade* p = ::snk::hunted::maybe_shade(2);
     snakehead::shadow::root<3>(snk_roots_, p);
-    SNK_CHECK(167);
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
     snakehead::shadow::root<4>(snk_roots_, name_1);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(168);
     snakehead::list<snakehead::str> snk_h_comp_168_20;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_168_20);
     for (std::int64_t snk_h_v_k_168_20 = 0; snk_h_v_k_168_20 < 3; ) {
@@ -855,10 +838,7 @@ void subclass_branches()
         for (; snk_h_v_k_168_20 < snk_h_v_k_168_20_end_1; snk_h_v_k_168_20++) {
             snakehead::shadow::safe_point();
             // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-            Shade* shade_of_1 = ::snk::hunted::shade_of(snakehead::small(snk_h_v_k_168_20));
-            SNK_CHECK(168);
-            snakehead::str name_2 = shade_of_1->name();
-            SNK_CHECK(168);
+            snakehead::str name_2 = ::snk::hunted::shade_of(snakehead::small(snk_h_v_k_168_20))->name();
             snk_h_comp_168_20.append(name_2);
         }
     }
@@ -866,20 +846,15 @@ void subclass_branches()
     snakehead::shadow::root<6>(snk_roots_, value_1);
     if (p != nullptr) {
         snakehead::str name_3 = p->name();
-        SNK_CHECK(168);
         snakehead::shadow::root<6>(snk_roots_, value_1 = name_3);
     } else {
         snakehead::shadow::root<6>(snk_roots_, value_1 = "-");
     }
     snakehead::shadow::unroot<3>(snk_roots_);
-    Shade* maybe_shade_1 = ::snk::hunted::maybe_shade(0);
-    snakehead::shadow::root<7>(snk_roots_, maybe_shade_1);
-    SNK_CHECK(168);
-    snakehead::print(name_1, snk_h_comp_168_20, value_1, maybe_shade_1 == nullptr);
+    snakehead::print(name_1, snk_h_comp_168_20, value_1, ::snk::hunted::maybe_shade(0) == nullptr);
     snakehead::shadow::root<4>(snk_roots_, name_1);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_168_20);
     snakehead::shadow::root<6>(snk_roots_, value_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -951,7 +926,6 @@ void empty_into_unions()
     SNK_FRAME(void);
     SNK_ENTER();
     Tree* t = snakehead::init(snakehead::make<Tree>(), "r");
-    SNK_CHECK(201);
     SNK_ROOTS(depth_.context(), Tree*, std::variant<snakehead::list<snakehead::Int>,
               std::monostate>, std::variant<snakehead::Int, snakehead::list<snakehead::str>>);
     snakehead::shadow::root<0>(snk_roots_, t);

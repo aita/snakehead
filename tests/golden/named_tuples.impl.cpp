@@ -134,7 +134,9 @@ const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object
 const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Person"),
                                                snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Person>};
+                                               snakehead::object_offset_of<Person>, 0, nullptr,
+                                               nullptr,
+                                               &snakehead::detail::namedtuple_items<Person>};
 
 // (the __init__ @dataclass generates)
 void Grade::init_(snakehead::str subject, snakehead::Int score)
@@ -184,7 +186,8 @@ const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<G
 const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Grade"),
                                               snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Grade>};
+                                              snakehead::object_offset_of<Grade>, 0, nullptr,
+                                              nullptr, &snakehead::detail::namedtuple_items<Grade>};
 
 // (the __repr__ @dataclass generates)
 snakehead::str Marked::repr_() const
@@ -261,9 +264,6 @@ const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__ma
 // L35: def shift(p: Point, dx: int) -> Point:
 SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 {
-    static constexpr snakehead::Function fn_{"shift", "named_tuples.py", 35};
-    SNK_FRAME(Point);
-    SNK_ENTER_LEAF();
     return {p.x + dx, p.y};
 }
 
@@ -321,10 +321,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, p);
     snakehead::shadow::root<8>(snk_roots_, q);
     snakehead::shadow::safe_point();
-    // L47: print(shift(p, 2), p._replace(y=9))
-    Point shift_1 = ::snk::named_tuples::shift(p, 2);
-    SNK_CHECK(47);
-    snakehead::print(shift_1, Point{p.x, 9});
+    snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};

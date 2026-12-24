@@ -4,76 +4,74 @@ file key_raises.cppm key_raises.py
 46 47 xs.sort(key=lambda n: -n)
 file key_raises.impl.cpp key_raises.py
 21 56 def __enter__(self) -> None:
-f 22 26 56 __enter__
-29 59 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-35 61 return note("exit")
-f 30 39 59 __exit__
-51 7 def key(n: int) -> int:
-56 8 if n == 2:
-58 9 raise ValueError("no key for 2")
-61 10 return -n
-f 52 62 7 key
-65 13 def deep(n: int) -> int:
-73 14 return deep(n + 1)
-f 66 79 13 deep
-82 17 def deep_key(n: int) -> int:
-88 18 return deep(0) if n == 1 else n
-f 83 102 17 deep_key
-104 47 xs.sort(key=lambda n: -n)
-f 105 110 47 <lambda>
-115 21 def sorts() -> None:
-120 22 xs = [3, 2, 1, 4]
-124 23 try:
-127 24 xs.sort(key=key)
-l 125 130
-133 26 print("sort: ValueError", xs)
-l 131 137
-138 23 try:
-139 27 try:
-142 28 xs.sort(key=key, reverse=True)
-l 140 145
-148 30 print("sort reverse: ValueError", xs)
-l 146 152
-153 27 try:
-154 31 try:
-157 32 xs.sort(key=deep_key)
-l 155 160
-163 34 print("sort deep:", xs)
-l 161 167
-168 31 try:
-169 35 try:
-173 36 print(sorted(xs, key=key))
-l 170 184
-187 38 print("sorted: ValueError", xs)
-l 185 191
-192 35 try:
-193 39 try:
-197 40 print(min(xs, key=key))
-l 194 206
-208 42 print("min: ValueError")
-l 207 210
-211 39 try:
-212 43 try:
-216 44 print(max(5, 2, 7, key=key))
-l 213 224
-226 46 print("max: ValueError")
-l 225 228
-229 43 try:
-230 47 xs.sort(key=lambda n: -n)
-233 48 print("sorted after", xs)
-f 116 238 21 sorts
-241 51 def note(s: str) -> None:
-246 52 print("note", s)
-f 242 248 51 note
-251 64 def exits() -> None:
-259 65 with Quiet():
-264 66 print("in")
-l 263 266
-268 65 with Quiet():
-f 252 269 64 exits
-272 69 def main() -> None:
-277 70 sorts()
-280 71 exits()
-f 273 282 69 main
-285 74 main()
-f 286 293 1 <module>
+24 59 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+30 61 return note("exit")
+f 25 34 59 __exit__
+46 7 def key(n: int) -> int:
+51 8 if n == 2:
+53 9 raise ValueError("no key for 2")
+56 10 return -n
+f 47 57 7 key
+60 13 def deep(n: int) -> int:
+68 14 return deep(n + 1)
+f 61 74 13 deep
+77 17 def deep_key(n: int) -> int:
+83 18 return deep(0) if n == 1 else n
+f 78 97 17 deep_key
+99 47 xs.sort(key=lambda n: -n)
+107 21 def sorts() -> None:
+112 22 xs = [3, 2, 1, 4]
+116 23 try:
+119 24 xs.sort(key=key)
+l 117 122
+125 26 print("sort: ValueError", xs)
+l 123 129
+130 23 try:
+131 27 try:
+134 28 xs.sort(key=key, reverse=True)
+l 132 137
+140 30 print("sort reverse: ValueError", xs)
+l 138 144
+145 27 try:
+146 31 try:
+149 32 xs.sort(key=deep_key)
+l 147 152
+155 34 print("sort deep:", xs)
+l 153 159
+160 31 try:
+161 35 try:
+165 36 print(sorted(xs, key=key))
+l 162 176
+179 38 print("sorted: ValueError", xs)
+l 177 183
+184 35 try:
+185 39 try:
+189 40 print(min(xs, key=key))
+l 186 198
+200 42 print("min: ValueError")
+l 199 202
+203 39 try:
+204 43 try:
+208 44 print(max(5, 2, 7, key=key))
+l 205 216
+218 46 print("max: ValueError")
+l 217 220
+221 43 try:
+222 47 xs.sort(key=lambda n: -n)
+225 48 print("sorted after", xs)
+f 108 230 21 sorts
+233 51 def note(s: str) -> None:
+238 52 print("note", s)
+f 234 240 51 note
+243 64 def exits() -> None:
+251 65 with Quiet():
+256 66 print("in")
+l 255 258
+260 65 with Quiet():
+f 244 261 64 exits
+264 69 def main() -> None:
+269 70 sorts()
+272 71 exits()
+f 265 274 69 main
+277 74 main()
+f 278 285 1 <module>

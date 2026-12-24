@@ -79,7 +79,6 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::list<snakehead::Int> xs;
     snakehead::Int i;
     snakehead::ValueError* e = nullptr;
-    Log* log_1 = nullptr;
     snakehead::Int item_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

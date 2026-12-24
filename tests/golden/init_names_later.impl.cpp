@@ -62,9 +62,6 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 // L27: def __init__(self, name: str) -> None:
 SNK_SMALL void Tag::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -171,10 +168,7 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     SNK_ENTER();
     items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this,
                                                                     snakehead::make<::snk::init_names_later::numbers>(n, step));
-    // L9: self.tag = Tag("bag")
-    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
-    SNK_CHECK(9);
-    tag = tag_1;
+    tag = snakehead::init(snakehead::make<Tag>(), "bag");
 }
 
 // L11: def take(self) -> int:

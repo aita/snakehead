@@ -40,9 +40,6 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L160: def __init__(self, value: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int value)
 {
-    static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
@@ -61,9 +58,6 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // L114: lambda:
 snakehead::Int lambda_closure_18::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 114};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -1009,12 +1003,8 @@ snakehead::str narrowed()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L175: node: Node | None = Node(8)
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 8);
-    SNK_CHECK(175);
-    node->value = snakehead::stored<Node*>(node, node_1);
+    node->value = snakehead::stored<Node*>(node, snakehead::init(snakehead::make<Node>(), 8));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(175);
     snk_h_bound_node->value = true;
     snakehead::shadow::unroot<1>(snk_roots_);
     // L176: return out + " " + str(peek())

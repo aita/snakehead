@@ -7,20 +7,18 @@ file protocol_bound_method.cppm protocol_bound_method.py
 f 91 107 24 area_of
 file protocol_bound_method.impl.cpp protocol_bound_method.py
 18 10 def __init__(self, n: int) -> None:
-23 11 self.n = n
-f 19 24 10 __init__
-27 13 def area(self) -> int:
-32 14 return self.n * self.n
-f 28 33 13 area
-48 17 def main() -> None:
-54 18 one: Shape = Sq(3)
-58 19 g = one.area
-62 20 print(g())
-f 49 71 17 main
-74 23 main()
-84 29 print(area_of(Sq(4)))
-95 30 one: Shape = Sq(5)
-99 31 g = one.area
-105 32 print(g())
-f 75 110 1 <module>
-113 23 main()
+20 11 self.n = n
+24 13 def area(self) -> int:
+26 14 return self.n * self.n
+42 17 def main() -> None:
+47 18 one: Shape = Sq(3)
+49 19 g = one.area
+53 20 print(g())
+f 43 62 17 main
+65 23 main()
+75 29 print(area_of(Sq(4)))
+83 30 one: Shape = Sq(5)
+85 31 g = one.area
+89 32 print(g())
+f 66 94 1 <module>
+97 23 main()

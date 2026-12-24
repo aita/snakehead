@@ -4,16 +4,14 @@ file exception_in_args.cppm exception_in_args.py
 31 9 class B(Exception):
 file exception_in_args.impl.cpp exception_in_args.py
 17 2 def __str__(self) -> str:
-22 3 return "sA"
-f 18 23 2 __str__
-26 5 def __repr__(self) -> str:
-31 6 return "<A>"
-f 27 32 5 __repr__
-59 13 e = A("x")
-68 14 b = B(e)
-71 15 print(str(b), repr(b), b)
-92 16 c = B(e, 1)
-96 17 print(str(c), repr(c))
-112 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
-f 60 138 1 <module>
-141 13 e = A("x")
+19 3 return "sA"
+23 5 def __repr__(self) -> str:
+25 6 return "<A>"
+53 13 e = A("x")
+62 14 b = B(e)
+65 15 print(str(b), repr(b), b)
+83 16 c = B(e, 1)
+87 17 print(str(c), repr(c))
+101 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
+f 54 124 1 <module>
+127 13 e = A("x")

@@ -3,7 +3,7 @@ module total_ordering (total_ordering.py)
 imports functools
 class ByLt: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: ByLt) -> bool: may raise RecursionError; noalloc
   def __lt__(other: ByLt) -> bool: may raise RecursionError; noalloc
   def __le__(other: ByLt) -> bool: may raise RecursionError; noalloc
@@ -11,7 +11,7 @@ class ByLt: heap
   def __ge__(other: ByLt) -> bool: may raise RecursionError; noalloc
 class ByLe: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: ByLe) -> bool: may raise RecursionError; noalloc
   def __le__(other: ByLe) -> bool: may raise RecursionError; noalloc
   def __lt__(other: ByLe) -> bool: may raise RecursionError; noalloc
@@ -19,7 +19,7 @@ class ByLe: heap
   def __ge__(other: ByLe) -> bool: may raise RecursionError; noalloc
 class ByGt: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: ByGt) -> bool: may raise RecursionError; noalloc
   def __gt__(other: ByGt) -> bool: may raise RecursionError; noalloc
   def __lt__(other: ByGt) -> bool: may raise RecursionError; noalloc
@@ -27,7 +27,7 @@ class ByGt: heap
   def __ge__(other: ByGt) -> bool: may raise RecursionError; noalloc
 class ByGe: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: ByGe) -> bool: may raise RecursionError; noalloc
   def __ge__(other: ByGe) -> bool: may raise RecursionError; noalloc
   def __lt__(other: ByGe) -> bool: may raise RecursionError; noalloc
@@ -45,8 +45,8 @@ class Pre(Version): heap
   def __lt__(other: Version) -> bool: may raise RecursionError; noalloc
 class Half: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __eq__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __eq__(other: Half) -> bool: noalloc
   def __le__(other: Half) -> bool: may raise RecursionError; noalloc
 class Whole(Half): heap
   def __lt__(other: Half) -> bool: may raise RecursionError; noalloc

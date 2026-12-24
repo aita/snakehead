@@ -40,27 +40,18 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 // L78: def __init__(self, x: int) -> None:
 SNK_SMALL void Key::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "aug_stores_back.py", 78};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L81: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Key::eq_(Key* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "aug_stores_back.py", 81};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x == other->x;
 }
 
 // L84: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int Key::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "aug_stores_back.py", 84};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -453,30 +444,19 @@ void aliases()
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
-    // L99: ks = {Key(1): [1], Key(2): [2]}
-    Key* key_1 = snakehead::init(snakehead::make<Key>(), 1);
-    SNK_CHECK(99);
-    snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1};
-    Key* key_2 = snakehead::init(snakehead::make<Key>(), 2);
-    SNK_CHECK(99);
-    snakehead::dict<Key*, snakehead::list<snakehead::Int>> ks = snakehead::dict<Key*, snakehead::list<snakehead::Int>>{{key_1, snk_u},
-                                                                                                                       {key_2, snakehead::list<snakehead::Int>{2}}};
+    snakehead::dict<Key*, snakehead::list<snakehead::Int>> ks = snakehead::dict<Key*, snakehead::list<snakehead::Int>>{{snakehead::init(snakehead::make<Key>(), 1), snakehead::list<snakehead::Int>{1}},
+                                                                                                                       {snakehead::init(snakehead::make<Key>(), 2), snakehead::list<snakehead::Int>{2}}};
     snakehead::shadow::root<7>(snk_roots_, ks);
-    SNK_CHECK(99);
     // L100: k = ks[Key(1)]
-    Key* key_3 = snakehead::init(snakehead::make<Key>(), 1);
-    SNK_CHECK(100);
     snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(ks.item(key_3, item_2), 100);
+    SNK_REQUIRE(ks.item(snakehead::init(snakehead::make<Key>(), 1), item_2), 100);
     snakehead::shadow::root<8>(snk_roots_, item_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> k = item_2;
     snakehead::shadow::root<9>(snk_roots_, k);
     snakehead::shadow::unroot<8>(snk_roots_);
     // L101: ks[Key(1)] += [5]
-    Key* key_4 = snakehead::init(snakehead::make<Key>(), 1);
-    SNK_CHECK(101);
-    Key* target_1 = key_4;
+    Key* target_1 = snakehead::init(snakehead::make<Key>(), 1);
     snakehead::shadow::root<10>(snk_roots_, target_1);
     snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
     SNK_REQUIRE(ks.item(target_1, item_3), 101);
@@ -491,10 +471,8 @@ void aliases()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     // L102: print(k, ks[Key(1)])
-    Key* key_5 = snakehead::init(snakehead::make<Key>(), 1);
-    SNK_CHECK(102);
     snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(ks.item(key_5, item_4), 102);
+    SNK_REQUIRE(ks.item(snakehead::init(snakehead::make<Key>(), 1), item_4), 102);
     snakehead::shadow::root<13>(snk_roots_, item_4);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();

@@ -88,9 +88,6 @@ template <class T> snakehead::str Tree<T>::str_()
 // L30: def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
 template <class T> void Tree<T>::init_(T v, snakehead::list<Tree<T>*> kids)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_collections_more.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
     this->kids = snakehead::stored<snakehead::list<Tree<T>*>>(this, kids);
 }

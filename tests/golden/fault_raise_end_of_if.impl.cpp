@@ -16,9 +16,6 @@ namespace snk::fault_raise_end_of_if {
 // L6: def __init__(self, a: int) -> None:
 SNK_SMALL void Box::init_(snakehead::Int a)
 {
-    static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->a = snakehead::stored<snakehead::Int>(this, a);
 }
 
@@ -57,14 +54,12 @@ void main()
     snakehead::stack<Box> box_obj;
     snakehead::stack<Pair<snakehead::str>> pair_obj;
     Box* b = snakehead::init(box_obj.make(), 5);
-    SNK_CHECK(27);
     // L28: print(b.get(10))
     snakehead::Int get_1 = b->get(10);
     SNK_CHECK(28);
     snakehead::print(get_1);
     SNK_CHECK(28);
     Pair<snakehead::str>* p = snakehead::init(pair_obj.make(), "x", 3);
-    SNK_CHECK(29);
     // L30: print(p.first(5))
     snakehead::str first_1 = p->first(5);
     SNK_CHECK(30);

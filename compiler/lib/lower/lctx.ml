@@ -100,6 +100,8 @@ let fresh_stem base =
   let base = if Semantic.Names.is_hidden base then Semantic.Names.cpp base else base in
   (* (nor a "$" within: a decorated function's, _decorated_f$_2) *)
   let base = String.concat "" (String.split_on_char '$' base) in
+  (* (nor a "." within: an inner class's, A.B) *)
+  let base = String.map (fun c -> if c = '.' then '_' else c) base in
   let b = Buffer.create (String.length base) in
   String.iteri (fun i c -> if not (c = '_' && i > 0 && base.[i - 1] = '_') then Buffer.add_char b c) base;
   let s = Buffer.contents b in

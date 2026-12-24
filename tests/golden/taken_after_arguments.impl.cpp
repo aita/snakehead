@@ -210,9 +210,6 @@ const snakehead::Descriptor Bag_ZuZuiter_Zu::descriptor{"Bag___iter__", nullptr,
 // L12: def __init__(self, items: list[int]) -> None:
 void Bag::init_(snakehead::list<snakehead::Int> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "taken_after_arguments.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
@@ -250,9 +247,6 @@ snakehead::Int bad()
 // L31: def down(x: int) -> int:
 SNK_SMALL snakehead::Int down(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"down", "taken_after_arguments.py", 31};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -268,17 +262,11 @@ SNK_SMALL Bag* bags(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    // L37: return Bag([n, n + 1])
-    Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{n, n + 1});
-    SNK_CHECK(37);
-    return bag_1;
+    return snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{n, n + 1});
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "taken_after_arguments.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -317,7 +305,6 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Bag* b = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1, 2});
-    SNK_CHECK(41);
     // L42: print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
     Bag* snk_h_taken42_14 = b;
     // L42: max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))

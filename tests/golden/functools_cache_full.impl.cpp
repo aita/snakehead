@@ -22,9 +22,6 @@ namespace snk::functools_cache_full {
 // L6: @lru_cache(maxsize=10000) def f(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -62,7 +59,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x)
     snakehead::shadow::root<2>(snk_roots_,
                                snk_h_result = ::snk::functools_cache_full::_decorated_f(x));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(6);
     if (!::snk::functools_cache_full::snk_h_cache_f.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::functools_cache_full::snk_h_cache_f) >= 10000) {

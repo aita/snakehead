@@ -119,9 +119,6 @@ struct Box : snakehead::Object {
 // L34: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_closure.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -145,17 +142,10 @@ template <> inline snakehead::Int Calc::scaled<snakehead::Int>(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_4{};
-    // L26: return x * 2 + f(1)
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, f);
-    snakehead::Int result_1 = f(snakehead::Int(1));
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(x * 2, result_1);
+    return snakehead::own::add<1>(x * 2, f(snakehead::Int(1)));
 }
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline double Calc::scaled<double>(double x)
@@ -165,15 +155,12 @@ template <> inline double Calc::scaled<double>(double x)
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_5{};
     // L26: return x * 2 + f(1)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::Int result_1 = f(snakehead::Int(1));
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(result_1, value_1), 26);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
+    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_REQUIRE(snakehead::to_float(f(snakehead::Int(1)), value_1), 26);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x * 2.0 + value_1;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
@@ -193,11 +180,8 @@ template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_30_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
-        // L30: [g(x) for x in xs]
-        snakehead::Int result_1 = g(snk_h_v_x_30_15);
+        snk_h_comp_30_15.append(g(snk_h_v_x_30_15));
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_30_15);
-        SNK_CHECK(30);
-        snk_h_comp_30_15.append(result_1);
     }
     return snk_h_comp_30_15;
 }
@@ -217,10 +201,7 @@ template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list
     for (double snk_h_v_x_30_15 : xs) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
-        // L30: [g(x) for x in xs]
-        double result_1 = g(snk_h_v_x_30_15);
-        SNK_CHECK(30);
-        snk_h_comp_30_15.append(result_1);
+        snk_h_comp_30_15.append(g(snk_h_v_x_30_15));
     }
     return snk_h_comp_30_15;
 }
@@ -269,11 +250,8 @@ template <> inline snakehead::list<snakehead::Int> doubled<snakehead::Int>(snake
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_12_11);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
-        // L12: [f(x) for x in xs]
-        snakehead::Int result_1 = f(snk_h_v_x_12_11);
+        snk_h_comp_12_11.append(f(snk_h_v_x_12_11));
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_12_11);
-        SNK_CHECK(12);
-        snk_h_comp_12_11.append(result_1);
     }
     return snk_h_comp_12_11;
 }
@@ -293,10 +271,7 @@ template <> inline snakehead::list<double> doubled<double>(snakehead::list<doubl
     for (double snk_h_v_x_12_11 : xs) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
-        // L12: [f(x) for x in xs]
-        double result_1 = f(snk_h_v_x_12_11);
-        SNK_CHECK(12);
-        snk_h_comp_12_11.append(result_1);
+        snk_h_comp_12_11.append(f(snk_h_v_x_12_11));
     }
     return snk_h_comp_12_11;
 }
@@ -323,17 +298,10 @@ template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_2{};
-    // L18: return x * by(1)
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, by);
-    snakehead::Int result_1 = by(snakehead::Int(1));
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    return x * result_1;
+    return x * by(snakehead::Int(1));
 }
 
 template <> inline double scaled<double>(double x)
@@ -343,15 +311,12 @@ template <> inline double scaled<double>(double x)
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_3{};
     // L18: return x * by(1)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, by);
-    snakehead::Int result_1 = by(snakehead::Int(1));
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(result_1, value_1), 18);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
+    snakehead::shadow::root<0>(snk_roots_, by);
+    SNK_REQUIRE(snakehead::to_float(by(snakehead::Int(1)), value_1), 18);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x * value_1;
 }
 

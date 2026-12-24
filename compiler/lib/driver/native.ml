@@ -55,7 +55,7 @@ let libraries = [
                 defines = [ "SQLITE_ENABLE_MATH_FUNCTIONS"; "SQLITE_ENABLE_FTS4"; "SQLITE_ENABLE_FTS5"; "SQLITE_ENABLE_RTREE";
                             "SQLITE_THREADSAFE=1"; "SQLITE_OMIT_LOAD_EXTENSION" ] };
     install = "Debian, Ubuntu: apt install libsqlite3-dev; Fedora: dnf install sqlite-devel" };
-  { name = "bz2"; modules = [ "bz2" ]; header = "bzlib.h";
+  { name = "bz2"; modules = [ "bz2"; "_bz2" ]; header = "bzlib.h";
     test = "#include <bzlib.h>\nint main(void) { return BZ2_bzlibVersion()[0] == 0; }\n";
     pkg = "bzip2"; link = "bz2"; windows = "bz2"; port = [ "-sUSE_BZIP2=1" ];
     sources = { version = "1.0.8"; archive = "bzip2-1.0.8.tar.gz";
@@ -67,7 +67,7 @@ let libraries = [
     install = "Debian, Ubuntu: apt install libbz2-dev; Fedora: dnf install bzip2-devel" };
   (* (its command-line tools and its threads left out, and what only they need. The defines: what its configure
      finds, for a processor whose lowest byte is first, without the instructions some have) *)
-  { name = "lzma"; modules = [ "lzma" ]; header = "lzma.h";
+  { name = "lzma"; modules = [ "lzma"; "_lzma" ]; header = "lzma.h";
     test = "#include <lzma.h>\nint main(void) { return lzma_version_number() == 0; }\n";
     pkg = "liblzma"; link = "lzma"; windows = "lzma"; port = [];
     sources = { version = "5.8.5"; archive = "xz-5.8.5.tar.gz";
@@ -103,7 +103,7 @@ let libraries = [
                               [ "LZMA1"; "LZMA2"; "DELTA"; "X86"; "POWERPC"; "IA64"; "ARM"; "ARMTHUMB"; "ARM64"; "RISCV"; "SPARC" ] };
     install = "Debian, Ubuntu: apt install liblzma-dev; Fedora: dnf install xz-devel" };
   (* (one thread a stream; no assembly) *)
-  { name = "zstd"; modules = [ "compression.zstd" ]; header = "zstd.h";
+  { name = "zstd"; modules = [ "compression.zstd"; "_zstd" ]; header = "zstd.h";
     test = "#include <zdict.h>\n#include <zstd.h>\nint main(void) { return ZSTD_versionString()[0] == 0 || ZDICT_isError(0); }\n";
     pkg = "libzstd"; link = "zstd"; windows = "zstd"; port = [];
     sources = { version = "1.6.0"; archive = "zstd-1.6.0.tar.gz";

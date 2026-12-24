@@ -74,9 +74,6 @@ static const bool Tagged_str_registered_ = snakehead::register_exception_str(&Ta
 // L60: def __enter__(self) -> "Watch":
 SNK_SMALL Watch* Watch::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "std_traceback.py", 60};
-    SNK_FRAME(Watch*);
-    SNK_ENTER_LEAF();
     return this;
 }
 

@@ -153,9 +153,6 @@ template <class T> void Bag<T>::init_()
 // L75: def add(self, x: T) -> None:
 template <class T> void Bag<T>::add(T x)
 {
-    static constexpr snakehead::Function fn_{"add", "ordered_sorting.py", 75};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     xs.append(x);
 }
 

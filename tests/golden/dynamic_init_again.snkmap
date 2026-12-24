@@ -6,24 +6,23 @@ g 57
 58 10 class B(A):
 file dynamic_init_again.impl.cpp dynamic_init_again.py
 17 5 def __init__(self, x, y=2):
-22 6 self.x = x
-23 7 self.y = y
-f 18 24 5 __init__
-53 14 def main():
-61 15 for c in (A, B):
-83 16 o = [c][0](1)
-86 17 o.z = 5
-89 18 o.__init__(7, y=8)
-93 19 print(o.x, o.y, o.z)
-107 20 f = o.__init__
-110 21 f(3)
-114 22 print(o.x, o.y)
-124 23 try:
-127 24 o.__init__()
-l 125 129
-132 26 print(e)
-l 130 134
-140 23 try:
-f 54 143 14 main
-146 29 main()
-f 147 154 1 <module>
+19 6 self.x = x
+20 7 self.y = y
+50 14 def main():
+58 15 for c in (A, B):
+80 16 o = [c][0](1)
+83 17 o.z = 5
+86 18 o.__init__(7, y=8)
+90 19 print(o.x, o.y, o.z)
+104 20 f = o.__init__
+107 21 f(3)
+111 22 print(o.x, o.y)
+121 23 try:
+124 24 o.__init__()
+l 122 126
+129 26 print(e)
+l 127 131
+137 23 try:
+f 51 140 14 main
+143 29 main()
+f 144 151 1 <module>

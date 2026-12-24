@@ -120,9 +120,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 std::pair<double, snakehead::Int> lambda_closure_3::operator()(std::pair<double, snakehead::Int> p)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 26};
-    SNK_FRAME(std::pair<double, snakehead::Int>);
-    SNK_ENTER_LEAF();
     return p;
 }
 
@@ -130,9 +127,6 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 std::pair<double, snakehead::Int> lambda_closure_4::operator()(std::pair<double, snakehead::Int> p)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 26};
-    SNK_FRAME(std::pair<double, snakehead::Int>);
-    SNK_ENTER_LEAF();
     return p;
 }
 

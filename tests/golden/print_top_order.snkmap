@@ -10,24 +10,22 @@ g 42
 77 9 return f"P{n}"
 f 70 82 8 __str__
 85 24 def v(self) -> int:
-90 26 d = D(5, 6)
-93 27 return 9
-f 86 94 24 v
-97 30 def side() -> str:
-102 32 n += 1
-104 33 return "-"
-f 98 105 30 side
-108 18 n = 0
-134 19 d = D(1, 2)
-137 36 q = Q()
-139 37 print(P(), n, sep=side())
-158 38 print(n, P(), sep=side())
-178 39 print(replace(d, a=q.v), d)
-198 40 if n > 0:
-199 41 m = 4
-202 42 print(P(), m, n, side(), P())
-235 43 for i in range(2):
-244 44 print(P(), i, n, side())
-268 45 print(P(), n, side())
-f 109 285 1 <module>
-288 18 n = 0
+87 26 d = D(5, 6)
+89 27 return 9
+93 30 def side() -> str:
+95 32 n += 1
+97 33 return "-"
+101 18 n = 0
+127 19 d = D(1, 2)
+130 36 q = Q()
+132 37 print(P(), n, sep=side())
+150 38 print(n, P(), sep=side())
+169 39 print(replace(d, a=q.v), d)
+188 40 if n > 0:
+189 41 m = 4
+192 42 print(P(), m, n, side(), P())
+224 43 for i in range(2):
+233 44 print(P(), i, n, side())
+256 45 print(P(), n, side())
+f 102 272 1 <module>
+275 18 n = 0

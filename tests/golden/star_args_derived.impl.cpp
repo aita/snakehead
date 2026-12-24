@@ -20,18 +20,12 @@ namespace snk::star_args_derived {
 // L6: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "star_args_derived.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L9: def says(self) -> str:
 snakehead::str Animal::says()
 {
-    static constexpr snakehead::Function fn_{"says", "star_args_derived.py", 9};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return name + " says nothing";
 }
 
@@ -54,7 +48,6 @@ SNK_SMALL void Cat::init_(snakehead::str name, snakehead::Int lives)
     SNK_FRAME(void);
     SNK_ENTER();
     Animal::init_(name);
-    SNK_CHECK(15);
     this->lives = snakehead::stored<snakehead::Int>(this, lives);
 }
 
@@ -156,9 +149,6 @@ snakehead::str chorus(snakehead::tuple_of<Animal*> animals, snakehead::str end)
 // L30: def kept(*animals: Animal) -> tuple[Animal, ...]:
 SNK_SMALL snakehead::tuple_of<Animal*> kept(snakehead::tuple_of<Animal*> animals)
 {
-    static constexpr snakehead::Function fn_{"kept", "star_args_derived.py", 30};
-    SNK_FRAME(snakehead::tuple_of<Animal*>);
-    SNK_ENTER_LEAF();
     return animals;
 }
 
@@ -228,7 +218,6 @@ void main()
     // L51: print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
     Animal* animal_1 = snakehead::init(snakehead::make<Animal>(), "Ant");
     snakehead::shadow::root<3>(snk_roots_, animal_1);
-    SNK_CHECK(51);
     Kitten* kitten_2 = snakehead::init(snakehead::make<Kitten>(), "Mia", 7);
     snakehead::shadow::root<4>(snk_roots_, kitten_2);
     SNK_CHECK(51);
@@ -250,7 +239,6 @@ void main()
     snakehead::tuple_of<Animal*> held = ::snk::star_args_derived::kept(snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
     snakehead::shadow::root<6>(snk_roots_, held);
     snakehead::shadow::root<1>(snk_roots_, cats);
-    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: cats.append(Cat("Sue", 5))
     Cat* cat_2 = snakehead::init(snakehead::make<Cat>(), "Sue", 5);

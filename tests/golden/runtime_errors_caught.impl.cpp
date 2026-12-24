@@ -25,17 +25,12 @@ SNK_SMALL snakehead::str rep(snakehead::str s, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"rep", "runtime_errors_caught.py", 5};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     // L6: return s * n
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::str value_1 = s * n;
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(6);
-    snakehead::shadow::safe_point();
     return value_1;
 }
 
@@ -89,7 +84,6 @@ SNK_SMALL double half(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"half", "runtime_errors_caught.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L23: return n * 0.5
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(n, value_1), 23);

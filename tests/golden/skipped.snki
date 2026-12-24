@@ -6,6 +6,6 @@ class Maybe(parts.Part): heap
   def __init__(n: int, ready: bool) -> None: may raise ValueError, AttributeError, RecursionError; may allocate; escapes n, ready
   def describe() -> str: may raise ValueError, AttributeError, RecursionError; may allocate
 class Own(parts.Part): heap
-  def __init__() -> None: may raise RecursionError; noalloc
+  def __init__() -> None: noalloc
 def main() -> None: may raise UnicodeEncodeError, ValueError, AttributeError, RecursionError; may allocate
 cpp-interface 06203304b33efc2ebef9444bcd15cc3e

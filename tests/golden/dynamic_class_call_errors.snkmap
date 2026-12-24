@@ -23,37 +23,36 @@ g 263
 264 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 19 10 def __init__(self, x, *, k=1):
-24 11 self.x = x
-f 20 25 10 __init__
-53 19 def __init__(self, x, y=2):
-58 20 super().__init__(x)
-60 21 self.y = y
-f 54 61 19 __init__
-101 33 def m(self):
-106 34 return 1
-f 102 107 33 m
-182 52 class N(NamedTuple):
-f 183 215 52 _make
-f 219 250 52 __repr__
-268 58 def __init__(self, a, b):
-276 59 super().__init__(a)
-278 60 self.b = b
-f 269 279 58 __init__
-308 67 def main():
-318 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-350 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-366 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-395 71 try:
-399 72 c(*args, **kw)
-411 73 print(c.__name__, args, kw, "ok")
-l 396 420
-424 75 print(c.__name__, args, kw, e)
-l 421 436
-437 71 try:
-f 309 444 67 main
-447 0 
-456 25 z = 1
-458 52 class N(NamedTuple):
-461 78 main()
-f 448 463 1 <module>
-466 0 
+21 11 self.x = x
+50 19 def __init__(self, x, y=2):
+55 20 super().__init__(x)
+56 21 self.y = y
+f 51 57 19 __init__
+97 33 def m(self):
+102 34 return 1
+f 98 103 33 m
+178 52 class N(NamedTuple):
+f 179 211 52 _make
+f 215 246 52 __repr__
+265 58 def __init__(self, a, b):
+273 59 super().__init__(a)
+275 60 self.b = b
+f 266 276 58 __init__
+305 67 def main():
+315 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+347 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+363 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+392 71 try:
+396 72 c(*args, **kw)
+408 73 print(c.__name__, args, kw, "ok")
+l 393 417
+421 75 print(c.__name__, args, kw, e)
+l 418 433
+434 71 try:
+f 306 441 67 main
+444 0 
+453 25 z = 1
+455 52 class N(NamedTuple):
+458 78 main()
+f 445 460 1 <module>
+463 0 

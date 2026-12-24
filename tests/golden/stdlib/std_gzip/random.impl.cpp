@@ -1073,10 +1073,10 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
         snakehead::shadow::root<4>(snk_roots_, cum = snakehead::list<double>());
         total = 0.0;
         {
-            auto&& snk_held_3 = *std::get_if<0>(&weights);
-            snakehead::shadow::root<10>(snk_roots_, snk_held_3);
+            auto&& snk_held_18 = *std::get_if<0>(&weights);
+            snakehead::shadow::root<10>(snk_roots_, snk_held_18);
             snakehead::shadow::root<1>(snk_roots_, weights);
-            for (double w : snk_held_3) {
+            for (double w : snk_held_18) {
                 total += w;
                 cum.append(total);
             }

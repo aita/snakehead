@@ -293,6 +293,12 @@ let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE 
 let reflected_first = "snakehead::reflected_first"
 let any_reflected = ref false
 
+(* The method an order that functools.total_ordering made asks (Total_ordering sets it), else the method itself: the made
+   one gives its NotImplemented *)
+let order_root : (meth -> meth option) ref = ref (fun _ -> None)
+let made_from (m : meth) = Option.value (!order_root m) ~default:m
+let declines_order ~given m = declines ~given (made_from m)
+
 (* `a op b`, an order of an object of [ca], where no other than its method [name] is called: an
    error where CPython would ask another, b's mirrored method ([swapped]: b's class has one). *)
 let check_order loc (ca : cls) (b : ty) op ~swapped =
@@ -308,13 +314,13 @@ let check_order loc (ca : cls) (b : ty) op ~swapped =
        error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet (define %s in %s too)"
          (below_name k ca) ca.cname other ca.cname name other cb.cname
      | _ -> ());
-    (match List.find_opt (fun (_, m) -> declines ~given:(TClass ca) m) theirs with
+    (match List.find_opt (fun (_, m) -> declines_order ~given:(TClass ca) m) theirs with
      | Some ((k : cls), _) when related && swapped && ga.subclasses <> [] ->
        error loc "%s.%s, which CPython calls first where the right operand's class derives from the left's, may return NotImplemented for an object of %s, and CPython would then call %s.%s: not supported yet"
          k.cname other ca.cname ca.cname name
      | _ -> ());
-    (match List.find_opt (fun (_, m) -> declines ~given:b m) (rop_methods ca name) with
-     | Some ((k : cls), _) when List.exists (fun (_, m) -> not (declines_type (TClass ca) m)) theirs ->
+    (match List.find_opt (fun (_, m) -> declines_order ~given:b m) (rop_methods ca name) with
+     | Some ((k : cls), _) when List.exists (fun (_, m) -> not (declines_type (TClass ca) (made_from m))) theirs ->
        error loc "%s.%s may return NotImplemented for an object of %s, and CPython would then call %s.%s: not supported yet" k.cname name cb.cname cb.cname other
      | _ -> ())
   | _ -> ()

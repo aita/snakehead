@@ -205,9 +205,6 @@ const snakehead::Descriptor Bag_pair::descriptor{"Bag_pair", nullptr, &Bag_pair:
 // L7: def __init__(self, n: int) -> None:
 void Bag::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_method_later.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -232,9 +229,6 @@ snakehead::Iterator<snakehead::str>* Bag::pair()
 // L21: def __init__(self, bag: Bag) -> None:
 void User::init_(Bag* bag)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_method_later.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->bag = bag;
 }
 
@@ -330,67 +324,50 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<User>, snakehead::stack<Tagged<snakehead::str>>,
-              snakehead::stack<Tagged<double>>, Bag*, User*, snakehead::Int,
-              snakehead::list<snakehead::Int>, Bag*, Tagged<snakehead::str>*,
-              snakehead::list<snakehead::str>, Bag*, Tagged<double>*);
+              snakehead::stack<Tagged<double>>, User*, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>, snakehead::Int);
     snakehead::stack<User> user_obj;
     snakehead::shadow::root<0>(snk_roots_, user_obj);
     snakehead::stack<Tagged<snakehead::str>> tagged_obj;
     snakehead::shadow::root<1>(snk_roots_, tagged_obj);
     snakehead::stack<Tagged<double>> tagged_obj_1;
     snakehead::shadow::root<2>(snk_roots_, tagged_obj_1);
-    // L53: user = User(Bag(6))
-    Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), 6);
-    snakehead::shadow::root<3>(snk_roots_, bag_1);
-    SNK_CHECK(53);
-    User* user = snakehead::init(user_obj.make(), bag_1);
-    snakehead::shadow::root<4>(snk_roots_, user);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(53);
+    User* user = snakehead::init(user_obj.make(), snakehead::init(snakehead::make<Bag>(), 6));
+    snakehead::shadow::root<3>(snk_roots_, user);
     snakehead::shadow::safe_point();
     // L54: print(user.total(), user.squares(), user.names())
     snakehead::Int total_1 = user->total();
-    snakehead::shadow::root<5>(snk_roots_, total_1);
+    snakehead::shadow::root<4>(snk_roots_, total_1);
     SNK_CHECK(54);
     snakehead::list<snakehead::Int> squares_1 = user->squares();
-    snakehead::shadow::root<6>(snk_roots_, squares_1);
+    snakehead::shadow::root<5>(snk_roots_, squares_1);
     SNK_CHECK(54);
     snakehead::str names_1 = user->names();
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(54);
     snakehead::print(total_1, squares_1, names_1);
-    snakehead::shadow::root<6>(snk_roots_, squares_1);
-    snakehead::shadow::root<5>(snk_roots_, total_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, squares_1);
+    snakehead::shadow::root<4>(snk_roots_, total_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-    Bag* bag_2 = snakehead::init(snakehead::make<Bag>(), 3);
-    snakehead::shadow::root<7>(snk_roots_, bag_2);
-    SNK_CHECK(55);
-    Tagged<snakehead::str>* tagged_1 = snakehead::init(tagged_obj.make(), bag_2, "x");
-    snakehead::shadow::root<8>(snk_roots_, tagged_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::list<snakehead::str> tags_1 = snakehead::init(tagged_obj.make(),
+                                                             snakehead::init(snakehead::make<Bag>(), 3),
+                                                             "x")->tags();
+    snakehead::shadow::root<6>(snk_roots_, tags_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> tags_1 = tagged_1->tags();
-    snakehead::shadow::root<9>(snk_roots_, tags_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(55);
-    Bag* bag_3 = snakehead::init(snakehead::make<Bag>(), 4);
-    snakehead::shadow::root<10>(snk_roots_, bag_3);
-    SNK_CHECK(55);
-    Tagged<double>* tagged_2 = snakehead::init(tagged_obj_1.make(), bag_3, 1.5);
-    snakehead::shadow::root<11>(snk_roots_, tagged_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::Int highest_1 = snakehead::init(tagged_obj_1.make(),
+                                               snakehead::init(snakehead::make<Bag>(), 4),
+                                               1.5)->highest();
+    snakehead::shadow::root<7>(snk_roots_, highest_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    snakehead::Int highest_1 = tagged_2->highest();
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(55);
     snakehead::print(tags_1, highest_1);
-    snakehead::shadow::root<9>(snk_roots_, tags_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, highest_1);
+    snakehead::shadow::root<6>(snk_roots_, tags_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }

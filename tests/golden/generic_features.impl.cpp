@@ -23,18 +23,12 @@ namespace snk::generic_features {
 // L9: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L12: def area(self) -> float:
 double Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "generic_features.py", 12};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -57,16 +51,12 @@ SNK_SMALL void Square::init_(double side)
     SNK_FRAME(void);
     SNK_ENTER();
     Shape::init_("square");
-    SNK_CHECK(18);
     this->side = side;
 }
 
 // L21: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    static constexpr snakehead::Function fn_{"area", "generic_features.py", 21};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -91,16 +81,12 @@ SNK_SMALL void Circle::init_(double r)
     SNK_FRAME(void);
     SNK_ENTER();
     Shape::init_("circle");
-    SNK_CHECK(27);
     this->r = r;
 }
 
 // L30: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    static constexpr snakehead::Function fn_{"area", "generic_features.py", 30};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -121,9 +107,6 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L96: def __init__(self, prefix: str) -> None:
 SNK_SMALL void Labeler::init_(snakehead::str prefix)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 96};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->prefix = snakehead::stored<snakehead::str>(this, prefix);
     count = 0;
 }
@@ -143,9 +126,6 @@ const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, &Labeler::gc
 
 snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 3;
 }
 
@@ -153,10 +133,7 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(s));
+    SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
@@ -193,11 +170,7 @@ void main()
     Square* big = ::snk::generic_features::largest<Square*>(sq);
     snakehead::shadow::root<2>(snk_roots_, big);
     SNK_CHECK(111);
-    // L112: print(big.side, big.area())
-    double snk_u = big->side;
-    double area_1 = big->area();
-    SNK_CHECK(112);
-    snakehead::print(snk_u, area_1);
+    snakehead::print(big->side, big->area());
     snakehead::shadow::safe_point();
     // L113: mixed: list[Shape] = [Circle(1.0), Square(2.0)]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
@@ -208,8 +181,8 @@ void main()
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
     Shape* largest_1 = ::snk::generic_features::largest<Shape*>(mixed);
     SNK_CHECK(114);
-    snakehead::str snk_u_1 = largest_1->name;
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::str snk_u = largest_1->name;
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     Circle* circle_2 = snakehead::init(circle_obj.make(), 2.0);
     snakehead::shadow::root<4>(snk_roots_, circle_2);
     SNK_CHECK(114);
@@ -221,9 +194,9 @@ void main()
     snakehead::str describe_2 = ::snk::generic_features::describe<Square*>(big);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(114);
-    snakehead::print(snk_u_1, describe_1, describe_2);
+    snakehead::print(snk_u, describe_1, describe_2);
     snakehead::shadow::root<5>(snk_roots_, describe_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(114);
@@ -343,7 +316,6 @@ void main()
     snakehead::shadow::safe_point();
     Labeler* lab = snakehead::init(labeler_obj.make(), "#");
     snakehead::shadow::root<17>(snk_roots_, lab);
-    SNK_CHECK(126);
     snakehead::shadow::safe_point();
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
     std::pair<snakehead::str, double> tag_1 = lab->tag<double>(3.5);

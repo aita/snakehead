@@ -13,7 +13,6 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <optional>
@@ -22,6 +21,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/reflect.hpp"
 #endif
 
@@ -2055,7 +2055,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     if (v.kind() == Kind::Type) {   // a type object: its name, its module, a class attribute
         const Descriptor* d = v.type_value();
         if (name == "__name__" || name == "__qualname__") {
-            out = of_str(type_attr_name(d));
+            out = of_str(name == "__name__" ? type_attr_name(d) : type_attr_qualname(d));
             return true;
         }
         if (name == "__module__") {
@@ -5118,6 +5118,24 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 names.append(k);
         return list_any(names);
     }
+    if (name == "vars") {   // a loop's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
+        if (!has_table(x[0]) || x[0].type() == &PlainObject::descriptor)
+            return type_error("vars() argument must have __dict__ attribute"), Any();
+        const Any out = box_adict(ADict());
+        std::vector<const ClassTable*> chain;
+        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d))
+                chain.push_back(t);
+        Object* const o = x[0].object();
+        for (auto t = chain.rbegin(); t != chain.rend(); ++t)
+            for (std::uint16_t i = 0; i < (*t)->nfields; i++)
+                if (const Field& f = (*t)->fields[i]; f.has == nullptr || f.has(o))
+                    dict_set(out, of_str(str(f.name)), f.get(o));
+        if (const Any* extras = extras_of(x[0]); extras != nullptr && !extras->is_none())
+            for (const Any& k : dict_list(*extras, 0))
+                dict_set(out, k, *dict_find(*extras, k));
+        return out;
+    }
     if (name == "id") {
         if (!only({}) || !arity(1, 1))
             return Any();
@@ -5748,13 +5766,9 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out)
             (void)binary(Op::LShift, out.second, scale, out.second);
     } else if (whole && name == "bit_length")
         out.value = Any::of_int(int_bit_length(int_val(x)));
-    else if (whole && name == "bit_count") {
-        std::int64_t ones = 0;
-        const std::string digits = format_int(abs_int(int_val(x)), "b").text();
-        for (const char c : digits)
-            ones += c == '1';
-        out.value = Any::of_int(ones);
-    } else
+    else if (whole && name == "bit_count")
+        out.value = Any::of_int(int_bit_count(int_val(x)));
+    else
         return false;
     return true;
 }

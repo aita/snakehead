@@ -20,9 +20,6 @@ namespace snk::print_argument_order {
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "print_argument_order.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -65,8 +62,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>,
-              snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>, P*, P*, P*, P*, P*,
-              P*);
+              snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>, P*, snakehead::str, P*,
+              P*, P*, P*);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     snakehead::stack<P> p_obj_1;
@@ -81,27 +78,24 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, p_obj_5);
     P* q = snakehead::init(p_obj.make(), 7);
     snakehead::shadow::root<6>(snk_roots_, q);
-    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print();
     snakehead::shadow::safe_point();
     snakehead::print("one");
     snakehead::shadow::safe_point();
     // L24: print(P(1))
-    P* p_1 = snakehead::init(p_obj_1.make(), 1);
-    snakehead::shadow::root<7>(snk_roots_, p_1);
+    snakehead::str _str_1 = snakehead::init(p_obj_1.make(), 1)->str_();
+    snakehead::shadow::root<7>(snk_roots_, _str_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    snakehead::str _str_1 = p_1->str_();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(24);
     snakehead::print(_str_1);
+    snakehead::shadow::root<7>(snk_roots_, _str_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(P(1), g())
     P* snk_h_print_arg0_25_4 = snakehead::init(p_obj_2.make(), 1);
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_25_4);
-    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg1_25_4 = ::snk::print_argument_order::g();
     SNK_CHECK(25);
@@ -114,7 +108,6 @@ void main()
     // L26: print(P(2), q.n)
     P* snk_h_print_arg0_26_4 = snakehead::init(p_obj_3.make(), 2);
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg0_26_4);
-    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg1_26_4 = q->n;
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -127,7 +120,6 @@ void main()
     // L27: print(P(3), g(), sep="-")
     P* snk_h_print_arg0_27_4 = snakehead::init(p_obj_4.make(), 3);
     snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_27_4);
-    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg1_27_4 = ::snk::print_argument_order::g();
     SNK_CHECK(27);
@@ -140,7 +132,6 @@ void main()
     // L28: print(P(4), g(), end="!")
     P* snk_h_print_arg0_28_4 = snakehead::init(p_obj_5.make(), 4);
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg0_28_4);
-    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg1_28_4 = ::snk::print_argument_order::g();
     SNK_CHECK(28);

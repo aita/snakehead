@@ -19,9 +19,6 @@ namespace snk::generator_finally_delegates {
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Log::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_finally_delegates.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -352,14 +349,7 @@ bool outer::snk_h_step(snakehead::Int& out)
         }
         snakehead::shadow::safe_point();
         // L38: with Log("w"):
-        log_1 = snakehead::init(snakehead::make<Log>(), "w");
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 38);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_4 = log_1;
+        with_4 = snakehead::init(snakehead::make<Log>(), "w");
         with_4->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -438,7 +428,6 @@ void outer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->xs);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->e);
-    snakehead::trace(t, this->log_1);
     snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

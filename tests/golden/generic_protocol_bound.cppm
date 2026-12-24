@@ -113,18 +113,12 @@ struct closing : snakehead::Object {
 // L28: def __init__(self, thing: T) -> None:
 template <class T> void closing<T>::init_(T thing)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->thing = snakehead::stored<T>(this, thing);
 }
 
 // L31: def __enter__(self) -> T:
 template <class T> T closing<T>::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "generic_protocol_bound.py", 31};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return thing;
 }
 
@@ -158,9 +152,6 @@ template <class T> const snakehead::Descriptor closing<T>::descriptor{"closing",
 // L23: def keep[T: _SupportsClose](x: T) -> T:
 template <class T> T keep(T x)
 {
-    static constexpr snakehead::Function fn_{"keep", "generic_protocol_bound.py", 23};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return x;
 }
 

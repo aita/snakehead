@@ -18,18 +18,12 @@ namespace snk::with_field {
 // L6: def __init__(self) -> None:
 SNK_SMALL void Gate::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "with_field.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 0;
 }
 
 // L9: def __enter__(self) -> bool:
 SNK_SMALL bool Gate::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "with_field.py", 9};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     n += 1;
     return true;
 }
@@ -37,9 +31,6 @@ SNK_SMALL bool Gate::enter_()
 // L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "with_field.py", 13};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     n -= 1;
     return false;
 }
@@ -59,9 +50,6 @@ const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "_
 // L18: def __init__(self, g: Gate) -> None:
 SNK_SMALL void Holder::init_(Gate* g)
 {
-    static constexpr snakehead::Function fn_{"__init__", "with_field.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->g = g;
 }
 
@@ -72,20 +60,20 @@ snakehead::Int Holder::use()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int first;
+    SNK_ROOTS(depth_.context(), snakehead::Int, Gate*, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, first);
     Gate* old;
     {
         auto&& snk_held_1 = g;
-        snakehead::with_(snk_fn_, 22, snk_held_1, [&](bool) {
-            SNK_FRAME(void);
-            first = g->n;
-            old = g;
-            // L25: self.g = Gate()
-            Gate* gate_1 = snakehead::init(snakehead::make<Gate>());
-            SNK_CHECK(25);
-            g = gate_1;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_held_1, [&](bool) {
+            snakehead::shadow::root<0>(snk_roots_, first = g->n);
+            snakehead::shadow::root<1>(snk_roots_, old = g);
+            g = snakehead::init(snakehead::make<Gate>());
         });
     }
-    SNK_PASS
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
     return snakehead::own::add<1>(snakehead::own::add<1>(first * 10, old->n), g->n);
 }
 
@@ -113,10 +101,8 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Gate* g = snakehead::init(snakehead::make<Gate>());
     snakehead::shadow::root<1>(snk_roots_, g);
-    SNK_CHECK(30);
     Holder* h = snakehead::init(holder_obj.make(), g);
     snakehead::shadow::root<2>(snk_roots_, h);
-    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(h.use(), g.n)
     snakehead::Int use_1 = h->use();

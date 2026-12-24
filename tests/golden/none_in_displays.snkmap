@@ -5,34 +5,32 @@ file none_in_displays.cppm none_in_displays.py
 44 14 class Circle(Shape):
 file none_in_displays.impl.cpp none_in_displays.py
 25 6 def __init__(self, n: int) -> None:
-30 7 self.n = n
-f 26 31 6 __init__
-72 18 def area(s: Shape | None) -> int:
-77 19 return 0 if s is None else s.n * s.n
-f 73 78 18 area
-81 22 def main() -> None:
-99 23 for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
-115 24 print(name, -1.0 if height is None else height * 2)
-119 25 xs = [None, 3, None, 4]
-129 26 print(xs, sum([x for x in xs if x is not None]))
-147 27 words = ["a", None]
-151 28 words.append("b")
-152 29 words.append(None)
-153 30 print(words)
-156 31 rows = [("x", 1, None), ("y", None, "s"), ("z", 3, "t")]
-172 32 rows.append(("w", None, None))
-176 33 print(rows, [b for _, a, b in rows if a is None])
-195 34 d = {"a": (1, None), "b": (2, "z")}
-197 35 d["c"] = (3, None)
-199 36 print(d, {"k": None, "l": 2.5})
-203 37 nested = [("p", (1, None)), ("q", (None, b"2"))]
-215 38 print(nested)
-220 39 gaps = [("m", 1), None, ("n", None)]
-233 40 print(gaps, len([g for g in gaps if g is None]))
-245 41 shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
-256 42 print([(name, area(s)) for name, s in shapes])
-275 43 lists = [("e", [1, 2]), ("f", None)]
-281 44 print(lists)
-f 82 284 22 main
-287 47 main()
-f 288 295 1 <module>
+27 7 self.n = n
+69 18 def area(s: Shape | None) -> int:
+71 19 return 0 if s is None else s.n * s.n
+75 22 def main() -> None:
+93 23 for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
+109 24 print(name, -1.0 if height is None else height * 2)
+113 25 xs = [None, 3, None, 4]
+123 26 print(xs, sum([x for x in xs if x is not None]))
+141 27 words = ["a", None]
+145 28 words.append("b")
+146 29 words.append(None)
+147 30 print(words)
+150 31 rows = [("x", 1, None), ("y", None, "s"), ("z", 3, "t")]
+166 32 rows.append(("w", None, None))
+170 33 print(rows, [b for _, a, b in rows if a is None])
+189 34 d = {"a": (1, None), "b": (2, "z")}
+191 35 d["c"] = (3, None)
+193 36 print(d, {"k": None, "l": 2.5})
+197 37 nested = [("p", (1, None)), ("q", (None, b"2"))]
+209 38 print(nested)
+214 39 gaps = [("m", 1), None, ("n", None)]
+227 40 print(gaps, len([g for g in gaps if g is None]))
+238 41 shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
+246 42 print([(name, area(s)) for name, s in shapes])
+262 43 lists = [("e", [1, 2]), ("f", None)]
+268 44 print(lists)
+f 76 271 22 main
+274 47 main()
+f 275 282 1 <module>

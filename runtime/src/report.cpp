@@ -17,7 +17,6 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <bit>
@@ -48,6 +47,9 @@
 #endif
 
 #include "fault_state.hpp"
+#if defined(__linux__) || !defined(SNAKEHEAD_MCU)
+#include "files.hpp"
+#endif
 #include "pauses.hpp"
 
 #if defined(_WIN32)
@@ -288,21 +290,11 @@ std::string source_map_text()
     const auto dot = path.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
         path.erase(dot);
-    std::FILE* f = nullptr;
-    const std::string name = path + ".snkmap";
-#if defined(_MSC_VER)
-    if (fopen_s(&f, name.c_str(), "rb") != 0)
-        f = nullptr;
-#else
-    f = std::fopen(name.c_str(), "rb");
-#endif
-    if (f == nullptr)
+    const int fd = detail::open_file((path + ".snkmap").c_str(), false);
+    if (fd < 0)
         return {};
-    std::string out;
-    char buf[4096];
-    for (std::size_t got; (got = std::fread(buf, 1, sizeof buf, f)) > 0;)
-        out.append(buf, got);
-    std::fclose(f);
+    std::string out = detail::read_rest(fd);
+    detail::close_file(fd);
     return out;
 #endif
 }
@@ -781,16 +773,12 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 llvm-symbolizer-18; do "
             "command -v $s >/dev/null && exec $s --obj='" + object + "' --functions=none --addresses" + list +
             "; done; exec addr2line -a -i -e '" + object + "'" + list;
-        std::FILE* pipe = popen(command.c_str(), "r");
-        if (pipe == nullptr)
-            continue;
+        const std::string answer = detail::output_of(command.c_str());
+        std::string_view rows = answer;
         std::size_t k = 0;
         bool started = false;
-        char row[4096];
-        while (std::fgets(row, sizeof row, pipe) != nullptr) {
-            std::string text(row);
-            while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
-                text.pop_back();
+        std::string text;
+        while (detail::next_line(rows, text)) {
             if (text.empty())
                 continue;
             if (text.rfind("0x", 0) == 0) {   // the next address
@@ -816,7 +804,6 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
             if (line != 0)
                 out[addresses[k].first].push_back({text.substr(0, colon), line});
         }
-        pclose(pipe);
     }
 #elif defined(__EMSCRIPTEN__)
     // one llvm-symbolizer run for all the offsets (walk_stack's), read as on Linux; no step back
@@ -1338,9 +1325,7 @@ void write_unraisable(const char* heading, const BaseException* e)
     text += ": ";
     text += exception_text(e);
     text += "\n";
-    std::fflush(stdout);
-    std::fwrite(text.data(), 1, text.size(), stderr);   // str(e) may hold a NUL
-    std::fflush(stderr);
+    detail::write_report(text);
 }
 
 }  // namespace
@@ -1356,16 +1341,14 @@ void close_ignored(const char* generator, BaseException* e)
         write_unraisable(heading.c_str(), e);
         return;
     }
-    std::fflush(stdout);
-    std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
+    write_report(heading + "RuntimeError: generator ignored GeneratorExit\n");
 }
 
 void report_unraisable(const char* heading, BaseException* e)
 {
     if (e != nullptr)
         return write_unraisable(heading, e);
-    std::fflush(stdout);
-    std::fputs(heading, stderr);
+    write_report(heading);
 }
 
 }  // namespace detail
@@ -1377,10 +1360,7 @@ void detail::report_thread(const std::string& name)
 {
     if (is<SystemExit>(ctx().fault_object))
         return;
-    std::fflush(stdout);
-    const std::string text = "Exception in thread " + name + ":\n" + format_exception_text(ctx().fault_object);
-    std::fwrite(text.data(), 1, text.size(), stderr);
-    std::fflush(stderr);
+    write_report("Exception in thread " + name + ":\n" + format_exception_text(ctx().fault_object));
 }
 #endif
 
@@ -1390,7 +1370,7 @@ int run_host(void (*body)(), int argc, char** argv)
 {
     init_argv(argc, argv);
     body();
-    std::fflush(stdout);
+    flush_stream(Stream::out);
     return 0;
 }
 
@@ -1404,11 +1384,7 @@ int main_status(const BaseException* uncaught)
         return system_exit_status(uncaught);
     if (uncaught != nullptr) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        flush_stream(stdout);
-        const std::string text = format_exception_text(uncaught);
-        // the bytes as they are: str(e) may hold a NUL
-        std::fwrite(text.data(), 1, text.size(), stderr);
-        std::fflush(stderr);
+        detail::write_report(format_exception_text(uncaught));
         return 1;
     }
     return 0;
@@ -1435,7 +1411,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 #endif
     auto run = [&] { body(); };
     BaseException* const uncaught = detail::enter_as(true, run).raised;   // (a root: fault_object)
-    flush_stream(stdout);
+    flush_stream(Stream::out);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* const e = uncaught; e != nullptr && top != nullptr) {
@@ -1458,9 +1434,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     if (!all_ended) {
         // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
         // yet (nothing of theirs, or that they may use, is closed or freed)
-        std::fflush(stdout);
-        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
-        std::fflush(stderr);
+        detail::write_report("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n");
         threading::cut_short();
         if (interrupted)
             status = detail::interrupted_exit();

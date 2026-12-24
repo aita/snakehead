@@ -25,7 +25,7 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   Hashtbl.reset requested_instances;
   register_closures p;
   let m = p.root in
-  let file_of (k : module_) = if k == m then "<stdin>" else k.file in   (* (a function's is its chunk's: emit_func) *)
+  let file_of (k : module_) = if k == m then "<stdin>" else shown_file k in   (* (a function's is its chunk's: emit_func) *)
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;

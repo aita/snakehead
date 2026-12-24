@@ -5,30 +5,28 @@ file generic_base_match.cppm generic_base_match.py
 64 15 class Big(IntBox):
 file generic_base_match.impl.cpp generic_base_match.py
 19 11 def twice(self) -> int:
-24 12 return self.x * 2
-f 20 25 11 twice
-56 19 def f(b: Box[int] | None) -> str:
-63 21 case Big():
-64 22 return "big"
-65 23 case IntBox(x=3):
-66 24 return "three"
-67 25 case IntBox() as i:
-70 26 return "int " + str(i.twice())
-77 27 case Box(x):
-80 28 return "box " + str(x)
-86 30 return "none"
-f 57 88 19 f
-91 33 def g(i: IntBox) -> int:
-96 35 case Box(x=v):
-97 36 return v
-f 92 98 33 g
-101 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
-161 40 b: Box[int] = IntBox(8)
-164 41 b.x += 1
-165 42 b.x //= 2
-167 43 half = Box(7.5)
-170 44 half.x //= 2
-172 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
-178 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
-f 102 205 1 <module>
-208 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+21 12 return self.x * 2
+53 19 def f(b: Box[int] | None) -> str:
+60 21 case Big():
+61 22 return "big"
+62 23 case IntBox(x=3):
+63 24 return "three"
+64 25 case IntBox() as i:
+68 26 return "int " + str(i.twice())
+74 27 case Box(x):
+77 28 return "box " + str(x)
+83 30 return "none"
+f 54 85 19 f
+88 33 def g(i: IntBox) -> int:
+90 35 case Box(x=v):
+91 36 return v
+95 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+150 40 b: Box[int] = IntBox(8)
+153 41 b.x += 1
+154 42 b.x //= 2
+156 43 half = Box(7.5)
+159 44 half.x //= 2
+161 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
+167 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
+f 96 194 1 <module>
+197 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))

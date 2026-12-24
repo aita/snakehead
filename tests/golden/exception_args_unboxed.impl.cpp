@@ -39,9 +39,6 @@ const snakehead::Descriptor Pos::descriptor{"Pos", nullptr, nullptr, "__main__",
 // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
 SNK_SMALL void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
 {
-    static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->pos = snakehead::stored<Pos>(this, pos);
     this->expected = snakehead::stored<snakehead::list<snakehead::str>>(this, expected);
 }
@@ -106,10 +103,8 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L33: raise ParseError(Pos(1, 2), ["a", "b"])
-            ParseError* parseerror_1 = snakehead::init(snakehead::make<ParseError>(), Pos{1, 2},
-                                                       snakehead::list<snakehead::str>{"a", "b"});
-            SNK_CHECK(33);
-            SNK_RAISE(parseerror_1, 33);
+            SNK_RAISE(snakehead::init(snakehead::make<ParseError>(), Pos{1, 2}, snakehead::list<snakehead::str>{"a", "b"}),
+                      33);
         },
         snakehead::except<ParseError>([&](ParseError* e) {
             SNK_FRAME(void);

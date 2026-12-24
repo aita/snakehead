@@ -144,7 +144,6 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int seed;
     std::int64_t k = 0;
     Payload* payload_1 = nullptr;
-    Scope* scope_1 = nullptr;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -269,7 +268,6 @@ struct dropped final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     Payload* p = nullptr;
     std::int64_t k = 0;
     Payload* payload_1 = nullptr;
-    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

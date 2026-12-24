@@ -207,52 +207,51 @@ g 84
 85 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 24 9 def __init__(self, x):
-29 10 self.x = x
-f 25 30 9 __init__
-33 12 def __repr__(self):
-42 13 return f"P({self.x})"
-f 34 48 12 __repr__
-66 17 def write(self, s: str, /) -> int:
-74 18 print(s[s.index('"level"'):], end="")
-82 19 return len(s)
-f 67 83 17 write
-98 22 def keep(r: log.Record) -> None:
-104 23 print(r.level, r.logger, r.msg, sorted(r.values), r.line)
-f 99 129 22 keep
-132 26 def work(a, b):
-148 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
-197 28 try:
-201 29 return a / b
-l 198 208
-211 31 log.error("failed", error=e)
-l 209 231
-240 28 try:
-f 133 245 26 work
-248 34 def main():
-267 35 log.configure(sink=log.Json(Out()))
-296 36 work(1, 0)
-299 37 work(4, 2.5)
-307 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-349 39 try:
-352 40 log.info("x", v=v)
-l 350 372
-376 42 print("TypeError:", e)
-l 373 380
-381 39 try:
-384 43 d = {"n": 1}
-388 44 d["self"] = [d]
-392 45 log.info("a cycle", d=d)
-414 46 f = None
-416 47 for _ in range(200):
-420 48 f = {"f": f}
-424 49 log.info("deep", f=f)
-447 50 x: log.Logger = log.bind(who=P(1))
-459 51 x.warning("bound", more={"a": [P(2)]})
-507 52 log.configure(sink=keep, values={"v": P(9)})
-527 53 x.info("kept", n=1)
-548 54 x.debug("off")
-f 249 569 34 main
-572 5 from snakehead import log
-580 57 main()
-f 573 582 1 <module>
-585 5 from snakehead import log
+26 10 self.x = x
+30 12 def __repr__(self):
+39 13 return f"P({self.x})"
+f 31 45 12 __repr__
+63 17 def write(self, s: str, /) -> int:
+71 18 print(s[s.index('"level"'):], end="")
+79 19 return len(s)
+f 64 80 17 write
+95 22 def keep(r: log.Record) -> None:
+101 23 print(r.level, r.logger, r.msg, sorted(r.values), r.line)
+f 96 126 22 keep
+129 26 def work(a, b):
+145 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
+194 28 try:
+198 29 return a / b
+l 195 205
+208 31 log.error("failed", error=e)
+l 206 228
+237 28 try:
+f 130 242 26 work
+245 34 def main():
+263 35 log.configure(sink=log.Json(Out()))
+292 36 work(1, 0)
+295 37 work(4, 2.5)
+303 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+345 39 try:
+348 40 log.info("x", v=v)
+l 346 368
+372 42 print("TypeError:", e)
+l 369 376
+377 39 try:
+380 43 d = {"n": 1}
+384 44 d["self"] = [d]
+388 45 log.info("a cycle", d=d)
+410 46 f = None
+412 47 for _ in range(200):
+416 48 f = {"f": f}
+420 49 log.info("deep", f=f)
+443 50 x: log.Logger = log.bind(who=P(1))
+453 51 x.warning("bound", more={"a": [P(2)]})
+490 52 log.configure(sink=keep, values={"v": P(9)})
+502 53 x.info("kept", n=1)
+523 54 x.debug("off")
+f 246 544 34 main
+547 5 from snakehead import log
+555 57 main()
+f 548 557 1 <module>
+560 5 from snakehead import log

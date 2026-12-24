@@ -5,19 +5,19 @@ def times(n: int) -> Callable[[Callable[[C, int], int]], Callable[[C, int], int]
 def note(n: str | None) -> Callable[[Callable[[C], str]], Callable[[C], str]]: may raise RecursionError; may allocate; escapes n
 class C: heap
   field k: int
-  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
-  def _decorated_decorators_methods_1_C_add(x: int, y: int, z: int) -> int: may raise RecursionError; may allocate
+  def __init__(k: int) -> None: noalloc; escapes k
+  def _decorated_decorators_methods_1_C_add(x: int, y: int, z: int) -> int: may allocate
   def add(x: int, y: int, z: int) -> int: virtual; may raise RecursionError; may allocate; overridden in decorators_methods.D
-  def _decorated_decorators_methods_1_C_m(x: int) -> int: may raise RecursionError; may allocate
-  def m(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-  def _decorated_decorators_methods_1_C_both(x: int) -> int: may raise RecursionError; may allocate
-  def _decorated_decorators_methods_1_C_both$_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-  def both(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+  def _decorated_decorators_methods_1_C_m(x: int) -> int: may allocate
+  def m(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+  def _decorated_decorators_methods_1_C_both(x: int) -> int: may allocate
+  def _decorated_decorators_methods_1_C_both$_2(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+  def both(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
   def _decorated_decorators_methods_1_C_name() -> str: may raise ValueError, RecursionError; may allocate
   def name() -> str: may raise ValueError, RecursionError; may allocate
-  def _decorated_decorators_methods_1_C_more(x: int, y: int, rest: tuple[int, ...]) -> int: may raise RecursionError; may allocate
-  def more(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-  def _decorated_decorators_methods_1_C_plain() -> str: may raise RecursionError; noalloc
+  def _decorated_decorators_methods_1_C_more(x: int, y: int, rest: tuple[int, ...]) -> int: may allocate
+  def more(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+  def _decorated_decorators_methods_1_C_plain() -> str: noalloc
   def plain() -> str: may raise RecursionError; may allocate
   def _decorated_decorators_methods_1_C_fact(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
   def fact(n: int) -> int: virtual; may raise RecursionError, KeyboardInterrupt; may allocate; overridden in decorators_methods.D
@@ -30,7 +30,7 @@ class D(C): heap
   def add(x: int, y: int, z: int) -> int: may raise RecursionError; may allocate
   def fact(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 class A(abc.ABC): heap
-  def _decorated_decorators_methods_1_A_go() -> int: may raise RecursionError; noalloc
+  def _decorated_decorators_methods_1_A_go() -> int: noalloc
   def go() -> int: virtual; may raise RecursionError; noalloc; overridden in decorators_methods.B
 class B(A): heap
   def _decorated_decorators_methods_1_B_go() -> int: may raise RecursionError; may allocate
