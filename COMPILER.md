@@ -109,6 +109,7 @@ note and the sections above disagree about what is built, the sections above are
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
+| snakehead.ffi in the register VM: what it would take (on paper) | [docs/design/ffi.md](docs/design/ffi.md) |
 
 ## Titles inside a section
 
