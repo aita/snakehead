@@ -760,6 +760,8 @@ class Effects:
                 return self.err("ValueError", "OverflowError", "RecursionError")
             case "snakehead::int_to_bytes":
                 return self.err("ValueError", "OverflowError", "MemoryError")
+            case "snakehead::int_from_bytes":
+                return self.err("ValueError")
             case "decode_named":
                 return self.err("UnicodeDecodeError", "LookupError", "ValueError")
             case "snakehead::encode_named":

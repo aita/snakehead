@@ -3910,14 +3910,7 @@ and call_builtin_fn fs loc n args kws =
     | _ -> assert false)
   | ("bytes" | "bytearray") as n ->
     let t = if n = "bytes" then TBytes else TByteArray in
-    (* a tuple display or a range() of ints: their list (the runtime takes a list of ints) *)
-    let source (e : A.expr) = match e.desc with
-      | A.Tuple xs -> { e with desc = A.List xs }
-      | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
-        let v = A.mk (A.Name Hidden.elt) e.loc in
-        { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
-      | _ -> as_list_arg fs e in
-    Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
+    Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map (ints_source fs) args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match check_expr fs (List.hd (List.map display_as_list args)) with
     | { ty = TDictView _ | TDict _; _ } as v -> { (as_seq_keys v) with loc }   (* list(d.keys()), list(d): the one list it makes *)
@@ -5872,8 +5865,21 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name "str" when attr = "maketrans" && builtin_name fs "str" && not (dynamic_now ()) -> str_maketrans fs loc args kws
   | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
     Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
+  | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
+    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) loc
+      (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)
+      (List.map (fun (k : A.keyword) -> if k.arg = Some "bytes" then { k with value = ints_source fs k.value } else k) kws)
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
+
+(* What bytes() and int.from_bytes() take: a tuple display or a range() of ints as their list (the runtime
+   takes a list of ints) *)
+and ints_source fs (e : A.expr) = match e.desc with
+  | A.Tuple xs -> { e with desc = A.List xs }
+  | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
+    let v = A.mk (A.Name Hidden.elt) e.loc in
+    { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  | _ -> as_list_arg fs e
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
 and str_maketrans fs loc (args : A.expr list) (kws : A.keyword list) =

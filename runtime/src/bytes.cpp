@@ -1103,4 +1103,30 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     return bytes(std::string_view(out));
 }
 
+Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
+{
+    const bool little = byteorder == "little";
+    if (!little && byteorder != "big")
+        return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), Int(0);
+    std::string raw(b.view());
+    if (little)
+        std::reverse(raw.begin(), raw.end());
+    Int v = 0;
+    for (std::size_t i = 0; i < raw.size();) {   // (six bytes at a time)
+        std::int64_t part = 0, unit = 1;
+        for (int k = 0; k < 6 && i < raw.size(); k++, i++) {
+            part = part * 256 + static_cast<unsigned char>(raw[i]);
+            unit *= 256;
+        }
+        v = v * Int(unit) + Int(part);
+    }
+    if (is_signed && !raw.empty() && static_cast<unsigned char>(raw[0]) >= 128) {
+        Int whole_range = 1;
+        for (std::size_t i = 0; i < raw.size(); i++)
+            whole_range = whole_range * Int(256);
+        v = v - whole_range;
+    }
+    return v;
+}
+
 }  // namespace snakehead

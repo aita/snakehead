@@ -216,6 +216,34 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
 
+(* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
+   made a bytes first as CPython does; the arguments are evaluated as written *)
+let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
+  let what = "int.from_bytes()" in
+  if List.length args > 2 then error loc "%s takes at most 2 positional arguments" what;
+  let slots = bind loc what [ "bytes"; "byteorder"; "signed" ] args kws in
+  let written = List.filter_map Fun.id (List.mapi (fun i a -> Option.map (fun (a : A.expr) -> ((a.loc.line, a.loc.col), i)) a) slots) in
+  let order = List.map snd (List.sort compare written) in
+  let typed i ty default = match List.nth slots i with
+    | None -> mk default ty loc
+    | Some (a : A.expr) ->
+      let x = chk ~expected:ty a in
+      no_any x ("passing it to " ^ what);
+      expect_ty a.loc ~target:ty x in
+  let source = match List.nth slots 0 with
+    | None -> error loc "%s missing required argument 'bytes' (CPython raises TypeError)" what
+    | Some a -> (
+      let x = widen (chk a) in
+      no_any x ("passing it to " ^ what);
+      if is_byte_seq x.ty then x
+      else match int_list x with
+        | Some xs -> call_rt (runtime ~fails:true ~allocates:(Some (alloc_of TBytes)) (CFunc "snakehead::bytes::of_ints")) TBytes a.loc [ xs ]
+        | None -> error a.loc "%s of a %s is not supported (bytes, bytearray or a list of ints is)" what (ty_name x.ty)) in
+  let byteorder = typed 1 TStr (Str "big") in
+  let signed = typed 2 TBool (Bool false) in
+  call_rt_ (runtime ~fails:true ~allocates:(Some "may allocate a big int") (CFunc "snakehead::int_from_bytes")) TInt loc
+    [ source; byteorder; signed ] (order @ List.filter (fun i -> not (List.mem i order)) [ 0; 1; 2 ])
+
 (* -- methods ------------------------------------------------------------------------- *)
 
 let call_method loc (b : expr) ret name ~writes ~fails ~allocates (xs : expr list) =
