@@ -44,6 +44,11 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, lock);
     snakehead::trace(snk_h_tracer, shared);
     snakehead::trace(snk_h_tracer, pieces);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
     snakehead::trace(snk_h_tracer, threads);
     snakehead::trace(snk_h_tracer, t);
     snakehead::trace(snk_h_tracer, last);

@@ -269,8 +269,8 @@ SNK_SMALL bool Never::eq_(Never* other)
 
 void Never::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Never::gc_type{sizeof(Never), &snakehead::trace_object<Never>, nullptr,
-                                       false, 0, &Never::descriptor};
+const snakehead::GcType Never::gc_type{sizeof(Never), nullptr, nullptr, false, 0,
+                                       &Never::descriptor};
 const snakehead::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Never"),
                                               snakehead::Kind::Class, 0,
@@ -306,8 +306,8 @@ std::variant<bool, std::monostate> Raises::snk_h_eq_object(snakehead::Any other)
 
 void Raises::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Raises::gc_type{sizeof(Raises), &snakehead::trace_object<Raises>, nullptr,
-                                        false, 0, &Raises::descriptor};
+const snakehead::GcType Raises::gc_type{sizeof(Raises), nullptr, nullptr, false, 0,
+                                        &Raises::descriptor};
 const snakehead::Descriptor Raises::descriptor{"Raises", nullptr, &Raises::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Raises"),
                                                snakehead::Kind::Class, 0,
@@ -360,8 +360,8 @@ const snakehead::Descriptor Counts::descriptor{"Counts", nullptr, &Counts::gc_ty
 
 void Plain::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
+const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
+                                       &Plain::descriptor};
 const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Plain"),
                                               snakehead::Kind::Class, 0,
@@ -388,8 +388,8 @@ SNK_SMALL std::variant<bool, std::monostate> Always::snk_h_eq_object(snakehead::
 
 void Always::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Always::gc_type{sizeof(Always), &snakehead::trace_object<Always>, nullptr,
-                                        false, 0, &Always::descriptor};
+const snakehead::GcType Always::gc_type{sizeof(Always), nullptr, nullptr, false, 0,
+                                        &Always::descriptor};
 const snakehead::Descriptor Always::descriptor{"Always", nullptr, &Always::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Always"),
                                                snakehead::Kind::Class, 0,

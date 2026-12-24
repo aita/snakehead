@@ -36,8 +36,8 @@ SNK_SMALL snakehead::Int Runner::start()
 
 void Runner::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Runner::gc_type{sizeof(Runner), &snakehead::trace_object<Runner>, nullptr,
-                                        false, 0, &Runner::descriptor};
+const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
+                                        &Runner::descriptor};
 const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Runner"),
                                                snakehead::Kind::Class, 0,

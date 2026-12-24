@@ -54,8 +54,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 
 void Out::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Out::gc_type{sizeof(Out), &snakehead::trace_object<Out>, nullptr, false, 0,
-                                     &Out::descriptor};
+const snakehead::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
 const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Out"),
                                             snakehead::Kind::Class, 0,
@@ -74,8 +73,8 @@ snakehead::str Leaves::repr_()
 
 void Leaves::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Leaves::gc_type{sizeof(Leaves), &snakehead::trace_object<Leaves>, nullptr,
-                                        false, 0, &Leaves::descriptor};
+const snakehead::GcType Leaves::gc_type{sizeof(Leaves), nullptr, nullptr, false, 0,
+                                        &Leaves::descriptor};
 const snakehead::Descriptor Leaves::descriptor{"Leaves", nullptr, &Leaves::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Leaves"),
                                                snakehead::Kind::Class, 0,

@@ -1,6 +1,13 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 66 92 class _Hash:
+g 278
+g 279
+g 280
+g 281
+g 282
+g 283
+284 92 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 74 93 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 76 94 self._algorithm: int = algorithm
@@ -110,6 +117,12 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 686 79 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file hmac.cppm ../../stdlib/hmac.py
 42 65 class HMAC:
+g 153
+g 154
+g 155
+g 156
+g 157
+158 65 class HMAC:
 file hmac.impl.cpp ../../stdlib/hmac.py
 59 71 def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 71 83 if not digestmod:
@@ -181,7 +194,13 @@ file std_hmac.impl.cpp std_hmac.py
 96 14 h.update(b", and more")
 100 15 print(h.hexdigest() == hmac.digest(key, b"what is said, and more", name).hex(), other.digest() == hmac.new(key, b"what is said", digestmod=name).digest(),
 134 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
+g 138
+139 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
+g 157
+158 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
 176 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
+g 184
+185 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
 223 19 print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
 242 20 print(hmac.compare_digest("abc", "abc"), hmac.compare_digest("abc", "Abc"), hmac.compare_digest("", "a"), hmac.compare_digest(b"a", bytearray(b"a")))
 260 21 for turn in range(4):

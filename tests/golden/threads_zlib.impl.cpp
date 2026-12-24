@@ -250,12 +250,12 @@ void snk_h_top()
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_zlib::threads,
-                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_44_10 + snakehead::list<::snk::threading::Thread*>{thread_2}));
+                            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_44_10 + snakehead::list<::snk::threading::Thread*>{thread_2}));
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     // L45: threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
-    snakehead::list<::snk::threading::Thread*> old_1 = snakehead::load_global(::snk::threads_zlib::threads);
+    snakehead::list<::snk::threading::Thread*> old_1 = snakehead::load_own_global(::snk::threads_zlib::threads);
     snakehead::shadow::root<5>(snk_roots_, old_1);
     snakehead::list<::snk::threading::Thread*> snk_h_comp_45_11;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_45_11);
@@ -280,11 +280,11 @@ void snk_h_top()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_zlib::threads,
-                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(old_1));
+                            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(old_1));
     snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::threading::Thread* t_value;
     {
-        auto snk_held_5 = snakehead::load_global(::snk::threads_zlib::threads);
+        auto snk_held_5 = snakehead::load_own_global(::snk::threads_zlib::threads);
         snakehead::shadow::root<8>(snk_roots_, snk_held_5);
         for (::snk::threading::Thread* t_value_item_1 : snk_held_5) {
             snakehead::shadow::root<9>(snk_roots_, t_value_item_1);
@@ -292,14 +292,14 @@ void snk_h_top()
             snakehead::shadow::root<7>(snk_roots_, t_value = t_value_item_1);
             SNK_SAFEPOINT(46);
             snakehead::store_global(::snk::threads_zlib::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_zlib::snk_h_set_t, true);
-            snakehead::load_global(::snk::threads_zlib::t)->start();
+            snakehead::load_own_global(::snk::threads_zlib::t)->start();
             SNK_CHECK(47);
         }
     }
     {
-        auto snk_held_6 = snakehead::load_global(::snk::threads_zlib::threads);
+        auto snk_held_6 = snakehead::load_own_global(::snk::threads_zlib::threads);
         snakehead::shadow::root<10>(snk_roots_, snk_held_6);
         for (::snk::threading::Thread* t_value_item_2 : snk_held_6) {
             snakehead::shadow::root<11>(snk_roots_, t_value_item_2);
@@ -307,10 +307,10 @@ void snk_h_top()
             snakehead::shadow::root<7>(snk_roots_, t_value = t_value_item_2);
             SNK_SAFEPOINT(48);
             snakehead::store_global(::snk::threads_zlib::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_zlib::snk_h_set_t, true);
-            snakehead::load_global(::snk::threads_zlib::t)->join(std::variant<double,
-                                                                 std::monostate>{std::in_place_index<1>});
+            snakehead::load_own_global(::snk::threads_zlib::t)->join(std::variant<double,
+                                                                     std::monostate>{std::in_place_index<1>});
             SNK_CHECK(49);
         }
     }
@@ -354,12 +354,12 @@ void snk_h_top()
     snakehead::bytes flush_1 = snakehead::load_global(::snk::threads_zlib::shared)->flush(4);
     SNK_CHECK(51);
     snakehead::store_global(::snk::threads_zlib::last,
-                            snakehead::stored_global<snakehead::bytes>(flush_1));
+                            snakehead::stored_own_global<snakehead::bytes>(flush_1));
     SNK_CHECK(51);
     // L52: print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
     snakehead::Int snk_u_1 = snakehead::len(snakehead::load_global(::snk::threads_zlib::pieces));
     snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::bytes decompress_2 = ::snk::zlib::decompress(snakehead::bytes_literal<"">().join(snakehead::load_global(::snk::threads_zlib::pieces)) + snakehead::load_global(::snk::threads_zlib::last),
+    snakehead::bytes decompress_2 = ::snk::zlib::decompress(snakehead::bytes_literal<"">().join(snakehead::load_global(::snk::threads_zlib::pieces)) + snakehead::load_own_global(::snk::threads_zlib::last),
                                                             15, 16384);
     snakehead::shadow::root<16>(snk_roots_, decompress_2);
     SNK_CHECK(52);
@@ -383,6 +383,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

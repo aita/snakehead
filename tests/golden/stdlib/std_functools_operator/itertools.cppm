@@ -112,6 +112,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     case 0:
         while (generator_1->next(element)) {
             // L104: total = total + element if func is None else func(total, element)
+            value_1 = T{};
             if (func == nullptr) {
                 value_1 = total + element;
             } else {

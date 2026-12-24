@@ -5036,9 +5036,9 @@ snakehead::Iterator<snakehead::bytes>* BufferedReader::snk_u_ZuZuiter_Zu()
 // The raw file gave n bytes.
 void BufferedReader::_took(snakehead::Int n)
 {
-    if (snakehead::load(_at) >= 0) {
-        snakehead::store(this, _at,
-                         snakehead::stored<snakehead::Int>(this, snakehead::load(_at) + n));
+    snakehead::kept_t<decltype(_at)> snk_kept_1 = snakehead::load(_at);
+    if (snk_kept_1 >= 0) {
+        snakehead::store(this, _at, snakehead::stored<snakehead::Int>(this, snk_kept_1 + n));
     }
 }
 
@@ -5957,9 +5957,10 @@ void TextIOWrapper::init_(BufferedIOBase* buffer, std::variant<snakehead::str,
                      snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
     snakehead::store(this, _seen, 0);
     snakehead::store(_telling, true);
-    snakehead::store(_starting, snakehead::load(_kind) == 1);
+    snakehead::kept_t<decltype(_kind)> snk_kept_1 = snakehead::load(_kind);
+    snakehead::store(_starting, snk_kept_1 == 1);
     // L1877: self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
-    bool and_1 = snakehead::load(_kind) == 1;
+    bool and_1 = snk_kept_1 == 1;
     if (and_1) {
         bool writable_1 = buffer->writable();
         SNK_CHECK(1877);
@@ -6919,8 +6920,9 @@ snakehead::Int TextIOWrapper::seek(snakehead::Int cookie, snakehead::Int whence)
     SNK_CHECK(2275);
     _go(cookie, 0);
     SNK_CHECK(2276);
-    snakehead::store(_starting, snakehead::load(_kind) == 1 && cookie == 0);
-    snakehead::store(_mark_due, snakehead::load(_starting));
+    snakehead::kept_t<decltype(_starting)> snk_kept_1 = snakehead::load(_kind) == 1 && cookie == 0;
+    snakehead::store(_starting, snk_kept_1);
+    snakehead::store(_mark_due, snk_kept_1);
     return cookie;
 }
 

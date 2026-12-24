@@ -183,42 +183,42 @@ file log_levels.impl.cpp log_levels.py
 27 8 print(s, end="")
 28 9 return len(s)
 f 23 29 7 write
-41 15 def each(what: str) -> None:
-54 16 print("--", what)
-56 17 for name in NAMES:
-63 18 x = log.logger(name)
-66 19 x.debug("d")
-83 20 x.info("i")
-100 21 x.warning("w")
-120 22 log.debug("own d")
-139 23 log.info("own i")
-158 24 log.warning("own w")
-f 42 177 15 each
-180 27 def main() -> None:
-194 28 log.configure(sink=log.Text(Out(), time=False))
-210 29 each("as it starts")
-212 30 log.configure(level=log.WARNING)
-221 31 each("level=WARNING")
-223 32 log.configure(levels={"app.db": log.DEBUG, "app": log.ERROR})
-232 33 each("levels")
-234 34 log.configure(level=log.DEBUG)
-243 35 each("level=DEBUG, the levels kept")
-245 36 log.configure(levels={"log_levels": log.WARNING})
-254 37 each("this module's own")
-256 38 log.configure(levels={}, level=log.CRITICAL + 1)
-266 39 each("none")
-268 40 log.configure(level=-5)
-277 41 log.log(-5, "below zero")
-298 42 log.log(-6, "off")
-319 43 log.log(0, "zero")
-338 44 log.log(9, "nine")
-357 45 log.log(11, "eleven")
-376 46 log.log(50, "critical")
-395 47 log.log(55, "above it")
-f 181 414 27 main
-417 3 from snakehead import log
-425 12 NAMES = ["app", "app.db", "app.db.pool", "app.dbx", "other", ""]
-f 418 431 1 <module>
-434 3 from snakehead import log
-453 27 def main() -> None:
-458 51 main()
+40 15 def each(what: str) -> None:
+53 16 print("--", what)
+55 17 for name in NAMES:
+62 18 x = log.logger(name)
+65 19 x.debug("d")
+82 20 x.info("i")
+99 21 x.warning("w")
+119 22 log.debug("own d")
+138 23 log.info("own i")
+157 24 log.warning("own w")
+f 41 176 15 each
+179 27 def main() -> None:
+193 28 log.configure(sink=log.Text(Out(), time=False))
+209 29 each("as it starts")
+211 30 log.configure(level=log.WARNING)
+220 31 each("level=WARNING")
+222 32 log.configure(levels={"app.db": log.DEBUG, "app": log.ERROR})
+231 33 each("levels")
+233 34 log.configure(level=log.DEBUG)
+242 35 each("level=DEBUG, the levels kept")
+244 36 log.configure(levels={"log_levels": log.WARNING})
+253 37 each("this module's own")
+255 38 log.configure(levels={}, level=log.CRITICAL + 1)
+265 39 each("none")
+267 40 log.configure(level=-5)
+276 41 log.log(-5, "below zero")
+297 42 log.log(-6, "off")
+318 43 log.log(0, "zero")
+337 44 log.log(9, "nine")
+356 45 log.log(11, "eleven")
+375 46 log.log(50, "critical")
+394 47 log.log(55, "above it")
+f 180 413 27 main
+416 3 from snakehead import log
+424 12 NAMES = ["app", "app.db", "app.db.pool", "app.dbx", "other", ""]
+f 417 430 1 <module>
+433 3 from snakehead import log
+452 27 def main() -> None:
+457 51 main()

@@ -233,51 +233,51 @@ file log_pipe.impl.cpp log_pipe.py
 26 8 print(s, end="")
 27 9 return len(s)
 f 22 28 7 write
-40 12 def unchanged(r: log.Record) -> log.Record | None:
-47 13 print("seen", r.msg, sorted(r.values))
-49 14 return r
-f 41 50 12 unchanged
-53 17 def no_heartbeat(r: log.Record) -> log.Record | None:
-58 18 return None if r.msg == "heartbeat" else r
-f 54 59 17 no_heartbeat
-62 21 def adds(r: log.Record) -> log.Record | None:
-70 22 return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
-f 63 80 21 adds
-83 25 def no_peer(r: log.Record) -> log.Record | None:
-92 26 return r.with_values(peer="-") if "peer" in r.values else r
-f 84 107 25 no_peer
-110 29 def breaks(r: log.Record) -> log.Record | None:
-115 30 if "card" in r.values:
-117 31 raise ValueError("cannot mask it")
-120 32 return r
-f 111 121 29 breaks
-124 35 def number(r: log.Record, key: str) -> int:
-129 36 v = r.values[key]
-131 37 return v if isinstance(v, int) else -1
-f 125 140 35 number
-143 40 def main() -> None:
-163 41 out = log.Text(Out(), time=False)
-169 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
-179 43 log.info("first", a=1, secret="s")
-201 44 log.info("heartbeat")
-221 45 log.debug("not wanted")
-241 46 log.configure(sink=log.pipe(out, no_peer, breaks))
-251 47 log.info("masked", peer="10.0.0.7", b=2)
-273 48 log.info("never written unmasked", card="1234")
-294 49 log.info("nor this", card="5678")
-315 50 log.info("the next one is", b=3)
-336 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
-348 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
-372 53 log.configure(redact=[])
-382 54 log.info("none", b=1, password="p")
-405 55 with log.capture() as cap:
-412 56 log.info("kept", a=1, b=2)
-l 408 434
-436 55 with log.capture() as cap:
-438 57 r = cap.records[0].with_values(b=3, c=4)
-451 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
-f 144 473 40 main
-476 3 from snakehead import log
-f 477 484 1 <module>
-501 40 def main() -> None:
-506 62 main()
+39 12 def unchanged(r: log.Record) -> log.Record | None:
+46 13 print("seen", r.msg, sorted(r.values))
+48 14 return r
+f 40 49 12 unchanged
+52 17 def no_heartbeat(r: log.Record) -> log.Record | None:
+57 18 return None if r.msg == "heartbeat" else r
+f 53 58 17 no_heartbeat
+61 21 def adds(r: log.Record) -> log.Record | None:
+69 22 return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
+f 62 79 21 adds
+82 25 def no_peer(r: log.Record) -> log.Record | None:
+91 26 return r.with_values(peer="-") if "peer" in r.values else r
+f 83 106 25 no_peer
+109 29 def breaks(r: log.Record) -> log.Record | None:
+114 30 if "card" in r.values:
+116 31 raise ValueError("cannot mask it")
+119 32 return r
+f 110 120 29 breaks
+123 35 def number(r: log.Record, key: str) -> int:
+128 36 v = r.values[key]
+130 37 return v if isinstance(v, int) else -1
+f 124 139 35 number
+142 40 def main() -> None:
+162 41 out = log.Text(Out(), time=False)
+168 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
+178 43 log.info("first", a=1, secret="s")
+200 44 log.info("heartbeat")
+220 45 log.debug("not wanted")
+240 46 log.configure(sink=log.pipe(out, no_peer, breaks))
+250 47 log.info("masked", peer="10.0.0.7", b=2)
+272 48 log.info("never written unmasked", card="1234")
+293 49 log.info("nor this", card="5678")
+314 50 log.info("the next one is", b=3)
+335 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
+347 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
+371 53 log.configure(redact=[])
+381 54 log.info("none", b=1, password="p")
+404 55 with log.capture() as cap:
+411 56 log.info("kept", a=1, b=2)
+l 407 433
+435 55 with log.capture() as cap:
+437 57 r = cap.records[0].with_values(b=3, c=4)
+450 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
+f 143 472 40 main
+475 3 from snakehead import log
+f 476 483 1 <module>
+500 40 def main() -> None:
+505 62 main()

@@ -121,8 +121,8 @@ snakehead::Int Strict::hash_()
 
 void Strict::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Strict::gc_type{sizeof(Strict), &snakehead::trace_object<Strict>, nullptr,
-                                        false, 0, &Strict::descriptor};
+const snakehead::GcType Strict::gc_type{sizeof(Strict), nullptr, nullptr, false, 0,
+                                        &Strict::descriptor};
 const snakehead::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Strict"),
                                                snakehead::Kind::Class, 0,

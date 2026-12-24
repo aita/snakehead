@@ -1341,29 +1341,29 @@ f 86 91 30 close
 106 43 def greet(self, name: str = "you", times: int = 1) -> str:
 114 44 return ("HI " + name.upper() + " ") * times
 f 107 115 43 greet
-127 48 def __init__(self, held: Closable) -> None:
-132 49 self.held = held
-f 128 133 48 __init__
-148 64 def close_all(xs: list[Closable]) -> None:
-155 65 for x in xs:
-159 66 x.close()
-f 149 162 64 close_all
-165 75 def main() -> None:
-180 76 s = io.StringIO("some text")
-188 77 b = io.BytesIO(b"bytes")
-193 78 print(size(s), size(b), s.tell())
-202 79 print(s.read(4), rewound(s).read(6), rewound(b).read())
-227 80 t = Tape()
-230 81 finish(t)
-233 82 print(rewound(t).tell())
-239 83 d = Door("a")
-243 84 close_all([d, s, b, t, Door("b")])
-267 85 print(d.shut, s.closed, b.closed)
-277 86 Owner(d).held.close()
-286 87 g: Greeter = Loud()
-290 88 print(g.greet(), g.greet("me"), g.greet(times=2))
-f 166 304 75 main
-307 3 import io
-313 91 main()
-f 308 316 1 <module>
-319 3 import io
+126 48 def __init__(self, held: Closable) -> None:
+131 49 self.held = held
+f 127 132 48 __init__
+147 64 def close_all(xs: list[Closable]) -> None:
+154 65 for x in xs:
+158 66 x.close()
+f 148 161 64 close_all
+164 75 def main() -> None:
+179 76 s = io.StringIO("some text")
+187 77 b = io.BytesIO(b"bytes")
+192 78 print(size(s), size(b), s.tell())
+201 79 print(s.read(4), rewound(s).read(6), rewound(b).read())
+226 80 t = Tape()
+229 81 finish(t)
+232 82 print(rewound(t).tell())
+238 83 d = Door("a")
+242 84 close_all([d, s, b, t, Door("b")])
+266 85 print(d.shut, s.closed, b.closed)
+276 86 Owner(d).held.close()
+285 87 g: Greeter = Loud()
+289 88 print(g.greet(), g.greet("me"), g.greet(times=2))
+f 165 303 75 main
+306 3 import io
+312 91 main()
+f 307 315 1 <module>
+318 3 import io

@@ -73,11 +73,16 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_calls);
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_seen);
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_pair);
+    snakehead::trace(snk_h_tracer, done);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_lock);
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_calls);
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_seen);
     snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_pair);
-    snakehead::trace(snk_h_tracer, done);
 }
 
 // decorators_paramspec_threads.py's top, which the initialisation runs.

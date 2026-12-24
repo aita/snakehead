@@ -58,6 +58,197 @@ file io.cppm ../../stdlib/io.py
 1546 1717 def __next__(self) -> str:
 1571 2127 def __iter__(self) -> Iterator[str]:
 1598 2147 def __next__(self) -> str:
+g 1776
+g 1777
+g 1778
+g 1779
+g 1780
+g 1781
+g 1782
+g 1783
+g 1784
+g 1785
+g 1786
+g 1787
+g 1788
+g 1789
+g 1790
+1791 2147 def __next__(self) -> str:
+g 1810
+g 1811
+g 1812
+g 1813
+1814 2147 def __next__(self) -> str:
+g 1815
+g 1816
+g 1817
+g 1818
+g 1819
+g 1820
+g 1821
+g 1822
+g 1823
+1824 2147 def __next__(self) -> str:
+g 1825
+1826 2147 def __next__(self) -> str:
+g 1832
+1833 2147 def __next__(self) -> str:
+g 1843
+g 1844
+g 1845
+g 1846
+1847 2147 def __next__(self) -> str:
+g 1876
+g 1877
+g 1878
+g 1879
+g 1880
+g 1881
+g 1882
+g 1883
+g 1884
+g 1885
+g 1886
+g 1887
+g 1888
+g 1889
+g 1890
+g 1891
+g 1892
+g 1893
+g 1894
+g 1895
+g 1896
+g 1897
+g 1898
+g 1899
+g 1900
+g 1901
+g 1902
+g 1903
+1904 2147 def __next__(self) -> str:
+g 1927
+g 1928
+g 1929
+g 1930
+g 1931
+g 1932
+g 1933
+g 1934
+g 1935
+g 1936
+g 1937
+g 1938
+g 1939
+g 1940
+1941 2147 def __next__(self) -> str:
+g 1966
+g 1967
+g 1968
+g 1969
+g 1970
+g 1971
+g 1972
+g 1973
+g 1974
+g 1975
+g 1976
+g 1977
+g 1978
+g 1979
+g 1980
+g 1981
+g 1982
+g 1983
+g 1984
+g 1985
+1986 2147 def __next__(self) -> str:
+g 1997
+g 1998
+g 1999
+g 2000
+g 2001
+g 2002
+g 2003
+g 2004
+g 2005
+2006 2147 def __next__(self) -> str:
+g 2025
+g 2026
+g 2027
+g 2028
+g 2029
+g 2030
+g 2031
+g 2032
+g 2033
+g 2034
+g 2035
+g 2036
+g 2037
+g 2038
+g 2039
+g 2040
+g 2041
+g 2042
+g 2043
+2044 2147 def __next__(self) -> str:
+g 2061
+g 2062
+g 2063
+g 2064
+2065 2147 def __next__(self) -> str:
+g 2066
+g 2067
+g 2068
+g 2069
+g 2070
+g 2071
+g 2072
+g 2073
+g 2074
+2075 2147 def __next__(self) -> str:
+g 2076
+2077 2147 def __next__(self) -> str:
+g 2123
+g 2124
+g 2125
+g 2126
+g 2127
+g 2128
+g 2129
+g 2130
+g 2131
+g 2132
+g 2133
+g 2134
+g 2135
+g 2136
+g 2137
+g 2138
+g 2139
+g 2140
+g 2141
+g 2142
+g 2143
+g 2144
+g 2145
+g 2146
+g 2147
+g 2148
+g 2149
+g 2150
+g 2151
+g 2152
+g 2153
+2154 2147 def __next__(self) -> str:
+g 2173
+g 2174
+g 2175
+g 2176
+g 2177
+g 2178
+2179 2147 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1295 101 def __init__(self) -> None:
 1297 102 self._closed = False
@@ -1654,6 +1845,22 @@ l 7881 7888
 file json._scan.cppm ../../stdlib/json/_scan.py
 41 36 class ScanError(Exception):
 54 56 class Scanner:
+g 161
+g 162
+g 163
+g 164
+g 165
+g 166
+g 167
+g 168
+g 169
+g 170
+g 171
+g 172
+g 173
+g 174
+g 175
+176 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
 33 40 def __init__(self, msg: str, pos: int) -> None:
 39 41 super().__init__(msg)
@@ -1919,6 +2126,11 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 file json.decoder.cppm ../../stdlib/json/decoder.py
 44 29 class JSONDecodeError(ValueError):
 86 284 class JSONDecoder:
+g 203
+g 204
+g 205
+g 206
+207 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 32 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 40 41 lineno: int = doc[:pos].count("\n") + 1
@@ -2187,10 +2399,19 @@ l 1542 1543
 2363 51 _CONSTANTS = {
 2369 57 WHITESPACE_STR = ' \t\n\r'
 2370 91 scanstring = py_scanstring
+g 2371
+2372 91 scanstring = py_scanstring
 2375 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 45 23 class _Other(Exception):
 57 94 class PlainEncoder:
+g 152
+g 153
+g 154
+g 155
+g 156
+g 157
+158 94 class PlainEncoder:
 file json._encode.impl.cpp ../../stdlib/json/_encode.py
 67 95 def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None:
 71 96 self.ensure_ascii = ensure_ascii
@@ -2347,6 +2568,23 @@ file json.encoder.cppm ../../stdlib/json/encoder.py
 59 25 class JSONEncoder:
 101 187 class _Writer:
 145 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 215
+g 216
+g 217
+g 218
+g 219
+g 220
+g 221
+222 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 243
+g 244
+g 245
+g 246
+g 247
+g 248
+g 249
+g 250
+251 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 59 190 def __init__(self, encoder):
 62 191 self.encoder = encoder
@@ -2423,113 +2661,113 @@ l 337 358
 633 269 key = 'null'
 635 270 elif isinstance(key, int):
 638 271 key = str(int(key))
-652 272 elif self.encoder.skipkeys:
-660 273 continue
-664 276 f'not {type(key).__name__}')
-669 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-670 276 f'not {type(key).__name__}')
-683 277 if first:
-687 278 first = False
-688 279 if newline_indent is not None:
-689 280 out.append(newline_indent)
-693 282 out.append(item_separator)
-697 283 out.append(self.string(key))
-703 284 out.append(self.encoder.key_separator)
-709 285 try:
-713 286 self.value(value, level + 1)
-l 710 718
-722 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-738 289 raise
-l 719 740
-743 285 try:
-746 257 for key, value in items:
-749 290 if not first and newline_indent is not None:
-755 291 out.append('\n' + self.indent * level)
-774 292 out.append('}')
-782 293 self.unmark(markerid)
-787 295 def value(self, o, level):
-797 296 if isinstance(o, str):
-808 297 self.out.append(self.string(o))
-820 298 elif o is None:
-821 299 self.out.append('null')
-854 300 elif o is True:
-859 301 self.out.append('true')
-890 302 elif o is False:
-896 303 self.out.append('false')
-901 304 elif isinstance(o, int):
-904 308 self.out.append(str(int(o)))
-919 309 elif isinstance(o, float):
-922 311 self.out.append(self.floatstr(o))
-951 312 elif isinstance(o, (list, tuple)):
-963 313 self.array(o, level)
-980 314 elif isinstance(o, dict):
-992 315 self.object(o, level)
-995 317 markerid = self.mark(o)
-1001 318 if self.encoder._default is not None:
-1008 319 newobj = self.encoder._default(o)
-1013 321 newobj = self.encoder.default(o)
-1019 322 try:
-1022 323 self.value(newobj, level)
-l 1020 1024
-1028 325 exc.add_note(f'when serializing {type(o).__name__} object')
-1040 326 raise
-l 1025 1043
-1045 322 try:
-1046 327 self.unmark(markerid)
-1096 178 for chunk in self._chunks(o):
-1098 179 yield chunk
-1143 168 """Encode the given object and yield each string
-1150 178 for chunk in self._chunks(o):
-1231 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-1242 57 """Constructor for JSONEncoder, with sensible defaults.
-1248 99 self.skipkeys = skipkeys
-1249 100 self.ensure_ascii = ensure_ascii
-1250 101 self.check_circular = check_circular
-1251 102 self.allow_nan = allow_nan
-1252 103 self.sort_keys = sort_keys
-1253 104 self.indent = indent
-1254 105 self.item_separator = ', '
-1256 106 self.key_separator = ': '
-1258 107 if separators is not None:
-1260 108 item_separator, key_separator = separators
-1266 109 self.item_separator = item_separator
-1267 110 self.key_separator = key_separator
-1268 111 elif indent is not None:
-1269 112 self.item_separator = ','
-1272 114 self._default = default
-1292 116 def default(self, o: Any) -> Any:
-1300 135 raise TypeError(f'Object of type {type(o).__name__} '
-1309 138 def _indent_text(self):
-1314 139 if self.indent is None or isinstance(self.indent, str):
-1315 140 return self.indent
-1318 141 return ' ' * self.indent
-1325 143 def _plain(self, o):
-1335 144 """o's text where json._encode can make it, else None."""
-1338 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-1346 146 if option is not True and option is not False:
-1358 147 return None
-1362 148 for option in (self.item_separator, self.key_separator):
-1368 149 if not isinstance(option, str):
-1370 150 return None
-1378 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-1396 152 self.item_separator, self.key_separator).encode(o)
-1399 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-1403 152 self.item_separator, self.key_separator).encode(o)
-1405 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-1410 154 def encode(self, o: Any) -> str:
-1417 155 """Return a JSON string representation of a Python data structure.
-1420 162 text = self._plain(o)
-1422 163 if text is None:
-1424 164 text = ''.join(self._chunks(o))
-1438 165 return text
-1445 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1451 181 def _chunks(self, o):
-1457 182 writer = _Writer(self)
-1466 183 writer.value(o, 0)
-1470 184 return writer.out
-1476 19 from json._encode import PlainEncoder, float_text
-1479 0 
-1483 19 from json._encode import PlainEncoder, float_text
+653 272 elif self.encoder.skipkeys:
+661 273 continue
+665 276 f'not {type(key).__name__}')
+670 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+671 276 f'not {type(key).__name__}')
+684 277 if first:
+688 278 first = False
+689 279 if newline_indent is not None:
+690 280 out.append(newline_indent)
+694 282 out.append(item_separator)
+698 283 out.append(self.string(key))
+704 284 out.append(self.encoder.key_separator)
+710 285 try:
+714 286 self.value(value, level + 1)
+l 711 719
+723 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+739 289 raise
+l 720 741
+744 285 try:
+747 257 for key, value in items:
+750 290 if not first and newline_indent is not None:
+756 291 out.append('\n' + self.indent * level)
+775 292 out.append('}')
+783 293 self.unmark(markerid)
+788 295 def value(self, o, level):
+798 296 if isinstance(o, str):
+809 297 self.out.append(self.string(o))
+821 298 elif o is None:
+822 299 self.out.append('null')
+855 300 elif o is True:
+860 301 self.out.append('true')
+891 302 elif o is False:
+897 303 self.out.append('false')
+902 304 elif isinstance(o, int):
+905 308 self.out.append(str(int(o)))
+924 309 elif isinstance(o, float):
+927 311 self.out.append(self.floatstr(o))
+956 312 elif isinstance(o, (list, tuple)):
+968 313 self.array(o, level)
+985 314 elif isinstance(o, dict):
+997 315 self.object(o, level)
+1000 317 markerid = self.mark(o)
+1006 318 if self.encoder._default is not None:
+1013 319 newobj = self.encoder._default(o)
+1018 321 newobj = self.encoder.default(o)
+1024 322 try:
+1027 323 self.value(newobj, level)
+l 1025 1029
+1033 325 exc.add_note(f'when serializing {type(o).__name__} object')
+1045 326 raise
+l 1030 1048
+1050 322 try:
+1051 327 self.unmark(markerid)
+1101 178 for chunk in self._chunks(o):
+1103 179 yield chunk
+1148 168 """Encode the given object and yield each string
+1155 178 for chunk in self._chunks(o):
+1236 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+1247 57 """Constructor for JSONEncoder, with sensible defaults.
+1253 99 self.skipkeys = skipkeys
+1254 100 self.ensure_ascii = ensure_ascii
+1255 101 self.check_circular = check_circular
+1256 102 self.allow_nan = allow_nan
+1257 103 self.sort_keys = sort_keys
+1258 104 self.indent = indent
+1259 105 self.item_separator = ', '
+1261 106 self.key_separator = ': '
+1263 107 if separators is not None:
+1265 108 item_separator, key_separator = separators
+1271 109 self.item_separator = item_separator
+1272 110 self.key_separator = key_separator
+1273 111 elif indent is not None:
+1274 112 self.item_separator = ','
+1277 114 self._default = default
+1297 116 def default(self, o: Any) -> Any:
+1305 135 raise TypeError(f'Object of type {type(o).__name__} '
+1314 138 def _indent_text(self):
+1319 139 if self.indent is None or isinstance(self.indent, str):
+1320 140 return self.indent
+1323 141 return ' ' * self.indent
+1330 143 def _plain(self, o):
+1340 144 """o's text where json._encode can make it, else None."""
+1343 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+1351 146 if option is not True and option is not False:
+1363 147 return None
+1367 148 for option in (self.item_separator, self.key_separator):
+1373 149 if not isinstance(option, str):
+1375 150 return None
+1383 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1401 152 self.item_separator, self.key_separator).encode(o)
+1404 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1408 152 self.item_separator, self.key_separator).encode(o)
+1410 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1415 154 def encode(self, o: Any) -> str:
+1422 155 """Return a JSON string representation of a Python data structure.
+1425 162 text = self._plain(o)
+1427 163 if text is None:
+1429 164 text = ''.join(self._chunks(o))
+1443 165 return text
+1450 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1456 181 def _chunks(self, o):
+1462 182 writer = _Writer(self)
+1471 183 writer.value(o, 0)
+1475 184 return writer.out
+1481 19 from json._encode import PlainEncoder, float_text
+1484 0 
+1488 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 125 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -2551,6 +2789,8 @@ file json.impl.cpp ../../stdlib/json/__init__.py
 293 250 return text
 314 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 336 273 return loads(fp.read(),
+g 344
+345 273 return loads(fp.read(),
 396 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 414 314 if s.startswith('\ufeff'):
 417 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
@@ -2656,150 +2896,175 @@ file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 398 40 class stat_result:
 440 134 class Environ:
 494 178 def __iter__(self) -> Iterator[str]:
+g 593
+594 178 def __iter__(self) -> Iterator[str]:
+g 618
+g 619
+g 620
+g 621
+g 622
+623 178 def __iter__(self) -> Iterator[str]:
+g 641
+g 642
+g 643
+g 644
+g 645
+g 646
+g 647
+g 648
+g 649
+g 650
+g 651
+g 652
+g 653
+654 178 def __iter__(self) -> Iterator[str]:
+g 655
+g 656
+657 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1267 25 def __repr__(self) -> str:
 1269 26 return "os.path.ALLOW_MISSING"
-1286 43 def __init__(self) -> None:
-1290 44 self.st_mode = lib.sys_stat_field(0)
-1295 45 self.st_ino = lib.sys_stat_field(1)
-1300 46 self.st_dev = lib.sys_stat_field(2)
-1305 47 self.st_nlink = lib.sys_stat_field(3)
-1310 48 self.st_uid = lib.sys_stat_field(4)
-1315 49 self.st_gid = lib.sys_stat_field(5)
-1320 50 self.st_size = lib.sys_stat_field(6)
-1325 51 self.st_atime_ns = lib.sys_stat_field(7)
-1330 52 self.st_mtime_ns = lib.sys_stat_field(8)
-1335 53 self.st_ctime_ns = lib.sys_stat_field(9)
-1340 54 self.st_blksize = lib.sys_stat_field(10)
-1345 55 self.st_blocks = lib.sys_stat_field(11)
-1350 56 self.st_atime = _seconds(self.st_atime_ns)
-1354 57 self.st_mtime = _seconds(self.st_mtime_ns)
-1358 58 self.st_ctime = _seconds(self.st_ctime_ns)
-1365 60 def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
-1367 62 return (self.st_mode, self.st_ino, self.st_dev, self.st_nlink, self.st_uid, self.st_gid, self.st_size,
-1368 63 self.st_atime_ns // 1000000000, self.st_mtime_ns // 1000000000, self.st_ctime_ns // 1000000000)
-1373 65 def __eq__(self, other: object) -> bool:
-1375 66 return isinstance(other, stat_result) and self._key() == other._key()
-1379 68 def __hash__(self) -> int:
-1381 69 return hash(self._key())
-1385 71 def __repr__(self) -> str:
-1390 72 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
-1391 73 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
-1393 74 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
-1456 179 for key in list(self._data):
-1462 180 yield key
-1513 137 def __init__(self) -> None:
-1519 138 self._data: dict[str, str] = {}
-1522 139 i = 0
-1524 140 n = lib.sys_environ(i)
-1529 141 while n >= 0:
-1531 142 entry = decode_name(taken(n))
-1536 144 at = entry.find("=")
-1538 145 if at > 0:
-1539 146 name = entry[:at]
-1542 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-1547 148 i += 1
-1548 149 n = lib.sys_environ(i)
-1556 151 def _key(self, key: str) -> str:
-1560 152 return key.upper() if on_windows else key
-1564 154 def __getitem__(self, key: str) -> str:
-1569 155 value = self._data.get(self._key(key))
-1571 156 if value is None:
-1573 157 raise KeyError(key)
-1576 158 return value
-1580 160 def __setitem__(self, key: str, value: str) -> None:
-1585 161 name = self._key(key)
-1587 162 put(name, value)
-1589 163 self._data[name] = value
-1593 165 def __delitem__(self, key: str) -> None:
-1598 166 name = self._key(key)
-1600 167 remove(name)
-1602 168 if name not in self._data:
-1605 169 raise KeyError(key)
-1610 170 del self._data[name]
-1616 172 def __contains__(self, key: str) -> bool:
-1620 173 return self._key(key) in self._data
-1624 175 def __len__(self) -> int:
-1626 176 return len(self._data)
-1630 178 def __iter__(self) -> Iterator[str]:
-1636 182 def __repr__(self) -> str:
-1640 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1658 184 return f"environ({{{shown}}})"
-1663 186 def get(self, key: str, default: str | None = None) -> str | None:
-1670 188 value = self._data.get(self._key(key))
-1671 189 return default if value is None else value
-1675 191 def keys(self) -> list[str]:
-1677 192 return list(self._data)
-1681 194 def values(self) -> list[str]:
-1683 195 return list(self._data.values())
-1687 197 def items(self) -> list[tuple[str, str]]:
-1689 198 return list(self._data.items())
-1693 200 def copy(self) -> dict[str, str]:
-1695 201 return dict(self._data)
-1699 203 def setdefault(self, key: str, value: str) -> str:
-1705 204 if key not in self:
-1706 205 self[key] = value
-1711 206 return self[key]
-1717 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1726 209 value = self._data.get(self._key(key))
-1728 210 if value is None:
-1729 211 if default is None:
-1731 212 raise KeyError(key)
-1733 213 return default
-1736 214 del self[key]
-1738 215 return value
-1742 217 def update(self, other: dict[str, str]) -> None:
-1748 218 for key, value in other.items():
-1754 219 self[key] = value
-1762 32 def getcwd() -> str:
-1766 34 n = lib.sys_getcwd()
-1769 35 if n < 0:
-1771 36 raise os_error(n)
-1776 37 return decode_name(taken(n))
-1788 77 def _seconds(ns: int) -> float:
-1790 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1795 81 def _stat(path: str, follow: int) -> stat_result:
-1801 82 name = encode_path(path)
-1804 83 r = lib.sys_stat(name, follow)
-1811 84 while r == EINTR:
-1812 85 check_signals()
-1814 86 r = lib.sys_stat(name, follow)
-1822 87 if r < 0:
-1824 88 raise path_error(r, path)
-1829 89 return stat_result()
-1848 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-1854 103 if isinstance(path, int):
-1855 104 r = lib.sys_fstat(path)
-1860 105 if r < 0:
-1862 106 raise os_error(r)
-1867 107 return stat_result()
-1872 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-1881 111 def isjunction(path: StrPath) -> bool:
-1887 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-1902 116 def lstat(path: StrPath) -> stat_result:
-1908 122 return _stat(fspath(path), 0)
-1916 125 def readlink(path: StrPath) -> str:
-1919 127 name = fspath(path)
-1924 128 n = lib.sys_readlink(encode_path(name))
-1933 129 if n < 0:
-1935 130 raise path_error(n, name)
-1941 131 return decode_name(taken(n))
-1953 222 def put(name: str, value: str) -> None:
-1960 223 if not name or "=" in name:
-1962 224 raise ValueError("illegal environment variable name")
-1966 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1984 226 if r < 0:
-1986 227 raise os_error(r)
-1993 230 def remove(name: str) -> None:
-1999 231 none = b""
-2002 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2019 233 if r < 0:
-2021 234 raise os_error(r)
-2032 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2036 19 on_windows: bool = lib.sys_is_windows() != 0
-2039 29 ALLOW_MISSING = AllowMissing()
-2041 237 environ = Environ()
-2048 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1285 43 def __init__(self) -> None:
+1289 44 self.st_mode = lib.sys_stat_field(0)
+1294 45 self.st_ino = lib.sys_stat_field(1)
+1299 46 self.st_dev = lib.sys_stat_field(2)
+1304 47 self.st_nlink = lib.sys_stat_field(3)
+1309 48 self.st_uid = lib.sys_stat_field(4)
+1314 49 self.st_gid = lib.sys_stat_field(5)
+1319 50 self.st_size = lib.sys_stat_field(6)
+1324 51 self.st_atime_ns = lib.sys_stat_field(7)
+1329 52 self.st_mtime_ns = lib.sys_stat_field(8)
+1334 53 self.st_ctime_ns = lib.sys_stat_field(9)
+1339 54 self.st_blksize = lib.sys_stat_field(10)
+1344 55 self.st_blocks = lib.sys_stat_field(11)
+1349 56 self.st_atime = _seconds(self.st_atime_ns)
+1353 57 self.st_mtime = _seconds(self.st_mtime_ns)
+1357 58 self.st_ctime = _seconds(self.st_ctime_ns)
+1364 60 def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+1366 62 return (self.st_mode, self.st_ino, self.st_dev, self.st_nlink, self.st_uid, self.st_gid, self.st_size,
+1367 63 self.st_atime_ns // 1000000000, self.st_mtime_ns // 1000000000, self.st_ctime_ns // 1000000000)
+1372 65 def __eq__(self, other: object) -> bool:
+1374 66 return isinstance(other, stat_result) and self._key() == other._key()
+1378 68 def __hash__(self) -> int:
+1380 69 return hash(self._key())
+1384 71 def __repr__(self) -> str:
+1389 72 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
+1390 73 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
+1392 74 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
+1455 179 for key in list(self._data):
+1461 180 yield key
+1512 137 def __init__(self) -> None:
+1518 138 self._data: dict[str, str] = {}
+1521 139 i = 0
+1523 140 n = lib.sys_environ(i)
+1528 141 while n >= 0:
+1530 142 entry = decode_name(taken(n))
+1535 144 at = entry.find("=")
+1537 145 if at > 0:
+1538 146 name = entry[:at]
+1541 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+1546 148 i += 1
+1547 149 n = lib.sys_environ(i)
+1555 151 def _key(self, key: str) -> str:
+1559 152 return key.upper() if on_windows else key
+1563 154 def __getitem__(self, key: str) -> str:
+1568 155 value = self._data.get(self._key(key))
+1570 156 if value is None:
+1572 157 raise KeyError(key)
+1575 158 return value
+1579 160 def __setitem__(self, key: str, value: str) -> None:
+1584 161 name = self._key(key)
+1586 162 put(name, value)
+1588 163 self._data[name] = value
+1592 165 def __delitem__(self, key: str) -> None:
+1597 166 name = self._key(key)
+1599 167 remove(name)
+1601 168 if name not in self._data:
+1604 169 raise KeyError(key)
+1609 170 del self._data[name]
+1615 172 def __contains__(self, key: str) -> bool:
+1619 173 return self._key(key) in self._data
+1623 175 def __len__(self) -> int:
+1625 176 return len(self._data)
+1629 178 def __iter__(self) -> Iterator[str]:
+1635 182 def __repr__(self) -> str:
+1639 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1657 184 return f"environ({{{shown}}})"
+1662 186 def get(self, key: str, default: str | None = None) -> str | None:
+1669 188 value = self._data.get(self._key(key))
+1670 189 return default if value is None else value
+1674 191 def keys(self) -> list[str]:
+1676 192 return list(self._data)
+1680 194 def values(self) -> list[str]:
+1682 195 return list(self._data.values())
+1686 197 def items(self) -> list[tuple[str, str]]:
+1688 198 return list(self._data.items())
+1692 200 def copy(self) -> dict[str, str]:
+1694 201 return dict(self._data)
+1698 203 def setdefault(self, key: str, value: str) -> str:
+1704 204 if key not in self:
+1705 205 self[key] = value
+1710 206 return self[key]
+1716 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1725 209 value = self._data.get(self._key(key))
+1727 210 if value is None:
+1728 211 if default is None:
+1730 212 raise KeyError(key)
+1732 213 return default
+1735 214 del self[key]
+1737 215 return value
+1741 217 def update(self, other: dict[str, str]) -> None:
+1747 218 for key, value in other.items():
+1753 219 self[key] = value
+1761 32 def getcwd() -> str:
+1765 34 n = lib.sys_getcwd()
+1768 35 if n < 0:
+1770 36 raise os_error(n)
+1775 37 return decode_name(taken(n))
+1787 77 def _seconds(ns: int) -> float:
+1789 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1794 81 def _stat(path: str, follow: int) -> stat_result:
+1800 82 name = encode_path(path)
+1803 83 r = lib.sys_stat(name, follow)
+1810 84 while r == EINTR:
+1811 85 check_signals()
+1813 86 r = lib.sys_stat(name, follow)
+1821 87 if r < 0:
+1823 88 raise path_error(r, path)
+1828 89 return stat_result()
+1847 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+1853 103 if isinstance(path, int):
+1854 104 r = lib.sys_fstat(path)
+1859 105 if r < 0:
+1861 106 raise os_error(r)
+1866 107 return stat_result()
+1871 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+1880 111 def isjunction(path: StrPath) -> bool:
+1886 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+1901 116 def lstat(path: StrPath) -> stat_result:
+1907 122 return _stat(fspath(path), 0)
+1915 125 def readlink(path: StrPath) -> str:
+1918 127 name = fspath(path)
+1923 128 n = lib.sys_readlink(encode_path(name))
+1932 129 if n < 0:
+1934 130 raise path_error(n, name)
+1940 131 return decode_name(taken(n))
+1952 222 def put(name: str, value: str) -> None:
+1959 223 if not name or "=" in name:
+1961 224 raise ValueError("illegal environment variable name")
+1965 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1983 226 if r < 0:
+1985 227 raise os_error(r)
+1992 230 def remove(name: str) -> None:
+1998 231 none = b""
+2001 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2018 233 if r < 0:
+2020 234 raise os_error(r)
+2031 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2035 19 on_windows: bool = lib.sys_is_windows() != 0
+2038 29 ALLOW_MISSING = AllowMissing()
+2040 237 environ = Environ()
+2047 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1272 37 def normcase(s: StrPath) -> str:
@@ -2957,6 +3222,9 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1791 12 from errno import ENOENT
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
+g 101
+g 102
+103 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 26 36 def __init__(self) -> None:
 28 37 self.max = 1.7976931348623157e308
@@ -3212,6 +3480,24 @@ file os.cppm ../../stdlib/os/__init__.py
 390 181 class DirEntry:
 436 232 class ScandirIterator:
 476 242 def __next__(self) -> DirEntry:
+g 670
+g 671
+g 672
+g 673
+g 674
+g 675
+g 676
+g 677
+g 678
+679 242 def __next__(self) -> DirEntry:
+g 692
+g 693
+g 694
+g 695
+g 696
+g 697
+g 698
+699 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1274 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1276 185 self.name = name
@@ -3378,6 +3664,14 @@ file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 31 22 class Piece:
 52 88 class Pattern:
 68 158 class Segment:
+g 140
+g 141
+142 158 class Segment:
+g 156
+g 157
+158 158 class Segment:
+g 171
+172 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 62 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 65 162 self.many = recursive and part == "**"
@@ -3647,6 +3941,11 @@ file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 73 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 122 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 156 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+g 223
+g 224
+g 225
+g 226
+227 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 111 31 n = len(parts)
 112 32 if at == n:
@@ -3729,6 +4028,83 @@ file pathlib.cppm ../../stdlib/pathlib.py
 506 851 class WindowsPath(Path):
 527 582 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
 561 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 680
+g 681
+g 682
+683 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 688
+g 689
+g 690
+g 691
+g 692
+g 693
+g 694
+g 695
+g 696
+g 697
+g 698
+g 699
+g 700
+g 701
+g 702
+g 703
+g 704
+g 705
+706 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 708
+g 709
+g 710
+711 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 732
+733 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 740
+741 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 780
+g 781
+g 782
+g 783
+g 784
+g 785
+g 786
+g 787
+g 788
+g 789
+g 790
+g 791
+g 792
+g 793
+g 794
+795 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 796
+g 797
+g 798
+g 799
+g 800
+g 801
+g 802
+g 803
+g 804
+805 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 806
+g 807
+g 808
+g 809
+g 810
+g 811
+g 812
+g 813
+814 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 816
+g 817
+g 818
+g 819
+820 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 827
+828 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 838
+839 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 846
+847 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 46 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 50 78 self._windows = False

@@ -116,8 +116,7 @@ SNK_SMALL snakehead::str Loud::greet(snakehead::str name, snakehead::Int times)
 
 void Loud::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>, nullptr, false,
-                                      0, &Loud::descriptor};
+const snakehead::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
 const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Loud"),
                                              snakehead::Kind::Class, 0,

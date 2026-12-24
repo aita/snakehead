@@ -177,24 +177,24 @@ file log_colors.impl.cpp log_colors.py
 29 8 print(s.replace("\x1b", "^"), end="")
 31 9 return len(s)
 f 23 32 7 write
-44 12 def main() -> None:
-54 13 log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
-70 14 for level in (5, 10, 15, 20, 30, 35, 40, 50, 60):
-90 15 log.log(level, "m", key="v", d={"x": 1})
-115 16 try:
-119 17 raise KeyError("k")
-l 116 121
-123 19 e.add_note("noted")
-125 20 try:
-129 21 raise ValueError() from e
-l 126 131
-133 23 log.error("failed", error=f, after=[1])
-l 132 155
-156 20 try:
-l 122 158
-159 16 try:
-f 45 161 12 main
-164 3 from snakehead import log
-f 165 172 1 <module>
-189 12 def main() -> None:
-194 27 main()
+43 12 def main() -> None:
+53 13 log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
+69 14 for level in (5, 10, 15, 20, 30, 35, 40, 50, 60):
+89 15 log.log(level, "m", key="v", d={"x": 1})
+114 16 try:
+118 17 raise KeyError("k")
+l 115 120
+122 19 e.add_note("noted")
+124 20 try:
+128 21 raise ValueError() from e
+l 125 130
+132 23 log.error("failed", error=f, after=[1])
+l 131 154
+155 20 try:
+l 121 157
+158 16 try:
+f 44 160 12 main
+163 3 from snakehead import log
+f 164 171 1 <module>
+188 12 def main() -> None:
+193 27 main()

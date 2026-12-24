@@ -725,8 +725,8 @@ SNK_SMALL bool Raises::snk_u_ZuZuge_Zu(Raises* other)
 
 void Raises::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Raises::gc_type{sizeof(Raises), &snakehead::trace_object<Raises>, nullptr,
-                                        false, 0, &Raises::descriptor};
+const snakehead::GcType Raises::gc_type{sizeof(Raises), nullptr, nullptr, false, 0,
+                                        &Raises::descriptor};
 const snakehead::Descriptor Raises::descriptor{"Raises", nullptr, &Raises::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Raises"),
                                                snakehead::Kind::Class, 0,

@@ -104,87 +104,87 @@ file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1266 25 def __repr__(self) -> str:
 1268 26 return "os.path.ALLOW_MISSING"
-1309 179 for key in list(self._data):
-1315 180 yield key
-1366 137 def __init__(self) -> None:
-1372 138 self._data: dict[str, str] = {}
-1375 139 i = 0
-1377 140 n = lib.sys_environ(i)
-1382 141 while n >= 0:
-1384 142 entry = decode_name(taken(n))
-1389 144 at = entry.find("=")
-1391 145 if at > 0:
-1392 146 name = entry[:at]
-1395 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-1400 148 i += 1
-1401 149 n = lib.sys_environ(i)
-1409 151 def _key(self, key: str) -> str:
-1413 152 return key.upper() if on_windows else key
-1417 154 def __getitem__(self, key: str) -> str:
-1422 155 value = self._data.get(self._key(key))
-1424 156 if value is None:
-1426 157 raise KeyError(key)
-1429 158 return value
-1433 160 def __setitem__(self, key: str, value: str) -> None:
-1438 161 name = self._key(key)
-1440 162 put(name, value)
-1442 163 self._data[name] = value
-1446 165 def __delitem__(self, key: str) -> None:
-1451 166 name = self._key(key)
-1453 167 remove(name)
-1455 168 if name not in self._data:
-1458 169 raise KeyError(key)
-1463 170 del self._data[name]
-1469 172 def __contains__(self, key: str) -> bool:
-1473 173 return self._key(key) in self._data
-1477 175 def __len__(self) -> int:
-1479 176 return len(self._data)
-1483 178 def __iter__(self) -> Iterator[str]:
-1489 182 def __repr__(self) -> str:
-1493 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1511 184 return f"environ({{{shown}}})"
-1516 186 def get(self, key: str, default: str | None = None) -> str | None:
-1523 188 value = self._data.get(self._key(key))
-1524 189 return default if value is None else value
-1528 191 def keys(self) -> list[str]:
-1530 192 return list(self._data)
-1534 194 def values(self) -> list[str]:
-1536 195 return list(self._data.values())
-1540 197 def items(self) -> list[tuple[str, str]]:
-1542 198 return list(self._data.items())
-1546 200 def copy(self) -> dict[str, str]:
-1548 201 return dict(self._data)
-1552 203 def setdefault(self, key: str, value: str) -> str:
-1558 204 if key not in self:
-1559 205 self[key] = value
-1564 206 return self[key]
-1570 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1579 209 value = self._data.get(self._key(key))
-1581 210 if value is None:
-1582 211 if default is None:
-1584 212 raise KeyError(key)
-1586 213 return default
-1589 214 del self[key]
-1591 215 return value
-1595 217 def update(self, other: dict[str, str]) -> None:
-1601 218 for key, value in other.items():
-1607 219 self[key] = value
-1618 222 def put(name: str, value: str) -> None:
-1625 223 if not name or "=" in name:
-1627 224 raise ValueError("illegal environment variable name")
-1631 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1649 226 if r < 0:
-1651 227 raise os_error(r)
-1658 230 def remove(name: str) -> None:
-1664 231 none = b""
-1667 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1684 233 if r < 0:
-1686 234 raise os_error(r)
-1697 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1701 19 on_windows: bool = lib.sys_is_windows() != 0
-1704 29 ALLOW_MISSING = AllowMissing()
-1706 237 environ = Environ()
-1713 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1308 179 for key in list(self._data):
+1314 180 yield key
+1365 137 def __init__(self) -> None:
+1371 138 self._data: dict[str, str] = {}
+1374 139 i = 0
+1376 140 n = lib.sys_environ(i)
+1381 141 while n >= 0:
+1383 142 entry = decode_name(taken(n))
+1388 144 at = entry.find("=")
+1390 145 if at > 0:
+1391 146 name = entry[:at]
+1394 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+1399 148 i += 1
+1400 149 n = lib.sys_environ(i)
+1408 151 def _key(self, key: str) -> str:
+1412 152 return key.upper() if on_windows else key
+1416 154 def __getitem__(self, key: str) -> str:
+1421 155 value = self._data.get(self._key(key))
+1423 156 if value is None:
+1425 157 raise KeyError(key)
+1428 158 return value
+1432 160 def __setitem__(self, key: str, value: str) -> None:
+1437 161 name = self._key(key)
+1439 162 put(name, value)
+1441 163 self._data[name] = value
+1445 165 def __delitem__(self, key: str) -> None:
+1450 166 name = self._key(key)
+1452 167 remove(name)
+1454 168 if name not in self._data:
+1457 169 raise KeyError(key)
+1462 170 del self._data[name]
+1468 172 def __contains__(self, key: str) -> bool:
+1472 173 return self._key(key) in self._data
+1476 175 def __len__(self) -> int:
+1478 176 return len(self._data)
+1482 178 def __iter__(self) -> Iterator[str]:
+1488 182 def __repr__(self) -> str:
+1492 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1510 184 return f"environ({{{shown}}})"
+1515 186 def get(self, key: str, default: str | None = None) -> str | None:
+1522 188 value = self._data.get(self._key(key))
+1523 189 return default if value is None else value
+1527 191 def keys(self) -> list[str]:
+1529 192 return list(self._data)
+1533 194 def values(self) -> list[str]:
+1535 195 return list(self._data.values())
+1539 197 def items(self) -> list[tuple[str, str]]:
+1541 198 return list(self._data.items())
+1545 200 def copy(self) -> dict[str, str]:
+1547 201 return dict(self._data)
+1551 203 def setdefault(self, key: str, value: str) -> str:
+1557 204 if key not in self:
+1558 205 self[key] = value
+1563 206 return self[key]
+1569 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1578 209 value = self._data.get(self._key(key))
+1580 210 if value is None:
+1581 211 if default is None:
+1583 212 raise KeyError(key)
+1585 213 return default
+1588 214 del self[key]
+1590 215 return value
+1594 217 def update(self, other: dict[str, str]) -> None:
+1600 218 for key, value in other.items():
+1606 219 self[key] = value
+1617 222 def put(name: str, value: str) -> None:
+1624 223 if not name or "=" in name:
+1626 224 raise ValueError("illegal environment variable name")
+1630 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1648 226 if r < 0:
+1650 227 raise os_error(r)
+1657 230 def remove(name: str) -> None:
+1663 231 none = b""
+1666 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1683 233 if r < 0:
+1685 234 raise os_error(r)
+1696 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1700 19 on_windows: bool = lib.sys_is_windows() != 0
+1703 29 ALLOW_MISSING = AllowMissing()
+1705 237 environ = Environ()
+1712 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 33 34 def normcase(s: StrPath) -> str:

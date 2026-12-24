@@ -2442,7 +2442,7 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
 template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
-    K elem;
+    K elem{};
     for (K elem_item_1 : _d) {
         elem = elem_item_1;
         // L877: if self[elem] > other[elem]:

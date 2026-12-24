@@ -7,6 +7,30 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 221 238 class _Std:
 240 342 class _State:
 259 469 class Logger:
+g 493
+g 494
+g 495
+496 469 class Logger:
+g 536
+g 537
+538 469 class Logger:
+g 554
+555 469 class Logger:
+g 567
+g 568
+569 469 class Logger:
+g 580
+581 469 class Logger:
+g 599
+g 600
+g 601
+g 602
+g 603
+g 604
+g 605
+g 606
+g 607
+608 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 51 145 def with_values(self) -> Record:
 55 147 return self._with_values({})
@@ -173,6 +197,11 @@ l 826 828
 file log_dynamic.cppm log_dynamic.py
 23 8 class P:
 39 16 class Out:
+g 74
+g 75
+76 16 class Out:
+g 84
+85 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 24 9 def __init__(self, x):
 29 10 self.x = x

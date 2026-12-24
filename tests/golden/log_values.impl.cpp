@@ -49,8 +49,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 
 void Out::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Out::gc_type{sizeof(Out), &snakehead::trace_object<Out>, nullptr, false, 0,
-                                     &Out::descriptor};
+const snakehead::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
 const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Out"),
                                             snakehead::Kind::Class, 0,
@@ -134,8 +133,8 @@ snakehead::str Broken::repr_()
 
 void Broken::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Broken::gc_type{sizeof(Broken), &snakehead::trace_object<Broken>, nullptr,
-                                        false, 0, &Broken::descriptor};
+const snakehead::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0,
+                                        &Broken::descriptor};
 const snakehead::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Broken"),
                                                snakehead::Kind::Class, 0,
@@ -156,8 +155,8 @@ snakehead::str Quiet::repr_()
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,

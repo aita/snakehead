@@ -186,71 +186,71 @@ file log_bind.impl.cpp log_bind.py
 30 10 print("{" + s[s.index(",") + 1:], end="")
 36 11 return len(s)
 f 23 37 9 write
-49 15 def __init__(self, name: str) -> None:
-56 16 self.log = log.bind(server=name)
-f 50 60 15 __init__
-63 18 def serve(self, n: int) -> None:
-68 19 self.log.info("serving", n=n)
-100 20 self.log.bind(n=n).debug("not wanted")
-f 64 134 18 serve
-163 51 for i in range(n):
-173 52 log.info("in a generator", i=i)
-182 53 yield i
-c 152 196 50 numbers
-240 23 def order() -> None:
-252 24 a = log.bind(x=1, y=2)
-256 25 b = a.bind(y=3, z=4)
-260 26 print(a.name, b.name)
-262 27 a.info("a")
-282 28 b.info("b")
-302 29 b.info("the call's own first", z=5, x=6, w=7)
-325 30 log.logger("app.db", pool=3).warning("another name", pool=4)
-351 31 log.logger("a b\n").error("an odd name")
-f 241 378 23 order
-381 34 def calls(n: int) -> int:
-386 35 print("called", n)
-387 36 return n
-f 382 388 34 calls
-391 39 def evaluated() -> None:
-396 41 log.debug("off", a=calls(1), b=calls(2))
-435 42 log.info("on", a=calls(3), b=calls(4))
-464 43 log.logger("quiet").info("off too", a=calls(5))
-494 44 log.log(calls(20), "a level", a=calls(6))
-525 45 log.log(calls(5), "a level below", a=calls(7))
-556 46 log.log(log.WARNING + 5, "between two")
-577 47 log.log(60, "above all")
-f 392 596 39 evaluated
-598 57 def inner() -> None:
-605 58 log.info("nested")
-f 599 624 57 inner
-628 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-f 629 658 61 <lambda>
-663 56 def places() -> None:
-668 57 def inner() -> None:
-674 60 inner()
-678 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-680 62 f("passed")
-685 63 print(sum(numbers(2)))
-704 64 print([calls(i) for i in range(2)])
-723 65 (log
-f 664 744 56 places
-747 70 def tested() -> None:
-755 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
-763 72 q = log.logger("quiet")
-768 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
-779 74 if log.enabled(log.INFO):
-780 75 log.info("guarded")
-f 748 801 70 tested
-804 78 def main() -> None:
-814 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
-830 80 Server("one").serve(1)
-837 81 order()
-839 82 evaluated()
-841 83 places()
-843 84 tested()
-f 805 845 78 main
-848 5 from snakehead import log
-858 88 main()
-860 89 log.info("at the module's top")
-f 849 879 1 <module>
-882 5 from snakehead import log
+48 15 def __init__(self, name: str) -> None:
+55 16 self.log = log.bind(server=name)
+f 49 59 15 __init__
+62 18 def serve(self, n: int) -> None:
+67 19 self.log.info("serving", n=n)
+99 20 self.log.bind(n=n).debug("not wanted")
+f 63 133 18 serve
+162 51 for i in range(n):
+172 52 log.info("in a generator", i=i)
+181 53 yield i
+c 151 195 50 numbers
+239 23 def order() -> None:
+251 24 a = log.bind(x=1, y=2)
+255 25 b = a.bind(y=3, z=4)
+259 26 print(a.name, b.name)
+261 27 a.info("a")
+281 28 b.info("b")
+301 29 b.info("the call's own first", z=5, x=6, w=7)
+324 30 log.logger("app.db", pool=3).warning("another name", pool=4)
+350 31 log.logger("a b\n").error("an odd name")
+f 240 377 23 order
+380 34 def calls(n: int) -> int:
+385 35 print("called", n)
+386 36 return n
+f 381 387 34 calls
+390 39 def evaluated() -> None:
+395 41 log.debug("off", a=calls(1), b=calls(2))
+434 42 log.info("on", a=calls(3), b=calls(4))
+463 43 log.logger("quiet").info("off too", a=calls(5))
+493 44 log.log(calls(20), "a level", a=calls(6))
+524 45 log.log(calls(5), "a level below", a=calls(7))
+555 46 log.log(log.WARNING + 5, "between two")
+576 47 log.log(60, "above all")
+f 391 595 39 evaluated
+597 57 def inner() -> None:
+604 58 log.info("nested")
+f 598 623 57 inner
+627 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+f 628 657 61 <lambda>
+662 56 def places() -> None:
+667 57 def inner() -> None:
+673 60 inner()
+677 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+679 62 f("passed")
+684 63 print(sum(numbers(2)))
+703 64 print([calls(i) for i in range(2)])
+722 65 (log
+f 663 743 56 places
+746 70 def tested() -> None:
+754 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
+762 72 q = log.logger("quiet")
+767 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
+778 74 if log.enabled(log.INFO):
+779 75 log.info("guarded")
+f 747 800 70 tested
+803 78 def main() -> None:
+813 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
+829 80 Server("one").serve(1)
+836 81 order()
+838 82 evaluated()
+840 83 places()
+842 84 tested()
+f 804 844 78 main
+847 5 from snakehead import log
+857 88 main()
+859 89 log.info("at the module's top")
+f 848 878 1 <module>
+881 5 from snakehead import log

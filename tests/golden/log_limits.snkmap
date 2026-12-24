@@ -239,114 +239,114 @@ file log_limits.impl.cpp log_limits.py
 32 12 print(s[s.index('"level"'):] if s.startswith("{") else s, end="")
 52 13 return len(s)
 f 27 53 11 write
-65 93 def __repr__(self) -> str:
-72 94 sys.exit(3)
-f 66 73 93 __repr__
-86 33 log.configure(levels={}, sink=kept.append)
-f 87 92 33 <lambda>
-f 100 105 33 <lambda>
-109 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
-f 110 115 36 <lambda>
-f 123 128 36 <lambda>
-133 19 def levels() -> None:
-156 20 log.configure(level=HUGE)
-166 21 log.error("off")
-186 22 log.log(HUGE, "as high as the level")
-213 23 log.log(HUGE - 1, "all past 64 bits are the same")
-241 24 print(log.enabled(HUGE), log.enabled(log.CRITICAL), log.enabled(-HUGE))
-249 25 log.configure(level=-HUGE)
-258 26 log.log(-HUGE, "as low")
-284 27 x = log.logger("app")
-288 28 log.configure(level=log.INFO, levels={"app": 2**64 - 100, "low": -(2**64)})
-297 29 x.debug("off")
-318 30 x.error("off")
-340 31 print(x.enabled(log.DEBUG), x.enabled(HUGE), log.logger("low").enabled(-5))
-348 32 kept: list[log.Record] = []
-351 33 log.configure(levels={}, sink=kept.append)
-370 34 log.log(HUGE, "a sink of the program's")
-397 35 print(kept[0].level == HUGE)
-400 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
-428 37 log.info("one")
-448 38 log.log(HUGE, "both")
-474 39 print(len(kept))
-f 134 477 19 levels
-480 42 def nested(n: int) -> list[Any]:
-485 43 x: list[Any] = []
-488 44 for _ in range(n):
-512 45 x = [x]
-520 44 for _ in range(n):
-524 45 x = [x]
-530 46 return x
-f 481 531 42 nested
-533 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
-f 534 539 60 <lambda>
-f 547 552 60 <lambda>
-f 557 578 60 <lambda>
-583 49 def deep() -> None:
-605 50 log.configure(sink=log.Json(Out()), values={"deep": nested(100_000)})
-625 51 for n in (1, 62, 63, 64, 65, 100_000):
-632 52 log.info("nested", n=n, x=nested(n))
-660 53 log.configure(sink=log.Text(Out(), time=False), values={})
-676 54 d: dict[str, Any] = {}
-678 55 for _ in range(50_000):
-684 56 d = {"a": d, "password": 1}
-689 57 log.info("a dict", d=d)
-713 58 log.bind(x=nested(70)).info("bound")
-747 59 seen: list[log.Record] = []
-750 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
-781 61 log.info("piped", x=nested(64))
-807 62 print(len(seen), sorted(seen[0].values))
-812 63 log.configure(sink=log.Json(Out()))
-823 64 e = ValueError("the first")
-826 65 for i in range(12):
-832 66 e = made(e, i)
-837 67 log.error("causes", error=e)
-f 584 860 49 deep
-863 70 def made(cause: ValueError, i: int) -> ValueError:
-873 71 try:
-877 72 raise ValueError(str(i)) from cause
-l 874 879
-881 74 return e
-l 880 882
-885 71 try:
-f 864 888 70 made
-891 77 def own(r: log.Record) -> log.Record | None:
-898 78 values: dict[str, Any] = {"msg": 1, "msg_": 2, "time": 3, "a": 4, "msg__": 5}
-905 79 return log.Record(r.time_ns, r.level, r.logger, r.msg, values, r.file, 10**25, r.func, r.thread, r.span, r.trace_id, r.span_id)
-f 892 909 77 own
-912 82 def keys() -> None:
-920 83 try:
-923 84 log.configure(level=log.ERROR, values={"a": 1, "msg": 2})
-l 921 935
-937 86 print("ValueError:", e)
-l 936 939
-940 83 try:
-941 87 log.info("nothing was changed")
-962 88 log.configure(sink=log.pipe(log.Json(Out()), own))
-976 89 log.info("a line has each key once")
-f 913 997 82 keys
-1000 97 def leaves() -> None:
-1011 98 log.configure(sink=log.Json(Out()))
-1025 99 held: list[Any] = [Leaves(), [Leaves()]]
-1029 100 for x in held:
-1033 101 try:
-1036 102 log.info("x", x=x)
-l 1034 1056
-1060 104 print("left with", e.code)
-l 1057 1065
-1066 101 try:
-1069 105 log.configure(level=log.DEBUG)
-1078 106 log.debug("the program goes on")
-f 1001 1098 97 leaves
-1101 109 def main() -> None:
-1106 110 levels()
-1109 111 deep()
-1111 112 keys()
-1113 113 leaves()
-f 1102 1115 109 main
-1118 7 from snakehead import log
-1126 16 HUGE = 10**30
-f 1119 1130 1 <module>
-1133 7 from snakehead import log
-1152 109 def main() -> None:
-1157 117 main()
+64 93 def __repr__(self) -> str:
+71 94 sys.exit(3)
+f 65 72 93 __repr__
+85 33 log.configure(levels={}, sink=kept.append)
+f 86 91 33 <lambda>
+f 99 104 33 <lambda>
+108 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
+f 109 114 36 <lambda>
+f 122 127 36 <lambda>
+132 19 def levels() -> None:
+155 20 log.configure(level=HUGE)
+165 21 log.error("off")
+185 22 log.log(HUGE, "as high as the level")
+212 23 log.log(HUGE - 1, "all past 64 bits are the same")
+240 24 print(log.enabled(HUGE), log.enabled(log.CRITICAL), log.enabled(-HUGE))
+248 25 log.configure(level=-HUGE)
+257 26 log.log(-HUGE, "as low")
+283 27 x = log.logger("app")
+287 28 log.configure(level=log.INFO, levels={"app": 2**64 - 100, "low": -(2**64)})
+296 29 x.debug("off")
+317 30 x.error("off")
+339 31 print(x.enabled(log.DEBUG), x.enabled(HUGE), log.logger("low").enabled(-5))
+347 32 kept: list[log.Record] = []
+350 33 log.configure(levels={}, sink=kept.append)
+369 34 log.log(HUGE, "a sink of the program's")
+396 35 print(kept[0].level == HUGE)
+399 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
+427 37 log.info("one")
+447 38 log.log(HUGE, "both")
+473 39 print(len(kept))
+f 133 476 19 levels
+479 42 def nested(n: int) -> list[Any]:
+484 43 x: list[Any] = []
+487 44 for _ in range(n):
+511 45 x = [x]
+519 44 for _ in range(n):
+523 45 x = [x]
+529 46 return x
+f 480 530 42 nested
+532 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
+f 533 538 60 <lambda>
+f 546 551 60 <lambda>
+f 556 577 60 <lambda>
+582 49 def deep() -> None:
+604 50 log.configure(sink=log.Json(Out()), values={"deep": nested(100_000)})
+624 51 for n in (1, 62, 63, 64, 65, 100_000):
+631 52 log.info("nested", n=n, x=nested(n))
+659 53 log.configure(sink=log.Text(Out(), time=False), values={})
+675 54 d: dict[str, Any] = {}
+677 55 for _ in range(50_000):
+683 56 d = {"a": d, "password": 1}
+688 57 log.info("a dict", d=d)
+712 58 log.bind(x=nested(70)).info("bound")
+746 59 seen: list[log.Record] = []
+749 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
+780 61 log.info("piped", x=nested(64))
+806 62 print(len(seen), sorted(seen[0].values))
+811 63 log.configure(sink=log.Json(Out()))
+822 64 e = ValueError("the first")
+825 65 for i in range(12):
+831 66 e = made(e, i)
+836 67 log.error("causes", error=e)
+f 583 859 49 deep
+862 70 def made(cause: ValueError, i: int) -> ValueError:
+872 71 try:
+876 72 raise ValueError(str(i)) from cause
+l 873 878
+880 74 return e
+l 879 881
+884 71 try:
+f 863 887 70 made
+890 77 def own(r: log.Record) -> log.Record | None:
+897 78 values: dict[str, Any] = {"msg": 1, "msg_": 2, "time": 3, "a": 4, "msg__": 5}
+904 79 return log.Record(r.time_ns, r.level, r.logger, r.msg, values, r.file, 10**25, r.func, r.thread, r.span, r.trace_id, r.span_id)
+f 891 908 77 own
+911 82 def keys() -> None:
+919 83 try:
+922 84 log.configure(level=log.ERROR, values={"a": 1, "msg": 2})
+l 920 934
+936 86 print("ValueError:", e)
+l 935 938
+939 83 try:
+940 87 log.info("nothing was changed")
+961 88 log.configure(sink=log.pipe(log.Json(Out()), own))
+975 89 log.info("a line has each key once")
+f 912 996 82 keys
+999 97 def leaves() -> None:
+1010 98 log.configure(sink=log.Json(Out()))
+1024 99 held: list[Any] = [Leaves(), [Leaves()]]
+1028 100 for x in held:
+1032 101 try:
+1035 102 log.info("x", x=x)
+l 1033 1055
+1059 104 print("left with", e.code)
+l 1056 1064
+1065 101 try:
+1068 105 log.configure(level=log.DEBUG)
+1077 106 log.debug("the program goes on")
+f 1000 1097 97 leaves
+1100 109 def main() -> None:
+1105 110 levels()
+1108 111 deep()
+1110 112 keys()
+1112 113 leaves()
+f 1101 1114 109 main
+1117 7 from snakehead import log
+1125 16 HUGE = 10**30
+f 1118 1129 1 <module>
+1132 7 from snakehead import log
+1151 109 def main() -> None:
+1156 117 main()

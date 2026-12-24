@@ -2,6 +2,8 @@ snakehead-sourcemap 1
 file box.cppm box.py
 50 7 class Box:
 74 29 class Loud(Box):
+g 106
+107 29 class Loud(Box):
 file box.impl.cpp box.py
 23 8 def __init__(self) -> None:
 28 9 self._level: str | None = "a"
@@ -111,7 +113,11 @@ f 335 340 71 <lambda>
 389 68 print(member(packed(1, "x")), member("text"), member(None))
 414 69 b = box.Box()
 417 70 b.anything = twice
+g 419
+420 70 b.anything = twice
 421 71 b.anything = lambda x: x
+g 422
+423 71 b.anything = lambda x: x
 430 72 b.anything = box.Loud
 433 73 b.anything = [(1, "a"), (2, "b")]
 436 74 held = b.anything

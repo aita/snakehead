@@ -16,6 +16,56 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 394 783 class Connection:
 514 479 def __iter__(self) -> Iterator[Any]:
 551 745 def __iter__(self) -> Iterator[Any]:
+g 788
+789 745 def __iter__(self) -> Iterator[Any]:
+g 803
+g 804
+g 805
+g 806
+g 807
+g 808
+g 809
+810 745 def __iter__(self) -> Iterator[Any]:
+g 840
+g 841
+g 842
+g 843
+g 844
+g 845
+g 846
+g 847
+g 848
+g 849
+g 850
+g 851
+g 852
+g 853
+g 854
+g 855
+g 856
+g 857
+g 858
+g 859
+g 860
+861 745 def __iter__(self) -> Iterator[Any]:
+g 887
+g 888
+g 889
+g 890
+g 891
+g 892
+g 893
+g 894
+g 895
+g 896
+g 897
+g 898
+g 899
+g 900
+g 901
+g 902
+g 903
+904 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 63 370 super().__init__(message)
@@ -662,6 +712,8 @@ f 892 897 149 nothing
 900 153 def nones() -> None:
 910 155 con = sqlite3.connect(":memory:")
 917 156 con.row_factory = nothing
+g 919
+920 156 con.row_factory = nothing
 921 157 sql = "select 1 union all select 2 union all select 3"
 924 158 print([v is None for v in con.execute(sql).fetchall()], len(con.execute(sql).fetchmany(2)), len([1 for _ in con.execute(sql)]))
 978 159 cur = sqlite3.Cursor(con)
@@ -863,10 +915,14 @@ l 1959 1961
 2000 355 print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
 2028 356 print(values_of(before.execute(sql).fetchone()))   # (made before the store)
 2041 357 before.row_factory = lengths
+g 2043
+2044 357 before.row_factory = lengths
 2046 358 got = before.execute(sql).fetchone()
 2053 359 if isinstance(got, list):
 2056 360 print([show(v) for v in got])
 2082 361 con.row_factory = lambda cursor, row: [row, "made"]
+g 2083
+2084 361 con.row_factory = lambda cursor, row: [row, "made"]
 2102 362 for row in con.execute("select 5"):
 2111 363 if isinstance(row, list):
 2114 364 print(values_of(row[0]), show(row[1]))
