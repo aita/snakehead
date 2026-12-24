@@ -95,9 +95,10 @@ The generated C++ names no stream: it calls `print`, `print_stderr`, `print_with
 
 **Settled with the files' side:**
 
-1. A file's write to a pipe is to end by Ctrl+C with `KeyboardInterrupt` too; its present waiting was not meant. Both wait in `poll()` for `POLLOUT` first. The `write()` after it may be larger than `PIPE_BUF`: a signal that comes while it waits for
-   the rest ends it with the count of what is written (tried on Linux with a pipe and a socket, `SA_RESTART` set). What stays open is a signal between the two calls: a large `write()` then waits until the next signal or the reader. With at most
-   `PIPE_BUF` bytes it would not, and in a first measurement such writes to a pipe were about a quarter slower than the fastest size (1.7 against 2.2 GB/s, one run). Which of the two: decided with the measurement of the buffer's size.
+1. A write that waits for a pipe ends by Ctrl+C with `KeyboardInterrupt`, in files and in `print()` by one rule. For what is no file on a disk: `poll()` for `POLLOUT`, then at most `PIPE_BUF` bytes in one `write()`. A larger one would be ended by the signal
+   too, with the count of what it wrote (tried on Linux), but not by a signal that comes just before it starts to wait. Two things to keep: a write ended after some bytes gives their count and no error, so the loop asks for signals before it
+   writes the rest; and a descriptor with `O_NONBLOCK` gets no `poll()`, or its `EAGAIN` would become a wait. For files the limit cost nothing that was seen; for `print()` it is measured with the buffer's size, and a loss is no reason to
+   leave the rule without asking.
 2. `reconfigure(line_buffering=...)` is to change what `print()` does. The stream gets a switch, one for each of the two streams, which `reconfigure()` calls; until then the difference is a row of differences.md.
 3. The test of the order of `print()`, `sys.stdout.write()`, `sys.stdout.buffer.write()` and, after a flush, `os.write(1, ...)`, to a file and to a pipe, comes with the stream: written first, and run on the code of today.
 4. On WebAssembly the error of the output and the count of `fs.writeSync` were left out by mistake: both are mended with the stream.
