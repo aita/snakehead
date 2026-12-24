@@ -31,6 +31,7 @@ THREAD = Thread(target=nap)
 POOL = InterpreterPoolExecutor(2)
 FUTURE: Future[int] = POOL.submit(slow, 0)
 OUT: list[str] = []
+STARTED = Event()
 
 
 def garbage() -> int:
@@ -78,9 +79,16 @@ def on_result() -> None:
     OUT.append(f"result {FUTURE.result()}")
 
 
+def begin(wait: Callable[[], None]) -> None:
+    STARTED.set()
+    wait()
+
+
 def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
-    waiter = Thread(target=wait)
+    STARTED.clear()
+    waiter = Thread(target=begin, args=(wait,))
     waiter.start()
+    STARTED.wait()   # (a loaded machine may start it late)
     sleep(0.05)
     replace()
     n = garbage() + garbage()

@@ -46,11 +46,15 @@ options:
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --release          build, run: the release profile, optimised (-O2, /O2) with link-time
-                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC); also
+                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC), without the
+                     runtime's debug checks (--debug-checks keeps them); also
                      build(release=True) in snakehead.build. The default is the dev profile: no
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
+  --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
+                     libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
+                     also build(static_cxx=True) in snakehead.build. macOS has no static one
   --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
                      running script (SPEC.md 4.6); the default, the development kind, has them,
@@ -59,6 +63,10 @@ options:
                      cpp: also write the C++ trees of the program, before they are printed, to
                      FILE as JSON (docs/design/self-hosting.md)
   --no-debug         build without debug information (error reports then lack the Python line)
+  --debug-checks     build, run: the runtime's debug checks (a host that breaks its contract, a
+                     missing test of an exception, freed objects filled with a pattern) in the
+                     release profile too, which leaves them out; the dev profile has them unless
+                     --no-debug is given
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
@@ -116,7 +124,9 @@ type opts = {
   mutable cc : string;
   mutable runtime : string option;
   mutable debug : bool;
+  mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
+  mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
   mutable ast_compare : bool;
   mutable effects : bool;
@@ -150,7 +160,7 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -161,6 +171,7 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
@@ -175,6 +186,7 @@ let parse_opts args =
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
+    | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
     | "--gc" :: "mini" :: rest ->
       (* the mini collector (docs/design/microcontroller.md): every unit is built with
@@ -207,15 +219,16 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) o ~build_dir =
+let toolchain ?(release = false) ?(static_cxx = false) o ~build_dir =
+  (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~debug:o.debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~debug:o.debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~debug:o.debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~debug:o.debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
@@ -468,7 +481,7 @@ let () =
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain ~release:project.release o ~build_dir in
+      let t = toolchain ~release:project.release ~static_cxx:project.static_cxx o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in
       let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe

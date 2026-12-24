@@ -1509,6 +1509,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 5: out[i] = box_float(p->f()); break;
         case 6: out[i] = of_str(str(p->s())); break;
         case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::not_implemented)); break;   // (one computed when the def ran)
+        case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
             throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only");
@@ -1828,6 +1829,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
 {
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
         // fmt % args: a tuple's values, or the one value
+        if (Word values; script_class(b) != nullptr && snakehead::dyn::collections_class(to_any(b), "NamedTupleBase")
+                         && dunder(b, "_values", nullptr, 0, &values))
+            return dyn_binary(op, a, values, inplace);   // (a named tuple's too)
         const bool tup = is_tuple_w(b);
         const std::size_t n = tup ? static_cast<std::size_t>(tuple_size(b.p)) : 1;
         auto item = [&](std::size_t i) { return tup ? fields_of(b.p)[i] : b; };
@@ -2722,7 +2726,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool any = false)
     if (const VClass* c = script_class(v)) {
         if (c->frozen && !any)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
-        if (!any && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase"))
+        if (!any && c->named_tuple)
             throw_text<AttributeError>("can't set attribute");
         const int i = field_of(c, name);
         if (i >= 0) {
@@ -2816,6 +2820,8 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     const VClass* c = script_class(x[0]);
     if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
         return false;
+    if (op == DOp::SetAttr && (c->frozen || c->named_tuple))
+        return false;   // (dyn_setattr's error)
     int i;
     if (e != nullptr && e->c == c) {
         i = e->i;
@@ -2908,7 +2914,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
         const Func::Param* p = i < f->params.size() ? &f->params[i] : nullptr;
         if (f->ptypes[i] == 0)
             return 0;
-        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt > 6)
+        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt == 7)
             return 0;
         if (!f->image->types[f->ptypes[i] - 1].any_value())
             flags |= D_CONVERT;
@@ -2921,7 +2927,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 }
 
 // A parameter's constant default as an Any (bind_args's)
-Word default_word(const Func::Param& p)
+Word default_word(const Func::Param& p, const Image* im)
 {
     switch (p.dflt) {
     case 2: return box_bool(false);
@@ -2929,6 +2935,8 @@ Word default_word(const Func::Param& p)
     case 4: return box_int(p.i());
     case 5: return box_float(p.f());
     case 6: return of_str(str(p.s()));
+    case 8: return from_any(snakehead::Any::of_type(&snakehead::dyn::not_implemented));   // (the function reads its variable)
+    case 9: return box_dynamic(*im->globals[p.u(0)], im, p.u(1));
     default: return wp(nullptr);
     }
 }
@@ -4671,6 +4679,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         return x[0];
     }
     if (name == "dir" || name == "members") {   // the prompt's dir(x), and what it completes x. with
+        if (Word own; name == "dir" && !is_typebox(x[0]) && dunder(x[0], "__dir__", nullptr, 0, &own))
+            return dyn_builtin("sorted", &own, 1);   // (what its class says)
         const std::vector<std::string> names = attribute_names(x[0], name == "members");
         x[0] = wp(new_list(K_W));   // (in the argument window: what a collection finds)
         for (const std::string& s : names) {

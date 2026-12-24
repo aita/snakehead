@@ -117,6 +117,26 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
+- **The collector, for a program that draws frames** (`from snakehead import heap_info, collect_for`; `stdlib/_snakehead_heap.py`,
+  which that import is read as): `collect_for(us)` does nothing under a host that drives the program and returns False,
+  as the host's references are in no root then (the host calls `snakehead_collect_within` between frames); a `while` with
+  it in the condition gets a `cpython-may-diff` warning. In a stand-alone program it does the collector's work for about
+  `us` microseconds at most, and returns True when nothing was left to do as it ended. Of a million live objects, 600
+  frames with 50, 200 and 1000 microseconds to give took at most 51, 201 and 1001.
+  - `heap_info()` gives a `HeapInfo` of the calling thread: `live_bytes` (after the last collection), `used_bytes`,
+    `collections`, `last_pause_us`, `longest_pause_us` (since the thread began). A pause is one uninterrupted piece of
+    work, whoever asked for it: a step at a safe point, one the program or the host asked for, a whole collection.
+  - **With several threads**: `shared_bytes` is what their shared heap held after its last cycle and what came to it since (an
+    upper figure, as some of that is dead), `shared_collections` its cycles. What a thread shared of its own objects is
+    in both `live_bytes` and `shared_bytes`: they are not to be added. A pause is also a stop of all threads (one met at
+    the end of a wait too, the wait itself not), and 10 microseconds or more of tracing a shared container that the
+    thread changes while a cycle marks: a store into a list of a million can take tens of milliseconds. Not counted: the
+    wait for a lock, which is mostly for other threads' operations, and making a large structure shared, which is no
+    collection. `collect_for` takes a part of the shared cycle too, and may then take longer than `us`: a stop waits until
+    each thread comes to a safe point, a long C call included, and where the program outran the cycle the stop marks
+    the rest.
+  - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
+    `collect_for` returns True.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
@@ -217,12 +237,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `tests/cases/std_keyword.py`; 6 of the 11 tests of `test_keyword.py`.
   - `binascii`: `hexlify`/`b2a_hex` (a str `sep`), `unhexlify`/`a2b_hex`, `b2a_base64`,
     `a2b_base64` (with `strict_mode`) and `crc32`, of bytes only; `Error` and `Incomplete`; the
-    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; none of
-    `test_binascii.py` runs (it keeps its data in an `Any`, which takes no bytes yet).
+    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; 7 of the 24
+    tests of `test_binascii.py`'s class of bytes.
   - `base64` (CPython 3.14's, typed): base64 (standard, URL-safe, `altchars`, `validate`), base32,
     base32hex, base16, base85, `encodebytes` and `decodebytes`. Bytes only: a str is not decoded
     (write `s.encode()`), a bytearray not taken, and empty `altchars` or `map01` stands for None
-    (no `bytes | None` yet). `tests/cases/std_base64.py`; 9 of the 41 tests of `test_base64.py`.
+    (no `bytes | None` yet). `tests/cases/std_base64.py`; 16 of the 41 tests of `test_base64.py`.
   - `posixpath` (CPython 3.14's, typed): the functions that read the string alone, of str paths
     (`join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`,
     `normcase`, `isabs`, `commonpath`, `commonprefix`) and the constants. Nothing that asks a file
@@ -236,6 +256,19 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `GetoptError`). `tests/cases/std_getopt.py`; 3 of the 7 tests of `test_getopt.py` (the others
     call private functions). Dynamic code cannot call `getopt` on the C++ path yet (its pairs are
     a list of tuples; `snakehead vm` runs it).
+  - `urllib.parse` (CPython 3.14's, typed, of str): `quote`, `quote_plus`, `quote_from_bytes`,
+    `unquote`, `unquote_plus`, `unquote_to_bytes`, `urlencode` (a dict of str, int, float or bool
+    values), `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urlunsplit`, `urlunparse`,
+    `urljoin`, `urldefrag` and the result classes (with `hostname`, `port`, `username`,
+    `password` and `geturl()`). `tests/cases/std_urllib_parse.py`; 9 of the 77 tests of
+    `test_urlparse.py` (most others pass bytes to the parsing functions). On the C++ path dynamic
+    code cannot yet read an attribute of a result (`snakehead vm` runs it).
+  - `csv`: `reader` (a generator of lists of str, over any iterable of lines), `writer`,
+    `DictReader` (a function giving a generator), `DictWriter` (a `csv.Error` where CPython would
+    give None, floats or a list of extra fields: `tests/expect/stdlib/csv_*.py`), the `QUOTE_*` constants, named
+    dialects (`excel`, `excel-tab`, `unix`, `register_dialect`) and `field_size_limit`; CPython
+    3.14's `_csv.c` behaviour. `tests/cases/std_csv.py`; 5 of the 128 tests of `test_csv.py` (most
+    others use `Dialect` classes, `Sniffer` or real files).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -402,8 +435,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
   and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
 - **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`),
-  `argparse` (`re`; it also reads `os` and `gettext`), `urllib.parse` (`namedtuple`, bytes as Anys,
-  `re` in a few functions), `html.parser` (`re`), and the dates of `calendar`
+  `argparse` (`re`; it also reads `os` and `gettext`), `html.parser` (`re`), and the dates of `calendar`
   (not yet written over `datetime`).
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
@@ -480,13 +512,16 @@ module was the root.
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
 | `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
+| `array` | `array` of the typecodes b B h H i I l L q Q (`array[int]`) and f d (`array[float]`): the constructor from an iterable, bytes or another array, items, slices, `+`, `*`, comparisons, `in`, `append`, `extend`, `insert`, `pop`, `remove`, `index`, `count`, `reverse`, `byteswap`, `clear`, `tolist`, `fromlist`, `tobytes`, `frombytes`, `typecode`, `itemsize`; `typecodes` (built in: `Array_check`, `snakehead::array`; design/array.md) | the typecode is a constant, since the type of the items is told by it when compiling | `fromfile`, `tofile`, `buffer_info`; an array as `Any`, or given to a job | `u` and `w` (text: keep a str) |
 | `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
 | `colorsys` | the six conversions | floats | | |
 | `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
-| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | a bytes in a union (str and bytearray arguments) | uu, quoted-printable, `crc_hqx` |
-| `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (a bytes in a union) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
+| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | str and bytearray arguments | uu, quoted-printable, `crc_hqx` |
+| `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (not yet written) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
 | `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
 | `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
+| `urllib.parse` | `quote`, `unquote` and their forms, `urlencode`, `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urljoin`, `urldefrag`, `urlunsplit`, `urlunparse` | of str; `urlencode` takes a dict with values of one type among str, int, float, bool; a result is a `NamedTuple`, which does not compare equal to a plain tuple | a dict or a list of pairs in one parameter (a union of containers of a type variable) | `urlencode` of a list of pairs and `quote_via`; bytes URLs; the deprecated `split*` functions; `urllib.request` and the others |
+| `csv` | `reader`, `writer`, `DictReader`, `DictWriter`, `register_dialect`, `get_dialect`, `list_dialects`, `field_size_limit`, `Error` | a dialect is a name; `reader` has no `line_num`; a field is a str (no float or None by the quoting); `writer.writerows` takes lists of strs; `DictReader` has no `fieldnames`; a short row without `restval`, a long row (no `restkey`), and reading with `QUOTE_NONNUMERIC`, `QUOTE_STRINGS` or `QUOTE_NOTNULL` are `csv.Error` where CPython gives None, a list or floats; `DictWriter` takes values of one type among str, int, float, bool | `next()` of a class with `__next__`; a method returning a dict iterator beside dynamic code (C++) | `Sniffer`, `Dialect` classes to derive from |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

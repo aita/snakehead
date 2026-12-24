@@ -638,11 +638,14 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   else begin
     let top = top_names m.body in
     let names = lazy (Ctxmgr.names_of m) in
-    let fresh fname =
+    (* [part]: of f's names, which one. In dynamic code apart from f's own name, by which the REPL
+       tells the definitions of f from each other (Chunk.device_name) *)
+    let apart = if dynamic then "$_" else "_" in
+    let fresh ?part fname =
       let used = Lazy.force names in
-      let base = "_decorated_" ^ fname in
+      let base = "_decorated_" ^ fname ^ (match part with Some p -> apart ^ p | None -> "") in
       let rec free k =
-        let n = if k = 1 then base else base ^ "_" ^ string_of_int k in
+        let n = if k = 1 then base else base ^ (if part = None then apart else "_") ^ string_of_int k in
         if Hashtbl.mem used n then free (k + 1) else (Hashtbl.replace used n (); n) in
       free 1 in
     let funcs = functions m.body in
@@ -672,7 +675,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
        compiling): the statements that set them, their names by the parameters', and the wrapper
        with what reads them at its start *)
     let arguments fname (d : A.expr) (w : wrapping) consts =
-      let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh (fname ^ "_" ^ n), t, v) else None) consts in
+      let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh ~part:n fname, t, v) else None) consts in
       (* (their place is the decorator's end, its start being the wrapper's; after the
          wrapper, whose uses are else taken for theirs: Check.check_init_order) *)
       let after = { d.A.loc with A.line = d.A.loc.end_line; col = d.A.loc.end_col } in
@@ -682,7 +685,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
          of the wrapper first, which its tests narrow, as they do the closure's variable) *)
       let read = List.map (fun (n, x, (t : A.expr), _) -> match t.desc with
           | A.Name ("int" | "float" | "str" | "bool") -> (n, x, None)
-          | _ -> let l = fresh (fname ^ "_" ^ n) in (n, l, Some (l, x, t))) held in
+          | _ -> let l = fresh ~part:n fname in (n, l, Some (l, x, t))) held in
       let with_locals (g : A.funcdef) =
         let at_start = match g.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> d.A.loc in
         let locals = List.filter_map (fun (_, _, l) -> Option.map (fun (l, x, t) ->

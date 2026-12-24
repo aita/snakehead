@@ -503,7 +503,7 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
         for (std::int64_t i = 0; i < leftover; i++) {
             // L128: decoded.append((acc >> (32 - 8 * i)) & 255)
             snakehead::Int rshift_3{};
-            SNK_REQUIRE(snakehead::rshift(acc, snakehead::Int(32 - 8 * i), rshift_3), 128);
+            SNK_REQUIRE(snakehead::rshift(acc, snakehead::small(32 - 8 * i), rshift_3), 128);
             decoded.append(snakehead::small(static_cast<std::int64_t>(snakehead::own::low_bits(rshift_3) & 255ULL)));
             SNK_CHECK(128);
         }

@@ -490,7 +490,7 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
                     snakehead::Int check_4 = ::snk::threads_loops::check(x);
                     SNK_CHECK(83);
                     snakehead::shadow::root<1>(snk_roots_,
-                                               n += snakehead::own::add<2>(check_4, k * 0));
+                                               n += check_4 + snakehead::small(k.value() * 0));
                 }
             }
             snakehead::shadow::unroot<6>(snk_roots_);
@@ -594,7 +594,7 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
                         snakehead::Int check_8 = ::snk::threads_loops::check(x);
                         SNK_CHECK(83);
                         snakehead::shadow::root<1>(snk_roots_,
-                                                   n += snakehead::own::add<2>(check_8, k * 0));
+                                                   n += check_8 + snakehead::small(k.value() * 0));
                     }
                 }
                 snakehead::shadow::unroot<6>(snk_roots_);

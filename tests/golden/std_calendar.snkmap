@@ -8,13 +8,13 @@ file calendar.cppm ../../stdlib/calendar.py
 327 409 headers = (header for k in months)
 343 311 class TextCalendar(Calendar):
 377 431 class HTMLCalendar(Calendar):
-447 216 def iterweekdays(self) -> Iterator[int]:
-487 224 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
-548 238 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
-595 246 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
-672 264 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
-722 405 names = (self.formatmonthname(theyear, k, colwidth, False)
-764 409 headers = (header for k in months)
+451 216 def iterweekdays(self) -> Iterator[int]:
+491 224 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
+552 238 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
+599 246 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
+676 264 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
+726 405 names = (self.formatmonthname(theyear, k, colwidth, False)
+768 409 headers = (header for k in months)
 file calendar.impl.cpp ../../stdlib/calendar.py
 42 43 def __init__(self, month: int) -> None:
 47 44 super().__init__(month)
@@ -408,9 +408,11 @@ l 4317 4327
 4536 452 cssclass_year_head = "year"
 4537 455 cssclass_year = "year"
 4538 569 c = TextCalendar()
-4540 633 EPOCH: int = 1970
-4541 634 _EPOCH_ORD = 719163   # January 1, 1970
-4545 0 
+4540 623 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+4542 628 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
+4544 633 EPOCH: int = 1970
+4545 634 _EPOCH_ORD = 719163   # January 1, 1970
+4549 0 
 file std_calendar.cppm std_calendar.py
 0 33 main()
 24 7 class Marked(calendar.TextCalendar):
