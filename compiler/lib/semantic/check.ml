@@ -6771,7 +6771,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     (* dynamic code's tables of str.translate are dicts of Anys *)
     | TStr when dynamic_now () && (attr = "translate" || attr = "maketrans") -> to_any loc b
     (* a number's methods beside those typed code has *)
-    | (TInt | TFloat | TBool) when dynamic_now () && attr <> "bit_length" -> to_any loc b
+    | (TInt | TFloat | TBool) when dynamic_now () && attr <> "bit_length" && attr <> "bit_count" -> to_any loc b
     (* and it compares and sorts the Anys of a list *)
     | TList TAny when dynamic_now () && List.mem attr [ "index"; "count"; "remove"; "sort" ] -> to_any loc b
     | _ -> b in
@@ -6845,9 +6845,9 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
        | ty -> error a.loc "str.translate() takes a dict[int, ...] of int, str or None values here, not a %s" (ty_name ty));
       call_rt (runtime ~fails:true ~allocates:(Some "allocates a str") ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
     | _ -> error loc "str.translate() takes exactly one argument")
-  | (TInt | TBool) when attr = "bit_length" ->
-    if args <> [] || kws <> [] then error loc "int.bit_length() takes no arguments";
-    call_rt (runtime ~allocates:nothing ~fails:false (CFunc "snakehead::int_bit_length")) TInt loc [ (if b.ty = TBool then bool_int b else b) ]
+  | (TInt | TBool) when attr = "bit_length" || attr = "bit_count" ->
+    if args <> [] || kws <> [] then error loc "int.%s() takes no arguments" attr;
+    call_rt (runtime ~allocates:nothing ~fails:false (CFunc ("snakehead::int_" ^ attr))) TInt loc [ (if b.ty = TBool then bool_int b else b) ]
   | (TInt | TBool) when attr = "to_bytes" ->
     let kw n = List.find_opt (fun (k : A.keyword) -> k.arg = Some n) kws in
     List.iter (fun (k : A.keyword) ->

@@ -114,7 +114,7 @@ HELD_METHODS = ["find", "rfind", "index", "rindex", "count", "pop", "get", "setd
 HELD_FUNCTIONS = [
     "std::get", "tuple_index", "free_var", "overload_member", "min_of", "max_of", "list_min", "list_max", "list_min_or",
     "list_max_or", "list_min_by", "list_max_by", "min_by", "max_by", "pop_u64", "get_u64", "setdefault_u64", "Int",
-    "len_result", "id_of", "hash_u64", "hash_i64", "hash_result", "int_bit_length", "int_text", "sys::getrecursionlimit",
+    "len_result", "id_of", "hash_u64", "hash_i64", "hash_result", "int_bit_length", "int_bit_count", "int_text", "sys::getrecursionlimit",
     "heap::live_bytes", "heap::used_bytes", "heap::collections", "heap::shared_bytes", "heap::shared_collections",
     "enum_bit_count_", "py_index", "py_count", "index_u64", "count_u64", "unicode_error_start", "unicode_error_end",
     "traceback_lineno", "math::frexp_exponent", "ffi::size_of", "ffi::size_of_type", "ffi::offset", "ffi::length",

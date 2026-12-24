@@ -490,6 +490,7 @@ int_base
 int_big
 int_big_containers
 int_big_conversions
+int_bit_count
 int_bits
 int_comparisons
 int_constants
