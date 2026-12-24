@@ -19,7 +19,7 @@ snakehead::Int A::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
     static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 4};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ndigits;
 }
 
@@ -52,7 +52,7 @@ snakehead::Int B::snk_u_ZuZuround_Zu(snakehead::Int ndigits)
 {
     static constexpr snakehead::Function fn_{"__round__", "round_default_overridden.py", 9};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ndigits * 10;
 }
 

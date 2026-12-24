@@ -79,7 +79,7 @@ SNK_SMALL void C::init_(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_special_results.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -113,7 +113,7 @@ SNK_SMALL snakehead::Any pick(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"pick", "dynamic_special_results.py", 8};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

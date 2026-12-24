@@ -23,7 +23,7 @@ SNK_SMALL void Address::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_family_equal.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +33,7 @@ bool Address::eq_(Address* other)
     static constexpr snakehead::Function fn_{"__eq__", "union_family_equal.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
