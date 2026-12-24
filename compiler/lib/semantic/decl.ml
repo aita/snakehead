@@ -1501,6 +1501,8 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
 (* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
 let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
+      (* (dynamic code's NamedTuple is an object, whose subclass's is a tuple too) *)
+      | Some b when is_namedtuple b && Hashtbl.mem Types.dynamic_mods b.cmod && not cls.dataclass -> ()
       | Some b when b.frozen && b.dataclass && not cls.frozen && not cls.dataclass ->
         error cls.cloc "deriving from the frozen dataclass %s is not supported yet (a frozen dataclass is a C++ value struct)" b.cname
       | _ -> ()) classes

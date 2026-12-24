@@ -6070,6 +6070,9 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   match find_method c attr with
+  | None when is_namedtuple c && attr = "_replace" && dynamic_now () && (match b.e with Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
+    (* (of a value that is no name: held as an Any, whose method the runtimes have) *)
+    method_by_name fs loc (to_any loc b) attr args kws
   | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
   | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
@@ -9162,7 +9165,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     | _ ->
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
-    | Field (_, c, _) when Dynamic.is_tuple_class c -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
+    | Field (_, c, _) when is_namedtuple c && dynamic_now () -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       (* (a field of a generic class, on an instance: of the type it has there) *)
@@ -10355,7 +10358,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       let positional =
         match ps with
         | [] -> []
-        | _ when not d.dataclass && not (is_namedtuple d) && not (Dynamic.is_tuple_class d) ->
+        | _ when not d.dataclass && not (is_namedtuple d) ->
           error l "%s has no __match_args__ (only a dataclass or a NamedTuple has one here): match its fields by keyword, %s(name=...)" d.cname d.cname
         | _ ->
           let names = dc_fields d in
@@ -11458,7 +11461,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     | _ -> assert false in
   match t.e with
   (* a named tuple's (but in the __init__ written for it): refused when it runs, as CPython's *)
-  | Field (obj, c, _) when Dynamic.is_tuple_class c && not (fs.in_init && obj.e = Self) ->
+  | Field (obj, c, _) when is_namedtuple c && dynamic_now () && not (fs.in_init && obj.e = Self) ->
     let x = as_bound (check_expr fs value) in
     one (ExprStmt (for_dynamic (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
   | Field (obj, c, fld) ->

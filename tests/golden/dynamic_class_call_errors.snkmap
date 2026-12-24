@@ -1,123 +1,50 @@
 snakehead-sourcemap 1
-file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-32 594 class NamedTupleBase:
-file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-29 601 def _values(self):
-34 602 return tuple([getattr(self, name) for name in self._fields])
-83 604 def __len__(self):
-89 605 return len(self._fields)
-100 607 def __iter__(self):
-106 608 return iter(self._values())
-115 610 def __getitem__(self, i):
-122 611 return self._values()[i]
-131 613 def __contains__(self, value):
-138 614 return value in self._values()
-148 616 def __repr__(self):
-159 617 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
-209 619 def __hash__(self):
-218 620 return hash(self._values())
-237 622 def __eq__(self, other):
-248 623 if not isinstance(other, tuple):
-255 624 return NotImplemented
-262 625 return self._values() == tuple(other)
-280 627 def __lt__(self, other):
-290 628 if not isinstance(other, tuple):
-296 629 return NotImplemented
-302 630 return self._values() < tuple(other)
-315 632 def __le__(self, other):
-323 633 if not isinstance(other, tuple):
-329 634 return NotImplemented
-335 635 return self._values() <= tuple(other)
-348 637 def __gt__(self, other):
-356 638 if not isinstance(other, tuple):
-362 639 return NotImplemented
-368 640 return self._values() > tuple(other)
-381 642 def __ge__(self, other):
-389 643 if not isinstance(other, tuple):
-395 644 return NotImplemented
-401 645 return self._values() >= tuple(other)
-414 647 def __add__(self, other):
-424 648 if not isinstance(other, tuple):
-430 649 return NotImplemented
-435 650 return self._values() + tuple(other)
-447 652 def __radd__(self, other):
-455 653 if not isinstance(other, tuple):
-461 654 return NotImplemented
-466 655 return tuple(other) + self._values()
-478 657 def __mul__(self, n):
-487 658 return self._values() * n
-496 660 def __rmul__(self, n):
-503 661 return self._values() * n
-512 663 def index(self, value, *where):
-525 664 return self._values().index(value, *where)
-541 666 def count(self, value):
-548 667 return self._values().count(value)
-558 670 def _make(cls, iterable):
-565 671 "Make a new object from a sequence or iterable"
-568 672 made = cls
-570 673 return made(*iterable)
-583 675 def _asdict(self):
-587 677 return {name: getattr(self, name) for name in self._fields}
-628 679 def _replace(self, /, **kwds):
-641 680 "Return a new object replacing specified fields with new values"
-650 681 values = self._asdict()
-658 682 for name in kwds:
-670 683 if name not in values:
-675 684 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
-714 685 values[name] = kwds[name]
-722 682 for name in kwds:
-723 686 cls = type(self)
-725 687 return cls(**values)
-737 689 def __copy__(self):
-739 690 return self
-759 0 
-762 599 _fields = ()
-766 0 
 file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
-20 9 class A:
-33 14 class B(A):
-41 18 class C(B):
-53 24 class D(C):
-61 28 class E:
-70 32 class F(E):
-82 38 class G:
-96 44 class H(G):
-108 48 class I(H):
-116 52 class N(NamedTuple):
-129 57 class X(ValueError):
-141 63 class Y(X):
+19 9 class A:
+32 14 class B(A):
+40 18 class C(B):
+52 24 class D(C):
+60 28 class E:
+69 32 class F(E):
+81 38 class G:
+95 44 class H(G):
+107 48 class I(H):
+115 52 class N(NamedTuple):
+135 57 class X(ValueError):
+147 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
-20 10 def __init__(self, x, *, k=1):
-25 11 self.x = x
-f 21 26 10 __init__
-54 19 def __init__(self, x, y=2):
-59 20 super().__init__(x)
-61 21 self.y = y
-f 55 62 19 __init__
-102 33 def m(self):
-107 34 return 1
-f 103 108 33 m
-176 52 class N(NamedTuple):
-f 177 183 52 __init__
-203 58 def __init__(self, a, b):
-211 59 super().__init__(a)
-213 60 self.b = b
-f 204 214 58 __init__
-243 67 def main():
-253 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-285 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-301 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-330 71 try:
-334 72 c(*args, **kw)
-346 73 print(c.__name__, args, kw, "ok")
-l 331 354
-358 75 print(c.__name__, args, kw, e)
-l 355 368
-369 71 try:
-f 244 376 67 main
-379 0 
-389 25 z = 1
-391 52 class N(NamedTuple):
-394 78 main()
-f 380 396 1 <module>
-399 0 
+19 10 def __init__(self, x, *, k=1):
+24 11 self.x = x
+f 20 25 10 __init__
+53 19 def __init__(self, x, y=2):
+58 20 super().__init__(x)
+60 21 self.y = y
+f 54 61 19 __init__
+101 33 def m(self):
+106 34 return 1
+f 102 107 33 m
+182 52 class N(NamedTuple):
+f 183 215 52 _make
+f 219 240 52 __repr__
+258 58 def __init__(self, a, b):
+266 59 super().__init__(a)
+268 60 self.b = b
+f 259 269 58 __init__
+298 67 def main():
+308 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+340 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+356 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+385 71 try:
+389 72 c(*args, **kw)
+401 73 print(c.__name__, args, kw, "ok")
+l 386 409
+413 75 print(c.__name__, args, kw, e)
+l 410 423
+424 71 try:
+f 299 431 67 main
+434 0 
+443 25 z = 1
+445 52 class N(NamedTuple):
+448 78 main()
+f 435 450 1 <module>
+453 0 

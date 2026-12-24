@@ -492,20 +492,20 @@ let enum_imports (body : A.stmt list) =
       | _ -> [ s ]) body in
   (!names, !modules, body)
 
-(* A NamedTuple of dynamic code is a class derived from stdlib/_dyn_collections.py's NamedTupleBase, an object
-   that behaves as the tuple of its fields:
+(* A NamedTuple of dynamic code is an object as any of its classes', which the runtimes know for a tuple. What
+   its class has beside them in CPython is written into it here:
 
-       class P(NamedTuple):             class P(NamedTupleBase):
-           x: int                 -->       _fields = ("x", "y")
-           y: int = 0                       def __init__(self, x: int, y: int = 0): self.x = x; self.y = y
+       class P(NamedTuple):             class P(NamedTuple):
+           x: int                 -->       x: int
+           y: list = []                     y: list = []
+                                            _fields = ("x", "y")
+                                            @classmethod
+                                            def _make(cls, iterable): ...    # cls( *iterable )
+                                            def __repr__(self): return type(self).__name__ + f"(x={self.x!r}, y={self.y!r})"
 
-   and so is what `P = namedtuple("P", "x y")` binds, a class statement ([made_tuple]) in its place. *)
-let tuple_base = "_dynNamedTupleBase"
-let made_base = "<namedtuple>"   (* the base of one that a namedtuple() call makes, until [named_tuples] *)
-
-(* Whether [c] derives from one *)
-let rec is_tuple_class (c : Hir.cls) =
-  match c.base with Some b -> (b.cname = "NamedTupleBase" && b.cmod = "_dyn_collections") || is_tuple_class b | None -> false
+   (the __repr__ where a field may be anything, whose text the generated one has not), and what
+   `P = namedtuple("P", "x y")` binds is such a class statement ([made_tuple]) in its place. *)
+let made_base = "<namedtuple>"   (* its base, until [named_tuples] *)
 
 let keywords = String.split_on_char ' '
     "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield"
@@ -545,48 +545,52 @@ let is_namedtuple_call ?(names = [ "namedtuple" ]) (f : A.expr) = match f.desc w
   | A.Attribute ({ desc = A.Name ("collections" | "_dyn_collections"); _ }, "namedtuple") -> true
   | _ -> false
 
-(* The module with its NamedTuples so, and whether it has any *)
+(* What [named_tuples] adds to the class [c] of these fields, each with its hint *)
+let tuple_members (c : A.classdef) (fields : (string * A.expr) list) loc : A.stmt list =
+  let mk d = A.mk d loc and st d = { A.s = d; sloc = loc } in
+  let name n = mk (A.Name n) and str s = mk (A.Constant (A.Str s)) in
+  let arg n = { A.name = n; annotation = None; aloc = loc } in
+  let def fname args body decorators =
+    st (A.FunctionDef { A.fname; decorators; returns = None; type_params = []; is_async = false; body;
+                        fargs = { A.posonlyargs = []; args = List.map arg args; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } }) in
+  let plain (a : A.expr) = match a.desc with A.Name ("int" | "float" | "str" | "bool" | "bytes") -> true | _ -> false in
+  let written = List.exists (fun (b : A.stmt) -> match b.s with A.FunctionDef { fname = "__repr__"; _ } -> true | _ -> false) c.cbody in
+  let repr () =
+    let field i (n, _) =
+      let text = str ((if i = 0 then "(" else ", ") ^ n ^ "=") in
+      [ text; mk (A.Call (name "repr", [ mk (A.Attribute (name "self", n)) ], [])) ] in
+    let parts = List.concat (List.mapi field fields) @ [ str (if fields = [] then "()" else ")") ] in
+    let cls = mk (A.Attribute (mk (A.Call (name "type", [ name "self" ], [])), "__name__")) in
+    def "__repr__" [ "self" ] [ st (A.Return (Some (List.fold_left (fun a b -> mk (A.BinOp (a, A.Add, b))) cls parts))) ] [] in
+  st (A.Assign ([ name "_fields" ], mk (A.Tuple (List.map (fun (n, _) -> str n) fields))))
+  :: def "_make" [ "cls"; "iterable" ]
+       [ st (A.Assign ([ name "made" ], name "cls")); st (A.Return (Some (mk (A.Call (name "made", [ mk (A.Starred (name "iterable")) ], []))))) ] [ name "classmethod" ]
+  :: (if written || List.for_all (fun (_, a) -> plain a) fields then [] else [ repr () ])
+
+(* The module with its NamedTuples so, and whether a namedtuple() call is among them *)
 let named_tuples (body : A.stmt list) =
-  let bases = ref [ made_base ] and makers = ref [] and any = ref false in
-  let body = List.concat_map (fun (s : A.stmt) ->
+  let makers = ref [] and any = ref false and bases = ref [] in
+  let body = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some "typing", aliases, 0) ->
-        List.iter (fun (a : A.alias) -> if a.aname = "NamedTuple" then bases := Option.value a.asname ~default:a.aname :: !bases) aliases; [ s ]
+        if List.exists (fun (a : A.alias) -> a.aname = "NamedTuple") aliases then bases := [ "NamedTuple" ];
+        s
       | A.ImportFrom (Some "collections", aliases, 0) when List.exists (fun (a : A.alias) -> a.aname = "namedtuple") aliases ->
         let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "namedtuple") aliases in
         List.iter (fun (a : A.alias) -> makers := Option.value a.asname ~default:a.aname :: !makers) ours;
-        if rest = [] then [ { s with s = A.Pass } ] else [ { s with s = A.ImportFrom (Some "collections", rest, 0) } ]
-      | _ -> [ s ]) body in
-  let is_base (b : A.expr) = match b.desc with
-    | A.Name n -> List.mem n !bases
-    | A.Attribute ({ desc = A.Name "typing"; _ }, "NamedTuple") -> true
-    | _ -> false in
+        { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some "collections", rest, 0)) }
+      | _ -> s) body in
   let body = List.map (fun s ->
       let s = Option.value (made_tuple (is_namedtuple_call ~names:!makers) s) ~default:s in
       match s.A.s with
-      | A.ClassDef ({ bases = [ b ]; _ } as c) when is_base b ->
-        any := true;
-        let l = s.sloc in
-        let mk d = A.mk d l in
+      | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
+        if n = made_base then any := true;
         let fields = List.filter_map (fun (b : A.stmt) -> match b.s with
-            | A.AnnAssign ({ desc = A.Name n; loc }, a, d, _) ->
+            | A.AnnAssign ({ desc = A.Name n; loc }, a, _, _) ->
               if n.[0] = '_' then Syntax.Diag.error loc "Field names cannot start with an underscore: '%s' (CPython raises ValueError)" n;
-              Some (n, a, d)
+              Some (n, a)
             | _ -> None) c.cbody in
-        let rest = List.filter (fun (b : A.stmt) -> match b.s with A.AnnAssign _ | A.Pass -> false | _ -> true) c.cbody in
-        let doc, rest = match rest with ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: r -> ([ d ], r) | r -> ([], r) in
-        let str n = mk (A.Constant (A.Str n)) in
-        let arg n a = { A.name = n; annotation = a; aloc = l } in
-        let init =
-          { A.fname = "__init__"; decorators = []; returns = None; type_params = []; is_async = false;
-            fargs = { A.posonlyargs = []; args = arg "self" None :: List.map (fun (n, a, _) -> arg n (match a.A.desc with A.Name "Any" -> None | _ -> Some a)) fields; vararg = None; kwonlyargs = [];
-                      kw_defaults = []; kwarg = None; defaults = List.filter_map (fun (_, _, d) -> d) fields };
-            body = (match List.map (fun (n, _, _) -> { A.s = A.Assign ([ mk (A.Attribute (mk (A.Name "self"), n)) ], mk (A.Name n)); sloc = l }) fields with
-                | [] -> [ { A.s = A.Pass; sloc = l } ] | b -> b) } in
-        let st d = { A.s = d; sloc = l } in
-        { s with s = A.ClassDef { c with bases = [ mk (A.Name tuple_base) ];
-                                         cbody = doc @ st (A.Assign ([ mk (A.Name "_fields") ], mk (A.Tuple (List.map (fun (n, _, _) -> str n) fields))))
-                                                 :: st (A.FunctionDef init) :: rest } }
+        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = c.cbody @ tuple_members c fields loc } }
       | _ -> s) body in
   (body, !any)
 
@@ -1008,7 +1012,7 @@ let module_ ?(known = []) (m : A.module_) : A.module_ =
                @ (if has_genexp m then import "collections.abc" "Callable" else [])
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in
-               @ (if tuples then [ { A.s = A.ImportFrom (Some "_dyn_collections", [ { A.aname = "NamedTupleBase"; asname = Some tuple_base; alias_loc = loc } ], 0); sloc = loc } ] else []) in
+               @ (if tuples then import "typing" "NamedTuple" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

@@ -12,22 +12,28 @@ module;
 export module dynamic_namedtuple_values;
 
 import snakehead;
-import _dyn_collections;
 
 export namespace snk::dynamic_namedtuple_values {
 
 // L8: class P(NamedTuple):
-struct P : ::snk::_dyn_collections::NamedTupleBase {
+struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any a{};
+    snakehead::Int a{};
     snakehead::Any b{};
 
-    // L8: class P(NamedTuple):
-    SNK_SMALL void init_(snakehead::Int a, snakehead::Any b = snakehead::Any());
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int a, snakehead::Any b = snakehead::Any());
+
+    // L8: NamedTuple
+    SNK_SMALL snakehead::Any _make(snakehead::Any iterable);
+
+    // L8: NamedTuple
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+inline std::pair<snakehead::Int, snakehead::Any> as_tuple_(const P* o) { return {o->a, o->b}; }
 
 // L13: @dataclass(order=True)
 // L14: class Q:
@@ -146,14 +152,23 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
+    {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->a = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
+};
+inline const snakehead::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_P_methods_[] = {
+    {"_make", snk_dyn_P_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<P*>(o)->_make(a[0]); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
     {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "P.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<P>};
+inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
+    {"a", 7},
+    {"b", 7},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "P.__new__", 51, snk_dyn_P_data_, 2, &snakehead::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)

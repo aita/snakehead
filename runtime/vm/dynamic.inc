@@ -1821,9 +1821,6 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
         b = as_tuple_w(b);
         // fmt % args: a tuple's values, or the one value
-        if (Word values; script_class(b) != nullptr && snakehead::dyn::collections_class(to_any(b), "NamedTupleBase")
-                         && dunder(b, "_values", nullptr, 0, &values))
-            return dyn_binary(op, a, values, inplace);   // (a named tuple's too)
         const bool tup = is_tuple_w(b);
         const std::size_t n = tup ? static_cast<std::size_t>(tuple_size(b.p)) : 1;
         auto item = [&](std::size_t i) { return tup ? fields_of(b.p)[i] : b; };
@@ -2275,8 +2272,6 @@ Int slice_step(Word w)
 
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
-    if (Word values; script_class(v) != nullptr && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase") && dunder(v, "_values", nullptr, 0, &values))
-        return dyn_getslice(values, lo, hi, st);   // (a NamedTuple's is a tuple's)
     if (Word text; enum_prim(v, true, &text))
         return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
     const Int step = slice_step(st);
@@ -2766,13 +2761,11 @@ Word dyn_getattr(Word v, std::string_view name)
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     if (const VClass* c = script_class(v)) {
+        if (!put && c->namedtuple)
+            snakehead::dyn::namedtuple_set_error(c->name, name, field_of(c, name) >= 0, has_method(v, name));
         if (c->frozen && !put)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
-        if (!put && c->tuple_base)
-            snakehead::dyn::namedtuple_set_error(c->name, name, field_of(c, name) >= 0, has_method(v, name));
         const int i = field_of(c, name);
-        if (i >= 0 && c->namedtuple && !put)
-            throw_text<snakehead::AttributeError>("can't set attribute");
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
@@ -2864,7 +2857,7 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     const VClass* c = script_class(x[0]);
     if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
         return false;
-    if (op == DOp::SetAttr && (c->frozen || c->tuple_base || c->namedtuple))
+    if (op == DOp::SetAttr && (c->frozen || c->namedtuple))
         return false;   // (dyn_setattr's error)
     int i;
     if (e != nullptr && e->c == c) {

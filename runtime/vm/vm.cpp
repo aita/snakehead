@@ -686,7 +686,6 @@ struct VClass {
     // InitVar with a class default, 4 one without)
     bool closed = false, slots = false, has_vars_order = false;
     bool frozen = false;   // a frozen dataclass's (or below one): setattr() raises FrozenInstanceError
-    bool tuple_base = false;   // below stdlib/_dyn_collections.py's NamedTupleBase: no attribute is set
     std::vector<std::uint32_t> vars_order;
     // reflect.set()'s facts by field (none where the image gives none): its fixed width (0 i8 ...
     // 7 u64, 8 f32, 9 f64; 255 none) and whether its class body annotates it
@@ -5139,7 +5138,6 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 }
             }
             else if (VClass* bc = find_named(linker.classes, base)) {
-                c->tuple_base = bc->tuple_base || base == "_dyn_collections.NamedTupleBase";
                 base_desc = bc->descp;
                 c->base_vc = bc;
                 host_base = bc->host_based;

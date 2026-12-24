@@ -13,48 +13,61 @@ module;
 export module dynamic_namedtuple_eq;
 
 import snakehead;
-import _dyn_collections;
 
 export namespace snk::dynamic_namedtuple_eq {
 
 // L7: class R(NamedTuple):
-struct R : ::snk::_dyn_collections::NamedTupleBase {
+struct R : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any a{};
-    snakehead::Any b{};
+    snakehead::Int a{};
+    snakehead::str b{};
 
-    // L7: class R(NamedTuple):
-    SNK_SMALL void init_(snakehead::Int a, snakehead::str b = "b");
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int a, snakehead::str b = "b");
 
     // L11: def __eq__(self, o):
-    bool eq_(snakehead::Any o) override;
+    SNK_SMALL bool eq_(snakehead::Any o);
 
     // L14: def __ne__(self, o):
-    SNK_SMALL bool ne_(snakehead::Any o) override;
+    SNK_SMALL bool ne_(snakehead::Any o);
 
     // L17: def __hash__(self):
-    snakehead::Int hash_() override;
+    SNK_SMALL snakehead::Int hash_();
+
+    // L7: NamedTuple
+    SNK_SMALL snakehead::Any _make(snakehead::Any iterable);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 inline std::uint64_t hash_key(R* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(R* a, R* b) { return snakehead::py_eq(a, b); }
+inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const R* o) { return {o->a, o->b}; }
+inline std::uint64_t hash_key(const R* o) { return snakehead::hash_key(as_tuple_(o)); }
+inline bool key_equal(const R* a,
+                      const R* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L21: class U(NamedTuple):
-struct U : ::snk::_dyn_collections::NamedTupleBase {
+struct U : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any a{};
+    snakehead::Int a{};
 
-    // L21: class U(NamedTuple):
-    SNK_SMALL void init_(snakehead::Int a);
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int a);
 
     // L24: def __eq__(self, o):
-    SNK_SMALL bool eq_(snakehead::Any o) override;
+    SNK_SMALL bool eq_(snakehead::Any o);
+
+    // L21: NamedTuple
+    SNK_SMALL snakehead::Any _make(snakehead::Any iterable);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+inline std::tuple<snakehead::Int> as_tuple_(const U* o) { return {o->a}; }
+inline std::uint64_t hash_key(const U* o) { return snakehead::hash_key(as_tuple_(o)); }
+inline bool key_equal(const U* a,
+                      const U* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 inline snakehead::Any snk_u_Zudyncls_RZd_Zufields{};
 inline snakehead::Any snk_u_Zudyncls_UZd_Zufields{};
@@ -99,36 +112,47 @@ void snk_h_start();
 
 // the names of class R for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_R_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<R*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<R*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<R*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<R*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
+    {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<R*>(o)->a = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"b", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->b); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<R*>(o)->b = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_R_params3_[] = {{"iterable", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_R_methods_[] = {
     {"__eq__", snk_dyn_R_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->eq_(a[0])); }},
     {"__ne__", snk_dyn_R_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->ne_(a[0])); }},
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<R*>(o)->hash_()); }},
+    {"_make", snk_dyn_R_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<R*>(o)->_make(a[0]); }},
 };
 inline const snakehead::dyn::Field snk_dyn_R_attrs_[] = {
     {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_R_init_[] = {{"a", 0, false}, {"b", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2, snk_dyn_R_methods_, 3, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<R>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("b") : snakehead::dyn::to_str(a[1]))))); }, "R.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<R>};
+inline const snakehead::dyn::DataField snk_dyn_R_data_[] = {
+    {"a", 7},
+    {"b", 7},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2, snk_dyn_R_methods_, 4, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<R>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("b") : snakehead::dyn::to_str(a[1]))))); }, "R.__new__", 51, snk_dyn_R_data_, 2, &snakehead::dyn::clone_object<R>};
 inline const bool snk_dyn_R_registered_ = snakehead::dyn::register_class(&snk_dyn_R_);
 
 // the names of class U for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_U_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<U*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<U*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
+    {"a", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<U*>(o)->a); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<U*>(o)->a = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_U_params0_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_U_params1_[] = {{"iterable", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_U_methods_[] = {
     {"__eq__", snk_dyn_U_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<U*>(o)->eq_(a[0])); }},
+    {"_make", snk_dyn_U_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<U*>(o)->_make(a[0]); }},
 };
 inline const snakehead::dyn::Field snk_dyn_U_attrs_[] = {
     {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_U_init_[] = {{"a", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1, snk_dyn_U_methods_, 1, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<U>(), snakehead::dyn::to_int(a[0])))); }, "U.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<U>};
+inline const snakehead::dyn::DataField snk_dyn_U_data_[] = {
+    {"a", 7},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1, snk_dyn_U_methods_, 2, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<U>(), snakehead::dyn::to_int(a[0])))); }, "U.__new__", 51, snk_dyn_U_data_, 1, &snakehead::dyn::clone_object<U>};
 inline const bool snk_dyn_U_registered_ = snakehead::dyn::register_class(&snk_dyn_U_);
 
 }  // namespace snk::dynamic_namedtuple_eq

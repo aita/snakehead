@@ -13,27 +13,23 @@ module;
 module dynamic_namedtuple_eq;
 
 import snakehead;
-import _dyn_collections;
 
 namespace snk::dynamic_namedtuple_eq {
 
-// L7: class R(NamedTuple):
-SNK_SMALL void R::init_(snakehead::Int a, snakehead::str b)
+// (the __init__ @dataclass generates)
+void R::init_(snakehead::Int a, snakehead::str b)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_namedtuple_eq.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->a = snakehead::stored<snakehead::Any>(this, snakehead::box(a));
-    this->b = snakehead::stored<snakehead::Any>(this, snakehead::box(b));
+    this->a = snakehead::stored<snakehead::Int>(this, a);
+    this->b = snakehead::stored<snakehead::str>(this, b);
 }
 
 // L11: def __eq__(self, o):
-bool R::eq_(snakehead::Any o)
+SNK_SMALL bool R::eq_(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple_eq.py", 11};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, snakehead::Any);
@@ -46,9 +42,8 @@ bool R::eq_(snakehead::Any o)
     snakehead::shadow::safe_point();
     bool and_1 = tmp_1;
     if (and_1) {
-        snakehead::Any _getitem_1 = snk_u_ZuZugetitem_Zu(snakehead::box(snakehead::Int(0)));
-        snakehead::shadow::root<2>(snk_roots_, _getitem_1);
-        SNK_CHECK(12);
+        snakehead::Any snk_u = snakehead::box(a);
+        snakehead::shadow::root<2>(snk_roots_, snk_u);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                     {o, snakehead::box(snakehead::Int(0))});
@@ -56,7 +51,7 @@ bool R::eq_(snakehead::Any o)
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
         bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {_getitem_1, tmp_2}));
+                                                                  {snk_u, tmp_2}));
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(12);
@@ -85,58 +80,83 @@ SNK_SMALL bool R::ne_(snakehead::Any o)
 }
 
 // L17: def __hash__(self):
-snakehead::Int R::hash_()
+SNK_SMALL snakehead::Int R::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_namedtuple_eq.py", 17};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L18: return hash(self[0])
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any _getitem_1 = snk_u_ZuZugetitem_Zu(snakehead::box(snakehead::Int(0)));
-    snakehead::shadow::root<1>(snk_roots_, _getitem_1);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash", {_getitem_1});
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash",
+                                                {snakehead::box(a)});
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::dyn::to_int(tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     return tmp_2;
 }
 
+// L7: NamedTuple
+SNK_SMALL snakehead::Any R::_make(snakehead::Any iterable)
+{
+    static constexpr snakehead::Function fn_{"_make", "dynamic_namedtuple_eq.py", 7};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::Any made = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<2>(snk_roots_, made);
+    SNK_CHECK(7);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<2>(snk_roots_, made = snakehead::box(snakehead::type_of(this)));
+    snakehead::shadow::safe_point();
+    // L7: NamedTuple):
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {iterable});
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(7);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(7);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(7);
+    snakehead::shadow::safe_point();
+    return tmp_3;
+}
+
 void R::trace_fields(snakehead::Tracer& t) const
 {
-    ::snk::_dyn_collections::NamedTupleBase::trace_fields(t);
     snakehead::trace(t, this->a);
     snakehead::trace(t, this->b);
 }
 
-const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>,
-                                   ::snk::_dyn_collections::NamedTupleBase::gc_type.finalize, false,
-                                   0, &R::descriptor};
-const snakehead::Descriptor R::descriptor{"R", &::snk::_dyn_collections::NamedTupleBase::descriptor,
-                                          &R::gc_type, "__main__",
+const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>, nullptr, false, 0,
+                                   &R::descriptor};
+const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
                                           snakehead::type_id("__main__", "R"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<R>,
-                                          1,
-                                          snakehead::ancestors<::snk::_dyn_collections::NamedTupleBase>};
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<R>};
 
-// L21: class U(NamedTuple):
-SNK_SMALL void U::init_(snakehead::Int a)
+// (the __init__ @dataclass generates)
+void U::init_(snakehead::Int a)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_namedtuple_eq.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->a = snakehead::stored<snakehead::Any>(this, snakehead::box(a));
+    this->a = snakehead::stored<snakehead::Int>(this, a);
 }
 
 // L24: def __eq__(self, o):
@@ -149,21 +169,53 @@ SNK_SMALL bool U::eq_(snakehead::Any o)
     return true;
 }
 
+// L21: NamedTuple
+SNK_SMALL snakehead::Any U::_make(snakehead::Any iterable)
+{
+    static constexpr snakehead::Function fn_{"_make", "dynamic_namedtuple_eq.py", 21};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::Any made = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<2>(snk_roots_, made);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<2>(snk_roots_, made = snakehead::box(snakehead::type_of(this)));
+    snakehead::shadow::safe_point();
+    // L21: NamedTuple):
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {iterable});
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    return tmp_3;
+}
+
 void U::trace_fields(snakehead::Tracer& t) const
 {
-    ::snk::_dyn_collections::NamedTupleBase::trace_fields(t);
     snakehead::trace(t, this->a);
 }
 
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>,
-                                   ::snk::_dyn_collections::NamedTupleBase::gc_type.finalize, false,
-                                   0, &U::descriptor};
-const snakehead::Descriptor U::descriptor{"U", &::snk::_dyn_collections::NamedTupleBase::descriptor,
-                                          &U::gc_type, "__main__",
+const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, nullptr, false, 0,
+                                   &U::descriptor};
+const snakehead::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
                                           snakehead::type_id("__main__", "U"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<U>,
-                                          1,
-                                          snakehead::ancestors<::snk::_dyn_collections::NamedTupleBase>};
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<U>};
 
 // L28: def show(f):
 void show(snakehead::Any f)
@@ -636,7 +688,6 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_namedtuple_eq.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::_dyn_collections::snk_h_init();
     ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());

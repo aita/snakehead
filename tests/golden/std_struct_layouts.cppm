@@ -43,76 +43,76 @@ inline ::snk::struct_::Struct* S21{};
 inline ::snk::struct_::Struct* S22{};
 inline ::snk::struct_::Struct* S23{};
 
-// L32: def t0() -> None:
+// L31: def t0() -> None:
 void t0();
 
-// L57: def t1() -> None:
+// L56: def t1() -> None:
 void t1();
 
-// L82: def t2() -> None:
+// L81: def t2() -> None:
 void t2();
 
-// L107: def t3() -> None:
+// L106: def t3() -> None:
 void t3();
 
-// L132: def t4() -> None:
+// L131: def t4() -> None:
 void t4();
 
-// L157: def t5() -> None:
+// L156: def t5() -> None:
 void t5();
 
-// L182: def t6() -> None:
+// L181: def t6() -> None:
 void t6();
 
-// L207: def t7() -> None:
+// L206: def t7() -> None:
 void t7();
 
-// L232: def t8() -> None:
+// L231: def t8() -> None:
 void t8();
 
-// L257: def t9() -> None:
+// L256: def t9() -> None:
 void t9();
 
-// L282: def t10() -> None:
+// L281: def t10() -> None:
 void t10();
 
-// L307: def t11() -> None:
+// L306: def t11() -> None:
 void t11();
 
-// L332: def t12() -> None:
+// L331: def t12() -> None:
 void t12();
 
-// L357: def t13() -> None:
+// L356: def t13() -> None:
 void t13();
 
-// L382: def t14() -> None:
+// L381: def t14() -> None:
 void t14();
 
-// L407: def t15() -> None:
+// L406: def t15() -> None:
 void t15();
 
-// L432: def t16() -> None:
+// L431: def t16() -> None:
 void t16();
 
-// L457: def t17() -> None:
+// L456: def t17() -> None:
 void t17();
 
-// L482: def t18() -> None:
+// L481: def t18() -> None:
 void t18();
 
-// L507: def t19() -> None:
+// L506: def t19() -> None:
 void t19();
 
-// L532: def t20() -> None:
+// L531: def t20() -> None:
 void t20();
 
-// L557: def t21() -> None:
+// L556: def t21() -> None:
 void t21();
 
-// L582: def t22() -> None:
+// L581: def t22() -> None:
 void t22();
 
-// L607: def t23() -> None:
+// L606: def t23() -> None:
 void t23();
 
 // The module variables that hold references: roots of the collector.

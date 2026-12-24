@@ -367,7 +367,7 @@ def twins() -> int:
     for name, names in listed.items():
         tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
-        defined -= {"CacheInfo", "NamedTupleBase", "DictBase"}   # (functools._CacheInfo; the bases Dynamic.named_tuples and the runtime name)
+        defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
             bad += 1

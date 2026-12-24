@@ -2048,18 +2048,14 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
 {
     if (!has_table(v))
         return false;
+    if (!put && namedtuple_table(v) != nullptr)
+        namedtuple_set_error(type_name(v), name, find_field(v, name) != nullptr, find_member(v, name).method != nullptr);
     for (const Descriptor* d = put ? nullptr : v.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
             raise_frozen(name);
             raise_onward();
         }
-    if (!put && collections_class(v, "NamedTupleBase"))
-        namedtuple_set_error(type_name(v), name, find_field(v, name) != nullptr, find_member(v, name).method != nullptr);
     if (const Field* f = find_field(v, name)) {
-        if (!put && namedtuple_table(v) != nullptr) {
-            raise_text<AttributeError>("can't set attribute", 19);
-            raise_onward();
-        }
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
         f->set(v.object(), x);
@@ -4453,8 +4449,6 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
 {
     Any r;
     if (o == Op::Mod && a.kind() == Kind::Str) {   // fmt % args: a tuple's values, or the one value
-        if (Any values; has_table(b) && collections_class(b, "NamedTupleBase") && dunder(b, "_values", nullptr, 0, values))
-            return arithmetic(o, a, values, in);   // (a named tuple's too)
         const bool tup = is_tuple(b);
         const list<Any> items = tup ? list_of(b) : list<Any>{b};
         const std::function<Any(const str&)> member = [&](const str& k) { return eval(Op::GetItem, "", {b, of_str(k)}); };
@@ -5456,8 +5450,8 @@ bool instance_of(const Any& a, const Descriptor* t)
     const Descriptor* d = type_of_value(a);
     if (d == t || (d == &bool_type && t == &int_type) || (t == &tuple_type && is_tuple(a)))
         return true;
-    // a defaultdict, a Counter, an OrderedDict; a NamedTuple: a dict's and a tuple's subclasses in CPython
-    if (a.object() != nullptr && !known(a) && ((t == builtin_type("dict") && collections_class(a, "DictBase")) || (t == builtin_type("tuple") && collections_class(a, "NamedTupleBase"))))
+    // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
+    if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
         return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
@@ -5763,8 +5757,6 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         no_item_assignment(x[0]);
     case Op::GetSlice: {
-        if (Any values; has_table(x[0]) && collections_class(x[0], "NamedTupleBase") && dunder(x[0], "_values", nullptr, 0, values))
-            return eval(Op::GetSlice, "", {values, x[1], x[2], x[3]});   // (a NamedTuple's is a tuple's)
         if (Any text; enum_prim(x[0], true, text))
             return eval(Op::GetSlice, "", {text, x[1], x[2], x[3]});   // (a StrEnum's member's is its str's)
         const Int step = slice_step(x[3]);
