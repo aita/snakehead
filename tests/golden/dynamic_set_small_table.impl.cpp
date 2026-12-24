@@ -170,8 +170,8 @@ void cut_closure_0::operator()()
 
 void cut_closure_0::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->t);
     snakehead::trace(t, this->s);
+    snakehead::trace(t, this->t);
 }
 
 // L30: def main():
@@ -265,7 +265,7 @@ void main()
     snakehead::shadow::safe_point();
     t->value = snakehead::stored<snakehead::Any>(t, tmp_4);
     SNK_CHECK(32);
-    snakehead::fn<void()> cut = cut_closure_0{t, s};
+    snakehead::fn<void()> cut = cut_closure_0{s, t};
     snakehead::shadow::root<17>(snk_roots_, cut);
     snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
                          {::snk::dynamic_set_small_table::ACT, snakehead::dyn::function(snakehead::fn<void()>(cut), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0}; return &info; }(), [](const snakehead::fn<void()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f(); return snakehead::Any(); })});
