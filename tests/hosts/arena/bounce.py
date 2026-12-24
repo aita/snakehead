@@ -1,6 +1,6 @@
 """The script of docs/hosts.md, "Writing a host": nodes of its own in the host's scene, which the host
-updates every frame (stage.hpp's run_frames; run.py under CPython)."""
-from stage import Node, Scene, Vec, show
+updates every frame (arena.hpp's run_frames; run.py under CPython)."""
+from arena import Node, Scene, Vec, show
 
 
 class Ball(Node):

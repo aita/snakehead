@@ -1,0 +1,92 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+44 92 class Lock:
+file threading.impl.cpp ../../stdlib/threading.py
+36 97 def __init__(self) -> None:
+38 98 self._state: int = 0
+45 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+48 105 _check_timeout(blocking, timeout)
+51 106 return _lock_acquire(self, blocking, timeout)
+60 108 def release(self) -> None:
+63 113 _lock_release(self)
+69 115 def locked(self) -> bool:
+71 117 return _lock_locked(self)
+75 119 def __enter__(self) -> bool:
+79 120 return _lock_acquire(self, True, -1.0)
+85 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+88 123 _lock_release(self)
+108 34 def get_ident() -> int:
+118 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+128 49 def _lock_release(lock: Lock) -> None: ...
+136 53 def _lock_locked(lock: Lock) -> bool: ...
+142 74 def _isnan(x: float) -> bool: ...
+148 77 def _check_range(timeout: float) -> None:
+151 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+153 79 raise ValueError("Invalid value NaN (not a number)")
+156 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+158 81 raise OverflowError("timestamp out of range for platform time_t")
+164 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+167 85 _check_range(timeout)
+169 86 if not blocking and timeout != -1.0:
+171 87 raise ValueError("can't specify a timeout for a non-blocking call")
+174 88 if timeout < 0 and timeout != -1.0:
+176 89 raise ValueError("timeout value must be a non-negative number")
+186 30 TIMEOUT_MAX: float = 9223372036.0
+189 400 _counter_lock = Lock()
+191 401 _counter: int = 0
+195 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_top_targets.cppm threads_top_targets.py
+22 10 class Node:
+file threads_top_targets.impl.cpp threads_top_targets.py
+23 13 def __init__(self, n: int) -> None:
+31 14 self.text = "node " + str(n)
+f 24 35 13 __init__
+38 16 def __enter__(self) -> "Node":
+45 17 return Node(100)
+f 39 50 16 __enter__
+53 19 def __exit__(self, a: object, b: object, c: object) -> None:
+f 54 59 19 __exit__
+75 23 def churn(n: int) -> int:
+80 24 total = 0
+84 25 for i in range(n):
+108 26 xs = [str(i), str(i + 1), str(i + 2)]
+112 27 total += len(xs[1])
+119 25 for i in range(n):
+123 26 xs = [str(i), str(i + 1), str(i + 2)]
+126 27 total += len(xs[1])
+131 28 return total
+f 76 132 23 churn
+135 31 def seen() -> str:
+140 32 return node.text + " " + str(number) + " " + word
+f 136 143 31 seen
+146 4 import threading
+160 7 KINDS: tuple[str, ...] = ("a", "b" * 3)
+163 11 next: "Node | None" = None
+165 35 number = 0
+166 36 word = ""
+169 37 node = Node(0)
+180 38 for node in [Node(1), Node(2), Node(3)]:
+202 39 churn(400)
+204 40 print(node.text)
+209 41 for number in range(1 << 70, (1 << 70) + 2):
+239 42 churn(400)
+241 43 print(number)
+244 44 for number, node in enumerate([Node(4), Node(5)]):
+273 45 churn(400)
+276 46 print(seen())
+284 47 node, word = Node(6), "w" + str(number)
+301 48 churn(400)
+304 49 print(seen())
+311 50 with Node(7) as node:
+321 51 churn(400)
+323 52 print(node.text)
+l 315 325
+327 50 with Node(7) as node:
+329 53 node.next = Node(8)
+336 54 churn(400)
+339 55 print(node.next.text, KINDS, threading.get_ident() > 0)
+364 56 for word in ["x" + str(k) for k in range(3)]:
+377 57 churn(400)
+380 58 print(seen())
+f 147 384 1 <module>
+387 4 import threading

@@ -1,6 +1,6 @@
 // The host API of docs/hosts.md, "Writing a host" (hand-written host code): a vector with operators, a
-// node that script classes derive from, and a scene that holds nodes. `snakehead stubgen` (stage.snkstub)
-// writes stage.pyi and stage_trace.cpp, and stage.py is the CPython twin.
+// node that script classes derive from, and a scene that holds nodes. `snakehead stubgen` (arena.snkstub)
+// writes arena.pyi and arena_trace.cpp, and arena.py is the CPython twin.
 #pragma once
 
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include "snakehead/host.h"
 #include "snakehead/snakehead.hpp"
 
-namespace stage {
+namespace arena {
 
 struct Vec : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -115,4 +115,4 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
     return status;
 }
 
-}  // namespace stage
+}  // namespace arena

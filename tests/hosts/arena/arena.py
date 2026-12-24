@@ -1,4 +1,4 @@
-"""The CPython twin of the stage host's API (stage.hpp, stage.pyi)."""
+"""The CPython twin of the arena host's API (arena.hpp, arena.pyi)."""
 from __future__ import annotations
 
 

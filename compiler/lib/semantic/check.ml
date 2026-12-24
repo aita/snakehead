@@ -2857,8 +2857,8 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
           (* all of it goes to *args *)
           (match (elt, x.ty) with
            | None, _ -> too_many ()
-           | Some t, (TList u | TTupleOf u) when equal_ty t u -> ()
-           | Some t, TTuple us when List.for_all (equal_ty t) us -> ()
+           | Some t, (TList u | TTupleOf u) when spreads_as t u -> ()
+           | Some t, TTuple us when List.for_all (spreads_as t) us -> ()
            | Some t, _ -> error s.loc "a %s spread into *args, whose items are of type %s" (ty_name x.ty) (ty_name t));
           to_pack a x true
         end else begin
@@ -6478,8 +6478,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       | `Spread ->
         let t = item_ty pt in
         (match x.ty with
-         | TList u | TTupleOf u when equal_ty t u -> ()
-         | TTuple us when List.for_all (equal_ty t) us -> ()
+         | TList u | TTupleOf u when spreads_as t u -> ()
+         | TTuple us when List.for_all (spreads_as t) us -> ()
          | _ -> error a.loc "a %s spread into *args, whose items are of type %s" (ty_name x.ty) (ty_name t));
         pack := (x, true) :: !pack) checked;
   (* the order of evaluation: *args where its first item is *)
