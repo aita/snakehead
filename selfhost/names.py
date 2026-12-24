@@ -83,11 +83,11 @@ def reserved(name: str) -> bool:
 
 
 def spell(s: str) -> str:
-    """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`."""
+    """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`. A '$' is "Zd"."""
     out: list[str] = []
     last = "_"
     for c in s:
-        out.append("ZZ" if c == "Z" else "Zu" if c == "_" and last == "_" else c)
+        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zu" if c == "_" and last == "_" else c)
         last = c
     return "".join(out)
 
