@@ -1,0 +1,10 @@
+Inner.__init__: noraise; may allocate: line 10 allocates a dict
+Inner.ask: noraise; may allocate: line 16 stores into a dict, which can allocate
+Quiet.ask: noraise; may allocate: line 22 calls Inner.ask, which stores into a dict, which can allocate (line 16)
+Outer.__init__: noraise; noalloc
+Outer.count: noraise; may allocate: line 30 makes a function value, which allocates
+Outer.test: noraise; may allocate: line 34 makes a function value, which allocates
+Around.__init__: noraise; noalloc
+main: may raise IndexError, KeyError, ValueError; may allocate: line 43 allocates a Inner object (it escapes: stored in a literal at line 43)
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 56 calls main, which allocates a Inner object (it escapes: stored in a literal at line 43) (line 43)
+$start: may raise IndexError, KeyError, ValueError; may allocate: line 56 calls $init, which calls main, which allocates a Inner object (it escapes: stored in a literal at line 43) (line 43)

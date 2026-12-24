@@ -2,24 +2,41 @@
 """What the ports of the whole-program analyses find on programs' HIR, as text: compiler/tests/analyses/analyses.ml
 writes the same with the compiler's, and tests/analyses_test.py compares.
 
-    print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py
+    print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
+                                        cpp_shape.py, cpp_place.py
     print_analyses.py --instances LIST  only instances.py"""
 
 from __future__ import annotations
 
 import sys
 
+import cpp_shape
 import unset
 from callgraph import func_key, meth_key
+from cpp_place import (
+    ClassOrder,
+    GeneratorOrder,
+    Place,
+    collect_vars,
+    direct_gen,
+    exit_takes_anys,
+    exit_takes_three,
+    gen_closes,
+    has_yield,
+    place_params,
+)
+from cpp_shape import Shape
 from effects import Effects
 from escape import Escape
-from hir import Cls, Program
+from folding import Ints
+from hir import Cls, Expr, Func, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
 from hir_json import read_document
 from hostio import read_text, write_text
 from instances import Instances
 from json_value import parse
 from levels import Levels
 from pyast import SourceError
+from ranges import Ranges
 from small import Small
 from unset import ProtocolReads, Unset
 
@@ -36,6 +53,92 @@ def number(i: int | None) -> str:
 
 def named(c: Cls) -> str:
     return f"{c.module}.{c.name}"
+
+
+SPECIAL = {"inf": "infinity", "-inf": "-infinity", "nan": "nan"}  # as OCaml's %h
+
+
+def ids(vs: list[Var]) -> str:
+    return " ".join([str(v.id) for v in vs])
+
+
+class CppPrinter:
+    """cpp_shape.py's and cpp_place.py's answers."""
+
+    def __init__(self, p: Program, shape: Shape) -> None:
+        self.p = p
+        self.shape = shape
+        self.dynamic = {m.name: True for m in p.modules if m.dynamic}
+        self.out: list[str] = []
+
+    def expr(self, x: Expr, codes: list[str]) -> None:
+        """Two hexadecimal digits: a bit for each answer."""
+        q = self.shape
+        first = [q.stable(x), q.needs_pre(x), q.value_needs_pre(x), cpp_shape.is_table(x)]
+        second = [q.has_raising_call(x), cpp_shape.constant_init(x), cpp_shape.reads_self(x), cpp_shape.checked_in_place(x)]
+        n = 0
+        for b in first + second:
+            n = 2 * n + (1 if b else 0)
+        text = f" {n:02x}"
+        i = cpp_shape.literal_int(x)
+        if i is not None:
+            text += f"={i}"
+        special = cpp_shape.literal_special(x)
+        if special != "":
+            text += f"={SPECIAL[special]}"
+        made = direct_gen(x)
+        if made is not None:
+            text += f"={made.func.name}/{len(made.args)}({','.join([str(k) for k in made.order])})"
+        codes.append(text)
+        for y in children(x):
+            self.expr(y, codes)
+
+    def block(self, body: list[Stmt]) -> None:
+        for s in body:
+            codes: list[str] = []
+            for x in stmt_exprs(s):
+                self.expr(x, codes)
+            self.out.append(f"  {s.line}:{s.col}{''.join(codes)}")
+            for b in sub_blocks(s):
+                self.block(b)
+
+    def places(self, key: str, params: list[Param], generator: bool, body: list[Stmt]) -> None:
+        given = place_params(params, body)
+        every = collect_vars(body)
+        self.out.append(f"locals of {key}")
+        self.out.append(f"  mentions {ids(every)}")
+        self.out.append(f"  given {ids(given)}")
+        place = Place(Ranges(Ints()), self.p.enums, given, generator, body)
+        place.run()
+        for i in sorted(place.decisions):
+            kind, at = place.decisions[i]
+            self.out.append(f"  {i} {kind} {at}")
+        loops = " ".join([str(k) for k in sorted(place.raw_loops)])
+        self.out.append(f"  raw {ids([v for v in every if v.raw])}; loops {loops}")
+
+    def print(self) -> None:
+        effects = self.shape.effects
+        for f in effects.funcs:
+            self.out.append(f"body of {func_key(f)}: suspends {flag(has_yield(f.body))} closes {flag(gen_closes(f))}")
+            self.block(f.body)
+        for m in effects.meths:
+            three = flag(exit_takes_three(m, self.dynamic))
+            self.out.append(f"body of {meth_key(m)}: anys {flag(exit_takes_anys(m, self.dynamic))} three {three}")
+            self.block(m.body)
+        for f in effects.funcs:
+            self.places(func_key(f), f.params, f.generator, f.body)
+        for m in effects.meths:
+            self.places(meth_key(m), m.params, False, m.body)
+        for mod in self.p.modules:
+            order = GeneratorOrder([g for g in mod.funcs if g.generator])
+            self.out.append(f"generators of {mod.name}: {lines_of(order.order)}; deferred {lines_of(order.deferred)}")
+            classes = ClassOrder(mod.classes, self.p.classes)
+            names = " ".join([c.name for c in classes.order])
+            self.out.append(f"classes of {mod.name}: {names if classes.cycle is None else 'a cycle at ' + classes.cycle.name}")
+
+
+def lines_of(fs: list[Func]) -> str:
+    return " ".join([f"{f.name}:{f.line}" for f in fs])
 
 
 class Printer:
@@ -93,7 +196,9 @@ class Printer:
             self.out.append(f"object {r.module} {r.line}:{r.col} {r.name} {r.where}")
         for i in sorted(escape.frame_sites):
             self.out.append(f"frame {i}")
-        return "".join([f"{line}\n" for line in self.out])
+        cpp = CppPrinter(self.p, Shape(effects, levels))
+        cpp.print()
+        return "".join([f"{line}\n" for line in self.out + cpp.out])
 
 
 def instances(p: Program) -> str:

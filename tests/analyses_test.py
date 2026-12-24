@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
-instances.py: generic functions whose instances have no end) against the compiler's (compiler/lib/semantic/), on the HIR of
+instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
+and where a local is declared) against the compiler's (compiler/lib/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
 (compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).

@@ -98,6 +98,8 @@ class Levels:
     def __init__(self, effects: Effects) -> None:
         self.effects = effects
         self.of: dict[str, int] = {}
+        self.settled: dict[int, int] = {}  # the expressions' once run() is done, by id()
+        self.done = False
 
     # -- what the runtime calls --
 
@@ -177,9 +179,13 @@ class Levels:
         return level
 
     def expr(self, x: Expr) -> int:
+        if self.done and id(x) in self.settled:
+            return self.settled[id(x)]
         level = self.written(x)
         for m in self.runtime_methods(x) if level < HEAP else []:
             level = max(level, self.virtual(m))
+        if self.done:
+            self.settled[id(x)] = level
         return level
 
     def written(self, x: Expr) -> int:
@@ -323,3 +329,4 @@ class Levels:
                     work.dirty(r)
 
         work.run(nothing, evaluate)
+        self.done = True

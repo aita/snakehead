@@ -3,8 +3,11 @@
 # whose arguments name the old one, base classes' __init__ that keep self, fields left to a class default.
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from typing import Literal
+
+from snakehead import i8
 
 
 class Point:
@@ -124,7 +127,56 @@ def held(p: Point, ps: list[Point]) -> bool:
     return p in ps or p is ps[0] or p not in ps
 
 
+def down(stop: int, step_from: int) -> int:
+    seen = 0
+    for i in range(10, stop, -1):
+        seen += i % 3
+    for j in range(step_from, 0, -2):
+        seen += j
+    for k in reversed(range(stop, 5)):
+        seen += k
+    word = 1
+    word += 2
+    word //= 2
+    return seen + word
+
+
+Mark = Literal["a", "b"]
+
+
+def displays(n: int) -> int:
+    marks: list[Mark] = ["a", "b", "a", "b", "a", "b", "a", "b", "a"]
+    longer: list[tuple[int, ...]] = [(1, 2), (3,), (4,), (5, 6), (7,), (8,), (9,), (10,), (11,)]
+    rows = [(1, "x", 2.5), (2, "y", -1.0), (3, "z", 1e3), (4, "", 2), (5, "\0", 0.0), (6, "a", 1.0), (7, "b", 1.5), (8, "c", 2.0)]
+    small = i8(n)
+    return len(marks) + len(longer) + len(rows) + int(small)
+
+
+def chain(n: int) -> int:
+    return (n if n > 3 else (n + total([n, 1]))) + (total([n]) if total([2]) > n else 0)
+
+
+def pairs(xs: list[int]) -> Iterator[int]:
+    for x in xs:
+        try:
+            yield x
+        finally:
+            print("closed", x)
+
+
+def both(xs: list[int]) -> Iterator[int]:
+    yield from pairs(xs)
+    if len(xs) > 2:
+        yield from twice(xs[1:])
+
+
+def twice(xs: list[int]) -> Iterator[int]:
+    for x in both(xs):
+        yield 2 * x
+
+
 def main() -> None:
+    print(down(-3, 9), displays(5), chain(2), list(twice([1, 2, 3])))
     print(replaced(4), guarded([1, 2, 3], 5), shared(4))
     loud = Loud("ann")
     print(loud.loud, kept[0].name)

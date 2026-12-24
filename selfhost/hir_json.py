@@ -526,9 +526,9 @@ class Reader:
         m.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
         m.constrained = constrained(o)
         m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
-        m.class_level = null(o.at("host")) and any(
-            is_name(as_obj(x), n) for x in o.items("decorators") for n in ("staticmethod", "classmethod")
-        )
+        script = null(o.at("host"))
+        m.static = script and any(is_name(as_obj(x), "staticmethod") for x in o.items("decorators"))
+        m.class_level = m.static or (script and any(is_name(as_obj(x), "classmethod") for x in o.items("decorators")))
         m.traceback_name = optional_text(o, "traceback_name")
         m.instances = [
             (self.tys(as_obj(x), "type_args"), self.methods[as_obj(x).integer("method")]) for x in o.items("instances")

@@ -60,8 +60,8 @@ environment; the finding itself is B's.
 An error is compared too, its place and text. `tests/rejects` has 1,033; which part an error is of is where the OCaml raised it.
 
 The passes over the HIR after the checker (`effects`' claims, `escape`, `unset`, `cpp_shape`, `restrictions`, `levels`, `instances`,
-`small`, `passes`; 3,000 lines) are no part of this: the HIR document is all they need. `escape`, `unset`, `levels`, `instances` and `small`
-are ported ([self-hosting.md](self-hosting.md), "The analyses over the HIR"), the others can be meanwhile.
+`small`, `passes`; 3,000 lines) are no part of this: the HIR document is all they need. `escape`, `unset`, `levels`, `instances`,
+`small` and most of `cpp_shape` are ported ([self-hosting.md](self-hosting.md), "The analyses over the HIR"), the others can be meanwhile.
 
 ## The order
 

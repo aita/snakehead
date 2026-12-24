@@ -10,6 +10,7 @@ open Hir
 module U = Semantic.Unset
 module E = Semantic.Escape
 module L = Semantic.Levels
+module C = Semantic.Cpp_shape
 
 let read path = In_channel.with_open_bin path In_channel.input_all
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
@@ -40,6 +41,60 @@ let unset out (p : program) =
   sorted "checked" (List.map field !proto_checked);
   sorted "exposed" (List.map field !bits_exposed)
 
+(* The answers about each expression, two hexadecimal digits each, a line for each statement *)
+let shapes out (body : stmt list) =
+  let line fmt = Printf.bprintf out fmt in
+  let rec expr codes (x : expr) =
+    let bits = [ C.stable x; C.needs_pre x; C.value_needs_pre x; C.is_table x; C.has_raising_call x; C.constant_init x; C.reads_self x; C.checked_in_place x ] in
+    Printf.bprintf codes " %02x" (List.fold_left (fun n b -> (2 * n) + Bool.to_int b) 0 bits);
+    Option.iter (fun n -> Printf.bprintf codes "=%Ld" n) (C.literal_int x);
+    Option.iter (fun f -> Printf.bprintf codes "=%h" f) (C.literal_special x);
+    Option.iter (fun ((f : func), (g : expr)) ->
+        let args, order = match[@warning "-4"] g.e with Call (_, xs, order) -> (List.length xs, order) | _ -> (0, []) in
+        Printf.bprintf codes "=%s/%d(%s)" f.name args (String.concat "," (List.map string_of_int order))) (C.direct_gen x);
+    List.iter (expr codes) (children x) in
+  let rec stmt (s : stmt) =
+    let codes = Buffer.create 64 in
+    List.iter (expr codes) (stmt_exprs s);
+    line "  %d:%d%s\n" s.sloc.line s.sloc.col (Buffer.contents codes);
+    List.iter (List.iter stmt) (sub_blocks s) in
+  List.iter stmt body
+
+let places out ~generator params (body : stmt list) =
+  let line fmt = Printf.bprintf out fmt in
+  let ids vs = String.concat " " (List.map (fun (v : var) -> string_of_int v.vid) vs) in
+  let given = C.place_params ~params body in
+  let all = C.collect_vars [] body in
+  line "  mentions %s\n  given %s\n" (ids all) (ids given);
+  let p = C.place ~generator body ~params:given in
+  let decision = function C.Init d -> ("init", d) | Before d -> ("before", d) | Header d -> ("header", d) | Param d -> ("param", d) in
+  List.iter (fun (v, d) -> let k, at = decision d in line "  %d %s %d\n" v k at)
+    (List.sort compare (Hashtbl.fold (fun v d acc -> (v, d) :: acc) p.decisions []));
+  line "  raw %s; loops %s\n" (ids (List.filter (fun (v : var) -> v.raw) all))
+    (String.concat " " (List.map string_of_int (List.sort compare (Hashtbl.fold (fun i () acc -> i :: acc) p.raw_loops []))))
+
+let cpp out (p : program) =
+  let line fmt = Printf.bprintf out fmt in
+  let named (f : func) = Printf.sprintf "%s:%d" f.name f.floc_.line in
+  Semantic.Settled.during @@ fun () ->
+  List.iter (fun (f : func) ->
+      line "body of %s: suspends %s closes %s\n" (func_key f) (flag (C.has_yield f.body)) (flag (C.gen_closes f));
+      shapes out f.body) (program_funcs p);
+  List.iter (fun (m : meth) ->
+      line "body of %s: anys %s three %s\n" (meth_key m) (flag (C.exit_takes_anys m)) (flag (C.exit_takes_three m));
+      shapes out m.mbody) (program_meths p);
+  List.iter (fun (f : func) -> line "locals of %s\n" (func_key f); places out ~generator:(f.generator <> None) f.fsig.params f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> line "locals of %s\n" (meth_key m); places out ~generator:false m.msig.params m.mbody) (program_meths p);
+  List.iter (fun (m : module_) ->
+      let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | IFunc _ | IClass _ | IConst _ | IEnum _ -> None) m.items in
+      let order = match C.order_generators gens with Ok fs -> fs | Error f -> [ f ] in
+      line "generators of %s: %s; deferred %s\n" m.mod_name (String.concat " " (List.map named order))
+        (String.concat " " (List.map named (C.deferred_generators order)));
+      line "classes of %s: %s\n" m.mod_name
+        (match C.order_classes (List.filter_map (function IClass c -> Some c | IFunc _ | IConst _ | IEnum _ -> None) m.items) with
+         | Ok cs -> String.concat " " (List.map (fun (c : cls) -> c.cname) cs)
+         | Error c -> "a cycle at " ^ c.cname)) p.modules
+
 let level = function Pure -> "pure" | Ordered -> "ordered" | Heap -> "heap"
 
 let analyses (p : program) =
@@ -55,6 +110,7 @@ let analyses (p : program) =
     (List.sort compare (Hashtbl.fold (fun k a acc -> (k, a) :: acc) E.summaries []));
   List.iter (fun (m, (l : loc), c, where) -> line "object %s %d:%d %s %s\n" m l.line l.col c where) (List.rev !E.reports);
   List.iter (fun s -> line "frame %d\n" s) (List.sort compare (Hashtbl.fold (fun s () acc -> s :: acc) E.frame_sites []));
+  cpp out p;
   Buffer.contents out
 
 let instances (p : program) =
@@ -68,5 +124,8 @@ let () =
       | _ -> failwith job) (lines (read list)) in
   match List.tl (Array.to_list Sys.argv) with
   | [ "--instances"; list ] -> each instances list
-  | [ list ] -> each (fun p -> Hirjson.Read.analyse p; analyses p) list
+  | [ list ] -> each (fun p ->
+      Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
+      Hirjson.Read.analyse p;
+      analyses p) list
   | _ -> prerr_endline "usage: analyses [--instances] LIST"; exit 2

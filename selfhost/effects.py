@@ -51,6 +51,7 @@ from hir import (
     If,
     Index,
     IntLit,
+    Leaf,
     ListLit,
     Local,
     Meth,
@@ -65,6 +66,7 @@ from hir import (
     StrLit,
     TAny,
     TArray,
+    TBool,
     TByteArray,
     TBytes,
     TClass,
@@ -105,6 +107,7 @@ from hir import (
     find_method,
     generic_of,
     is_default_text,
+    own_exprs,
     stmt_blocks,
     stmt_exprs,
     str_method,
@@ -261,6 +264,43 @@ def small_repeat(a: Expr, b: Expr) -> bool:
     return False
 
 
+def int_bits(x: Expr) -> int | None:
+    """At most how many bits an int expression's value has, where its form alone says so."""
+    match x.e:
+        case IntLit(n):
+            return 64 if FOLDING.ints.fits(n) else None
+        case Leaf("bool") | Widen() | Call(CBuiltin(Builtin("len" | "ord")), _):
+            return 64
+        case ConstRef(k):
+            return int_bits(k.value)
+        case Local(v):
+            return 64 if v.raw else None
+        case Call(CBuiltin(Builtin("runtime", cpp="snakehead::Int")), [Expr(ty=TBool())]):
+            return 1
+        case Neg(y):
+            return int_bits(y)
+        case Arith("bitand", a, b) if masks(a) or masks(b):
+            return 64
+        case Arith("mod", _, b):
+            return int_bits(b)
+        case Arith("floordiv", a, _):
+            m = int_bits(a)
+            return None if m is None else m + 1
+        case Arith("add" | "sub" | "bitand" | "mult" as op, a, b):
+            left = int_bits(a)
+            right = int_bits(b)
+            if left is None or right is None:
+                return None
+            return left + right if op == "mult" else max(left, right) + 1
+        case _:
+            return None
+
+
+def masks(x: Expr) -> bool:
+    v = FOLDING.const_value(x)
+    return v is not None and v >= 0
+
+
 def iterates_dict(x: Expr) -> bool:
     match x.ty, x.e:
         case (TDict() | TDictView()), _:
@@ -411,6 +451,8 @@ class Effects:
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
         self.polling: dict[int, bool] = {}
+        self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
+        self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
         self.protocols = ProtocolReads(p)  # (Unset, a pass before this one)
         self.generator_raises: list[Cls] = []
         self.job_raises: list[Cls] = []
@@ -826,6 +868,14 @@ class Effects:
             case _:
                 return []
 
+    def float_overflows(self, x: Expr, by_ranges: bool) -> bool:
+        """float(n) and n / m of an int that may be past a float's range. The raise sets are found with the ranges of the
+        function's ints (the document has the answer); what is asked later, by the int's form alone."""
+        if not self.by_form:
+            return by_ranges
+        n = int_bits(x)
+        return isinstance(x.ty, (TInt, TVar)) and (n is None or n > 1000)
+
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
@@ -837,9 +887,9 @@ class Effects:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
                     return [] if small_repeat(a, b) else self.arith_raises(op, x.ty, b)
-                return self.arith_raises(op, a.ty, b, over)
-            case ToFloat(_, True):
-                return self.err("OverflowError")
+                return self.arith_raises(op, a.ty, b, op == "div" and self.float_overflows(a, over))
+            case ToFloat(y, over):
+                return self.err("OverflowError") if self.float_overflows(y, over) else []
             case Index(a, _):
                 match a.ty:
                     case TDict(k, _):
@@ -864,6 +914,58 @@ class Effects:
                 return self.err("ValueError")
             case Call(CBuiltin(), [_, *_]) if keyed_by_float(x.ty):
                 return self.err("ValueError")
+            case _:
+                return []
+
+    def arith_tested(self, x: Expr) -> bool:
+        """An arithmetic operation that may raise, whose own result says whether it did: tested where it is."""
+        match x.e:
+            case Arith(op, a, b):
+                if FOLDING.folds(x):
+                    return False
+                shift = masked_shift(FOLDING, x, op, a, b)
+                if shift is not None:
+                    return not not_negative(shift.right)
+                tested = op in ("div", "floordiv", "mod", "pow", "lshift", "rshift")
+                return tested and len(self.op_raises(x)) > 0
+            case _:
+                return False
+
+    def op_tested(self, x: Expr) -> bool:
+        """An operation whose failure the lowering tests before its value is read."""
+        match x.e:
+            case Arith():
+                return self.arith_tested(x)
+            case UnionCast(Expr(e=Call(CFunc(), _))) | NotNone() | NarrowedAs():
+                return True
+            case UnionGet(y) | UnionCast(y):
+                return may_change(y)
+            case Field(o, f):
+                return self.checked_field(o, f)
+            case _:
+                return False
+
+    def has_checked_read(self, x: Expr) -> bool:
+        if id(x) not in self.checked_reads:
+            match x.e:
+                case Field(o, f) if self.checked_field(o, f):
+                    found = True
+                case Comp(b):
+                    found = any(self.has_checked_read(y) for y in own_exprs(b))
+                case _:
+                    found = any(self.has_checked_read(y) for y in children(x))
+            self.checked_reads[id(x)] = found
+        return self.checked_reads[id(x)]
+
+    def compare_raises(self, op: str, a: Expr) -> list[Cls]:
+        """What a == b or a != b of objects that calls their methods raises of them."""
+        match a.ty:
+            case TClass() as t:
+                g = self.cls(t)
+                own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None
+                if own or (op == "ne" and find_method(g, "__ne__") is not None):
+                    return self.dunders_raise(cmp_dunders(op), a)
+                return []
             case _:
                 return []
 
@@ -940,9 +1042,9 @@ class Effects:
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
             case Arith(op, a, b, over):
-                return over or self.arith_fails(x, op, a, b)
-            case ToFloat(_, True):
-                return True
+                return (op == "div" and self.float_overflows(a, over)) or self.arith_fails(x, op, a, b)
+            case ToFloat(y, over):
+                return self.float_overflows(y, over) or self.expr_fails(y)
             case Call(c, xs):
                 return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
@@ -1442,6 +1544,7 @@ class Effects:
                 shared.append(i)
             reads.append(out)
         FixedPoint(self, dispatch(roots, reads), shared, counted).run()
+        self.by_form = True
 
 
 class FixedPoint:

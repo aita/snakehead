@@ -402,6 +402,7 @@ class Meth:
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
     class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
+    static: bool = False  # @staticmethod
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
@@ -1075,6 +1076,16 @@ def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     out = stmt_blocks(s)
     for x in stmt_exprs(s):
         add_comp_blocks(x, out)
+    return out
+
+
+def own_exprs(body: list[Stmt]) -> list[Expr]:
+    """The expressions of a block's own statements, not those of the comprehensions' in them."""
+    out: list[Expr] = []
+    for s in body:
+        out += stmt_exprs(s)
+        for b in stmt_blocks(s):
+            out += own_exprs(b)
     return out
 
 

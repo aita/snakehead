@@ -266,12 +266,17 @@ the compiler found.
 | `selfhost/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
 | `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
 | `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
-| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`), `cpp_shape.ml`, `restrictions.ml`, `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+| `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
+| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes (`cpp_shape.ml`) |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` compares C++ names for, with `names.ml` and its table of C's macros; `restrictions.ml`, `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
 
-**The same result.** `tests/analyses_test.py`: 58,574 facts of 800 programs, under CPython and compiled: each class's fields, each
-function's level, size and escaping parameters, and where each of 6,091 objects lives and why. No program that compiles has instances without an end, so
-`instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the error and its
-place are the same.
+**The same result.** `tests/analyses_test.py` compares 246,244 lines of 801 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 6,174 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the
+error and its place are the same.
+
+The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
+compile (`tests/cases/bound_method_of_field.py`).
 
 ## The gaps
 
