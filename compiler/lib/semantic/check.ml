@@ -9947,6 +9947,11 @@ and check_return fs loc (v : A.expr option) =
       error v.loc "return with a value in a generator annotated Iterator[T]: annotate it Generator[Y, S, R]"
     | Some v ->
       let x = check_expr fs ~expected:target v in
+      (* __float__ of dynamic code: an int is float()'s TypeError, not converted as elsewhere *)
+      let x = match fctx.meth with
+        | Some { mname = "__float__"; _ } when dynamic_now () && fs.outer = None && target = TFloat && x.ty <> TFloat ->
+          dyn "builtin:float_result" TAny v.loc [ check_expr fs (A.mk (A.Name "self") v.loc); x ]
+        | _ -> x in
       (* Snakehead types getattr(x, "a") by the attribute; mypy types it Any, and --strict's
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then

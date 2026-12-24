@@ -44,6 +44,13 @@ Int int_val(const Any& a) { return a.kind() == Kind::Bool ? Int(a.bool_value() ?
 // the same as a machine integer, where one is needed (an index, a count, a width): a big int is
 // the OverflowError fault of Int::value()
 std::int64_t int_of(const Any& a) { return int_val(a).value(); }
+// what a __len__ gave, not below 0
+std::int64_t len_of(const Any& a)
+{
+    if (int_val(a) < Int(0))
+        fault(FaultKind::ValueError, "__len__() should return >= 0");
+    return int_of(a);
+}
 double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : snakehead::to_float(int_val(a)); }
 str str_of(const Any& a) { return str::of_object(static_cast<StrObject*>(a.object())); }
 Any of_str(const str& s) { return box(s); }
@@ -3286,7 +3293,7 @@ bool truth(const Any& a)
         if (dunder(a, "__bool__", nullptr, 0, r))
             return !raised() && r.kind() == Kind::Bool && r.bool_value();
         if (dunder(a, "__len__", nullptr, 0, r))
-            return !raised() && int_of(r) != 0;
+            return !raised() && len_of(r) != 0;
     }
     return true;
 }
@@ -3388,7 +3395,7 @@ std::int64_t length(const Any& a)
     if (unary(Op::Len, a, r))
         return r.int_value().value();
     if (dunder(a, "__len__", nullptr, 0, r))
-        return raised() ? 0 : int_of(r);
+        return raised() ? 0 : len_of(r);
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
 }
 
@@ -4460,6 +4467,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
         declined = true;
         return Any::of_bool(false);
+    }
+    if (name == "float_result") {   // what a __float__ returns: (self, the value)
+        if (x[1].kind() != Kind::Float)
+            type_error(std::string(type_name(x[0])) + ".__float__ returned non-float (type " + type_name(x[1]) + ")");
+        return x[1];
     }
     if (name == "unbound")   // a local before its first assignment: a value no script makes
         return Any::of_object(&unbound_desc, nullptr);
