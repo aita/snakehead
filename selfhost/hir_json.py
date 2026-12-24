@@ -114,6 +114,7 @@ from hir import (
     With,
     Yield,
     YieldFrom,
+    converts_int,
 )
 from json_value import JInt, JList, JNull, JObj, Json, JStr, as_int, as_list, as_obj, as_text
 
@@ -164,7 +165,7 @@ class Reader:
             self.fields.append(FieldRec(o.text("name"), self.ty(o, "type")))
         for x in doc.items("variables"):
             o = as_obj(x)
-            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound")))
+            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound"), o.flag("raw")))
         for i, x in enumerate(doc.items("functions")):
             o = as_obj(x)
             loc = ints(o, "loc")
@@ -324,6 +325,8 @@ class Reader:
         if m.host:
             # (a stub's, which the pass takes as given)
             m.raises = [self.classes[i] for i in ints(o, "raises")]
+            converted = any([converts_int(self.ty(as_obj(p), "type")) for p in o.items("params")])
+            m.converts = m.noraise and not o.flag("virtual") and converted
 
     # -- expressions --
 

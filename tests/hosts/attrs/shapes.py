@@ -90,6 +90,11 @@ class Counter:
     def bump(self) -> None:
         self.n += 1
 
+    def plus(self, k: int) -> int:
+        if not -(2**63) <= k < 2**63:
+            raise OverflowError("int too big to convert")
+        return self.n + k
+
 
 counter = Counter()
 

@@ -215,7 +215,30 @@ let host_exceptions () =
    declare (a scheduler's cancellation); a method its stub claims @noraise (B5) raises nothing
    of its own. *)
 let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
-let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+
+(* Whether a host's parameter of type [t] takes an int as a std::int64_t: one past 64 bits is an
+   OverflowError of the call (snakehead::host_int). *)
+let rec converts_int (t : ty) =
+  match t with
+  | TInt -> true
+  | TOptional t -> converts_int t
+  | TUnion ts -> List.exists converts_int ts
+  | _ -> false
+
+(* The OverflowError of an int given to a host's method claimed @noraise: the call's, not the method's,
+   so the code after it tests for it. While the raise sets are found it is a class of its own below
+   OverflowError, by which check_noraise knows it: a @noraise function of the program's that lets it out
+   compiled before the effects counted it, and gets a warning. claims_and_rules ends that. *)
+let converted = { Exceptions.overflow with base = Some Exceptions.overflow }
+let converting = ref false
+let claimed_raises_overflow (m : meth) =
+  !Syntax.Int_mode.bigint && m.mnoraise <> None && m.mhost <> None && not m.mvirtual
+  && List.exists (fun (p : param) -> converts_int p.pty) m.msig.params
+
+let host_own_raises (m : meth) =
+  if m.mnoraise = None then union m.mraises (host_raised ())
+  else if claimed_raises_overflow m then union m.mraises [ (if !converting then converted else Exceptions.overflow) ]
+  else m.mraises
 let own_raises (m : meth) = if m.mhost <> None then host_own_raises m else m.mraises
 
 (* What a job's result() may raise: what any function the program submits as a job raises
@@ -420,8 +443,29 @@ let callee_fails c = let r = callee_fails_raw c in Facts.note "fails" (callee_ke
 
 (* A call of a built-in that cannot raise with these arguments: str.expandtabs(n) of a constant n
    within a C int. *)
+(* Whether the form alone of a host call's argument shows that its int fits 64 bits *)
+let rec fits_host (x : expr) =
+  (not (converts_int x.ty))
+  || (match x.e with
+      | Int _ | Call (Builtin { bk = Len | Ord; _ }, _, _) -> true
+      | Local v -> v.raw
+      | Const { kvalue; _ } -> fits_host kvalue
+      | Neg { e = Int n; _ } -> n <> Int64.min_int
+      | Widen { ty = TFixed k; _ } -> k <> U64
+      | ToUnion (_, x) -> fits_host x
+      | _ -> false)
+
+(* The host's method claimed @noraise that a call is of, and the arguments given to its parameters *)
+let claimed_host (c : callee) (xs : expr list) =
+  let of_ (m : meth) xs = if claimed_raises_overflow m then Some (m, xs) else None in
+  match (c, xs) with
+  | (Method m | Super m), _ :: xs when m.mhost <> None -> of_ m xs
+  | Ctor (k, _), xs -> (match ctor_meth k with Some ({ mhost = Some _; _ } as m) -> of_ m xs | _ -> None)
+  | _ -> None
+
 let call_cannot_raise (c : callee) (xs : expr list) =
   match (c, xs) with
+  | _ when (match claimed_host c xs with Some (m, xs) -> m.mraises = [] && List.for_all fits_host xs | None -> false) -> true
   | Builtin { info = { bcall = CMethod "expandtabs"; _ }; _ }, [ _; n ] -> (
     match Types.const_value n with
     | Some v -> Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483648L) >= 0
@@ -1253,6 +1297,19 @@ and expr_raise_site want (e : expr) =
         first (here "may raise " (union (op_raises e) (runtime_calls_raises e))) (lazy (
             match e.e with
             | Call ((Builtin { bk = GenOp "throw"; _ } as t), [ _; { ty = TClass c; _ } ], _) -> here "may raise " (union (callee_raises t) [ c ])
+            | Call (c, xs, _) when claimed_host c xs <> None ->
+              (* (the argument that may not fit) *)
+              let m, xs = Option.get (claimed_host c xs) in
+              if call_cannot_raise c (match c with Ctor _ -> xs | _ -> e :: xs) then None
+              else
+                List.find_map (fun ((p : param), x) ->
+                    (* (the ranges of the claimed function's own ints, where warn_converted asks) *)
+                    let in_range = match !cur_ranges with
+                      | Some r when x.ty = TInt -> Ranges.width (Ranges.of_expr (Lazy.force r) x) <> Ranges.Tagged
+                      | _ -> false in
+                    if fits_host x || in_range then None
+                    else here (Printf.sprintf "gives %s of the host method %s an int that may be past 64 bits, which raises " p.pname (meth_name m)) (host_own_raises m))
+                  (List.combine m.msig.params xs)
             | Call (c, _, _) -> callee_raise_site want e.loc c
             | Operator (_, _, m, _, _) -> callee_raise_site want e.loc (Method m)
             | CallValue (c, _, _) -> here "calls a function value, which may raise " (value_raises c.ty)
@@ -1271,7 +1328,10 @@ and body_raise_site want at name key rs body =
       | None when Hashtbl.mem raise_busy k -> None
       | None ->
         Hashtbl.replace raise_busy k ();
+        let kept = !cur_ranges in
+        cur_ranges := None;   (* another function's body *)
         let r = block_raise_site cs body in
+        cur_ranges := kept;
         Hashtbl.remove raise_busy k;
         Hashtbl.replace raise_sites k r;
         r in
@@ -1306,24 +1366,34 @@ and callee_raise_site want at (c : callee) =
     | [] -> None
     | cs -> Some (site at ("may raise " ^ class_names cs)))
 
+(* The warning in place of the error, where all that breaks a claim is an int given to a host's method *)
+let unconverted rs = List.filter (fun c -> c != converted) rs
+let warn_converted what (claim : loc) params raises body =
+  if List.memq converted raises && unconverted (claimed_raises raises) = [] then
+    Option.iter (fun u ->
+        Syntax.Diag.warn Syntax.Diag.Claim u.at ~hint:"catch OverflowError there, or test the int first"
+          "%s (line %d), but this %s" what claim.line (describe u))
+      (with_ranges params body (fun () -> block_raise_site [ converted ] body))
+
 (* The @noraise claims: no exception but RecursionError leaves a claimed function, nor any
    override of a claimed method. The error names the first site and the call path down to what
    raises. *)
 let check_noraise funcs meths =
-  let check what (claim : loc) loc raises body =
-    match claimed_raises raises with
+  let check what (claim : loc) loc params raises body =
+    warn_converted what claim params raises body;
+    match unconverted (claimed_raises raises) with
     | [] -> ()
     | cs ->
       let u = match block_raise_site cs body with Some u -> u | None -> site loc ("may raise " ^ class_names cs) in
       Syntax.Diag.error u.at "%s (line %d), but this %s" what claim.line (describe u)
   in
   List.iter (fun (f : func) -> enter_mod f.fmod;
-      Option.iter (fun claim -> check (f.name ^ " is claimed @noraise") claim f.floc_ f.raises f.body) f.noraise) funcs;
+      Option.iter (fun claim -> check (f.name ^ " is claimed @noraise") claim f.floc_ f.fsig.params f.raises f.body) f.noraise) funcs;
   List.iter (fun (m : meth) -> enter_mod m.mcls.cmod;
       Option.iter (fun claim ->
-          check (meth_name m ^ " is claimed @noraise") claim m.mloc m.mraises m.mbody;
+          check (meth_name m ^ " is claimed @noraise") claim m.mloc m.msig.params m.mraises m.mbody;
           List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
-              check (Printf.sprintf "%s overrides %s, which is claimed @noraise" (meth_name o) (meth_name m)) claim o.mloc o.mraises o.mbody)
+              check (Printf.sprintf "%s overrides %s, which is claimed @noraise" (meth_name o) (meth_name m)) claim o.mloc o.msig.params o.mraises o.mbody)
             (all_overrides m)) m.mnoraise) meths
 
 (* -- the call graph's edges (Callgraph) -------------------------------------------- *)
@@ -1481,6 +1551,7 @@ let reads_of body =
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_fails (p : program) =
+  converting := true;
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
@@ -2063,11 +2134,13 @@ let claims_and_rules (p : program) =
       if o.mname <> "__init__" then
         match host_claim o.mcls.base with
         | Some (bm, (claim : loc)) -> (
-          match claimed_raises o.mraises with
+          let stub = match Option.bind bm.mcls.chost (Hashtbl.find_opt host_pymods) with Some m -> m ^ ".pyi" | None -> "its stub" in
+          warn_converted (Printf.sprintf "%s overrides the host's %s, which its stub claims @noraise (%s)" (meth_name o) (meth_name bm) stub)
+            claim o.msig.params o.mraises o.mbody;
+          match unconverted (claimed_raises o.mraises) with
           | [] -> ()
           | cs ->
             let u = match block_raise_site cs o.mbody with Some u -> u | None -> site o.mloc ("may raise " ^ class_names cs) in
-            let stub = match Option.bind bm.mcls.chost (Hashtbl.find_opt host_pymods) with Some m -> m ^ ".pyi" | None -> "its stub" in
             Syntax.Diag.error u.at "%s overrides the host's %s, which its stub claims @noraise (%s, line %d), but this %s"
               (meth_name o) (meth_name bm) stub claim.line (describe u))
         | None -> ()) meths;
@@ -2091,7 +2164,16 @@ let claims_and_rules (p : program) =
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
       if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod)
          && List.mem me.mname ((if me.mcls.value then [ "__add__"; "__sub__"; "__mul__"; "__truediv__" ] else []) @ [ "__eq__"; "__hash__"; "__lt__"; "__repr__" ])
-      then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
+      then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths;
+  (* OverflowError itself from here on (converted) *)
+  let settled rs =
+    if List.memq Exceptions.overflow rs then unconverted rs else List.map (fun c -> if c == converted then Exceptions.overflow else c) rs in
+  List.iter (fun (f : func) -> f.raises <- settled f.raises) funcs;
+  List.iter (fun (m : meth) -> m.mraises <- settled m.mraises) meths;
+  any_generator_raises := settled !any_generator_raises;
+  job_raises := settled !job_raises;
+  fn_raises := List.map (fun (t, rs) -> (t, settled rs)) !fn_raises;
+  converting := false
 
 (* The effects report (snakehead check --effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first

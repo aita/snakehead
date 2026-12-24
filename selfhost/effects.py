@@ -97,6 +97,7 @@ from hir import (
     Yield,
     YieldFrom,
     children,
+    converts_int,
     ctor_meth,
     exists_expr,
     field_may_be_unset,
@@ -854,7 +855,9 @@ class Effects:
 
     def own_raises(self, m: Meth) -> list[Cls]:
         """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
-        return union(m.raises, self.host_raised()) if m.host and not m.noraise else m.raises
+        if m.host and not m.noraise:
+            return union(m.raises, self.host_raised())
+        return union(m.raises, self.err("OverflowError")) if m.converts else m.raises
 
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
@@ -1821,9 +1824,37 @@ def generated_key(c: Cls, name: str) -> str:
     return f"g:{g.module}:{g.name}.{name}"
 
 
+def fits_host(x: Expr) -> bool:
+    """Whether the form alone of a host call's argument shows that its int fits 64 bits."""
+    if not converts_int(x.ty):
+        return True
+    match x.e:
+        case IntLit(n):
+            return -(2**63) <= n < 2**63
+        case Call(CBuiltin(Builtin("len" | "ord")), _):
+            return True
+        case Local(v):
+            return v.raw
+        case ConstRef(k):
+            return fits_host(k.value)
+        case Neg(Expr(e=IntLit(n))):
+            return -(2**63) < n < 2**63
+        case Widen(Expr(ty=TFixed(name))):
+            return name != "u64"
+        case Test("to_union", y):
+            return fits_host(y)
+        case _:
+            return False
+
+
 def cannot_raise(c: Callee, xs: list[Expr]) -> bool:
-    """str.expandtabs(n) of a constant n within a C int."""
+    """str.expandtabs(n) of a constant n within a C int; a host's method claimed @noraise given ints that fit."""
     match c:
+        case (CMethod(m) | CSuper(m)) if m.converts:
+            return len(m.raises) == 0 and all([fits_host(x) for x in xs[1:]])
+        case CCtor(k):
+            made = ctor_meth(k)
+            return made is not None and made.converts and len(made.raises) == 0 and all([fits_host(x) for x in xs])
         case CBuiltin(Builtin(form="method", cpp="expandtabs")) if len(xs) == 2:
             v = const_value(xs[1])
             return v is not None and -(2**31) <= v < 2**31

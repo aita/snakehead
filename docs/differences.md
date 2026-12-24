@@ -173,15 +173,17 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   hint: write 2.0 (a float literal)
 ```
 
-- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+- Four tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
   raises"), for code that raises whenever it runs, as it does in CPython:
   a read the order of initialisation of an import cycle shows always fails (D1,
-  modules.md).
+  modules.md); and `noraise-claim` ("a claim may not hold"), for a `@noraise` function that gives a
+  host's method claimed `@noraise` an int that may be past 64 bits: the call's `OverflowError` leaves it
+  (hosts.md).
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
   the line silences the warnings of those tags there.
 - `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
-  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
+  `build` and `run`, and the same for `cpython-may-diff`, `always-raises` and `noraise-claim`; `error` prints
   them as errors and stops.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.

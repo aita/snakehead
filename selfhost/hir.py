@@ -188,6 +188,20 @@ class Var:
     is_global: bool
     boxed: bool  # shared with a closure and changed
     rebound: bool  # a module variable that a function assigns
+    raw: bool = False  # a machine integer in the C++
+
+
+def converts_int(t: "Ty | None") -> bool:
+    """Whether a host's parameter of type t takes an int as a std::int64_t."""
+    match t:
+        case TInt():
+            return True
+        case TOptional(x):
+            return converts_int(x)
+        case TUnion(ts):
+            return any([converts_int(x) for x in ts])
+        case _:
+            return False
 
 
 @dataclass(eq=False)
@@ -241,6 +255,7 @@ class Meth:
     ret: Ty | None = None
     host: bool = False
     noraise: bool = False
+    converts: bool = False  # a host's claimed @noraise whose call converts an int, which may be past 64 bits
     overrides: list["Meth"] = field(default_factory=list)
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)

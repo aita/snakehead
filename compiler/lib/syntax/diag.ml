@@ -50,10 +50,12 @@ let format ~file (loc : Ast.loc) msg =
    recursion's depth). Each prints as "WHERE: warning: differs from CPython: WHAT [cpython-diff]"
    or "WHERE: warning: may differ from CPython: WHAT [cpython-may-diff]", then a hint line that
    says how to write it so that it matches. [Raises]: code that raises whenever it runs, as it
-   does in CPython (a read the order of initialisation shows always fails, D1): "WHERE: warning: always raises: WHAT [always-raises]". *)
-type tag = Diff | May_diff | Raises
+   does in CPython (a read the order of initialisation shows always fails, D1): "WHERE: warning: always raises: WHAT [always-raises]".
+   [Claim]: a @noraise function that may let out the OverflowError of an int given to a host's method
+   (Effects.converted): "WHERE: warning: a claim may not hold: WHAT [noraise-claim]". *)
+type tag = Diff | May_diff | Raises | Claim
 
-let tag_name = function Diff -> "cpython-diff" | May_diff -> "cpython-may-diff" | Raises -> "always-raises"
+let tag_name = function Diff -> "cpython-diff" | May_diff -> "cpython-may-diff" | Raises -> "always-raises" | Claim -> "noraise-claim"
 
 (* Each tag on its own: printed (the default), off, or an error that stops the build. *)
 type mode = Warn | Off | As_error
@@ -61,13 +63,14 @@ type mode = Warn | Off | As_error
 let diff_mode = ref Warn
 let may_diff_mode = ref Warn
 let raises_mode = ref Warn
-let mode_of = function Diff -> !diff_mode | May_diff -> !may_diff_mode | Raises -> !raises_mode
+let claim_mode = ref Warn
+let mode_of = function Diff -> !diff_mode | May_diff -> !may_diff_mode | Raises -> !raises_mode | Claim -> !claim_mode
 
 (* A command-line option of the warnings, set: --no-cpython-diff-warnings,
    --cpython-diff-warnings=error|warn|off, the same for cpython-may-diff and always-raises.
    false: not one. *)
 let warning_option arg =
-  let set tag m = (match tag with Diff -> diff_mode := m | May_diff -> may_diff_mode := m | Raises -> raises_mode := m); true in
+  let set tag m = (match tag with Diff -> diff_mode := m | May_diff -> may_diff_mode := m | Raises -> raises_mode := m | Claim -> claim_mode := m); true in
   let value = function "error" -> Some As_error | "warn" -> Some Warn | "off" -> Some Off | _ -> None in
   let prefixed p = String.length arg > String.length p && String.sub arg 0 (String.length p) = p in
   let rest p = String.sub arg (String.length p) (String.length arg - String.length p) in
@@ -78,7 +81,7 @@ let warning_option arg =
         match value (rest ("--" ^ n ^ "-warnings=")) with
         | Some m -> set tag m
         | None -> prerr_endline ("snakehead: error: " ^ arg ^ ": expected error, warn or off"); exit 2
-      else false) [ Diff; May_diff; Raises ]
+      else false) [ Diff; May_diff; Raises; Claim ]
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
    per build, at its first site, with how many more sites it has; None: one warning per site. *)
@@ -125,7 +128,7 @@ let ignored_on =
 let format_warning ~severity (w : warning) =
   let where = if w.wloc = Ast.no_loc then w.wfile else Printf.sprintf "%s:%d:%d" w.wfile w.wloc.line (w.wloc.col + 1) in
   Printf.sprintf "%s: %s: %s: %s [%s]\n  hint: %s" where severity
-    (match w.wtag with Diff -> "differs from CPython" | May_diff -> "may differ from CPython" | Raises -> "always raises")
+    (match w.wtag with Diff -> "differs from CPython" | May_diff -> "may differ from CPython" | Raises -> "always raises" | Claim -> "a claim may not hold")
     w.what (tag_name w.wtag) w.hint
 
 (* The checked program's warnings, printed in the order of their files and places, after the

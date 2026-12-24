@@ -1,0 +1,4 @@
+tests/warnings/noraise_int/noraise_int.py:10:12: warning: a claim may not hold: passed_on is claimed @noraise (line 8), but this gives k of the host method Counter.plus an int that may be past 64 bits, which raises OverflowError [noraise-claim]
+  hint: catch OverflowError there, or test the int first
+tests/warnings/noraise_int/noraise_int.py:15:12: warning: a claim may not hold: through is claimed @noraise (line 13), but this calls passed_on, which gives k of the host method Counter.plus an int that may be past 64 bits, which raises OverflowError (line 10) [noraise-claim]
+  hint: catch OverflowError there, or test the int first
