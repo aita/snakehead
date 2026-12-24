@@ -1131,6 +1131,8 @@ inline constexpr std::uint64_t own_bytes_limit(std::uint64_t space, std::uint64_
     return space < size_max / 2 ? space : size_max / 2;
 }
 inline constexpr std::uint64_t max_own_bytes = own_bytes_limit(snakehead::gc::space_bytes, SIZE_MAX);
+// (the compiler takes a container's length to be at most this: Ranges.len_bound)
+static_assert(snakehead::gc::space_bytes <= std::uint64_t{1} << 48, "a length fits the compiler's bound of len()");
 static_assert(max_own_bytes <= SIZE_MAX / 2, "a request and its header fit in size_t");
 // A container's new capacity in elements of `elem` bytes: doubling, at least `need` and 4, at most
 // max bytes (own_bytes_limit); 0 when `need` itself is past it.
