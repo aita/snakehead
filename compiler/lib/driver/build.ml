@@ -591,6 +591,26 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
    Returns it (when one is used), and the job that compiles it into the build directory. *)
 let pch_name = "pch (runtime) snakehead"
 
+(* The time and the size of each header a precompiled header read: clang refuses it once one is another,
+   and the system's headers (a package's update) are in no key. *)
+let headers_text t deps =
+  String.concat "" (List.filter_map (fun f ->
+      match Unix.stat f with
+      | st -> Some (Printf.sprintf "%.6f %d %s\n" st.Unix.st_mtime st.Unix.st_size f)
+      | exception Unix.Unix_error _ -> None) (Toolchain.read_deps ~system:true t deps))
+
+let headers_current file =
+  match Syntax.Parse.read_file file with
+  | exception Sys_error _ -> false
+  | text ->
+    text <> "" && List.for_all (fun l ->
+        l = "" || match String.split_on_char ' ' l with
+        | time :: size :: path ->
+          (match Unix.stat (String.concat " " path) with
+           | st -> Printf.sprintf "%.6f" st.Unix.st_mtime = time && string_of_int st.Unix.st_size = size
+           | exception Unix.Unix_error _ -> false)
+        | _ -> false) (String.split_on_char '\n' text)
+
 let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
   match t.kind with
   | Toolchain.Clang _ ->
@@ -604,10 +624,10 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        #include \"snakehead/class/class.hpp\"\n" in
     let pch = Filename.concat dir "snakehead-pch.pch" in
     let key = Summary.digest (String.concat "\n"
-        [ "pch 1"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
+        [ "pch 2"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
-    let kf = pch ^ ".key" in
+    let kf = pch ^ ".key" and headers = pch ^ ".headers" in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
@@ -620,14 +640,19 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     write_if_changed src preamble;
     let made = (Unix.stat src).Unix.st_mtime in
     let stamp = Printf.sprintf "%s\nheader %.6f" key made in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current headers in
+    (* (the list after what it is of: a build that reads between the two compiles its own) *)
     let publish () =
-      match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
+      match cache with
+      | Some c -> List.iter (fun f -> copy_file_atomic f (Filename.concat c (Filename.basename f))) [ pch; headers ]
+      | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if Sys.file_exists cf && (Unix.stat cf).Unix.st_mtime >= made then begin
+         let ch = Filename.concat c (Filename.basename headers) in
+         if Sys.file_exists cf && (Unix.stat cf).Unix.st_mtime >= made && headers_current ch then begin
+           copy_file_atomic ch headers;
            copy_file_atomic cf pch;
            if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
@@ -642,7 +667,9 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
+                        ~on_success:(fun () ->
+                            Toolchain.write_file_atomic headers (headers_text t (pch ^ ".d"));
+                            Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 
