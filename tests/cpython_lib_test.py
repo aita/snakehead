@@ -342,6 +342,11 @@ SUITES: dict[str, Suite] = {
             "specific_cases", "specific_cases_inclusive", "equal_sized_groups")},
         **{f"TestCorrelationAndCovariance.test_sqrtprod_helper_function_{name}": "a private function" for name in (
             "fundamentals", "improved_accuracy")}}),
+    "textwrap": Suite(["test_textwrap.py"], not_run={
+        "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
+        "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",
+        **{f"IndentTestCase.test_indent_{name}": "a predicate held in an untyped name of dynamic code" for name in (
+            "nomargin_all_lines", "no_lines", "all_lines", "empty_lines")}}),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
