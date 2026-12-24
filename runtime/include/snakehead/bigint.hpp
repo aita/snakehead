@@ -18,7 +18,10 @@
 // CPython keeps them, and immortal nowhere (every one is the collector's; eager freeing waits for
 // its own design, section 7, so there is no `own` argument).
 //
-// The algorithms are adapted from CPython 3.14's Objects/longobject.c (bigint.cpp says which):
+// The operations are the core's (snakehead/core/bigint.hpp, runtime/src/core_bigint.cpp): int.hpp
+// calls it where nothing can raise, bigint.cpp where a status becomes an exception.
+//
+// The algorithms are adapted from CPython 3.14's Objects/longobject.c (core_bigint.cpp says which):
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
 //
@@ -82,6 +85,26 @@ inline snakehead::Int constant_int(const Constant<N>& k)
     static_assert(offsetof(Constant<N>, size) == sizeof(void*) + 4, "a Constant's size is where a Big's is");
     return snakehead::Int::of_word(word_of(reinterpret_cast<const Big*>(&k)));
 }
+}  // namespace snakehead::bigint
+
+SNAKEHEAD_EXPORT namespace snakehead {
+// The std::int64_t constant V, past the small ints, where an int of any size goes: its Big, one in the program, which
+// reading it does not make
+template <std::int64_t V>
+inline Int int_constant() noexcept
+{
+    static_assert(!bigint::fits_small(V));
+    constexpr std::uint64_t m = V < 0 ? 0 - static_cast<std::uint64_t>(V) : static_cast<std::uint64_t>(V);
+    constexpr std::uint64_t low = (std::uint64_t{1} << bigint::shift) - 1;
+    static constexpr bigint::Constant<3> k{
+        &bigint::Big::gc_type, 3, V < 0 ? -3 : 3,
+        {static_cast<bigint::digit>(m & low), static_cast<bigint::digit>((m >> bigint::shift) & low),
+         static_cast<bigint::digit>(m >> (2 * bigint::shift))}};
+    return bigint::constant_int(k);
+}
+}  // namespace snakehead
+
+SNAKEHEAD_EXPORT namespace snakehead::bigint {
 #endif
 
 // -- making words -------------------------------------------------------------------------

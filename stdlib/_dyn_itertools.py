@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
+# snakehead: dynamic
+"""itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of any
+types (compiler/lib/syntax/twins.ml); the others are the typed module's, which take Anys as they are.
+
+The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+"""
+
+_missing = object()
+
+
+def accumulate(iterable, func=None, *, initial=None):
+    """Return series of accumulated sums (or other binary function results)."""
+    it = iter(iterable)
+    total = initial
+    if initial is None:
+        total = next(it, _missing)
+        if total is _missing:
+            return
+    yield total
+    for element in it:
+        total = total + element if func is None else func(total, element)
+        yield total
+
+
+class chain:
+    """Return a chain object whose .__next__() method returns elements from the
+    first iterable until it is exhausted, then elements from the next
+    iterable, until all of the iterables are exhausted.
+    """
+
+    def __init__(self, *iterables):
+        self._items = _chained(iterables)
+
+    @staticmethod
+    def from_iterable(iterable):
+        """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+        c = chain()
+        c._items = _chained(iterable)
+        return c
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self._items)
+
+
+def _chained(iterables):
+    for it in iterables:
+        for element in it:
+            yield element
+
+
+class _Groups:
+    def __init__(self, it, key):
+        self.it = it
+        self.key = key
+        self.value = None
+        self.now = None
+        self.id = 0
+        self.more = True
+
+    def advance(self):
+        value = next(self.it, _missing)
+        if value is _missing:
+            self.more = False
+        else:
+            self.value = value
+            self.now = value if self.key is None else self.key(value)
+
+
+def _grouper(g, target, id):
+    while g.more and g.id == id and g.now == target:
+        yield g.value
+        g.advance()
+
+
+def groupby(iterable, key=None):
+    """make an iterator that returns consecutive keys and groups from the iterable
+
+      iterable
+        Elements to divide into groups according to the key function.
+      key
+        A function for computing the group category for each element.
+        If the key function is not specified or is None, the element itself
+        is used for grouping.
+    """
+    g = _Groups(iter(iterable), key)
+    g.advance()
+    while g.more:
+        g.id += 1
+        target = g.now
+        yield (target, _grouper(g, target, g.id))
+        while g.more and g.now == target:
+            g.advance()
+
+
+def starmap(function, iterable, /):
+    """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
+    for args in iterable:
+        yield function(*args)
+
+
+def zip_longest(*iterables, fillvalue=None):
+    """Return a zip_longest object whose .__next__() method returns a tuple where
+    the i-th element comes from the i-th iterable argument, until all the iterables are exhausted.
+    """
+    its = [iter(it) for it in iterables]
+    live = len(its)
+    over = [False] * live
+    while live:
+        values = []
+        for i in range(len(its)):
+            value = fillvalue
+            if not over[i]:
+                value = next(its[i], _missing)
+                if value is _missing:
+                    over[i] = True
+                    live -= 1
+                    value = fillvalue
+            values.append(value)
+        if live:
+            yield tuple(values)

@@ -21,14 +21,13 @@ void show(snakehead::Int what)
     static constexpr snakehead::Function fn_{"show", "bigint_ranges_of_values.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
-              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                             3, 3,
                                                                                             {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
+              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, big);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -58,7 +57,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::root<4>(snk_roots_, b);
                 if (what == 2) {
                     snakehead::shadow::root<4>(snk_roots_,
-                                               b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2))));
+                                               b = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
                     snakehead::shadow::safe_point();
                     b.set(0, big);
                 } else if (what == 3) {
@@ -82,7 +81,7 @@ void show(snakehead::Int what)
                     snakehead::shadow::safe_point();
                 } else if (what == 5) {
                     // L18: print(big in b"ab")
-                    bool tmp_5 = snakehead::bytes(std::string_view("ab", 2)).contains(big);
+                    bool tmp_5 = snakehead::bytes_literal<"ab">().contains(big);
                     snakehead::shadow::root<1>(snk_roots_, big);
                     SNK_CHECK(18);
                     snakehead::shadow::safe_point();

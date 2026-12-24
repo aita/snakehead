@@ -35,12 +35,8 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
         return snakehead::format(snakehead::fixed_rshift<std::uint64_t>(c, 3));
     }
     if (k == 3) {
-        // L12: return f"{c // d} {c % d}"
-        std::uint64_t fixed_floordiv_1{};
-        SNK_REQUIRE(snakehead::fixed_floordiv<std::uint64_t>(c, d, fixed_floordiv_1), 12);
-        std::uint64_t fixed_mod_1{};
-        SNK_REQUIRE(snakehead::fixed_mod<std::uint64_t>(c, d, fixed_mod_1), 12);
-        return snakehead::format(fixed_floordiv_1, " ", fixed_mod_1);
+        return snakehead::format(snakehead::fixed_floordiv<std::uint64_t>(c, d), " ",
+                                 snakehead::fixed_mod<std::uint64_t>(c, d));
     }
     if (k == 4) {
         return snakehead::format(snakehead::cmp_gt(c, d));
@@ -81,14 +77,15 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
         return snakehead::format(snakehead::format_u64(c, "d"));
     }
     if (k == 16) {
-        return snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint8_t>(static_cast<std::int64_t>(v.low_bits() & 255ULL))))) + snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(v.low_bits() & 9223372036854775807ULL)));
+        return snakehead::format(static_cast<std::int64_t>(static_cast<std::uint8_t>(static_cast<std::int64_t>(v.low_bits() & 255ULL))),
+                                 static_cast<std::int64_t>(v.low_bits() & 9223372036854775807ULL));
     }
     if (k == 17) {
         return snakehead::to_str(static_cast<std::uint64_t>(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::Int::from_u64(v.low_bits())))));
     }
     if (k == 18) {
-        return snakehead::to_str(snakehead::cmp_lt(c,
-                                                   ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()))) + snakehead::to_str(snakehead::cmp_eq(v, c));
+        return snakehead::format(snakehead::cmp_lt(c, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())),
+                                 snakehead::cmp_eq(v, c));
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -152,9 +149,8 @@ void widths()
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             255, -129,
-                                                            std::int64_t{4611686018427387904}};
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>()};
         snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
         for (snakehead::Int v : snk_held_2) {
             snakehead::shadow::root<1>(snk_roots_, v);
             snakehead::shadow::safe_point();
@@ -297,7 +293,6 @@ void snk_h_top()
                                                             -1,
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())};
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
-        snakehead::shadow::safe_point();
         for (snakehead::Int count_item_1 : snk_held_4) {
             snakehead::shadow::root<1>(snk_roots_, count_item_1);
             snakehead::shadow::safe_point();

@@ -1,0 +1,28 @@
+[../../stdlib/heapq.py]
+heappush: may raise IndexError; may allocate: line 34 appends to a list, which can allocate
+heappop: may raise IndexError; may allocate: line 46 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+heapreplace: may raise IndexError; may allocate: line 66 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+heappushpop: may raise IndexError; may allocate: line 79 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+heapify: may raise IndexError; may allocate: line 88 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+_siftdown: may raise IndexError; noalloc
+_siftup: may raise IndexError; may allocate: line 308 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
+_heappush_objects: may raise IndexError, RuntimeError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_heapreplace_objects: may raise IndexError, RuntimeError; may allocate: line 418 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_heappushpop_objects: may raise IndexError, RuntimeError; may allocate: line 423 calls a function value, which may do anything
+_heapify_objects: may raise IndexError, RuntimeError; may allocate: line 436 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_siftdown_objects: may raise IndexError, RuntimeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, RuntimeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+[heapq_objects_expression.py]
+V.__init__: noraise; noalloc
+V.__lt__: noraise; noalloc
+H.__init__: noraise; may allocate: line 16 allocates a list
+H.get: noraise; noalloc
+main: may raise IndexError, RuntimeError, KeyError; may allocate: line 24 calls H.__init__, which allocates a list (line 16)
+$init: may raise IndexError, RuntimeError, KeyError; may allocate: line 33 calls main, which allocates a list (line 25)
+$start: may raise IndexError, RuntimeError, KeyError; may allocate: line 3 calls $init, which calls main, which allocates a list (line 25)
+lambda (line 26): noraise; noalloc
+lambda (line 27): noraise; noalloc
+lambda (line 27): noraise; noalloc
+lambda (line 29): noraise; noalloc
+lambda (line 30): noraise; noalloc

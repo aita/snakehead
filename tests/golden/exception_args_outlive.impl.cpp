@@ -19,7 +19,7 @@ SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL void Own::init_(K* k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->m = snakehead::stored<snakehead::Int>(this, k->n + m);
 }
 
@@ -64,7 +64,13 @@ SNK_SMALL void Sup::init_(K* k)
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::set_exception_args(this, snakehead::box(k), snakehead::box(snakehead::Int(1)));
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 void Sup::trace_fields(snakehead::Tracer&) const {}
@@ -111,7 +117,7 @@ void f(snakehead::Int i, snakehead::Int how)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(i), decltype(how), K*, snakehead::Any, K*, K*, Own*, K*,
-              K*, Sub*, K*, K*, K*, snakehead::Any, K*, K*, snakehead::IndexError*);
+              Sup*, K*, K*, Sub*, K*, K*, K*, snakehead::Any, K*, K*, snakehead::IndexError*);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, how);
     if (how == 0) {
@@ -148,28 +154,32 @@ void f(snakehead::Int i, snakehead::Int how)
     if (how == 3) {
         // L33: raise Sup(K(i))
         K* k_4 = snakehead::init(snakehead::make<K>(), i);
+        snakehead::shadow::root<7>(snk_roots_, k_4);
         SNK_CHECK(33);
-        Sup* sup_1 = snakehead::init(snakehead::make<Sup>(), k_4);
+        Sup* sup_1 = snakehead::init_rooted(snakehead::make<Sup>(), k_4);
+        snakehead::shadow::root<8>(snk_roots_, sup_1);
+        snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(33);
+        snakehead::shadow::safe_point();
         SNK_RAISE(sup_1, 33);
     }
     if (how == 4) {
         // L34: raise Bare(K(i))
         K* k_5 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<7>(snk_roots_, k_5);
+        snakehead::shadow::root<9>(snk_roots_, k_5);
         SNK_CHECK(34);
         SNK_RAISE(snakehead::exception_with<Bare>(snakehead::box(k_5)), 34);
     }
     if (how == 5) {
         // L35: raise Sub(K(i), 3)
         K* k_6 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<8>(snk_roots_, k_6);
+        snakehead::shadow::root<10>(snk_roots_, k_6);
         SNK_CHECK(35);
         Sub* sub_1 = snakehead::init(snakehead::exception_new(snakehead::make<Sub>(), snakehead::box(k_6), snakehead::box(snakehead::Int(3))),
                                      k_6, 3);
-        snakehead::shadow::root<9>(snk_roots_, sub_1);
-        snakehead::shadow::root<8>(snk_roots_, k_6);
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::root<11>(snk_roots_, sub_1);
+        snakehead::shadow::root<10>(snk_roots_, k_6);
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(35);
         snakehead::shadow::safe_point();
         SNK_RAISE(sub_1, 35);
@@ -177,14 +187,14 @@ void f(snakehead::Int i, snakehead::Int how)
     if (how == 6) {
         // L36: raise KeyError([K(i)])
         K* k_7 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<10>(snk_roots_, k_7);
+        snakehead::shadow::root<12>(snk_roots_, k_7);
         SNK_CHECK(36);
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(k_7)})),
                   36);
     }
     if (how == 7) {
         K* k = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<11>(snk_roots_, k);
+        snakehead::shadow::root<13>(snk_roots_, k);
         SNK_CHECK(38);
         // L39: raise RuntimeError(k)
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(k)), 39);
@@ -192,17 +202,17 @@ void f(snakehead::Int i, snakehead::Int how)
     if (how == 8) {
         // L40: raise StopIteration(K(i))
         K* k_8 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<12>(snk_roots_, k_8);
+        snakehead::shadow::root<14>(snk_roots_, k_8);
         SNK_CHECK(40);
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(snakehead::box(k_8)), 40);
     }
     if (how == 9) {
         // L41: raise Bare(1, {"a": K(i)})
         snakehead::Any tmp_1 = snakehead::box(snakehead::Int(1));
-        snakehead::shadow::root<13>(snk_roots_, tmp_1);
+        snakehead::shadow::root<15>(snk_roots_, tmp_1);
         snakehead::shadow::safe_point();
         K* k_9 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<14>(snk_roots_, k_9);
+        snakehead::shadow::root<16>(snk_roots_, k_9);
         SNK_CHECK(41);
         SNK_RAISE(snakehead::exception_with<Bare>(tmp_1, snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"a", snakehead::box(k_9)}})),
                   41);
@@ -210,12 +220,12 @@ void f(snakehead::Int i, snakehead::Int how)
     if (how == 10) {
         // L43: e = IndexError(K(i))
         K* k_10 = snakehead::init(snakehead::make<K>(), i);
-        snakehead::shadow::root<15>(snk_roots_, k_10);
+        snakehead::shadow::root<17>(snk_roots_, k_10);
         SNK_CHECK(43);
         snakehead::IndexError* e = snakehead::exception_with<snakehead::IndexError>(snakehead::box(k_10));
-        snakehead::shadow::root<16>(snk_roots_, e);
-        snakehead::shadow::root<15>(snk_roots_, k_10);
-        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::root<18>(snk_roots_, e);
+        snakehead::shadow::root<17>(snk_roots_, k_10);
+        snakehead::shadow::unroot<17>(snk_roots_);
         snakehead::shadow::safe_point();
         // L44: raise e
         SNK_RAISE(e, 44);

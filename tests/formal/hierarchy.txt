@@ -1,0 +1,16 @@
+int ranges: 5 functions verified (0 locals with a range, 15 expressions)
+label: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+total: accepted, raise set verified, frame placement verified
+name_or: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
+Shape.__init__: accepted, raise set verified, frame placement verified, pure verified
+Shape.area: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Rect.__init__: accepted, raise set verified, frame placement verified, pure verified
+Rect.area: accepted, raise set verified, frame placement verified, pure verified
+Square.__init__: accepted, raise set verified, frame placement verified, pure verified
+class Shape: every field set before it is read, verified
+class Rect: every field set before it is read, verified
+class Square: every field set before it is read, verified
+formal: 11 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 11 verified, 0 given the compiler's for opaque parts; frame placements: 11 verified, 0 given the compiler's

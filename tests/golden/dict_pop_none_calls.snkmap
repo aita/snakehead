@@ -12,33 +12,31 @@ f 34 39 6 __init__
 49 11 return 1
 f 43 50 9 __hash__
 53 13 def __eq__(self, other: object) -> bool:
-60 14 if not isinstance(other, K):
-61 15 return False
-65 16 print("eq", self.x, other.x, end="; ")
-67 17 if ACT:
-69 18 ACT.pop()()
-78 19 return self.x == other.x
-f 54 79 13 __eq__
-81 31 def grow() -> None:
-86 32 for i in range(10, 20):
-93 33 d[K(i)] = i
-f 82 99 31 grow
-106 38 def empty() -> None:
-111 39 d.clear()
-f 107 112 38 empty
-120 25 def main() -> None:
-135 26 d: dict[K, int] = {}
-139 27 print(d.pop(K(1), None), d.pop(K(1), 5))
-160 28 d = {K(1): 1, K(2): 2, K(3): 3}
-169 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-193 31 def grow() -> None:
-194 35 ACT.append(grow)
-196 36 print(d.pop(K(3), None), len(d))
-210 38 def empty() -> None:
-211 41 ACT.append(empty)
-213 42 print(d.pop(K(15), None), len(d))
-f 121 228 25 main
-231 22 ACT: list[Callable[[], None]] = []
-238 45 main()
-f 232 240 1 <module>
-243 22 ACT: list[Callable[[], None]] = []
+62 16 print("eq", self.x, other.x, end="; ")
+64 17 if ACT:
+65 18 ACT.pop()()
+69 19 return self.x == other.x
+f 54 70 13 __eq__
+72 31 def grow() -> None:
+77 32 for i in range(10, 20):
+84 33 d[K(i)] = i
+f 73 90 31 grow
+97 38 def empty() -> None:
+102 39 d.clear()
+f 98 103 38 empty
+111 25 def main() -> None:
+126 26 d: dict[K, int] = {}
+130 27 print(d.pop(K(1), None), d.pop(K(1), 5))
+151 28 d = {K(1): 1, K(2): 2, K(3): 3}
+160 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
+184 31 def grow() -> None:
+185 35 ACT.append(grow)
+187 36 print(d.pop(K(3), None), len(d))
+201 38 def empty() -> None:
+202 41 ACT.append(empty)
+204 42 print(d.pop(K(15), None), len(d))
+f 112 219 25 main
+222 22 ACT: list[Callable[[], None]] = []
+229 45 main()
+f 223 231 1 <module>
+234 22 ACT: list[Callable[[], None]] = []

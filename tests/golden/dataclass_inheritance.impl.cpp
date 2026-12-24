@@ -25,7 +25,7 @@ snakehead::str Named::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 10};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a thing";
 }
 
@@ -81,7 +81,7 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return name + " with " + snakehead::to_str(sides) + " sides";
+    return snakehead::format(name, " with ", sides, " sides");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -275,7 +275,7 @@ SNK_SMALL double Plain::area()
 {
     static constexpr snakehead::Function fn_{"area", "dataclass_inheritance.py", 57};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -308,7 +308,7 @@ SNK_SMALL snakehead::str Custom::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 66};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "custom " + name;
 }
 
@@ -609,7 +609,7 @@ void main()
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-    bool snk_u = shapes[0]->eq_(shapes[1]);
+    bool snk_u = shapes.unchecked(0)->eq_(shapes.unchecked(1));
     Shape* tmp_1 = shapes[0];
     snakehead::shadow::root<23>(snk_roots_, tmp_1);
     Shape* shape_2 = snakehead::init_rooted(shape_obj.make(), "a", 3);

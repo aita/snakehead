@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "std_math.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::std_math::snk_h_start, argc, argv, &snk_module_, 109);
+    return snakehead::run_main(snk::std_math::snk_h_start, argc, argv, &snk_module_, 113);
 }

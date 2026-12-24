@@ -9,6 +9,7 @@ open Hir
 
 type modref =
   | MRandom | MSys
+  | MArray  (** array: array.array (Array_check) *)
   | MCffi of string * bool
       (** what a module that cffi generates gives (snakehead.ffi, Ffi): its lib (true), whose
           attributes are the C functions, or its ffi (false); by the module's name *)
@@ -77,6 +78,9 @@ module Hidden = struct
   (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
   let item (loc : A.loc) = h (Printf.sprintf "item%d_%d" loc.line loc.col)
 
+  (* a file without a name whose method's arguments may raise (Check.check_stmt) *)
+  let file (loc : A.loc) = h (Printf.sprintf "file_%d_%d" loc.line loc.col)
+
   (* the executor of `with InterpreterPoolExecutor(...)`, shut down when the block is left *)
   let executor (loc : A.loc) = h (Printf.sprintf "executor_%d_%d" loc.line loc.col)
 
@@ -85,6 +89,9 @@ module Hidden = struct
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
+  let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
+  let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
@@ -123,9 +130,13 @@ module Hidden = struct
      may assign), and the lambda *)
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
 
-  (* an Any argument of an overloaded function, and the call's result (Check.overload_by_kind) *)
-  let overload_arg (loc : A.loc) = h (Printf.sprintf "overload_arg_%d_%d" loc.line loc.col)
-  let overload_result (loc : A.loc) = h (Printf.sprintf "overload_result_%d_%d" loc.line loc.col)
+  (* an Any argument of an overloaded function, its [i]th, and the result of the calls that tell its
+     type (Check.overload_by_kind); a value's call has all its arguments at one place *)
+  let overload_arg (loc : A.loc) i = h (Printf.sprintf "overload_arg%d_%d_%d" i loc.line loc.col)
+  let overload_result (loc : A.loc) i = h (Printf.sprintf "overload_result%d_%d_%d" i loc.line loc.col)
+
+  (* the default of a parameter an overloaded function's value was not given (Check.called_as_value) *)
+  let not_given = "\x00not given"
 
   (* a part of an augmented assignment's target, evaluated once (Check.once) *)
   let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)
@@ -254,6 +265,8 @@ module Hidden = struct
 
   (* the parameter of the lambda key=len (key=str.lower...) stands for *)
   let key = h "key"
+  let left = h "left"
+  let right = h "right"
 
   (* the key and the value of each item a mapping pattern's **rest takes *)
   let rest_key = h "rest_key"
@@ -268,6 +281,12 @@ module Hidden = struct
   (* a part of the subject a pattern tests further (a field, an element, a value), named after
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
+
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  let genexp_stop loc = part "stop" loc
+  let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
+
+  let is_capture name = String.starts_with ~prefix:(h "part_capture_") name
 
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
@@ -297,7 +316,7 @@ end
    loop of any() or all(), leaves the outer one too once the answer is known. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;
@@ -305,6 +324,9 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_running : var option ref option;
+      (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
+          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
 }
 
 type fscope = {
@@ -369,15 +391,22 @@ type fn_ctx = {
   mutable self_of : cls option;  (** the class Self names in a generator method's function, where [cls] is not set *)
   mutable self_ann : [ `Yes | `Static ];  (** whether an annotation may name Self (not a static method's) *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
+  mutable meth : meth option;  (** the method whose body is checked (`return NotImplemented` of an operator's) *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None; meth = None }
 
 (* [k] run while a method bound as [b] is checked. *)
 let with_binding b k =
   let saved = fctx.binding in
   fctx.binding <- b;
   Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+(* [k] run while the body of method [m] is checked *)
+let with_method m k =
+  let saved = fctx.meth in
+  fctx.meth <- Some m;
+  Fun.protect ~finally:(fun () -> fctx.meth <- saved) k
 
 (* [k] run while a method's or a function's body is checked whose `self` is a Self, or not. *)
 let with_self_type b k =

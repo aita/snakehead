@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 8**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 15**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -13,6 +13,9 @@ snakehead cpp --from-hir app.hir.json -o out    # its C++, as snakehead cpp app.
 snakehead vm --from-hir app.hir.json -o app.shbc
 snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written again
 ```
+
+The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
+it, on what `--from-hir` reads as on a program just checked.
 
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
@@ -57,6 +60,14 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
+- Versions 9 and 10 were never written: their numbers were taken on branches that joined as version 11.
+- Version 11: `unchecked` of a host container's `__getitem__`.
+- Version 12: `ffi`; the type `array`.
+- Version 13: `int` may be `"wrap32"`.
+- Version 14: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
+- Version 15: the document has `host_threads`.
+
+A number is taken when a change is made, on its branch, so one may be missing here.
 
 ## The document
 
@@ -66,16 +77,18 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `8` |
+| `version` | `15` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
+| `host_threads` | whether threads of the host's run the program's code (`build(host_threads=True)`; relations.md, section 3). |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
 | `declared_classes` | every class the program's modules and host stubs declare, in order (closed world) |
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
 | `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
+| `ffi` | whether the project has modules of `snakehead.ffi`: `ffi.from_buffer` may lend a bytearray, whose resizing raises BufferError meanwhile |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
 | `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
@@ -141,6 +154,7 @@ module, assigned by its `init`.
 | Node | Keys | Python |
 |---|---|---|
 | `int`, `float`, `bool`, `str`, `bytes`, `bytearray`, `none`, `any` | — | the type of that name (`any`: an explicit Any, or a value of dynamic code) |
+| `array` | `item`: int or float | `array.array[T]` |
 | `list`, `set`, `frozenset`, `optional`, `iterator` | `item`: type | `list[T]`, `set[T]`, `frozenset[T]`, `T \| None` of an object type, `Iterator[T]` |
 | `tuple` | `items`: [type] | `tuple[A, B]` |
 | `tuple_of` | `item`: type | `tuple[T, ...]` |
@@ -150,6 +164,7 @@ module, assigned by its `init`.
 | `enum` | `enum`: enum | |
 | `union` | `members`: [type] | a union other than `optional`, in the canonical order (by name, `none` last) |
 | `literal` | `base`: type; `values`: [node] | `Literal[...]`: `int` (`value`: int64), `str` (`value`: str), `bool` (`value`: bool), `enum` (`member`: position) |
+| `maybe` | `item`: type | `T \| Any`: a T or None, held as a `T \| None` |
 | `fixed` | `fixed`: `i8` `i16` `i32` `i64` `u8` `u16` `u32` `u64` `f32` `f64` | a fixed-width type |
 | `function` | `params`: [type]; `result`: type | `Callable[[A], R]` |
 | `generator` | `yields`, `sends`, `returns`: type | `Generator[Y, S, R]` |
@@ -246,8 +261,10 @@ into the program (`reenters`), and whether it `allocates` on the program's heap;
 `captures_self`: class?, the class whose `self` it reads.
 
 A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
-`host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
-the attribute is stored.
+`host`: as a function's with `property`: bool (read as an attribute), `setter`: method?, called when
+the attribute is stored, and `unchecked`: method?, of a host container's `__getitem__`: the C++ method itself,
+which a loop calls with an index it knows to be in range (`__getitem__` tests the index first). A host class's
+special method (`__len__`) has the name of its C++ method in `cpp`.
 
 ### `variables`
 
@@ -314,7 +331,7 @@ place needs.
 
 | Node | Keys | |
 |---|---|---|
-| `int` | `value`: int64 | |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
 | `big_int` | `value`: decimal str | an int beyond 64 bits |
 | `float` | `bits`, `text` | |
 | `bool`, `str` | `value` | |
@@ -338,7 +355,7 @@ place needs.
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
 | `to_float` | `value`, `overflows` | an int as a float; `overflows`: as `arith`'s, of the int |
-| `widen` | `value` | a fixed-width or Literal value as its plain type |
+| `widen` | `value` | a fixed-width or Literal value as its plain type, a `maybe` as a union with None (or such a union as one) |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |
@@ -355,7 +372,8 @@ place needs.
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;
-  AttributeError of a read or a store).
+  AttributeError of a read or a store), `key` (KeyError, a dict's key), `raises` (`text`: str; a
+  TypeError with that text).
 - A comparison's `op`: `eq` `ne` `lt` `le` `gt` `ge` `is` `is_not` `in` `not_in`.
 
 ### Callees
@@ -375,6 +393,7 @@ class of the program: `boxed`, its arguments are its `args`, or `leading` (`coun
 | `fails` | bool | it can fail |
 | `allocates` | str? | what it allocates, in words |
 | `effect` | str | `pure`, `ordered` (among themselves: output, the random stream) or `heap` (writes state other code sees, or runs such code) |
+| `waits` | bool | it may wait while other threads run: its callers keep what they hold in a frame |
 | `writes_receiver` | bool | it changes its first argument |
 | `args` | node | what becomes of the arguments: `read`, `stored` (`why`: str) in the first, or `passed` to unknown code |
 
@@ -437,7 +456,8 @@ argument is `{name, annotation, loc}` (`annotation`: syntax?). A constant is `in
   side-effect levels, the ranges of ints. The compiler computes them again from the document.
 - **The project**: the entry point, host sources and libraries, C code generated for cffi build files
   and their cdefs: a program that uses `snakehead.ffi` is written and analysed, but the C++ made
-  from its document lacks the C functions' declarations.
+  from its document lacks the C functions' declarations. (Not so for the functions of the system that
+  `stdlib/` calls: their build file is the compiler's.)
 
 ## Size and time
 

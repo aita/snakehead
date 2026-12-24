@@ -58,7 +58,7 @@ std::uint32_t job_depth = 12345;
 Int caught_inside(Int n)
 {
     job_handling = handling();
-    job_depth = ctx().depth;
+    job_depth = depth_of(ctx());
     const bool faulted = guarded_call([] { fault_message(FaultKind::ZeroDivisionError, "division by zero", 16); });
     return Int(faulted ? n.value() : -1);
 }
@@ -103,12 +103,12 @@ int main()
         Outcome o = enter([&] {
             try_finally(caller_fault, [&] {
                 in_cleanup = handling();
-                depth_in_cleanup = ctx().depth;
+                depth_in_cleanup = depth_of(ctx());
                 Future<Int>* j = submit_job(&caught_inside, Int(5));
                 kept.push_back(j);
                 got = j->result();
                 after_job = handling();
-                depth_after = ctx().depth;
+                depth_after = depth_of(ctx());
             });
         });
         expect(!o && o.raised != nullptr && descriptor_of(o.raised) == &IndexError::descriptor,

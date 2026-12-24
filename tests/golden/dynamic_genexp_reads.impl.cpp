@@ -30,7 +30,7 @@ SNK_SMALL void C::init_(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_genexp_reads.py", 108};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -126,7 +126,7 @@ snakehead::Any lambda_closure_45::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 112};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -145,7 +145,7 @@ snakehead::Any lambda_closure_38::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 148};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -171,7 +171,7 @@ snakehead::Any lambda_closure_40::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 151};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -2075,42 +2075,61 @@ bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
             }
             // L73: (sum(x * n for x in range(k)) for k in [3, 4])
             snk_h_comp_73_12 = snakehead::list<snakehead::Any>();
-            snk_h_v_x_73_12_from_1 = snakehead::Int(0);
-            tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {k});
+            snk_h_part_running_73_12 = false;
+            snakehead::try_(
+                [&] {
+                    snakehead::Int snk_h_v_x_73_12_from_1 = snakehead::Int(0);
+                    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of",
+                                                                {k});
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 73);
+                        return;
+                    }
+                    snakehead::Int tmp_4 = snakehead::dyn::to_int(tmp_3);
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 73);
+                        return;
+                    }
+                    snakehead::Int snk_h_v_x_73_12_to_1 = tmp_4;
+                    snakehead::RangeLoop<true> snk_h_v_x_73_12_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_73_12_from_1,
+                                                                                                    snk_h_v_x_73_12_to_1,
+                                                                                                    1);
+                    for (; snk_h_v_x_73_12_range_1.next(snk_h_v_x_73_12); ) {
+                        if (!SNK_POLL())
+                            return;
+                        snk_h_part_running_73_12 = true;
+                        {
+                            // L73: (x * n for x in range(k)) for k in [3, 4])
+                            snakehead::Any snk_u = snakehead::box(snk_h_v_x_73_12);
+                            snakehead::Any result_1 = _gen_read_n();
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 73);
+                                return;
+                            }
+                            snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
+                                                                        {snk_u, result_1});
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 73);
+                                return;
+                            }
+                            snk_h_comp_73_12.append(tmp_2);
+                        }
+                    }
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_73_12) {
+                    if (!snk_h_part_running_73_12) {
+                        // L73: (x * n for x in range(k)) for k in [3, 4])
+                        snakehead::raise(snk_h_part_stop_73_12);
+                        return;
+                    }
+                    // L73: (x * n for x in range(k)) for k in [3, 4])
+                    snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))),
+                                                           snk_h_part_stop_73_12));
+                    snakehead::tb_here(&fn_, 73);
+                }));
             if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 73);
                 tstate_1 = 0;
                 return false;
-            }
-            tmp_4 = snakehead::dyn::to_int(tmp_3);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 73);
-                tstate_1 = 0;
-                return false;
-            }
-            snk_h_v_x_73_12_to_1 = tmp_4;
-            snk_h_v_x_73_12_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_73_12_from_1,
-                                                                 snk_h_v_x_73_12_to_1, 1);
-            for (; snk_h_v_x_73_12_range_1.next(snk_h_v_x_73_12); ) {
-                if (!SNK_POLL()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                // L73: (x * n for x in range(k)) for k in [3, 4])
-                snk_u = snakehead::box(snk_h_v_x_73_12);
-                result_1 = _gen_read_n();
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 73);
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(2), "", {snk_u, result_1});
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 73);
-                    tstate_1 = 0;
-                    return false;
-                }
-                snk_h_comp_73_12.append(tmp_2);
             }
             tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum",
                                          {snakehead::box(snk_h_comp_73_12)});
@@ -2220,15 +2239,9 @@ void _genexpr_73_8_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->snk_h_v_x_73_12);
     snakehead::trace(t, this->snk_h_comp_73_12);
+    snakehead::trace(t, this->snk_h_part_stop_73_12);
+    snakehead::trace(t, this->snk_h_part_running_73_12);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->snk_h_v_x_73_12_from_1);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->snk_h_v_x_73_12_to_1);
-    snakehead::trace(t, this->snk_h_v_x_73_12_range_1);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -2415,37 +2428,48 @@ bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
             }
             // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
             snk_h_comp_81_14 = snakehead::list<snakehead::Any>();
-            snk_h_v_x_81_14_seq_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                                                                    snakehead::box(snakehead::Int(2))};
-            snk_h_v_x_81_14_it_1 = snk_h_v_x_81_14_seq_1.begin();
-            while (snk_h_v_x_81_14_it_1 != snk_h_v_x_81_14_seq_1.end()) {
-                snk_h_v_x_81_14 = *snk_h_v_x_81_14_it_1;
-                ++snk_h_v_x_81_14_it_1;
-                if (!SNK_POLL()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                // L81: (x + n + k for x in [1, 2]) for k in [10, 20])
-                result_1 = _gen_read_n();
-                if (snakehead::raised()) {
+            snakehead::try_(
+                [&] {
+                    snakehead::list<snakehead::Any> snk_h_v_x_81_14_seq_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+                                                                                                            snakehead::box(snakehead::Int(2))};
+                    snakehead::iterator_of<snakehead::list<snakehead::Any>> snk_h_v_x_81_14_it_1 = snk_h_v_x_81_14_seq_1.begin();
+                    while (snk_h_v_x_81_14_it_1 != snk_h_v_x_81_14_seq_1.end()) {
+                        snk_h_v_x_81_14 = *snk_h_v_x_81_14_it_1;
+                        ++snk_h_v_x_81_14_it_1;
+                        if (!SNK_POLL())
+                            return;
+                        {
+                            // L81: (x + n + k for x in [1, 2]) for k in [10, 20])
+                            snakehead::Any result_1 = _gen_read_n();
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 81);
+                                return;
+                            }
+                            snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                                        {snk_h_v_x_81_14, result_1});
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 81);
+                                return;
+                            }
+                            snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                                        {tmp_2, k});
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 81);
+                                return;
+                            }
+                            snk_h_comp_81_14.append(tmp_3);
+                        }
+                    }
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_81_14) {
+                    // L81: (x + n + k for x in [1, 2]) for k in [10, 20])
+                    snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))),
+                                                           snk_h_part_stop_81_14));
                     snakehead::tb_here(&fn_, 81);
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                             {snk_h_v_x_81_14, result_1});
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 81);
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {tmp_2, k});
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 81);
-                    tstate_1 = 0;
-                    return false;
-                }
-                snk_h_comp_81_14.append(tmp_3);
+                }));
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
             }
             tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "tuple",
                                          {snakehead::box(snk_h_comp_81_14)});
@@ -2555,12 +2579,8 @@ void _genexpr_81_8_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->snk_h_v_x_81_14);
     snakehead::trace(t, this->snk_h_comp_81_14);
+    snakehead::trace(t, this->snk_h_part_stop_81_14);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->snk_h_v_x_81_14_seq_1);
-    snakehead::trace(t, this->snk_h_v_x_81_14_it_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -3953,7 +3973,7 @@ snakehead::Any lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 14};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4052,7 +4072,7 @@ snakehead::Any lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 22};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4187,7 +4207,7 @@ snakehead::Any lambda_closure_6::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 31};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -4292,7 +4312,7 @@ snakehead::Any lambda_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 44};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4318,7 +4338,7 @@ snakehead::Any lambda_closure_11::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 46};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4492,7 +4512,7 @@ snakehead::Any lambda_closure_13::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i->value;
 }
 
@@ -4505,7 +4525,7 @@ snakehead::Any lambda_closure_14::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -4657,7 +4677,7 @@ snakehead::Any lambda_closure_16::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return lo->value;
 }
 
@@ -4670,7 +4690,7 @@ snakehead::Any lambda_closure_17::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return m->value;
 }
 
@@ -4779,7 +4799,7 @@ snakehead::Any lambda_closure_18::operator()(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 70};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -4826,7 +4846,7 @@ snakehead::Any lambda_closure_21::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 69};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4850,7 +4870,7 @@ snakehead::Any lambda_closure_23::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 73};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4874,7 +4894,7 @@ snakehead::Any lambda_closure_25::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 74};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5044,7 +5064,7 @@ snakehead::Any lambda_closure_27::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 81};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5133,7 +5153,7 @@ snakehead::Any lambda_closure_29::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 87};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L87: (x + late for x in [1])
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {late->value, snakehead::box(snakehead::str("late"))});
@@ -5225,7 +5245,7 @@ snakehead::Any lambda_closure_31::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -5238,7 +5258,7 @@ snakehead::Any lambda_closure_32::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b->value;
 }
 
@@ -5390,21 +5410,32 @@ void used_at_once()
             // L101: [tuple(x + i for x in [1, 2]) for i in range(3)],
             snakehead::list<snakehead::Any> snk_h_comp_101_14;
             snakehead::shadow::root<1>(snk_roots_, snk_h_comp_101_14);
-            {
-                auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                                                                    snakehead::box(snakehead::Int(2))};
-                snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-                for (snakehead::Any snk_h_v_x_101_14 : snk_held_2) {
-                    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_101_14);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(101);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    {
+                        auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+                                                                            snakehead::box(snakehead::Int(2))};
+                        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+                        for (snakehead::Any snk_h_v_x_101_14 : snk_held_2) {
+                            snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_101_14);
+                            snakehead::shadow::safe_point();
+                            SNK_SAFEPOINT(101);
+                            // L101: (x + i for x in [1, 2]) for i in range(3)],
+                            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                                        {snk_h_v_x_101_14, snakehead::box(snakehead::Int(snk_h_v_i_101_8))});
+                            SNK_CHECK(101);
+                            snk_h_comp_101_14.append(tmp_1);
+                        }
+                    }
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_101_14) {
+                    SNK_FRAME(void);
                     // L101: (x + i for x in [1, 2]) for i in range(3)],
-                    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                {snk_h_v_x_101_14, snakehead::box(snakehead::Int(snk_h_v_i_101_8))});
-                    SNK_CHECK(101);
-                    snk_h_comp_101_14.append(tmp_1);
-                }
-            }
+                    SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_101_14),
+                              101);
+                }));
+            SNK_PASS
             snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "tuple",
                                                         {snakehead::box(snk_h_comp_101_14)});
             snakehead::shadow::root<1>(snk_roots_, snk_h_comp_101_14);
@@ -5431,21 +5462,32 @@ void used_at_once()
             snakehead::shadow::root<6>(snk_roots_, tmp_3);
             snakehead::list<snakehead::Any> snk_h_comp_102_15;
             snakehead::shadow::root<7>(snk_roots_, snk_h_comp_102_15);
-            {
-                auto&& snk_held_3 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                                                                    snakehead::box(snakehead::Int(2))};
-                snakehead::shadow::root<8>(snk_roots_, snk_held_3);
-                for (snakehead::Any snk_h_v_x_102_15 : snk_held_3) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_102_15);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(102);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    {
+                        auto&& snk_held_3 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+                                                                            snakehead::box(snakehead::Int(2))};
+                        snakehead::shadow::root<8>(snk_roots_, snk_held_3);
+                        for (snakehead::Any snk_h_v_x_102_15 : snk_held_3) {
+                            snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_102_15);
+                            snakehead::shadow::safe_point();
+                            SNK_SAFEPOINT(102);
+                            // L102: (x * i for x in [1, 2]) for i in range(3)},
+                            snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
+                                                                        {snk_h_v_x_102_15, snakehead::box(snakehead::Int(snk_h_v_i_102_8))});
+                            SNK_CHECK(102);
+                            snk_h_comp_102_15.append(tmp_4);
+                        }
+                    }
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_102_15) {
+                    SNK_FRAME(void);
                     // L102: (x * i for x in [1, 2]) for i in range(3)},
-                    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
-                                                                {snk_h_v_x_102_15, snakehead::box(snakehead::Int(snk_h_v_i_102_8))});
-                    SNK_CHECK(102);
-                    snk_h_comp_102_15.append(tmp_4);
-                }
-            }
+                    SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_102_15),
+                              102);
+                }));
+            SNK_PASS
             snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum",
                                                         {snakehead::box(snk_h_comp_102_15)});
             snakehead::shadow::root<10>(snk_roots_, tmp_5);
@@ -5544,7 +5586,7 @@ snakehead::Any lambda_closure_35::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 120};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5710,7 +5752,7 @@ snakehead::Any lambda_closure_43::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 163};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 

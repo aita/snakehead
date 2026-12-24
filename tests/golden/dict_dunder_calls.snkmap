@@ -185,16 +185,16 @@ f 565 643 133 random_calls
 685 200 a.act = act
 688 201 d[M(1)] = 5
 692 202 print(sorted([k.x for k in d]), list(d.values())[-1])
-f 647 711 191 changed
-714 205 def main() -> None:
-719 206 calls()
-722 207 grows()
-724 208 raises()
-726 209 random_calls()
-728 210 changed()
-f 715 730 205 main
-733 112 LOG = [0, 0]
-740 188 NOW: list[dict[M, int]] = []
-743 213 main()
-f 734 745 1 <module>
-748 112 LOG = [0, 0]
+f 647 707 191 changed
+710 205 def main() -> None:
+715 206 calls()
+718 207 grows()
+720 208 raises()
+722 209 random_calls()
+724 210 changed()
+f 711 726 205 main
+729 112 LOG = [0, 0]
+736 188 NOW: list[dict[M, int]] = []
+739 213 main()
+f 730 741 1 <module>
+744 112 LOG = [0, 0]

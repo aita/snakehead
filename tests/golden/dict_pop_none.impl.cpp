@@ -25,7 +25,7 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_pop_none.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -46,7 +46,7 @@ SNK_SMALL void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_pop_none.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -71,8 +71,8 @@ SNK_SMALL bool Key::eq_(Key* other)
     static constexpr snakehead::Function fn_{"__eq__", "dict_pop_none.py", 26};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    return true && other->n == n;
+    SNK_ENTER_LEAF();
+    return other->n == n;
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const
@@ -103,6 +103,9 @@ void values()
     static constexpr snakehead::Function fn_{"values", "dict_pop_none.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::dict<snakehead::str, snakehead::Int> ints = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
+                                                                                                           {"b", 0},
+                                                                                                           {"c", ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())}};
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
               std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::Int, std::monostate>,
@@ -123,11 +126,7 @@ void values()
               snakehead::dict<snakehead::str, snakehead::set<snakehead::Int>>,
               std::variant<snakehead::set<snakehead::Int>, std::monostate>,
               std::variant<snakehead::set<snakehead::Int>, std::monostate>);
-    snakehead::dict<snakehead::str, snakehead::Int> ints = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
-                                                                                                           {"b", 0},
-                                                                                                           {"c", ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())}};
     snakehead::shadow::root<0>(snk_roots_, ints);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> n = ints.pop_or_none("a");
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::safe_point();
@@ -494,7 +493,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dict_pop_none.py", 94};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

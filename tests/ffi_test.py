@@ -31,7 +31,20 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - edges.py, two generated modules (one calls the other's callback), a literal C writes to, p[i] op=
   v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
   collections as above;
+- lend.py, ffi.from_buffer (a bytearray's bytes in place, not resizable meanwhile) and ffi.new of a
+  list of a fixed width: the same as CPython, and with collections as above;
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
+- macros.py, functions the header defines as macros, and set_source's code that calls the library: the
+  same as CPython (a WebAssembly build, and on desktop Linux);
+- handles.py and handles_threads.py, ffi.new_handle and ffi.from_handle: the same as CPython, and with
+  collections as above (handles.py and slices.py with the mini collector too);
+- stale.py, an address that is no live handle's: a RuntimeError, and with collections as above, by either
+  collector, the handles that nothing keeps are collected;
+- destructors.py, destructor_calls.py and destructors_threads.py, ffi.gc: a destructor called by ffi.release,
+  a `with`, once the collector finds the cdata, one that calls the program, in several threads: the same as
+  CPython, and with collections as above (the first two with the mini collector too);
+- destructors_end.py, the destructors of what is left at the program's end, the last made first;
+- shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
@@ -96,12 +109,14 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
-                       "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart")
+                       "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
+            "destructors", "destructor_calls", "destructors_threads")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
+            "destructors", "destructor_calls", "destructors_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -236,7 +251,8 @@ def build_cpython_modules() -> str | None:
 
 
 def cpython_env() -> dict[str, str]:
-    env = {**os.environ, "PYTHONPATH": str(CPYTHON)}
+    # (the compatibility package, for a program that uses the fixed-width types)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(CPYTHON), str(ROOT / "cpython-compat")])}
     if sys.platform != "win32":
         env["LD_LIBRARY_PATH"] = str(CPYTHON) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         env["DYLD_LIBRARY_PATH"] = str(CPYTHON)
@@ -363,7 +379,11 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
+        for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):
+            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads") and wasm:   # no threads there (SPEC.md 5.3)
+                continue
+            if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
+                continue
             if program == "archive" and wasm:
                 continue
             src = source_of(program)
@@ -415,6 +435,11 @@ def main() -> int:
                     want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
+                    if program in ("handles", "slices", "destructors", "destructor_calls"):
+                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
+                        s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                        row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
+                            f"--- stress, mini: {s}\n{b.stderr}")
             elif program == "args":
                 bad = []
                 for what, n in ARGS:
@@ -427,6 +452,37 @@ def main() -> int:
                 got = outcome(run_exe(exe, src), program)
                 good = got["status"] == 0 and got["stdout"] == "0\n42\n"
                 row(program, cc, good, "linked from the static archive" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "released":
+                got = outcome(run_exe(exe, src), program)
+                gone = "cdata used after ffi.release() of the buffer it is in"
+                good = got["status"] == 0 and str(got["stdout"]).splitlines()[-8:] == [
+                    gone, gone, *(f"{what} RuntimeError {gone}" for what in ("kept", "kept =", "p", "p[1]")),
+                    "ps IndexError index too large for cdata 'tiny_rgb[]' (expected 0 < 0)", "bytearray(b'')"]
+                # what a slice and a buffer made before the release are asked: every line but the first and the last two
+                asked = [l for l in str(got["stdout"]).splitlines()[1:18]]
+                good = good and len(asked) == 17 and all(l.endswith(f" RuntimeError {gone}") for l in asked)
+                # and its cdata given to a C function
+                given = [l for l in str(got["stdout"]).splitlines() if " to C " in l]
+                good = good and given == [f"{what} to C RuntimeError {gone}" for what in ("p", "p + 1", "c[1]")]
+                row(program, cc, good, "refused, what was made from the buffer too" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "stale":
+                got = outcome(run_exe(exe, src), program)
+                none = "ffi.from_handle(): the address is no handle's: the cdata that ffi.new_handle() gave has to be kept while C has it"
+                good = got["status"] == 0 and str(got["stdout"]).splitlines()[:3] == ["alive", none, none]
+                row(program, cc, good, "refused, an address that is no handle's" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+                if cc == "clang":
+                    # a handle that nothing keeps is collected, by either collector
+                    for name, gc in (("stress", []), ("stress, mini", ["--gc", "mini"])):
+                        env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
+                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress" + ("-mini" if gc else ""), *gc, *form], env=env)
+                        s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                        good = str(s.get("stdout")).splitlines() == ["alive", none, none, "collected alive"]
+                        row(f"stale ({name})", cc, good, "the dead handles collected" if good else "DIFFERENT", f"--- {s}\n{b.stderr}")
+            elif program == "destructors_end":
+                got = outcome(run_exe(exe, src), program)
+                good = got["status"] == 0 and str(got["stdout"]).splitlines() == [
+                    "closing 2 1", "end 7", "closing 7 1", "closing 4 1", "closing 5 1", "closing 3 1", "closing 1 1"]
+                row(program, cc, good, "each called at the end, the last made first" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             elif program == "missing":
                 got = outcome(run_exe(exe, src), program)
                 good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9

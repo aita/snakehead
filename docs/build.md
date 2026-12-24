@@ -82,7 +82,8 @@ from the module's C++ tree:
   from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC, and
   clang there) gives the statement's first line. This is an accepted run-time difference from
   CPython on Windows: `tests/corpus_test.py` records it as the known line of
-  `fault_continuation_line` and `fault_continuation_arg`. GCC (13 and 14) records the line of
+  `fault_continuation_line` and `fault_continuation_arg`, and the line `lines_of_operations`
+  prints. GCC (13 and 14) records the line of
   an inlined call whose class result is passed by value as another call's argument at the line
   where that call starts (its `DW_AT_call_line`). So the emitter writes a call's argument that
   is a `Cpp.Lined` operand through `snakehead::line_arg` (`core.hpp`), which binds it to a
@@ -129,6 +130,20 @@ and `run` build a header and a source per module unless it is given. Three chang
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
   simply compile twice and publish equal files.
+- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form with
+  clang or GCC): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
+  is compiled from there, so that its debug information does not name one program's build directory. The
+  C++ of most standard modules is the same in every program, so a second program compiles its own
+  files alone; the key holds all of the C++ and every option an object is keyed by.
+- **ThinLTO's cache in the shared cache** (`thinlto/`, the release profile; beside the executable without a
+  shared cache): lld names each entry by all it is made from, and prunes it itself, at most every 20 minutes:
+  14 days unused, 1 GB.
+- **The limits of the shared cache** (`Build.prune_cache`): in each of `runtime/`, `pch/` and `std/`, when
+  something is put in, at most once a day, entries no build used for 14 days go, then the least recently used
+  past 1 GB; none used within a day goes. A build that finds its entry gone makes it again, the
+  precompiled header too, which clang refuses once the header it was made from is another file.
+- **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
+  built stays up to date.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
   `snakehead/class/class.hpp`, about 9,000 lines; one clang `-include-pch` of them, cached by the
@@ -203,6 +218,29 @@ nothing to bundle beside an executable. (On Linux, ELF's unique symbols would le
 copies be one, so a shared library there is possible later; it does not help the Windows build
 that was measured.)
 
+## A program without libstdc++.so (`--static-cxx`)
+
+A program built on Linux needs the C++ standard library's shared object, `libstdc++.so.6`, of at
+least the version it was linked with, and `libgcc_s.so.1`: a system without them, or with
+older ones, does not start it. `snakehead build app.py --static-cxx`, or `build(static_cxx=True)` in
+snakehead.build, links both into the program, which then needs the C library alone (`ldd` lists
+`libc.so.6` and `libm.so.6`). Output and faults are the same; only the link differs, so
+switching it links again and compiles nothing.
+
+| toolchain | what the option does |
+|---|---|
+| clang, GCC (Linux) | `-static-libstdc++ -static-libgcc` in the link. It needs `libstdc++.a`: Debian and Ubuntu install it with `g++` (`libstdc++-*-dev`), Fedora as `libstdc++-static` |
+| MSVC | `/MT` for every object. It is `cl`'s default, so a program is built so without the option too; the option says it whatever the `CL` environment variable asks |
+| clang (Windows) | nothing: it links the static C and C++ runtime by default |
+| GCC (Windows, MinGW) | as on Linux |
+| Emscripten | nothing: a WebAssembly program always holds its libraries |
+| macOS | an error: the system has no static C++ standard library to link, and none is needed, since libc++ is a part of every macOS |
+
+The C library stays shared: a program linked on a newer glibc does not run on an older one, with
+the option or without it. A C++ shared library the program uses (`libraries=`, or one that
+`snakehead.ffi` loads) still brings its own need of `libstdc++.so.6`. `tests/cli_test.py` builds a
+program both ways with clang and GCC, looks at what `ldd` lists and runs it.
+
 ## The build cache
 
 `snakehead build` compiles again only what an edit concerns (SPEC.md 7.2, 7.6). Beside each
@@ -264,8 +302,9 @@ cpp-interface 44234468420188e9d9ad0631289eec43
   changed interface.
 - **No change**: `<program>.inputs` records the files the build read (modules, project, stubs,
   host sources), the listings of the directories modules are found in (a new file may shadow a
-  module) and the options; when all are as recorded and the executable is there, the build
-  skips the front end too.
+  module) and the options (the runtime's directory among them); when all are as recorded and the
+  executable is there, the build skips the front end too. A build that had a warning to show
+  records nothing, so that the next one shows it again.
 - `snakehead build --explain` prints each file compiled and the link. `tests/cache_test.py` builds
   a copy of `tests/cache/farm`, edits it step by step and checks exactly which files each build
   compiles, and that the program still prints what CPython prints:
@@ -436,7 +475,8 @@ by default: [design/jit.md](design/jit.md).
 
 With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
 constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with
-`--image ram`.
+`--image ram`. The firmware has only the instructions and natives that image uses, as
+`snakehead vm --uses HEADER` lists them; `--whole-vm` keeps them all.
 
 In a project file, `build(vm_profile="mcu", vm_options=["caches=on"])` chooses them for
 `snakehead vm --run` and `snakehead repl` (each option NAME=VALUE: `image`, `quicken`, `caches`,

@@ -207,10 +207,30 @@ let split_specialization_struct (comment, name, base, members, src) : decl list 
       | m -> [ m ]) members in
   ([ DStruct (comment, name, base, members, src) ], List.rev !moved)
 
+(* A header whose classes' member functions stay in it (a release build without link-time optimisation, which then
+   still inlines a method into other modules: COMPILER.md "Build speed", S2, B4b): each one inline, but after the
+   last declaration and not in its class, since a body may make a generator or a closure whose struct comes
+   after the class. A generic class keeps them inside. *)
+let inline_members (decls : decl list) : decl list =
+  let rec out d = match d with
+    | DStruct (comment, name, base, ms, src) when not (is_template_struct name) -> split_struct (comment, name, base, ms, src)
+    | DStruct (comment, name, base, ms, src) when String.starts_with ~prefix:"template <> " name -> split_specialization_struct (comment, name, base, ms, src)
+    | DNamespace (n, exported, ds) ->
+      let hs, ms = List.split (List.map out ds) in
+      let ms = List.concat ms in
+      ([ DNamespace (n, exported, List.concat hs) ], if ms = [] then [] else [ DNamespace (n, exported, trim ms) ])
+    | DComment _ | DText _ | DFunc _ | DStruct _ | DBlank -> ([ d ], []) in
+  let hs, ms = List.split (List.map out decls) in
+  let inline = List.map (function DFunc f -> DFunc { f with prefix = "inline " ^ f.prefix } | d -> d) in
+  let rec merged = function
+    | DNamespace (n, e, a) :: DNamespace (n', _, b) :: rest when n = n' -> merged (DNamespace (n, e, a @ [ DBlank ] @ b) :: rest)
+    | DNamespace (n, e, a) :: rest -> DNamespace (n, e, inline a) :: merged rest
+    | d :: rest -> d :: merged rest
+    | [] -> [] in
+  List.concat hs @ (match merged (List.concat ms) with [] -> [] | ms -> DBlank :: ms)
+
 (* What a declaration leaves in the header, and what it puts in the source. With [members]
-   false a class keeps its member functions defined inside it (implicitly inline): a release
-   build without link-time optimisation then still inlines a method into other modules
-   (COMPILER.md "Build speed", S2, B4b). [templates] (default: [members]): the same for the
+   false a class keeps its member functions ([inline_members] has moved them). [templates] (default: [members]): the same for the
    generic classes. *)
 let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl list =
   match d with
@@ -244,7 +264,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
    it included already (`#pragma once`) and includes nest two deep, not as deep as the chain of
    imports (clang stops at 200; COMPILER.md "The header form"). [members]: as [split_decl]. *)
 let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * file =
-  let hs, ss = List.split (List.map (split_decl ~members) f.decls) in
+  let hs, ss = List.split (List.map (split_decl ~members) (if members then f.decls else inline_members f.decls)) in
   let header = { f with pragma_once = true; module_name = None; imports = [];
                         local_includes = ("snakehead/snakehead.hpp" :: f.local_includes) @ imports;
                         decls = List.concat hs } in

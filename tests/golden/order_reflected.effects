@@ -1,0 +1,41 @@
+[../../stdlib/bisect.py]
+bisect_right: may raise ValueError, IndexError; may allocate: line 42 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+_bisect_right_objects: may raise ValueError, IndexError; may allocate: line 143 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+_bisect_left_objects: may raise ValueError, IndexError; may allocate: line 156 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+[../../stdlib/heapq.py]
+heappush: may raise IndexError; may allocate: line 34 appends to a list, which can allocate
+heappop: may raise IndexError; may allocate: line 46 calls _siftup, which makes an int that has no range (`childpos` has no range), which may be a big int, which allocates (line 308)
+_siftdown: may raise IndexError; noalloc
+_siftup: may raise IndexError; may allocate: line 308 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
+_heappush_objects: may raise IndexError, RuntimeError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_siftdown_objects: may raise IndexError, RuntimeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, RuntimeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+[order_reflected.py]
+Version.__init__: noraise; noalloc
+Version.__lt__: noraise; noalloc
+Version.__gt__: noraise; noalloc
+Version.__le__: noraise; noalloc
+Version.__ge__: noraise; noalloc
+Dev.__lt__: noraise; noalloc
+Dev.__gt__: noraise; noalloc
+Alone.__init__: noraise; noalloc
+Alone.__lt__: noraise; noalloc
+Alone.__gt__: noraise; noalloc
+made: noraise; may allocate: line 56 allocates a Dev object (it escapes: returned at line 56)
+shown: noraise; may allocate: line 60 allocates a list
+main: may raise ValueError, IndexError, RuntimeError; may allocate: line 64 allocates a Version object (it escapes: stored in a literal at line 64)
+$init: may raise ValueError, IndexError, RuntimeError; may allocate: line 84 calls main, which allocates a Version object (it escapes: stored in a literal at line 64) (line 64)
+$start: may raise ValueError, IndexError, RuntimeError; may allocate: line 4 calls $init, which calls main, which allocates a Version object (it escapes: stored in a literal at line 64) (line 64)
+lambda (line 71): noraise; noalloc
+lambda (line 72): noraise; noalloc
+lambda (line 73): noraise; noalloc
+lambda (line 73): noraise; noalloc
+lambda (line 73): noraise; noalloc
+lambda (line 73): noraise; noalloc
+lambda (line 76): noraise; noalloc
+lambda (line 78): noraise; noalloc
+lambda (line 79): noraise; noalloc
+lambda (line 80): noraise; noalloc
+lambda (line 80): noraise; noalloc

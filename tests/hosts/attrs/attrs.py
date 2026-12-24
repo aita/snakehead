@@ -14,6 +14,8 @@
   the object and the value evaluated once each and in CPython's order;
 - host functions taking and returning `X | None` of value types (std::optional in the host's C++):
   an int, a float, a str and a bool, given, None and left to their defaults.
+- a host constructor that refuses its arguments (Tag): the exception is raised where the object is
+  made, by the call alone, inside an expression, of a subclass with and without an __init__.
 """
 from shapes import Labeled, Point, Tag, counter, greet, half, scaled
 
@@ -56,6 +58,57 @@ class Zoomer(Point):
         self.zoom *= 2.0
         self.level += self.steps
         self.title += "!"
+
+
+class PlainTag(Tag):
+    pass
+
+
+class MadeTag(Tag):
+    def __init__(self, id: int) -> None:
+        super().__init__(id)
+        print("not reached for", id)
+
+
+def refused(k: int) -> int:
+    try:
+        t = Tag(k)
+        print("made", t.id)
+    except ValueError as e:
+        print("refused:", e)
+        return 0
+    return t.id
+
+
+def refusals() -> None:
+    print(refused(3), refused(-1), refused(4))
+    try:
+        Tag(-2)
+        print("not reached")
+    except ValueError as e:
+        print("alone:", e)
+    try:
+        print("not reached", Tag(-3).id)
+    except ValueError as e:
+        print("inside:", e)
+    try:
+        print("not reached", PlainTag(-4).id)
+    except ValueError as e:
+        print("without an __init__:", e)
+    try:
+        print("not reached", MadeTag(-5).id)
+    except ValueError as e:
+        print("with an __init__:", e)
+    tags = [Tag(1)]
+    try:
+        tags.append(Tag(-6))
+    except ValueError as e:
+        print("argument:", e, len(tags))
+    try:
+        Tag(10**30)
+        print("CPython takes it")
+    except (ValueError, OverflowError):
+        print("CPython takes it")
 
 
 class Pair:
@@ -106,6 +159,7 @@ def setters() -> None:
 
 def main() -> None:
     setters()
+    refusals()
     p = Point()
     print(p.x, p.y, p.hits, p.cell)
     q = Point(1.0, 2.0)

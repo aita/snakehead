@@ -130,8 +130,19 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"0x10", "0b10", "0o17", "10", "0", "00",
-                                                            "0_0", " 0x_1 "};
+        auto&& snk_held_3 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "0x10",
+                "0b10",
+                "0o17",
+                "10",
+                "0",
+                "00",
+                "0_0",
+                " 0x_1 ",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<12>(snk_roots_, snk_held_3);
         for (snakehead::str s_item_3 : snk_held_3) {
             snakehead::shadow::root<13>(snk_roots_, s_item_3);
@@ -217,8 +228,19 @@ void main()
         }));
     SNK_PASS
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"8", "0b2", "0x", "1__0", "_1", "0x_",
-                                                            "0123", "0o7"};
+        auto&& snk_held_4 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "8",
+                "0b2",
+                "0x",
+                "1__0",
+                "_1",
+                "0x_",
+                "0123",
+                "0o7",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<22>(snk_roots_, snk_held_4);
         for (snakehead::str s_item_4 : snk_held_4) {
             snakehead::shadow::root<23>(snk_roots_, s_item_4);

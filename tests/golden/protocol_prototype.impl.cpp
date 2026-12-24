@@ -54,7 +54,7 @@ SNK_SMALL snakehead::Int Car::go(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"go", "protocol_prototype.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL snakehead::str Car::label()
 {
     static constexpr snakehead::Function fn_{"label", "protocol_prototype.py", 32};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "car";
 }
 

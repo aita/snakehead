@@ -106,8 +106,10 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
             SNK_CHECK(32);
             {
                 auto&& snk_held_2 = snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
-                                                                    "AΣ" + ch, "a" + ch + "b"};
+                                                                    "AΣ" + ch,
+                                                                    snakehead::format("a", ch, "b")};
                 snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<3>(snk_roots_, ch);
                 for (snakehead::str s : snk_held_2) {
                     snakehead::shadow::root<5>(snk_roots_, s);
                     snakehead::shadow::safe_point();
@@ -146,33 +148,155 @@ void main()
     static constexpr snakehead::Function fn_{"main", "unicode.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> words{"straße", "ﬃ ﬂ ﬅ", "ŉ ǰ ΐ ΰ", "İstanbul",
-                                          "ı i İ I", "ǅemal ǈ ǋ ǲ", "ǆ Ǆ ǉ Ǉ",
-                                          "ὈΔΥΣΣΕΎΣ", "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
-                                          "ΟΔΟΣ ΟΔΟΣ.", "Σ", "ΑΣ", "ΑΣΑ", "Α.Σ",
-                                          "ΑΣ'Β", "ΑΣ­", "ΑΣ́", "ΆΣ", "1Σ", "ΣΑ",
-                                          "ΣΣ", "ABΣ Σ ΣB", "Привет, мир",
-                                          "ЁЖИК в тумане", "ǄǅǆΣσς",
-                                          "Ⓐⓑ Ⅻⅻ", "ᏣᎳᎩ ꮳꮃꭹ", "Բարև Ձեզ",
-                                          "ﬓ ﬔ", "Ⴀ ⴀ Ა ა", "ʰʲ ˢ",
-                                          "ɐ ɑ ɒ Ɐ Ɑ Ɒ", "ȿ ɀ Ȿ Ɀ",
-                                          "日本語のテキスト", "汉字 漢字",
-                                          "한국어 텍스트", "ＡＢＣ ａｂｃ １２３",
-                                          "é ä ô", "ͅ", "Ω ω Ω K Å", "ꙁ Ꙁ ꚙ",
-                                          "𐐀𐐨 𐒰𐓘", "à la carte",
-                                          "they're bill's friends", "hello wORLD ĳssel",
-                                          "ǉubljana", ""};
-    snakehead::list<snakehead::str> digits{"٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②",
-                                           "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"};
-    snakehead::list<snakehead::Int> starts{128, 384, 412, 592, 613, 768, 880, 1024, 1328, 4256,
-                                           5024, 7680, 7936, 8304, 8448, 9312, 11264, 11360, 11520,
-                                           12288, 12540, 19968, 20005, 20141, 42560, 42784, 43888,
-                                           44032, 64256, 65280, 65382, 66560, 66736, 119808,
-                                           125184};
-    snakehead::list<snakehead::Int> stops{384, 411, 592, 612, 768, 880, 1024, 1328, 1424, 4352,
-                                          5120, 7936, 8192, 8352, 8592, 9472, 11360, 11392, 11568,
-                                          12539, 12544, 20004, 20140, 20224, 42656, 42944, 43968,
-                                          44288, 64336, 65381, 65520, 66640, 66816, 120832, 125280};
+    snakehead::list<snakehead::str> words = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "straße",
+            "ﬃ ﬂ ﬅ",
+            "ŉ ǰ ΐ ΰ",
+            "İstanbul",
+            "ı i İ I",
+            "ǅemal ǈ ǋ ǲ",
+            "ǆ Ǆ ǉ Ǉ",
+            "ὈΔΥΣΣΕΎΣ",
+            "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
+            "ΟΔΟΣ ΟΔΟΣ.",
+            "Σ",
+            "ΑΣ",
+            "ΑΣΑ",
+            "Α.Σ",
+            "ΑΣ'Β",
+            "ΑΣ­",
+            "ΑΣ́",
+            "ΆΣ",
+            "1Σ",
+            "ΣΑ",
+            "ΣΣ",
+            "ABΣ Σ ΣB",
+            "Привет, мир",
+            "ЁЖИК в тумане",
+            "ǄǅǆΣσς",
+            "Ⓐⓑ Ⅻⅻ",
+            "ᏣᎳᎩ ꮳꮃꭹ",
+            "Բարև Ձեզ",
+            "ﬓ ﬔ",
+            "Ⴀ ⴀ Ა ა",
+            "ʰʲ ˢ",
+            "ɐ ɑ ɒ Ɐ Ɑ Ɒ",
+            "ȿ ɀ Ȿ Ɀ",
+            "日本語のテキスト",
+            "汉字 漢字",
+            "한국어 텍스트",
+            "ＡＢＣ ａｂｃ １２３",
+            "é ä ô",
+            "ͅ",
+            "Ω ω Ω K Å",
+            "ꙁ Ꙁ ꚙ",
+            "𐐀𐐨 𐒰𐓘",
+            "à la carte",
+            "they're bill's friends",
+            "hello wORLD ĳssel",
+            "ǉubljana",
+            "",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::str> digits = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "٠١٢",
+            "०१२",
+            "²³",
+            "½¼",
+            "Ⅻ",
+            "①②",
+            "๑๒",
+            "𝟘𝟙",
+            "一二三",
+            "42",
+            "4²",
+            "x²",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::Int> starts = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            128,
+            384,
+            412,
+            592,
+            613,
+            768,
+            880,
+            1024,
+            1328,
+            4256,
+            5024,
+            7680,
+            7936,
+            8304,
+            8448,
+            9312,
+            11264,
+            11360,
+            11520,
+            12288,
+            12540,
+            19968,
+            20005,
+            20141,
+            42560,
+            42784,
+            43888,
+            44032,
+            64256,
+            65280,
+            65382,
+            66560,
+            66736,
+            119808,
+            125184,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::Int> stops = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            384,
+            411,
+            592,
+            612,
+            768,
+            880,
+            1024,
+            1328,
+            1424,
+            4352,
+            5120,
+            7936,
+            8192,
+            8352,
+            8592,
+            9472,
+            11360,
+            11392,
+            11568,
+            12539,
+            12544,
+            20004,
+            20140,
+            20224,
+            42656,
+            42944,
+            43968,
+            44288,
+            64336,
+            65381,
+            65520,
+            66640,
+            66816,
+            120832,
+            125280,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
@@ -255,9 +379,10 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(77);
             // L78: print(starts[k], block(starts[k], stops[k]))
-            snakehead::Int snk_u_5 = starts[k_big_1];
+            snakehead::Int snk_u_5 = starts.unchecked(k_big_1.value());
             snakehead::shadow::root<11>(snk_roots_, snk_u_5);
-            snakehead::Int block_1 = ::snk::unicode::block(starts[k_big_1], stops[k_big_1]);
+            snakehead::Int block_1 = ::snk::unicode::block(starts.unchecked(k_big_1.value()),
+                                                           stops.unchecked(k_big_1.value()));
             SNK_CHECK(78);
             snakehead::print(snk_u_5, block_1);
             snakehead::shadow::root<11>(snk_roots_, snk_u_5);
@@ -271,9 +396,10 @@ void main()
             for (; k < k_end_1; k++) {
                 snakehead::shadow::safe_point();
                 // L78: print(starts[k], block(starts[k], stops[k]))
-                snakehead::Int snk_u_6 = starts[k];
+                snakehead::Int snk_u_6 = starts.unchecked(k);
                 snakehead::shadow::root<12>(snk_roots_, snk_u_6);
-                snakehead::Int block_2 = ::snk::unicode::block(starts[k], stops[k]);
+                snakehead::Int block_2 = ::snk::unicode::block(starts.unchecked(k),
+                                                               stops.unchecked(k));
                 SNK_CHECK(78);
                 snakehead::print(snk_u_6, block_2);
                 snakehead::shadow::root<12>(snk_roots_, snk_u_6);

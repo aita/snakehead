@@ -50,31 +50,31 @@ nan: Final = float("nan")
 # -- power and logarithmic functions --------------------------------------------------------
 
 
-@cpp("snakehead::math::sqrt", pure=True)
+@cpp("snakehead::math::sqrt", pure=True, allocates=None)
 def sqrt(x: float, /) -> float:
     """Return the square root of x."""
     ...
 
 
-@cpp("snakehead::math::cbrt", pure=True)
+@cpp("snakehead::math::cbrt", pure=True, allocates=None)
 def cbrt(x: float, /) -> float:
     """Return the cube root of x."""
     ...
 
 
-@cpp("snakehead::math::exp", pure=True)
+@cpp("snakehead::math::exp", pure=True, allocates=None)
 def exp(x: float, /) -> float:
     """Return e raised to the power of x."""
     ...
 
 
-@cpp("snakehead::math::exp2", pure=True)
+@cpp("snakehead::math::exp2", pure=True, allocates=None)
 def exp2(x: float, /) -> float:
     """Return 2 raised to the power of x."""
     ...
 
 
-@cpp("snakehead::math::expm1", pure=True)
+@cpp("snakehead::math::expm1", pure=True, allocates=None)
 def expm1(x: float, /) -> float:
     """Return exp(x)-1.
 
@@ -83,7 +83,7 @@ def expm1(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::log", pure=True)
+@cpp("snakehead::math::log", pure=True, allocates=None)
 def _log(x: float, /) -> float: ...
 
 
@@ -95,11 +95,11 @@ def _ln(x: int | float) -> float:
     return _log(x)
 
 
-@cpp("snakehead::math::log2", pure=True)
+@cpp("snakehead::math::log2", pure=True, allocates=None)
 def _log2(x: float, /) -> float: ...
 
 
-@cpp("snakehead::math::log10", pure=True)
+@cpp("snakehead::math::log10", pure=True, allocates=None)
 def _log10(x: float, /) -> float: ...
 
 
@@ -168,7 +168,7 @@ def log10(x: int | float, /) -> float:
     return _log10(x)
 
 
-@cpp("snakehead::math::log1p", pure=True)
+@cpp("snakehead::math::log1p", pure=True, allocates=None)
 def log1p(x: float, /) -> float:
     """Return the natural logarithm of 1+x (base e).
 
@@ -177,7 +177,7 @@ def log1p(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::pow", pure=True)
+@cpp("snakehead::math::pow", pure=True, allocates=None)
 def pow(x: float, y: float, /) -> float:
     """Return x**y (x to the power of y)."""
     ...
@@ -186,25 +186,25 @@ def pow(x: float, y: float, /) -> float:
 # -- trigonometric and hyperbolic functions -------------------------------------------------
 
 
-@cpp("snakehead::math::sin", pure=True)
+@cpp("snakehead::math::sin", pure=True, allocates=None)
 def sin(x: float, /) -> float:
     """Return the sine of x (measured in radians)."""
     ...
 
 
-@cpp("snakehead::math::cos", pure=True)
+@cpp("snakehead::math::cos", pure=True, allocates=None)
 def cos(x: float, /) -> float:
     """Return the cosine of x (measured in radians)."""
     ...
 
 
-@cpp("snakehead::math::tan", pure=True)
+@cpp("snakehead::math::tan", pure=True, allocates=None)
 def tan(x: float, /) -> float:
     """Return the tangent of x (measured in radians)."""
     ...
 
 
-@cpp("snakehead::math::asin", pure=True)
+@cpp("snakehead::math::asin", pure=True, allocates=None)
 def asin(x: float, /) -> float:
     """Return the arc sine (measured in radians) of x.
 
@@ -213,7 +213,7 @@ def asin(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::acos", pure=True)
+@cpp("snakehead::math::acos", pure=True, allocates=None)
 def acos(x: float, /) -> float:
     """Return the arc cosine (measured in radians) of x.
 
@@ -222,7 +222,7 @@ def acos(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::atan", pure=True)
+@cpp("snakehead::math::atan", pure=True, allocates=None)
 def atan(x: float, /) -> float:
     """Return the arc tangent (measured in radians) of x.
 
@@ -231,7 +231,7 @@ def atan(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::atan2", raises=False, pure=True)
+@cpp("snakehead::math::atan2", raises=False, pure=True, allocates=None)
 def atan2(y: float, x: float, /) -> float:
     """Return the arc tangent (measured in radians) of y/x.
 
@@ -240,37 +240,37 @@ def atan2(y: float, x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::sinh", pure=True)
+@cpp("snakehead::math::sinh", pure=True, allocates=None)
 def sinh(x: float, /) -> float:
     """Return the hyperbolic sine of x."""
     ...
 
 
-@cpp("snakehead::math::cosh", pure=True)
+@cpp("snakehead::math::cosh", pure=True, allocates=None)
 def cosh(x: float, /) -> float:
     """Return the hyperbolic cosine of x."""
     ...
 
 
-@cpp("snakehead::math::tanh", pure=True)
+@cpp("snakehead::math::tanh", pure=True, allocates=None)
 def tanh(x: float, /) -> float:
     """Return the hyperbolic tangent of x."""
     ...
 
 
-@cpp("snakehead::math::asinh", pure=True)
+@cpp("snakehead::math::asinh", pure=True, allocates=None)
 def asinh(x: float, /) -> float:
     """Return the inverse hyperbolic sine of x."""
     ...
 
 
-@cpp("snakehead::math::acosh", pure=True)
+@cpp("snakehead::math::acosh", pure=True, allocates=None)
 def acosh(x: float, /) -> float:
     """Return the inverse hyperbolic cosine of x."""
     ...
 
 
-@cpp("snakehead::math::atanh", pure=True)
+@cpp("snakehead::math::atanh", pure=True, allocates=None)
 def atanh(x: float, /) -> float:
     """Return the inverse hyperbolic tangent of x."""
     ...
@@ -342,32 +342,32 @@ def dist(p: Iterable[float], q: Iterable[float], /) -> float:
     return _vector_norm(vec, biggest, found_nan)
 
 
-@cpp("snakehead::math::vector_norm", raises=False, pure=True)
+@cpp("snakehead::math::vector_norm", raises=False, pure=True, allocates=None)
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
 
 
 # -- special functions ---------------------------------------------------------------------
 
 
-@cpp("snakehead::math::erf", raises=False, pure=True)
+@cpp("snakehead::math::erf", raises=False, pure=True, allocates=None)
 def erf(x: float, /) -> float:
     """Error function at x."""
     ...
 
 
-@cpp("snakehead::math::erfc", raises=False, pure=True)
+@cpp("snakehead::math::erfc", raises=False, pure=True, allocates=None)
 def erfc(x: float, /) -> float:
     """Complementary error function at x."""
     ...
 
 
-@cpp("snakehead::math::gamma", pure=True)
+@cpp("snakehead::math::gamma", pure=True, allocates=None)
 def gamma(x: float, /) -> float:
     """Gamma function at x."""
     ...
 
 
-@cpp("snakehead::math::lgamma", pure=True)
+@cpp("snakehead::math::lgamma", pure=True, allocates=None)
 def lgamma(x: float, /) -> float:
     """Natural logarithm of absolute value of Gamma function at x."""
     ...
@@ -376,15 +376,15 @@ def lgamma(x: float, /) -> float:
 # -- floating point arithmetic and manipulation ---------------------------------------------
 
 
-@cpp("snakehead::math::floor", pure=True)
+@cpp("snakehead::math::floor", pure=True, allocates=None)
 def _floor(x: float, /) -> int: ...
 
 
-@cpp("snakehead::math::ceil", pure=True)
+@cpp("snakehead::math::ceil", pure=True, allocates=None)
 def _ceil(x: float, /) -> int: ...
 
 
-@cpp("snakehead::math::trunc", pure=True)
+@cpp("snakehead::math::trunc", pure=True, allocates=None)
 def _trunc(x: float, /) -> int: ...
 
 
@@ -434,13 +434,13 @@ def trunc(x: int | float, /) -> int:
     return _trunc(x)
 
 
-@cpp("snakehead::math::fabs", raises=False, pure=True)
+@cpp("snakehead::math::fabs", raises=False, pure=True, allocates=None)
 def fabs(x: float, /) -> float:
     """Return the absolute value of the float x."""
     ...
 
 
-@cpp("snakehead::math::copysign", raises=False, pure=True)
+@cpp("snakehead::math::copysign", raises=False, pure=True, allocates=None)
 def copysign(x: float, y: float, /) -> float:
     """Return a float with the magnitude (absolute value) of x but the sign of y.
 
@@ -450,7 +450,7 @@ def copysign(x: float, y: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::fmod", pure=True)
+@cpp("snakehead::math::fmod", pure=True, allocates=None)
 def fmod(x: float, y: float, /) -> float:
     """Return fmod(x, y), according to platform C.
 
@@ -459,7 +459,7 @@ def fmod(x: float, y: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::remainder", pure=True)
+@cpp("snakehead::math::remainder", pure=True, allocates=None)
 def remainder(x: float, y: float, /) -> float:
     """Difference between x and the closest integer multiple of y.
 
@@ -470,7 +470,7 @@ def remainder(x: float, y: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::fma", pure=True)
+@cpp("snakehead::math::fma", pure=True, allocates=None)
 def fma(x: float, y: float, z: float, /) -> float:
     """Fused multiply-add operation.
 
@@ -479,7 +479,7 @@ def fma(x: float, y: float, z: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::ldexp", pure=True)
+@cpp("snakehead::math::ldexp", pure=True, allocates=None)
 def ldexp(x: float, i: int, /) -> float:
     """Return x * (2**i).
 
@@ -488,11 +488,11 @@ def ldexp(x: float, i: int, /) -> float:
     ...
 
 
-@cpp("snakehead::math::frexp_mantissa", raises=False, pure=True)
+@cpp("snakehead::math::frexp_mantissa", raises=False, pure=True, allocates=None)
 def _frexp_mantissa(x: float, /) -> float: ...
 
 
-@cpp("snakehead::math::frexp_exponent", raises=False, pure=True)
+@cpp("snakehead::math::frexp_exponent", raises=False, pure=True, allocates=None)
 def _frexp_exponent(x: float, /) -> int: ...
 
 
@@ -505,11 +505,11 @@ def frexp(x: float, /) -> tuple[float, int]:
     return (_frexp_mantissa(x), _frexp_exponent(x))
 
 
-@cpp("snakehead::math::modf_fraction", raises=False, pure=True)
+@cpp("snakehead::math::modf_fraction", raises=False, pure=True, allocates=None)
 def _modf_fraction(x: float, /) -> float: ...
 
 
-@cpp("snakehead::math::modf_integer", raises=False, pure=True)
+@cpp("snakehead::math::modf_integer", raises=False, pure=True, allocates=None)
 def _modf_integer(x: float, /) -> float: ...
 
 
@@ -521,11 +521,11 @@ def modf(x: float, /) -> tuple[float, float]:
     return (_modf_fraction(x), _modf_integer(x))
 
 
-@cpp("snakehead::math::nextafter", raises=False, pure=True)
+@cpp("snakehead::math::nextafter", raises=False, pure=True, allocates=None)
 def _nextafter(x: float, y: float, /) -> float: ...
 
 
-@cpp("snakehead::math::nextafter_steps", pure=True)
+@cpp("snakehead::math::nextafter_steps", pure=True, allocates=None)
 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
 
 
@@ -542,25 +542,25 @@ def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
     return _nextafter_steps(x, y, steps)
 
 
-@cpp("snakehead::math::ulp", raises=False, pure=True)
+@cpp("snakehead::math::ulp", raises=False, pure=True, allocates=None)
 def ulp(x: float, /) -> float:
     """Return the value of the least significant bit of the float x."""
     ...
 
 
-@cpp("snakehead::math::isnan", raises=False, pure=True)
+@cpp("snakehead::math::isnan", raises=False, pure=True, allocates=None)
 def isnan(x: float, /) -> bool:
     """Return True if x is a NaN (not a number), and False otherwise."""
     ...
 
 
-@cpp("snakehead::math::isinf", raises=False, pure=True)
+@cpp("snakehead::math::isinf", raises=False, pure=True, allocates=None)
 def isinf(x: float, /) -> bool:
     """Return True if x is a positive or negative infinity, and False otherwise."""
     ...
 
 
-@cpp("snakehead::math::isfinite", raises=False, pure=True)
+@cpp("snakehead::math::isfinite", raises=False, pure=True, allocates=None)
 def isfinite(x: float, /) -> bool:
     """Return True if x is neither an infinity nor a NaN, and False otherwise."""
     ...
@@ -678,7 +678,7 @@ def factorial(n: int, /) -> int:
     return r
 
 
-@cpp("snakehead::math::gcd2", raises=False, pure=True)
+@cpp("snakehead::math::gcd2", raises=False, pure=True, allocates=None)
 def _gcd2(a: int, b: int, /) -> int: ...
 
 

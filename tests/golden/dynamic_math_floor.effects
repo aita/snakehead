@@ -1,0 +1,25 @@
+[../../stdlib/math.py]
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_trunc: may raise ValueError, OverflowError; may allocate: line 388 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+trunc: may raise ValueError, OverflowError; may allocate: line 434 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+$init: may raise ValueError; noalloc
+[dynamic_math_floor.py]
+Half.__init__: noraise; noalloc
+Half.__float__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+Index.__index__: noraise; noalloc
+Own.__floor__: noraise; noalloc
+Own.__ceil__: noraise; noalloc
+Own.__trunc__: noraise; noalloc
+show: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+$called_floor_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+$called_ceil_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+$called_trunc_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 calls main, which runs a dynamic operation, which may do anything (line 43)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 43)
+lambda (line 43): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+lambda (line 43): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+lambda (line 43): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything

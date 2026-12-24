@@ -3,8 +3,13 @@
 // the host's poll callback and the stand-alone program's SIGINT handler.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <atomic>
+#include <cerrno>
 #include <csignal>
 #include <cstdint>
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -19,6 +24,13 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+// trace.hpp's two this file calls (its header, through str.hpp, does not stand <windows.h>'s min)
+namespace snakehead::host_trace {
+void safepoint_seen();
+void interrupted();
+}
+#endif
 #endif
 
 #if defined(__EMSCRIPTEN__)
@@ -67,6 +79,7 @@ void raise_keyboard_interrupt([[maybe_unused]] void* at)
 }  // namespace
 
 void set_takes_interrupts(bool takes) noexcept { interrupt_taker = takes; }
+bool takes_interrupts() noexcept { return interrupt_taker; }
 
 void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
 {
@@ -81,6 +94,25 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
         detail::interrupt_state.fetch_and(~detail::interrupt_poll_set, std::memory_order_release);
 }
 
+void set_stand_alone()
+{
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+    std::signal(SIGPIPE, SIG_IGN);
+    // Started with its output closed (prog >&-): what it prints goes nowhere, as in CPython, whose
+    // sys.stdout is None then; and never into the file that would get the descriptor
+    for (const int fd : {1, 2}) {
+        if (fcntl(fd, F_GETFD) >= 0 || errno != EBADF)
+            continue;
+        const int nowhere = open("/dev/null", O_WRONLY);
+        if (nowhere >= 0 && nowhere != fd) {
+            static_cast<void>(dup2(nowhere, fd));
+            close(nowhere);
+        }
+    }
+#endif
+    detail::output_errors_raise.store(true, std::memory_order_relaxed);
+}
+
 bool detail::safepoint_slow()
 {
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -90,19 +122,49 @@ bool detail::safepoint_slow()
 #else
     void* const at = __builtin_return_address(0);
 #endif
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::safepoint_seen();
+#endif
     const std::uint32_t state = interrupt_state.load(std::memory_order_acquire);
     // the request is taken by one safe point of a thread that takes them: the first to clear the
     // bit raises
     if ((state & interrupt_requested) != 0 && interrupt_taker
         && (interrupt_state.fetch_and(~interrupt_requested, std::memory_order_acq_rel) & interrupt_requested) != 0) {
+#if defined(SNAKEHEAD_HOST_TRACE)
+        host_trace::interrupted();
+#endif
         raise_keyboard_interrupt(at);
         return false;
     }
+#if !defined(SNAKEHEAD_OUTPUT_CANNOT_FAIL)
+    if ((state & interrupt_output) != 0 && interrupt_taker) {
+        if (const int code = take_output_error(1); code != 0) {
+            BaseException* e = system_error(code);
+#if defined(__EMSCRIPTEN__)
+            e->raised_at = e;
+#else
+            e->raised_at = at;
+#endif
+            raise(e);
+            return false;
+        }
+    }
+#endif
     if ((state & interrupt_poll_set) != 0 && interrupt_poll_thread.load(std::memory_order_relaxed) == &interrupt_poll_count
         && ++interrupt_poll_count >= interrupt_poll_every.load(std::memory_order_relaxed)) {
         interrupt_poll_count = 0;
         const interrupt_poll poll = interrupt_poll_fn.load(std::memory_order_acquire);
-        if (poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed))) {
+#if defined(SNAKEHEAD_THREADS)
+        in_poll = true;   // (begin_sharing)
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+        in_poll = false;
+#else
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+#endif
+        if (asked) {
+#if defined(SNAKEHEAD_HOST_TRACE)
+            host_trace::interrupted();
+#endif
             raise_keyboard_interrupt(at);
             return false;
         }
@@ -127,7 +189,7 @@ void catch_sigint() { SetConsoleCtrlHandler(on_console_ctrl, TRUE); }
 #else
 namespace {
 // A request; a second SIGINT while the first still waits for a safe point (the program is
-// blocked: input(), a sleep, a C function, a wait, a deadlock) ends the process by SIGINT's
+// blocked: input(), a C function, a wait, a deadlock) ends the process by SIGINT's
 // default action. Only async-signal-safe calls.
 void on_sigint(int)
 {

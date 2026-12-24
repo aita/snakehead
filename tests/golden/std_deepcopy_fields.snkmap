@@ -137,7 +137,7 @@ l 1328 1338
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 setattr(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:
@@ -186,31 +186,31 @@ g 40
 86 34 self.u: int | str = "u"
 89 35 self.b = b"ab"
 91 36 self.f: Callable[[], int] = hello
-92 37 self.any: Any = {"k": [1]}
-95 38 self.ps = [P(1), P(2)]
-98 39 self.pairs = [(1, "x"), (2, "y")]
-101 40 self.big = 10**30
-106 41 self.fl = [1.5]
-107 42 self.bs = [True]
-108 43 self.d: dict[str, Any] = {"p": 1}
-f 61 112 25 __init__
-144 15 def hello() -> int:
-149 16 return 5
-f 145 150 15 hello
-153 46 def main() -> None:
-163 47 r = Tree("r")
-167 48 k = Tree("k", r)
-171 49 r.kids.append(k)
-172 50 k.o = 4
-176 51 s = copy.deepcopy(r)
-185 52 k.name = "changed"
-186 53 r.ps[0].x = 9
-187 54 r.tp[0].x = 8
-190 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-224 56 s2 = copy.copy(r)
-244 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 154 250 46 main
-253 3 import copy
-259 60 main()
-f 254 262 1 <module>
-265 3 import copy
+94 37 self.any: Any = {"k": [1]}
+97 38 self.ps = [P(1), P(2)]
+100 39 self.pairs = [(1, "x"), (2, "y")]
+103 40 self.big = 10**30
+105 41 self.fl = [1.5]
+106 42 self.bs = [True]
+107 43 self.d: dict[str, Any] = {"p": 1}
+f 61 111 25 __init__
+143 15 def hello() -> int:
+148 16 return 5
+f 144 149 15 hello
+152 46 def main() -> None:
+162 47 r = Tree("r")
+166 48 k = Tree("k", r)
+170 49 r.kids.append(k)
+171 50 k.o = 4
+175 51 s = copy.deepcopy(r)
+186 52 k.name = "changed"
+187 53 r.ps[0].x = 9
+188 54 r.tp[0].x = 8
+191 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+234 56 s2 = copy.copy(r)
+245 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 153 251 46 main
+254 3 import copy
+260 60 main()
+f 255 263 1 <module>
+266 3 import copy

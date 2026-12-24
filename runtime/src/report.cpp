@@ -2,9 +2,15 @@
 // Snakehead runtime, report: the location of a fault (debug information, the source map), and the
 // report of the fault being unwound or of an uncaught exception. (core.cpp's code, moved here.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
+#include "snakehead/threads.hpp"
+#include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -42,6 +48,7 @@
 #endif
 
 #include "fault_state.hpp"
+#include "pauses.hpp"
 
 #if defined(_WIN32)
 #pragma comment(lib, "dbghelp.lib")
@@ -271,6 +278,8 @@ static bool snakehead_wasm_answer(int length, std::string& out)
 }
 #endif
 
+#include "message.hpp"
+
 namespace snakehead {
 
 #if defined(__EMSCRIPTEN__)
@@ -355,6 +364,10 @@ bool dbghelp_ready()
 }  // namespace
 #endif
 
+// (With SNAKEHEAD_MCU there is no symboliser and no file beside the program, so the source map's
+// code is left out, 15 KB: a traceback has the entries whose place the compiler wrote, and a
+// return address stays the "at address" line.)
+
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it. With [accept], the innermost inline frame outside the runtime's headers that
 // it accepts (none: false).
@@ -415,11 +428,11 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(address) -
                                                         reinterpret_cast<std::uintptr_t>(info.dli_fbase) - 1);
     char command[2048];
-    std::snprintf(command, sizeof command,
-                  "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
-                  "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='%s' 0x%llx; done; "
-                  "exec addr2line -i -e '%s' 0x%llx",
-                  info.dli_fname, offset, info.dli_fname, offset);
+    const detail::Hex at{offset};
+    detail::message(command,
+                    "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
+                    "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='", info.dli_fname, "' 0x", at, "; done; "
+                    "exec addr2line -i -e '", info.dli_fname, "' 0x", at);
     std::FILE* pipe = popen(command, "r");
     if (pipe == nullptr)
         return false;
@@ -450,6 +463,7 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     return false;
 }
 
+#if !defined(SNAKEHEAD_MCU)
 namespace {
 
 // -- the source map (tools/sourcemap.py writes it; the compiler will) -----------------
@@ -612,6 +626,7 @@ bool program_line(const std::string& file, unsigned long line)
     const MapRecord* best = nearest_record(base_name(file), line, nullptr);
     return best != nullptr && !best->generated;
 }
+#endif
 
 // The address unset_fault_in_caller reports at: its frames' lines are read past the methods
 // CPython generates too (program_line), as the walk that found it read them. (Each thread's own:
@@ -622,23 +637,28 @@ thread_local void* past_generated_at = nullptr;
 // the C++ one) where debug information and the source map have them.
 std::string location_lines(void* address)
 {
+#if defined(SNAKEHEAD_MCU)
+    char out[64];
+    detail::message(out, "  at address 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(address)}, " (no debug information)\n");
+    return out;
+#else
     char out[1024];
     std::string file;
     unsigned long line = 0;
     if (!(address != nullptr && address == past_generated_at && cpp_line(address, file, line, program_line)) &&
         !cpp_line(address, file, line)) {
-        std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+        detail::message(out, "  at address 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(address)}, " (no debug information)\n");
         return out;
     }
     const char* name = base_name(file);
     const MapFile* in = nullptr;
     if (const MapRecord* best = nearest_record(name, line, &in)) {
-        std::snprintf(out, sizeof out, "  File \"%s\", line %lu\n    %s\n  (generated C++: %s, line %lu)\n",
-                      in->py_name.c_str(), best->py_line, best->text.c_str(), name, line);
+        detail::message(out, "  File \"", in->py_name, "\", line ", best->py_line, "\n    ", best->text, "\n  (generated C++: ", name, ", line ", line, ")\n");
         return out;
     }
-    std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
+    detail::message(out, "  File \"", file, "\", line ", line, " (no source map)\n");
     return out;
+#endif
 }
 
 // -- a class's own __str__ (E3, SPEC.md 4.2) ----------------------------------------
@@ -785,6 +805,7 @@ bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
 
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
 {
+    link_argument_texts();
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_strs().push_back({cls, call});
     own_text_hook = own_text;
@@ -793,6 +814,7 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
 
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call)
 {
+    link_argument_texts();
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_reprs().push_back({cls, call});
     own_text_hook = own_text;
@@ -801,6 +823,7 @@ bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call)
 
 bool register_object_str(const Descriptor* cls, ObjectTextFn call)
 {
+    link_argument_texts();
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     object_texts().push_back({cls, call, true});
     object_text_hook = object_text;
@@ -809,6 +832,7 @@ bool register_object_str(const Descriptor* cls, ObjectTextFn call)
 
 bool register_object_repr(const Descriptor* cls, ObjectTextFn call)
 {
+    link_argument_texts();
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     object_texts().push_back({cls, call, false});
     object_text_hook = object_text;
@@ -832,7 +856,26 @@ str exception_own_repr(BaseException* e)
 // exception and the fault being reported kept aside (so is that of an exception in its args); CPython's "<exception str() failed>" when it
 // raises (or is stopped). BaseException's __str__ otherwise, and in a finalizer, which may not
 // run script code.
+#if defined(SNAKEHEAD_MCU)
+// (as the hook, texts.hpp: errors.cpp) what a program whose exceptions hold a str or nothing leaves out
+std::string whole_exception_text(const BaseException* e, Fatal* stopped);
 std::string exception_text(const BaseException* e, Fatal* stopped)
+{
+    if (stopped != nullptr)
+        *stopped = Fatal::none;
+    if (whole_text_hook != nullptr)
+        return whole_text_hook(e, stopped);
+    // (a KeyError whose key had no text: str(e) would raise)
+    constexpr std::string_view failed = "<exception str() failed>";
+    if (const auto* kept = static_cast<const StrObject*>(e->fault_text_);
+        kept != nullptr && std::string_view(kept->data(), static_cast<std::size_t>(kept->size)) == failed)
+        return std::string(failed);
+    return std::string(exception_str(e).view());
+}
+std::string whole_exception_text(const BaseException* e, Fatal* stopped)
+#else
+std::string exception_text(const BaseException* e, Fatal* stopped)
+#endif
 {
     if (stopped != nullptr)
         *stopped = Fatal::none;
@@ -971,6 +1014,10 @@ std::size_t walk_stack(void** pcs, std::size_t cap, const void* stop)
 #endif
 }
 
+#if defined(SNAKEHEAD_MCU)
+// (no walk of the stack on a microcontroller, so no buffer for one: 16 KB of the C heap)
+void native_leg(BaseException*, const void*) {}
+#else
 namespace {
 
 // The walk's buffer, kept for the thread (nothing with a destructor is live in native_leg's
@@ -1014,12 +1061,14 @@ void native_leg(BaseException* e, const void* stop)
     Traceback* tb = detail::construct_typed<Traceback>(heap, p);
     tb->native = static_cast<std::uint32_t>(n);
     std::memcpy(tb->pcs(), walk_buffer.data(), n * sizeof(void*));
-    tb->next = stored(tb, e->traceback);
-    e->traceback = stored(e, tb);
+    tb->next = stored(tb, load(e->traceback));
+    store(e->traceback, stored(e, tb));
 }
+#endif
 
 namespace {
 
+#if !defined(SNAKEHEAD_MCU)
 // One C++ frame of a return address: the generated file and line (an inline frame each).
 struct CppFrame {
     std::string file;
@@ -1089,7 +1138,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
         std::string list;
         for (const auto& a : addresses) {
             char hex[24];
-            std::snprintf(hex, sizeof hex, " 0x%llx", a.second);
+            detail::message(hex, " 0x", detail::Hex{a.second});
             list += hex;
         }
         const std::string command =
@@ -1139,7 +1188,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
     std::string list;
     for (void* pc : pcs) {
         char hex[24];
-        std::snprintf(hex, sizeof hex, " 0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(pc)));
+        detail::message(hex, " 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(pc)});
         list += hex;
     }
     std::string rows;
@@ -1324,6 +1373,83 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vec
     }
     return out;
 }
+#endif
+
+#if defined(SNAKEHEAD_MCU)
+// The whole of it on a microcontroller: every entry is a constant the compiler wrote, and the source
+// text comes from an engine that carries it (add_source_line, add_source_lookup), whose code is
+// linked with it.
+const std::string* (*source_text_hook)(const char* file, long line) = nullptr;
+
+// f(entry) of each entry the report shows, outermost first
+template <class F>
+void each_entry(const Traceback* tb, F f)
+{
+    const Traceback* top = nullptr;   // the main guard's <module> frame (run_main): the module top's own, if any, stands for it
+    bool first = true;
+    for (; tb != nullptr; tb = tb->next) {
+        if (tb->function == nullptr)
+            continue;
+        if (std::exchange(first, false) && std::strcmp(tb->function->name, "<module>") == 0) {
+            top = tb;
+            continue;
+        }
+        if (top != nullptr
+            && (std::strcmp(tb->function->name, "<module>") != 0 || std::strcmp(tb->function->file, top->function->file) != 0))
+            f(top);
+        top = nullptr;
+        f(tb);
+    }
+    if (top != nullptr)
+        f(top);
+}
+
+void append_number(std::string& out, std::int64_t n)
+{
+    char digits[24];
+    out.append(digits, detail::message(digits, n));
+}
+
+// As format_frames below: each frame and its source line, one repeated more than three times counted
+std::string frames_text(const Traceback* tb)
+{
+    std::string out;
+    const Traceback* last = nullptr;
+    long count = 0;
+    const auto repeated = [&] {
+        if (count > 3) {
+            out += "  [Previous line repeated ";
+            append_number(out, count - 3);
+            out += count > 4 ? " more times]\n" : " more time]\n";
+        }
+    };
+    each_entry(tb, [&](const Traceback* t) {
+        const Function* f = t->function;
+        if (last == nullptr || last->line != t->line || std::strcmp(last->function->file, f->file) != 0
+            || std::strcmp(last->function->name, f->name) != 0) {
+            repeated();
+            last = t;
+            count = 0;
+        }
+        if (++count > 3)
+            return;
+        out += "  File \"";
+        out += f->file;
+        out += "\", line ";
+        append_number(out, t->line);
+        out += ", in ";
+        out += f->name;
+        out += '\n';
+        if (const std::string* text = detail::finalizing_globals || source_text_hook == nullptr ? nullptr : source_text_hook(f->file, t->line)) {
+            out += "    ";
+            out += *text;
+            out += '\n';
+        }
+    });
+    repeated();
+    return out;
+}
+#endif
 
 // The source text of a Python line, from the source map (null where it has none: a build shipped
 // without its map prints the frames without their lines, as CPython does for a missing file).
@@ -1345,8 +1471,6 @@ std::vector<SourceLookup>& source_lookups()
 
 const std::string* source_text(const std::string& file, long line)
 {
-    static std::map<std::pair<std::string, long>, std::string> lines;
-    static bool built = false;
     std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
     if (const auto& added = added_source_lines(); !added.empty()) {
         if (const auto it = added.find({file, line}); it != added.end())
@@ -1360,6 +1484,11 @@ const std::string* source_text(const std::string& file, long line)
             return &found;
         }
     }
+#if defined(SNAKEHEAD_MCU)
+    return nullptr;
+#else
+    static std::map<std::pair<std::string, long>, std::string> lines;
+    static bool built = false;
     if (!built) {
         built = true;
         for (const MapFile& m : source_map())
@@ -1369,8 +1498,10 @@ const std::string* source_text(const std::string& file, long line)
     }
     const auto it = lines.find({file, line});
     return it == lines.end() ? nullptr : &it->second;
+#endif
 }
 
+#if !defined(SNAKEHEAD_MCU)
 // One entry before it is resolved: a constant one (function), or a native run (the return
 // addresses one jump left, innermost first; bounded: it ends at the frame holding the record).
 struct RawEntry {
@@ -1407,16 +1538,16 @@ constexpr bool inline_chain_after_holder = false;
 std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::vector<std::size_t>* owners = nullptr,
                                     std::vector<bool>* failed = nullptr)
 {
+    std::vector<TracebackFrame> inner_first;
+    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
+    if (failed != nullptr)
+        failed->assign(entries.size(), false);
     std::vector<void*> pcs;
     for (const RawEntry& e : entries)
         if (e.function == nullptr)
             pcs.insert(pcs.end(), e.pcs, e.pcs + e.count);
     std::vector<bool> pc_failed;
     const auto symbols = locate(pcs, pc_failed);
-    if (failed != nullptr)
-        failed->assign(entries.size(), false);
-    std::vector<TracebackFrame> inner_first;
-    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
     bool open = false;          // the last frame came from a guard's lambda: its function's own follows
     bool leg_start = false;     // the next frame of the program starts a jump's run
     std::size_t k = pcs.size();
@@ -1554,6 +1685,7 @@ std::string format_frames(const std::vector<TracebackFrame>& frames)
     repeated();
     return out;
 }
+#endif
 
 // TracebackException.format_exception_only: the class's name (qualified by its module outside
 // __main__, as the descriptor holds it) and str(e) (the class's own __str__: exception_text),
@@ -1579,10 +1711,20 @@ std::string exception_only(const BaseException* e)
 
 }  // namespace
 
+#if defined(SNAKEHEAD_MCU)
+std::vector<TracebackFrame> traceback_frames(const Traceback* tb)
+{
+    std::vector<TracebackFrame> frames;
+    each_entry(tb, [&](const Traceback* t) { frames.push_back({t->function->name, t->function->file, t->line, t->function->line}); });
+    return frames;
+}
+#else
 std::vector<TracebackFrame> traceback_frames(const Traceback* tb)
 {
     return resolve(raw_entries(tb));
 }
+static std::string frames_text(const Traceback* tb) { return format_frames(traceback_frames(tb)); }
+#endif
 
 // -- __traceback__ as scripts read it (E3, SPEC.md 4.2) ------------------------------
 //
@@ -1597,6 +1739,9 @@ std::vector<TracebackFrame> traceback_frames(const Traceback* tb)
 namespace {
 
 // The constant of a frame a native entry resolved to: one per function, kept for the process.
+#if defined(SNAKEHEAD_MCU)
+void materialize(Traceback*) {}   // (no native entry)
+#else
 const Function* frame_function(const TracebackFrame& frame)
 {
     struct Held {
@@ -1649,6 +1794,7 @@ void materialize(Traceback* head)
         }
     }
 }
+#endif
 
 // The entry a script sees at tb: the first one from it that names a frame (the chain was resolved
 // where the script got it: exception_traceback_read, an __exit__'s argument).
@@ -1696,7 +1842,11 @@ str traceback_filename(Traceback* tb)
 str traceback_source(Traceback* tb)
 {
     tb = seen_entry(tb);
+#if defined(SNAKEHEAD_MCU)
+    const std::string* text = tb != nullptr && source_text_hook != nullptr ? source_text_hook(tb->function->file, tb->line) : nullptr;
+#else
     const std::string* text = tb != nullptr ? source_text(tb->function->file, tb->line) : nullptr;
+#endif
     return str(std::string_view(text != nullptr ? *text : std::string()));
 }
 
@@ -1711,14 +1861,22 @@ str exception_type_name(const BaseException* e)
 std::string format_exception_text(const BaseException* top)
 {
     std::vector<std::pair<const char*, const BaseException*>> chain;
-    std::unordered_set<const BaseException*> seen;
-    for (const BaseException* e = top; e != nullptr && seen.insert(e).second;) {
+#if defined(SNAKEHEAD_MCU)
+    const auto seen = [&chain](const BaseException* x) {   // (in the list already: no set's code for a chain of a few)
+        return std::any_of(chain.begin(), chain.end(), [x](const auto& link) { return link.second == x; });
+    };
+    for (const BaseException* e = top; e != nullptr && !seen(e);) {
+#else
+    std::unordered_set<const BaseException*> met;
+    const auto seen = [&met](const BaseException* x) { return met.count(x) != 0; };
+    for (const BaseException* e = top; e != nullptr && met.insert(e).second;) {
+#endif
         const BaseException* next = nullptr;
         const char* sentence = nullptr;
-        if (e->cause != nullptr && seen.count(e->cause) == 0) {
+        if (e->cause != nullptr && e->cause != e && !seen(e->cause)) {
             next = e->cause;
             sentence = "\nThe above exception was the direct cause of the following exception:\n\n";
-        } else if (e->context != nullptr && !e->suppress_context && seen.count(e->context) == 0) {
+        } else if (e->context != nullptr && !e->suppress_context && e->context != e && !seen(e->context)) {
             next = e->context;
             sentence = "\nDuring handling of the above exception, another exception occurred:\n\n";
         }
@@ -1730,7 +1888,7 @@ std::string format_exception_text(const BaseException* top)
         if (it->first != nullptr)
             out += it->first;
         const BaseException* e = it->second;
-        std::string where = format_frames(traceback_frames(e->traceback));
+        std::string where = frames_text(e->traceback);
 #if defined(__EMSCRIPTEN__)
         // where the frames could not be read (no symboliser): an operation's error that jumped
         // names its innermost frame by the generated function and wasm offset, which snakehead run
@@ -1762,6 +1920,9 @@ void each_traceback_frame(const BaseException* e, void (*f)(void* data, const ch
 // (fault_state.hpp) The frames of a fatal error's report: the native stack from the caller of
 // report_fatal outward, as far as the debug information names the program's frames; empty when
 // none is named.
+#if defined(SNAKEHEAD_MCU)
+std::string fatal_frames() { return {}; }   // (no walk of the stack)
+#else
 std::string fatal_frames()
 {
     const std::size_t n = walk_all(nullptr);
@@ -1770,6 +1931,7 @@ std::string fatal_frames()
     const std::vector<TracebackFrame> frames = resolve(entries);
     return frames.empty() ? std::string() : "Traceback (most recent call last):\n" + format_frames(frames);
 }
+#endif
 
 #if defined(__EMSCRIPTEN__)
 // the context fault's wasm location (wasm_file and wasm_offset hold the last fault's)
@@ -1831,7 +1993,7 @@ std::string fault_report_text()
 
 void fault_report(char* out, std::size_t size)
 {
-    std::snprintf(out, size, "%s", fault_report_text().c_str());
+    detail::message_into(out, size, fault_report_text());
 }
 
 namespace {
@@ -1841,8 +2003,7 @@ namespace {
 void write_unraisable(const char* heading, const BaseException* e)
 {
     std::string text = heading;
-    const std::vector<TracebackFrame> frames = traceback_frames(e->traceback);
-    std::string where = format_frames(frames);
+    std::string where = frames_text(e->traceback);
 #if defined(__EMSCRIPTEN__)
     if (e->fault_text_ != nullptr && e->raised_in[0] != '\0' && !wasm_frames_read(where))
         where += std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
@@ -1906,6 +2067,20 @@ void close_fault_ignored(const char* generator)
 
 }  // namespace detail
 
+#if defined(SNAKEHEAD_THREADS)
+// What left a thread's run (the host entry's outcome), as threading.excepthook writes it; nothing
+// for SystemExit.
+void detail::report_thread(const std::string& name)
+{
+    if (ctx().fault.kind == FaultKind::Uncaught && ctx().fault_object != nullptr && is<SystemExit>(ctx().fault_object))
+        return;
+    std::fflush(stdout);
+    const std::string text = "Exception in thread " + name + ":\n" + fault_report_text();
+    std::fwrite(text.data(), 1, text.size(), stderr);
+    std::fflush(stderr);
+}
+#endif
+
 void init_argv(int argc, char** argv);
 
 int run_host(void (*body)(), int argc, char** argv)
@@ -1927,7 +2102,7 @@ int main_status(bool faulted)
         return system_exit_status(uncaught);
     if (faulted || raised()) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        std::fflush(stdout);
+        flush_stream(stdout);
         const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
         // the bytes as they are: str(e) may hold a NUL
         std::fwrite(text.data(), 1, text.size(), stderr);
@@ -1947,30 +2122,57 @@ int run_main(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
     init_argv(argc, argv);
+#if defined(SNAKEHEAD_THREADS)
+    threading::open_main();
+#endif
+    set_stand_alone();
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::in_host() = false;   // the stand-alone program: script code from its start
+#endif
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    std::fflush(stdout);
+    flush_stream(stdout);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
         Traceback* tb = make<Traceback>();
-        tb->next = stored(tb, e->traceback);
+        tb->next = stored(tb, load(e->traceback));
         tb->function = top;
         tb->line = line;
-        e->traceback = stored(e, tb);
+        store(e->traceback, stored(e, tb));
     }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
     const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
     const bool interrupted = uncaught != nullptr && is<KeyboardInterrupt>(uncaught);
     int status = main_status(faulted);
+#if defined(SNAKEHEAD_THREADS)
+    // the program ends when its last thread does (CPython's threading._shutdown)
+    const bool all_ended = threading::wait_all();
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    threading::report_pauses();
+#endif
+    if (!all_ended) {
+        // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
+        // yet (nothing of theirs, or that they may use, is closed or freed)
+        std::fflush(stdout);
+        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
+        std::fflush(stderr);
+        threading::cut_short();
+        if (interrupted)
+            status = detail::interrupted_exit();
+        std::_Exit(status);
+    }
+#elif defined(SNAKEHEAD_PAUSE_REPORT)
+    detail::report_pauses();
+#endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
     ctx().raised = nullptr;
     ctx().fault_object = nullptr;
     close_suspended_generators();
-    std::fflush(stdout);
+    status = finish_output(status);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
         return 1;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
@@ -1986,6 +2188,9 @@ void add_source_line(std::string_view file, long line, std::string_view text)
 {
     std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
     added_source_lines()[{std::string(file), line}] = std::string(text);
+#if defined(SNAKEHEAD_MCU)
+    source_text_hook = [](const char* f, long l) { return source_text(f, l); };
+#endif
 }
 
 void add_source_lookup(SourceLookup find)
@@ -1995,6 +2200,9 @@ void add_source_lookup(SourceLookup find)
         if (f == find)
             return;
     source_lookups().push_back(find);
+#if defined(SNAKEHEAD_MCU)
+    source_text_hook = [](const char* f, long l) { return source_text(f, l); };
+#endif
 }
 
 }  // namespace snakehead

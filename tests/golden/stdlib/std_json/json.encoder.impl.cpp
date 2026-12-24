@@ -982,25 +982,48 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                                 array(o, level);
                                 SNK_CHECK(313);
                             } else {
-                                if (snakehead::any_is_dict(o)) {
-                                    snakehead::shadow::root<1>(snk_roots_, o);
+                                // L314: elif isinstance(o, dict):
+                                //           self.object(o, level)
+                                //       else:
+                                //           markerid = self.mark(o)
+                                //           if self.encoder._default is not None:
+                                //               newobj = self.encoder._default(o)
+                                //           else:
+                                //               newobj = self.encoder.default(o)
+                                //           try:
+                                //               self.value(newobj, level)
+                                //           except BaseException as exc:
+                                //               exc.add_note(f'when serializing {type(o).__name__} object')
+                                //               raise
+                                //           self.unmark(markerid)
+                                bool or_2 = snakehead::any_is_dict(o);
+                                snakehead::shadow::root<1>(snk_roots_, o);
+                                snakehead::shadow::safe_point();
+                                if (!or_2) {
+                                    bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                                              "isinstance_builtin",
+                                                                                              {o, snakehead::box(snakehead::str("dict"))}));
+                                    SNK_CHECK(314);
+                                    snakehead::shadow::safe_point();
+                                    or_2 = tmp_5;
+                                }
+                                if (or_2) {
                                     object(o, level);
                                     SNK_CHECK(315);
                                 } else {
-                                    snakehead::shadow::root<1>(snk_roots_, o);
                                     snakehead::shadow::root<3>(snk_roots_, markerid = mark(o));
                                     SNK_CHECK(317);
                                     // L318: if self.encoder._default is not None:
                                     //           newobj = self.encoder._default(o)
                                     //       else:
                                     //           newobj = self.encoder.default(o)
-                                    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(34),
+                                    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(34),
                                                                                 "_default",
                                                                                 {encoder});
-                                    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+                                    snakehead::shadow::root<11>(snk_roots_, tmp_6);
                                     SNK_CHECK(318);
                                     snakehead::shadow::safe_point();
-                                    if (!tmp_5.is_none()) {
+                                    if (!tmp_6.is_none()) {
                                         snakehead::shadow::root<4>(snk_roots_,
                                                                    newobj = snakehead::dyn::eval(snakehead::dyn::Op(36), "_default", {encoder, o}));
                                         SNK_CHECK(319);
@@ -1021,15 +1044,15 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                                         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* exc) {
                                             SNK_LIB_FRAME(void);
                                             // L325: exc.add_note(f'when serializing {type(o).__name__} object')
-                                            snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                            snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(49),
                                                                                                                "typename",
                                                                                                                {o}));
-                                            snakehead::shadow::root<12>(snk_roots_, tmp_6);
+                                            snakehead::shadow::root<12>(snk_roots_, tmp_7);
                                             SNK_CHECK(325);
                                             snakehead::shadow::safe_point();
                                             snakehead::exception_add_note(exc,
-                                                                          snakehead::format("when serializing ", tmp_6, " object"));
-                                            snakehead::shadow::root<12>(snk_roots_, tmp_6);
+                                                                          snakehead::format("when serializing ", tmp_7, " object"));
+                                            snakehead::shadow::root<12>(snk_roots_, tmp_7);
                                             snakehead::shadow::unroot<12>(snk_roots_);
                                             snakehead::shadow::safe_point();
                                             // L326: raise
@@ -1042,7 +1065,6 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
                                     unmark(markerid);
                                     SNK_CHECK(327);
                                 }
-                                snakehead::shadow::safe_point();
                             }
                         }
                         snakehead::shadow::safe_point();
@@ -1393,6 +1415,7 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
     std::variant<snakehead::str, std::monostate> tmp_7 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
                                                                                                                                 "str | None");
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
+    snakehead::shadow::root<8>(snk_roots_, tmp_6);
     SNK_CHECK(151);
     snakehead::str tmp_8 = snakehead::dyn::to_str(item_separator);
     snakehead::shadow::root<10>(snk_roots_, tmp_8);

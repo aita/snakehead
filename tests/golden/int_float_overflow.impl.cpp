@@ -34,7 +34,7 @@ SNK_SMALL C* C::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "int_float_overflow.py", 13};
     SNK_FRAME(C*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -488,7 +488,7 @@ double lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_float_overflow.py", 102};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L102: n / 2 + 1
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 102);
@@ -503,14 +503,13 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_float_overflow.py", 77};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, C*, snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::int_float_overflow::gen*, ::snk::int_float_overflow::gen2*,
-              snakehead::list<double>, snakehead::fn<double(snakehead::Int)>);
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<45> k{&snakehead::bigint::Big::gc_type,
                                                                                              45, 45,
                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }());
+    SNK_ROOTS(depth_.context(), snakehead::Int, C*, snakehead::list<snakehead::str>, snakehead::str,
+              ::snk::int_float_overflow::gen*, ::snk::int_float_overflow::gen2*,
+              snakehead::list<double>, snakehead::fn<double(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::safe_point();
     C* c = snakehead::init_rooted(snakehead::make<C>());
     snakehead::shadow::root<1>(snk_roots_, c);
     SNK_CHECK(79);
@@ -689,10 +688,10 @@ SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
 {
     static constexpr snakehead::Function fn_{"h", "int_float_overflow.py", 124};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ys.append(snakehead::to_float(n) + 0.5);
     ys.append(snakehead::to_float(n) * 0.5);
-    return ys[0];
+    return ys.unchecked(0);
 }
 
 // L130: def k(n: int) -> None:

@@ -5,6 +5,6 @@ remainders: noraise; may allocate: line 39 makes an int that has no range (`a` i
 widths: noraise; may allocate: line 44 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 shifted: may raise ValueError; may allocate: line 48 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 one_value: noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
-main: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 60 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
-$init: noraise; may allocate: line 7 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
-$start: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 58 calls $init, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 7)
+main: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 60 allocates a list
+$init: noraise; may allocate: line 7 allocates a list
+$start: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 58 calls $init, which allocates a list (line 7)

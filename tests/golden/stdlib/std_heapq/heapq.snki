@@ -2,7 +2,7 @@ snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
 def heappush[T](heap: list[T], item: T) -> None: may raise IndexError; may allocate; escapes item
-def heappop[T](heap: list[T]) -> T: may raise IndexError, KeyError, ValueError; may allocate
+def heappop[T](heap: list[T]) -> T: may raise IndexError; may allocate
 def heapreplace[T](heap: list[T], item: T) -> T: may raise IndexError; may allocate; escapes item
 def heappushpop[T](heap: list[T], item: T) -> T: may raise IndexError; may allocate; escapes item
 def heapify[T](heap: list[T]) -> None: may raise IndexError; may allocate
@@ -10,10 +10,10 @@ def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise IndexError
 def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError; may allocate; escapes values, orders, reverse
 def merge[T](iterables: tuple[Iterator[T], ...], reverse: bool) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes iterables, reverse
-def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; may allocate
+def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; noalloc
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError; may allocate
 def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; noalloc
-def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
+def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; noalloc
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 316c31c3b1b6554da0995968ea621c10
+cpp-interface 8bff404519dda2abe6b6e8f2aa2f9bc3

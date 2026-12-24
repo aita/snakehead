@@ -1,0 +1,5 @@
+snakehead-interface 1
+module errno_ (../../stdlib/errno.py)
+imports 
+def $init() -> None: may raise Exception; may allocate
+cpp-interface f103f50b70825c0268f3ecb2f05a2005

@@ -1,0 +1,28 @@
+snakehead-interface 1
+module threads_reads_dicts (threads_reads_dicts.py)
+imports threading
+class Node: heap
+  field v: int
+  field twice: int
+  def __init__(v: int) -> None: may raise RecursionError; may allocate; escapes v
+class Dicts: heap
+  field numbers: dict[int, int]
+  field big: dict[int, int]
+  field texts: dict[str, str]
+  field nodes: dict[str, Node]
+  field pairs: dict[int, tuple[int, int]]
+  field floats: dict[str, float]
+  field by_pair: dict[tuple[int, int], int]
+  def __init__() -> None: may raise RecursionError; may allocate
+class Random: heap
+  field s: int
+  def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
+  def below(n: int) -> int: may raise ZeroDivisionError, RecursionError; may allocate
+def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None: may raise ZeroDivisionError, RecursionError, IndexError, ValueError, KeyError, KeyboardInterrupt; may allocate; escapes d, more, keys
+def text(i: int) -> str: may raise RecursionError; may allocate
+def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate
+def read(seed: int, bad: list[str]) -> None: may raise RecursionError, ZeroDivisionError, OverflowError, KeyboardInterrupt; may allocate; escapes seed
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError; may allocate
+cpp-interface cd9e6e1046d5f045e33098bcf179298b

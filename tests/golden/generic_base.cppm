@@ -18,7 +18,7 @@ import snakehead;
 
 export namespace snk::generic_base {
 
-constexpr std::int64_t snk_h_class_Box_cap = 4;
+constexpr std::int64_t snk_h_class_BoxZd_cap = 4;
 
 // L6: class Box[T]:
 template <class T>
@@ -178,7 +178,7 @@ template <class T> snakehead::list<T> Stack<T>::all()
 {
     static constexpr snakehead::Function fn_{"all", "generic_base.py", 96};
     SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this->log;
 }
 
@@ -282,7 +282,7 @@ template <class U> U Lists<U>::first()
 {
     static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
     SNK_FRAME(U);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this->item[0];
 }
 
@@ -358,7 +358,11 @@ template <class T> void Fault<T>::init_(T value)
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 129};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::set_exception_args(this, snakehead::box(snakehead::str("fault")));
+    snakehead::shadow::safe_point();
     this->value = snakehead::stored<T>(this, value);
 }
 
@@ -389,8 +393,8 @@ struct IntFault : Fault<snakehead::Int> {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> snk_h_class_Box_tags = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> snk_h_class_IntBox_tags = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_BoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_IntBoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L10: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
@@ -407,7 +411,7 @@ template <class T> T Box<T>::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 14};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return item;
 }
 
@@ -416,7 +420,7 @@ template <class T> void Box<T>::put(T item)
 {
     static constexpr snakehead::Function fn_{"put", "generic_base.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
     log.append(item);
 }
@@ -462,7 +466,7 @@ template <class T> snakehead::Int Box<T>::size()
 {
     static constexpr snakehead::Function fn_{"size", "generic_base.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(log);
 }
 
@@ -471,7 +475,7 @@ template <class T> snakehead::str Box<T>::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "generic_base.py", 35};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "box";
 }
 
@@ -532,7 +536,7 @@ template <class T> Box<T>* Box<T>::same()
 {
     static constexpr snakehead::Function fn_{"same", "generic_base.py", 48};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -541,8 +545,8 @@ template <class T> snakehead::Int Box<T>::snk_h_get0_cap()
 {
     static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return snk_h_class_Box_cap;
+    SNK_ENTER_LEAF();
+    return snk_h_class_BoxZd_cap;
 }
 
 // L6: class Box[T]:
@@ -550,8 +554,8 @@ template <class T> snakehead::list<snakehead::str> Box<T>::snk_h_get0_tags()
 {
     static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 6};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
-    return ::snk::generic_base::snk_h_class_Box_tags;
+    SNK_ENTER_LEAF();
+    return ::snk::generic_base::snk_h_class_BoxZd_tags;
 }
 
 // L138: def total(boxes: list[Box[int]]) -> int:
@@ -580,8 +584,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Box_tags);
-    snakehead::trace(snk_h_tracer, snk_h_class_IntBox_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_BoxZd_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_IntBoxZd_tags);
 }
 
 // generic_base.py's top, which the initialisation runs.

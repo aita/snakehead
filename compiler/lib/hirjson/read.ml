@@ -174,6 +174,7 @@ type r = {
   variables : var table;
   constants : const table;
   places : (int, loc) Hashtbl.t;  (** the statements' places by id (Hir.module_.stmt_locs), one for the program *)
+  stmts : (int, (json * stmt) list) Hashtbl.t;  (** the statements read, by id: see [stmt] *)
   mutable shown : ((unit -> string) * string * int * string) list;
       (** the functions and methods a traceback names otherwise: module (once the classes are
           read), name, line, that name *)
@@ -224,6 +225,7 @@ and type_row r j : ty =
       | "str" -> TStr
       | "bytes" -> TBytes
       | "bytearray" -> TByteArray
+      | "array" -> TArray (one "item")
       | "none" -> TNone
       | "list" -> TList (one "item")
       | "tuple" -> TTuple (many "items")
@@ -248,6 +250,7 @@ and type_row r j : ty =
       | "union" -> TUnion (many "members")
       | "any" -> TAny
       | "type" -> TType (one "of")
+      | "maybe" -> TMaybe (one "item")
       | "literal" -> TLiteral (one "base", get o "values" (list literal))
       | k -> unknown "type" k)
 
@@ -427,6 +430,8 @@ and none_use j : none_use =
       | "passed" -> Passed
       | "attr" -> Attr (get o "name" str)
       | "attr_store" -> AttrStore (get o "name" str)
+      | "key" -> KeyOf
+      | "raises" -> Raises (get o "text" str)
       | k -> unknown "use" k)
 
 and callee r j =
@@ -464,7 +469,7 @@ and builtin_row r j =
       | k -> unknown "effect on the arguments" k) in
   obj j (fun o ->
       { bk = get o "op" (bkind r);
-        info = { bcall = get o "cpp" call; bfails = get o "fails" bool; balloc = get o "allocates" (opt str);
+        info = { bcall = get o "cpp" call; bfails = get o "fails" bool; balloc = get o "allocates" (opt str); bwaits = get o "waits" bool;
                  level = get o "effect" (named "effect" Format.level Format.levels);
                  writes_receiver = get o "writes_receiver" bool; args_escape = get o "args" args } })
 
@@ -532,7 +537,19 @@ and bkind r j =
 
 and block r j = list (stmt r) j
 
+(* (a function checked once per combination of its constrained types shares its statements with its
+   instances: what an analysis finds of one of them, it finds of both, as in the program written) *)
 and stmt r j : stmt =
+  let id = match j with `Assoc l -> (match List.assoc_opt "id" l with Some (`Int id) -> Some id | _ -> None) | _ -> None in
+  let made = match id with Some id -> Option.value (Hashtbl.find_opt r.stmts id) ~default:[] | None -> [] in
+  match List.find_opt (fun (j', _) -> j' = j) made with
+  | Some (_, s) -> s
+  | None ->
+    let s = read_stmt r j in
+    Option.iter (fun id -> Hashtbl.replace r.stmts id ((j, s) :: made)) id;
+    s
+
+and read_stmt r j : stmt =
   node j (fun k o ->
       let id = get o "id" int and sloc = get o "loc" loc in
       Hashtbl.replace r.places id sloc;
@@ -664,7 +681,8 @@ let fill_method r (m : meth) o =
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
-      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r))))) j));
+      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
+      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
   m.mvirtual <- get o "virtual" bool;
   m.moverrides <- get o "overridden_by" (list (meth r));
   m.mmono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "method" (meth r)))));
@@ -719,7 +737,7 @@ let module_ r j : module_ =
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
-  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
+  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset ();
@@ -743,7 +761,7 @@ let of_string s : string * program =
         { tname; rows; made = Array.make (Array.length rows) None; busy = Array.make (Array.length rows) false } in
       let r = { types = table "types"; builtins = table "builtins"; classes = table "classes"; enums = table "enums";
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
-                constants = table "constants"; places = Hashtbl.create 256; shown = []; passing = [] } in
+                constants = table "constants"; places = Hashtbl.create 256; stmts = Hashtbl.create 256; shown = []; passing = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
           let x = get_ r (`Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
@@ -757,20 +775,36 @@ let of_string s : string * program =
       Array.iteri (fun i _ -> ignore (ty r (`Int i))) r.types.rows;
       Array.iteri (fun i _ -> ignore (entry r.builtins (builtin_row r) i)) r.builtins.rows;
       let cls = cls r in
-      Syntax.Int_mode.bigint := get o "int" (fun j -> match text j with
-          | "big" -> true | "wrap64" -> false | k -> unknown "meaning of int" k);
+      Syntax.Int_mode.set (get o "int" (fun j -> match text j with
+          | "big" -> Syntax.Int_mode.Big | "wrap64" -> Bits 64 | "wrap32" -> Bits 32 | k -> unknown "meaning of int" k));
+      (* (the option --host-threads adds to what the file says, never takes away) *)
+      if get o "host_threads" bool then Semantic.Relations.host_threads := true;
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
       Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
+      Semantic.Ffi.read_in_use := get o "ffi" bool;
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
+      Semantic.Enum_twins.read modules;
+      (* (as Front.load_program: the module's presence says it) *)
+      Syntax.Threads.on := List.exists (fun (m : module_) -> m.mod_name = "threading") modules;
       List.iter (fun (m, name, line, shown) ->
           Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
+      (* the C functions of the system that modules of stdlib/ import: the build file is the
+         compiler's own (Stdmods.build_file), not the project's *)
+      Semantic.Ffi.std_build_file := Semantic.Stdmods.build_file;
+      Semantic.Ffi.of_std := (fun () -> true);
+      List.iter (fun (m : module_) ->
+          if Semantic.Stdmods.is_std_module m.mod_name then
+            match Hashtbl.find_opt mod_files m.mod_name with
+            | Some f when Sys.file_exists f ->
+              Semantic.Ffi.scan ~cname:m.mod_name (Syntax.Parse.module_ (Syntax.Parse.read_file f)).body
+            | _ -> ()) modules;
       List.iter (fun (m, at) -> Hashtbl.replace Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files m) ~default:"", at) ()) r.passing;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
@@ -782,14 +816,7 @@ let of_string s : string * program =
       enter_mod root.mod_name;
       (get o "source" str, { name = get o "name" str; root; modules }))
 
-(* What the analyses find on the program as it is now (Passes.analyse): the facts in the HIR
-   again (what each function raises, why it may allocate...), and the tables the lowering reads.
-   Effects computes both from what a function had, which is nothing after the checker: what the
-   file says is forgotten first, or a function a pass changed would keep facts of its old body.
-   No warnings: they were given when the program was checked. *)
+(* What the analyses find on the program as it is now *)
 let analyse (p : program) =
-  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
-  Semantic.Passes.analyse p;
-  Syntax.Diag.reset_warnings ();
+  Semantic.Passes.analyse_again p;
   enter_mod p.root.mod_name

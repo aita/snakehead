@@ -22,33 +22,33 @@ f 68 75 9 boom
 148 24 elif k == 4:
 150 25 print(f"{[o]} {boom()}")
 162 27 print(f"a{o}b{u}", str(o) + str(boom()), sep="")
-l 98 179
-181 29 print(k, type(e).__name__)
-l 180 182
-183 15 try:
-f 80 186 13 g
-189 37 def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-202 38 return f"{a} {b} {xs.pop()} {a} {len(xs)} {b}"
-f 192 215 37 loc
-218 50 def h(d: D, e: D | None, w: D | str) -> None:
-228 51 for k in range(3):
-234 52 try:
-237 53 if k == 0:
-239 54 print(f"{d} {boom()}")
-248 55 elif k == 1:
-250 56 print(f"{e} {boom()}")
-262 58 print(f"{w} {boom()}")
-l 235 272
-274 60 print(k, type(x).__name__)
-l 273 275
-276 52 try:
-f 219 279 50 h
-282 6 n = 10**5000
-302 32 g(n, n, n)
-309 33 g(None, "s", 1.5)
-314 34 g(3, 4, 5)
-321 41 print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
-338 63 h(D(n), D(1, D(n)), D(n))
-344 64 h(D(1), None, "s")
-f 283 348 1 <module>
-351 6 n = 10**5000
+l 98 175
+177 29 print(k, type(e).__name__)
+l 176 178
+179 15 try:
+f 80 182 13 g
+185 37 def loc(a: int | None, b: int | str, xs: list[int]) -> str:
+198 38 return f"{a} {b} {xs.pop()} {a} {len(xs)} {b}"
+f 188 211 37 loc
+214 50 def h(d: D, e: D | None, w: D | str) -> None:
+224 51 for k in range(3):
+230 52 try:
+233 53 if k == 0:
+235 54 print(f"{d} {boom()}")
+244 55 elif k == 1:
+246 56 print(f"{e} {boom()}")
+258 58 print(f"{w} {boom()}")
+l 231 268
+270 60 print(k, type(x).__name__)
+l 269 271
+272 52 try:
+f 215 275 50 h
+278 6 n = 10**5000
+297 32 g(n, n, n)
+305 33 g(None, "s", 1.5)
+310 34 g(3, 4, 5)
+317 41 print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
+334 63 h(D(n), D(1, D(n)), D(n))
+340 64 h(D(1), None, "s")
+f 279 344 1 <module>
+347 6 n = 10**5000

@@ -75,7 +75,7 @@ SNK_SMALL snakehead::str pick(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pick", "literals.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 2) {
         return "fast";
     }
@@ -110,9 +110,9 @@ SNK_SMALL snakehead::str dice(snakehead::Int d)
     SNK_ROOTS(depth_.context(), decltype(d));
     snakehead::shadow::root<0>(snk_roots_, d);
     if (d == 1 || d == 2 || d == 3) {
-        return "low " + snakehead::to_str(d);
+        return snakehead::format("low ", d);
     }
-    return "high " + snakehead::to_str(snakehead::Int(d.value() + 0));
+    return snakehead::format("high ", d.value() + 0);
 }
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
@@ -120,7 +120,7 @@ SNK_SMALL bool warm(Color c)
 {
     static constexpr snakehead::Function fn_{"warm", "literals.py", 52};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return c == Color::RED;
 }
 
@@ -129,7 +129,7 @@ SNK_SMALL snakehead::str flag(bool on)
 {
     static constexpr snakehead::Function fn_{"flag", "literals.py", 56};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return on ? snakehead::str("on") : snakehead::str("off");
 }
 
@@ -138,7 +138,7 @@ SNK_SMALL snakehead::str first_word(snakehead::str w)
 {
     static constexpr snakehead::Function fn_{"first_word", "literals.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (w != "a" && w != "b") {
         return "a";
     } else {

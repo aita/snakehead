@@ -7,10 +7,13 @@ every user error does: `WHERE: error: MESSAGE`, WHERE "snakehead" when no file i
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,9 +28,15 @@ CASES = [
     (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
+    # an image does not say its int's size: the VM refuses the one it does not have
+    (["vm", "tests/corpus/aobench.py", "--no-bigint"],
+     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) "
+     "is of programs compiled to C++"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
+    # the release for size is one of two (--size=small, --size=normal)
+    (["build", "tests/corpus/aobench.py", "--size", "tiny"], "--size takes small or normal, not tiny"),
     # a WebAssembly report needs the program's .wasm beside its .js
     (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),
     # an error of a whole file: a program built with a generated main needs an entry point
@@ -40,6 +49,28 @@ CASES = [
      "snakehead: error: the host API host that reentry.py imports is a C++ module: the header form "
      "(the default, build(modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
+
+
+def small(snakehead: Path) -> int:
+    """build(size="small") and --size: the release for size has a directory of its own, and `snakehead cpp`
+    says it to a build by other means (runtime/mcu/build.py); --size=normal overrides the project file."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "hi.py"
+        src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
+        (Path(tmp) / "snakehead.build").write_text('build(size="small")\n')
+        said = []
+        for i, options in enumerate(([], ["--size=normal"])):
+            r = subprocess.run([str(snakehead), "cpp", str(src), "-o", f"{tmp}/{i}", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            said.append(r.returncode == 0 and "// size: small" in (Path(tmp) / str(i) / "hi_main.cpp").read_text())
+        if said != [True, False]:
+            print(f"FAIL size: snakehead cpp with build(size=\"small\"), then with --size=normal: {said}")
+            return 1
+        if shutil.which("clang++"):
+            r = subprocess.run([str(snakehead), "run", str(src), "--release", "-o", f"{tmp}/build"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if r.stdout != "hi\n" or not list(Path(tmp, "build").glob("*-release-small/hi.exe")):
+                print(f"FAIL size: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                return 1
+    return 0
 
 
 def version(snakehead: Path) -> int:
@@ -84,6 +115,12 @@ def ast_compare_paths(snakehead: Path) -> int:
         if r.returncode != 0 or "not compared with CPython" in r.stderr:
             print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
             failed += 1
+    # a module the compiler makes (a typed module's Enums, for dynamic code) is in no file to compare
+    program = ROOT / "tests" / "modules" / "enum_dynamic" / "enum_dynamic.py"
+    r = subprocess.run([str(snakehead), "check", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    if r.returncode != 0 or "not compared with CPython" in r.stderr:
+        print(f"FAIL snakehead check of {program.name}: exit {r.returncode}, stderr: {r.stderr!r}")
+        failed += 1
     return failed
 
 
@@ -159,6 +196,166 @@ def object_collisions(snakehead: Path) -> int:
     return failed
 
 
+THREAD_AT_EXIT = """from threading import Thread
+
+
+def spins() -> None:
+    n = 1
+    while n > 0:
+        n = n % 1000 + 1
+
+
+def main() -> None:
+    Thread(target=spins).start()
+    print("started")
+
+
+if __name__ == "__main__":
+    main()
+"""
+
+
+def interrupted_at_exit(snakehead: Path) -> int:
+    """Ctrl+C while the program waits, its main at an end, for its threads: it ends, as CPython's does."""
+    if not shutil.which("clang++") or sys.platform == "win32":
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "spins.py").write_text(THREAD_AT_EXIT, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "spins.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL a build of a program whose thread goes on: {r.stderr}")
+            return 1
+        p = subprocess.Popen([str(t / r.stdout.split("\n")[-2])], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            time.sleep(1.0)
+            p.send_signal(signal.SIGINT)
+            out, err = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            print("FAIL Ctrl+C while the program waits for its threads: it goes on")
+            return 1
+    if p.returncode != 0 or out != "started\n" or not err.startswith("Exception ignored while joining a thread in _thread._shutdown():"):
+        print(f"FAIL Ctrl+C while the program waits for its threads: exit {p.returncode}, {out!r}, {err!r}")
+        return 1
+    return 0
+
+
+SLEEPER = """import time
+
+
+def main() -> None:
+    print("started")
+    try:
+        time.sleep(20)
+        print("slept")
+    except KeyboardInterrupt:
+        print("woken")
+
+
+main()
+"""
+
+
+def interrupted_sleep(snakehead: Path) -> int:
+    """Ctrl+C during time.sleep(): it ends there and then, inside its try."""
+    if not shutil.which("clang++") or sys.platform == "win32":
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "sleeps.py").write_text(SLEEPER, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "sleeps.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL a build of a program that sleeps: {r.stderr}")
+            return 1
+        p = subprocess.Popen([str(t / r.stdout.split("\n")[-2])], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            time.sleep(1.0)
+            p.send_signal(signal.SIGINT)
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            print("FAIL Ctrl+C during time.sleep(): it sleeps on")
+            return 1
+    if p.returncode != 0 or out != "started\nwoken\n" or err != "":
+        print(f"FAIL Ctrl+C during time.sleep(): exit {p.returncode}, {out!r}, {err!r}")
+        return 1
+    return 0
+
+
+STATIC_CXX = """import threading
+from collections import deque
+
+
+def work(out: list[str], n: int) -> None:
+    out.append(f"{n:>5}|{n / 7:.3f}")
+
+
+def main() -> None:
+    out: list[str] = []
+    ts = [threading.Thread(target=work, args=(out, k)) for k in range(3)]
+    for t in ts:
+        t.start()
+        t.join()
+    print(sorted(out), deque([2**70]))
+    try:
+        print(out[3])
+    except IndexError as e:
+        print(e)
+
+
+main()
+"""
+
+
+def static_cxx(snakehead: Path) -> int:
+    """--static-cxx and build(static_cxx=True): a program that needs no libstdc++.so (Linux),
+    refused on macOS, which has no static C++ standard library."""
+    if sys.platform == "win32":
+        return 0
+    want = "['    0|0.000', '    1|0.143', '    2|0.286'] deque([1180591620717411303424])\nlist index out of range\n"
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "alone.py").write_text(STATIC_CXX, encoding="utf-8")
+        # a system that says it is macOS
+        (t / "bin").mkdir()
+        uname = t / "bin" / "uname"
+        uname.write_text("#!/bin/sh\necho Darwin\n", encoding="utf-8")
+        uname.chmod(0o755)
+        if shutil.which("clang++"):
+            r = subprocess.run([str(snakehead), "build", "alone.py", "--static-cxx", "-o", str(t / "mac")], capture_output=True, text=True, cwd=t,
+                               stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=f"{t / 'bin'}{os.pathsep}{os.environ['PATH']}"))
+            if r.returncode == 0 or "macOS has no static C++ standard library to link" not in r.stderr:
+                print(f"FAIL --static-cxx on macOS: exit {r.returncode}, {r.stderr!r}")
+                failed += 1
+        if not sys.platform.startswith("linux") or not shutil.which("ldd"):
+            return failed
+        for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
+            if not shutil.which(driver):
+                continue
+            # as the option, without it, and as the project's: the link's key tells them apart
+            for how, static in (("option", True), ("none", False), ("project", True)):
+                project = t / "snakehead.build"
+                project.write_text("build(static_cxx=True)\n" if how == "project" else "build()\n", encoding="utf-8")
+                r = subprocess.run([str(snakehead), "build", "alone.py", "--cc", cc, "-o", str(t / "out"), *(["--static-cxx"] if how == "option" else [])],
+                                   capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+                if r.returncode != 0:
+                    print(f"FAIL --static-cxx, {cc}, {how}: {r.stderr}")
+                    failed += 1
+                    continue
+                exe = str(t / r.stdout.split("\n")[-2])
+                needs = subprocess.run(["ldd", exe], capture_output=True, text=True).stdout
+                ran = subprocess.run([exe], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                shared = any(lib in needs for lib in ("libstdc++", "libc++", "libgcc_s"))
+                if shared == static or "libc.so" not in needs or (ran.returncode, ran.stdout, ran.stderr) != (0, want, ""):
+                    print(f"FAIL --static-cxx, {cc}, {how}: needs\n{needs}exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -176,6 +373,10 @@ def main() -> int:
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
+    failed += interrupted_at_exit(args.snakehead)
+    failed += interrupted_sleep(args.snakehead)
+    failed += static_cxx(args.snakehead)
+    failed += small(args.snakehead)
     return 1 if failed else 0
 
 

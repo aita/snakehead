@@ -48,6 +48,12 @@ int snakehead_stopped(void);
 // may run again (snakehead::restart()).
 void snakehead_restart(void);
 
+// For a host that runs script code on a stack it made (a fiber's): the calling thread's stack is
+// now the size bytes from low up (snakehead::set_stack()). Call it after each switch, before script
+// code runs on the new stack; low null: the thread's own again. RecursionError is then raised
+// before that stack runs out (specification 4.3); without the call only the recursion limit guards it.
+void snakehead_set_stack(void* low, unsigned long long size);
+
 // The low-memory warning (specification 4.3; snakehead::set_low_memory): fn is called at an idle
 // point after a finished mark whose live heap passed fraction (0 to 1] of limit bytes, with the
 // heap's figures (live after that mark, in use now, the limit). limit 0 or fn null: none. The
@@ -58,6 +64,25 @@ typedef void (*snakehead_low_memory_fn)(unsigned long long live_bytes, unsigned 
                                         unsigned long long limit, void* data);
 void snakehead_set_low_memory(unsigned long long limit, double fraction, snakehead_low_memory_fn fn, void* data);
 void snakehead_memory_figures(unsigned long long* live_bytes, unsigned long long* in_use, unsigned long long* limit);
+
+// The calling thread's heap and what its collector cost: what snakehead.heap_info() gives a script. A pause is
+// one uninterrupted piece of work (a step, a stop of all threads), not a whole collection.
+struct snakehead_heap_info {
+    unsigned long long live_bytes;    // after the last collection
+    unsigned long long used_bytes;    // with what was allocated since
+    unsigned long long collections;
+    unsigned long long shared_bytes;  // several threads: their shared heap, an upper figure; what this one shared is in both
+    unsigned long long shared_collections;
+    long long last_pause_ns;
+    long long longest_pause_ns;       // since the thread began
+};
+void snakehead_heap_info(struct snakehead_heap_info* out);
+// The collector's work for about ns nanoseconds at most, for what is left of a frame
+// (snakehead::collect_within()); call it between frames. 0, and nothing done, while script code runs (but for the mini collector's, which
+// may collect at any time). It is
+// a goal, not a guarantee: some pieces are not cut, such as the end of a mark. Of the thread's own heap, not of
+// the one its threads share.
+int snakehead_collect_within(long long ns);
 
 #ifdef __cplusplus
 }

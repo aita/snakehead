@@ -1,0 +1,25 @@
+int ranges: 8 functions verified (0 locals with a range, 19 expressions)
+larger[Sq]: accepted, raise set verified, frame placement verified
+larger[Shape]: accepted, raise set verified, frame placement verified
+put[B]: outside the slice (the class Named)
+put[A]: outside the slice (the class Named)
+main: accepted with 8 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Shape.__init__: accepted, raise set verified, frame placement verified, pure verified
+Shape.size: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Sq.__init__: accepted, raise set verified, frame placement verified, pure verified
+Sq.size: accepted, raise set verified, frame placement verified, pure verified
+A.__init__: accepted, raise set verified, frame placement verified, pure verified
+B.__init__: accepted, raise set verified, frame placement verified, pure verified
+C.__init__: accepted, raise set verified, frame placement verified, pure verified
+Reader.read: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Three.read: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+generic larger: checked once for every type with 2 opaque parts, 2 instances
+generic put: checked per instance (the class Named)
+class Shape: every field set before it is read, verified
+class Sq: every field set before it is read, verified
+class A: every field set before it is read, verified
+class B: every field set before it is read, verified
+class C: every field set before it is read, verified
+formal: 14 accepted (1 with opaque parts), 0 rejected, 2 outside the slice; raise sets: 11 verified, 3 given the compiler's for opaque parts; frame placements: 14 verified, 0 given the compiler's

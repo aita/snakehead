@@ -19,6 +19,7 @@
 #include <variant>
 #endif
 
+#include "bytes.hpp"
 #include "core.hpp"
 #include "dict.hpp"
 #include "list.hpp"
@@ -39,11 +40,26 @@ public:
     Any& operator=(Any&&) && = delete;
 
     inline bool is_none() const { return type_ == nullptr; }
+    // the same type and the very same value or object: no __eq__ is asked, and a nan is itself
+    inline bool same_bits(const Any& o) const
+    {
+        if (type_ != o.type_ || type_ == nullptr)
+            return type_ == o.type_;
+        switch (type_->kind) {
+        case Kind::Bool: return b_ == o.b_;
+        case Kind::Int: return std::memcmp(&i_, &o.i_, sizeof i_) == 0;
+        case Kind::Float: return std::memcmp(&f_, &o.f_, sizeof f_) == 0;
+        default: return p_ == o.p_;
+        }
+    }
     inline const Descriptor* type() const { return type_; }
     // What kind of value it holds: its tag's (Kind::None for None).
     inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
     inline Object* object() const { return holds_object() ? p_ : nullptr; }
+
+    // The same, of one known to hold an object (re.hpp's texts)
+    inline const Object* object_unchecked() const { return p_; }
 
     inline void trace_fields(Tracer& t) const
     {
@@ -60,7 +76,7 @@ public:
         a.i_ = v;
         return a;
     }
-    static inline Any of_int(std::int64_t v) { return of_int(Int(v)); }
+    static inline Any of_int(std::int64_t v) { return of_int(Int::fit(v)); }
     static inline Any of_int(int v) { return of_int(Int(v)); }
     static inline Any of_float(double v)
     {
@@ -127,6 +143,8 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
+inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
 // A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
 // and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
 // would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
@@ -149,13 +167,60 @@ struct FieldList final : ListObject<Any> {
 // its items as a list of its own, for typed code that takes a list[Any]
 list<Any> field_list_items(const Any& a);
 // a type object (snakehead::Any::of_type)
-inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
 inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
+}
+// A typed module's Enum that dynamic code uses (compiler/lib/semantic/enum_twins.ml), which has an
+// enum_twin_ giving the name its members are known by there: in an Any it is dynamic code's object for the
+// member. (dynamic.cpp; None before that code has given them)
+namespace dyn {
+int enum_twin(const char* name);   // the Enum's number here, for the program
+Any enum_member(int twin, int position);
+int enum_position(int twin, const Any& a);   // -1: a is no member of it
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline int enum_number()
+{
+    static const int number = enum_twin(enum_twin_(E{}));
+    return number;
+}
+}  // namespace dyn
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline Any box(E member)
+{
+    return dyn::enum_member(dyn::enum_number<E>(), static_cast<int>(member));
+}
+// A value class (a frozen dataclass or NamedTuple of values, a C++ struct) that dynamic code may
+// hold: the value goes into an Any in an object of its own, a copy, whose type is the class's
+// descriptor; what reads it back copies it out. Typed code pays for none of it.
+template <class T>
+concept BoxedValue = requires { typename T::value_box_; };
+template <class T>
+struct ValueBox final : Object {
+    static const GcType gc_type;
+    static constexpr const Descriptor& descriptor = T::descriptor;
+    T value;
+    // (nothing but copy.deepcopy, on its own new copy, stores into one again)
+    explicit ValueBox(const T& v) : value(stored_new(this, v)) {}
+    void trace_fields(Tracer& t) const
+    {
+        if constexpr (requires { value.trace_fields(t); })
+            value.trace_fields(t);
+    }
+};
+template <class T>
+const GcType ValueBox<T>::gc_type = heap_type<ValueBox<T>>();
+template <class T>
+T* boxed_value(Object* o) { return &static_cast<ValueBox<T>*>(o)->value; }
+template <BoxedValue T>
+inline Any box(const T& v)
+{
+    return Any::of_object(&T::descriptor, make<ValueBox<T>>(v));
 }
 // a union's value, by the member it holds (an element of a tuple: zip_longest's)
 template <class... Ts>
@@ -164,7 +229,18 @@ inline Any box(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) { return box(x); }, v);
 }
-// A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
+// A tuple of any length: a tuple of its elements boxed; one of Anys as it is.
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }
+template <class T>
+    requires (requires (const T& x) { box(x); })
+inline Any box(const tuple_of<T>& xs)
+{
+    tuple_of<Any> items;
+    for (std::int64_t i = 0; i < xs.size().value(); ++i)
+        items.append(box(xs[Int(i)]));
+    return Any::of_object(&tuple_type, items.object());
+}
+// A tuple, or a tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
 // (BoxOf: a tuple within a tuple too, which a box() would not find in its own declaration)
@@ -223,6 +299,9 @@ inline bool any_is_bool(const Any& a) { return a.kind() == Kind::Bool; }
 inline bool any_is_str(const Any& a) { return a.kind() == Kind::Str; }
 inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
 inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
+inline bool any_is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
+inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
+inline bool any_is_tuple(const Any& a) { return a.type() == &tuple_type; }
 template <class T>
 bool any_is_object(const Any& a)
 {
@@ -280,22 +359,48 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 }
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
-extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
+extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
-        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
-            return copy;
+        if (const auto hook = dyn_dict_hook.load(std::memory_order_relaxed); hook != nullptr)
+            if (dict<str, Any> copy; hook(a, copy))
+                return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }
-template <class T>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes unbox_bytes(const Any& a, const char* where = nullptr)
 {
-    if (!any_is_object<T>(a)) [[unlikely]]
-        return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
-    return static_cast<T*>(a.object());
+    if (!any_is_bytes(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytes", where), bytes{};
+    return bytes::of_object(static_cast<BytesObject*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_bytearray(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytearray", where), bytearray{};
+    return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_tuple(a)) [[unlikely]]
+        return detail::raise_unbox(a, "tuple", where), tuple_of<Any>{};
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+}
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto unbox_object(const Any& a, const char* where = nullptr)
+    -> std::conditional_t<BoxedValue<T>, T, T*>
+{
+    if constexpr (BoxedValue<T>) {
+        if (!any_is_object<T>(a)) [[unlikely]]
+            return detail::raise_unbox(a, type_short_name(&T::descriptor), where), T{};
+        return *boxed_value<T>(a.object());
+    } else {
+        if (!any_is_object<T>(a)) [[unlikely]]
+            return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
+        return static_cast<T*>(a.object());
+    }
 }
 
 // dict.hpp's key_args: a KeyError's (key,), boxed; its repr text where Any cannot box the key, or
@@ -372,15 +477,60 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
 }
 }  // namespace detail
 
+// The text of an exception's args of any kind (a float, an int of any size, a list, an exception, an
+// object by its own __str__) is 20 KB of code, and most programs raise with a str or nothing. So on a
+// microcontroller exception_str and the report know those two by themselves, and what gives an
+// exception other args calls link_argument_texts(), which brings in the rest: the linker finds which
+// program needs it. link_key_text: a KeyError's str, shown as its repr.
+#if defined(SNAKEHEAD_MCU)
+void link_argument_texts();
+void link_key_text();
+namespace detail {
+template <class E, class... A>
+SNAKEHEAD_INLINE void link_texts_of()
+{
+    if constexpr (sizeof...(A) == 1 && (std::is_same_v<A, str> && ...)) {
+        if constexpr (std::is_base_of_v<KeyError, E>)
+            link_key_text();
+    } else if constexpr (sizeof...(A) > 0) {
+        link_argument_texts();
+    }
+}
+}  // namespace detail
+#else
+inline void link_argument_texts() {}
+namespace detail {
+template <class E, class... A>
+SNAKEHEAD_INLINE void link_texts_of() {}
+}  // namespace detail
+#endif
+
+// OSError(errno, strerror[, filename[, winerror[, filename2]]]), CPython's OSError.__new__:
+// os_error_for makes the object that OSError itself gives for these arguments, of the subclass its
+// errno has (FileNotFoundError for ENOENT...); os_error_of_args sets the args and the attributes of
+// an OSError of any class (two to five arguments; the file names are left out of args).
+BaseException* os_error_for(const tuple_of<Any>& args);
+void os_error_of_args(BaseException* e, const tuple_of<Any>& args);
+
 // E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
 // `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
 template <class E, class... A>
 E* exception_with(const A&... a)
 {
+    detail::link_texts_of<E, A...>();
+    if constexpr (std::is_same_v<E, OSError> && sizeof...(A) >= 2 && sizeof...(A) <= 5) {
+        tuple_of<Any> args;
+        (args.append(box(a)), ...);
+        return static_cast<OSError*>(os_error_for(args));
+    }
     E* e = make<E>();
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
+        if constexpr (std::is_base_of_v<OSError, E> && sizeof...(A) >= 2 && sizeof...(A) <= 5) {
+            os_error_of_args(e, args);
+            return e;
+        }
         e->args_ = stored(e, static_cast<Object*>(args.object()));
         if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
             detail::unicode_error_of_args(e, args);
@@ -397,12 +547,18 @@ inline SystemExit* system_exit(const Any& status)
 
 // BaseException.__init__(self, *args) (super().__init__(a, b) in a script's exception class):
 // args become the arguments, boxed by the compiler; none, ().
-template <class... A>
-void set_exception_args(BaseException* e, const A&... a)
+template <class E, class... A>
+void set_exception_args(E* e, const A&... a)
 {
+    detail::link_texts_of<E, A...>();
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
+        if constexpr (sizeof...(A) >= 2 && sizeof...(A) <= 5)
+            if (is_instance(e, &OSError::descriptor)) {
+                os_error_of_args(e, args);
+                return;
+            }
         e->args_ = stored(e, static_cast<Object*>(args.object()));
     } else {
         e->args_ = nullptr;
@@ -438,6 +594,7 @@ Object* return_args(const R& r)
     if constexpr (requires { box(r); }) {
         if (is_none_value(r))
             return nullptr;
+        link_texts_of<StopIteration, R>();
         tuple_of<Any> args;
         args.append(box(r));
         return args.object();
@@ -461,6 +618,16 @@ inline Any exception_value(const BaseException* e)
 // the argument for one (CPython's SystemExit.__init__). A code that is none of them (a bool, a
 // float, the tuple of several arguments) raises TypeError: the union cannot hold it.
 SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const BaseException* e);
+
+// An OSError's own attributes, as typeshed types them: errno (int | None), strerror (str | None),
+// filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
+// on Windows, and an AttributeError elsewhere.
+Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
+SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
+SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
+inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }
+inline Any os_error_filename2(const BaseException* e) { return os_error_attribute(e, 3); }
+SNAKEHEAD_RAISES Int os_error_winerror(const BaseException* e);
 
 // An uncaught SystemExit ends a stand-alone program as CPython's does (_Py_HandleSystemExit): no
 // report, status 0 for a code of None, the int itself for an int (a bool's 0 or 1), and for any
@@ -490,7 +657,8 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 // repr() of a value only dynamic code makes, held in an exception's args: false where the engine
 // (dynamic.cpp, the VM) does not know it either
 using DynamicReprFn = bool (*)(std::string& out, const Any& a);
-DynamicReprFn set_dynamic_repr(DynamicReprFn f);
+void set_dynamic_repr(DynamicReprFn f);
+std::string any_repr_alone(const Any& a);   // any_repr_text() without it
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);
@@ -542,7 +710,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
     return e;
 }
 
@@ -551,7 +719,7 @@ E* with_traceback(E* e, Traceback* tb)
 template <class E>
 E* with_cause(E* e, BaseException* cause)
 {
-    e->cause = stored(e, cause);
+    store(e->cause, stored(e, cause));
     e->suppress_context = true;
     return e;
 }
@@ -642,13 +810,41 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
     detail::narrow_any_failed("dict", a);
     return dict<str, Any>();
 }
-template <class T>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_any_object(const Any& a)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes narrow_any_bytes(const Any& a)
 {
-    if (any_is_object<T>(a)) [[likely]]
-        return static_cast<T*>(a.object());
-    detail::narrow_any_failed(type_short_name(&T::descriptor), a);
-    return nullptr;
+    if (any_is_bytes(a)) [[likely]]
+        return bytes::of_object(static_cast<BytesObject*>(a.object()));
+    detail::narrow_any_failed("bytes", a);
+    return bytes();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray narrow_any_bytearray(const Any& a)
+{
+    if (any_is_bytearray(a)) [[likely]]
+        return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+    detail::narrow_any_failed("bytearray", a);
+    return bytearray();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> narrow_any_tuple(const Any& a)
+{
+    if (any_is_tuple(a)) [[likely]]
+        return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+    detail::narrow_any_failed("tuple", a);
+    return tuple_of<Any>();
+}
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto narrow_any_object(const Any& a) -> std::conditional_t<BoxedValue<T>, T, T*>
+{
+    if constexpr (BoxedValue<T>) {
+        if (any_is_object<T>(a)) [[likely]]
+            return *boxed_value<T>(a.object());
+        detail::narrow_any_failed(type_short_name(&T::descriptor), a);
+        return T{};
+    } else {
+        if (any_is_object<T>(a)) [[likely]]
+            return static_cast<T*>(a.object());
+        detail::narrow_any_failed(type_short_name(&T::descriptor), a);
+        return nullptr;
+    }
 }
 
 // x an object (or None) of class U, T a class deriving from U (or U itself)

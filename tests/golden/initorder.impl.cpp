@@ -70,7 +70,7 @@ void Box::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "initorder.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -80,7 +80,7 @@ snakehead::str Box::show()
     static constexpr snakehead::Function fn_{"show", "initorder.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return ::snk::initorder::name + "/" + name;
+    return snakehead::format(::snk::initorder::name, "/", name);
 }
 
 // L36: def count(self) -> int:
@@ -88,7 +88,7 @@ snakehead::Int Box::count()
 {
     static constexpr snakehead::Function fn_{"count", "initorder.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(::snk::initorder::count);
 }
 
@@ -97,7 +97,7 @@ void Point::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "initorder.py", 41};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -107,8 +107,8 @@ bool Point::eq_(Point* other)
     static constexpr snakehead::Function fn_{"__eq__", "initorder.py", 44};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    return true && v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
+    SNK_ENTER_LEAF();
+    return v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
            snakehead::len(::snk::initorder::ORIGIN);
 }
 
@@ -118,7 +118,7 @@ snakehead::Int Point::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "initorder.py", 47};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -127,7 +127,7 @@ SNK_SMALL snakehead::Int helper()
 {
     static constexpr snakehead::Function fn_{"helper", "initorder.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(::snk::initorder::LATE);
 }
 
@@ -136,7 +136,7 @@ SNK_SMALL snakehead::Int no_later()
 {
     static constexpr snakehead::Function fn_{"no_later", "initorder.py", 67};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Later* found = nullptr;
     return found == nullptr ? snakehead::Int(0) : snakehead::Int(1);
 }
@@ -260,7 +260,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -270,7 +270,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(::snk::initorder::STATE);
 }
 
@@ -280,7 +280,7 @@ snakehead::Int lambda_closure_2::operator()(Point* p)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return p->v;
 }
 

@@ -14,6 +14,9 @@ threads checked for races.
 
 --store-entry builds the runtime and the tests with SNAKEHEAD_GC_STORE_ENTRY (SPEC.md 5.3 T7's store
 entry): every store into a shared holder publishes its value (store_entry.cpp tests it).
+A test whose text names THREADS_MARK is of a program with threads (runtime/include/snakehead/threads.hpp):
+built with SNAKEHEAD_THREADS against a runtime built the same way. Sources compile in parallel
+(--jobs N, default the machine's cores).
 --gc-mini[=BYTES] builds them with the mini collector of the microcontrollers (runtime/src/gc/mini.cpp,
 docs/design/microcontroller.md) in an arena of BYTES (default 4 MiB), so that they collect often;
 with SNAKEHEAD_GC_MINI_STRESS=N in the environment, before every N-th allocation as well. A test
@@ -23,9 +26,11 @@ statistics) and is not run there.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,6 +72,7 @@ def interface_functions(cxx: str, out: Path) -> list[str] | None:
 
 NO_BIGINT_MARK = "runtime_test: no-bigint"
 GC_MINI_SKIP_MARK = "runtime_test: not gc-mini"
+THREADS_MARK = "runtime_test: threads"
 MINI_SOURCE = RUNTIME / "src" / "gc" / "mini.cpp"
 MINI_ARENA = 4 << 20   # (memory.cpp keeps 1.6 MB live)
 TIMEOUT = 600   # seconds a test may run
@@ -80,6 +86,8 @@ def main() -> int:
     ap.add_argument("--store-entry", action="store_true")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help=f"build with the mini collector in an arena of BYTES (default {MINI_ARENA})")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, metavar="N", help="compile N sources at a time")
+    ap.add_argument("--only", metavar="TEXT", help="only the tests whose file name holds TEXT")
     args = ap.parse_args()
     if args.sanitize and args.tsan:
         ap.error("--sanitize and --tsan cannot be combined")
@@ -87,7 +95,7 @@ def main() -> int:
     out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else "") + ("-store" if args.store_entry else "")
                  + (f"-mini{args.gc_mini}" if args.gc_mini is not None else ""))
     out.mkdir(parents=True, exist_ok=True)
-    # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
+    # (-DSNAKEHEAD_DEBUG as the driver's dev builds: the runtime's checks and
     # the collector's, its poisoning of freed cells included)
     flags = ["-std=c++20", "-O1", "-g", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", "-DSNAKEHEAD_DEBUG",
              f"-I{ROOT / 'runtime' / 'include'}"]
@@ -109,33 +117,31 @@ def main() -> int:
     obj_suffix = ".obj" if sys.platform == "win32" else ".o"
     shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [MINI_SOURCE if args.gc_mini is not None else GC_SOURCE]
     tests = sorted((ROOT / "tests" / "runtime").glob("*.cpp"))
+    if args.only:
+        tests = [t for t in tests if args.only in t.name]
+    text_of = {t: t.read_text(encoding="utf-8") for t in tests}
     if args.gc_mini is not None:
-        tests = [t for t in tests if GC_MINI_SKIP_MARK not in t.read_text(encoding="utf-8")]
+        tests = [t for t in tests if GC_MINI_SKIP_MARK not in text_of[t] and THREADS_MARK not in text_of[t]]
     # A test whose text names NO_BIGINT_MARK is of the 64-bit int that wraps (--no-bigint): built
-    # with SNAKEHEAD_BIGINT 0 against a runtime built the same way; every other test with big integers.
-    no_bigint = {t for t in tests if NO_BIGINT_MARK in t.read_text(encoding="utf-8")}
-    runtimes: dict[bool, list[str]] = {}
-    for wrap in ([False, True] if no_bigint else [False]):
-        mode = ["-DSNAKEHEAD_BIGINT=0"] if wrap else []
-        objects = []
-        for src in shared:
-            obj = out / (src.stem + ("-wrap" if wrap else "") + obj_suffix)
-            r = subprocess.run([cxx, *flags, *mode, "-c", str(src), "-o", str(obj)], check=False)
-            if r.returncode != 0:
-                print(f"FAIL compiling {src}" + (" (SNAKEHEAD_BIGINT 0)" if wrap else ""))
-                return 1
-            objects.append(str(obj))
-        runtimes[wrap] = objects
+    # with SNAKEHEAD_BIGINT 0 against a runtime built the same way; one that names THREADS_MARK, with
+    # SNAKEHEAD_THREADS; every other test with big integers and no threads.
+    modes = {"": [], "-wrap": ["-DSNAKEHEAD_BIGINT=0"], "-threads": ["-DSNAKEHEAD_THREADS"]}
+    mode_of = {t: "-wrap" if NO_BIGINT_MARK in text_of[t] else "-threads" if THREADS_MARK in text_of[t] else "" for t in tests}
+    units = [(src, out / (src.stem + mode + obj_suffix), modes[mode]) for mode in modes if mode in mode_of.values() for src in shared]
+    units += [(t, out / (t.stem + obj_suffix), modes[mode_of[t]]) for t in tests]
+    with ThreadPoolExecutor(max(args.jobs, 1)) as pool:
+        codes = list(pool.map(lambda u: subprocess.run([cxx, *flags, *u[2], "-c", str(u[0]), "-o", str(u[1])], check=False).returncode, units))
+    compiled = {u[1]: code == 0 for u, code in zip(units, codes, strict=True)}
+    for src, obj, mode in units:
+        if not compiled[obj] and src in shared:
+            print(f"FAIL compiling {src} {' '.join(mode)}")
+            return 1
     failed = 0
     for test in tests:
-        wrap = test in no_bigint
-        objects = runtimes[wrap]
+        objects = [str(out / (src.stem + mode_of[test] + obj_suffix)) for src in shared]
         obj = out / (test.stem + obj_suffix)
         exe = out / (test.stem + exe_suffix)
-        r = subprocess.run([cxx, *flags, *(["-DSNAKEHEAD_BIGINT=0"] if wrap else []), "-c", str(test), "-o", str(obj)], check=False)
-        if r.returncode == 0:
-            r = subprocess.run([cxx, *objects, str(obj), *link, "-o", str(exe)], check=False)
-        if r.returncode != 0:
+        if not compiled[obj] or subprocess.run([cxx, *objects, str(obj), *link, "-o", str(exe)], check=False).returncode != 0:
             print(f"FAIL building {test.name}")
             failed += 1
             continue

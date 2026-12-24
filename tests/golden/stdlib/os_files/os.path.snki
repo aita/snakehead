@@ -1,0 +1,10 @@
+snakehead-interface 1
+module os.path (../../stdlib/os/path.py)
+imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate; escapes a
+def split(p: PathLike | str) -> tuple[str, str]: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError; may allocate; escapes p
+def basename(p: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes p
+def expandvars(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes path
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path, start
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface de9c1a393388133ceccf353fec6d65d9

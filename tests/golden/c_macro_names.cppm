@@ -53,6 +53,30 @@ struct INTPTR_MAX_ : CLOCK_REALTIME_ {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+}  // namespace snk::c_macro_names
+
+namespace snk::c_macro_names {
+
+// L45: class _Based:
+struct Based_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int snk_u_Zuasm{};
+    snakehead::list<snakehead::Int> snk_u_Zuexcept{};
+
+    // L46: def __init__(self, _super: int) -> None:
+    SNK_SMALL void init_(snakehead::Int snk_u_Zusuper);
+
+    // L50: def _raise(self, _inline: int) -> int:
+    SNK_SMALL snakehead::Int snk_u_Zuraise(snakehead::Int snk_u_Zuinline);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+}  // namespace snk::c_macro_names
+
+export namespace snk::c_macro_names {
+
 inline double M_PI_{};
 inline double DBL_MAX_{};
 inline snakehead::Int EINVAL_{};
@@ -65,7 +89,19 @@ SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_ = 7)
 // L17: def errno(stdin: int) -> int:
 SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_);
 
-// L39: def main() -> None:
+}  // namespace snk::c_macro_names
+
+namespace snk::c_macro_names {
+
+// L40: def _leave(_try: int, _finally: int = 2) -> int:
+SNK_SMALL snakehead::Int snk_u_Zuleave(snakehead::Int snk_u_Zutry,
+                                       snakehead::Int snk_u_Zufinally = 2);
+
+}  // namespace snk::c_macro_names
+
+export namespace snk::c_macro_names {
+
+// L54: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -82,7 +118,7 @@ void snk_h_top();
 // The module's initialisation (c_macro_names.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L39: def main() -> None:
+// L54: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::c_macro_names

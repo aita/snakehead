@@ -195,6 +195,116 @@ def garbage() -> None:
     print(total, lib.tiny_point_chain(head))
 
 
+def shown(what: str, n: int) -> int:
+    print(what, end=" ")
+    return n
+
+
+def in_place() -> None:
+    """A member of an item, p[i].name, read and written where it is."""
+    ps = ffi.new("tiny_point[]", 3)
+    for i in range(3):
+        ps[i].x = i * 10
+        ps[i].weight = i / 2
+        ps[i].x += 1
+        ps[i].y -= i
+    print([p.x for p in ps], [p.y for p in ps], ps[2].weight, ps[2].next == ffi.NULL)
+    ps[1].next = ps + 2
+    ps[1].name = b"one"
+    ps[1].history = [4, 5]
+    ps[1].history[2] = 6
+    ps[1].tag = b"t"
+    ps[1].on = True
+    print(ps[1].next[0].x, ps[1].next.weight, ffi.string(ps[1].name), list(ps[1].history), ps[1].tag, ps[1].on)
+    ps[shown("index", 0)].x = shown("value", 9)
+    ps[shown("index", 0)].x += shown("value", 1)
+    print(ps[0].x)
+    q = ps + 1
+    q[-1].y = 77
+    print(ps[0].y, q[-1].y, q[1].x)
+    rs = ffi.new("tiny_rect[]", 2)
+    rs[1].lo.x = 3
+    rs[1].cells[1][2] = 4
+    rs[1].hi = rs[1].lo
+    print(rs[1].lo.x, rs[1].hi.x, rs[1].cells[1][2], rs[0].hi.x)
+    one = ffi.new("tiny_point *")
+    one[0].x = 5
+    print(one.x)
+    for k in (3, -1):
+        try:
+            ps[k].x = 1
+        except IndexError as e:
+            print(e)
+        try:
+            print(ps[k].weight)
+        except IndexError as e:
+            print(e)
+    try:
+        one[1].x = 1
+    except IndexError as e:
+        print(e)
+    try:
+        ps[0].x = 2**40
+    except OverflowError as e:
+        print(e)
+
+
+def first_of_new() -> int:
+    """The struct keeps the memory it is in, whose own cdata is gone."""
+    o = ffi.new("tiny_point[]", [{"x": 8}, {"x": 9}])[1]
+    keep = [ffi.new("tiny_point[]", 50) for _ in range(20)]
+    o.y = len(keep)
+    x: int = o.x
+    y: int = o.y
+    return x * 100 + y
+
+
+def bound() -> None:
+    """A struct of an array bound to a name: read and written where it is."""
+    ps = ffi.new("tiny_point[]", 4)
+    for i in range(4):
+        o = ps[i]
+        o.x = i
+        o.y += i * 2
+        o.weight = o.x / 2
+        o.name = [b"n0", b"n1", b"n2", b"n3"][i]
+        o.history[1] = 5 + i
+    for o in ps:
+        o.x += 100
+    print([p.x for p in ps], [p.y for p in ps], [p.weight for p in ps], ffi.string(ps[2].name), list(ps[3].history))
+    a, b = ps[0], ps[1]
+    a.next = ps + 2
+    b.x, a.x = a.x, b.x
+    print(a.x, b.x, a.next.x, a == ps[0])
+    q = ps[0]
+    q = ps[1] if q.x > 100 else ps[2]
+    q.x = -1
+    print([p.x for p in ps])
+    r = ffi.new("tiny_rect *")
+    lo = r.lo
+    hi = r.hi
+    lo.x = 4
+    hi.x = lo.x + 1
+    rs = ffi.new("tiny_rect[]", 2)
+    for one in rs:
+        inner = one.hi
+        inner.y = 6
+    print(r.lo.x, r.hi.x, rs[1].hi.y, first_of_new())
+    late = ps[3]
+    ps = ffi.new("tiny_point[]", 1)
+    late.y = 55
+    print(late.x, late.y, len(ps))
+    try:
+        o = ps[1]
+        o.x = 1
+    except IndexError as e:
+        print(e)
+    try:
+        late.x = 2**40
+    except OverflowError as e:
+        print(e)
+
+
 def main() -> None:
     members()
     linked_list()
@@ -207,6 +317,8 @@ def main() -> None:
     evaluation()
     errors()
     garbage()
+    in_place()
+    bound()
 
 
 if __name__ == "__main__":

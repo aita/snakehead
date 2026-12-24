@@ -22,7 +22,7 @@ SNK_SMALL void C::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "optional_equals_none.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 1;
 }
 

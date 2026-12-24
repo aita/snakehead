@@ -8,6 +8,7 @@
 // CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -26,7 +27,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_functools_operator.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a > b ? a : b;
 }
 
@@ -38,7 +39,19 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_functools_operator.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>, snakehead::Int,
@@ -191,10 +204,10 @@ void main()
                      ::snk::operator_::or_<snakehead::Int>(2, 8),
                      ::snk::operator_::xor_<snakehead::Int>(5, 3));
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::operator_::and_<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 1),
-                     ::snk::operator_::and_<snakehead::Int>(1, true ? snakehead::Int(1) : snakehead::Int(0)),
-                     ::snk::operator_::or_<snakehead::Int>(false ? snakehead::Int(1) : snakehead::Int(0), 2),
-                     ::snk::operator_::xor_<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 3));
+    snakehead::print(::snk::operator_::and_<snakehead::Int>(1, 1),
+                     ::snk::operator_::and_<snakehead::Int>(1, 1),
+                     ::snk::operator_::or_<snakehead::Int>(0, 2),
+                     ::snk::operator_::xor_<snakehead::Int>(1, 3));
     snakehead::shadow::safe_point();
     // L27: print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
     bool reduce_8 = ::snk::functools::reduce<bool>(::snk::operator_::and_<bool>,
@@ -217,7 +230,7 @@ void main()
     snakehead::print(::snk::operator_::add<double>(1.0, 2.0),
                      ::snk::operator_::add<double>(2.5, 1.0),
                      ::snk::operator_::add<snakehead::Int>(1, 2),
-                     ::snk::operator_::add<double>(true ? 1.0 : 0.0, 2.5));
+                     ::snk::operator_::add<double>(1.0, 2.5));
     snakehead::shadow::safe_point();
     bool b = true;
     bool c = false;

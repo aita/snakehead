@@ -23,7 +23,7 @@ SNK_SMALL bool same(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"same", "int_comparisons.py", 12};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == std::int64_t{9007199254740993};
 }
 
@@ -121,11 +121,11 @@ void limits(snakehead::Int top, snakehead::Int bottom)
     snakehead::print(std::int64_t{9223372036854775806} < top,
                      top >= std::int64_t{9223372036854775807},
                      top <= std::int64_t{9223372036854775806});
-    snakehead::print(bottom == -std::int64_t{9223372036854775807},
-                     bottom < -std::int64_t{9223372036854775807},
-                     -std::int64_t{9223372036854775807} > bottom);
-    snakehead::print(bottom <= -std::int64_t{9223372036854775807},
-                     -std::int64_t{9223372036854775807} == bottom);
+    snakehead::print(bottom == std::int64_t{-9223372036854775807},
+                     bottom < std::int64_t{-9223372036854775807},
+                     std::int64_t{-9223372036854775807} > bottom);
+    snakehead::print(bottom <= std::int64_t{-9223372036854775807},
+                     std::int64_t{-9223372036854775807} == bottom);
 }
 
 // L47: def negatives(n: int) -> None:
@@ -201,7 +201,7 @@ void fixed(snakehead::Int top)
     std::int32_t w = static_cast<std::int32_t>(-5);
     snakehead::print(snakehead::cmp_eq(big, top), snakehead::cmp_gt(big, top - 1),
                      snakehead::cmp_lt(top - 1, big),
-                     snakehead::cmp_ne(big, std::int64_t{9223372036854775806}));
+                     snakehead::cmp_ne(big, snakehead::int_constant<std::int64_t{9223372036854775806}>()));
     snakehead::print(snakehead::cmp_eq(small, std::int64_t{9007199254740993}),
                      snakehead::cmp_gt(small, TWO53),
                      snakehead::cmp_eq(small, static_cast<double>(TWO53)),

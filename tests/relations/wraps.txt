@@ -1,0 +1,43 @@
+line 12, in product: xs[x]: `x < len(xs)` is not proven: it may be len(xs)
+line 49, in other_form: xs[abs(a) + 4]: `abs(a) + 4 < len(xs)` is not proven
+2 of 7 list indexes keep their bounds check
+line 21, in no_factor: 0 <= a
+    h1: 0 <= (k * 8) * 1152921504606846976
+    h2: (k * 8) * 1152921504606846976 + 1 <= 0
+    s1 = h1 + h2
+line 21, in no_factor: a < len(xs)
+    h1: (k * 8) * 1152921504606846976 + 1 <= len(xs)
+    h2: len(xs) <= (k * 8) * 1152921504606846976
+    s1 = h1 + h2
+line 29, in absolute: 0 <= y
+    h1: 0 <= abs(x)
+    h2: abs(x) + 1 <= 0
+    s1 = h1 + h2
+line 29, in absolute: y < len(xs)
+    h1: abs(x) + 1 <= len(xs)
+    h2: len(xs) <= abs(x)
+    s1 = h1 + h2
+line 37, in next_one: 0 <= y
+    h1: 1 <= x
+    h2: x + 2 <= 0
+    s1 = h1 + h2
+line 37, in next_one: y < len(xs)
+    h1: x + 2 <= len(xs)
+    h2: len(xs) <= x + 1
+    s1 = h2 + h1
+line 43, in same_sum: 0 <= i + 1
+    h1: 0 <= i
+    h2: i + 2 <= 0
+    s1 = h1 + h2
+line 43, in same_sum: i + 1 < len(xs)
+    h1: i + 2 <= len(xs)
+    h2: len(xs) <= i + 1
+    s1 = h2 + h1
+line 55, in fewer: 0 <= abs(a)
+    h1: a <= 0
+    h2: 1 <= a
+    s1 = h2 + h1
+line 55, in fewer: abs(a) < len(xs)
+    h1: 1 <= a + len(xs)
+    h2: a + len(xs) <= 0
+    s1 = h1 + h2

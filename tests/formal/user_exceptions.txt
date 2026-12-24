@@ -1,0 +1,20 @@
+int ranges: 9 functions verified (0 locals with a range, 48 expressions)
+refuse: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified
+by_class: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+by_base: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified
+by_subclass: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified
+by_other: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified
+turned: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+again: accepted with 1 opaque part, raise set verified, frame placement verified, allocating nothing verified
+main: accepted with 6 opaque parts, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
+Late.__init__: outside the slice (a subclass's __init__ that does not first call its base's)
+Refused.__init__: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
+by_subclass (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+by_other (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+turned (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+again (value): accepted, raise set verified, frame placement verified
+class Refused: every field set before it is read, verified
+class Late: every field set before it is read, verified
+formal: 15 accepted (6 with opaque parts), 0 rejected, 1 outside the slice; raise sets: 5 verified, 10 given the compiler's for opaque parts; frame placements: 14 verified, 1 given the compiler's

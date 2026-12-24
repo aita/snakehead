@@ -17,10 +17,10 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // -- snakehead::Int: Python's int ------------------------------------------------------------
 //
-// Of any size (the word below, SNAKEHEAD_BIGINT 1, the default), or with SNAKEHEAD_BIGINT 0
-// (--no-bigint) 64 bits whose arithmetic wraps modulo 2**64 as i64's does (the specification,
+// Of any size (the word below, SNAKEHEAD_INT_BITS 0, the default), or with SNAKEHEAD_INT_BITS N
+// (--int 64, --int 32) N bits whose arithmetic wraps modulo 2**N as iN's does (the specification,
 // sections 3.3 and 8.1 item 20). Where the compiler proves a value's range it writes
-// std::int64_t instead. There is no implicit conversion back to std::int64_t, so no signed C++
+// a machine integer instead. There is no implicit conversion back to std::int64_t, so no signed C++
 // arithmetic, whose overflow is undefined, happens by accident.
 
 namespace detail {
@@ -34,9 +34,38 @@ template <class T>
 inline constexpr bool wide_unsigned = std::is_unsigned_v<T> && sizeof(T) == sizeof(std::int64_t);
 }  // namespace detail
 
-#ifndef SNAKEHEAD_BIGINT
-#define SNAKEHEAD_BIGINT 1
+// The int's size, SNAKEHEAD_INT_BITS: 0 for any size (the default), 64 or 32 for so many bits
+// that wrap; SNAKEHEAD_BIGINT says 1 for the first. Either may be given; not two that disagree.
+#if !defined(SNAKEHEAD_INT_BITS) && defined(SNAKEHEAD_BIGINT) && !SNAKEHEAD_BIGINT
+#define SNAKEHEAD_INT_BITS 64
+#elif !defined(SNAKEHEAD_INT_BITS)
+#define SNAKEHEAD_INT_BITS 0
 #endif
+#ifndef SNAKEHEAD_BIGINT
+#define SNAKEHEAD_BIGINT (SNAKEHEAD_INT_BITS == 0)
+#endif
+#if (SNAKEHEAD_INT_BITS != 0 && SNAKEHEAD_INT_BITS != 64 && SNAKEHEAD_INT_BITS != 32) || (SNAKEHEAD_BIGINT != 0) != (SNAKEHEAD_INT_BITS == 0)
+#error "SNAKEHEAD_INT_BITS is 0, 64 or 32, and SNAKEHEAD_BIGINT 1 for 0 alone"
+#endif
+
+// The same for the code a program is compiled to, which says which it was made for.
+inline constexpr int int_bits = SNAKEHEAD_INT_BITS;
+namespace detail {
+// The bits a machine integer has that holds an int (of any size: a small one's); the largest and
+// the smallest value of that many; and whether a float's whole part has at most that many.
+inline constexpr int word_bits = SNAKEHEAD_INT_BITS == 32 ? 32 : 64;
+inline constexpr std::int64_t word_max = word_bits == 32 ? std::int64_t{INT32_MAX} : INT64_MAX;
+inline constexpr std::int64_t word_min = -word_max - 1;
+inline constexpr const char* float_past_int = word_bits == 32 ? "the int of this float does not fit in 32 bits" : "the int of this float does not fit in 64 bits";
+SNAKEHEAD_INLINE constexpr bool word_holds(std::int64_t v) { return word_bits == 64 || (v >= word_min && v <= word_max); }
+SNAKEHEAD_INLINE constexpr bool word_holds(double whole)
+{
+    if constexpr (word_bits == 32)
+        return whole > -2147483649.0 && whole < 2147483648.0;
+    else
+        return whole >= -9223372036854775808.0 && whole < 9223372036854775808.0;
+}
+}  // namespace detail
 
 // -- snakehead::i128 (docs/design/integers.md section 3) -------------------------------------
 //
@@ -100,8 +129,8 @@ SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std
 // held as twice its value, or a big one, a bigint::Big on the collector's heap whose address + 1
 // is the word. One form per value: a result in the small range is always the small word, so a
 // small Int never equals a big one (two Bigs compare by their digits). The fast paths below work on small words; every
-// other case goes to the library (bigint.hpp, bigint.cpp). With SNAKEHEAD_BIGINT 0 an Int is 64
-// bits that wrap (the build option --no-bigint; the specification, sections 3.3 and 8.1 item 20).
+// other case goes to the library (bigint.hpp, bigint.cpp). With SNAKEHEAD_BIGINT 0 an Int is
+// SNAKEHEAD_INT_BITS bits that wrap (the build option --int; the specification, sections 3.3 and 8.1 item 20).
 
 namespace bigint {
 using word = std::int64_t;
@@ -119,51 +148,64 @@ SNAKEHEAD_INLINE constexpr word from_small(std::int64_t v) { return v * 2; }
 // the value of a small word (C++20 shifts a negative value arithmetically)
 inline constexpr std::int64_t small_value(word w) { return w >> 1; }
 inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
-// The library's functions the Int's slow paths call (bigint.hpp says what each does). Cold, and never
-// inlined: link-time optimisation put them into the hot code of every loop with an int in it. Not
-// clang's preserve_most, which would spare that code's registers: clang 18 miscompiles it
-// (docs/design/integers.md section 9).
-SNAKEHEAD_COLD word from_i64(std::int64_t v);
-SNAKEHEAD_COLD word from_u64(std::uint64_t v);
-SNAKEHEAD_COLD word from_i128(std::int64_t hi, std::uint64_t lo);   // the two's complement halves
+// The library's functions the Int's slow paths call (bigint.hpp says what each does). The library
+// is the core's (snakehead/core/bigint.hpp); an operation that cannot raise is its call, and one
+// that can turns the status into the exception (bigint.cpp). Neither is ever inlined (SNK_OUT, SNAKEHEAD_COLD):
+// link-time optimisation put them into the hot code of every loop with an int in it. Not clang's preserve_most, which
+// would spare that code's registers: clang 18 miscompiles it (docs/design/integers.md section 9).
+inline word from_i64(std::int64_t v) { return snk_int_from_i64(v); }
+inline word from_u64(std::uint64_t v) { return snk_int_from_u64(v); }
+inline word from_i128(std::int64_t hi, std::uint64_t lo) { return snk_int_from_i128(hi, lo); }   // the two's complement halves
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word from_double(double x);
-SNAKEHEAD_COLD bool to_i64(word w, std::int64_t& out);
-SNAKEHEAD_COLD bool to_u64(word w, std::uint64_t& out);
-SNAKEHEAD_COLD std::uint64_t low_bits(word w);
-SNAKEHEAD_COLD int sign(word w);
-SNAKEHEAD_COLD std::int64_t bit_length(word w);
-SNAKEHEAD_COLD word gcd(word a, word b);   // gcd(|a|, |b|)
-SNAKEHEAD_COLD word add(word a, word b);
-SNAKEHEAD_COLD word sub(word a, word b);
-SNAKEHEAD_COLD word mul(word a, word b);
+inline bool to_i64(word w, std::int64_t& out)
+{
+    const snk_int_i64 r = snk_int_to_i64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
+inline bool to_u64(word w, std::uint64_t& out)
+{
+    const snk_int_u64 r = snk_int_to_u64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
+inline std::uint64_t low_bits(word w) { return snk_int_low_bits(w); }
+inline int sign(word w) { return snk_int_sign(w); }
+inline std::int64_t bit_length(word w) { return snk_int_bit_length(w); }
+inline word gcd(word a, word b) { return snk_int_gcd(a, b); }   // gcd(|a|, |b|)
+inline word add(word a, word b) { return snk_int_add(a, b); }
+inline word sub(word a, word b) { return snk_int_sub(a, b); }
+inline word mul(word a, word b) { return snk_int_mul(a, b); }
 // The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
 // operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
 // for the result; otherwise a new one, as add, sub and mul.
-SNAKEHEAD_COLD word add_into(word a, word b);
+inline word add_into(word a, word b) { return snk_int_add_into(a, b); }
+inline word sub_into(word a, word b) { return snk_int_sub_into(a, b); }
+inline word mul_into(word a, word b) { return snk_int_mul_into(a, b); }
+inline word or_into(word a, word b) { return snk_int_or_into(a, b); }
 // A new big int of the current heap with a's value (a big int, maybe of another heap or a
 // constant): jobs' send().
-SNAKEHEAD_COLD word copy(word a);
-SNAKEHEAD_COLD word sub_into(word a, word b);
-SNAKEHEAD_COLD word mul_into(word a, word b);
-SNAKEHEAD_COLD word or_into(word a, word b);
-SNAKEHEAD_COLD word neg(word a);
-SNAKEHEAD_COLD word abs(word a);
-SNAKEHEAD_COLD word invert(word a);
-SNAKEHEAD_COLD word and_(word a, word b);
-SNAKEHEAD_COLD word or_(word a, word b);
-SNAKEHEAD_COLD word xor_(word a, word b);
+inline word copy(word a) { return snk_int_copy(a); }
+inline word neg(word a) { return snk_int_neg(a); }
+inline word abs(word a) { return snk_int_abs(a); }
+inline word invert(word a) { return snk_int_invert(a); }
+inline word and_(word a, word b) { return snk_int_and(a, b); }
+inline word or_(word a, word b) { return snk_int_or(a, b); }
+inline word xor_(word a, word b) { return snk_int_xor(a, b); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word floordiv(word a, word b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word mod(word a, word b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word divmod(word a, word b, word* rem);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word lshift(word a, word n);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word rshift(word a, word n);
-SNAKEHEAD_COLD word pow(word a, word n);
+inline word pow(word a, word n) { return snk_int_pow(a, n); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word pow_mod(word a, word n, word m);
-SNAKEHEAD_COLD int compare(word a, word b);
+inline int compare(word a, word b) { return snk_int_compare(a, b); }
 SNAKEHEAD_COLD int compare_i64(word a, std::int64_t b);
 SNAKEHEAD_COLD int compare_u64(word a, std::uint64_t b);
-SNAKEHEAD_COLD int compare_double(word a, double x);
-SNAKEHEAD_COLD std::int64_t hash(word a);
+inline int compare_double(word a, double x) { return snk_int_compare_double(a, x); }
+inline std::int64_t hash(word a) { return snk_int_hash(a); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD double to_double(word a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD double truediv(word a, word b);
 }  // namespace bigint
@@ -277,6 +319,10 @@ public:
         r.w_ = w;
         return r;
     }
+    // (a fixed size's: an int of any size holds every one)
+    static SNAKEHEAD_INLINE constexpr Int wrapped(std::int64_t v) { return Int(v); }
+    static SNAKEHEAD_INLINE constexpr Int fit(std::int64_t v) { return Int(v); }
+    static SNAKEHEAD_INLINE constexpr Int fit(Int v) { return v; }
     // A container's length, which is small.
     static SNAKEHEAD_INLINE constexpr Int of_size(std::size_t n) { return of_word(bigint::from_small(static_cast<std::int64_t>(n))); }
     static inline Int from_u64(std::uint64_t v) { return v <= static_cast<std::uint64_t>(bigint::small_max) ? Int(static_cast<std::int64_t>(v)) : of_word(bigint::from_u64(v)); }
@@ -816,7 +862,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
     return r;
 }
 
-#else   // SNAKEHEAD_BIGINT 0: 64 bits that wrap
+#else   // SNAKEHEAD_INT_BITS 64 or 32: a fixed size that wraps
+
+namespace detail {
+#if SNAKEHEAD_INT_BITS == 32
+using int_word = std::int32_t;
+using int_uword = std::uint32_t;
+#else
+using int_word = std::int64_t;
+using int_uword = std::uint64_t;
+#endif
+}  // namespace detail
 
 class Int {
 public:
@@ -829,27 +885,52 @@ public:
     Int& operator=(Int&&) & = default;
     Int& operator=(const Int&) && = delete;
     Int& operator=(Int&&) && = delete;
+#if SNAKEHEAD_INT_BITS == 32
+    // From 64 bits only where the code says what becomes of a value past 32: wrapped(v), or
+    // fit(v), whose value must fit; this one is for a value known to.
+    inline constexpr explicit Int(std::int64_t v) : v_(static_cast<detail::int_word>(v)) {}
+#else
     inline constexpr Int(std::int64_t v) : v_(v) {}
+#endif
+    // v's low bits, as many as an int has
+    static SNAKEHEAD_INLINE constexpr Int wrapped(std::int64_t v) { return Int(v); }
+    // v itself; an OverflowError fault where an int does not hold it
+    static SNAKEHEAD_INLINE constexpr Int fit(Int v) { return v; }   // (a host function that returns an Int)
+    static SNAKEHEAD_INLINE constexpr Int fit(std::int64_t v)
+    {
+        if constexpr (sizeof(detail::int_word) < sizeof v)
+            if (v != static_cast<detail::int_word>(v)) [[unlikely]]
+                fault_overflow();
+        return Int(v);
+    }
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
     template <class F>
         requires std::is_floating_point_v<F>
     Int(F) = delete;
     inline constexpr Int(int v) : v_(v) {}
-    // Another signed integer type of 64 bits or fewer: on a 32-bit ARM target std::int32_t is a
+    // Another signed integer type of the int's size or smaller: on a 32-bit ARM target std::int32_t is a
     // long, neither int nor std::int64_t, which would make Int(std::int32_t) ambiguous.
     template <class T>
         requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
-                 && sizeof(T) <= sizeof(std::int64_t))
-    inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
-    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
-    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+                 && sizeof(T) <= sizeof(detail::int_word))
+    inline constexpr Int(T v) : v_(static_cast<detail::int_word>(v)) {}
+    // unsigned long where long is not std::int64_t (arm-none-eabi; Windows): exact, so not
+    // ambiguous between the two above.
+#if SNAKEHEAD_INT_BITS == 64
     template <class L>
-        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+        requires(std::is_same_v<L, unsigned long> && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
+#endif
     inline constexpr std::int64_t value() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
-    static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
-    static inline constexpr Int of_size(std::size_t n) { return static_cast<std::int64_t>(n); }
+    static inline Int from_u64(std::uint64_t v)
+    {
+        if (v > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
+            fault_overflow();
+        return Int(static_cast<std::int64_t>(v));
+    }
+    static inline constexpr Int of_size(std::size_t n) { return fit(static_cast<std::int64_t>(n)); }
+    inline constexpr detail::int_word word() const { return v_; }
     inline constexpr bool is_small() const { return true; }
     inline constexpr std::int64_t index() const { return v_; }
     inline constexpr std::int64_t repeat_count() const { return v_; }
@@ -857,8 +938,8 @@ public:
     inline std::uint64_t low_bits() const { return static_cast<std::uint64_t>(v_); }
     inline int sign() const { return (v_ > 0) - (v_ < 0); }
 
-    // + - * wrap modulo 2**64, as i64 does (specification 3.3): computed on
-    // 64 unsigned bits and converted back, which keeps the low bits (C++20), so no signed
+    // + - * wrap modulo 2**N, as iN does (specification 3.3): computed on
+    // unsigned bits and converted back, which keeps the low bits (C++20), so no signed
     // overflow (undefined in C++) is ever evaluated.
     friend SNAKEHEAD_INLINE constexpr Int operator+(Int a, Int b) { return wrap(bits(a.v_) + bits(b.v_)); }
     friend SNAKEHEAD_INLINE constexpr Int operator-(Int a, Int b) { return wrap(bits(a.v_) - bits(b.v_)); }
@@ -878,17 +959,17 @@ public:
         // neither negative (most of them: an index, a counter, a generator's state): the
         // unsigned remainder is Python's, with no sign to put right
         if ((a.v_ | b.v_) >= 0) [[likely]]
-            return static_cast<std::int64_t>(static_cast<std::uint64_t>(a.v_) % static_cast<std::uint64_t>(b.v_));
+            return wrap(bits(a.v_) % bits(b.v_));
         if (b.v_ == -1)
             return 0;
-        std::int64_t m = a.v_ % b.v_;
-        return (m != 0 && ((m < 0) != (b.v_ < 0))) ? m + b.v_ : m;
+        const detail::int_word m = a.v_ % b.v_;
+        return of((m != 0 && ((m < 0) != (b.v_ < 0))) ? m + b.v_ : m);
     }
     // & | ^ ~ never overflow (two's complement agrees with Python's infinite one here)
-    friend constexpr Int operator&(Int a, Int b) { return a.v_ & b.v_; }
-    friend constexpr Int operator|(Int a, Int b) { return a.v_ | b.v_; }
-    friend constexpr Int operator^(Int a, Int b) { return a.v_ ^ b.v_; }
-    friend constexpr Int operator~(Int a) { return ~a.v_; }
+    friend constexpr Int operator&(Int a, Int b) { return of(a.v_ & b.v_); }
+    friend constexpr Int operator|(Int a, Int b) { return of(a.v_ | b.v_); }
+    friend constexpr Int operator^(Int a, Int b) { return of(a.v_ ^ b.v_); }
+    friend constexpr Int operator~(Int a) { return of(~a.v_); }
     SNAKEHEAD_INLINE Int& operator+=(Int b) { return *this = *this + b; }
     SNAKEHEAD_INLINE Int& operator-=(Int b) { return *this = *this - b; }
     SNAKEHEAD_INLINE Int& operator*=(Int b) { return *this = *this * b; }
@@ -950,10 +1031,16 @@ public:
     friend constexpr bool operator>=(T a, Int b) { return b <= a; }
 
 private:
-    static SNAKEHEAD_INLINE constexpr std::uint64_t bits(std::int64_t v) { return static_cast<std::uint64_t>(v); }
-    static SNAKEHEAD_INLINE constexpr std::int64_t wrap(std::uint64_t v) { return static_cast<std::int64_t>(v); }
+    static SNAKEHEAD_INLINE constexpr detail::int_uword bits(detail::int_word v) { return static_cast<detail::int_uword>(v); }
+    static SNAKEHEAD_INLINE constexpr Int of(detail::int_word v)
+    {
+        Int i;
+        i.v_ = v;
+        return i;
+    }
+    static SNAKEHEAD_INLINE constexpr Int wrap(detail::int_uword v) { return of(static_cast<detail::int_word>(v)); }
 
-    std::int64_t v_ = 0;
+    detail::int_word v_ = 0;
 };
 
 // The operations that can raise have two forms (COMPILER.md "Exceptions", question 1, "The
@@ -970,8 +1057,9 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv(Int a, Int b, Int&
         out = -a;
         return true;
     }
-    std::int64_t q = a.value() / b.value();
-    out = ((a.value() % b.value() != 0) && ((a.value() < 0) != (b.value() < 0))) ? q - 1 : q;
+    // (the remainder from the quotient: a small core's division is a call)
+    const detail::int_word x = a.word(), y = b.word(), q = x / y, r = x - q * y;
+    out = Int(static_cast<detail::int_word>(r != 0 && ((x < 0) != (y < 0)) ? q - 1 : q));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
@@ -991,7 +1079,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod(Int a, Int b, Int& out)
 }
 
 // a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result
-// is a float for a negative n), wrapped modulo 2**64 as every product is. Squares only while
+// is a float for a negative n), wrapped modulo 2**N as every product is. Squares only while
 // a higher bit needs them.
 SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
 {
@@ -1052,13 +1140,14 @@ SNAKEHEAD_INLINE void check_step(Int step)
 }
 
 // a << n and a >> n: a negative count is a ValueError, as CPython raises (not an overflow);
-// << keeps the low 64 bits, so a count of 64 or more leaves none; >> by 63 or more leaves the
+// << keeps the low N bits, so a count of N or more leaves none; >> by N - 1 or more leaves the
 // sign.
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift(Int a, Int n, Int& out)
 {
     if (n.value() < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "negative shift count"), false;
-    out = n.value() >= 64 ? std::int64_t(0) : static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
+    out = Int(n.word() >= SNAKEHEAD_INT_BITS ? detail::int_word(0)
+                                             : static_cast<detail::int_word>(static_cast<detail::int_uword>(a.word()) << n.word()));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
@@ -1070,16 +1159,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 
 // (a << n) & mask where the mask is not negative (the compiler writes it for a constant mask:
 // `(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits). The mask's bits are
-// among the low 63, and those of a << n are the same whether or not the whole of it fits 64
+// among the low N - 1, and those of a << n are the same whether or not the whole of it fits N
 // bits, so this is CPython's value for every a (where the wrapped lshift would differ from
-// CPython's unbounded one, the mask hides it); a count of 63 or more leaves none of them set.
+// CPython's unbounded one, the mask hides it); a count of N - 1 or more leaves none of them set.
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift_masked(Int a, Int n, std::int64_t mask, Int& out)
 {
     if (n.value() < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "negative shift count"), false;
-    out = n.value() >= 63 ? std::int64_t(0)
-                          : static_cast<std::int64_t>((static_cast<std::uint64_t>(a.value()) << n.value())
-                                                      & static_cast<std::uint64_t>(mask));
+    out = Int(n.word() >= SNAKEHEAD_INT_BITS - 1
+                  ? detail::int_word(0)
+                  : static_cast<detail::int_word>((static_cast<detail::int_uword>(a.word()) << n.word())
+                                                  & static_cast<detail::int_uword>(mask)));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift_masked(Int a, Int n, std::int64_t mask)
@@ -1093,7 +1183,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool rshift(Int a, Int n, Int& o
 {
     if (n.value() < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "negative shift count"), false;
-    out = n.value() >= 63 ? (a.value() < 0 ? std::int64_t(-1) : std::int64_t(0)) : a.value() >> n.value();
+    out = Int(static_cast<detail::int_word>(n.word() >= SNAKEHEAD_INT_BITS - 1 ? (a.word() < 0 ? -1 : 0) : a.word() >> n.word()));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
@@ -1104,6 +1194,19 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
 }
 
 #endif   // SNAKEHEAD_BIGINT
+
+namespace detail {
+// A 64-bit hash as the program sees it: with an int of 32 bits its low 32, never -1. (Dicts and sets keep
+// the 64 bits.)
+// (hash_seen_word as a machine integer: past 2**62 an Int of any size is an object)
+constexpr std::int64_t hash_seen_word(std::int64_t h)
+{
+    if constexpr (word_bits == 32)
+        return static_cast<std::int32_t>(h) == -1 ? -2 : static_cast<std::int32_t>(h);
+    return h;
+}
+inline Int hash_seen(std::int64_t h) { return Int(hash_seen_word(h)); }
+}  // namespace detail
 
 // -- fixed-width integers ----------------------------------------------------------------
 // i8 ... u64 keep their type through arithmetic and wrap modulo their width, as C++'s
@@ -1390,6 +1493,16 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64(std::uint64_t a, std::uint6
     return detail::truediv_magnitudes(a, b, false);
 }
 
+// ... of integers of 64 bits or fewer, an i64 or a u32 beside an int of 32 bits
+template <class A, class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_wide(A a, B b)
+{
+    const std::int64_t x = cmp_operand_(a), y = cmp_operand_(b);
+    if (y == 0) [[unlikely]]
+        return raise_zero_division(), 0.0;
+    return detail::truediv_magnitudes(detail::magnitude_(x), detail::magnitude_(y), (x < 0) != (y < 0));
+}
+
 // a / b for floats: a zero divisor is a ZeroDivisionError instead of giving inf or nan.
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool div(double a, double b, double& out)
 {
@@ -1567,6 +1680,37 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
 
+// The index of a host container (o[i], a host class's __getitem__): host_index converts it before
+// host_call, as host_int does, with a list's IndexError for an int past 64 bits; host_in_range puts
+// i in 0 <= i < n inside the call, a negative one counted from the end, or reports a list's IndexError
+// as a host's own and answers false.
+namespace detail {
+SNAKEHEAD_COLD void host_index_too_big();
+SNAKEHEAD_COLD void host_index_out_of_range();
+}
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE std::int64_t host_index(Int n)
+{
+    if (n.is_small()) [[likely]]
+        return bigint::small_value(n.word());
+    std::int64_t v = 0;
+    if (!bigint::to_i64(n.word(), v)) [[unlikely]]
+        detail::host_index_too_big();
+    return v;
+}
+#else
+SNAKEHEAD_INLINE std::int64_t host_index(Int n) { return n.value(); }
+#endif
+SNAKEHEAD_INLINE bool host_in_range(std::int64_t& i, std::int64_t n)
+{
+    if (i < 0)
+        i += n;
+    if (i >= 0 && i < n) [[likely]]
+        return true;
+    detail::host_index_out_of_range();
+    return false;
+}
+
 // The range-assertion build (snakehead build --assert-ranges, docs/design/integers.md C9b): each
 // operation the compiler computes as a std::int64_t because I2 proved its range is computed as
 // an int instead and checked against that range here, a fault naming the line where it does not
@@ -1581,4 +1725,76 @@ SNAKEHEAD_INLINE std::int64_t proven(Int v, std::int64_t lo, std::int64_t hi, in
     return v.value();
 }
 
+// The same for what relations between values proved (docs/design/relations.md): an index inside
+// its container from the start (proven_at) or from either end (proven_wrap), a container that is
+// not empty, a divisor that is not 0, a shift's count that is not negative. `xs` is a list, a str,
+// a bytes or a bytearray.
+template <class C>
+SNAKEHEAD_INLINE auto proven_at(const C& xs, Int i, int line)
+{
+    return xs.unchecked(proven(i, 0, xs.size().value() - 1, line));
+}
+template <class C>
+SNAKEHEAD_INLINE auto proven_wrap(const C& xs, Int i, int line)
+{
+    const std::int64_t n = xs.size().value();
+    return xs[Int(proven(i, -n, n - 1, line))];
+}
+template <class C, class T>
+SNAKEHEAD_INLINE void proven_set(const C& xs, Int i, T value, int line)
+{
+    xs.set_unchecked(proven(i, 0, xs.size().value() - 1, line), std::move(value));
+}
+template <class C>
+SNAKEHEAD_INLINE const C& proven_filled(const C& xs, int line)
+{
+    proven(xs.size(), 1, std::int64_t{1} << 62, line);
+    return xs;
+}
+template <class T>
+SNAKEHEAD_INLINE T proven_nonzero(T v, int line)
+{
+    if (v == T(0)) [[unlikely]]
+        detail::range_unsound(Int(0), 1, 1, line);
+    return v;
+}
+template <class T>
+SNAKEHEAD_INLINE T proven_count(T v, int line)
+{
+    if (v < T(0)) [[unlikely]]
+        detail::range_unsound(Int(-1), 0, std::int64_t{1} << 62, line);
+    return v;
+}
+
 }  // namespace snakehead
+
+// The int's size for the linker: a name that says it, which the runtime defines (core.cpp) and each object of
+// the header form refers to, so that a runtime or a host library compiled for another size does not link.
+// (Not in the module form, whose main has a static_assert, nor on a microcontroller, whose build compiles
+// everything at once.)
+#if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
+#if SNAKEHEAD_INT_BITS == 0
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_is_of_any_size
+#elif SNAKEHEAD_INT_BITS == 64
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_has_64_bits
+#else
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_has_32_bits
+#endif
+extern "C" const char SNAKEHEAD_INT_SIZE_NAME;
+#if defined(_MSC_VER)
+#if SNAKEHEAD_INT_BITS == 0
+#pragma detect_mismatch("snakehead int", "of any size")
+#elif SNAKEHEAD_INT_BITS == 64
+#pragma detect_mismatch("snakehead int", "64 bits")
+#else
+#pragma detect_mismatch("snakehead int", "32 bits")
+#endif
+#else
+#if defined(__ELF__) && defined(__has_attribute)
+#if __has_attribute(retain)
+[[gnu::retain]]   // (or --gc-sections drops it, and with it the check)
+#endif
+#endif
+[[gnu::used]] static const char* const snakehead_int_size_wanted = &SNAKEHEAD_INT_SIZE_NAME;
+#endif
+#endif

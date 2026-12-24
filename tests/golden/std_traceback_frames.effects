@@ -1,0 +1,22 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[std_traceback_frames.py]
+lines: noraise; may allocate: line 10 allocates a list
+names: may raise ValueError; may allocate: line 18 allocates a list
+Box.__init__: noraise; noalloc
+Box.get: may raise IndexError; may allocate: line 26 allocates a list
+Box.twice: may raise IndexError; may allocate: line 30 calls Box.get, which allocates a list (line 26)
+fails: may raise ValueError; noalloc
+cleanup: may raise ZeroDivisionError; noalloc
+handler_raises: may raise ValueError; noalloc
+main: may raise ValueError, BaseException; may allocate: line 56 calls Box.twice, which calls Box.get, which allocates a list (line 26)
+$init: may raise ValueError, BaseException; may allocate: line 111 calls main, which resolves the traceback's entries at its first read, which allocates (line 58)
+$start: may raise ValueError, BaseException; may allocate: line 4 calls $init, which calls main, which resolves the traceback's entries at its first read, which allocates (line 58)
+lambda (line 85): may raise ZeroDivisionError; noalloc

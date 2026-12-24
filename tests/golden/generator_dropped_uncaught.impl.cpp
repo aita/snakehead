@@ -23,7 +23,7 @@ SNK_SMALL void Box::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_dropped_uncaught.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
@@ -203,7 +203,7 @@ void reader::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"reader",
                                                               "generator_dropped_uncaught.py", 22};
     snakehead::print("reader sees", snakehead::len(sink),
-                     snakehead::len(sink) != 0 ? sink[0]->value : snakehead::Int(-1));
+                     snakehead::len(sink) != 0 ? sink.unchecked(0)->value : snakehead::Int(-1));
 }
 
 // The machine: runs to the next yield (true) or to the end (false).

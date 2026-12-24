@@ -183,7 +183,7 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
 (* The name $cached_ and the others are given for the method [m] of the class [c], and the
    method's def's own. (The class's length: class A's B_c and class A_B's c are two; the file: a
    subclass of the same name is in another.) *)
-let method_key c m = Printf.sprintf "method_%d_%s_%s" (String.length c) c m
+let method_key c m = Made.path [ c; m ]
 let method_impl file c m =
   Printf.sprintf "_cached_%s_%d_%s_%s" (Filename.remove_extension (Filename.basename file)) (String.length c) c m
 
@@ -214,3 +214,37 @@ let expand_method (k : kind) (f : A.funcdef) ~cname ~(place : A.loc) ~cacheinfo 
     | Some r when A.is_none_type r -> [ { A.s = A.Expr ask; sloc = at } ]
     | _ -> [ { A.s = A.Return (Some ask); sloc = at } ] in
   ([ def; { A.s = A.FunctionDef { f with decorators = []; body }; sloc = at } ], after)
+
+(* The lookups $cached_f of a module of a program that imports threading (SPEC.md 5.3): as [expand] wrote
+   them, "is it there" and "take it" are two operations, between which another thread may drop the key, and
+   a thread that uses a key takes it out and puts it back, while another finds none. Here a value is read
+   first, and a key that is gone by then is a miss; a use moves the key to the dict's end in one
+   operation (to_end, the runtime's); and a value is stored in one, then the oldest dropped if there are
+   too many: as each thread that adds one drops one, there are at most as many again as threads
+   between the two. Counted without a loss (Lstmt: snakehead::count_lookup). CPython's cache does each of these
+   under its one lock. After the modules are loaded (Front.load_program), when it is known. *)
+let for_threads (m : A.module_) : A.module_ =
+  let hit at (then_ : A.stmt list) =
+    let e d = A.mk d at and s d = { A.s = d; sloc = at } in
+    let body = match then_ with
+      | [ count; { s = A.AnnAssign (r, t, Some { desc = A.Call ({ desc = A.Attribute (cache, "pop"); _ }, [ key ], []); _ }, x); _ } as d; _store; give ] ->
+        [ { d with s = A.AnnAssign (r, t, Some (e (A.Subscript (cache, key))), x) };
+          s (A.Expr (e (A.Call (e (A.Attribute (cache, "to_end")), [ key ], []))));
+          count; give ]
+      | b -> b in
+    let gone = { A.htype = Some (e (A.Name "KeyError")); hname = None; hbody = [ s A.Pass ]; hloc = at } in
+    [ s (A.Try (body, [ gone ], [], [])) ] in
+  let stmt (s : A.stmt) = match s.s with
+    | A.If (({ desc = A.Compare (_, [ A.In ], [ _ ]); _ } as found), b, []) -> [ { s with s = A.If (found, hit s.sloc b, []) } ]
+    | A.If ({ desc = A.Compare (key, [ A.NotIn ], [ cache ]); _ },
+            [ ({ s = A.If (({ desc = A.Compare (size, [ A.GtE ], [ most ]); _ } as c), drop, []); _ } as full); { s = A.Assign (_, value); _ } ], []) ->
+      let e d = A.mk d s.sloc in
+      [ { s with s = A.Expr (e (A.Call (e (A.Attribute (cache, "setdefault")), [ key; value ], []))) };
+        { full with s = A.If ({ c with desc = A.Compare (size, [ A.Gt ], [ most ]) }, drop, []) } ]
+    | _ -> [ s ] in
+  { A.body = List.map (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef f when String.starts_with ~prefix:(cached "") f.fname -> { s with s = A.FunctionDef { f with body = List.concat_map stmt f.body } }
+        | _ -> s) m.body }
+
+(* A cache's count of hits or misses, by its name *)
+let is_count n = String.starts_with ~prefix:"$hits_" n || String.starts_with ~prefix:"$misses_" n

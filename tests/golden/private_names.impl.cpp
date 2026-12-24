@@ -22,7 +22,7 @@ SNK_SMALL void P::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "private_names.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuP_Zupriv = 3;
 }
 
@@ -44,7 +44,7 @@ SNK_SMALL snakehead::Int P::snk_u_ZuP_Zuhelper()
 {
     static constexpr snakehead::Function fn_{"_P__helper", "private_names.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 100;
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL snakehead::Int P::count()
 {
     static constexpr snakehead::Function fn_{"count", "private_names.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return P::snk_u_ZuP_Zucount;
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL snakehead::Int Q::get2()
 {
     static constexpr snakehead::Function fn_{"get2", "private_names.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_u_ZuQ_Zupriv;
 }
 
@@ -107,7 +107,7 @@ SNK_SMALL snakehead::Int Q::snk_u_ZuQ_Zuhelper()
 {
     static constexpr snakehead::Function fn_{"_Q__helper", "private_names.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 200;
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL snakehead::Int Q::peek(Q* other)
 {
     static constexpr snakehead::Function fn_{"peek", "private_names.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int base = other->snk_u_ZuP_Zupriv;
     return other->snk_u_ZuQ_Zupriv + base;
 }
@@ -143,7 +143,7 @@ SNK_SMALL void Under_::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "private_names.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuUnder_Zux = 7;
 }
 
@@ -152,7 +152,7 @@ SNK_SMALL snakehead::Int Under_::x()
 {
     static constexpr snakehead::Function fn_{"x", "private_names.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_u_ZuUnder_Zux;
 }
 
@@ -196,7 +196,7 @@ SNK_SMALL snakehead::Int D::total()
 {
     static constexpr snakehead::Function fn_{"total", "private_names.py", 56};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_u_ZuD_Zua + b;
 }
 

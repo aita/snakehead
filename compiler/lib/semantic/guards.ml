@@ -33,7 +33,7 @@ let raise_stmt cls_name (loc : Syntax.Ast.loc) message =
   let c = Exceptions.find cls_name in
   let x =
     Builtin_facts.call_rt
-      (Builtin_facts.runtime ~allocates:("allocates a " ^ cls_name) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
+      (Builtin_facts.runtime ~allocates:(Some ("allocates a " ^ cls_name)) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
          (CFunc (Printf.sprintf "snakehead::exception_with<snakehead::%s>" cls_name)))
       (TClass c) loc [ Types.to_any loc (mk (Str message) TStr loc) ] in
   mk_stmt (Raise (Some x, None)) loc
@@ -116,10 +116,10 @@ let map_children (f : expr -> expr) (b : stmt list -> stmt list) (x : expr) : ex
 let rec copyable (t : ty) =
   match t with
   | TClass c -> not c.value
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TTupleOf _ | TFunc _
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TTupleOf _ | TFunc _
   | TEnum _ | TFixed _ | TAny | TLiteral _ -> true
   | TTuple ts -> List.for_all copyable ts
-  | TOptional t -> copyable t
+  | TOptional t | TMaybe t -> copyable t
   | TUnion ts -> List.for_all (fun t -> t = TNone || copyable t) ts
   | _ -> false
 

@@ -1,0 +1,22 @@
+[../../stdlib/collections.py]
+defaultdict.__init__: may raise ValueError; may allocate: line 376 allocates a dict
+defaultdict._dict: noraise; noalloc
+defaultdict._as_dict: noraise; noalloc
+defaultdict.__len__: noraise; noalloc
+defaultdict.__iter__: noraise; may allocate: line 393 allocates an iterator
+defaultdict.__reversed__: noraise; may allocate: line 396 allocates an iterator
+defaultdict.__contains__: may raise ValueError; noalloc
+defaultdict.__getitem__: may raise ValueError, KeyError; may allocate: line 405 calls a function value, which may do anything
+defaultdict.__setitem__: may raise ValueError; may allocate: line 410 stores into a dict, which can allocate
+defaultdict.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+defaultdict.__repr__: noraise; may allocate: line 418 allocates a str
+defaultdict.popitem: may raise KeyError; noalloc
+defaultdict.copy: may raise ValueError; may allocate: line 435 allocates a defaultdict object (it escapes: returned at line 435)
+defaultdict.__copy__: may raise ValueError; may allocate: line 439 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
+defaultdict.__eq__: noraise; noalloc
+defaultdict.__or__: may raise ValueError; may allocate: line 447 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
+defaultdict.__ior__: may raise ValueError; may allocate: line 452 can insert into a dict, which can allocate
+[dict_reversed.py]
+$init: may raise ValueError, IndexError, KeyError, StopIteration; may allocate: line 6 allocates a dict
+$start: may raise ValueError, IndexError, KeyError, StopIteration; may allocate: line 4 calls $init, which allocates a dict (line 6)
+lambda (line 23): noraise; noalloc

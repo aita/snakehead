@@ -1,0 +1,34 @@
+[../../stdlib/binascii.py]
+_values: noraise; may allocate: line 36 allocates a list
+b2a_hex: may raise ValueError, TypeError, IndexError; may allocate: line 47 allocates a bytearray
+hexlify: may raise ValueError, TypeError, IndexError; may allocate: line 70 calls b2a_hex, which allocates a bytearray (line 47)
+_digit: may raise Error; noalloc
+a2b_hex: may raise Error, IndexError, ValueError; may allocate: line 87 allocates a bytearray
+unhexlify: may raise Error, IndexError, ValueError; may allocate: line 95 calls a2b_hex, which allocates a bytearray (line 87)
+b2a_base64: may raise IndexError, ValueError; may allocate: line 100 allocates a bytearray
+a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 127 allocates a bytearray
+_crc_table: noraise; may allocate: line 174 allocates a list
+$init: noraise; may allocate: line 42 calls _values, which allocates a list (line 36)
+[../../stdlib/base64.py]
+_swap: may raise ValueError; may allocate: line 24 allocates a bytearray
+b64encode: may raise IndexError, ValueError, AssertionError; may allocate: line 33 calls b2a_base64, which allocates a bytearray (line 100)
+b64decode: may raise AssertionError, ValueError, Error, IndexError; may allocate: line 44 calls _swap, which allocates a bytearray (line 24)
+standard_b64encode: may raise IndexError, ValueError, AssertionError; may allocate: line 50 calls b64encode, which calls b2a_base64, which allocates a bytearray (line 100)
+urlsafe_b64encode: may raise IndexError, ValueError, AssertionError; may allocate: line 60 calls b64encode, which calls b2a_base64, which allocates a bytearray (line 100)
+urlsafe_b64decode: may raise ValueError, AssertionError, Error, IndexError; may allocate: line 65 calls _swap, which allocates a bytearray (line 24)
+_b32encode: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 78 allocates a bytes
+_b32decode: may raise IndexError, Error, AssertionError, ValueError, KeyError; may allocate: line 92 allocates a list
+b32encode: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 134 calls _b32encode, which allocates a bytes (line 78)
+b32decode: may raise IndexError, Error, AssertionError, ValueError, KeyError; may allocate: line 139 calls _b32decode, which allocates a list (line 92)
+b32hexencode: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 144 calls _b32encode, which allocates a bytes (line 78)
+b32hexdecode: may raise IndexError, Error, AssertionError, ValueError, KeyError; may allocate: line 149 calls _b32decode, which allocates a list (line 92)
+b16encode: may raise ValueError, TypeError, IndexError; may allocate: line 156 calls hexlify, which calls b2a_hex, which allocates a bytearray (line 47)
+b16decode: may raise Error, IndexError, ValueError; may allocate: line 162 allocates a bytes
+b85encode: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate: line 180 allocates a bytes
+b85decode: may raise IndexError, MemoryError, OverflowError, ValueError, KeyError; may allocate: line 197 allocates a list
+encodebytes: may raise IndexError, ValueError; may allocate: line 227 allocates a bytearray
+decodebytes: may raise Error, IndexError, ValueError; may allocate: line 235 calls a2b_base64, which allocates a bytearray (line 127)
+$init: noraise; may allocate: line 14 calls $init, which calls _values, which allocates a list (line 36)
+[std_base64.py]
+$init: may raise ValueError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise ValueError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 36)

@@ -19,7 +19,7 @@ from snakehead import cpp
 __all__ = ["monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns", "sleep", "time", "time_ns"]
 
 
-@cpp("snakehead::time::perf_counter", raises=False)
+@cpp("snakehead::time::perf_counter", raises=False, allocates=None)
 def perf_counter() -> float:
     """perf_counter() -> float
 
@@ -28,7 +28,7 @@ def perf_counter() -> float:
     ...
 
 
-@cpp("snakehead::time::perf_counter_ns", raises=False)
+@cpp("snakehead::time::perf_counter_ns", raises=False, allocates=None)
 def perf_counter_ns() -> int:
     """perf_counter_ns() -> int
 
@@ -37,7 +37,7 @@ def perf_counter_ns() -> int:
     ...
 
 
-@cpp("snakehead::time::perf_counter", raises=False)
+@cpp("snakehead::time::perf_counter", raises=False, allocates=None)
 def monotonic() -> float:
     """monotonic() -> float
 
@@ -46,7 +46,7 @@ def monotonic() -> float:
     ...
 
 
-@cpp("snakehead::time::perf_counter_ns", raises=False)
+@cpp("snakehead::time::perf_counter_ns", raises=False, allocates=None)
 def monotonic_ns() -> int:
     """monotonic_ns() -> int
 
@@ -55,7 +55,7 @@ def monotonic_ns() -> int:
     ...
 
 
-@cpp("snakehead::time::time", raises=False)
+@cpp("snakehead::time::time", raises=False, allocates=None)
 def time() -> float:
     """time() -> floating-point number
 
@@ -65,7 +65,7 @@ def time() -> float:
     ...
 
 
-@cpp("snakehead::time::time_ns", raises=False)
+@cpp("snakehead::time::time_ns", raises=False, allocates=None)
 def time_ns() -> int:
     """time_ns() -> int
 
@@ -74,7 +74,7 @@ def time_ns() -> int:
     ...
 
 
-@cpp("snakehead::time::sleep")
+@cpp("snakehead::time::sleep", allocates=None, waits=True)
 def sleep(secs: int | float, /) -> None:
     """sleep(seconds)
 

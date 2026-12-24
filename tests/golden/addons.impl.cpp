@@ -20,7 +20,7 @@ SNK_SMALL void Plugin::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "addons.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -30,7 +30,7 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 9};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "plugin " + snakehead::to_str(n);
+    return snakehead::format("plugin ", n);
 }
 
 void Plugin::trace_fields(snakehead::Tracer& t) const
@@ -51,7 +51,7 @@ SNK_SMALL snakehead::str Upper::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "UPPER " + snakehead::to_str(n);
+    return snakehead::format("UPPER ", n);
 }
 
 // L17: def shout(self, word: str) -> str:
@@ -101,7 +101,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "addons.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::addons::DEFAULT = 2;
 }
 

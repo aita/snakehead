@@ -1,0 +1,34 @@
+total: noraise; may allocate: line 14 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+fill: may raise IndexError, OverflowError; noalloc
+Mesh.__init__: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 26 allocates an array
+attempt: may raise MemoryError; may allocate: line 32 calls a function value, which may do anything
+items: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 39 allocates a list
+slices: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 77 allocates a list
+operators: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 96 allocates a list
+errors: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 113 allocates a list
+main: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 163 calls items, which allocates a list (line 39)
+set_far (line 117): may raise IndexError, OverflowError; noalloc
+delete_far (line 120): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; noalloc
+stepped (line 123): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 124 allocates a list
+other_kind (line 126): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 127 allocates a list
+lambda (line 129): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 129 grows an array, which can allocate
+lambda (line 130): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 130 grows an array, which can allocate
+lambda (line 131): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 131 grows an array, which can allocate
+lambda (line 132): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 132 allocates a list
+lambda (line 134): may raise IndexError; noalloc
+lambda (line 139): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 139 allocates a list
+lambda (line 140): may raise TypeError, IndexError, OverflowError, ValueError, MemoryError; may allocate: line 140 allocates a list
+lambda (line 141): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; noalloc
+lambda (line 142): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 142 makes an int that has no range (`a.pop(7)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 143): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; noalloc
+lambda (line 144): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 144 makes an int that has no range (`a.index(1, 1)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 145): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 145 grows an array, which can allocate
+lambda (line 146): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 146 allocates a list
+lambda (line 147): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 147 allocates a list
+lambda (line 148): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 148 allocates a list
+lambda (line 149): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 149 allocates a list
+lambda (line 150): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 150 allocates a list
+lambda (line 155): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 155 allocates a list
+lambda (line 156): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 156 allocates a list
+lambda (line 157): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 157 allocates a list
+lambda (line 158): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 158 allocates a list

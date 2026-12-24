@@ -3,16 +3,24 @@
 // object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
 // reports as a status. (The report of a fault is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
+#include "snakehead/core/message.hpp"
+#include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
 #include "snakehead/list.hpp"
+#include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cctype>
 #include <cerrno>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -21,6 +29,9 @@
 #include <bit>
 #include <cstring>
 #include <map>
+#if !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <mutex>
+#endif
 #include <string>
 #include <unordered_set>
 #include <variant>
@@ -30,7 +41,12 @@
 #elif defined(__linux__)
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <pthread.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
 #include <unistd.h>
+#elif defined(__APPLE__)
+#include <pthread.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -58,6 +74,8 @@
 #else
 #define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -141,7 +159,7 @@ std::int64_t repr_enter(const void* self)
     for (const void* p : repr_running)
         if (p == self)
             return -1;
-    if (repr_running.size() >= repr_limit) [[unlikely]]
+    if (repr_running.size() >= repr_limit || stack_short(ctx())) [[unlikely]]
         fault_repr_depth();
     const auto at = static_cast<std::int64_t>(repr_running.size());
     repr_running.push_back(self);
@@ -168,7 +186,7 @@ std::uint32_t detail::save_outer(bool for_job)
     o.raised = c.raised;
     o.fault_object = c.fault_object;
     o.handling = c.handling;
-    o.depth = c.depth;
+    o.depth = depth_of(c);
     o.host_fault = c.host_fault;
     o.host_fault_make = c.host_fault_make;
     o.host_raised = c.host_raised;
@@ -189,7 +207,7 @@ std::uint32_t detail::save_outer(bool for_job)
     c.host_raised = nullptr;
     if (for_job) {
         c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
-        c.depth = 0;
+        set_depth(c, 0);
         // (the reprs under way stay: a job run inline inside a generated __repr__ that prints the
         // same object sees it under way and gives "...", where a thread of its own would not)
     }
@@ -234,7 +252,7 @@ void detail::restore_outer(std::uint32_t level)
     c.fault_object = o.fault_object;
     c.handling = o.handling;
     if (o.for_job)
-        c.depth = o.depth;
+        set_depth(c, o.depth);
     c.host_fault = o.host_fault;
     c.host_fault_make = o.host_fault_make;
     c.host_raised = o.host_raised;
@@ -278,6 +296,9 @@ void report_fatal(Fatal kind, const char* text, const char* more)
     std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::fatal_event(fatal_kind_name(kind), text);
+#endif
     std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
     if (more != nullptr)
         std::fputs(more, stderr);
@@ -307,9 +328,10 @@ void finish_running(Context& c, const Recovery* r)
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
     if (r == nullptr || r->role == RecoveryRole::main || r->host_calls != c.host_calls)
         fatal_exit(kind);
+    detail::drop_held_locks();
     finish_running(c, r);
     c.recovery = r->outer;
-    c.depth = r->depth;
+    set_depth(c, r->depth);
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
@@ -362,8 +384,7 @@ void fatal_exit(Fatal kind)
 void detail::pending_where_none_may(const char* where)
 {
     char text[200];
-    std::snprintf(text, sizeof text, "an exception (%s) is pending %s: a test after the operation that raised it is missing",
-                  descriptor_of(ctx().raised)->name, where);
+    detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending ", where, ": a test after the operation that raised it is missing");
     fatal(Fatal::host_contract, text);
 }
 
@@ -378,7 +399,7 @@ void restart()
     c.fault.pending = false;
     c.host_fault = false;
     c.host_raised = nullptr;
-    c.depth = 0;
+    set_depth(c, 0);
     c.shadow_frames = nullptr;
     drop_reprs(c, 0);
 }
@@ -391,7 +412,7 @@ void object_layout_fatal()
 void finalizer_misuse(const char* what)
 {
     char text[200];
-    std::snprintf(text, sizeof text, "a finalizer %s: it may only free what its object owns outside the heap", what);
+    detail::message(text, "a finalizer ", what, ": it may only free what its object owns outside the heap");
     fatal(Fatal::host_contract, text);
 }
 
@@ -421,7 +442,7 @@ void gc_failed(snakehead::gc::Status status)
         break;
     }
     char text[200];
-    std::snprintf(text, sizeof text, "the collector failed: %s", snakehead::gc::status_text(status));
+    detail::message(text, "the collector failed: ", snakehead::gc::status_text(status));
     fatal(Fatal::host_contract, text);
 }
 
@@ -525,6 +546,7 @@ BaseException* make_of_kind(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return make<UnicodeDecodeError>();   // (args (message,): C2 makes CPython's five)
     case FaultKind::UnicodeEncodeError: return make<UnicodeEncodeError>();
     case FaultKind::LookupError: return make<LookupError>();
+    case FaultKind::BufferError: return make<BufferError>();
     case FaultKind::Uncaught: break;
     }
     return make<RuntimeError>();
@@ -541,24 +563,53 @@ namespace {
 
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
-void trace_exceptions(Tracer& t, void*) noexcept
+void trace_kept(Tracer& t, const Context& c, const std::vector<OuterState>& outer, const std::vector<HostKept>& host) noexcept
 {
-    const Context& c = ctx();
     t.edge(c.handling);
     t.edge(c.fault_object);
     t.edge(c.host_raised);
-    for (const OuterState& o : outer_states) {
+    for (const OuterState& o : outer) {
         t.edge(o.raised);
         t.edge(o.fault_object);
         t.edge(o.handling);
         t.edge(o.host_raised);
     }
-    for (const HostKept& k : host_kept)
+    for (const HostKept& k : host)
         t.edge(k.raised);
+}
+
+void trace_exceptions(Tracer& t, void*) noexcept
+{
+#if defined(SNAKEHEAD_THREADS)
+    // (another thread's stopped heap, where the collecting one says so: threads.cpp)
+    if (const Context* c = detail::traced_context; c != nullptr && c != &ctx()) {
+        trace_kept(t, *c, *static_cast<const std::vector<OuterState>*>(c->outer_kept),
+                   *static_cast<const std::vector<HostKept>*>(c->host_kept));
+        return;
+    }
+#endif
+    trace_kept(t, ctx(), outer_states, host_kept);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
 }  // namespace
+
+#if defined(SNAKEHEAD_THREADS)
+void detail::register_kept_states()
+{
+    ctx().outer_kept = &outer_states;
+    ctx().host_kept = &host_kept;
+}
+
+void detail::trace_context(Tracer& t, const Context& c) noexcept
+{
+    t.edge(c.raised);
+    for (const auto* f = static_cast<const shadow::Frame*>(c.shadow_frames); f != nullptr; f = f->prev)
+        f->trace(f, t);
+    trace_kept(t, c, *static_cast<const std::vector<OuterState>*>(c.outer_kept),
+               *static_cast<const std::vector<HostKept>*>(c.host_kept));
+}
+#endif
 
 const Descriptor* fault_class(FaultKind kind)
 {
@@ -579,6 +630,7 @@ const Descriptor* fault_class(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return &UnicodeDecodeError::descriptor;
     case FaultKind::UnicodeEncodeError: return &UnicodeEncodeError::descriptor;
     case FaultKind::LookupError: return &LookupError::descriptor;
+    case FaultKind::BufferError: return &BufferError::descriptor;
     case FaultKind::Uncaught: break;
     }
     return nullptr;
@@ -592,14 +644,22 @@ BaseException* fault_exception() { return ctx().fault_object; }
 
 // repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
 // program without dynamic code (the VM's image among them) does not link that code in
-static DynamicReprFn dyn_repr_hook = nullptr;
-DynamicReprFn set_dynamic_repr(DynamicReprFn f)
+std::string any_repr_text(const Any& a);
+static std::atomic<DynamicReprFn> dyn_repr_hook{nullptr};
+static thread_local bool without_dynamic_repr = false;
+void set_dynamic_repr(DynamicReprFn f)
 {
-    const DynamicReprFn before = dyn_repr_hook;
-    dyn_repr_hook = f;
-    return before;
+    link_argument_texts();
+    dyn_repr_hook.store(f, std::memory_order_relaxed);
 }
-bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out) = nullptr;
+std::string any_repr_alone(const Any& a)
+{
+    without_dynamic_repr = true;
+    std::string text = any_repr_text(a);
+    without_dynamic_repr = false;
+    return text;
+}
+std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -668,6 +728,10 @@ bool any_repr_into(std::string& out, const Any& a)
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
         out += repr(unbox_str(a)).view();
+    } else if (a.type() == &BytesObject::descriptor) {
+        out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
+    } else if (a.type() == &ByteArrayObject::descriptor) {
+        out += to_text(bytearray::of_object(static_cast<ByteArrayObject*>(a.object())));
     } else if (a.type() == &ListObject<Any>::descriptor || a.type() == &FieldList::descriptor) {   // (the VM's own: the hook's)
         repr_guard guard(list_identity(a));
         if (guard.running()) {
@@ -726,7 +790,7 @@ bool any_repr_into(std::string& out, const Any& a)
         out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         return held_text_into(out, static_cast<BaseException*>(a.object()), false);
-    } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
+    } else if (const DynamicReprFn hook = without_dynamic_repr ? nullptr : dyn_repr_hook.load(std::memory_order_relaxed); hook != nullptr && hook(out, a)) {
         // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else if (const int own = object_text_into(out, a, false); own != 0) {
         return own > 0;
@@ -736,8 +800,7 @@ bool any_repr_into(std::string& out, const Any& a)
         std::string_view name = d->name;
         if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
             name.remove_prefix(dot + 1);
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        const std::string address = detail::address_text(a.object());
         out += '<';
         out += d->module != nullptr ? d->module : "builtins";
         out += '.';
@@ -819,9 +882,276 @@ bool exception_repr_into(std::string& out, const BaseException* e)
     return true;
 }
 
+}  // namespace
+
+// -- OSError --------------------------------------------------------------------------------
+
+namespace {
+
+// The subclass OSError() gives for an errno (CPython's errnomap, Objects/exceptions.c)
+BaseException* make_os_error(std::int64_t code)
+{
+#if defined(__EMSCRIPTEN__)
+    // Python's numbers are Linux's there, not Emscripten's (stdlib/snakehead_system_build.py)
+    static constexpr short numbers[][2] = {{11, EAGAIN}, {114, EALREADY}, {115, EINPROGRESS}, {32, EPIPE}, {10, ECHILD},
+        {103, ECONNABORTED}, {111, ECONNREFUSED}, {104, ECONNRESET}, {17, EEXIST}, {2, ENOENT}, {21, EISDIR},
+        {20, ENOTDIR}, {4, EINTR}, {13, EACCES}, {1, EPERM}, {3, ESRCH}, {110, ETIMEDOUT}};
+    std::int64_t native = 0;
+    for (const auto& n : numbers)
+        if (n[0] == code)
+            native = n[1];
+    code = native;
+#endif
+    switch (code) {
+    case EAGAIN: case EALREADY: case EINPROGRESS:
+#if EWOULDBLOCK != EAGAIN
+    case EWOULDBLOCK:
+#endif
+        return make<BlockingIOError>();
+    case EPIPE:
+#if defined(ESHUTDOWN)
+    case ESHUTDOWN:
+#endif
+        return make<BrokenPipeError>();
+    case ECHILD: return make<ChildProcessError>();
+    case ECONNABORTED: return make<ConnectionAbortedError>();
+    case ECONNREFUSED: return make<ConnectionRefusedError>();
+    case ECONNRESET: return make<ConnectionResetError>();
+    case EEXIST: return make<FileExistsError>();
+    case ENOENT: return make<FileNotFoundError>();
+    case EISDIR: return make<IsADirectoryError>();
+    case ENOTDIR: return make<NotADirectoryError>();
+    case EINTR: return make<InterruptedError>();
+    case EACCES: case EPERM:
+#if defined(ENOTCAPABLE)
+    case ENOTCAPABLE:
+#endif
+        return make<PermissionError>();
+    case ESRCH: return make<ProcessLookupError>();
+    case ETIMEDOUT: return make<TimeoutError>();
+    default: return make<OSError>();
+    }
+}
+
+#if defined(_WIN32)
+// The errno of a Win32 error (CPython's winerror_to_errno, PC/errmap.h)
+int errno_of_winerror(std::int64_t code)
+{
+    switch (code) {
+    case 2: case 3: case 15: case 18: case 53: case 65: case 67: case 161: case 206: return ENOENT;
+    case 10: return E2BIG;
+    case 11: case 188: case 189: case 190: case 191: case 192: case 193: case 194: case 195: case 196:
+    case 197: case 198: case 199: case 200: case 201: case 202: return ENOEXEC;
+    case 6: case 114: case 130: return EBADF;
+    case 128: case 129: return ECHILD;
+    case 89: case 164: case 215: return EAGAIN;
+    case 7: case 8: case 9: case 1816: return ENOMEM;
+    case 5: case 16: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28:
+    case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 82: case 83: case 108:
+    case 132: case 158: case 167: return EACCES;
+    case 80: case 183: return EEXIST;
+    case 17: return EXDEV;
+    case 267: return ENOTDIR;
+    case 4: return EMFILE;
+    case 112: return ENOSPC;
+    case 109: case 232: return EPIPE;
+    case 145: return ENOTEMPTY;
+    case 1113: return EILSEQ;
+    case 10004: return EINTR;
+    case 10009: return EBADF;
+    case 10013: return EACCES;
+    case 10014: return EFAULT;
+    case 10022: return EINVAL;
+    case 10024: return EMFILE;
+    default: return code >= 10000 && code < 12000 ? static_cast<int>(code) : EINVAL;
+    }
+}
+#endif
+
+const ListObject<Any>* os_error_values(const BaseException* e) { return static_cast<const ListObject<Any>*>(e->os_error_); }
+
+}  // namespace
+
+void os_error_of_args(BaseException* e, const tuple_of<Any>& args)
+{
+    link_argument_texts();
+    const std::size_t n = static_cast<std::size_t>(args.size().value());
+    Any code = args.unchecked(0);
+    const bool named = n > 2 && !args.unchecked(2).is_none();
+    Any winerror;
+#if defined(_WIN32)
+    if (n > 3 && args.unchecked(3).kind() == Kind::Int) {   // the errno is the Win32 error's
+        winerror = args.unchecked(3);
+        code = box(Int(errno_of_winerror(unbox_int(winerror).value())));
+    }
+#endif
+    tuple_of<Any> kept;   // CPython leaves the file names out of args, where there is one
+    kept.append(code);
+    kept.append(args.unchecked(1));
+    for (std::size_t i = 2; !named && i < n; i++)
+        kept.append(args.unchecked(static_cast<std::int64_t>(i)));
+    e->args_ = stored(e, static_cast<Object*>(kept.object()));
+    tuple_of<Any> own;
+    own.append(code);
+    own.append(args.unchecked(1));
+    own.append(named ? args.unchecked(2) : Any());
+    own.append(named && n > 4 ? args.unchecked(4) : Any());
+    own.append(winerror);
+    e->os_error_ = stored(e, static_cast<Object*>(own.object()));
+}
+
+BaseException* os_error_for(const tuple_of<Any>& args)
+{
+    Any code = args.unchecked(0);
+#if defined(_WIN32)
+    if (args.size().value() > 3 && args.unchecked(3).kind() == Kind::Int)
+        code = box(Int(errno_of_winerror(unbox_int(args.unchecked(3)).value())));
+#endif
+    BaseException* e = code.kind() == Kind::Int && unbox_int(code).is_small() ? make_os_error(unbox_int(code).value()) : make<OSError>();
+    os_error_of_args(e, args);
+    return e;
+}
+
+BaseException* detail::system_error(int code)
+{
+    tuple_of<Any> args;
+    args.append(box(Int(code)));
+    args.append(box(str(std::strerror(code))));
+    return os_error_for(args);
+}
+
+Any os_error_attribute(const BaseException* e, int which)
+{
+    return e->os_error_ == nullptr ? Any() : detail::ListSlot<Any>::get(os_error_values(e)->items[static_cast<std::size_t>(which)]);
+}
+
+namespace {
+// raise TypeError: an errno or a strerror of a type that typeshed's does not allow
+void os_error_holds(const char* name, const char* type, const Any& v)
+{
+    char text[200];
+    const std::size_t size = detail::message(text, "OSError.", name, " holds a ", detail::Start{type_short_name(v.type()), 80},
+                                             ", which ", type, " (typeshed's type) cannot hold here");
+    raise_text<TypeError>(text, size);
+}
+}  // namespace
+
+std::variant<Int, std::monostate> os_error_errno(const BaseException* e)
+{
+    const Any v = os_error_attribute(e, 0);
+    if (v.is_none())
+        return std::monostate{};
+    if (v.kind() == Kind::Int)
+        return unbox_int(v);
+    os_error_holds("errno", "int | None", v);
+    return std::monostate{};
+}
+
+std::variant<str, std::monostate> os_error_strerror(const BaseException* e)
+{
+    const Any v = os_error_attribute(e, 1);
+    if (v.is_none())
+        return std::monostate{};
+    if (any_is_str(v))
+        return unbox_str(v);
+    os_error_holds("strerror", "str | None", v);
+    return std::monostate{};
+}
+
+Int os_error_winerror(const BaseException* e)
+{
+#if defined(_WIN32)
+    const Any v = os_error_attribute(e, 4);
+    if (v.kind() == Kind::Int)
+        return unbox_int(v);
+    raise_text<TypeError>("OSError.winerror is None here, which int (typeshed's type) cannot hold");
+#else
+    std::string_view name = descriptor_of(e)->name;
+    if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
+        name.remove_prefix(dot + 1);
+    char text[200];
+    const std::size_t n = detail::message(text, "'", detail::Start{name, 120}, "' object has no attribute 'winerror'");
+    raise_text<AttributeError>(text, n);
+#endif
+    return Int(0);
+}
+
+namespace {
+
 // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
+#if defined(SNAKEHEAD_MCU)
+bool any_str_into(std::string& out, const BaseException* e);
+bool key_str_into(std::string& out, const BaseException* e)
+{
+    out += repr(unbox_str(arg_at(e, 0))).view();
+    return true;
+}
+bool (*argument_text)(std::string& out, const BaseException* e) = nullptr;
+bool (*key_text)(std::string& out, const BaseException* e) = nullptr;
+
+// (any.hpp, link_argument_texts) A str, nothing, and the key of a dict's KeyError, whose text was
+// made with it, by themselves; the rest where the program has it
 bool exception_str_into(std::string& out, const BaseException* e)
 {
+    if (argument_text != nullptr)
+        return argument_text(out, e);
+    const std::size_t n = args_size(e);
+    if (n == 0)
+        return true;
+    const bool text = n == 1 && any_is_str(arg_at(e, 0));
+    if (!is_instance(e, &KeyError::descriptor)) {
+        if (text) {
+            out += unbox_str(arg_at(e, 0)).view();
+            return true;
+        }
+    } else if (const auto* kept = static_cast<const StrObject*>(e->fault_text_); kept != nullptr && e->fault_kind_ == FaultKind::KeyError) {
+        if (unmade_text(kept)) {   // (only a key with an int of too many digits has no text here)
+            char why[160];
+            const std::size_t size = detail::message(why, "Exceeds the limit (", snk_int_max_str_digits,
+                                                     " digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit");
+            fault_message(FaultKind::ValueError, why, size);   // (a jump, as to_text(Int)'s)
+        }
+        out.append(kept->data(), static_cast<std::size_t>(kept->size));
+        return true;
+    } else if (text && key_text != nullptr) {
+        return key_text(out, e);
+    }
+    fatal(Fatal::host_contract, "an exception's args are of a kind the runtime was not told of (link_argument_texts)");
+}
+
+bool any_str_into(std::string& out, const BaseException* e)
+#else
+bool exception_str_into(std::string& out, const BaseException* e)
+#endif
+{
+    // OSError.__str__: its file names are not in its args
+    if (e->os_error_ != nullptr) {
+        const auto show = [&out](const Any& v) {   // str(v), false where its text raises
+            if (!any_is_str(v))
+                return any_repr_into(out, v);
+            out += unbox_str(v).view();
+            return true;
+        };
+        const Any code = os_error_attribute(e, 0), text = os_error_attribute(e, 1), file = os_error_attribute(e, 2),
+                  file2 = os_error_attribute(e, 3), win = os_error_attribute(e, 4);
+        out += win.is_none() ? "[Errno " : "[WinError ";
+        if (!show(win.is_none() ? code : win))
+            return false;
+        out += "] ";
+        if (!show(text))
+            return false;
+        if (!file.is_none()) {
+            out += ": ";
+            if (!any_repr_into(out, file))
+                return false;
+            if (!file2.is_none()) {
+                out += " -> ";
+                if (!any_repr_into(out, file2))
+                    return false;
+            }
+        }
+        return true;
+    }
     const std::size_t n = args_size(e);
     if (n == 1) {
         const Any& a = arg_at(e, 0);
@@ -841,6 +1171,17 @@ bool exception_str_into(std::string& out, const BaseException* e)
 }
 
 }  // namespace
+
+#if defined(SNAKEHEAD_MCU)
+std::string whole_exception_text(const BaseException* e, Fatal* stopped);   // report.cpp
+std::string (*whole_text_hook)(const BaseException* e, Fatal* stopped) = nullptr;
+void link_argument_texts()
+{
+    argument_text = any_str_into;
+    whole_text_hook = whole_exception_text;
+}
+void link_key_text() { key_text = key_str_into; }
+#endif
 
 str exception_str(const BaseException* e)
 {
@@ -866,9 +1207,8 @@ list<str> exception_notes(BaseException* e)
         if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
             name.remove_prefix(dot + 1);
         char text[200];
-        const int n = std::snprintf(text, sizeof text, "'%.*s' object has no attribute '__notes__'",
-                                    static_cast<int>(std::min<std::size_t>(name.size(), 120)), name.data());
-        raise_text<AttributeError>(text, static_cast<std::size_t>(n));
+        const std::size_t n = detail::message(text, "'", detail::Start{name, 120}, "' object has no attribute '__notes__'");
+        raise_text<AttributeError>(text, n);
         return list<str>::of_object(make<ListObject<str>>());
     }
     return list<str>::of_object(static_cast<ListObject<str>*>(e->notes_));
@@ -892,9 +1232,9 @@ std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
     }
     // on the stack: nothing with a destructor is live while the raise allocates (5.2 I1)
     char text[200];
-    const int size = std::snprintf(text, sizeof text,
-                                   "SystemExit.code holds a %.80s, which int | str | None (typeshed's sys._ExitCode) cannot hold here", held);
-    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    const std::size_t size = detail::message(text, "SystemExit.code holds a ", detail::Start{held, 80},
+                                             ", which int | str | None (typeshed's sys._ExitCode) cannot hold here");
+    raise_text<TypeError>(text, size);
     return std::monostate{};
 }
 
@@ -923,8 +1263,8 @@ int system_exit_status(const BaseException* e)
 void detail::narrow_failed(const char* expected, const char* got)
 {
     char text[240];
-    const int size = std::snprintf(text, sizeof text, "expected %.100s, got %.100s", expected, got);
-    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    const std::size_t size = detail::message(text, "expected ", detail::Start{expected, 100}, ", got ", detail::Start{got, 100});
+    raise_text<TypeError>(text, size);
 }
 
 void detail::narrow_any_failed(const char* expected, const Any& a)
@@ -938,6 +1278,15 @@ void detail::narrow_any_failed(const char* expected, const Any& a)
     }
     narrow_failed(expected, got);
 }
+
+#if defined(SNAKEHEAD_MCU)
+BaseException* detail::make_plain_exception(const GcType* type)
+{
+    BaseException* e = make<BaseException>();
+    e->type = type;
+    return e;
+}
+#endif
 
 BaseException* no_active_exception()
 {
@@ -971,10 +1320,10 @@ void tb_here(const Function* f, std::int32_t line)
     if (f == nullptr || e == nullptr)
         return;
     Traceback* tb = make<Traceback>();
-    tb->next = stored(tb, e->traceback);
+    tb->next = stored(tb, load(e->traceback));
     tb->function = f;
     tb->line = line;
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
 }
 
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
@@ -989,14 +1338,21 @@ void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division 
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
 // (generators.hpp)
+#if defined(SNAKEHEAD_THREADS)
+void detail::made_elsewhere(const Object* g, bool coroutine)
+{
+    const std::string text = std::string(coroutine ? "coroutine '" : "generator '") + descriptor_of(g)->name + "' was made on another thread";
+    raise_text<RuntimeError>(text.data(), text.size());
+}
+#endif
+
 void detail::already_executing() { raise_text<ValueError>("generator already executing"); }
 
 void detail::sent_none(const char* type_name)
 {
     char text[200];
-    std::snprintf(text, sizeof text,
-                  "a yield whose value is a %s (the generator's send type) was resumed with None, by next(), a for loop or send(None)",
-                  type_name);
+    detail::message(text, "a yield whose value is a ", type_name,
+                    " (the generator's send type) was resumed with None, by next(), a for loop or send(None)");
     raise_text<TypeError>(text);
 }
 
@@ -1016,13 +1372,19 @@ void detail::stop_iteration_left(bool coroutine)
     c.handling = outer;
 }
 
-void raise_key_error(const Any& key)
+static void raise_key(const Any& key)
 {
     KeyError* e = make<KeyError>();
     tuple_of<Any> args;
     args.append(key);
     e->args_ = stored(e, static_cast<Object*>(args.object()));
     raise(e);
+}
+
+void raise_key_error(const Any& key)
+{
+    link_argument_texts();
+    raise_key(key);
 }
 
 const char* kind_name(FaultKind kind)
@@ -1044,6 +1406,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return "UnicodeDecodeError";
     case FaultKind::UnicodeEncodeError: return "UnicodeEncodeError";
     case FaultKind::LookupError: return "LookupError";
+    case FaultKind::BufferError: return "BufferError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
@@ -1075,7 +1438,7 @@ void located_at(const BaseException* e, void*& address, [[maybe_unused]] bool co
     (context ? context_wasm_file : wasm_file) = e->raised_in;
     (context ? context_wasm_offset : wasm_offset) = e->raised_offset;
 #else
-    address = e->raised_at;
+    address = load(e->raised_at);
 #endif
 }
 }  // namespace
@@ -1118,7 +1481,7 @@ bool entry_uncaught()
     wasm_file = e->raised_in;   // where it was first raised, for fault_report
     wasm_offset = e->raised_offset;
 #else
-    c.fault.address = e->raised_at;
+    c.fault.address = load(e->raised_at);
 #endif
     return true;
 }
@@ -1151,6 +1514,7 @@ namespace {
 [[noreturn]] void unwind()
 {
     Context& c = ctx();
+    detail::drop_held_locks();
     snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (make restores it only on return)
     Recovery* r = c.recovery;
     if (r == nullptr) {
@@ -1176,7 +1540,7 @@ namespace {
 #endif
     finish_running(c, r);
     c.recovery = r->outer;
-    c.depth = r->depth;
+    set_depth(c, r->depth);
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
@@ -1202,12 +1566,12 @@ void set_context(BaseException* e, BaseException* handled)
     BaseException* o = handled;
     for (int steps = 0; o->context != nullptr && steps < 100000; ++steps) {
         if (o->context == e) {
-            o->context = nullptr;
+            store(o->context, nullptr);
             break;
         }
         o = o->context;
     }
-    e->context = stored(e, handled);
+    store(e->context, stored(e, handled));
 }
 
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
@@ -1220,24 +1584,25 @@ void locate(BaseException* e, [[maybe_unused]] void* address)
 #if defined(__EMSCRIPTEN__)
     if (e->raised_at == nullptr) {
         e->raised_at = e;   // marked as located
-        std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
-        std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+        detail::message(e->raised_in, wasm_file);
+        detail::message(e->raised_offset, wasm_offset);
     }
 #else
-    if (e->raised_at == nullptr)
-        e->raised_at = address;
+    if (load(e->raised_at) == nullptr)
+        store(e->raised_at, address);
 #endif
 }
 
 // The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
-// may fault (out of memory): that fault then has no object and replaces this one.
+// may fault (out of memory): that fault then has no object and replaces this one. An object that
+// several threads raise again (a Future's) has its record already, and keeps it.
 void record_fault(BaseException* e, FaultKind kind, const char* message, std::size_t size)
 {
-    if (making_fault_object || snakehead::gc::in_finalizer())
+    if (making_fault_object || snakehead::gc::in_finalizer() || (detail::shared_now(e) && load(e->fault_text_) != nullptr))
         return;
     making_fault_object = true;
-    e->fault_kind_ = kind;
-    e->fault_text_ = stored(e, static_cast<Object*>(str(std::string_view(message, size)).object()));
+    store(e->fault_kind_, kind);
+    store(e->fault_text_, stored(e, static_cast<Object*>(str(std::string_view(message, size)).object())));
     making_fault_object = false;
 }
 
@@ -1352,15 +1717,14 @@ void raise(BaseException* e)
             r = r->outer;
         if (r == nullptr || r->host_calls != c.host_calls) {
             char text[200];
-            std::snprintf(text, sizeof text, "an exception (%s) was raised where nothing can test for it: %s",
-                          descriptor_of(e)->name,
-                          r == nullptr ? "no host entry is under way" : "inside a host function called from script code");
+            detail::message(text, "an exception (", descriptor_of(e)->name, ") was raised where nothing can test for it: ",
+                            r == nullptr ? "no host entry is under way" : "inside a host function called from script code");
             fatal(Fatal::host_contract, text);
         }
     }
     set_context(e, c.handling);
     c.raised = e;
-    if (e->raised_at != nullptr)
+    if (load(e->raised_at) != nullptr)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)
     e->raised_at = e;   // marked as located
@@ -1368,12 +1732,12 @@ void raise(BaseException* e)
     // finally, a generator's close()) may raise during: kept as they were
     std::string fault_file = std::move(wasm_file), fault_offset = std::move(wasm_offset);
     wasm_location();
-    std::snprintf(e->raised_in, sizeof e->raised_in, "%s", wasm_file.c_str());
-    std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
+    detail::message(e->raised_in, wasm_file);
+    detail::message(e->raised_offset, wasm_offset);
     wasm_file = std::move(fault_file);
     wasm_offset = std::move(fault_offset);
 #else
-    e->raised_at = SNAKEHEAD_RETURN_ADDRESS();
+    store(e->raised_at, SNAKEHEAD_RETURN_ADDRESS());
 #endif
 }
 
@@ -1426,7 +1790,10 @@ void fault_staged_args(FaultKind kind, Object* args)
 
 void raise_missing_key(const char* key)
 {
-    raise_key_error(box(str{std::string_view(key)}));
+#if defined(SNAKEHEAD_MCU)
+    link_key_text();
+#endif
+    raise_key(box(str{std::string_view(key)}));
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
@@ -1464,7 +1831,7 @@ void detail::noraise_host_raised()
 {
     const BaseException* e = take_host_exception();
     char text[200];
-    std::snprintf(text, sizeof text, "a @noraise host method raised %s", descriptor_of(e)->name);
+    detail::message(text, "a @noraise host method raised ", descriptor_of(e)->name);
     fatal(Fatal::host_contract, text);
 }
 
@@ -1477,7 +1844,7 @@ void raise_from_host()
     BaseException* e = detail::take_host_exception();
     // an object raised before (handed on from a host entry) goes on as it is: no new __context__
     // and its first place kept, as CPython's exception passing a frame (a re-raise, RERAISE)
-    if (e->raised_at != nullptr) {
+    if (load(e->raised_at) != nullptr) {
         detail::repend(e);
         return;
     }
@@ -1501,7 +1868,7 @@ void host_raise(BaseException* e)
 {
     Context& c = ctx();
     expect_no_host_fault(c);
-    c.host_raised = e != nullptr ? shaded(e) : nullptr;   // (a root; shaded, as a store into a root is)
+    c.host_raised = e != nullptr ? detail::only_shaded(e) : nullptr;   // (a root; shaded, as a store into a root is)
     c.host_fault_make = nullptr;   // (no object: a RuntimeError with no message)
     host_text.clear();
     c.host_fault = true;
@@ -1587,6 +1954,12 @@ void detail::raise_no_attribute(const Object* o, const char* attr)
     raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
+void detail::raise_none_used(const char* text)
+{
+    if (text == nullptr) raise_key_error(Any{});
+    else raise_kind(FaultKind::TypeError, text, std::strlen(text));
+}
+
 void detail::raise_none_store(const char* attr)
 {
     std::string text = "'NoneType' object has no attribute '";
@@ -1650,9 +2023,8 @@ void detail::unset_fault_in_caller(const Object* o, const char* attr)
 void fault_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];
-    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %ld to extended slice of size %ld",
-                                static_cast<long>(given), static_cast<long>(positions));
-    staged_text.assign(text, static_cast<std::size_t>(n));
+    const std::size_t n = detail::message(text, "attempt to assign sequence of size ", given, " to extended slice of size ", positions);
+    staged_text.assign(text, n);
     fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
@@ -1690,8 +2062,8 @@ void fault_float_range()
     const char* why = std::strerror(ERANGE);
 #endif
     char text[128];
-    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
-    fault_at_sized(FaultKind::OverflowError, text, static_cast<std::size_t>(n), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
+    fault_at_sized(FaultKind::OverflowError, text, n, SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void raise_float_range()
@@ -1703,8 +2075,210 @@ void raise_float_range()
     const char* why = std::strerror(ERANGE);
 #endif
     char text[128];
-    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
-    raise_kind(FaultKind::OverflowError, text, static_cast<std::size_t>(n));
+    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
+    raise_kind(FaultKind::OverflowError, text, n);
+}
+
+// -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------
+
+namespace {
+
+struct StackBounds {
+    std::uintptr_t low = 0, high = 0;   // [low, high): both 0 where they are not known
+    bool found = false;                 // looked up, or given by the host (set_stack)
+};
+thread_local StackBounds stack_bounds;
+
+// The threads that may be running script code, for sys.setrecursionlimit() to reach. One of a
+// WebAssembly program or of a board is alone.
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
+void list_thread() {}
+void reach_threads() {}
+#else
+constinit snakehead::os::mutex listed_lock;
+constinit struct Listed* listed = nullptr;
+struct Listed {
+    Context* context = nullptr;   // null: not in the list
+    Listed *next = nullptr, *prev = nullptr;
+    bool ended = false;
+    ~Listed()
+    {
+        ended = true;
+        if (context == nullptr)
+            return;
+        std::lock_guard<snakehead::os::mutex> hold(listed_lock);
+        (prev != nullptr ? prev->next : listed) = next;
+        if (next != nullptr)
+            next->prev = prev;
+        context = nullptr;
+    }
+};
+thread_local Listed listed_here;
+
+void list_thread()
+{
+    Listed& l = listed_here;
+    if (l.context != nullptr || l.ended) [[likely]]
+        return;
+    std::lock_guard<snakehead::os::mutex> hold(listed_lock);
+    l.context = &ctx();
+    l.next = listed;
+    if (listed != nullptr)
+        listed->prev = &l;
+    listed = &l;
+}
+
+// Every other thread's next count goes to detail::count_slow()
+void reach_threads()
+{
+    std::lock_guard<snakehead::os::mutex> hold(listed_lock);
+    for (Listed* l = listed; l != nullptr; l = l->next)
+        if (l->context != &ctx())
+            l->context->stack_low.store(UINTPTR_MAX, std::memory_order_seq_cst);
+}
+#endif
+
+// Counts from the limit under way, where it changed since this thread last looked. Sequentially
+// consistent with reach_threads(): a thread that writes its stack_low after a reach, and so loses
+// it, reads the new limit here.
+void follow_limit(Context& c)
+{
+    const std::uint32_t now = depth_limit.load(std::memory_order_seq_cst);
+    if (now != c.limit) [[unlikely]] {
+        const std::uint32_t depth = depth_of(c);
+        c.limit = now;
+        set_depth(c, depth);
+    }
+}
+
+// What stays free below the last activation: what the runtime calls between two tests, a raise and
+// its traceback, a host function. A quarter of a small stack.
+constexpr std::uintptr_t stack_margin = 256 << 10;
+
+void find_stack(StackBounds& b)
+{
+    b = StackBounds{0, 0, true};
+#if defined(_WIN32)
+    ULONG_PTR low = 0, high = 0;
+    GetCurrentThreadStackLimits(&low, &high);
+    b.low = low;
+    b.high = high;
+#elif defined(__APPLE__)
+    b.high = reinterpret_cast<std::uintptr_t>(pthread_get_stackaddr_np(pthread_self()));
+    b.low = b.high - pthread_get_stacksize_np(pthread_self());
+#elif defined(__linux__)
+    pthread_attr_t attr;
+    if (pthread_getattr_np(pthread_self(), &attr) != 0)
+        return;
+    void* low = nullptr;
+    std::size_t size = 0;
+    if (pthread_attr_getstack(&attr, &low, &size) == 0) {
+        b.low = reinterpret_cast<std::uintptr_t>(low);
+        b.high = b.low + size;
+        // the first thread's stack grows up to the limit set where the program started; without
+        // one (ulimit -s unlimited), to 256 MiB here, so that an endless recursion ends
+        rlimit most{};
+        if (getpid() == static_cast<pid_t>(syscall(SYS_gettid)) && getrlimit(RLIMIT_STACK, &most) == 0) {
+            const std::uintptr_t most_bytes = most.rlim_cur == RLIM_INFINITY ? std::uintptr_t{256} << 20 : most.rlim_cur;
+            b.low = b.high - (std::min)(most_bytes, b.high);
+        }
+    }
+    pthread_attr_destroy(&attr);
+#endif
+}
+
+// What sys.getrecursionlimit() gives: the value set, also where the limit under way is lower.
+std::atomic<std::uint32_t> limit_set{default_depth_limit};
+
+}  // namespace
+
+namespace {
+// The thread's stack_low, from where its stack is now; the limit looked at
+void set_stack_low(Context& c)
+{
+#if !defined(__EMSCRIPTEN__)
+    StackBounds& b = stack_bounds;
+    if (!b.found) [[unlikely]]
+        find_stack(b);
+    const std::uintptr_t here = stack_address();
+    c.stack_low.store(b.low <= here && here < b.high ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0, std::memory_order_seq_cst);
+#endif
+    follow_limit(c);
+}
+}  // namespace
+
+std::uintptr_t detail::enter_stack()
+{
+    Context& c = ctx();
+    const std::uintptr_t was = c.stack_low.load(std::memory_order_relaxed);
+    list_thread();
+    set_stack_low(c);
+    return was;
+}
+
+void detail::leave_stack(std::uintptr_t was)
+{
+    Context& c = ctx();
+    c.stack_low.store(was, std::memory_order_seq_cst);
+    follow_limit(c);
+}
+
+bool detail::stack_short_slow(Context& c)
+{
+    if (c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX)
+        set_stack_low(c);
+    return below_stack_low(c);
+}
+
+bool detail::count_slow(Context& c)
+{
+    const bool is_short = stack_short(c);
+    follow_limit(c);
+    if (!is_short && c.depth_left >= 0)
+        return true;
+    count_out(c);
+    return false;
+}
+
+void set_stack(void* low, std::size_t size)
+{
+    const auto at = reinterpret_cast<std::uintptr_t>(low);
+    stack_bounds = StackBounds{at, at + size, low != nullptr};
+    if (ctx().recovery != nullptr)   // script code is under way: from here on
+        set_stack_low(ctx());
+}
+
+extern "C" void snakehead_set_stack(void* low, unsigned long long size)
+{
+    set_stack(low, static_cast<std::size_t>(size));
+}
+
+Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(std::memory_order_relaxed)); }
+
+void sys::setrecursionlimit(Int n) { set_limit_at(n, depth_of(ctx())); }
+
+void sys::set_limit_at(Int n, std::uint32_t depth)
+{
+    if (n < Int(INT_MIN) || n > Int(INT_MAX))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int");
+    const std::int64_t limit = n.value();
+    if (limit < 1)
+        return raise_kind(FaultKind::ValueError, "recursion limit must be greater or equal than 1");
+    if (depth >= limit) {
+        char text[128];
+        const std::size_t size = detail::message(text, "cannot set the recursion limit to ", static_cast<int>(limit), " at the recursion depth ",
+                                                 static_cast<unsigned>(depth), ": the limit is too low");
+        return raise_kind(FaultKind::RecursionError, text, size);
+    }
+    const auto set = static_cast<std::uint32_t>(limit);
+    limit_set.store(set, std::memory_order_relaxed);
+#if defined(__EMSCRIPTEN__)
+    depth_limit.store((std::min)(set, default_depth_limit), std::memory_order_seq_cst);
+#else
+    depth_limit.store(set, std::memory_order_seq_cst);
+#endif
+    follow_limit(ctx());
+    reach_threads();
 }
 
 void fault_recursion()
@@ -1838,28 +2412,49 @@ constexpr NamedClass named_classes[] = {
 };
 #undef SNAKEHEAD_NAMED
 
-}  // namespace
-
-extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
+void host_fault_of(snakehead::BaseException* (*make)(), const char* text, std::size_t size)
 {
     snakehead::Context& c = snakehead::ctx();
     snakehead::expect_no_host_fault(c);
-    c.host_fault_make = &make_named<snakehead::RuntimeError>;
-    for (const NamedClass& n : named_classes)
-        if (std::strcmp(n.name, kind) == 0)
-            c.host_fault_make = n.make;
+    c.host_fault_make = make;
     snakehead::host_text.assign(text, size);
     c.host_raised = nullptr;
     c.host_fault = true;
 }
 
+}  // namespace
+
+extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
+{
+    snakehead::BaseException* (*make)() = &make_named<snakehead::RuntimeError>;
+    for (const NamedClass& n : named_classes)
+        if (std::strcmp(n.name, kind) == 0)
+            make = n.make;
+    host_fault_of(make, text, size);
+}
+
 namespace snakehead::detail {
 
+// (each with its own class, not by its name: the table of names links every exception class, 13 KB)
 void host_arg_too_big()
 {
     static const char text[] = "int too big to convert";
     if (!ctx().host_fault)   // the first argument that does not convert
-        snakehead_host_fault("OverflowError", text, sizeof text - 1);
+        host_fault_of(&make_named<OverflowError>, text, sizeof text - 1);
+}
+
+void host_index_too_big()
+{
+    static const char text[] = "cannot fit 'int' into an index-sized integer";
+    if (!ctx().host_fault)
+        host_fault_of(&make_named<IndexError>, text, sizeof text - 1);
+}
+
+void host_index_out_of_range()
+{
+    static const char text[] = "list index out of range";
+    if (!ctx().host_fault)   // (the container's len() may have raised)
+        host_fault_of(&make_named<IndexError>, text, sizeof text - 1);
 }
 
 }  // namespace snakehead::detail

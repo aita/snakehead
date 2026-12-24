@@ -108,10 +108,8 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_11);
     for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
         snakehead::shadow::safe_point();
-        // L18: [1 if bits & (1 << i) else 0 for i in range(8)]
-        std::int64_t lshift64_1{};
-        SNK_REQUIRE(snakehead::lshift64(1, snk_h_v_i_18_11, lshift64_1), 18);
-        snk_h_comp_18_11.append((bits & snakehead::small(lshift64_1)) != 0 ? snakehead::Int(1) : snakehead::Int(0));
+        snk_h_comp_18_11.append((bits & snakehead::small(snakehead::lshift64(1,
+                                                                             snk_h_v_i_18_11))) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }
     return snk_h_comp_18_11;
 }
@@ -253,7 +251,7 @@ void main()
             snakehead::shadow::safe_point();
             auto& [snk_h_v_k_42_23, snk_h_v_v_42_23] = snk_held_1;
             SNK_SAFEPOINT(42);
-            snk_h_comp_42_23.append(snk_h_v_k_42_23 + "=" + snakehead::to_str(snk_h_v_v_42_23));
+            snk_h_comp_42_23.append(snakehead::format(snk_h_v_k_42_23, "=", snk_h_v_v_42_23));
         }
     }
     snakehead::list<snakehead::str> names = snk_h_comp_42_23;
@@ -385,7 +383,7 @@ void main()
         snakehead::shadow::safe_point();
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
-        snakehead::raise_assertion(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"));
+        snakehead::raise_assertion(snakehead::str(snakehead::format("needs ", 5, " arguments")));
         SNK_CHECK(53);
         snakehead::shadow::safe_point();
     }

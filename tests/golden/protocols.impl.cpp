@@ -31,7 +31,7 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "square");
     this->side = side;
 }
@@ -41,7 +41,7 @@ double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocols.py", 28};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -50,7 +50,7 @@ SNK_SMALL void Square::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     side *= k;
 }
 
@@ -79,7 +79,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocols.py", 40};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -88,7 +88,7 @@ SNK_SMALL void Circle::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     r *= k;
 }
 
@@ -110,7 +110,7 @@ SNK_SMALL double Ring::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocols.py", 48};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1.0;
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL void Fragile::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "fragile");
 }
 
@@ -163,7 +163,7 @@ SNK_SMALL void Fragile::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 63};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Fragile::trace_fields(snakehead::Tracer& t) const
@@ -193,7 +193,7 @@ SNK_SMALL void Scene::add(Shape* s)
 {
     static constexpr snakehead::Function fn_{"add", "protocols.py", 72};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     all.append(s);
 }
 
@@ -333,7 +333,7 @@ void main()
     snakehead::list<Shape*> shapes{shape_of_1, snakehead::make<Shape_of<Fragile*>>(fragile_2)};
     snakehead::shadow::root<12>(snk_roots_, shapes);
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes[1]);
+    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes.unchecked(1));
     SNK_CHECK(118);
     snakehead::print(safe_area_3, snakehead::len(shapes));
     snakehead::shadow::unroot<12>(snk_roots_);

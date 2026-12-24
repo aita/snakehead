@@ -342,7 +342,7 @@ template <class T> void Box<T>::init_(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
 }
 
@@ -351,7 +351,7 @@ template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_generic.py", 28};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -360,7 +360,7 @@ template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -369,7 +369,7 @@ template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.set(i, x);
 }
 
@@ -445,38 +445,43 @@ template <class T> T first(Box<T>* b)
     T x;
     // L75: for x in b:
     //          return x
+    SNK_ROOTS(depth_.context(), decltype(b), T, T, snakehead::Iterator<T>*,
+              snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, b);
+    snakehead::shadow::root<1>(snk_roots_, result);
+    snakehead::shadow::root<2>(snk_roots_, x);
     snakehead::Iterator<T>* _iter_1 = b->snk_u_ZuZuiter_Zu();
+    snakehead::shadow::root<3>(snk_roots_, _iter_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(75);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<T>* generator_1 = _iter_1;
-    SNK_ROOTS(depth_.context(), T, T, snakehead::Iterator<T>*);
-    snakehead::shadow::root<0>(snk_roots_, result);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_1->next(x)) {
-                snakehead::shadow::root<1>(snk_roots_, x);
+                snakehead::shadow::root<2>(snk_roots_, x);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(75);
-                snakehead::shadow::root<0>(snk_roots_, result = x);
+                snakehead::shadow::root<1>(snk_roots_, result = x);
                 returning = true;
                 return;
             }
-            snakehead::shadow::root<1>(snk_roots_, x);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, x);
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<2>(snk_roots_, generator_1);
+            snakehead::shadow::root<4>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(75);
     if (returning)
         return result;
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L77: raise ValueError("empty")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("empty"))),
               77);

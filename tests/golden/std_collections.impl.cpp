@@ -56,12 +56,13 @@ snakehead::str Node::repr_()
     snakehead::Unrooted unrooted_;
     // L15: return f"Node({self.name}, {self.kids})"
     snakehead::str tmp_1 = name;
-    snakehead::str _format_1 = kids->format_("");
-    SNK_CHECK(15);
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::str _format_1 = kids->format_("");
     snakehead::shadow::root<2>(snk_roots_, _format_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     return snakehead::format("Node(", tmp_1, ", ", _format_1, ")");
 }
 
@@ -153,13 +154,13 @@ snakehead::Int total(::snk::collections::deque<snakehead::Int>* q)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L33: return sum(q)
-    snakehead::list<snakehead::Int> snk_h_comp_33_15;
+    snakehead::Int snk_h_sum_of_comp_33_15 = 0;
     snakehead::Int snk_h_elt_33_15;
     // L33: q)
-    SNK_ROOTS(depth_.context(), decltype(q), snakehead::list<snakehead::Int>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(q), snakehead::Int, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, q);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_33_15);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_33_15);
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_33_15);
     snakehead::Iterator<snakehead::Int>* generator_1 = q->snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<3>(snk_roots_, generator_1);
@@ -172,7 +173,7 @@ snakehead::Int total(::snk::collections::deque<snakehead::Int>* q)
                 snakehead::shadow::root<2>(snk_roots_, snk_h_elt_33_15);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(33);
-                snk_h_comp_33_15.append(snk_h_elt_33_15);
+                snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_33_15 += snk_h_elt_33_15);
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_elt_33_15);
         },
@@ -181,9 +182,8 @@ snakehead::Int total(::snk::collections::deque<snakehead::Int>* q)
             snakehead::shadow::root<3>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(33);
-    return snakehead::list_sum(snk_h_comp_33_15);
+    return snk_h_sum_of_comp_33_15;
 }
 
 // L36: def drain(q: deque[tuple[int, str]]) -> None:
@@ -263,8 +263,7 @@ void snk_h_top()
               snakehead::Int, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>, snakehead::str,
               ::snk::collections::deque<double>*, ::snk::collections::deque<double>*,
-              snakehead::list<double>, snakehead::Iterator<double>*,
-              ::snk::collections::OrderedDict<snakehead::str,
+              snakehead::Iterator<double>*, ::snk::collections::OrderedDict<snakehead::str,
               ::snk::collections::Counter<snakehead::str>*>*,
               ::snk::collections::Counter<snakehead::str>*,
               ::snk::collections::OrderedDict<snakehead::str,
@@ -446,32 +445,40 @@ void snk_h_top()
     ::snk::collections::deque<double>* snk_h_print_arg0_62_0 = ::snk::std_collections::fl;
     snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg0_62_0);
     // L62: print(fl, sum(fl, 0.0))
-    snakehead::list<double> snk_h_comp_62_14;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_62_14);
+    double snk_h_sum_of_comp_62_14 = 0.0;
+    double snk_h_low_of_comp_62_14 = 0.0;
     double snk_h_elt_62_14;
     // L62: fl, 0.0))
     snakehead::Iterator<double>* generator_1 = ::snk::std_collections::fl->snk_u_ZuZuiter_Zu();
-    snakehead::shadow::root<23>(snk_roots_, generator_1);
+    snakehead::shadow::root<22>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_1->next(snk_h_elt_62_14)) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(62);
-                snk_h_comp_62_14.append(snk_h_elt_62_14);
+                double snk_h_next_of_comp_62_14 = snk_h_sum_of_comp_62_14 + snk_h_elt_62_14;
+                if (snakehead::abs(snk_h_sum_of_comp_62_14) >= snakehead::abs(snk_h_elt_62_14)) {
+                    snk_h_low_of_comp_62_14 += snk_h_sum_of_comp_62_14 - snk_h_next_of_comp_62_14 +
+                    snk_h_elt_62_14;
+                } else {
+                    snk_h_low_of_comp_62_14 += snk_h_elt_62_14 - snk_h_next_of_comp_62_14 +
+                    snk_h_sum_of_comp_62_14;
+                }
+                snk_h_sum_of_comp_62_14 = snk_h_next_of_comp_62_14;
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<23>(snk_roots_, generator_1);
+            snakehead::shadow::root<22>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(62);
-    double snk_h_print_arg1_62_0 = snakehead::list_fsum(snk_h_comp_62_14, 0.0);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_62_14);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_CHECK(62);
+    if (snk_h_low_of_comp_62_14 != 0.0 && snk_h_low_of_comp_62_14 - snk_h_low_of_comp_62_14 == 0.0) {
+        snk_h_sum_of_comp_62_14 += snk_h_low_of_comp_62_14;
+    }
+    double snk_h_print_arg1_62_0 = snk_h_sum_of_comp_62_14;
     snakehead::str snk_h_print_text0_62_0 = snk_h_print_arg0_62_0->str_();
     snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(62);
@@ -484,11 +491,11 @@ void snk_h_top()
                                                                                                                                           std::variant<snakehead::dict<snakehead::str,
                                                                                                                                           ::snk::collections::Counter<snakehead::str>*>,
                                                                                                                                           std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<24>(snk_roots_, ordereddict_1);
+    snakehead::shadow::root<23>(snk_roots_, ordereddict_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::std_collections::inv = snakehead::stored_global<::snk::collections::OrderedDict<snakehead::str, ::snk::collections::Counter<snakehead::str>*>*>(ordereddict_1);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(63);
     // L64: inv["x"] = Counter("aab")
     ::snk::collections::Counter<snakehead::str>* counter_1 = snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
@@ -496,24 +503,24 @@ void snk_h_top()
                                                                                     std::variant<snakehead::dict<snakehead::str,
                                                                                     snakehead::Int>,
                                                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<25>(snk_roots_, counter_1);
+    snakehead::shadow::root<24>(snk_roots_, counter_1);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     ::snk::std_collections::inv->snk_u_ZuZusetitem_Zu("x", counter_1);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(64);
     // L65: print(inv, inv["x"]["a"])
     ::snk::collections::OrderedDict<snakehead::str, ::snk::collections::Counter<snakehead::str>*>* snk_h_print_arg0_65_0 = ::snk::std_collections::inv;
-    snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg0_65_0);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg0_65_0);
     // L65: print(inv, inv["x"]["a"])
     ::snk::collections::Counter<snakehead::str>* _getitem_2 = ::snk::std_collections::inv->snk_u_ZuZugetitem_Zu("x");
-    snakehead::shadow::root<27>(snk_roots_, _getitem_2);
+    snakehead::shadow::root<26>(snk_roots_, _getitem_2);
     SNK_CHECK(65);
     snakehead::Int snk_h_print_arg1_65_0 = _getitem_2->snk_u_ZuZugetitem_Zu("a");
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     SNK_CHECK(65);
     snakehead::str snk_h_print_text0_65_0 = snk_h_print_arg0_65_0->str_();
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(65);
     snakehead::print(snk_h_print_text0_65_0, snk_h_print_arg1_65_0);
     snakehead::shadow::safe_point();
@@ -526,27 +533,27 @@ void snk_h_top()
                                                                                                                                         ::snk::collections::deque<snakehead::str>*>,
                                                                                                                                         std::monostate>{std::in_place_index<1>},
                                                                                                                                         "<function>");
-    snakehead::shadow::root<28>(snk_roots_, defaultdict_1);
+    snakehead::shadow::root<27>(snk_roots_, defaultdict_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     ::snk::std_collections::idx = snakehead::stored_global<::snk::collections::defaultdict<snakehead::str, ::snk::collections::deque<snakehead::str>*>*>(defaultdict_1);
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(66);
     {
         auto&& snk_held_59 = snakehead::list<snakehead::str>{"ab", "ac", "ad", "bb"};
-        snakehead::shadow::root<29>(snk_roots_, snk_held_59);
+        snakehead::shadow::root<28>(snk_roots_, snk_held_59);
         for (snakehead::str w_item_2 : snk_held_59) {
-            snakehead::shadow::root<30>(snk_roots_, w_item_2);
+            snakehead::shadow::root<29>(snk_roots_, w_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_collections::w = w_item_2;
             SNK_SAFEPOINT(67);
             ::snk::std_collections::snk_h_set_w = true;
             // L68: idx[w[0]].append(w)
             ::snk::collections::deque<snakehead::str>* _getitem_3 = ::snk::std_collections::idx->snk_u_ZuZugetitem_Zu(::snk::std_collections::w[0]);
-            snakehead::shadow::root<31>(snk_roots_, _getitem_3);
+            snakehead::shadow::root<30>(snk_roots_, _getitem_3);
             SNK_CHECK(68);
             _getitem_3->append(::snk::std_collections::w);
-            snakehead::shadow::unroot<31>(snk_roots_);
+            snakehead::shadow::unroot<30>(snk_roots_);
             SNK_CHECK(68);
         }
     }
@@ -556,7 +563,7 @@ void snk_h_top()
     //          a, b = HISTORY[0], HISTORY[-1]
     //          print(a, b)
     snakehead::Int _len_1 = ::snk::std_collections::HISTORY->snk_u_ZuZulen_Zu();
-    snakehead::shadow::root<32>(snk_roots_, _len_1);
+    snakehead::shadow::root<31>(snk_roots_, _len_1);
     SNK_CHECK(70);
     if (_len_1 != 0) {
         // L71: a, b = HISTORY[0], HISTORY[-1]
@@ -581,70 +588,72 @@ void snk_h_top()
                                                                                               ::snk::std_collections::gen,
                                                                                               std::variant<snakehead::Int,
                                                                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<33>(snk_roots_, snk_h_print_arg0_74_0);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_print_arg0_74_0);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg1_74_0 = snakehead::init_rooted(deque_obj_2.make(),
                                                                                               ::snk::std_collections::HISTORY->snk_u_ZuZuiter_Zu(),
                                                                                               std::variant<snakehead::Int,
                                                                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<34>(snk_roots_, snk_h_print_arg1_74_0);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_print_arg1_74_0);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
     snakehead::list<snakehead::str> snk_h_comp_74_47;
-    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_74_47);
+    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_74_47);
     snakehead::str snk_h_elt_74_47;
-    snakehead::shadow::root<36>(snk_roots_, snk_h_elt_74_47);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_elt_74_47);
     // L74: HISTORY)), deque(reversed(HISTORY)))
     snakehead::Iterator<snakehead::str>* generator_2 = ::snk::std_collections::HISTORY->snk_u_ZuZuiter_Zu();
-    snakehead::shadow::root<37>(snk_roots_, generator_2);
+    snakehead::shadow::root<36>(snk_roots_, generator_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_2->next(snk_h_elt_74_47)) {
-                snakehead::shadow::root<36>(snk_roots_, snk_h_elt_74_47);
+                snakehead::shadow::root<35>(snk_roots_, snk_h_elt_74_47);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(74);
                 snk_h_comp_74_47.append(snk_h_elt_74_47);
             }
-            snakehead::shadow::root<36>(snk_roots_, snk_h_elt_74_47);
+            snakehead::shadow::root<35>(snk_roots_, snk_h_elt_74_47);
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
-            snakehead::shadow::root<37>(snk_roots_, generator_2);
+            snakehead::shadow::root<36>(snk_roots_, generator_2);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
     SNK_CHECK(74);
+    snk_h_comp_74_47.sort(false);
+    snakehead::shadow::safe_point();
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg2_74_0 = snakehead::init_rooted(deque_obj_3.make(),
-                                                                                              snakehead::iter_list(snakehead::sorted(snk_h_comp_74_47, false)),
+                                                                                              snakehead::iter_list(snk_h_comp_74_47),
                                                                                               std::variant<snakehead::Int,
                                                                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg2_74_0);
-    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_74_47);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg2_74_0);
+    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_74_47);
+    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg3_74_0 = snakehead::init_rooted(deque_obj_4.make(),
                                                                                               ::snk::std_collections::HISTORY->snk_u_ZuZureversed_Zu(),
                                                                                               std::variant<snakehead::Int,
                                                                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<39>(snk_roots_, snk_h_print_arg3_74_0);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg3_74_0);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_74_0 = snk_h_print_arg0_74_0->str_();
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(74);
     snakehead::str snk_h_print_text1_74_0 = snk_h_print_arg1_74_0->str_();
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(74);
     snakehead::str snk_h_print_text2_74_0 = snk_h_print_arg2_74_0->str_();
-    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
     SNK_CHECK(74);
     snakehead::str snk_h_print_text3_74_0 = snk_h_print_arg3_74_0->str_();
-    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
     SNK_CHECK(74);
     snakehead::print(snk_h_print_text0_74_0, snk_h_print_text1_74_0, snk_h_print_text2_74_0,
                      snk_h_print_text3_74_0);

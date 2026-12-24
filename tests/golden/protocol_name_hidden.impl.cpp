@@ -21,7 +21,7 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     Named = snakehead::stored<snakehead::str>(this, "sq");
 }
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_hidden.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void Other::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Shape = 4;
 }
 
@@ -76,21 +76,20 @@ snakehead::Int tot(snakehead::list<snk_h_type_Shape*> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L27: return sum(x.area() for x in xs)
-    snakehead::list<snakehead::Int> snk_h_comp_27_14;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snk_h_type_Shape*);
+    snakehead::Int snk_h_sum_of_comp_27_14 = 0;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snk_h_type_Shape*);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_27_14);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_27_14);
     for (snk_h_type_Shape* snk_h_v_x_27_14 : xs) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_27_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
-        // L27: (x.area() for x in xs)
+        // L27: x.area() for x in xs)
         snakehead::Int area_1 = snk_h_v_x_27_14->area();
         SNK_CHECK(27);
-        snk_h_comp_27_14.append(area_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_27_14 += area_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::list_sum(snk_h_comp_27_14);
+    return snk_h_sum_of_comp_27_14;
 }
 
 // L30: def loc(Shape: int) -> int:

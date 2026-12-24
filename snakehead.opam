@@ -1,9 +1,9 @@
 opam-version: "2.0"
 name: "snakehead"
-version: "0.2.4"
-synopsis: "Snakehead: a compiler from a typed subset of Python to readable C++"
+version: "0.3.0-dev"
+synopsis: "Snakehead: a compiler from Python to readable C++"
 description: """
-Experimental. Compiles a typed subset of Python to readable C++ (a header and a
+Experimental. Compiles Python, with or without type hints, to readable C++ (a header and a
 source per Python module), against the snakehead runtime (runtime/). Specification: SPEC.md.
 """
 maintainer: "aita"

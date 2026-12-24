@@ -1,0 +1,7 @@
+count: noraise; may allocate: line 12 allocates a list
+$ov1_count: noraise; may allocate: line 12 allocates a list
+main: noraise; may allocate: line 24 allocates a list
+$init: noraise; may allocate: line 28 calls main, which allocates a list (line 24)
+$start: noraise; may allocate: line 28 calls $init, which calls main, which allocates a list (line 24)
+told (line 17): noraise; noalloc
+told (line 17): noraise; noalloc

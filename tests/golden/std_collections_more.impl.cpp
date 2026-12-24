@@ -148,7 +148,7 @@ SNK_SMALL snakehead::Int one()
 {
     static constexpr snakehead::Function fn_{"one", "std_collections_more.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -156,7 +156,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -166,7 +166,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -176,7 +176,7 @@ snakehead::Int lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 64};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -186,7 +186,7 @@ snakehead::Int lambda_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 102};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -196,7 +196,7 @@ snakehead::Int lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 114};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -401,12 +401,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<::snk::collections::defaultdict<snakehead::str, snakehead::Int>*> held{d};
     snakehead::shadow::root<31>(snk_roots_, held);
-    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_aug_item54_4 = held[0];
+    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_aug_item54_4 = held.unchecked(0);
     snakehead::shadow::root<32>(snk_roots_, snk_h_aug_item54_4);
     snakehead::shadow::root<32>(snk_roots_,
                                 snk_h_aug_item54_4 = snk_h_aug_item54_4->snk_u_ZuZuior_Zu(snakehead::dict<snakehead::str, snakehead::Int>{{"e", 5}}));
     SNK_CHECK(54);
-    held.set(0, snk_h_aug_item54_4);
+    held.set_unchecked(0, snk_h_aug_item54_4);
     // L55: print(d)
     snakehead::str _str_1 = d->str_();
     snakehead::shadow::root<33>(snk_roots_, _str_1);
@@ -528,7 +528,7 @@ void main()
     snakehead::Int snk_u = snakehead::len(plain);
     snakehead::shadow::root<42>(snk_roots_, snk_u);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u_1 = plain.items_view().list().slice(-3,
-                                                                                                         std::int64_t{9223372036854775807});
+                                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<43>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::Int> tmp_1 = plain.popitem();

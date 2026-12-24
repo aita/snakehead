@@ -19,6 +19,51 @@
 
 open Hir
 
+(* -- displays of literals ---------------------------------------------------------- *)
+
+(* An int written with literals alone, whose value fits 64 bits and is CPython's. *)
+let literal_int (x : expr) =
+  let rec literal (x : expr) = match x.e with
+    | Int _ -> true
+    | Neg a -> literal a
+    | Arith (_, a, b) -> literal a && literal b
+    | _ -> false in
+  if x.ty = TInt && literal x && Types.const_exact x then Types.const_value x else None
+
+(* float("inf") and float("nan"), which Python has no literal of. *)
+let literal_special (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = ParseFloat; _ }, [ { e = Str s; _ } ], _) ->
+    List.assoc_opt s [ ("inf", Float.infinity); ("-inf", Float.neg_infinity); ("nan", Float.nan) ]
+  | _ -> None
+
+(* Whether an item of a display is a literal the rows of a constant table can hold (docs/design/displays.md):
+   a number, a bool, a str without a NUL, a tuple of these. What makes it neither fails nor runs code. *)
+let rec literal_item (x : expr) =
+  let ty = match x.ty with TLiteral (t, _) -> t | t -> t in
+  match x.e, ty with
+  | Str s, TStr -> not (String.contains s '\000')
+  | Bool _, TBool | Float _, TFloat -> true
+  | ToFloat { e = Int _; _ }, TFloat -> true
+  | Call _, TFloat -> literal_special x <> None
+  | Neg ({ e = Float _ | ToFloat _; _ } as a), TFloat -> literal_item a
+  | (Int _ | Neg _ | Arith _), TInt -> literal_int x <> None
+  | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _), TFixed _ -> literal_int a <> None
+  | TupleLit xs, TTuple ts -> List.length xs = List.length ts && List.for_all literal_item xs
+  | _ -> false
+
+(* From how many items a display of literals is a table. *)
+let table_from = 8
+
+(* Whether a list, set or dict display is made from a constant table in a loop (Lexpr.rows). *)
+let is_table (x : expr) =
+  let all n xs = List.compare_length_with xs (n * table_from) >= 0 && List.for_all literal_item xs in
+  match x.e, x.ty with
+  | ListLit xs, TList _ -> all 1 xs
+  | Call (Builtin { bk = SetLit; _ }, xs, _), TSet _ -> all 1 xs
+  | Call (Builtin { bk = DictLit; _ }, xs, _), TDict _ -> all 2 xs
+  | _ -> false
+
 (* -- evaluation order ------------------------------------------------------------- *)
 
 (* An expression whose value cannot be changed by evaluating something else:
@@ -55,10 +100,10 @@ let rec has_raising_call (e : expr) =
    are statements before the operands: an operand with statements of its own already makes
    some, and one without is a temporary only when it is made of literals, which are pure,
    stable and cannot fail anyway. *)
-(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
+(* A u64 (or another width whose values an int may not hold, Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
    (Lexpr.is_u64_read, u64_unread). *)
-let u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
-let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+let u64_read (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> past_int k | _ -> false
+let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed k; _ } as y) when past_int k -> y | _ -> x
 
 (* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
@@ -108,6 +153,7 @@ and recv_ordered (r : expr) (rest : expr list) =
    others in source order; a receiver evaluated after an argument (o in `x in o` and
    `o[k] = v`, which call a method of o) is an operand like the others. *)
 and args_need_pre callee (args : expr list) order =
+  let args, order = match Host_spans.flatten callee args order with Some (xs, o, _) -> (xs, o) | None -> (args, order) in
   let arr = Array.of_list args in
   match callee with
   | Method _ when receiver_late order -> seq_needs_pre (List.map (fun i -> arr.(i)) order)
@@ -134,14 +180,15 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   match x.e with
   | Comp _ -> true
+  | _ when is_table x -> false
   (* a local of dynamic code that may not be assigned yet: read through a checked call *)
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
   (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
   | Compare (_, a, b) when u64_read a || u64_read b -> seq_needs_pre [ u64_unread a; u64_unread b ]
   | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
     needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
-  | ToFloat ({ e = Widen ({ ty = TFixed U64; _ } as y); _ }) -> needs_pre y   (* the u64 itself, rounded once *)
-  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed U64; _ } as m); ty = TInt; _ })) ->
+  | ToFloat ({ e = Widen ({ ty = TFixed k; _ } as y); _ }) when past_int k -> needs_pre y   (* the u64 itself, rounded once *)
+  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed k; _ } as m); ty = TInt; _ })) when past_int k ->
     seq_needs_pre [ l; m ]   (* d[m]: looked up by the u64's value (Lexpr.u64_key) *)
   | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
@@ -178,6 +225,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
 let value_needs_pre (x : expr) =
   match x.e with
   | ListLit [] | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) -> false
+  | _ when is_table x -> false
   | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ }, _, _) -> needs_pre x
   | Call (callee, args, order) -> args_need_pre callee args order
   | _ -> needs_pre x
@@ -489,6 +537,7 @@ let rec ty_key = function
       | ts -> List.map ty_key ts in
     c.cmod ^ "." ^ c.cname ^ "[" ^ String.concat "," args ^ "]"
   | TOptional t -> ty_key t ^ "|None"
+  | TMaybe t -> ty_key (or_none t)
   | TList t -> "list[" ^ ty_key t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_key k ^ "," ^ ty_key v ^ "]"
   | TSet t -> "set[" ^ ty_key t ^ "]"

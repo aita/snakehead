@@ -1,16 +1,8 @@
-// SPDX-License-Identifier: MIT AND PSF-2.0
+// SPDX-License-Identifier: MIT
 // Built-in functions of Python's beyond the containers' methods: round, divmod, pow with a
 // modulus, hash (CPython 3.14's values on 64-bit platforms), frozenset, and the iterators of
 // iter(), reversed(), map() and filter().
-//
-// The hashes of tuples and frozensets (detail::tuple_lane, tuple_finish, shuffle_bits and
-// hash_of of a frozenset) are adapted from CPython 3.14's Objects/tupleobject.c (tuple_hash),
-// Include/internal/pycore_tuple.h (its constants) and Objects/setobject.c (_shuffle_bits,
-// frozenset_hash_impl): Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
-// Used under the PSF License Agreement, with the rest of CPython's LICENSE
-// (snakehead/runtime/LICENSE-CPYTHON). Changes: C++ templates over
-// the elements' static types, the 64-bit constants only, and a frozenset's live entries
-// visited directly (no correction for empty and dummy slots).
+// The hashes' values are the core's (snakehead/core/hash.hpp).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -43,13 +35,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
         return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
     // the default rounding mode rounds a half to even, as CPython's round_half_even does
     const double r = std::nearbyint(x);
-    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+    if (!detail::word_holds(r)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(r));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
-    return static_cast<std::int64_t>(r);
+    return Int(static_cast<std::int64_t>(r));
 }
 
 // The work of the functions below, out of line; the checks stay inline.
@@ -57,7 +49,7 @@ namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
 std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
 bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t& out);   // false: no inverse
-std::int64_t hash_double(double v);   // not a nan
+int hash_double_32(double v);          // a float's hash() on a 32-bit machine (hash_whole_32); not a nan
 }  // namespace detail
 
 // round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
@@ -91,7 +83,7 @@ inline Int round_int_digits(Int n, Int ndigits)
     return q * p;
 }
 #else
-SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return detail::round_int_digits(n.value(), ndigits.value()); }
+SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return Int::wrapped(detail::round_int_digits(n.value(), ndigits.value())); }
 #endif
 
 // -- divmod and pow ------------------------------------------------------------------------
@@ -128,7 +120,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
     std::int64_t out;
     if (!detail::pow_mod(base.value(), exp.value(), mod.value(), out)) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "base is not invertible for the given modulus"), Int{};
-    return out;
+    return Int(out);
 }
 
 // -- id ------------------------------------------------------------------------------------
@@ -140,17 +132,25 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 inline std::uint64_t identity_of(const snakehead::gc::Object* o)
 {
     std::uint64_t n = 0;
-    const snakehead::gc::Status status = snakehead::gc::identity(o, &n);
+    const snakehead::gc::Status status = object_identity(o, &n);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return n;
 }
-inline Int id_number(const snakehead::gc::Object* o) { return Int(static_cast<std::int64_t>(identity_of(o))); }
+inline Int id_number(const snakehead::gc::Object* o)
+{
+    const std::uint64_t n = identity_of(o);
+    // (an even one is the address of an object in a function's frame, whose low bits say which)
+    if constexpr (detail::word_bits == 32)
+        if ((n & 1) == 0)
+            return Int::wrapped(static_cast<std::int64_t>(n & 0x7fffffff));
+    return Int::fit(static_cast<std::int64_t>(n));
+}
 
 // object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
 // identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
 // numbers fill a table's slots; of an address (even: an object outside every heap), the address
-// rotated right by 4 bits, as CPython rotates its id. The caller applies hash_fix.
+// rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
 inline std::int64_t identity_hash(const snakehead::gc::Object* o)
 {
     const std::uint64_t n = identity_of(o);
@@ -190,12 +190,11 @@ Int id_of(const set<T>& s)
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
 namespace detail {
-inline std::int64_t hash_int64(std::int64_t x)   // (with no Int made: a host may hash a key)
+// A whole number's hash() with an int of 32 bits: CPython's on a 32-bit machine, modulo 2**31 - 1
+inline Int hash_whole_32(bool negative, std::uint64_t magnitude)
 {
-    const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
-    const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
-    const std::int64_t r = x < 0 ? -h : h;
-    return r == -1 ? -2 : r;
+    const auto h = static_cast<int>(magnitude % 0x7fffffffu);
+    return Int(!negative ? h : h == 1 ? -2 : -h);
 }
 }  // namespace detail
 inline Int hash_int(Int v)
@@ -204,22 +203,34 @@ inline Int hash_int(Int v)
     if (!v.is_small()) [[unlikely]]
         return bigint::hash(v.word());
 #endif
-    return detail::hash_int64(v.value());
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(v.value() < 0, static_cast<std::uint64_t>(v.value() < 0 ? -v.value() : v.value()));
+    return Int(snk_hash_i64(v.value()));
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
-inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)); }
+inline Int hash_u64(std::uint64_t v)
+{
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(false, v);
+    return Int(snk_hash_u64(v));
+}
+// ... of an i64 beside an int of 32 bits
+inline Int hash_i64(std::int64_t v)
+{
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(v < 0, v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v));
+    return Int(snk_hash_i64(v));
+}
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
     expect_clear();
     if (std::isnan(v)) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
-    return detail::hash_double(v);
+    return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(snk_hash_double(v));
 }
 Int hash_str(const str& s);
 class bytes;
 namespace detail {
-// hash() of a sequence of bytes as CPython's _Py_HashBytes: 0 when empty, SipHash-1-3 otherwise
-std::int64_t hash_byte_string(const unsigned char* data, std::size_t size);
 // hash() of a str and of a bytes, with no Int made (a big one is an object of the heap)
 std::int64_t hash_text(const str& s);
 std::int64_t hash_binary(const bytes& b);
@@ -241,32 +252,20 @@ inline std::int64_t hash_word(Int h)
     return v == -1 ? -2 : v;
 }
 }  // namespace detail
-SNAKEHEAD_INLINE Int hash_result(Int h) { return detail::hash_word(h); }
+SNAKEHEAD_INLINE Int hash_result(Int h) { return Int(detail::hash_word(h)); }
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
 inline std::int64_t hash_of(double v) { return hash_float(v).value(); }
 inline std::int64_t hash_of(bool v) { return v ? 1 : 0; }
-inline std::int64_t hash_of(const str& s) { return hash_text(s); }
+inline std::int64_t hash_of(const str& s) { return hash_seen_word(hash_text(s)); }
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p);
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t);
 
-// CPython's tuplehash (Objects/tupleobject.c): xxHash's round over the elements' hashes
-inline std::uint64_t tuple_lane(std::uint64_t acc, std::int64_t lane)
-{
-    acc += static_cast<std::uint64_t>(lane) * 14029467366897019727ULL;
-    acc = (acc << 31) | (acc >> 33);
-    return acc * 11400714785074694791ULL;
-}
-inline std::int64_t tuple_finish(std::uint64_t acc, std::uint64_t n)
-{
-    acc += n ^ (2870177450012600261ULL ^ 3527539ULL);
-    if (acc == static_cast<std::uint64_t>(-1))
-        return 1546275796;
-    return static_cast<std::int64_t>(acc);
-}
+// None's hash as the program sees it (generated code names it)
+inline constexpr std::int64_t hash_of_none = hash_seen_word(snk_hash_none);
 // The __hash__ @dataclass generates: of the fields as a tuple hashes
 template <class T>
 std::int64_t field_hash(const T& v)
@@ -281,38 +280,36 @@ std::int64_t field_hash(const member<T>& v)
 template <class... Ts>
 std::int64_t hash_of_fields(const Ts&... xs)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    ((acc = tuple_lane(acc, field_hash(xs))), ...);
-    return tuple_finish(acc, sizeof...(Ts));
+    std::uint64_t acc = snk_hash_tuple_start;
+    ((acc = snk_hash_tuple_add(acc, field_hash(xs))), ...);
+    return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
-inline constexpr std::int64_t hash_of_none = 0xFCA86420;
-
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    acc = tuple_lane(acc, element_hash(p.first));
-    acc = tuple_lane(acc, element_hash(p.second));
-    return tuple_finish(acc, 2);
+    std::uint64_t acc = snk_hash_tuple_start;
+    acc = snk_hash_tuple_add(acc, element_hash(p.first));
+    acc = snk_hash_tuple_add(acc, element_hash(p.second));
+    return snk_hash_tuple_end(acc, 2);
 }
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    std::apply([&](const auto&... xs) { ((acc = tuple_lane(acc, element_hash(xs))), ...); }, t);
-    return tuple_finish(acc, sizeof...(Ts));
+    std::uint64_t acc = snk_hash_tuple_start;
+    std::apply([&](const auto&... xs) { ((acc = snk_hash_tuple_add(acc, element_hash(xs))), ...); }, t);
+    return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 }  // namespace detail
 
 template <class A, class B>
 Int hash_tuple(const std::pair<A, B>& p)
 {
-    return detail::hash_of(p);
+    return Int(detail::hash_of(p));
 }
 template <class... Ts>
 Int hash_tuple(const std::tuple<Ts...>& t)
 {
-    return detail::hash_of(t);
+    return Int(detail::hash_of(t));
 }
 
 // -- frozenset -----------------------------------------------------------------------------
@@ -439,15 +436,16 @@ template <class T>
 frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add_(xs.unchecked(i));
+    const list<T> items = xs.stable();
+    for (const T& x : items)
+        out.add_(x);
     return out;
 }
 template <class T>
 frozenset<T> frozenset_of(const set<T>& s)
 {
     frozenset<T> out;
-    out.merge_(s.object());
+    out.merge_(s.stable().object());
     return out;
 }
 
@@ -457,8 +455,9 @@ template <class T>
 set<T> set_of(const list<T>& xs)
 {
     set<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add(xs.unchecked(i));
+    const list<T> items = xs.stable();   // (at one moment, T7)
+    for (const T& x : items)
+        out.add(x);
     return out;
 }
 // set(d) of a dict, its keys given: CPython sizes the table for them first (set_update_dict)
@@ -475,7 +474,7 @@ template <class T>
 set<T> set_of(const set<T>& s)
 {
     set<T> out;
-    out.object()->table.merge(s.object()->table);
+    out.object()->table.merge(s.stable().object()->table);
     return out;
 }
 template <class T>
@@ -501,20 +500,12 @@ bool key_equal(const frozenset<T>& a, const frozenset<T>& b)
 }
 
 namespace detail {
-// CPython's frozenset_hash (Objects/setobject.c): its entries' hashes shuffled and combined
-// by exclusive or, which no order changes, then mixed with its size.
-inline std::uint64_t shuffle_bits(std::uint64_t h) { return ((h ^ 89869747ULL) ^ (h << 16)) * 3644798167ULL; }
 template <class T>
 std::int64_t hash_of(const frozenset<T>& s)
 {
     std::uint64_t h = 0;
-    s.each([&](const T& item) { h ^= shuffle_bits(static_cast<std::uint64_t>(element_hash(item))); });
-    h ^= (static_cast<std::uint64_t>(s.size().value()) + 1) * 1927868237ULL;
-    h ^= (h >> 11) ^ (h >> 25);
-    h = h * 69069U + 907133923ULL;
-    if (h == static_cast<std::uint64_t>(-1))
-        h = 590923713ULL;
-    return static_cast<std::int64_t>(h);
+    s.each([&](const T& item) { h = snk_hash_set_add(h, element_hash(item)); });
+    return snk_hash_set_end(h, static_cast<std::uint64_t>(s.size().value()));
 }
 
 // hash(x) of an element of a set (SetTable): CPython's of None, a number, a str, a bytes, and a
@@ -527,15 +518,15 @@ std::int64_t element_hash(const T& v)
     if constexpr (std::is_same_v<T, bool>)
         return v ? 1 : 0;
     else if constexpr (std::is_same_v<T, std::uint64_t>)
-        return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1));
+        return hash_u64(v).value();
     else if constexpr (std::is_integral_v<T>)
-        return hash_int64(static_cast<std::int64_t>(v));
+        return hash_i64(static_cast<std::int64_t>(v)).value();
     else if constexpr (std::is_floating_point_v<T>)
-        return hash_float(static_cast<double>(v)).value();   // (a nan raises: hash() of a tuple)
+        return hash_of(static_cast<double>(v));   // (a nan raises: hash() of a tuple)
     else if constexpr (std::is_same_v<T, bytes>)
-        return hash_binary(v);
+        return hash_seen_word(hash_binary(v));
     else if constexpr (std::is_same_v<T, std::monostate>)
-        return hash_of_none;
+        return snk_hash_none;
     else if constexpr (requires { tuple_hash(v); })   // a dataclass with a generated __hash__
         return tuple_hash(v);
     else if constexpr (requires { v->hash_(); })
@@ -556,11 +547,12 @@ std::int64_t element_hash(const T& v)
 template <class T>
 Int hash_frozenset(const frozenset<T>& s)
 {
-    return detail::hash_of(s);
+    return detail::hash_seen(detail::hash_of(s));
 }
 
 // a is b of two objects (either may be None): the same object. The checker passes classes one
-// of which derives from the other, so C++ converts the pointers to the base before comparing.
+// of which derives from the other, so C++ converts the pointers to the base before comparing; or
+// two lists, dicts, sets or bytearrays of one type.
 namespace detail {
 template <class T>
 SNAKEHEAD_INLINE T* object_pointer(T* p)
@@ -571,6 +563,12 @@ template <class T>
 SNAKEHEAD_INLINE T* object_pointer(const member<T>& r)   // a field
 {
     return r.get();
+}
+template <class T>
+    requires requires(const T& c) { c.object(); }
+SNAKEHEAD_INLINE auto object_pointer(const T& c)   // a list, a dict, a set, a bytearray
+{
+    return c.object();
 }
 }  // namespace detail
 template <class A, class B>
@@ -702,8 +700,7 @@ struct ListIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at += 1;
             this->state = 1;
             return true;
@@ -731,8 +728,7 @@ struct ReversedIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at >= 0 && at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at -= 1;
             this->state = 1;
             return true;
@@ -772,6 +768,27 @@ struct ViewIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        {   // (another thread may step it too: each a copy of its own)
+            typename View::iterator mine;
+            {
+                const LockedRead hold(this);
+                mine = it;
+            }
+            const auto step = mine.step();
+            const bool more = step == View::iterator::Step::found;
+            if (more) {
+                out = *mine;
+                ++mine;
+            }
+            {
+                const Locked hold(this);
+                it = mine;
+                this->state = more ? 1 : step == View::iterator::Step::ended ? -1 : this->state;
+            }
+            return View::iterator::told(step);
+        }
+#else
         if (it != view.end()) {
             out = *it;
             ++it;
@@ -780,6 +797,7 @@ struct ViewIter final : Iterator<T> {
         }
         this->state = -1;
         return false;
+#endif
     }
     void trace_fields(Tracer& t) const
     {
@@ -818,23 +836,37 @@ struct ReversedViewIter final : Iterator<T> {
     std::int64_t at;
     std::int64_t used;
     explicit ReversedViewIter(View v)
-        : view(v), at(static_cast<std::int64_t>(v.object()->table.entries.size()) - 1), used(v.object()->table.used)
+        : view(v)
     {
+        const LockedRead hold(v.object());
+        at = static_cast<std::int64_t>(v.object()->table.entries.size()) - 1;
+        used = v.object()->table.used;
     }
     bool next(T& out) override
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        const auto& table = view.object()->table;
-        if (table.used != used) [[unlikely]] {
+        if (!step(out)) [[unlikely]] {
             this->state = -1;
             fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
         }
+        return this->state > 0;
+    }
+    void trace_fields(Tracer& t) const { trace(t, view); }
+
+private:
+    // One step, under the dict's lock; false when its size changed.
+    bool step(T& out)
+    {
+        const LockedRead hold(view.object());
+        const auto& table = view.object()->table;
+        if (table.used != used) [[unlikely]]
+            return false;
         while (at >= 0 && (at >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(at)].live))
             --at;
         if (at < 0) {
             this->state = -1;
-            return false;
+            return true;
         }
         const auto& e = table.entries[static_cast<std::size_t>(at)];
         if constexpr (std::is_same_v<View, dict_keys<typename View::key_type, typename View::mapped_type>>)
@@ -847,7 +879,6 @@ struct ReversedViewIter final : Iterator<T> {
         this->state = 1;
         return true;
     }
-    void trace_fields(Tracer& t) const { trace(t, view); }
 };
 template <class View, class T>
 const GcType ReversedViewIter<View, T>::gc_type = heap_type<ReversedViewIter<View, T>>();
@@ -1042,8 +1073,9 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
             this->state = -1;
             return false;
         }
-        out = std::pair<Int, T>(count, x);
-        count = shaded(count + Int(1));   // (past 64 bits an object of the heap)
+        const Int at = load(count);
+        out = std::pair<Int, T>(at, x);
+        store(count, stored(this, at + Int(1)));
         return true;
     }
     void trace_fields(Tracer& t) const

@@ -1,0 +1,16 @@
+Animal.__init__: noraise; noalloc
+Animal.__eq__: noraise; noalloc
+Animal.__hash__: noraise; noalloc
+Dog.__init__: noraise; noalloc
+Dog.__eq__: noraise; noalloc
+Dog.__hash__: noraise; noalloc
+Draft.__init__: noraise; noalloc
+Draft.__eq__: may raise TypeError; may allocate: line 43 makes the text it prints, which allocates
+Odd.__init__: noraise; noalloc
+Odd.__eq__: noraise; noalloc
+Odd.__ne__: noraise; noalloc
+Kennel.__eq__: noraise; noalloc
+Kennel.__hash__: noraise; noalloc
+main: may raise ValueError, TypeError; may allocate: line 77 allocates a Animal object (it escapes: stored in a literal at line 77)
+$init: may raise ValueError, TypeError; may allocate: line 95 calls main, which allocates a Animal object (it escapes: stored in a literal at line 77) (line 77)
+$start: may raise ValueError, TypeError; may allocate: line 95 calls $init, which calls main, which allocates a Animal object (it escapes: stored in a literal at line 77) (line 77)

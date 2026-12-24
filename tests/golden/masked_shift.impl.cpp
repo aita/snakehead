@@ -24,7 +24,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "masked_shift.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     state_ = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int Rng::next()
 {
     static constexpr snakehead::Function fn_{"next", "masked_shift.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int x = state_;
     x = x ^ snakehead::Int(static_cast<std::int64_t>(x.low_bits() << 13 & 4294967295ULL));
     x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
@@ -82,7 +82,7 @@ SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::I
 {
     static constexpr snakehead::Function fn_{"calls", "masked_shift.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     log.append(v);
     return v;
 }
@@ -144,16 +144,34 @@ void main()
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, -1, 12345, -12345,
                                                             std::int64_t{1099511627776},
-                                                            -std::int64_t{1099511627776}, BIG, LOW,
-                                                            BIG - 1, LOW + 1};
+                                                            -std::int64_t{1099511627776},
+                                                            snakehead::int_constant<BIG>(),
+                                                            snakehead::int_constant<LOW>(),
+                                                            snakehead::int_constant<std::int64_t{9223372036854775806}>(),
+                                                            snakehead::int_constant<std::int64_t{-9223372036854775807}>()};
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (snakehead::Int x : snk_held_1) {
             snakehead::shadow::root<3>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, 5, 13, 31, 32, 33, 62, 63,
-                                                                    64, 70, 200};
+                auto&& snk_held_2 = [] {
+                    static constexpr std::int32_t snk_rows_[] = {
+                        0,
+                        1,
+                        5,
+                        13,
+                        31,
+                        32,
+                        33,
+                        62,
+                        63,
+                        64,
+                        70,
+                        200,
+                    };
+                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+                }();
                 snakehead::shadow::root<4>(snk_roots_, snk_held_2);
                 for (snakehead::Int n : snk_held_2) {
                     snakehead::shadow::root<5>(snk_roots_, n);
@@ -226,7 +244,8 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_61_10);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<10>(snk_roots_, rng = snakehead::init(rng_obj_1.make(), BIG));
+    snakehead::shadow::root<10>(snk_roots_,
+                                rng = snakehead::init(rng_obj_1.make(), snakehead::int_constant<BIG>()));
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print([rng.next() for _ in range(4)])
@@ -253,14 +272,17 @@ void main()
     snakehead::Int b;
     snakehead::shadow::root<13>(snk_roots_, b);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345, BIG, BIG - 1};
+        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345,
+                                                            snakehead::int_constant<BIG>(),
+                                                            snakehead::int_constant<std::int64_t{9223372036854775806}>()};
         snakehead::shadow::root<14>(snk_roots_, snk_held_3);
         for (snakehead::Int a : snk_held_3) {
             snakehead::shadow::root<15>(snk_roots_, a);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(64);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345, BIG};
+                auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345,
+                                                                    snakehead::int_constant<BIG>()};
                 snakehead::shadow::root<16>(snk_roots_, snk_held_4);
                 for (snakehead::Int b_item_1 : snk_held_4) {
                     snakehead::shadow::root<17>(snk_roots_, b_item_1);
@@ -278,7 +300,8 @@ void main()
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{7, -7, BIG, -1, LOW};
+        auto&& snk_held_5 = snakehead::list<snakehead::Int>{7, -7, snakehead::int_constant<BIG>(),
+                                                            -1, snakehead::int_constant<LOW>()};
         snakehead::shadow::root<18>(snk_roots_, snk_held_5);
         for (snakehead::Int b_item_2 : snk_held_5) {
             snakehead::shadow::root<19>(snk_roots_, b_item_2);
@@ -286,10 +309,12 @@ void main()
             snakehead::shadow::root<13>(snk_roots_, b = b_item_2);
             SNK_SAFEPOINT(67);
             // L68: print(b, lowest(LOW, b), lowest(b, LOW))
-            snakehead::list<snakehead::Int> lowest_1 = ::snk::masked_shift::lowest(LOW, b);
+            snakehead::list<snakehead::Int> lowest_1 = ::snk::masked_shift::lowest(snakehead::int_constant<LOW>(),
+                                                                                   b);
             snakehead::shadow::root<20>(snk_roots_, lowest_1);
             SNK_CHECK(68);
-            snakehead::list<snakehead::Int> lowest_2 = ::snk::masked_shift::lowest(b, LOW);
+            snakehead::list<snakehead::Int> lowest_2 = ::snk::masked_shift::lowest(b,
+                                                                                   snakehead::int_constant<LOW>());
             SNK_CHECK(68);
             snakehead::print(b, lowest_1, lowest_2);
             snakehead::shadow::root<13>(snk_roots_, b);

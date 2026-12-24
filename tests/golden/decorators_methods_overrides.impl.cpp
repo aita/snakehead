@@ -80,7 +80,7 @@ SNK_SMALL snakehead::str Impl::_decorated_decorators_methods_overrides_4_Impl_n(
 {
     static constexpr snakehead::Function fn_{"n", "decorators_methods_overrides.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "n";
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL snakehead::Int A::_decorated_decorators_methods_overrides_1_A_m(snakeh
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -170,7 +170,7 @@ SNK_SMALL snakehead::Int C::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods_overrides.py", 56};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 100;
 }
 

@@ -19,16 +19,20 @@ from __future__ import annotations
 import argparse
 import ast
 import concurrent.futures
+import io
 import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
+import tokenize
 import unicodedata
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from oracle import require_oracle
 
@@ -44,12 +48,25 @@ class Suite:
     not_run: dict[str, str] = field(default_factory=dict)
     # changes of the files' text (a regular expression and what replaces it), and modules of
     # tests/cpython_lib put beside the programs, for what a test package shares
-    changes: list[tuple[str, str]] = field(default_factory=list)
+    changes: list[tuple[str, str | Callable[[re.Match[str]], str]]] = field(default_factory=list)
     beside: list[str] = field(default_factory=list)
+    # of DROPPED, what the programs keep; decorators to leave out, besides those that say where a
+    # test runs; whether the statements that read a bytes literal are left out; files whose text
+    # goes before each of [files] (the classes theirs derive from)
+    keep: set[str] = field(default_factory=set)
+    decorators: tuple[str, ...] = ()
+    no_bytes: bool = False
+    cpp: bool = True   # (not where most tests call a typed function with *args, or a method of a file, held in an Any: VM alone)
+    text: bool = False   # bytes literals and binary files are made of text: what is checked is where the files are
+    before: list[str] = field(default_factory=list)
+    bases: set[str] = field(default_factory=set)   # (classes of these, whose tests run in those derived from them)
+    # a change the patterns cannot say, made after them
+    rewrite: Callable[[str], str] | None = None
 
 
 # reasons several tests share
-BYTES = "a bytes cannot be an Any yet"
+SLOW = "too slow on the VM"
+BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
@@ -60,13 +77,196 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
 
+class _Typed(ast.NodeTransformer):
+    """The assertions of bytes as statements of the subset (a bytes cannot be an Any, which
+    assertEqual takes); a statement that hands a module an array, a memoryview, a bytearray or a
+    str where it takes bytes, or that expects a TypeError, is left out (Snakehead's takes bytes
+    only and says so when compiling); a module's function is called by its name, not an alias, and
+    subTest() is not used (they would make a bytes an Any)."""
+
+    def __init__(self) -> None:
+        self.equal = {"self.assertEqual"}
+        self.aliases: dict[str, ast.expr] = {}
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.stmt:
+        self.equal, self.aliases = {"self.assertEqual"}, {}
+        if node.name.startswith("check_"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        return self.aliases.get(node.id, node)
+
+    def visit_With(self, node: ast.With) -> ast.stmt | list[ast.stmt]:
+        head = ast.unparse(node.items[0].context_expr)
+        if head.startswith("self.assertRaises(TypeError"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node.body if head.startswith("self.subTest(") else node
+
+    def visit_Assign(self, node: ast.Assign) -> ast.stmt:
+        if ast.unparse(node.value) == "self.assertEqual":
+            self.equal.add(ast.unparse(node.targets[0]))
+            return ast.Pass()
+        value = node.value
+        if isinstance(value, ast.Attribute) and ast.unparse(value.value) in ("base64", "binascii") and \
+                isinstance(node.targets[0], ast.Name):
+            self.aliases[node.targets[0].id] = value
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Expr(self, node: ast.Expr) -> ast.stmt:
+        call = node.value
+        if not isinstance(call, ast.Call):
+            return node
+        self.generic_visit(node)
+        if _other_inputs(call) or ast.unparse(call.func).startswith("self.check_"):
+            return ast.Pass()
+        name, args = ast.unparse(call.func), call.args
+        if name in self.equal:
+            return ast.Assert(ast.Compare(args[0], [ast.Eq()], [args[1]]))
+        if name == "self.assertRaises" and args and ast.unparse(args[0]) == "TypeError":
+            return ast.Pass()
+        if name == "self.assertRaises" and len(args) > 1:
+            raises = ast.Call(call.func, args[:1], [])
+            return ast.With([ast.withitem(raises)], [ast.Expr(ast.Call(args[1], args[2:], call.keywords))])
+        return node
+
+
+def _other_inputs(node: ast.AST) -> bool:
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name) and n.id in ("array", "memoryview", "bytearray"):
+            return True
+        if isinstance(n, ast.Call) and "decode" in ast.unparse(n.func).split(".")[-1].split("(")[0]:
+            if any(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in n.args[:1]):
+                return True
+    return False
+
+
+def typed_asserts(text: str) -> str:
+    return ast.unparse(ast.fix_missing_locations(_Typed().visit(ast.parse(text))))
+
+
+def of_floats(text: str) -> str:
+    """test_statistics' classes of the functions that are there, which need no Fraction and no
+    Decimal, and NormalDist's; the file's other classes test private helpers or number types."""
+    tree = ast.parse(text)
+    kept = {"TestFMean", "TestGeometricMean", "TestQuantiles", "TestCorrelationAndCovariance", "TestLinearRegression"}
+    head = [ast.parse(line).body[0] for line in ("import math", "import random", "import unittest", "import statistics")]
+    body = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in kept]
+    # NormalDist's tests are a mixin for the Python and the C module: one class of them, of ours
+    normal = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "TestNormalDist")
+    normal.bases = [ast.parse("unittest.TestCase").body[0].value]
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, *body, normal, *main], [])).replace("self.module.", "statistics.")
+
+
+def of_decimal(text: str) -> str:
+    """test_decimal's mixin classes, which CPython runs once for its C module and once for the
+    Python one, made TestCases of this module: self.decimal.name is decimal.name. The classes of
+    the decTest files, threads and CPython's own modules are left out."""
+    tree = ast.parse(text)
+    kept = {"ExplicitConstructionTest", "ImplicitConstructionTest", "FormatTest", "ArithmeticOperatorsTest",
+            "UsabilityTest", "ContextAPITests", "ContextWithStatement", "ContextFlags", "SpecialContexts",
+            "ContextInputValidation", "ContextSubclassing", "Coverage", "PythonAPItests"}
+    head = [ast.parse(line).body[0] for line in (
+        "import math", "import operator", "import random", "import unittest", "import decimal",
+        "from decimal import (Clamped, Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow, "
+        "ROUND_05UP, ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, "
+        "ROUND_UP, Rounded, Subnormal, Underflow, FloatOperation, DecimalException, getcontext, localcontext)")]
+    body = []
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef) and n.name == "assert_signals":
+            body.append(n)
+        elif isinstance(n, ast.ClassDef) and n.name in kept:
+            n.bases = [ast.parse("unittest.TestCase").body[0].value]
+            body.append(n)
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, *body, *main], [])).replace("self.decimal", "decimal")
+
+
+def inlined(text: str) -> str:
+    """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
+    mixin's methods itself: one base a class."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+    for c in sorted(classes.values(), key=lambda c: -c.lineno):
+        mixins = [classes[b.id] for b in c.bases if isinstance(b, ast.Name) and b.id in classes and not classes[b.id].bases]
+        if len(c.bases) < 2 or not mixins:
+            continue
+        have = {f.name for f in c.body if isinstance(f, ast.FunctionDef)}
+        body = lines[c.body[0].lineno - 1:c.end_lineno]
+        for m in mixins:
+            for f in m.body:
+                if isinstance(f, ast.FunctionDef) and f.name not in have:
+                    have.add(f.name)
+                    first = min([f.lineno, *(d.lineno for d in f.decorator_list)])
+                    body += ["", *lines[first - 1:f.end_lineno]]
+        rest = [ast.unparse(b) for b in c.bases if not (isinstance(b, ast.Name) and b.id in {m.name for m in mixins})]
+        first = min([c.lineno, *(d.lineno for d in c.decorator_list)])
+        lines[first - 1:c.end_lineno] = [f"class {c.name}({', '.join(rest)}):", *body]
+    return "\n".join(lines) + "\n"
+
+
+def flattened(text: str) -> str:
+    """test/datetimetester.py's TestCase classes, each with the methods it inherits written into it
+    and `self.theclass` written out as the class it names: a dynamic class holds no class as a
+    value yet, and a test method inherited runs with the subclass's theclass."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+    def chain(c: ast.ClassDef) -> list[ast.ClassDef]:
+        out = [c]
+        for b in c.bases:
+            if isinstance(b, ast.Name) and b.id in classes:
+                out += chain(classes[b.id])
+        return out
+
+    def theclass(c: ast.ClassDef) -> str | None:
+        for k in chain(c):
+            for f in k.body:
+                if isinstance(f, ast.Assign) and ast.unparse(f.targets[0]) == "theclass":
+                    return ast.unparse(f.value)
+        return None
+
+    def segment(n: ast.stmt) -> list[str]:
+        first = min([n.lineno, *(d.lineno for d in getattr(n, "decorator_list", []))])
+        return lines[first - 1:n.end_lineno]
+
+    new: dict[str, list[str]] = {}
+    for c in classes.values():
+        named = theclass(c)
+        if named is None:
+            continue
+        body: list[str] = []
+        have: set[str] = set()
+        for k in chain(c):
+            for f in k.body:
+                key = f.name if isinstance(f, (ast.FunctionDef, ast.ClassDef)) else ast.unparse(f)
+                if key in have or (isinstance(f, ast.Assign) and ast.unparse(f.targets[0]) == "theclass"):
+                    continue
+                have.add(key)
+                body += [*segment(f), ""]
+        text_of = "\n".join(body)
+        text_of = re.sub(r"\bself\.theclass\b", named, text_of)
+        new[c.name] = [f"class {c.name}(unittest.TestCase):", *text_of.splitlines()]
+    for c in sorted((c for c in classes.values() if c.name in new), key=lambda c: -c.lineno):
+        first = min([c.lineno, *(d.lineno for d in c.decorator_list)])
+        lines[first - 1:c.end_lineno] = new[c.name]
+    return "\n".join(lines) + "\n"
+
+
 SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
         "TestTopologicalSort.test_static_order_does_not_change_with_the_hash_seed": "starts CPython as a process",
     }),
     "fnmatch": Suite(["test_fnmatch.py"], changes=[(r"(?m)^(IGNORECASE|NORMSEP) = .*$", r"\1 = False"),
                                                     (r"\bfn=fnmatch\b", "fn=None"), (r"(?m)^        if should_match:$", "        fn = fn or fnmatch\n        if should_match:")], not_run={
-        "*.test_mix_bytes_str": BYTES, "FnmatchTestCase.test_bytes": BYTES,
+        "FnmatchTestCase.test_bytes": BYTES,
         "FilterTestCase.test_filter": BYTES, "FilterFalseTestCase.test_filterfalse": BYTES,
         "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
@@ -75,7 +275,7 @@ SUITES: dict[str, Suite] = {
         (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
         (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
         (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
-        "OutputTestCase.test_yeardatescalendar": "needs datetime", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
         **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
         "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
         "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
@@ -101,7 +301,7 @@ SUITES: dict[str, Suite] = {
         "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
         "TestCopy.test_exceptions": "a module as a value", "MiscTestCase.test__all__": "a module as a value",
         "TestCopy.test_copy_atomic": "needs abc.ABCMeta", "TestCopy.test_deepcopy_atomic": "copies a complex",
-        "TestCopy.test_copy_bytearray": BYTES, "TestCopy.test_deepcopy_issubclass": "a metaclass",
+        "TestCopy.test_deepcopy_issubclass": "a metaclass",
         "TestReplace.test_replace_method": "defines __new__",
         "TestReplace.test_namedtuple": COLLECTIONS, "TestReplace.test_dataclass": "imports inside the test",
     }),
@@ -109,8 +309,8 @@ SUITES: dict[str, Suite] = {
         "TestWithAscii.test_opcode_caching": "get_opcodes() gives typed values, a copy each time",
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
-        "TestSFpatches.test_html_diff": "reads a file", "TestSFpatches.test_recursion_limit": "reads sys.getrecursionlimit()",
-        "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestSFpatches.test_html_diff": "reads a file",
+        "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
     "fractions": Suite(["test_fractions.py"], changes=[
@@ -131,11 +331,487 @@ SUITES: dict[str, Suite] = {
             "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
             "testFromNumber_subclass")},
         **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable", "test_slots")},
-        "FractionTest.test_three_argument_pow": "pow as a value", "FractionTest.testInitFromIntegerRatio": "a metaclass",
+        "FractionTest.testInitFromIntegerRatio": "a metaclass",
         "FractionTest.testSupportsInt": "isinstance() with typing.SupportsInt", "FractionTest.test_float_format_testfile": "reads a file",
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "colorsys": Suite(["test_colorsys.py"]),
+    "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
+        "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
+        "ExplicitConstructionTest.test_explicit_from_tuples": "Decimal() of a tuple",
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
+        "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
+        **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
+        **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_None", "ImplicitConstructionTest.test_implicit_from_string", "ImplicitConstructionTest.test_implicit_from_float", "UsabilityTest.test_eval_round_trip"], "eval()"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_decimal_float_comparison", "UsabilityTest.test_nan_to_float", "Coverage.test_canonical"], "dynamic code's == of a Decimal and another type"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_rop", "Coverage.test_rop"], "assertTrue of a str"),
+        **dict.fromkeys(["FormatTest.test_formatting", "FormatTest.test_negative_zero_bad_format"], "format(), __format__"),
+        "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
+        "FormatTest.test_n_format": "an import inside a with",
+        **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
+        **dict.fromkeys(["FormatTest.test_decimal_from_float_argument_type", "UsabilityTest.test_as_tuple", "UsabilityTest.test_as_integer_ratio", "UsabilityTest.test_implicit_context", "UsabilityTest.test_conversions_from_int", "PythonAPItests.test_create_decimal_from_float", "Coverage.test_radix"], "a method that is not there yet"),
+        "ArithmeticOperatorsTest.test_powering": "** is not there yet",
+        "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_round", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
+        "UsabilityTest.test_tonum_methods": "math.floor as a value",
+        **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
+        "PythonAPItests.test_trunc": "math.trunc",
+        **dict.fromkeys(["PythonAPItests.test_named_parameters", "Coverage.test_copy"], "dynamic code cannot set a typed property (ctx.prec)"),
+        **dict.fromkeys(["ContextWithStatement.test_nested_with_statements", "ContextWithStatement.test_with_statements_gc1", "ContextWithStatement.test_with_statements_gc2", "ContextWithStatement.test_with_statements_gc3"], "del of a name"),
+        **dict.fromkeys(["SpecialContexts.test_context_templates", "SpecialContexts.test_default_context"], "a context attribute set to a signal dict"),
+        "ContextInputValidation.test_invalid_context": "setattr()",
+    }),
+    "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
+        **{name: "dynamic code cannot pass an Any to a typed parameter of list[float] | None (weights)" for name in (
+            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights")},
+        **{name: "Decimal or Fraction data" for name in (
+            "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
+            "TestLinearRegression.test_float_output")},
+        "TestGeometricMean.test_basics": "math.prod",
+        **{f"TestQuantiles.test_{name}": "uses random in the file's way" for name in (
+            "specific_cases", "specific_cases_inclusive", "equal_sized_groups")},
+        **{f"TestCorrelationAndCovariance.test_sqrtprod_helper_function_{name}": "a private function" for name in (
+            "fundamentals", "improved_accuracy")},
+        "TestNormalDist.test_slots": "vars() of an object",
+        "TestNormalDist.test_alternative_constructor": "a class made in a method",
+        "TestNormalDist.test_sample_generation": "a str as a seed",
+        "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
+        "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
+        "TestNormalDist.test_copy": "copy of a typed object",
+        "TestNormalDist.test_pickle": "no pickle"}),
+    "textwrap": Suite(["test_textwrap.py"], not_run={
+        "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
+        "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",
+        **{f"IndentTestCase.test_indent_{name}": "a predicate held in an untyped name of dynamic code" for name in (
+            "nomargin_all_lines", "no_lines", "all_lines", "empty_lines")}}),
+    "urllib": Suite(["test_urlparse.py"], not_run={
+        **dict.fromkeys([
+            "UrlParseTestCase.test_qsl",
+            "UrlParseTestCase.test_unparse_parse",
+            "UrlParseTestCase.test_RFC2732",
+            "UrlParseTestCase.test_RFC2732_invalid",
+            "UrlParseTestCase.test_urldefrag",
+            "UrlParseTestCase.test_attributes_bad_port",
+            "UrlParseTestCase.test_attributes_bad_scheme",
+            "UrlParseTestCase.test_default_scheme",
+            "UrlParseTestCase.test_result_pairs",
+            "Utility_Tests.test_unwrap",
+        ], "a helper that takes arguments, named as a test"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_qs",
+            "UrlParseTestCase.test_roundtrips",
+            "UrlParseTestCase.test_roundtrips_normalization",
+            "UrlParseTestCase.test_http_roundtrips",
+            "UrlParseTestCase.test_urlsplit_strip_url",
+            "UrlParseTestCase.test_usingsys",
+            "UrlParseTestCase.test_parse_qs_encoding",
+            "UrlParseTestCase.test_parse_qsl_max_num_fields",
+            "UrlParseTestCase.test_parse_qs_separator",
+            "UrlParseTestCase.test_urlencode_sequences",
+            "UrlParseTestCase.test_urlencode_quote_via",
+        ], "dynamic code cannot pass or take a type of the module's typed signature"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_RFC1808",
+            "UrlParseTestCase.test_RFC2396",
+            "UrlParseTestCase.test_RFC3986",
+            "UrlParseTestCase.test_urljoins",
+            "UrlParseTestCase.test_urljoins_relative_base",
+            "UrlParseTestCase.test_urlsplit_scoped_IPv6",
+            "UrlParseTestCase.test_urlsplit_attributes",
+            "UrlParseTestCase.test_urlsplit_remove_unsafe_bytes",
+            "UrlParseTestCase.test_attributes_without_netloc",
+            "UrlParseTestCase.test_noslash",
+            "UrlParseTestCase.test_withoutscheme",
+            "UrlParseTestCase.test_portseparator",
+            "UrlParseTestCase.test_anyscheme",
+            "UrlParseTestCase.test_mixed_types_rejected",
+            "UrlParseTestCase.test_parse_qsl_separator",
+            "UrlParseTestCase.test_parse_qsl_bytes",
+            "UrlParseTestCase.test_parse_qsl_false_value",
+            "UrlParseTestCase.test_parse_qsl_errors",
+        ], "passes bytes to a parsing function, which takes str"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_parse_fragments",
+        ], "the unittest of these tests has no such assertion"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_Quoter_repr",
+            "UrlParseTestCase.test_clear_cache_for_code_coverage",
+            "UrlParseTestCase.test_urllib_parse_getattr_failure",
+            "Utility_Tests.test_splittype",
+            "Utility_Tests.test_splithost",
+            "Utility_Tests.test_splituser",
+            "Utility_Tests.test_splitpasswd",
+            "Utility_Tests.test_splitport",
+            "Utility_Tests.test_splitnport",
+            "Utility_Tests.test_splitquery",
+            "Utility_Tests.test_splittag",
+            "Utility_Tests.test_splitattr",
+            "Utility_Tests.test_splitvalue",
+            "Utility_Tests.test_to_bytes",
+            "DeprecationTest.test_splittype_deprecation",
+            "DeprecationTest.test_splithost_deprecation",
+            "DeprecationTest.test_splituser_deprecation",
+            "DeprecationTest.test_splitpasswd_deprecation",
+            "DeprecationTest.test_splitport_deprecation",
+            "DeprecationTest.test_splitnport_deprecation",
+            "DeprecationTest.test_splitquery_deprecation",
+            "DeprecationTest.test_splittag_deprecation",
+            "DeprecationTest.test_splitattr_deprecation",
+            "DeprecationTest.test_splitvalue_deprecation",
+            "DeprecationTest.test_to_bytes_deprecation",
+        ], "a private or deprecated function the module does not have"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_all",
+        ], "a private function"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_urlsplit_normalization",
+        ], "needs unicodedata"),
+    }),
+    "csv": Suite(["test_csv.py"], changes=[
+        (r"(?m)^from tempfile import TemporaryFile$", ""), (r"\bTemporaryFile\([^)]*\)", "StringIO()"),
+        (r"(?m)^import (copy|gc|pickle)$", "")], not_run={
+        **dict.fromkeys([
+            "Test_Csv.test_reader_arg_valid",
+            "Test_Csv.test_reader_kw_attrs",
+            "Test_Csv.test_reader_dialect_attrs",
+            "Test_Csv.test_read_oddinputs",
+            "Test_Csv.test_read_quoting",
+            "Test_Csv.test_read_skipinitialspace",
+            "Test_Csv.test_read_bigfield",
+        ], "dynamic code cannot pass a list to a typed Iterable parameter"),
+        **dict.fromkeys([
+            "Test_Csv.test_writer_arg_valid",
+            "Test_Csv.test_reader_attrs",
+            "Test_Csv.test_writer_attrs",
+            "Test_Csv.test_reader_reentrant_iterator",
+            "TestLeaks.test_create_read",
+            "TestLeaks.test_create_write",
+            "TestLeaks.test_read",
+            "TestLeaks.test_write",
+            "MiscTestCase.test__all__",
+            "MiscTestCase.test_lazy_import",
+            "MiscTestCase.test_disallow_instantiation",
+        ], "uses parts of CPython's test support or behaviour the module does not have"),
+        **dict.fromkeys([
+            "Test_Csv.test_writer_kw_attrs",
+            "TestDialectRegistry.test_registry_badargs",
+            "TestDialectRegistry.test_registry",
+            "TestDialectRegistry.test_register_kwargs_override",
+            "TestDialectRegistry.test_incomplete_dialect",
+            "TestDialectRegistry.test_space_dialect",
+            "TestDialectRegistry.test_dialect_apply",
+            "TestDialectRegistry.test_copy",
+            "TestDialectRegistry.test_pickle",
+            "TestDialectExcel.test_single",
+            "TestDialectExcel.test_simple",
+            "TestDialectExcel.test_blankline",
+            "TestDialectExcel.test_empty_fields",
+            "TestDialectExcel.test_singlequoted",
+            "TestDialectExcel.test_singlequoted_left_empty",
+            "TestDialectExcel.test_singlequoted_right_empty",
+            "TestDialectExcel.test_single_quoted_quote",
+            "TestDialectExcel.test_quoted_quotes",
+            "TestDialectExcel.test_inline_quote",
+            "TestDialectExcel.test_inline_quotes",
+            "TestDialectExcel.test_quotes_and_more",
+            "TestDialectExcel.test_lone_quote",
+            "TestDialectExcel.test_quote_and_quote",
+            "TestDialectExcel.test_space_and_quote",
+            "TestDialectExcel.test_quoted",
+            "TestDialectExcel.test_quoted_quote",
+            "TestDialectExcel.test_quoted_nl",
+            "TestDialectExcel.test_dubious_quote",
+            "TestDialectExcel.test_null",
+            "TestDialectExcel.test_single_writer",
+            "TestDialectExcel.test_simple_writer",
+            "TestDialectExcel.test_quotes",
+            "TestDialectExcel.test_quote_fieldsep",
+            "TestDialectExcel.test_newlines",
+            "TestEscapedExcel.test_escape_fieldsep",
+            "TestEscapedExcel.test_read_escape_fieldsep",
+            "TestDialectUnix.test_simple_writer",
+            "TestDialectUnix.test_simple_reader",
+            "TestQuotedEscapedExcel.test_write_escape_fieldsep",
+            "TestQuotedEscapedExcel.test_read_escape_fieldsep",
+            "TestDialectValidity.test_quoting",
+            "TestDialectValidity.test_delimiter",
+            "TestDialectValidity.test_escapechar",
+            "TestDialectValidity.test_lineterminator",
+            "TestDialectValidity.test_invalid_chars",
+            "TestSniffer.test_issue43625",
+            "TestSniffer.test_has_header_strings",
+            "TestSniffer.test_has_header",
+            "TestSniffer.test_has_header_regex_special_delimiter",
+            "TestSniffer.test_has_header_checks_20_rows",
+            "TestSniffer.test_guess_quote_and_delimiter",
+            "TestSniffer.test_sniff",
+            "TestSniffer.test_delimiters",
+            "TestSniffer.test_doublequote",
+        ], "no Dialect classes and no Sniffer"),
+        **dict.fromkeys([
+            "Test_Csv.test_writer_dialect_attrs",
+            "TestDictFields.test_write_multiple_dict_rows",
+            "TestDictFields.test_write_field_not_in_field_names_raise",
+            "TestDictFields.test_write_field_not_in_field_names_ignore",
+            "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
+            "TestDictFields.test_dict_reader_fieldnames_accepts_list",
+            "TestDictFields.test_dict_writer_fieldnames_rejects_iter",
+            "TestDictFields.test_dict_writer_fieldnames_accepts_list",
+            "KeyOrderingTest.test_ordering_for_the_dict_reader_and_writer",
+            "KeyOrderingTest.test_ordered_dict_reader",
+        ], "passes a value whose type the typed signatures do not take"),
+        **dict.fromkeys([
+            "Test_Csv.test_write_arg_valid",
+            "Test_Csv.test_write_bigfield",
+            "Test_Csv.test_write_quoting",
+            "Test_Csv.test_write_escape",
+            "Test_Csv.test_write_lineterminator",
+            "Test_Csv.test_write_iterable",
+            "Test_Csv.test_writerows",
+            "Test_Csv.test_writerows_with_none",
+            "Test_Csv.test_write_empty_fields",
+            "Test_Csv.test_write_empty_fields_space_delimiter",
+            "Test_Csv.test_writerows_errors",
+            "Test_Csv.test_roundtrip_quoteed_newlines",
+            "Test_Csv.test_roundtrip_escaped_unquoted_newlines",
+            "TestDictFields.test_writeheader_return_value",
+            "TestDictFields.test_write_simple_dict",
+            "TestDictFields.test_write_fields_not_in_fieldnames",
+            "TestDictFields.test_typo_in_extrasaction_raises_error",
+            "TestDictFields.test_dict_reader_set_fieldnames",
+            "TestDictFields.test_dict_reader_fieldnames_is_optional",
+            "TestDictFields.test_read_dict_fields",
+            "TestDictFields.test_read_dict_no_fieldnames",
+            "TestDictFields.test_read_dict_fieldnames_from_file",
+            "TestDictFields.test_read_dict_fieldnames_chain",
+            "TestDictFields.test_read_long",
+            "TestDictFields.test_read_long_with_rest",
+            "TestDictFields.test_read_long_with_rest_no_fieldnames",
+            "TestDictFields.test_read_short",
+            "TestUnicode.test_unicode_read",
+            "TestUnicode.test_unicode_write",
+        ], "needs a fuller file object than the tests' StringIO"),
+        **dict.fromkeys([
+            "Test_Csv.test_read_linenum",
+        ], "reader() is a generator, with no line_num"),
+        **dict.fromkeys([
+            "TestArrayWrites.test_int_write",
+            "TestArrayWrites.test_double_write",
+            "TestArrayWrites.test_float_write",
+            "TestArrayWrites.test_char_write",
+        ], "needs array"),
+    }),
+    "quopri": Suite(["test_quopri.py"], changes=[
+        # (the decorator runs each test a second time with CPython's Python functions)
+        (r"(?ms)^def withpythonimplementation.*?(?=^class )", ""), (r"(?m)^\s*@withpythonimplementation\n", ""),
+        (r"(?m)^import sys, io, subprocess$", "")], not_run={
+        **dict.fromkeys(["QuopriTestCase.test_encode", "QuopriTestCase.test_decode"], "needs io (files)"),
+        **dict.fromkeys(["QuopriTestCase.test_scriptencode", "QuopriTestCase.test_scriptdecode"], "runs the script")}),
+    "getopt": Suite(["test_getopt.py"], changes=[
+        # a program has no environment, and no option string of the module begins with '-'
+        (r"(?ms)^    def setUp\(self\):.*?(?=^    def assertError)", ""),
+        (r"(?ms)^        # Return positional arguments intermixed.*?(?=^        # Posix style via \+)", ""),
+        (r"(?ms)^        # Posix style via POSIXLY_CORRECT.*?(?=^    def test_issue4629)", ""),
+        (r"(?ms)^def test_libref_examples.*?(?=^if __name__)", ""),
+        (r"(?m)^from (test\.support\.os_helper|test\.support\.i18n_helper|test\.support\.\w+) import .*$", ""),
+        (r"(?m)^import doctest$", "")], not_run={
+        **{f"GetoptTests.test_{name}": "a function the module does not export" for name in (
+            "short_has_arg", "long_has_args", "do_shorts", "do_longs")}}),
+    "base64": Suite(["test_base64.py"], changes=[
+        (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
+        "LazyImportTest.*": "uses CPython's own test helpers",
+        "TestMain.*": "needs os and the command line",
+        **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
+        **{f"BaseXYTestCase.test_{name}": BYTES for name in (
+            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold", "b32decode_map01", "b32decode_error",
+            "b32hexdecode_error")},
+        **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
+            "b64decode_padding_error", "b16decode")},
+        **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
+            "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
+            "z85decode_errors", "decode_nonascii_str")},
+        "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
+    "binascii": Suite(["test_binascii.py"], changes=[
+        (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
+        (r"self\.type2test\(", "bytes("), (r"(?m)^    type2test = bytes$", ""),
+        (r"(?m)^        type2test = self\.type2test$", ""), (r"\btype2test\(", "bytes("),
+        (r"\n    rawdata \+= ", " + ")], rewrite=typed_asserts, not_run={
+        **{f"BinASCIITest.test_{name}": RE for name in ("base64_strict_mode", "base64_excess_data", "base64errors")},
+        **{f"BinASCIITest.test_{name}": "uses the module as a value" for name in (
+            "functions", "returned_value", "unicode_a2b")},
+        **{f"BinASCIITest.test_{name}": "needs hypothesis" for name in ("hex_roundtrip", "base64_roundtrip")},
+        "BinASCIITest.test_exceptions": "the unittest of these tests has no assertIsSubclass",
+        "BinASCIITest.test_c_contiguity": "memoryview",
+        "ChecksumBigBufferTestCase.test_big_buffer": "needs gigabytes",
+        "BinASCIITest.test_b2a_qp_a2b_qp_round_trip": "needs hypothesis",
+        **{f"BinASCIITest.test_{name}": "uu and crc_hqx are not in the module" for name in (
+            "uu", "b2a_roundtrip", "crc_hqx", "empty_string")}}),
+    "keyword": Suite(["test_keyword.py"], {
+        "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
+        **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
+                         "Test_iskeyword.test_changing_the_softkwlist_does_not_affect_issoftkeyword"), "a module as a value"),
+        **dict.fromkeys(("Test_iskeyword.test_all_keywords_fail_to_be_used_as_names",
+                         "Test_iskeyword.test_all_soft_keywords_can_be_used_as_names"), "exec()"),
+    }),
+    "random": Suite(["test_random.py"], changes=[
+        (r"(?m)^(import (unittest\.mock|os|time|pickle|shlex|warnings|test\.support)|from functools import partial|from fractions.*|from collections import .*|from test import support)$", ""),
+        (r"(?ms)^try:\n    random\.SystemRandom\(\).*?(?=^class TestRawMersenneTwister)", ""),
+        (r"(?ms)^class CommandLineTest.*?(?=^if __name__)", ""),
+    ], rewrite=inlined, not_run={
+        **dict.fromkeys((
+            "TestRawMersenneTwister.test_bug_41052", "TestRawMersenneTwister.test_bug_42008", "MersenneTwister_TestBasicOps.test_guaranteed_stable",
+            "MersenneTwister_TestBasicOps.test_bug_27706", "MersenneTwister_TestBasicOps.test_setstate_middle_arg",
+            "MersenneTwister_TestBasicOps.test_saverestore", "MersenneTwister_TestBasicOps.test_randrange_index",
+            "MersenneTwister_TestBasicOps.test_randint",
+        ), "tests _random, getstate(), seed()'s version or __index__"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_bug_31478", "MersenneTwister_TestBasicOps.test_bug_31482",
+            "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
+            "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
+            "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
+            "MersenneTwister_TestBasicOps.test_sample_on_seqsets",
+            "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
+        ), "a form of the test's own code Snakehead does not take"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
+        ), SLOW),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
+            "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
+        ), "reads the module's private constants"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_choices_algorithms", "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
+            "MersenneTwister_TestBasicOps.test_sample_on_dicts",
+            "MersenneTwister_TestBasicOps.test_sample_on_sets", "MersenneTwister_TestBasicOps.test_sample_with_counts",
+            "MersenneTwister_TestBasicOps.test_choices",
+            "MersenneTwister_TestBasicOps.test_choices_with_all_zero_weights", "MersenneTwister_TestBasicOps.test_choices_negative_total",
+            "MersenneTwister_TestBasicOps.test_choices_infinite_total", "MersenneTwister_TestBasicOps.test_randrange_errors",
+            "TestDistributions.test_binomialvariate",
+        ), 'gives choices() a str or a range, or sample() counts, a set or a dict, from dynamic code; or needs partial, Fraction or Counter'),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_seed_when_randomness_source_not_found", "MersenneTwister_TestBasicOps.test_bug_1727780",
+            "TestDistributions.test_zeroinputs", "TestDistributions.test_avg_std", "TestDistributions.test_gammavariate_alpha_greater_one",
+            "TestDistributions.test_gammavariate_alpha_equal_one", "TestDistributions.test_gammavariate_alpha_equal_one_equals_expovariate",
+            "TestDistributions.test_betavariate_return_zero", "TestModule.test_after_fork",
+        ), 'needs unittest.mock or a part of test.support'),
+        "MersenneTwister_TestBasicOps.test_setstate_first_arg": "tests setstate()",
+        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_getrandbits", "MersenneTwister_TestBasicOps.test_randbytes"),
+                        "calls the mixin's method through super(), which the cut writes into the class"),
+    }),
+    "datetime": Suite(["datetimetester.py"], changes=[
+        (r"(?m)^(import (contextlib|copy|decimal|io|os|pickle|random|re|struct|textwrap|warnings|datetime as datetime_module|time as _time)"
+         r"|import _strptime|from array .*|from operator .*|from test\.support.*|from test import support)$", ""),
+        (r"(?ms)^try:\n    import _\w+\n.*?(?=^[^ \ne])", ""),
+        (r"(?ms)^pickle_loads = .*?(?=^EPOCH_NAIVE)", ""),
+        # (an f-string's literal NUL is lost on the C++ path: the same str written as a sum)
+        (r"f'\\0\{s1\}\\0\{s2\}'", r"'\\0' + s1 + '\\0' + s2"),
+        (r"f'\{s1\}\\0\{s2\}\\0'", r"s1 + '\\0' + s2 + '\\0'"),
+        # (the tests of zone files, of the C API and of the extension module)
+        (r"(?ms)^def pairs\(iterable\):.*?(?=^def load_tests)", ""),
+        (r"(?ms)^def load_tests.*?(?=^if __name__)", ""),
+        # (the US and European zones written as tzinfo subclasses, made at the module's top: a
+        # program with one does not compile, datetime's __eq__ calling its utcoffset())
+        (r"(?ms)^def first_sunday_on_or_after\(dt\):.*?(?=^class Oddballs)", ""),
+        (r"(?ms)^class tzinfo2\(tzinfo\):.*?(?=^class TestLocalTimeDisambiguation)", ""),
+        # (one base a class: the mixins' tests of TZInfoBase are not run)
+        (r"(?m)^class HarmlessMixedComparison:$", "class HarmlessMixedComparison(unittest.TestCase):"),
+        (r"\(HarmlessMixedComparison, unittest\.TestCase\)", "(HarmlessMixedComparison)"),
+        (r"\((TestTime|TestDateTime), TZInfoBase, unittest\.TestCase\)", r"(\1)"),
+        (r"(?m)^@unittest\.skipIf\(\n?(.*\n)??.*\)\n", ""),
+        # (a tzinfo's methods as the typed base declares them: an override keeps its signature)
+        (r"def (utcoffset|dst)\(self, (\w+)\):", r"def \1(self, \2: datetime | None, /) -> timedelta | None:"),
+        (r"def tzname\(self, (\w+)\):", r"def tzname(self, \1: datetime | None, /) -> str | None:"),
+        (r"def fromutc\(self, (\w+)\):", r"def fromutc(self, \1: datetime, /) -> datetime:"),
+    ], rewrite=flattened, not_run={
+        **dict.fromkeys((
+            "TestModule.test_constants", "TestModule.test_all", "TestModule.test_name_cleanup", "TestModule.test_divide_and_round",
+            "TestTZInfo.test_refcnt_crash_bug_22044", "TestTimeZone.test_repr", "TestTimeDelta.test_roundtrip", "TestTimeDelta.test_division",
+            "TestTimeDelta.test_remainder", "TestTimeDelta.test_divmod", "TestTimeDelta.test_issue31752", "TestDate.test_roundtrip",
+            "TestDate.test_fromtimestamp", "*.test_strftime_trailing_percent", "TestDateTime.test_roundtrip", "*.test_more_ctime",
+            "TestDateTime.test_fromtimestamp", "*.test_utcfromtimestamp", "TestSubclassDateTime.test_fromtimestamp", "TestTime.test_roundtrip",
+            "TestTimeTZ.test_roundtrip", "TestDateTimeTZ.test_tz_aware_arithmetic", "TestDateTimeTZ.test_roundtrip",
+            "TestDateTimeTZ.test_fromtimestamp", "Oddballs.test_check_arg_types", "TestLocalTimeDisambiguation.test_fromtimestamp_lord_howe",
+            "TestLocalTimeDisambiguation.test_timestamp_lord_howe",
+        ), "needs a module, a built-in or a base class Snakehead does not have"),
+        **dict.fromkeys((
+            "TestTZInfo.test_subclass_must_override", "TestTimeDelta.test_harmless_mixed_comparison", "TestDate.test_harmless_mixed_comparison",
+            "TestDateTime.test_microsecond_rounding", "*.test_utcfromtimestamp_limits", "*.test_insane_utcfromtimestamp",
+            "*.test_negative_float_utcfromtimestamp", "*.test_utcnow", "TestDateTime.test_harmless_mixed_comparison",
+            "TestSubclassDateTime.test_microsecond_rounding", "TestSubclassDateTime.test_harmless_mixed_comparison",
+            "TestTime.test_harmless_mixed_comparison", "TestTimeTZ.test_harmless_mixed_comparison", "TestDateTimeTZ.test_tzinfo_now",
+            "TestDateTimeTZ.test_tzinfo_fromtimestamp", "TestDateTimeTZ.test_tzinfo_utcnow", "TestDateTimeTZ.test_tzinfo_utcfromtimestamp",
+            "TestDateTimeTZ.test_microsecond_rounding", "TestDateTimeTZ.test_harmless_mixed_comparison", "Oddballs.test_extra_attributes",
+        ), "needs a part of unittest or test.support the tests' own does not have"),
+        **dict.fromkeys((
+            "TestDateTimeTZ.test_more_astimezone",
+        ), "a tzinfo subclass of dynamic code whose method gives another type than the base's"),
+        **dict.fromkeys((
+            "TestTZInfo.test_pickling_base", "TestTZInfo.test_pickling_subclass", "TestTimeZone.test_pickle", "*.test_pickling",
+            "*.test_isocalendar_pickling", "*.test_compat_unpickle", "*.test_pickling_subclass_date", "*.test_more_pickling",
+            "*.test_pickling_subclass_datetime", "*.test_pickling_subclass_time", "TestLocalTimeDisambiguation.test_pickle_fold",
+        ), "uses the pickle protocol"),
+        **dict.fromkeys((
+            "TestTZInfo.test_issue23600", "TestTimeZone.test_cannot_subclass", "TestTimeDelta.test_issue31293", "TestDate.test_subclass_date",
+            "*.test_subclass_alternate_constructors", "*.test_strftime_with_bad_tzname_replace", "TestDateTime.test_subclass_datetime",
+            "*.test_subclass_alternate_constructors_datetime", "*.test_subclass_now", "TestDateTime.test_subclass_date",
+            "TestSubclassDateTime.test_subclass_datetime", "TestSubclassDateTime.test_subclass_date", "*.test_subclass_time", "TestTimeTZ.test_zones",
+            "TestTimeTZ.test_subclass_timetz", "TestDateTimeTZ.test_subclass_datetimetz", "TestDateTimeTZ.test_subclass_datetime",
+            "TestDateTimeTZ.test_subclass_date",
+        ), "defines a class in the method that reads its locals"),
+        **dict.fromkeys((
+            "TestTimeZone.test_class_members", "*.test_utcoffset", "TestTimeZone.test_tzname", "TestTimeZone.test_comparison",
+            "HarmlessMixedComparison.test_harmless_mixed_comparison", "HarmlessMixedComparison.test_harmful_mixed_comparison", "*.test_format",
+            "*.test_subclass_replace", "*.test_fromisoformat_subclass", "TestDateTime.test_fromisoformat_timezone",
+            "TestSubclassDateTime.test_fromisoformat_timezone", "TestDateTimeTZ.test_fromisoformat_timezone",
+            "TestLocalTimeDisambiguation.test_vilnius_1941_fromutc", "TestLocalTimeDisambiguation.test_vilnius_1941_toutc",
+            "TestLocalTimeDisambiguation.test_replace", "TestLocalTimeDisambiguation.test_dst", "TestLocalTimeDisambiguation.test_fromutc",
+            "TestLocalTimeDisambiguation.test_mixed_compare_regular", "TestLocalTimeDisambiguation.test_mixed_compare_fold",
+            "TestLocalTimeDisambiguation.test_mixed_compare_gap", "TestLocalTimeDisambiguation.test_hash_aware",
+        ), "a form of the test's own code Snakehead does not take"),
+        **dict.fromkeys((
+            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "*.test_today", "*.test_astimezone",
+            "TestDateTimeTZ.test_aware_subtract", "TestLocalTimeDisambiguation.test_constructors",
+        ), "a call that is an error when compiling (a wrong type on purpose, or an argument left out here)"),
+        **dict.fromkeys((
+            "TestTimeZone.test_copy", "TestTimeZone.test_deepcopy", "TestDate.test_replace", "TestDateTime.test_replace",
+            "*.test_subclass_replace_fold", "TestSubclassDateTime.test_replace", "TestTime.test_replace", "TestTimeTZ.test_replace",
+            "TestDateTimeTZ.test_replace",
+        ), "needs copy of an object"),
+        **dict.fromkeys((
+            "*.test_computations", "TestDateOnly.test_delta_non_days_ignored", "*.test_extreme_ordinals", "TestDate.test_overflow",
+            "TestDate.test_extreme_timedelta", "*.test_fromtimestamp_limits", "TestDateTime.test_overflow", "TestSubclassDateTime.test_overflow",
+            "TestDateTimeTZ.test_overflow", "Oddballs.test_date_datetime_comparison",
+            "TestDateTime.test_combine", "TestSubclassDateTime.test_combine",
+        ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
+        **dict.fromkeys((
+            "TestTimeDelta.test_disallowed_computations", "TestTimeDelta.test_disallowed_special", "TestTimeDelta.test_overflow",
+            "TestTimeDelta.test_microsecond_rounding", "*.test_isoformat_timezone", "TestTimeTZ.test_fromisoformat_timezone",
+        ), "an operator of one type only, and no reflected operators"),
+        **dict.fromkeys((
+            "TestTimeDelta.test_subclass_date", "TestTimeDelta.test_subclass_datetime",
+        ), "a date and a timedelta give a date, not the subclass"),
+        **dict.fromkeys((
+            "*.test_strptime", "*.test_strptime_single_digit", "*.test_strptime_leap_year", "*.test_valuerror_messages",
+            "*.test_fromisoformat_fails_datetime_valueerror", "*.test_fromisoformat_fails_surrogate", "*.test_strptime_tz", "*.test_strptime_errors",
+        ), "needs strptime() or re"),
+        **dict.fromkeys((
+            "*.test_timetuple", "*.test_more_timetuple", "TestDateTimeTZ.test_tzinfo_timetuple", "TestDateTimeTZ.test_utctimetuple",
+        ), "needs timetuple() (there is no struct_time)"),
+        **dict.fromkeys((
+            "*.test_backdoor_resistance", "*.test_fromisoformat_fails_typeerror",
+        ), "a bytes cannot be an Any yet"),
+        **dict.fromkeys((
+            "*.test_timestamp_naive", "TestDateTimeTZ.test_astimezone_default_eastern", "TestLocalTimeDisambiguation.test_fromtimestamp",
+            "TestLocalTimeDisambiguation.test_timestamp",
+        ), "fails under CPython too: the cut takes out what it needs (run_with_tz, an import)"),
+        **dict.fromkeys((
+            "TestDateTime.test_extreme_timedelta", "TestSubclassDateTime.test_extreme_timedelta", "TestDateTimeTZ.test_extreme_timedelta",
+        ), "dynamic code gives an int | float parameter a float: an int past 2**53 is rounded"),
+    }),
     "pprint": Suite(["test_pprint.py"], changes=[
         (r"\bio\.StringIO\b", "unittest.StringIO"), (r"(?m)^ +self.*\beval\(.*$", ""), (r"(?m)^    @cpython_only$", ""),
         (r" 2j, | -6\.-6\.j,|b\"def\",|bytearray\(b\"ghi\"\), | \.\.\.,", " "), (r"int, pprint, pprint\.isrecursive", "int, pprint.isrecursive"),
@@ -167,22 +843,448 @@ SUITES: dict[str, Suite] = {
                            (r"(?m)^class \w+\(\w+, [PC]y?Test\):( pass)?$(\n    .*$|\n(?=\n+    ))*", ""),
                            (r"\bself\.json\.json\.", "json."), (r"\bself\.json\.", "json."), (r"\bself\.JSONDecodeError\b", "json.JSONDecodeError")],
                   beside=["json_case.py"], not_run={
-            "TestDecode.test_decimal": "needs decimal",
             "TestDecode.test_bytes": BYTES, "TestDecode.test_string_with_utf8_bom": BYTES,
             "TestDecode.test_object_pairs_hook": COLLECTIONS,
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
             "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
-            "TestDefault.test_bad_default": COLLECTIONS, "TestDefault.test_ordereddict": COLLECTIONS,
-            "TestDump.test_dump_skipkeys": BYTES, "TestDump.test_dump_skipkeys_indent_empty": BYTES, "TestDump.test_skipkeys_indent": BYTES,
+            "TestDefault.test_bad_default": COLLECTIONS,
             "TestDump.test_encode_evil_dict": "derives a class from dict",
-            "TestEncodeBasestringAscii.test_ordered_dict": COLLECTIONS,
-            "TestEnum.*": "Enums of floats, and members whose values are computed",
+            **{f"TestEnum.test_{name}": "Enums of floats, and members whose values are computed" for name in ("floats", "weird_floats", "dict_keys", "dict_values", "list")},
             "TestFail.test_not_serializable": "takes a module as a value",
             "TestRecursion.test_endless_recursion": "encodes a complex",
-            "TestSeparators.test_illegal_separators": BYTES,
-            "TestUnicode.test_bytes_encode": BYTES, "TestUnicode.test_bytes_decode": BYTES,
+            "TestUnicode.test_bytes_decode": BYTES,
             "TestUnicode.test_object_pairs_hook_with_unicode": COLLECTIONS,
         }),
+}
+
+FILES: dict[str, Any] = {"beside": ["os_helper.py"], "keep": {"os", "tempfile", "io"}, "no_bytes": True, "cpp": False,
+                         "decorators": ("os_helper.", "skip_unless_symlink", "skip_if_ABSTFN", "unittest.expectedFailure", "mock_rename")}
+
+# why the tests of the files' modules that are not run are not: made from their failures
+FILES_NOT_RUN: dict[str, dict[str, str]] = {
+    "posixpath": {
+        **{f"PosixPathTest.test_{t}": BYTES for t in (
+            "splitext"
+        ).split()},
+        **{f"PosixCommonTest.test_{t}": BYTES for t in (
+            "normcase"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "replaces a function of a module" for t in (
+            "ismount_different_device ismount_directory_not_readable relpath"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "reads what is private to CPython's module" for t in (
+            "fast_paths_in_use"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "expanduser_pwd"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "expanduser_pwd2 realpath_invalid_paths realpath_symlink_loops_strict"
+        ).split()},
+        **{f"PosixCommonTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "import no_argument"
+        ).split()},
+        **{f"PathLikeTests.test_{t}": "does not run under CPython as cut here" for t in (
+            "path_realpath"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "realpath_curdir realpath_pardir realpath_deep_recursion"
+        ).split()},
+        **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "exists_fd"
+        ).split()},
+        **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "path_commonpath"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "realpath_unreadable_symlink realpath_unreadable_symlink_strict"
+        ).split()},
+        **{f"PosixPathTest.test_{t}": "is skipped here" for t in (
+            "realpath_unreadable_directory"
+        ).split()},
+        **{f"PosixCommonTest.test_{t}": "needs warnings" for t in (
+            "abspath realpath nonascii_abspath join_errors relpath_errors exists_bool"
+        ).split()},
+    },
+    "ntpath": {
+        **{f"TestNtpath.test_{t}": "does not run under CPython as cut here" for t in (
+            "join normpath realpath_strict realpath_invalid_paths realpath_relative realpath_broken_symlinks realpath_symlink_loops "
+            "realpath_symlink_loops_strict realpath_symlink_loops_raise realpath_symlink_prefix realpath_nul realpath_permission "
+            "expandvars_nonascii abspath sameopenfile con_device"
+        ).split()},
+        **{f"NtCommonTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "import no_argument"
+        ).split()},
+        **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
+            "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
+        ).split()},
+        **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "exists_fd"
+        ).split()},
+        **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "path_commonpath"
+        ).split()},
+        **{f"TestNtpath.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "realpath_basic isjunction isfile_named_pipe isdevdrive isdevdrive_fallback"
+        ).split()},
+        **{f"TestNtpath.test_{t}": "reads what is private to CPython's module" for t in (
+            "realpath_cwd nt_helpers fast_paths_in_use"
+        ).split()},
+        **{f"TestNtpath.test_{t}": "is skipped here" for t in (
+            "isfile_driveletter"
+        ).split()},
+        **{f"NtCommonTest.test_{t}": BYTES for t in (
+            "normcase"
+        ).split()},
+        **{f"NtCommonTest.test_{t}": "needs warnings" for t in (
+            "abspath realpath nonascii_abspath join_errors relpath_errors exists_bool"
+        ).split()},
+    },
+    "glob": {
+        **{f"GlobTests.test_{t}": BYTES for t in (
+            "glob_literal"
+        ).split()},
+        **{f"GlobTests.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "glob_empty_pattern"
+        ).split()},
+        **{f"GlobTests.test_{t}": "does not run under CPython as cut here" for t in (
+            "glob_magic_in_drive escape_windows"
+        ).split()},
+        **{f"GlobTests.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "glob_named_pipe"
+        ).split()},
+        **{f"GlobTests.test_{t}": "needs warnings" for t in (
+            "glob0 glob1"
+        ).split()},
+        **{f"GlobTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "translate_seps"
+        ).split()},
+    },
+    "pathlib.posix": {
+        **{f"PurePosixPathTest.test_{t}": "derives a class from a built-in type" for t in (
+            "str_subclass_common"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "compares classes with `is`" for t in (
+            "concrete_class"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "a module as a value" for t in (
+            "concrete_parser different_parsers_unequal different_parsers_unordered"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "reads what is private to CPython's module" for t in (
+            "parse_path_common repr_roundtrips parse_path_posix"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": PICKLE for t in (
+            "pickling_common unpicking_3_13"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "eval()" for t in (
+            "repr_common"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "fspath_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "walk_bad_dir walk_many_open_files walk_symlink_location"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "bytes bytes_exc_message relative_to_common is_relative_to_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "walk_above_recursion_limit"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "needs warnings" for t in (
+            "as_uri_common is_reserved_deprecated as_uri_posix"
+        ).split()},
+        **{f"PurePosixPathTest.test_{t}": "a method whose signature names Self as a value" for t in (
+            "with_name_empty with_stem_empty"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "walk_follow_symlinks"
+        ).split()},
+        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
+            "truediv rtruediv"
+        ).split()},
+    },
+    "pathlib.windows": {
+        **{f"PureWindowsPathTest.test_{t}": "derives a class from a built-in type" for t in (
+            "str_subclass_common str_subclass_windows"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "compares classes with `is`" for t in (
+            "concrete_class"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "a module as a value" for t in (
+            "concrete_parser different_parsers_unequal different_parsers_unordered"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "constructor_nested_foreign_flavour fspath_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "walk_bad_dir walk_many_open_files walk_symlink_location"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "reads what is private to CPython's module" for t in (
+            "parse_path_common repr_roundtrips parse_path_windows"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": PICKLE for t in (
+            "pickling_common unpicking_3_13"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "eval()" for t in (
+            "repr_common"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "bytes bytes_exc_message equivalences_windows relative_to_common is_relative_to_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "walk_above_recursion_limit"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "needs warnings" for t in (
+            "as_uri_common is_reserved_deprecated as_uri_windows"
+        ).split()},
+        **{f"PureWindowsPathTest.test_{t}": "a method whose signature names Self as a value" for t in (
+            "with_name_windows with_name_empty with_stem_windows with_stem_empty"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "walk_follow_symlinks"
+        ).split()},
+        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
+            "truediv rtruediv"
+        ).split()},
+    },
+    "pathlib": {
+        **{f"PathTest.test_{t}": "reads what is private to CPython's module" for t in (
+            "matches_writablepath_docstrings delete_file delete_dir delete_missing delete_symlink delete_inner_symlink delete_unwritable "
+            "parse_path_common repr_roundtrips parse_path_posix"
+        ).split()},
+        **{f"PathTest.test_{t}": "compares classes with `is`" for t in (
+            "concrete_class"
+        ).split()},
+        **{f"PathTest.test_{t}": "is skipped here" for t in (
+            "unsupported_parser"
+        ).split()},
+        **{f"PathTest.test_{t}": "replaces a function of a module" for t in (
+            "absolute_common delete_does_not_choke_on_failing_lstat mkdir_concurrent_parent_creation is_junction_true"
+        ).split()},
+        **{f"PathTest.test_{t}": "reads the home directory of the users' list" for t in (
+            "home"
+        ).split()},
+        **{f"PathTest.test_{t}": "overrides a method with another signature" for t in (
+            "with_segments readlink readlink_unsupported hardlink_to hardlink_to_unsupported rename replace touch_common touch_nochange mkdir "
+            "symlink_to symlink_to_unsupported is_dir is_dir_no_follow_symlinks is_file is_file_no_follow_symlinks is_symlink is_junction_false "
+            "is_fifo_false is_socket_false is_socket_true is_block_device_false is_char_device_false is_char_device_true is_mount"
+        ).split()},
+        **{f"PathTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "open_common open_unbuffered copy_dir_no_read_permission move_file_other_fs move_file_to_file_other_fs move_file_to_dir_other_fs "
+            "move_dir_other_fs move_dir_to_dir_other_fs move_dir_into_itself_other_fs move_file_symlink_other_fs "
+            "move_file_symlink_to_itself_other_fs move_dir_symlink_other_fs move_dir_symlink_to_itself_other_fs move_dangling_symlink_other_fs "
+            "move_into_other_os move_into_empty_name_other_os owner group mkdir_with_unknown_drive glob_above_recursion_limit "
+            "rglob_recurse_symlinks_false expanduser_posix from_uri_posix bytes bytes_exc_message relative_to_common is_relative_to_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "does not run under CPython as cut here" for t in (
+            "walk_above_recursion_limit"
+        ).split()},
+        **{f"PathTest.test_{t}": "a module as a value" for t in (
+            "copy_file_preserve_metadata copy_error_handling copy_dir_preserve_metadata complex_symlinks_absolute complex_symlinks_relative "
+            "complex_symlinks_relative_dot_dot resolve_common resolve_dot samefile glob_dotdot concrete_parser different_parsers_unequal "
+            "different_parsers_unordered"
+        ).split()},
+        **{f"PathTest.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
+        ).split()},
+        **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "walk_bad_dir walk_many_open_files walk_symlink_location"
+        ).split()},
+        **{f"PathTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "chmod_follow_symlinks_true owner_no_follow_symlinks group_no_follow_symlinks"
+        ).split()},
+        **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "walk_follow_symlinks"
+        ).split()},
+        **{f"PathTest.test_{t}": "Path.info" for t in (
+            "info_exists_caching info_is_dir_caching info_is_file_caching info_is_symlink_caching glob_posix"
+        ).split()},
+        **{f"PathTest.test_{t}": "a call that is an error when compiling" for t in (
+            "passing_kwargs_errors"
+        ).split()},
+        **{f"PathTest.test_{t}": "a method of overloads (Path.open) of an Any" for t in (
+            "open_mode"
+        ).split()},
+        **{f"PathTest.test_{t}": "needs urllib" for t in (
+            "from_uri_pathname2url_posix"
+        ).split()},
+        **{f"PathTest.test_{t}": "derives a class from a built-in type" for t in (
+            "str_subclass_common"
+        ).split()},
+        **{f"PathTest.test_{t}": PICKLE for t in (
+            "pickling_common unpicking_3_13"
+        ).split()},
+        **{f"PathTest.test_{t}": "eval()" for t in (
+            "repr_common"
+        ).split()},
+        **{f"PathTest.test_{t}": "needs warnings" for t in (
+            "as_uri_common is_reserved_deprecated as_uri_posix"
+        ).split()},
+        **{f"PathTest.test_{t}": "a method whose signature names Self as a value" for t in (
+            "with_name_empty with_stem_empty"
+        ).split()},
+        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
+            "truediv rtruediv"
+        ).split()},
+    },
+    "shutil": {
+        **{f"TestRmTree.test_{t}": BYTES for t in (
+            "rmtree_works_on_bytes"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
+            "rmtree_fails_on_symlink_onerror rmtree_fails_on_junctions_onerror rmtree_errors rmtree_errors_onerror on_error "
+            "both_onerror_and_onexc rmtree_with_dir_fd rmtree_with_dir_fd_unsupported"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "rmtree_fails_on_symlink_onexc rmtree_errors_onexc on_exc"
+        ).split()},
+        **{f"TestCopyTree.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "copytree_with_exclude copytree_arg_types_of_ignore copytree_custom_copy_function copytree_special_func"
+        ).split()},
+        **{f"TestMove.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
+            "move_file_to_dir_pathlike_src move_file_to_dir_pathlike_dst move_file_special_function move_dir_special_function"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "rmtree_fails_on_junctions_onexc rmtree_works_on_junctions rmtree_uses_safe_fd_version_if_available rmtree_on_junction "
+            "rmtree_on_named_pipe"
+        ).split()},
+        **{f"TestCopyTree.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "copytree_winerror copytree_named_pipe copytree_dangling_symlinks"
+        ).split()},
+        **{f"TestCopy.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "copymode_symlink_to_symlink copystat_handles_harmless_chflags_errors copyxattr copyxattr_symlinks copy2_xattr "
+            "dont_copy_file_onto_link_to_itself dont_copy_file_onto_symlink_to_itself copyfile_named_pipe copyfile_same_file"
+        ).split()},
+        **{f"TestMisc.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "chown"
+        ).split()},
+        **{f"TestMove.test_{t}": "needs a function Snakehead's module does not have" for t in (
+            "existing_file_inside_dest_dir dont_move_dir_in_itself destinsrc_false_negative destinsrc_false_positive destinsrc_symlink_bypass "
+            "move_symlink_to_dir_into_dir move_symlink_to_dir_into_symlink_to_dir move_dir_permission_denied"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "replaces a function of a module" for t in (
+            "rmtree_does_not_choke_on_failing_lstat"
+        ).split()},
+        **{f"TestWhich.test_{t}": "replaces a function of a module" for t in (
+            "cwd_win32 cwd_win32_added_before_all_other_path environ_path_empty environ_path_cwd environ_path_missing"
+        ).split()},
+        **{f"TestCopyFileObj.test_{t}": "replaces a function of a module" for t in (
+            "win_impl"
+        ).split()},
+        **{f"TestGetTerminalSize.test_{t}": "replaces a function of a module" for t in (
+            "fallback"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "a module as a value" for t in (
+            "rmtree_fails_on_close"
+        ).split()},
+        **{f"TestCopyTree.test_{t}": "a module as a value" for t in (
+            "copytree_symlinks"
+        ).split()},
+        **{f"TestCopy.test_{t}": "a module as a value" for t in (
+            "copystat_symlinks copy_symlinks copy2 copy2_symlinks"
+        ).split()},
+        **{f"TestCopyFile.test_{t}": "a module as a value" for t in (
+            "w_source_open_fails w_dest_open_fails w_dest_close_fails w_source_close_fails"
+        ).split()},
+        **{f"TestRmTree.test_{t}": "a form dynamic code does not have" for t in (
+            "rmtree_deleted_race_condition"
+        ).split()},
+        **{f"TestMisc.test_{t}": "reads what is private to CPython's module" for t in (
+            "disk_usage"
+        ).split()},
+        **{f"TestWhich.test_{t}": "reads what is private to CPython's module" for t in (
+            "win_path_needs_curdir"
+        ).split()},
+        **{f"TestWhich.test_{t}": "is skipped here" for t in (
+            "non_matching_mode"
+        ).split()},
+        **{f"TestWhich.test_{t}": "does not run under CPython as cut here" for t in (
+            "pathext_checking pathext pathext_with_empty_str pathext_with_multidot_extension pathext_with_null_extension "
+            "pathext_extension_ends_with_dot pathext_applied_on_files_in_path same_dir_without_pathext_extension "
+            "dir_order_with_pathext_extension dir_order_without_pathext_extension"
+        ).split()},
+        **{f"TestMove.test_{t}": "does not run under CPython as cut here" for t in (
+            "move_file_other_fs move_file_to_dir_other_fs move_dir_other_fs move_dir_to_dir_other_fs move_dir_altsep_to_dir"
+        ).split()},
+        **{f"TestCopyFileObj.test_{t}": "does not run under CPython as cut here" for t in (
+            "content file_not_closed file_offset"
+        ).split()},
+        **{f"TestGetTerminalSize.test_{t}": "does not run under CPython as cut here" for t in (
+            "stty_match"
+        ).split()},
+        **{f"PublicAPITests.test_{t}": "does not run under CPython as cut here" for t in (
+            "module_all_attribute"
+        ).split()},
+    },
+}
+
+# what the tests of files import
+HELPERS = [(r"(?m)^@(support|unittest)\..*$", ""), (r"(?m)\bskip_unless_symlink,\s*", ""), (r"(?m)^from test\.support\.os_helper import", "from os_helper import"),
+           (r"(?m)^from test\.support import os_helper$", "import os_helper"),
+           (r"(?m)^(from test\.support import (?!os_helper).*|from test\.support\.script_helper.*|from unittest import mock|from test import test_\w+"
+            r"|import (warnings|genericpath|inspect|string|subprocess)|from tempfile import TemporaryFile|from functools import partial)$", ""),
+           (r"(?m)^try:\n    import posix\nexcept ImportError:\n    posix = None$", "")]
+# test_genericpath's classes, which the tests of posixpath and ntpath derive theirs from
+GENERIC = [(r"(?m)^class GenericTest:$", "class GenericTest(unittest.TestCase):"),
+           (r"(?ms)^class TestGenericTest\(.*?(?=^class CommonTest)", ""), (r"(?ms)^class PathLikeTests\(unittest\.TestCase\):\n\n    def setUp.*?(?=^if __name__)", ""),
+           (r"test_genericpath\.CommonTest, unittest\.TestCase", "CommonTest"), (r"(?m)^if __name__ == .*\n    unittest\.main\(\)$", ""),
+           (r"(?ms)^def create_file\(.*?(?=^class )", "def create_file(filename, data='foo'):\n    with open(filename, 'x') as fp:\n        fp.write(data)\n\n\n"),
+           (r"\bcreate_file\(([\w.]+), b", r"create_file(\1, ")]
+# realpath()'s tests, each with strict= of several values: here strict is their parameter
+STRICT = [(r"(?ms)^def _parameterize.*?(?=^class )", ""), (r"(?m)^    @_parameterize\(.*?\)\n(    (?:@.*\n    )*def )(\w+)\(self, kwargs\):", r"\1\2(self, strict=False):"),
+          (r"\*\*kwargs", "strict=strict")]
+METHOD = r"(?ms)^    def \w+\(self.*?(?=^    (?:def |@|#)|^class |^\w|\Z)"
+
+
+def path_class(name: str) -> Callable[[re.Match[str]], str]:
+    """For test_pathlib, whose tests name the class they are for self.cls, and often P: its name"""
+    def change(m: re.Match[str]) -> str:
+        text = m[0]
+        if re.search(r"(?m)^ +P = self\.cls$", text):
+            text = re.sub(r"\bP\b", f"pathlib.{name}", re.sub(r"(?m)^ +P = self\.cls$", "", text))
+        return re.sub(r"\bself\.cls\b", f"pathlib.{name}", text)
+    return change
+
+
+def pathlib_suite(name: str, other: str, parser: str, bases: set[str], not_run: dict[str, str]) -> Suite:
+    return Suite(["test_pathlib/test_pathlib.py"], bases=bases, not_run=not_run, text=True, changes=HELPERS + [
+        (r"(?ms)^try:\n    import fcntl\n.*?(?=^#\n# Tests for the pure classes)", ""), (r"(?m)^(import (pickle|socket|contextlib|collections)|from urllib.*)$", ""),
+        (r"(?m)^    cls = pathlib\.\w+$", "    pass"), (r"(?m)^        name = self\.id\(\).*$", ""), (r"(?m)^        if name in _tests.*\n.*$", ""),
+        (r"(?m)^    @" + other + r"\n((?:    @.*\n)*)    def test_", r"\1    def other_"), (METHOD, path_class(name)),
+        (r"(?m)^        self\.parser = p\.parser$", ""), (r"\bself\.parser\b", parser), (r"\b(p|pathlib\.\w+)\.parser\b", parser),
+        (r"(?ms)^class PurePathSubclassTest.*?(?=^#\n# Tests for the concrete)", ""), 
+        (r"(?m)^    (test_\w+|can_symlink) = .*$", ""), (r"\bself\.can_symlink\b", "True"), (r"(?m)^    _check_resolve_relative = .*$", ""), (r"\b_check_resolve_(relative|absolute)\b", "_check_resolve"), (r"\bos_helper\._longpath\b", ""),
+        (r"\bpathlib\._os\.\w+\b", "support.absent"), (r"(?ms)^class PosixPathTest.*?(?=^class CompatiblePathTest)", ""),
+    ], **(FILES | {"decorators": (*FILES["decorators"], "needs_", "patch_replace", "cpython_only")}))
+
+
+SUITES |= {
+    "posixpath": Suite(["test_posixpath.py"], not_run=FILES_NOT_RUN["posixpath"], before=["test_genericpath.py"], bases={"GenericTest", "CommonTest"}, changes=HELPERS + GENERIC + STRICT + [
+        (r"(?ms)^def skip_if_ABSTFN.*?(?=^class )", ""), (r"\bself\.(path|pathmodule)\.", "posixpath."), (r"(?m)^    (path|pathmodule) = posixpath$", "")], **FILES),
+    "ntpath": Suite(["test_ntpath.py"], not_run=FILES_NOT_RUN["ntpath"], before=["test_genericpath.py"], bases={"GenericTest", "CommonTest"}, changes=HELPERS + GENERIC + STRICT + [
+        (r"(?ms)^try:\n    import nt\n.*?(?=^def _norm)", "HAVE_GETFINALPATHNAME = False\nHAVE_GETSHORTPATHNAME = False\n\n"),
+        (r"(?ms)^def _norm\(.*?(?=^class NtpathTestCase)", "def _norm(path):\n    return path\n\n\ndef tester(got, want):\n    if got != want:\n"
+         "        raise AssertionError(repr(got) + ' != ' + repr(want))\n\n\n"),
+        (r"\bself\.(path|pathmodule)\.", "ntpath."), (r"(?m)^    (path|pathmodule) = ntpath$", "")], **FILES),
+    "glob": Suite(["test_glob.py"], not_run=FILES_NOT_RUN["glob"], changes=HELPERS + [(r"(?ms)^    def open_dirfd.*?(?=^    def )", "    def open_dirfd(self):\n        pass\n\n")], **FILES),
+    "pathlib.posix": pathlib_suite("PurePosixPath", "needs_windows", "posixpath", {"PurePathTest", "PureWindowsPathTest", "PathTest"}, FILES_NOT_RUN["pathlib.posix"]),
+    "pathlib.windows": pathlib_suite("PureWindowsPath", "needs_posix", "ntpath", {"PurePathTest", "PurePosixPathTest", "PathTest"}, FILES_NOT_RUN["pathlib.windows"]),
+    "pathlib": pathlib_suite("Path", "needs_windows", "posixpath", {"PurePathTest", "PurePosixPathTest", "PureWindowsPathTest"}, FILES_NOT_RUN["pathlib"]),
+    "shutil": Suite(["test_shutil.py"], not_run=FILES_NOT_RUN["shutil"], text=True, changes=HELPERS + [
+        (r"(?ms)^from shutil import \(make_archive.*?(?=^from test)", "from shutil import Error, SameFileError\n\n"),
+        (r"(?m)^import (unittest\.mock|functools|random|string|contextlib)$", ""), (r"\bos\.(lchmod|chflags|lchflags|mkfifo|getxattr|setxattr)\(", r"support.absent("),
+        (r"(?ms)^    @(os_helper|unittest)\.\w*(xattr|mock)\w*\n", ""), (r"\bshutil\._destinsrc\b", "support.absent"),
+        (r"(?m)^    to_text_type = .*$", ""), (r"\bself\.to_text_type\b", ""), (r"(?ms)^class TestWhichBytes.*?(?=^class )", ""), (r"(?ms)^try:\n    import grp\n.*?(?=^def create_file)", "UID_GID_SUPPORT = False\n_winapi = None\n\n"),
+        (r"(?ms)^def supports_file2file.*?(?=^class BaseTest)", ""), (r"class BaseTest:", "class BaseTest(unittest.TestCase):"), (r"\(BaseTest, unittest\.TestCase\)", "(BaseTest)"),
+        (r"(?ms)^class (TestArchives|_?\w*ZeroCopy\w+)\(.*?(?=^class (?!Test\w*ZeroCopy|_))", ""),
+        (r"(?ms)^def create_file\(.*?(?=^def rlistdir)", "def create_file(path, content=''):\n    if isinstance(path, tuple):\n        path = os.path.join(*path)\n"
+         "    with open(path, 'x', newline='') as fp:\n        fp.write(content)\n\n\ndef read_file(path, binary=False):\n    if isinstance(path, tuple):\n"
+         "        path = os.path.join(*path)\n    with open(path, encoding='utf-8') as fp:\n        return fp.read()\n\n\n")], **FILES),
 }
 
 # what a test file imports that its programs do without: the names are left undefined, so a test
@@ -204,13 +1306,88 @@ def lib_file(lib: Path | None, name: str) -> Path:
 
 
 def test_source(lib: Path | None, suite: Suite, name: str) -> str:
-    text = lib_file(lib, name).read_text(encoding="utf-8")
+    text = "\n".join(lib_file(lib, n).read_text(encoding="utf-8") for n in [*suite.before, name])
     text = re.sub(r"(?m)^from io import StringIO$", "from unittest import StringIO", text)
     text = re.sub(r"(?m)^from test import support$", "import support", text)
     text = re.sub(r"\\N\{([A-Z0-9 -]+)\}", lambda m: f"\\U{ord(unicodedata.lookup(m[1])):08x}", text)
+    if suite.text:
+        text = bytes_as_text(text)
     for pattern, new in suite.changes:
         text = re.sub(pattern, new, text)
+    text = evaluated(text)
+    if suite.rewrite is not None:
+        text = suite.rewrite(text)
+    if suite.no_bytes:
+        text = without_bytes(text)
     return hoisted(text)
+
+
+def bytes_as_text(text: str) -> str:
+    """The text with str literals for its bytes literals, and files opened as text."""
+    lines = text.splitlines(keepends=True)
+    for t in reversed([t for t in tokenize.generate_tokens(io.StringIO(text).readline) if t.type == tokenize.STRING]):
+        new = re.sub(r"^[bB]([rR]?)|^([rR])[bB]", lambda m: m[1] or m[2] or "", t.string)
+        new = re.sub(r"""^(['"])([rwax]\+?)b(\+?)\1$""", r"\1\2\3\1", new)
+        if new != t.string and t.start[0] == t.end[0]:
+            line = lines[t.start[0] - 1]
+            lines[t.start[0] - 1] = line[:t.start[1]] + new + line[t.end[1]:]
+    return re.sub(r"\b(read|write)_bytes\b", r"\1_text", "".join(lines))
+
+
+def evaluated(text: str) -> str:
+    """The text with tester('f(x)', want), which evaluates its first argument, as tester(f(x), want)."""
+    lines = text.splitlines()
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "tester" and isinstance(n.args[0], ast.Constant):
+            a = n.args[0]
+            assert isinstance(a.value, str) and a.end_lineno is not None
+            if a.end_lineno == a.lineno:
+                line = lines[a.lineno - 1]
+                lines[a.lineno - 1] = line[:a.col_offset] + a.value.replace("\\", "\\\\") + line[a.end_col_offset:]
+    return "\n".join(lines) + "\n"
+
+
+def without_bytes(text: str) -> str:
+    """The text less each simple statement of a function that makes a bytes, or reads a local that
+    only such a statement sets: it is most often the bytes twin of the check before it."""
+    text = re.sub(r"(?m)^( +for .*)$", lambda m: re.sub(r""", b(["'])[^"']*\\1""", "", m[1]), text)
+    lines = text.splitlines()
+
+    def blocks(n: ast.AST) -> list[list[ast.stmt]]:
+        return [b for b in (getattr(n, f, None) for f in ("body", "orelse", "finalbody")) if isinstance(b, list)] \
+            + [h.body for h in getattr(n, "handlers", [])]
+
+    def simple(body: list[ast.stmt]) -> list[ast.stmt]:
+        return [x for s in body for x in ([y for b in blocks(s) for y in simple(b)] if blocks(s) else [s])]
+
+    def makes(s: ast.stmt, names: set[str]) -> bool:
+        return any(isinstance(x, ast.Constant) and isinstance(x.value, bytes) or isinstance(x, ast.Attribute) and x.attr in ("fsencode", "encode", "getcwdb")
+                   or isinstance(x, ast.Name) and x.id in names for x in ast.walk(s))
+
+    def cut(body: list[ast.stmt], names: set[str]) -> None:
+        kept = len(body)
+        for s in body:
+            if blocks(s):
+                for b in blocks(s):
+                    cut(b, names)
+            elif makes(s, names):
+                kept -= 1
+                for i in range(s.lineno - 1, s.end_lineno or s.lineno):
+                    lines[i] = ""
+                if kept == 0:
+                    lines[s.lineno - 1] = " " * s.col_offset + "pass"
+
+    for f in [n for n in ast.walk(ast.parse(text)) if isinstance(n, ast.FunctionDef)]:
+        names: set[str] = set()
+        sets = [(x.id, s) for s in simple(f.body) if isinstance(s, ast.Assign) for t in s.targets for x in ast.walk(t) if isinstance(x, ast.Name)]
+        others = {a.arg for a in f.args.args} | {x.id for n in ast.walk(f) if isinstance(n, ast.For) for x in ast.walk(n.target) if isinstance(x, ast.Name)}
+        while True:
+            more = {n for n, _ in sets if n not in others and all(makes(s, names) for m, s in sets if m == n)}
+            if more == names:
+                break
+            names = more
+        cut(f.body, names)
+    return "\n".join(lines) + "\n"
 
 
 def hoisted(text: str) -> str:
@@ -249,11 +1426,12 @@ def hoisted(text: str) -> str:
     return "\n".join(lines[:at] + top + lines[at:]) + "\n"
 
 
-def kept_import(node: ast.stmt, module: str) -> bool:
+def kept_import(node: ast.stmt, keep: set[str], module: str) -> bool:
+    dropped = DROPPED - keep - {module}   # (the module under test stays, though others' tests drop it)
     if isinstance(node, ast.Import):
-        return all(a.name.split(".")[0] not in DROPPED for a in node.names)
+        return all(a.name.split(".")[0] not in dropped for a in node.names)
     if isinstance(node, ast.ImportFrom):
-        return (node.module or "").split(".")[0] not in DROPPED
+        return (node.module or "").split(".")[0] not in dropped
     return True
 
 
@@ -314,14 +1492,14 @@ def reached(tree: ast.Module, cases: list[Case]) -> set[str]:
         for root in defs.get(name, []) if name else [fixed.pop()]:
             for x in ast.walk(root):
                 found = x.id if isinstance(x, ast.Name) else x.attr if isinstance(x, ast.Attribute) else None
-                if found is not None and (not found.startswith("test") or found in tests):
+                if found is not None and (not found.startswith("test") or found in tests or found == "tester"):
                     todo.append(found)
         if name == "":
             seen.discard("")
     return seen
 
 
-def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> str:
+def program(source: str, tree: ast.Module, suite: Suite, module: str, cases: list[Case]) -> str:
     """The test file with the methods of [cases] alone, and a main program that calls them."""
     lines = source.splitlines()
     cut: set[int] = set()
@@ -334,7 +1512,7 @@ def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> st
     used = reached(tree, cases)
     for n in tree.body:
         if isinstance(n, (ast.Import, ast.ImportFrom)) and (
-                not kept_import(n, module) or not used & {(a.asname or a.name).split(".")[0] for a in n.names}):
+                not kept_import(n, suite.keep, module) or not used & {(a.asname or a.name).split(".")[0] for a in n.names}):
             drop(n)
         elif isinstance(n, ast.If) and ast.unparse(n.test).startswith("__name__"):
             drop(n)
@@ -345,7 +1523,7 @@ def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> st
             tests = any(c.cls == n.name for c in cases_of(tree))   # (all of another class's methods are kept)
             for f in n.body:
                 for d in getattr(f, "decorator_list", []):   # test.support's say where a test runs
-                    if ast.unparse(d).startswith(("support.", "unittest.skip")):
+                    if ast.unparse(d).startswith(("support.", "unittest.skip", *suite.decorators)):
                         cut.update(range(d.lineno, (d.end_lineno or d.lineno) + 1))
                 if isinstance(f, ast.FunctionDef) and (f.name not in wanted if f.name.startswith("test")
                                                        else tests and f.name not in used and not f.name.startswith("__")):
@@ -364,6 +1542,7 @@ def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> st
                 f"        case{i}.setUp()",
                 f"        case{i}.{c.test}()",
                 f"        case{i}.tearDown()",
+                f"        case{i}.doCleanups()",
                 f"        print('ok {c.name}')",
                 f"    except unittest.SkipTest as e{i}:",
                 f"        print('skip {c.name}:', str(e{i}))",
@@ -379,6 +1558,13 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str, str]:
     except subprocess.TimeoutExpired:
         return -1, "", "timed out"
     return r.returncode, r.stdout, r.stderr
+
+
+def fresh(d: Path) -> Path:
+    """An empty directory for a program to run in"""
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir()
+    return d
 
 
 def outcome(rc: int, out: str, err: str, name: str) -> str:
@@ -414,13 +1600,14 @@ def main() -> int:
             path = lib_file(args.lib, name)
             source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
-            cases = [c for c in cases_of(tree) if args.k in c.name]
+            # (what is too slow is not tried either: the others not run are, as one that passes now is told)
+            cases = [c for c in cases_of(tree) if args.k in c.name and c.cls not in suite.bases and suite.not_run.get(c.name) != SLOW]
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)
                 for shim in ["unittest.py", "support.py", *suite.beside]:
                     shutil.copy(SHIM / shim, d / shim)
-                (d / "t.py").write_text(program(source, tree, module, [c]), encoding="utf-8")
+                (d / "t.py").write_text(program(source, tree, suite, module, [c]), encoding="utf-8")
                 jobs.append((c, d, name))
 
         if not jobs and not args.k:   # (a change of the text that cut too much)
@@ -429,9 +1616,9 @@ def main() -> int:
 
         def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
             c, d, _ = job
-            py = outcome(*run([sys.executable, "t.py"], d), c.name)
+            py = outcome(*run([sys.executable, "../t.py"], fresh(d / "run")), c.name)
             made = run([exe, "vm", "t.py"], d)
-            return py, outcome(*(run([shvm, "t.shbc"], d) if made[0] == 0 else made), c.name)
+            return py, outcome(*(run([shvm, "../t.shbc"], fresh(d / "run")) if made[0] == 0 else made), c.name)
 
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
             results = list(pool.map(one, jobs))
@@ -454,7 +1641,7 @@ def main() -> int:
                 failures += 1
                 print(f"FAIL {module} {c.name}: {vm}" + ("" if py == "ok" else f"  [CPython: {py}]"))
         text = f"{module}: {len(passed)} of {len(jobs)} tests pass on the VM, {listed} not run for a reason listed"
-        if args.cpp:
+        if args.cpp and suite.cpp:
             built = 0
             groups: dict[tuple[str, str], list[Case]] = {}
             for c, name in passed:
@@ -465,7 +1652,7 @@ def main() -> int:
                 d.mkdir(parents=True, exist_ok=True)
                 for shim in ["unittest.py", "support.py", *suite.beside]:
                     shutil.copy(SHIM / shim, d / shim)
-                (d / "t.py").write_text(program(source, ast.parse(source), module, cases), encoding="utf-8")
+                (d / "t.py").write_text(program(source, ast.parse(source), suite, module, cases), encoding="utf-8")
                 rc, out, err = run([exe, "run", "t.py"], d)
                 for c in cases:
                     got = outcome(rc, out, err, c.name)

@@ -66,6 +66,8 @@ def wrong_digests(p: Program) -> int:
 
 
 def main() -> None:
+    # (the passes walk trees: as deep as the native stack holds)
+    sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     trees = len(args) > 0 and args[0] == "--trees"
     if trees:

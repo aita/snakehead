@@ -5,6 +5,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <string_view>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -12,49 +15,81 @@ export module aug_narrowed_container;
 
 import snakehead;
 
+namespace snk::aug_narrowed_container {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::aug_narrowed_container
+
 export namespace snk::aug_narrowed_container {
 
 // L6: class H:
 struct H : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    std::variant<snakehead::bytearray, std::monostate> b{};
     std::variant<snakehead::set<snakehead::Int>, std::monostate> s{};
     std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> d{};
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> u{};
+    std::variant<snakehead::bytearray, snakehead::Int> u{};
 
-    // L7: def __init__(self, s: set[int] | None, d: dict[str, int] | None, u: list[int] | int) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::set<snakehead::Int>, std::monostate> s,
+    // L7: def __init__(self, b: bytearray | None, s: set[int] | None, d: dict[str, int] | None, u: bytearray | int) -> None:
+    SNK_SMALL void init_(std::variant<snakehead::bytearray, std::monostate> b,
+                         std::variant<snakehead::set<snakehead::Int>, std::monostate> s,
                          std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                         std::monostate> d, std::variant<snakehead::Int,
-                         snakehead::list<snakehead::Int>> u);
+                         std::monostate> d, std::variant<snakehead::bytearray, snakehead::Int> u);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L13: def oset(y: set[int] | None) -> None:
+// L14: def opt(y: bytearray | None) -> None:
+SNK_SMALL void opt(std::variant<snakehead::bytearray, std::monostate> y);
+
+// L21: def uni(y: bytearray | int) -> None:
+SNK_SMALL void uni(std::variant<snakehead::bytearray, snakehead::Int> y);
+
+// L31: def oset(y: set[int] | None) -> None:
 void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y);
 
-// L22: def odict(y: dict[str, int] | None) -> None:
+// L40: def odict(y: dict[str, int] | None) -> None:
 SNK_SMALL void odict(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
                      std::monostate> y);
 
-// L28: def olist(y: list[int] | None) -> None:
-SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostate> y);
-
-// L34: def uni(y: list[int] | int) -> None:
-SNK_SMALL void uni(std::variant<snakehead::Int, snakehead::list<snakehead::Int>> y);
-
-// L42: def field(h: H) -> None:
+// L46: def field(h: H) -> None:
 void field(H* h);
 
-// L51: def anys(x: Any) -> None:
+// L58: def olist(y: list[int] | None) -> None:
+SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostate> y);
+
+// L64: def anys(x: Any) -> None:
 void anys(snakehead::Any x);
 
-// L59: def rebound(y: set[int] | None) -> set[int] | None:
-SNK_SMALL std::variant<snakehead::set<snakehead::Int>, std::monostate> rebound(std::variant<snakehead::set<snakehead::Int>,
-                                                                               std::monostate> y);
+// L74: def rebound(y: bytearray | None) -> bytearray | None:
+SNK_SMALL std::variant<snakehead::bytearray, std::monostate> rebound(std::variant<snakehead::bytearray,
+                                                                     std::monostate> y);
 
-// L67: def main() -> None:
+// L82: def main() -> None:
 void main();
 
 // aug_narrowed_container.py's top, which the initialisation runs.
@@ -63,7 +98,7 @@ void snk_h_top();
 // The module's initialisation (aug_narrowed_container.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L90: main()
+// L111: main()
 void snk_h_start();
 
 }  // namespace snk::aug_narrowed_container

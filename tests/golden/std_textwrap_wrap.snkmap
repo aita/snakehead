@@ -1,0 +1,203 @@
+snakehead-sourcemap 1
+file textwrap.cppm ../../stdlib/textwrap.py
+86 95 class TextWrapper:
+file textwrap.impl.cpp ../../stdlib/textwrap.py
+36 144 def __init__(self, width: int = 70, initial_indent: str = "", subsequent_indent: str = "",
+44 148 self.width = width
+45 149 self.initial_indent = initial_indent
+46 150 self.subsequent_indent = subsequent_indent
+47 151 self.expand_tabs = expand_tabs
+48 152 self.replace_whitespace = replace_whitespace
+49 153 self.fix_sentence_endings = fix_sentence_endings
+50 154 self.break_long_words = break_long_words
+51 155 self.drop_whitespace = drop_whitespace
+52 156 self.break_on_hyphens = break_on_hyphens
+53 157 self.tabsize = tabsize
+54 158 self.max_lines = max_lines
+56 159 self.placeholder = placeholder
+62 161 def _split(self, text: str) -> list[str]:
+68 164 if self.expand_tabs:
+69 165 text = text.expandtabs(self.tabsize)
+72 166 if self.replace_whitespace:
+73 167 for c in _whitespace[:-1]:
+78 168 text = text.replace(c, " ")
+83 169 chunks: list[str] = []
+85 170 i = 0
+87 171 n = len(text)
+88 172 hyphens = self.break_on_hyphens
+89 173 while i < n:
+90 174 j = _chunk_end(text, i, hyphens)
+93 175 chunks.append(text[i:j])
+96 176 i = j
+98 177 return chunks
+104 179 def _fix_sentence_endings(self, chunks: list[str]) -> None:
+106 182 i = 0
+109 183 while i < len(chunks) - 1:
+110 184 word = chunks[i]
+112 185 if word.endswith("\"") or word.endswith("'"):
+113 186 word = word[:-1]
+120 187 if chunks[i + 1] == " " and len(word) >= 2 and word[-1] in ".!?" and "a" <= word[-2] <= "z":
+133 188 chunks[i + 1] = "  "
+134 189 i += 2
+136 191 i += 1
+144 193 def _handle_long_word(self, reversed_chunks: list[str], cur_line: list[str], cur_len: int, width: int) -> None:
+149 199 space_left = 1 if width < 1 else width - cur_len
+156 202 if self.break_long_words and space_left > 0:
+157 203 end = space_left
+159 204 chunk = reversed_chunks[-1]
+161 205 if self.break_on_hyphens and len(chunk) > space_left:
+162 207 hyphen = chunk.rfind("-", 0, space_left)
+167 208 if hyphen > 0 and any([c != "-" for c in chunk[:hyphen]]):
+191 209 end = hyphen + 1
+194 210 cur_line.append(chunk[:end])
+196 211 reversed_chunks[-1] = chunk[end:]
+198 213 elif not cur_line:
+200 214 cur_line.append(reversed_chunks.pop())
+208 216 def _wrap_chunks(self, chunks: list[str]) -> list[str]:
+211 218 lines: list[str] = []
+218 219 if self.width <= 0:
+220 220 raise ValueError(f"invalid width {self.width!r} (must be > 0)")
+223 221 max_lines = self.max_lines
+227 222 if max_lines is not None:
+228 223 indent = self.subsequent_indent if max_lines > 1 else self.initial_indent
+231 224 if len(indent) + len(self.placeholder.lstrip()) > self.width:
+233 225 raise ValueError("placeholder too large for max width")
+237 227 chunks.reverse()
+238 228 while chunks:
+239 229 cur_line: list[str] = []
+241 230 cur_len = 0
+243 231 indent = self.subsequent_indent if lines else self.initial_indent
+245 232 width = self.width - len(indent)
+247 235 if self.drop_whitespace and chunks[-1].strip() == "" and lines:
+248 236 chunks.pop()
+250 237 while chunks:
+251 238 size = len(chunks[-1])
+252 239 if cur_len + size <= width:
+253 240 cur_line.append(chunks.pop())
+254 241 cur_len += size
+256 243 break
+259 245 if chunks and len(chunks[-1]) > width:
+260 246 self._handle_long_word(chunks, cur_line, cur_len, width)
+263 247 cur_len = sum([len(c) for c in cur_line])
+269 249 if self.drop_whitespace and cur_line and cur_line[-1].strip() == "":
+270 250 cur_len -= len(cur_line[-1])
+271 251 cur_line.pop()
+273 252 if cur_line:
+274 253 if (max_lines is None or len(lines) + 1 < max_lines
+275 254 or (not chunks or self.drop_whitespace and len(chunks) == 1 and not chunks[0].strip())
+278 256 lines.append(indent + "".join(cur_line))
+282 258 while cur_line:
+283 259 if cur_line[-1].strip() and cur_len + len(self.placeholder) <= width:
+284 260 cur_line.append(self.placeholder)
+285 261 lines.append(indent + "".join(cur_line))
+287 262 return lines
+289 263 cur_len -= len(cur_line[-1])
+290 264 cur_line.pop()
+292 265 if lines:
+293 266 prev_line = lines[-1].rstrip()
+295 267 if len(prev_line) + len(self.placeholder) <= self.width:
+296 268 lines[-1] = prev_line + self.placeholder
+297 269 return lines
+301 270 lines.append(indent + self.placeholder.lstrip())
+302 271 return lines
+307 272 return lines
+314 274 def wrap(self, text: str) -> list[str]:
+318 279 chunks = self._split(text)
+321 280 if self.fix_sentence_endings:
+322 281 self._fix_sentence_endings(chunks)
+325 282 return self._wrap_chunks(chunks)
+334 284 def fill(self, text: str) -> str:
+339 289 return "\n".join(self.wrap(text))
+376 30 def _is_word(c: str) -> bool:
+378 32 return c.isalnum() or c == "_"
+383 35 def _is_letter(c: str) -> bool:
+385 37 return _is_word(c) and not c.isdecimal()
+389 40 def _is_word_punct(c: str) -> bool:
+391 41 return _is_word(c) or c in "!\"'&.,?"
+396 44 def _dashes_then_word(text: str, i: int) -> int:
+398 46 j = i
+399 47 n = len(text)
+400 48 while j < n and text[j] == "-":
+401 49 j += 1
+403 50 return j if j - i >= 2 and j < n and _is_word(text[j]) else 0
+410 53 def _hyphen_break(text: str, j: int) -> bool:
+412 56 before = (j >= 2 and _is_letter(text[j - 2]) and _is_letter(text[j - 1])) or (
+415 57 j >= 3 and _is_letter(text[j - 3]) and text[j - 2] == "-" and _is_letter(text[j - 1]))
+417 58 if not before:
+418 59 return False
+420 60 k = j + 1
+421 61 n = len(text)
+422 62 if k >= n or not _is_letter(text[k]):
+423 63 return False
+425 64 k += 1
+426 65 if k < n and text[k] == "-":
+427 66 k += 1
+429 67 return k < n and _is_letter(text[k])
+434 70 def _chunk_end(text: str, i: int, hyphens: bool) -> int:
+437 72 n = len(text)
+438 73 j = i + 1
+439 74 if text[i] in _whitespace:
+440 75 while j < n and text[j] in _whitespace:
+441 76 j += 1
+443 77 return j
+449 78 if hyphens:
+450 80 if i and text[i] == "-" and _is_word_punct(text[i - 1]):
+451 81 end = _dashes_then_word(text, i)
+453 82 if end:
+454 83 return end
+459 85 while j < n and text[j] not in _whitespace:
+460 86 if hyphens:
+463 87 if text[j] == "-" and _hyphen_break(text, j):
+470 88 return j + 1
+474 89 if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
+481 90 return j
+484 91 j += 1
+486 92 return j
+495 292 def wrap(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
+505 297 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+512 300 return w.wrap(text)
+519 303 def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
+526 308 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+533 311 return w.fill(text)
+549 314 def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str = "",
+555 329 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+564 332 return w.fill(" ".join(text.strip().split()))
+576 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+579 374 prefixed_lines: list[str] = []
+586 375 for line in text.splitlines(True):
+591 376 if (not line.isspace()) if predicate is None else predicate(line):
+593 377 prefixed_lines.append(prefix)
+597 378 prefixed_lines.append(line)
+602 379 return "".join(prefixed_lines)
+file std_textwrap_wrap.cppm std_textwrap_wrap.py
+file std_textwrap_wrap.impl.cpp std_textwrap_wrap.py
+19 2 import textwrap
+24 5 TEXT = ("Look, goof-ball -- use the -b option!  It's a well-known e-mail-like  thing.\tSee \"here.\" And 'there'? "
+29 7 for width in [3, 7, 10, 16, 30, 70]:
+39 8 print(wrap(TEXT, width))
+50 9 print(wrap(TEXT, width, break_long_words=False))
+61 10 print(wrap(TEXT, width, break_on_hyphens=False, fix_sentence_endings=True))
+71 11 print(wrap(TEXT, width, drop_whitespace=False, expand_tabs=False))
+81 12 for lines in [1, 2, 4]:
+90 13 try:
+94 14 print(wrap(TEXT, width, max_lines=lines))
+l 91 108
+110 16 print(e)
+l 109 111
+112 13 try:
+118 17 print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
+130 18 print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
+148 19 w = TextWrapper(width=20, placeholder=" (more)", max_lines=3)
+168 20 print(w.wrap(TEXT))
+172 21 w.max_lines = None
+175 22 w.width = 25
+177 23 print(w.fill(TEXT))
+182 24 print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
+215 25 try:
+218 26 wrap(TEXT, 0)
+l 216 222
+224 28 print(e)
+l 223 226
+227 25 try:
+f 20 228 1 <module>
+231 2 import textwrap

@@ -139,7 +139,7 @@ bool steps::snk_h_step(snakehead::str& out)
                 e_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("mine")));
                 // L18: yield "key " + str(e) + " " + str(e_1)
                 snakehead::shadow::root<1>(snk_roots_,
-                                           out = "key " + snakehead::exception_str(e_2) + " " + snakehead::exception_str(e_1));
+                                           out = snakehead::format("key ", snakehead::exception_str(e_2), " ", snakehead::exception_str(e_1)));
                 state = 4;
                 return true;
             case 4:;

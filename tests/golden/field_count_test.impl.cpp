@@ -49,7 +49,7 @@ SNK_SMALL void Holder::init_(Timer* t)
 {
     static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->t = t;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL void Clock::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "field_count_test.py", 84};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ticks = 3;
     rung = 0;
 }
@@ -80,7 +80,7 @@ SNK_SMALL bool Clock::tick()
 {
     static constexpr snakehead::Function fn_{"tick", "field_count_test.py", 88};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ticks -= 1;
     if (ticks == 0) {
         ticks = 3;
@@ -186,7 +186,7 @@ snakehead::str tests(Timer* t)
 {
     static constexpr snakehead::Function fn_{"tests", "field_count_test.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
@@ -481,11 +481,9 @@ void main()
               snakehead::stack<Holder>, snakehead::stack<Timer>, snakehead::stack<Timer>,
               snakehead::stack<Timer>, snakehead::stack<Timer>, snakehead::stack<Timer>,
               snakehead::stack<Timer>, snakehead::stack<Clock>, snakehead::shadow::ErasedWide,
-              snakehead::Int, Timer*, Timer*, Holder*, snakehead::Int, Timer*, Holder*,
-              snakehead::Int, Timer*, snakehead::list<snakehead::Int>, Timer*,
-              snakehead::list<snakehead::Int>, Timer*, snakehead::list<snakehead::Int>, Timer*,
-              Timer*, snakehead::Int, Timer*, Clock*, snakehead::list<bool>,
-              snakehead::list<snakehead::Int>, snakehead::Int, Timer*,
+              snakehead::Int, Timer*, Timer*, Holder*, Timer*, Holder*, Timer*, Timer*, Timer*,
+              snakehead::list<snakehead::Int>, Timer*, Timer*, snakehead::Int, Timer*, Clock*,
+              snakehead::list<bool>, snakehead::list<snakehead::Int>, snakehead::Int, Timer*,
               ::snk::field_count_test::drip*);
     snakehead::stack<Timer> timer_obj;
     snakehead::shadow::root<0>(snk_roots_, timer_obj);
@@ -518,7 +516,6 @@ void main()
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())};
         snakehead::shadow::root<10>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         for (snakehead::Int v : snk_held_1) {
             snakehead::shadow::root<11>(snk_roots_, v);
             snakehead::shadow::safe_point();
@@ -531,6 +528,7 @@ void main()
             SNK_CHECK(108);
             snakehead::print(v, tests_1, t->left);
             snakehead::shadow::root<11>(snk_roots_, v);
+            snakehead::shadow::unroot<12>(snk_roots_);
         }
     }
     // L109: h = Holder(Timer(10))
@@ -540,99 +538,102 @@ void main()
     snakehead::shadow::safe_point();
     Holder* h = snakehead::init(holder_obj.make(), timer_1);
     snakehead::shadow::root<14>(snk_roots_, h);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     // L110: print(nested(h, 50), h.t.left, h.t.log)
     snakehead::Int nested_1 = ::snk::field_count_test::nested(h, 50);
-    snakehead::shadow::root<15>(snk_roots_, nested_1);
     SNK_CHECK(110);
     snakehead::print(nested_1, h->t->left, h->t->log);
-    snakehead::shadow::root<15>(snk_roots_, nested_1);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     // L111: big = Holder(Timer(10**25))
     Timer* timer_2 = snakehead::init_rooted(snakehead::make<Timer>(),
                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {167772160u, 407897377u, 8673617u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<16>(snk_roots_, timer_2);
+    snakehead::shadow::root<15>(snk_roots_, timer_2);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
     Holder* big = snakehead::init(holder_obj_1.make(), timer_2);
-    snakehead::shadow::root<17>(snk_roots_, big);
+    snakehead::shadow::root<16>(snk_roots_, big);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
     // L112: print(nested(big, 50), big.t.left)
     snakehead::Int nested_2 = ::snk::field_count_test::nested(big, 50);
-    snakehead::shadow::root<18>(snk_roots_, nested_2);
     SNK_CHECK(112);
     snakehead::print(nested_2, big->t->left);
-    snakehead::shadow::root<18>(snk_roots_, nested_2);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     // L113: print(across(Timer(EDGE - 3), 5, True))
     Timer* timer_3 = snakehead::init_rooted(timer_obj_1.make(), ::snk::field_count_test::EDGE - 3);
-    snakehead::shadow::root<19>(snk_roots_, timer_3);
+    snakehead::shadow::root<17>(snk_roots_, timer_3);
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> across_1 = ::snk::field_count_test::across(timer_3, 5, true);
-    snakehead::shadow::root<20>(snk_roots_, across_1);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(113);
     snakehead::print(across_1);
-    snakehead::shadow::root<20>(snk_roots_, across_1);
     snakehead::shadow::safe_point();
     // L114: print(across(Timer(-EDGE + 3), 6, False))
     Timer* timer_4 = snakehead::init_rooted(timer_obj_2.make(),
                                             snakehead::own::add<1>(-::snk::field_count_test::EDGE, snakehead::Int(3)));
-    snakehead::shadow::root<21>(snk_roots_, timer_4);
+    snakehead::shadow::root<18>(snk_roots_, timer_4);
     SNK_CHECK(114);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> across_2 = ::snk::field_count_test::across(timer_4, 6, false);
-    snakehead::shadow::root<22>(snk_roots_, across_2);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(114);
     snakehead::print(across_2);
-    snakehead::shadow::root<22>(snk_roots_, across_2);
     snakehead::shadow::safe_point();
     // L115: print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
     Timer* timer_5 = snakehead::init_rooted(timer_obj_3.make(),
                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<23>(snk_roots_, timer_5);
+    snakehead::shadow::root<19>(snk_roots_, timer_5);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> across_3 = ::snk::field_count_test::across(timer_5, 3, true);
-    snakehead::shadow::root<24>(snk_roots_, across_3);
+    snakehead::shadow::root<20>(snk_roots_, across_3);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(115);
     Timer* timer_6 = snakehead::init_rooted(timer_obj_4.make(),
                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<25>(snk_roots_, timer_6);
+    snakehead::shadow::root<21>(snk_roots_, timer_6);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> across_4 = ::snk::field_count_test::across(timer_6, 3, false);
+    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(115);
     snakehead::print(across_3, across_4);
-    snakehead::shadow::root<24>(snk_roots_, across_3);
+    snakehead::shadow::root<20>(snk_roots_, across_3);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     // L116: print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
     Timer* timer_7 = snakehead::init_rooted(timer_obj_5.make(), -4);
-    snakehead::shadow::root<26>(snk_roots_, timer_7);
+    snakehead::shadow::root<22>(snk_roots_, timer_7);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
     snakehead::Int count_only_1 = ::snk::field_count_test::count_only(timer_7, 10);
-    snakehead::shadow::root<27>(snk_roots_, count_only_1);
+    snakehead::shadow::root<23>(snk_roots_, count_only_1);
+    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(116);
     Timer* timer_8 = snakehead::init_rooted(timer_obj_6.make(),
                                             snakehead::own::sub<1>(-::snk::field_count_test::EDGE, snakehead::Int(2)));
-    snakehead::shadow::root<28>(snk_roots_, timer_8);
+    snakehead::shadow::root<24>(snk_roots_, timer_8);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
     snakehead::Int count_only_2 = ::snk::field_count_test::count_only(timer_8, 10);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(116);
     snakehead::print(count_only_1, count_only_2);
-    snakehead::shadow::root<27>(snk_roots_, count_only_1);
+    snakehead::shadow::root<23>(snk_roots_, count_only_1);
     snakehead::shadow::safe_point();
     Clock* c = snakehead::init(clock_obj.make());
-    snakehead::shadow::root<29>(snk_roots_, c);
+    snakehead::shadow::root<25>(snk_roots_, c);
     SNK_CHECK(117);
     snakehead::shadow::safe_point();
     // L118: print([c.tick() for _ in range(8)], c.rung)
     snakehead::list<bool> snk_h_comp_118_10;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_118_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_118_10);
     for (std::int64_t snk_h_v_ZuZu118_10 = 0; snk_h_v_ZuZu118_10 < 8; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(118);
@@ -647,30 +648,35 @@ void main()
         }
     }
     snakehead::print(snk_h_comp_118_10, c->rung);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_118_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_118_10);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     // L119: print(list(drip(Timer(4))))
     snakehead::list<snakehead::Int> snk_h_comp_119_15;
-    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_119_15);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_119_15);
     snakehead::Int snk_h_elt_119_15;
-    snakehead::shadow::root<32>(snk_roots_, snk_h_elt_119_15);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_elt_119_15);
     // L119: drip(Timer(4))))
     Timer* timer_9 = snakehead::init_rooted(snakehead::make<Timer>(), 4);
-    snakehead::shadow::root<33>(snk_roots_, timer_9);
+    snakehead::shadow::root<29>(snk_roots_, timer_9);
     SNK_CHECK(119);
     snakehead::shadow::safe_point();
     ::snk::field_count_test::drip* drip_1 = snakehead::make<::snk::field_count_test::drip>(timer_9);
-    snakehead::shadow::root<34>(snk_roots_, drip_1);
+    snakehead::shadow::root<30>(snk_roots_, drip_1);
+    snakehead::shadow::unroot<29>(snk_roots_);
     while (drip_1->snk_h_next(snk_h_elt_119_15)) {
-        snakehead::shadow::root<32>(snk_roots_, snk_h_elt_119_15);
+        snakehead::shadow::root<28>(snk_roots_, snk_h_elt_119_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(119);
         snk_h_comp_119_15.append(snk_h_elt_119_15);
     }
-    snakehead::shadow::root<32>(snk_roots_, snk_h_elt_119_15);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_elt_119_15);
+    snakehead::shadow::unroot<30>(snk_roots_);
     SNK_CHECK(119);
     snakehead::print(snk_h_comp_119_15);
-    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_119_15);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_119_15);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -679,8 +685,8 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "field_count_test.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::field_count_test::EDGE = snakehead::stored_global<snakehead::Int>(std::int64_t{4611686018427387904});
+    SNK_ENTER_LEAF();
+    ::snk::field_count_test::EDGE = snakehead::stored_global<snakehead::Int>(snakehead::int_constant<std::int64_t{4611686018427387904}>());
 }
 
 // The module's initialisation (field_count_test.py's top): it runs once, at the first import of the module (again after one that raised).

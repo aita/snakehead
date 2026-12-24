@@ -121,50 +121,50 @@ file std_functools_operator.cppm std_functools_operator.py
 22 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 file std_functools_operator.impl.cpp std_functools_operator.py
 0 57 main()
-25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
-f 26 31 12 <lambda>
-36 10 def main() -> None:
-41 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
-52 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
-81 13 print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
-102 14 empty: list[int] = []
-105 15 print(reduce(operator.add, empty, 0))
-116 16 print([x for x in accumulate(xs, operator.mul)])
-l 128 138
-l 139 143
-148 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
-154 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
-157 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
-164 20 print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
-180 21 print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
-185 23 print(operator.and_(True, False), operator.or_(True, False), operator.xor(True, True), operator.xor(False, True))
-190 24 print(operator.and_(1, 3), operator.or_(2, 8), operator.xor(5, 3))
-194 26 print(operator.and_(True, 1), operator.and_(1, True), operator.or_(False, 2), operator.xor(True, 3))
-200 27 print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
-217 28 print(operator.add(1, 2.0), operator.add(2.5, 1), operator.add(1, 2), operator.add(True, 2.5))
-222 29 b = True
-223 30 c = False
-224 31 b &= c
-226 32 c |= True
-228 33 c ^= True
-230 34 print(b, c)
-233 35 print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in (True, False)])
-256 36 print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
-269 37 print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
-272 38 print(repr(string.whitespace), string.punctuation, len(string.printable))
-282 39 print(string.ascii_lowercase.upper() == string.ascii_uppercase)
-284 40 print(operator.pos(-3), operator.pos(2.5), operator.pos(-0.0), operator.abs(-3), operator.abs(0), operator.abs(-0.0), operator.abs(-2.5))
-289 41 print(operator.abs(0.0), operator.abs(1.0 - 1.0), operator.abs(-0.0) + 0.0)  # 0.0, never -0.0
-292 42 print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
-297 43 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
-302 44 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
-316 45 stored = [10, 20, 30]
-318 46 operator.setitem(stored, 0, 5)
-320 47 operator.setitem(stored, -1, 7)
-322 48 print(stored)
-325 49 operator.delitem(stored, 1)
-327 50 print(stored)
-330 51 operator.setitem(stored, 0, stored[1])
-332 52 print(stored)
-337 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
-f 37 365 10 main
+26 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+f 27 32 12 <lambda>
+37 10 def main() -> None:
+42 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
+65 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+94 13 print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
+115 14 empty: list[int] = []
+118 15 print(reduce(operator.add, empty, 0))
+129 16 print([x for x in accumulate(xs, operator.mul)])
+l 141 151
+l 152 156
+161 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
+167 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
+170 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
+177 20 print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
+193 21 print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
+198 23 print(operator.and_(True, False), operator.or_(True, False), operator.xor(True, True), operator.xor(False, True))
+203 24 print(operator.and_(1, 3), operator.or_(2, 8), operator.xor(5, 3))
+207 26 print(operator.and_(True, 1), operator.and_(1, True), operator.or_(False, 2), operator.xor(True, 3))
+213 27 print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
+230 28 print(operator.add(1, 2.0), operator.add(2.5, 1), operator.add(1, 2), operator.add(True, 2.5))
+235 29 b = True
+236 30 c = False
+237 31 b &= c
+239 32 c |= True
+241 33 c ^= True
+243 34 print(b, c)
+246 35 print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in (True, False)])
+269 36 print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
+282 37 print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
+285 38 print(repr(string.whitespace), string.punctuation, len(string.printable))
+295 39 print(string.ascii_lowercase.upper() == string.ascii_uppercase)
+297 40 print(operator.pos(-3), operator.pos(2.5), operator.pos(-0.0), operator.abs(-3), operator.abs(0), operator.abs(-0.0), operator.abs(-2.5))
+302 41 print(operator.abs(0.0), operator.abs(1.0 - 1.0), operator.abs(-0.0) + 0.0)  # 0.0, never -0.0
+305 42 print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
+310 43 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
+315 44 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
+329 45 stored = [10, 20, 30]
+331 46 operator.setitem(stored, 0, 5)
+333 47 operator.setitem(stored, -1, 7)
+335 48 print(stored)
+338 49 operator.delitem(stored, 1)
+340 50 print(stored)
+343 51 operator.setitem(stored, 0, stored[1])
+345 52 print(stored)
+350 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+f 38 378 10 main

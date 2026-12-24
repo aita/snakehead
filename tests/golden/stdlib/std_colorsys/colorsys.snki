@@ -1,0 +1,14 @@
+snakehead-interface 1
+module colorsys (../../stdlib/colorsys.py)
+imports 
+const ONE_THIRD: float
+const ONE_SIXTH: float
+const TWO_THIRD: float
+def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]: noalloc
+def yiq_to_rgb(y: float, i: float, q: float) -> tuple[float, float, float]: noalloc
+def rgb_to_hls(r: float, g: float, b: float) -> tuple[float, float, float]: may raise ZeroDivisionError; noalloc; escapes r, g, b
+def hls_to_rgb(h: float, l: float, s: float) -> tuple[float, float, float]: noalloc; escapes l
+def _v(m1: float, m2: float, hue: float) -> float: noalloc; escapes m1, m2
+def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]: may raise ZeroDivisionError; noalloc; escapes r, g, b
+def hsv_to_rgb(h: float, s: float, v: float) -> tuple[float, float, float]: may raise ValueError, OverflowError, AssertionError; may allocate; escapes v
+cpp-interface 27db4a338da3c1939824a1ddc264d123

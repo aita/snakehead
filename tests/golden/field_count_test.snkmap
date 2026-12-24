@@ -104,22 +104,22 @@ f 324 407 60 across
 471 80 return k
 f 411 472 74 count_only
 475 105 def main() -> None:
-510 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
-526 107 t = Timer(v)
-530 108 print(v, tests(t), t.left)
-537 109 h = Holder(Timer(10))
-546 110 print(nested(h, 50), h.t.left, h.t.log)
-553 111 big = Holder(Timer(10**25))
-563 112 print(nested(big, 50), big.t.left)
-570 113 print(across(Timer(EDGE - 3), 5, True))
-581 114 print(across(Timer(-EDGE + 3), 6, False))
-593 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
-612 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
-629 117 c = Clock()
-634 118 print([c.tick() for _ in range(8)], c.rung)
-653 119 print(list(drip(Timer(4))))
-f 476 675 105 main
-678 20 EDGE = 1 << 62
-f 679 684 1 <module>
-706 105 def main() -> None:
-711 123 main()
+508 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
+523 107 t = Timer(v)
+527 108 print(v, tests(t), t.left)
+535 109 h = Holder(Timer(10))
+545 110 print(nested(h, 50), h.t.left, h.t.log)
+551 111 big = Holder(Timer(10**25))
+562 112 print(nested(big, 50), big.t.left)
+568 113 print(across(Timer(EDGE - 3), 5, True))
+578 114 print(across(Timer(-EDGE + 3), 6, False))
+589 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
+611 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
+630 117 c = Clock()
+635 118 print([c.tick() for _ in range(8)], c.rung)
+656 119 print(list(drip(Timer(4))))
+f 476 681 105 main
+684 20 EDGE = 1 << 62
+f 685 690 1 <module>
+712 105 def main() -> None:
+717 123 main()

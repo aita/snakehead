@@ -94,7 +94,7 @@
   "error": "",
   "line": 0,
   "status": 0,
-  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n"
+  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n0.125 0.3333333432674408 b'q' 2\nb'tiny' b'two' True\nTrue\n"
  },
  "crt": {
   "error": "",
@@ -102,11 +102,41 @@
   "status": 0,
   "stdout": "5 7 0\n123456 4611686018427387904\n1.4142135623730951 4.0\n1024.0 1.4142135623730951\n-3.0 3.0\n1.4142135381698608\n42 6.48074069840786\n1001000\n"
  },
+ "destructor_calls": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "closing one\nclosing two\n212101 [1, 2] {5: 'five'}\nbefore\nafter [1, 2, 3]\nleft the body [1, 2, 3, 4]\n[1, 2, 3, 4] {5: 'five'}\n50 True 0\n"
+ },
+ "destructors": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "1 []\n1 [1]\ntaken away []\nplain only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nplain Can remove destructor only on a object previously returned by ffi.gc() []\nplain only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nTrue True\nderived only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nderived Can remove destructor only on a object previously returned by ffi.gc() []\nderived only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\ncast only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\ncast Can remove destructor only on a object previously returned by ffi.gc() []\ncast only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nowned released [3]\nowned none []\nowned in 3 []\nowned left []\nin 10 []\nafter 10 [10]\nagain []\n23\nleft [12, 11]\nloop [20, 21]\n13\nnew []\n3 9 True\nkinds [30, 31, 1000, -1, 7, -2]\nnested [1000]\nnested [33]\nb'b' b'abcd'\nbytearray(b'axcd') [1000]\ndropped 100 True 0\nend\n"
+ },
+ "destructors_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1000, 1000, 1000, 1000] 4001 104000\n40000\n4002\n4005 144000\n"
+ },
  "edges": {
   "error": "",
   "line": 0,
   "status": 0,
   "stdout": "3 ['visit 0', 'visit 1', 'visit 2']\nb'HELLO'\nb'HI'\n[11, 2, 3] 1\n[12, 2, 3] [100, 200]\n6 50\n[12, 2, 3]\n2 8 8 24 24\n18446744073709551615 9223372036854775808 9223372036854775807\n<cdata 'uint64_t' 10000000000000000000> 10000000000000000000\n<cdata 'int64_t' -8446744073709551616>\n<cdata 'int' -1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+19>\n<cdata 'uint64_t' 8446744073709551616> 8446744073709551616\n<cdata 'int64_t' 8446744073709551616>\n<cdata 'int' 1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' -1e+19>\n<cdata 'uint64_t' 5076964154930102272> 5076964154930102272\n<cdata 'int64_t' 5076964154930102272>\n<cdata 'int' 0>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+30>\n<cdata 'uint64_t' 18446744073709551615> 18446744073709551615\n<cdata 'int64_t' -1>\n<cdata 'int' -1>\n<cdata 'char' b'\\xff'>\n<cdata '_Bool' True>\n<cdata 'double' -1.5>\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\n<cdata '_Bool' True>\n<cdata 'double' inf>\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\n<cdata '_Bool' True>\n<cdata 'double' nan>\n<cdata 'double' 1.1805916207174113e+21>\n<cdata 'float' 1.1805916207174113e+21>\n<cdata 'int' 3>\n<cdata 'double' -1.1805916207174113e+21>\n<cdata 'float' -1.1805916207174113e+21>\n<cdata 'int' 0>\n<cdata 'double' 1.0715086071862673e+301>\n<cdata 'float' inf>\n<cdata 'int' 0>\nOverflowError int too large to convert to float\nOverflowError int too large to convert to float\n<cdata 'int' 0>\n<cdata 'enum edge_color' 0: EDGE_RED> <cdata 'edge_dir' 0: EDGE_UP>\n<cdata 'enum edge_color' 5: EDGE_GREEN> <cdata 'edge_dir' 5>\n<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' 4294967293>\n<cdata 'enum edge_color' 9: EDGE_HEADER> <cdata 'edge_dir' 9>\n<cdata 'enum edge_color' 7> <cdata 'edge_dir' 7>\n<cdata 'enum shade' 0: SHADE_DARK> <cdata 'enum shade_names' 1: SHADE_NAMED> <cdata 'enum shade_N' 1: SHADE_N>\n<cdata 'ui_mode' 0: UA>\n<cdata 'ui_mode' -2: UB>\n<cdata 'ui_mode' 3>\n<cdata 'uintptr_t' 18446744073709551615> <cdata 'size_t' 18446744073709551615> <cdata 'intptr_t' -1> <cdata 'unsigned char' 200>\nb'world\\x00' b'wo' b''\nb'WORLD'\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 255, expected 0 or 1\nValueError negative array length\nValueError negative array length\nValueError negative array length\nOverflowError array size would overflow a Py_ssize_t\nOverflowError array size would overflow a Py_ssize_t\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\n"
+ },
+ "handles": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "16 3 False\nFalse True True\n3 3\nTrue True\nvisited text 0\nNULL cannot use from_handle() on NULL pointer\n44850\n"
+ },
+ "handles_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1800, 1800, 1800, 1800] 3600\n"
  },
  "helper": {
   "error": "",
@@ -120,6 +150,24 @@
   "status": 0,
   "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> True 2 7\n50 15 100 22\nFalse True\nTrue False\n4 5 5\nTrue True False False\n15 15 11 6 8\nTrue True True\n<cdata 'int[3]' owning 12 bytes> <cdata 'int[3]' owning 12 bytes> 3 12 True\n<cdata 'void *' NULL>\nIndexError index too large for cdata 'int[3]' (expected 3 < 3)\nRuntimeError cannot dereference null pointer from cdata 'void *'\nTrue True\n['p0', 'p1', 'p2', 'p3'] 9 3\ns 10 [1, 2, 0, 0] 1 True\n2 b'c'\n1\n2\n"
  },
+ "lend": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'uint32_t[]' buffer len 4 from 'bytearray' object> 4 16\nbytearray(b'\\x00\\x00\\x00\\x00\\x04\\x03\\x02\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')\n255 16909060 [255, 0, 0, 0, 4, 3]\nappend BufferError Existing exports of data: object cannot be re-sized\nappend 300 ValueError byte must be in range(0, 256)\nextend BufferError Existing exports of data: object cannot be re-sized\nextend by none ok\ninsert BufferError Existing exports of data: object cannot be re-sized\nremove BufferError Existing exports of data: object cannot be re-sized\nremove 9 ValueError value not found in bytearray\nreverse ok\nclear BufferError Existing exports of data: object cannot be re-sized\npop BufferError Existing exports of data: object cannot be re-sized\npop_at IndexError pop index out of range\nitem BufferError Existing exports of data: object cannot be re-sized\npart BufferError Existing exports of data: object cannot be re-sized\nnothing ok\nsteps BufferError Existing exports of data: object cannot be re-sized\nlonger BufferError Existing exports of data: object cannot be re-sized\nsame ok\nadd BufferError Existing exports of data: object cannot be re-sized\ntimes BufferError Existing exports of data: object cannot be re-sized\nonce ok\nbytearray(b'ab\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x02\\x03\\x04\\x00\\x00\\x00\\xff') 25185\n<cdata 'uint8_t[3]' buffer len 3 from 'bytearray' object> 33 18 <cdata 'char[]' buffer len 18 from 'bytearray' object>\n<cdata 'uint16_t *' buffer from 'bytearray' object> True\ntoo small ValueError buffer is too small (18 bytes) for 'uint32_t[5]' (20 bytes)\n<cdata 'uint32_t[]' buffer len 0 from 'bytearray' object> 0\n<cdata 'uint32_t[]' buffer RELEASED> <cdata 'uint8_t[3]' buffer RELEASED>\nappend BufferError Existing exports of data: object cannot be re-sized\n19 35808868 10\n20 bytearray(b'\\x01\\x00\\x00\\x00\\x02\\x00\\x00\\x00')\n<cdata 'uint32_t[]' owning 800 bytes> 200 0 3351758791 True\n0\n255 -3\n65535 1.5 1.5\n18446744073709551615 1.5\none past OverflowError int too big to convert\nnarrow OverflowError integer 70000 does not fit 'uint16_t'\ntoo many IndexError too many initializers for 'uint16_t[1]' (got 2)\nbytearray(b'\\x07\\x00\\x00\\x00\\x08\\x00\\x00\\x00\\t\\x00\\x00\\x00') 24 560746931\n<cdata 'uint32_t[]' buffer len 3 from 'array.array' object> 3 [1, 2, 3]\n[1, 20, 30] 30\n12 20\narray append BufferError cannot resize an array that is exporting buffers\narray pop BufferError cannot resize an array that is exporting buffers\narray frombytes ok\n[1, 20, 30, 4]\n[2.5, 1.5]\n[30, 4]\n"
+ },
+ "lend_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1, 1, 1, 1] [1] [400, 400, 400, 400] 1024 True\nExisting exports of data: object cannot be re-sized\n9\n0 0\n"
+ },
+ "macros": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42 -5\n42\n8 7\ncan't convert negative number to unsigned\n"
+ },
  "pointer_errors": {
   "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
   "line": 136,
@@ -132,11 +180,23 @@
   "status": 0,
   "stdout": "[4, 5] 3\n1\n2\nb'Q' b'!'\n0 4 3\nb'hello from C' b'hello' b'h' b'f'\nb'from C' hello from C\n9 9 <cdata 'char[]' owning 9 bytes>\n8 b'desserts' b'\\x00'\nb'Des' [b'D', b'e', b's', b'\\x00', b'e', b'r', b't', b's', b'\\x00']\nb'abc' 16 <cdata 'char[16]' owning 16 bytes>\nb'xyz' b'xy' b'xyz'\nb'z' <cdata 'char *' owning 1 bytes> b'z'\n200 b'=kept\\xff' b'=constant' b'=value'\nb'=value' b'(none)'\n<cdata 'char *' NULL> <cdata 'void *' NULL> True True False\nnot found\nFalse True False\nTrue\n<cdata 'int *' owning 4 bytes> 7\n24\n<cdata 'int32_t[]' owning 20 bytes> 5 [3, 1, 4, 1, 5] 14\n10 0\n[101, 102, 103, 104, 6]\n1406\n2 3 [10, 11, 12] 24\n3 103 102 True False True True\n[0, 0, 4611686018427387904] <cdata 'long long[]' owning 24 bytes>\n0 [] <cdata 'int[]' owning 0 bytes>\n0.5 3.5\n9.25\n0.10000000149011612 [0.5, 0.25, 0.0]\nTrue True [True, True]\n18446744073709551615\n-128 127\n3 <cdata 'char *[4]' owning 32 bytes> <cdata 'char *' NULL> True\n[b'x-yy-zzz', b'yy-zzz', b'zzz']\n0 <cdata 'void *' NULL>\n1 3 True\n2 b'two'\n<cdata 'int' 5> 5 255 65 <cdata 'char' b'A'>\n0.10000000149011612 3 <cdata 'double' 2.0>\n18446744073709551615 1 <cdata '_Bool' False>\n<cdata 'void *' NULL> 4096\n[1, 2, 3, 4]\n4 8 40 8\nTrue 0 4\n3 b'\\x01\\x02\\x03' b'\\x01' b'\\x03' b'\\x02\\x03' b'\\x01\\x02\\x03'\n[255, 97, 98, 0]\n4 b'\\x01\\x01\\x02\\x02'\nb'hello' 1\nTrue True False True\nb False 2\n1 True\na b'va'\nb b'vb'\n6 7 6 7 [6, 7]\n[0, 1, 4, 9, 16]\n<cdata 'struct tiny_box *' NULL> True\n4504500 [b'kept 0', b'kept 1', b'kept 2', b'kept 3', b'kept 4', b'kept 5', b'kept 6', b'kept 7']\n"
  },
+ "shared_lists": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "0 0\n"
+ },
+ "slices": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'int[]' sliced length 3> 3 [2, 3, 4] 4 12 True\n<cdata 'int[]' sliced length 1> 3 <cdata 'int[]' sliced length 0> b'\\x02\\x00\\x00\\x00'\n[1, 20, 3, 4, 5] 24\n<cdata 'int[]' sliced length 3> [20, 3, 4]\n[1, 7, 8] 8\nb'el' <cdata 'char[]' sliced length 5>\n<cdata 'int[]' sliced length 1> 0\npast IndexError index too large (expected 6 <= 5)\nbackwards IndexError slice start > stop\nnegative IndexError negative index\nitem IndexError index too large for cdata 'int[]' (expected 2 < 2)\nhuge OverflowError Python int too large to convert to C ssize_t\nrelease ValueError only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()\n[1, 8, 9, 6, 7]\n[8, 9, 6, 6, 7]\na[1:3] ValueError need 2 values to unpack, got 1\n[8, 5, 6, 6, 7]\na[1:3] ValueError got more than 2 values to unpack\n[8, 4, 5, 6, 7]\na[0:9] IndexError index too large (expected 9 <= 5)\n[8, 4, 5, 6, 7]\na[2:2] ValueError got more than 0 values to unpack\n[8, 4, 5, 6, 7]\na[0:2] OverflowError integer 1099511627776 does not fit 'int'\n[7, 4, 5, 6, 7]\ntwo ok\nthree ValueError got more than 2 values to unpack\nb'xyzw!'\nthree chars ValueError need a string of length 2, got 3\nthree octets ValueError got more than 2 values to unpack\none octet ValueError need 2 values to unpack, got 1\n[122, 98, 97, 0]\nsmall OverflowError integer 255 does not fit 'signed char'\n[97, 0, 0]\n[1, 2, 3] [4, 5] []\nb'a\\x00b' [97, 98]\n[0.5, 1.5] [<cdata 'int *' NULL>]\nnull RuntimeError cannot use unpack() on <cdata 'int *' NULL>\nnegative ValueError 'length' cannot be negative\n<cdata 'char[]' buffer len 15 from 'bytes' object> 15 b'b' True b'bca'\n<cdata 'unsigned char[]' buffer len 15 from 'bytes' object> True <cdata 'unsigned char[]' sliced length 3>\n<cdata 'int[]' buffer len 3 from 'bytes' object> <cdata 'char *' buffer from 'bytes' object> <cdata 'char[]' buffer len 0 from 'bytes' object>\ntoo small ValueError buffer is too small (15 bytes) for 'char[16]' (16 bytes)\n<cdata 'char[]' buffer RELEASED> 97\n1225\n"
+ },
  "structs": {
   "error": "",
   "line": 0,
   "status": 0,
-  "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> 0 0.0 b'\\x00' False 0 0 <cdata 'char *' NULL> True\n7 -7 2.5 b'T' b'tiny' [1, 2, 3] -128 True 0.10000000149011612 18446744073709551615 1\n10 20 b'Tiny' 8 10 <cdata 'struct tiny_point' owning 80 bytes>\nb'kept by a local'\n11 -6 [10, 1, 20]\n321 1 True True [9, 0, 0]\n6\n1 4 12 True 3 b'made'\n50 60 True 2 3\n50 60\n5 60 b'h'\n8 9 0.25\n[[7, 8, 3], [4, 5, 6]]\n1234\n77\n<cdata 'struct tiny_point[]' owning 240 bytes> 3 [1, 2, 3] 20 123\n[(3, 30), (4, 20), (3, 30)] 4 30\n[31, 21, 31]\n0 4 True\n<cdata 'union tiny_word *' owning 4 bytes> 0x3f800000 [0, 0, 63, 128]\n16843009 5\n30 15.0 b'made' <cdata 'struct tiny_point' owning 80 bytes>\n42 30 3 10\n30 42\n50 100 100 2\n0 10000 -1 1000\n24 8 3\n99 1 0\n3 True 4\n3 4\n[2, 3, 4, 4]\nb'aabcef'\nbytearray(b'aabc') True\n['5', '1', '7', '6', '0', '1', '8'] [(6, 7), (5, 8)]\ninteger 2147483648 does not fit 'int'\ncan't convert negative number to unsigned\ninitializer bytes is too long for 'char[8]' (got 13 characters)\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ntoo many initializers for 'int32_t[3]' (got 4)\nindex too large for cdata 'int32_t[3]' (expected 3 < 3)\ninteger 200 does not fit 'signed char'\ncdata 'struct tiny_point *' can only be indexed by 0\nindex too large for cdata 'struct tiny_point[2]' (expected 2 < 2)\n4000000 1234\n"
+  "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> 0 0.0 b'\\x00' False 0 0 <cdata 'char *' NULL> True\n7 -7 2.5 b'T' b'tiny' [1, 2, 3] -128 True 0.10000000149011612 18446744073709551615 1\n10 20 b'Tiny' 8 10 <cdata 'struct tiny_point' owning 80 bytes>\nb'kept by a local'\n11 -6 [10, 1, 20]\n321 1 True True [9, 0, 0]\n6\n1 4 12 True 3 b'made'\n50 60 True 2 3\n50 60\n5 60 b'h'\n8 9 0.25\n[[7, 8, 3], [4, 5, 6]]\n1234\n77\n<cdata 'struct tiny_point[]' owning 240 bytes> 3 [1, 2, 3] 20 123\n[(3, 30), (4, 20), (3, 30)] 4 30\n[31, 21, 31]\n0 4 True\n<cdata 'union tiny_word *' owning 4 bytes> 0x3f800000 [0, 0, 63, 128]\n16843009 5\n30 15.0 b'made' <cdata 'struct tiny_point' owning 80 bytes>\n42 30 3 10\n30 42\n50 100 100 2\n0 10000 -1 1000\n24 8 3\n99 1 0\n3 True 4\n3 4\n[2, 3, 4, 4]\nb'aabcef'\nbytearray(b'aabc') True\n['5', '1', '7', '6', '0', '1', '8'] [(6, 7), (5, 8)]\ninteger 2147483648 does not fit 'int'\ncan't convert negative number to unsigned\ninitializer bytes is too long for 'char[8]' (got 13 characters)\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ntoo many initializers for 'int32_t[3]' (got 4)\nindex too large for cdata 'int32_t[3]' (expected 3 < 3)\ninteger 200 does not fit 'signed char'\ncdata 'struct tiny_point *' can only be indexed by 0\nindex too large for cdata 'struct tiny_point[2]' (expected 2 < 2)\n4000000 1234\n[1, 11, 21] [0, -1, -2] 1.0 True\n21 1.0 b'one' [4, 5, 6] b't' True\nvalue index index value 10\n77 77 21\n3 3 4 0\n5\nindex too large for cdata 'struct tiny_point[]' (expected 3 < 3)\nindex too large for cdata 'struct tiny_point[]' (expected 3 < 3)\nnegative index\nnegative index\ncdata 'struct tiny_point *' can only be indexed by 0\ninteger 1099511627776 does not fit 'int'\n[100, 101, 102, 103] [0, 2, 4, 6] [0.0, 0.5, 1.0, 1.5] b'n2' [0, 8, 0]\n101 100 102 True\n[101, -1, 102, 103]\n4 5 6 920\n103 55 1\nindex too large for cdata 'struct tiny_point[]' (expected 1 < 1)\ninteger 1099511627776 does not fit 'int'\n"
  },
  "tiny": {
   "error": "",

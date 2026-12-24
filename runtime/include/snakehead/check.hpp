@@ -30,19 +30,21 @@
 // On a function the inliner must take whatever its size: a generator's next without the running
 // link (snk_h_next), called by a loop over the generator call and by its next(), so that the loop
 // keeps its shape. Clang only: GCC warns on a function not also inline (which a generated
-// function called from another module cannot be), and MSVC's __forceinline is inline.
+// function called from another module cannot be), and MSVC's __forceinline is inline. The GNU
+// spelling, not [[gnu::always_inline]]: it may stand after the word inline as well.
 #if defined(__clang__)
-#define SNK_ALWAYS_INLINE [[gnu::always_inline]]
+#define SNK_ALWAYS_INLINE __attribute__((always_inline))
 #else
 #define SNK_ALWAYS_INLINE
 #endif
 
 // On a small function (compiler/lib/lower/small.ml), which an optimised build inlines although its
-// slow paths count against it. Not in a build with no optimisation, whose stack frames a debugger
-// shows as written, nor on WebAssembly, where a fault's traceback is read from the engine's stack of
-// functions: in a release build it lost the callers inlined. clang only, as SNK_ALWAYS_INLINE.
-#if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__wasm__)
-#define SNK_SMALL [[gnu::always_inline]]
+// slow paths count against it. Not in a build for size (--size=small); nor in one with no
+// optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fault's
+// traceback is read from the engine's stack of functions: in a release build it lost the callers
+// inlined. clang only, as SNK_ALWAYS_INLINE.
+#if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__) && !defined(__wasm__)
+#define SNK_SMALL __attribute__((always_inline))
 #else
 #define SNK_SMALL
 #endif
@@ -75,6 +77,12 @@
     if (!snakehead::enter()) [[unlikely]]                                                          \
         return snk_ret_();                                                                         \
     snakehead::activation depth_
+
+// Instead of SNK_ENTER in a function that calls nothing of the program's (Effects.leaf_func).
+#define SNK_ENTER_LEAF()                                                                           \
+    if (!snakehead::enter_leaf()) [[unlikely]]                                                     \
+        return snk_ret_();                                                                         \
+    [[maybe_unused]] snakehead::leaf_activation depth_
 
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build

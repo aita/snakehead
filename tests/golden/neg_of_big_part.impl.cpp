@@ -19,7 +19,7 @@ SNK_SMALL snakehead::Int two(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"two", "neg_of_big_part.py", 2};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 

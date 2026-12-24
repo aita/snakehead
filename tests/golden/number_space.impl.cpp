@@ -8,6 +8,7 @@
 // which str.strip() takes off and a number does not.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module number_space;
@@ -126,13 +127,17 @@ void show(snakehead::str c)
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
-    snakehead::print(snakehead::repr(c), c.isspace_(), snakehead::len((c + "5" + c).strip()));
+    snakehead::print(snakehead::repr(c), c.isspace_(),
+                     snakehead::len(snakehead::format(c, "5", c).strip()));
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{c + "5", "5" + c, " " + c + "5 ",
-                                                            c + "٥", "5" + c + "5"};
+        auto&& snk_held_1 = snakehead::list<snakehead::str>{c + "5", "5" + c,
+                                                            snakehead::format(" ", c, "5 "),
+                                                            c + "٥",
+                                                            snakehead::format("5", c, "5")};
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<0>(snk_roots_, c);
         snakehead::shadow::safe_point();
         for (snakehead::str s : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, s);
@@ -187,9 +192,32 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{9, 10, 11, 12, 13, 27, 28, 29, 30, 31,
-                                                            32, 133, 160, 5760, 8195, 8203, 8232,
-                                                            8233, 8239, 8287, 12288};
+        auto&& snk_held_2 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                9,
+                10,
+                11,
+                12,
+                13,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                133,
+                160,
+                5760,
+                8195,
+                8203,
+                8232,
+                8233,
+                8239,
+                8287,
+                12288,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_2);
         for (snakehead::Int code : snk_held_2) {
             snakehead::shadow::root<1>(snk_roots_, code);

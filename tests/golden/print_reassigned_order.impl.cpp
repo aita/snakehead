@@ -23,7 +23,7 @@ SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "print_reassigned_order.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -35,7 +35,7 @@ SNK_SMALL snakehead::str P::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "P" + snakehead::to_str(n);
+    return snakehead::format("P", n);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const

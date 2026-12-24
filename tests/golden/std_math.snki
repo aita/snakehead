@@ -3,14 +3,14 @@ module std_math (std_math.py)
 imports math
 def show(x: float) -> str: may raise RecursionError; may allocate; escapes x
 def powers() -> None: may raise ValueError, OverflowError, RecursionError, ZeroDivisionError; may allocate
-def trigonometry() -> None: may raise ValueError, OverflowError, RecursionError, IndexError; may allocate
+def trigonometry() -> None: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
 def special() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
-def parts() -> None: may raise ValueError, OverflowError, RecursionError; noalloc
-def sums() -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def parts() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
+def sums() -> None: may raise ValueError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def integers() -> None: may raise ValueError, ZeroDivisionError, KeyboardInterrupt, MemoryError, IndexError, RecursionError; may allocate
-def arguments() -> None: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDivisionError, RecursionError; may allocate
+def arguments() -> None: may raise ValueError, OverflowError, MemoryError, IndexError, ZeroDivisionError, RecursionError; may allocate
 def values() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise ValueError, OverflowError, RecursionError, ZeroDivisionError, IndexError, KeyboardInterrupt, MemoryError; may allocate
+def main() -> None: may raise ValueError, OverflowError, RecursionError, ZeroDivisionError, KeyboardInterrupt, MemoryError, IndexError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
-def $start() -> None: may raise ValueError, RecursionError, OverflowError, ZeroDivisionError, IndexError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface f9b914f473f9fb912db4ad3aa84482a3
+def $start() -> None: may raise ValueError, RecursionError, OverflowError, ZeroDivisionError, KeyboardInterrupt, MemoryError, IndexError; may allocate
+cpp-interface 8bebaacdd1c5a191d2ce61b2744bc1bf

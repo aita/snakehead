@@ -60,6 +60,7 @@
 #endif
 
 #include "snakehead/jobs.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 #include "fault_state.hpp"
@@ -140,6 +141,8 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             snakehead::gc::remove_root_tracer(&trace_job_roots, s);
         }
     }
+    // what the job let go of (a file): its destructor, before the job counts as done
+    detail::run_cleanups(false);
     if (end.stop != Fatal::none) {
         // the job's waiter, if it gets to result() (after restart()), sees a RuntimeError
         s->faulted = true;
@@ -164,6 +167,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
 // fault, not the job's; and nothing of the job's heap may stay in the caller's state.
 RunEnd run_job(JobState* s)
 {
+    const threading::Aside caller;
     const std::uint32_t outer = save_outer(true);
     const RunEnd end = run_job_here(s, false);
     restore_outer(outer);
@@ -321,6 +325,7 @@ void worker(Pool* p)
         hold.unlock();
         run_job_here(s, true);
         release_job(s);
+        snakehead::detail::run_cleanups(false);   // (of a heap nobody took)
         hold.lock();
         if (--p->unfinished == 0)
             p->drained.notify_all();
@@ -348,6 +353,7 @@ namespace {
 // Every job given to the pool ended, then its workers stopped and joined.
 void stop_and_join(Pool& p)
 {
+    const threading::Blocked waiting;
     std::vector<WorkerThread> workers;
     {
         std::unique_lock<std::mutex> hold(p.lock);
@@ -498,6 +504,7 @@ void wait_job(JobState* s)
         }
     }
 #endif
+    const threading::Blocked waiting;
     while (s->finished.load(std::memory_order_acquire) == 0)
         s->finished.wait(0, std::memory_order_acquire);
 }
@@ -526,7 +533,13 @@ bool copy_out(JobState* s)
     return snakehead::gc::stats().live_bytes <= copy_limit;
 }
 
-JobState::JobState() { live_states.fetch_add(1, std::memory_order_relaxed); }
+JobState::JobState()
+{
+    live_states.fetch_add(1, std::memory_order_relaxed);
+#if defined(SNAKEHEAD_THREADS)
+    snakehead::gc::set_apart(heap);   // (a job reaches nothing of the program but its constants)
+#endif
+}
 JobState::~JobState() { live_states.fetch_sub(1, std::memory_order_relaxed); }
 
 Pool* default_pool()
@@ -603,6 +616,7 @@ void Executor::shutdown(bool wait)
     if (pool == nullptr || on_job_worker())
         return;
     if (wait) {
+        // (this object may be collected meanwhile; the pool is never freed)
         detail::stop_and_join(*pool);
         return;
     }

@@ -1,0 +1,5 @@
+op: noraise; may allocate: line 20 allocates a B object (it escapes: returned at line 20)
+must: noraise; may allocate: line 29 makes an int that has no range (`n` is an int out of a union), which may be a big int, which allocates
+main: may raise TypeError; may allocate: line 33 calls op, which allocates a B object (it escapes: returned at line 20) (line 20)
+$init: may raise TypeError; may allocate: line 39 calls main, which calls op, which allocates a B object (it escapes: returned at line 20) (line 20)
+$start: may raise TypeError; may allocate: line 39 calls $init, which calls main, which calls op, which allocates a B object (it escapes: returned at line 20) (line 20)

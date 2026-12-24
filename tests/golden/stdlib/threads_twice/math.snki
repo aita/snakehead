@@ -1,0 +1,10 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def fabs(x: float) -> float: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, RuntimeError, OverflowError; may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface fe2de7e2221199bd4de28cfa3cf15c8d

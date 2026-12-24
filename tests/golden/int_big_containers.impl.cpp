@@ -22,7 +22,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -32,7 +32,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_big_containers.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x % 7;
 }
 
@@ -402,12 +402,12 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{5, std::int64_t{4611686018427387904},
-                                                            std::int64_t{-4611686018427387905},
+        auto&& snk_held_2 = snakehead::list<snakehead::Int>{5,
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
+                                                            snakehead::int_constant<std::int64_t{-4611686018427387905}>(),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())};
         snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
         for (snakehead::Int a : snk_held_2) {
             snakehead::shadow::root<1>(snk_roots_, a);
             snakehead::shadow::safe_point();

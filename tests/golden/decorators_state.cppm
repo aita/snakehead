@@ -17,9 +17,9 @@ import snakehead;
 export namespace snk::decorators_state {
 
 inline snakehead::list<snakehead::str> seen = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_one_2{};
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_one_3{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_one_4{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_oneZd_2{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_oneZd_3{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_oneZd_4{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> one{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> two{};
 
@@ -95,9 +95,9 @@ SNK_SMALL void main();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, seen);
-    snakehead::trace(snk_h_tracer, _decorated_one_2);
-    snakehead::trace(snk_h_tracer, _decorated_one_3);
-    snakehead::trace(snk_h_tracer, _decorated_one_4);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_2);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_3);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_4);
     snakehead::trace(snk_h_tracer, one);
     snakehead::trace(snk_h_tracer, two);
 }

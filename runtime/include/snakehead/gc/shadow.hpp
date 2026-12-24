@@ -19,9 +19,14 @@ SNAKEHEAD_EXPORT namespace snakehead::shadow {
 // exception they set aside (HeldException) is one too.
 
 // Whether a value of T can refer to a heap object: what the collector traces, but numbers (an Int
-// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0).
+// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0). An Enum's members
+// (enum_members_, which a loop over the class binds) are an array of numbers, of any length.
 template <class T>
-concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
+inline constexpr bool enum_array = false;
+template <class E, std::size_t N>
+inline constexpr bool enum_array<std::array<E, N>> = std::is_enum_v<E>;
+template <class T>
+concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !enum_array<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
                  requires(Tracer& t, const T& v) { trace(t, v); };
 
 template <class T>
@@ -184,6 +189,27 @@ struct Unlink {
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
 #endif
 
+// A value the runtime holds while it runs user code (a copy of a container another thread may
+// change, an element out of one), kept in a frame of its own. A jump past it drops the frame, as
+// it drops generated code's. In a program without threads what it would keep is in the container,
+// which its caller keeps: nothing.
+template <class T>
+class Kept {
+public:
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE explicit Kept(const T& v) noexcept : roots_(ctx()), unlink_{ctx(), roots_.prev}
+    {
+        std::get<0>(roots_.slots).set(v);
+    }
+
+private:
+    Roots<T> roots_;
+    Unlink unlink_;
+#else
+    SNAKEHEAD_INLINE explicit Kept(const T&) noexcept {}
+#endif
+};
+
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
 SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
@@ -213,16 +239,44 @@ struct NoStep : Frame {
     NoStep(const NoStep&) = delete;
     NoStep& operator=(const NoStep&) = delete;
 
+    // The same before the calling thread waits where others may collect what it holds: whether one does while
+    // it waits is chance.
+    static inline void none_here() noexcept
+    {
+        for (const auto* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr; f = f->prev)
+            if (f->trace == &found)
+                waited_under(static_cast<const NoStep*>(f)->name_);
+    }
+
 private:
+    [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
     static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
     [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
     const char* name_;
 };
 
-// The frames of this thread's shadow stack above `base` (null: all of them).
+// The two readings around a statement of which nothing is said to allocate, in the code
+// SNAKEHEAD_SHADOW_STACK=check makes for the stress mode, which counts the allocations. One made for an exception, pending by
+// then, is not counted; one that jumped is not here.
+SNAKEHEAD_INLINE std::uint64_t allocations() noexcept
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    return snakehead::gc::detail::allocations;
+#else
+    return 0;
+#endif
+}
+[[noreturn]] void not_quiet(const char* function, int line) noexcept;   // core.cpp
+SNAKEHEAD_INLINE void said_quiet(std::uint64_t before, const char* function, int line) noexcept
+{
+    if (allocations() != before && !raised()) [[unlikely]]
+        not_quiet(function, line);
+}
+
+// The frames of this thread's shadow stack (or of the one a stopped world is collected for: roots_context()) above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
-    for (const Frame* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr && f != base; f = f->prev)
+    for (const Frame* f = static_cast<const Frame*>(roots_context().shadow_frames); f != nullptr && f != base; f = f->prev)
         f->trace(f, t);
 }
 
@@ -247,6 +301,7 @@ SNAKEHEAD_INLINE void safe_point()
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
 #else
+    // (in a program with threads also when the shared heap's collector asks every thread to stop: ask_to_stop)
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();
 #endif

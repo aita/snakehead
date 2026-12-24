@@ -159,7 +159,7 @@ snakehead::Int Shape_::_area()
 {
     static constexpr snakehead::Function fn_{"_area", "name_spellings.py", 87};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _side * _side;
 }
 
@@ -212,7 +212,7 @@ snakehead::Int inner_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"inner", "name_spellings.py", 49};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snk_u_ZuZun * 10, snk_u_n_Zu);
 }
 
@@ -249,7 +249,7 @@ SNK_SMALL snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u
 {
     static constexpr snakehead::Function fn_{"params", "name_spellings.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snk_u_ZuZua * 100, snk_u_a_Zu);
 }
 
@@ -262,7 +262,7 @@ SNK_SMALL snakehead::Int Foo_()
 {
     static constexpr snakehead::Function fn_{"_Foo", "name_spellings.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -275,7 +275,7 @@ SNK_SMALL snakehead::Int snk_u_Foo_()
 {
     static constexpr snakehead::Function fn_{"Foo_", "name_spellings.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2;
 }
 

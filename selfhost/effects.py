@@ -3,12 +3,28 @@
 the first pass of compiler/lib/semantic/effects.ml (Effects.raises_and_fails), a fixed point over the
 call graph, with the recursion test and the loops that poll for an interrupt it needs.
 
-The rest of effects.ml (what may allocate, the claims @noalloc and @noraise and their messages, the
-report) is not ported: it needs the range analysis."""
+What may allocate is in allocations.py, the claims @noalloc and @noraise in claims.py."""
 
 from __future__ import annotations
 
-from callgraph import Graph, NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_key, meth_key, on_cycle
+from callgraph import (
+    Graph,
+    NFunc,
+    NMeth,
+    Node,
+    NSet,
+    NVirtual,
+    Readers,
+    Worklist,
+    dispatch,
+    func_id,
+    func_key,
+    meth_id,
+    meth_key,
+    on_cycle,
+)
+from folding import Folding, Ints, masked_shift
+from hidden import is_made
 from hir import (
     Arith,
     Assign,
@@ -46,8 +62,12 @@ from hir import (
     Func,
     FuncRef,
     GenericRef,
+    Handler,
+    If,
     Index,
     IntLit,
+    Items,
+    Leaf,
     ListLit,
     Local,
     Meth,
@@ -55,20 +75,22 @@ from hir import (
     Neg,
     NotNone,
     Operator,
+    Param,
     Program,
     Raise,
     SetIndex,
-    If,
     Stmt,
-    Test,
     StrLit,
     TAny,
+    TArray,
+    TBool,
     TByteArray,
     TBytes,
     TClass,
     TCoro,
     TDict,
     TDictView,
+    Test,
     TFixed,
     TFloat,
     TFrozenSet,
@@ -99,16 +121,20 @@ from hir import (
     children,
     ctor_meth,
     exists_expr,
-    field_may_be_unset,
     find_method,
     generic_of,
     is_default_text,
+    own_exprs,
     stmt_blocks,
     stmt_exprs,
     str_method,
     sub_blocks,
     subclass,
 )
+from range_walk import Analysis
+from ranges import Ranges
+from texts import Texts
+from unset import ProtocolReads
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [
@@ -136,13 +162,16 @@ BUILTIN_BASES = [
     ("UnicodeEncodeError", "UnicodeError"),
 ]
 
+# (a list's methods of these names too, as in the compiler)
+RESIZES = frozenset(["append", "extend", "insert", "pop", "remove", "clear", "erase", "erase_slice", "set_slice"])
 VALUE_ERROR = frozenset(
     [
         "snakehead::parse_int", "snakehead::parse_float", "snakehead::chr", "snakehead::pow_mod", "snakehead::str_maketrans",
         "snakehead::str_translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
-        "snakehead::sorted_by", "sort_by", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
+        "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
+        "snakehead::list_max_less", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
         "snakehead::hash_frozenset",
     ]
 )  # fmt: skip
@@ -151,9 +180,7 @@ TEXT_DUNDERS = ["__str__", "__repr__", "__format__"]
 KEY_DUNDERS = ["__eq__", "__hash__"]
 
 SHORT_RANGE_STEPS = 4096
-FOLD_BITS = 1_000_000
-INT_MIN = -(2**63)
-INT_MAX = 2**63 - 1
+FOLDING = Folding(Ints())  # (hir_json.py refuses a program built with --no-bigint)
 
 RESUMED_BY_CALL = 0
 RESUMED_BY_LOOP = 1
@@ -170,9 +197,14 @@ def chain_dunders(ops: list[str]) -> list[str]:
 
 
 def union(a: list[Cls], b: list[Cls]) -> list[Cls]:
-    out = a[:]
+    """a and what b adds: a itself where that is nothing, so a set of classes is never changed in place."""
+    out = a
+    copied = False
     for c in b:
         if not any(c is d for d in out):
+            if not copied:
+                out = a[:]
+                copied = True
             out.append(c)
     return out
 
@@ -180,121 +212,10 @@ def union(a: list[Cls], b: list[Cls]) -> list[Cls]:
 # -- constants --------------------------------------------------------------------------------
 
 
-def fold(op: str, x: int, y: int) -> int | None:
-    """x op y of any size; None where a zero divides, a count is negative or the result is too long."""
-    match op:
-        case "add":
-            return x + y
-        case "sub":
-            return x - y
-        case "mult":
-            return None if x.bit_length() + y.bit_length() > FOLD_BITS else x * y
-        case "floordiv":
-            return None if y == 0 else x // y
-        case "mod":
-            return None if y == 0 else x % y
-        case "bitand":
-            return x & y
-        case "bitor":
-            return x | y
-        case "bitxor":
-            return x ^ y
-        case "lshift":
-            if y < 0:
-                return None
-            if x == 0:
-                return 0
-            return x << y if x.bit_length() + y <= FOLD_BITS else None
-        case "rshift":
-            return None if y < 0 else x >> min(y, x.bit_length() + 1)
-        case "pow":
-            if y < 0:
-                return None
-            if x == 0 or abs(x) == 1:
-                return 1 if y % 2 == 0 and (x != 0 or y == 0) else x
-            if x.bit_length() * y > FOLD_BITS:
-                return None
-            out = 1
-            for _ in range(y):
-                out *= x
-            return out
-        case _:
-            return None
-
-
-def const_big(x: Expr) -> int | None:
-    """A constant int expression's value, of any size."""
-    if isinstance(x.ty, TFixed):
-        return None
-    match x.e:
-        case IntLit(n):
-            return n
-        case ConstRef(k):
-            if k.int_value is not None:
-                return k.int_value
-            match k.value.e:
-                case IntLit(n):
-                    return n
-                case _:
-                    return None
-        case Neg(y):
-            v = const_big(y)
-            return None if v is None else -v
-        case Arith(op, a, b):
-            left = const_big(a)
-            right = const_big(b)
-            return None if left is None or right is None else fold(op, left, right)
-        case _:
-            return None
-
-
-def const_value(x: Expr) -> int | None:
-    """The same where the value, and each on the way to it, fits 64 bits."""
-    if isinstance(x.ty, TFixed):
-        return None
-    v: int | None = None
-    match x.e:
-        case IntLit(n):
-            v = n
-        case ConstRef(k):
-            v = k.int_value
-        case Neg(y):
-            inner = const_value(y)
-            v = None if inner is None else -inner
-        case Arith(op, a, b):
-            left = const_value(a)
-            right = const_value(b)
-            if left is not None and right is not None:
-                v = fold(op, left, right)
-        case _:
-            pass
-    return v if v is not None and INT_MIN <= v <= INT_MAX else None
-
-
-def int_folded(x: Expr) -> bool:
-    return x.ty == TInt() and const_big(x) is not None
-
-
-def masked_shift(whole: Expr, op: str, a: Expr, b: Expr) -> Arith | None:
-    """(x << n) & mask on ints, the mask a constant that is not negative (either way round) and the
-    shift no constant: the shift (Types.masked_shift)."""
-    if op != "bitand" or whole.ty != TInt():
-        return None
-    for s, m in [(a, b), (b, a)]:
-        mask = const_value(m)
-        match s.e:
-            case Arith("lshift", x, n) as shift if mask is not None and mask >= 0 and s.ty == TInt() and x.ty == TInt() and n.ty == TInt():
-                if m.ty == TInt() and const_value(s) is None:
-                    return shift
-            case _:
-                pass
-    return None
-
-
 def not_negative(n: Expr | None) -> bool:
     if n is None:
         return False
-    v = const_value(n)
+    v = FOLDING.const_value(n)
     return v is not None and v >= 0
 
 
@@ -307,9 +228,9 @@ def nonzero(x: Expr) -> bool:
             return n != 0
         case ConstRef(k):
             return nonzero(k.value)
-        case Neg() | Arith() if int_folded(x):   # 2**64
-            return const_big(x) != 0
-        case Neg(y) | ToFloat(y, _) | Widen(y):
+        case Neg() | Arith() if FOLDING.folds(x):   # 2**64
+            return FOLDING.const_big(x) != 0
+        case Neg(y) | ToFloat(y) | Widen(y):
             return nonzero(y)
         case _:
             return False
@@ -340,7 +261,7 @@ def keyed_by_float(t: Ty) -> bool:
 
 
 def repeated_ty(t: Ty) -> bool:
-    return isinstance(t, (TStr, TBytes, TByteArray, TList))
+    return isinstance(t, (TStr, TBytes, TByteArray, TArray, TList))
 
 
 def literal_length(x: Expr) -> int | None:
@@ -357,10 +278,47 @@ def small_repeat(a: Expr, b: Expr) -> bool:
     """xs * n of a literal and a constant count, both small."""
     for x, n in [(a, b), (b, a)]:
         length = literal_length(x)
-        count = const_value(n)
+        count = FOLDING.const_value(n)
         if length is not None and length <= 0x10000 and count is not None and count <= 0x100000:
             return True
     return False
+
+
+def int_bits(x: Expr) -> int | None:
+    """At most how many bits an int expression's value has, where its form alone says so."""
+    match x.e:
+        case IntLit(n):
+            return 64 if FOLDING.ints.fits(n) else None
+        case Leaf("bool") | Widen() | Call(CBuiltin(Builtin("len" | "ord")), _):
+            return 64
+        case ConstRef(k):
+            return int_bits(k.value)
+        case Local(v):
+            return 64 if v.raw else None
+        case Call(CBuiltin(Builtin("runtime", cpp="snakehead::Int")), [Expr(ty=TBool())]):
+            return 1
+        case Neg(y):
+            return int_bits(y)
+        case Arith("bitand", a, b) if masks(a) or masks(b):
+            return 64
+        case Arith("mod", _, b):
+            return int_bits(b)
+        case Arith("floordiv", a, _):
+            m = int_bits(a)
+            return None if m is None else m + 1
+        case Arith("add" | "sub" | "bitand" | "mult" as op, a, b):
+            left = int_bits(a)
+            right = int_bits(b)
+            if left is None or right is None:
+                return None
+            return left + right if op == "mult" else max(left, right) + 1
+        case _:
+            return None
+
+
+def masks(x: Expr) -> bool:
+    v = FOLDING.const_value(x)
+    return v is not None and v >= 0
 
 
 def iterates_dict(x: Expr) -> bool:
@@ -390,20 +348,6 @@ def may_write_dict(body: list[Stmt]) -> bool:
         if isinstance(s.s, With) or any(writes_dict(x) for x in stmt_exprs(s)) or any(may_write_dict(b) for b in sub_blocks(s)):
             return True
     return False
-
-
-def holds_any(t: Ty) -> bool:
-    match t:
-        case TAny():
-            return True
-        case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
-            return holds_any(x)
-        case TDict(k, v) | TDictView(_, k, v):
-            return holds_any(k) or holds_any(v)
-        case TTuple(xs) | TUnion(xs):
-            return any(holds_any(x) for x in xs)
-        case _:
-            return False
 
 
 def own_attribute_read(x: Expr) -> bool:
@@ -470,8 +414,8 @@ def leaf_body(body: list[Stmt]) -> bool:
 
 
 def short_range(start: Expr, stop: Expr, step: int) -> bool:
-    a = const_value(start)
-    z = const_value(stop)
+    a = FOLDING.const_value(start)
+    z = FOLDING.const_value(stop)
     if a is None or z is None:
         return False
     span = z - a if step > 0 else a - z
@@ -515,27 +459,33 @@ class Effects:
         for m in p.modules:
             self.funcs.extend(m.method_closures)
         self.meths = [me for m in p.modules for c in m.classes for me in c.methods]
+        # the C++ names of the methods that give a host container's items: an index is tested against the length
+        self.items = {m.cpp for m in p.methods if m.host and m.name == "__getitem__" and not m.cpp.endswith("::__getitem__")}
         self.inits: dict[int, bool] = {}
         self.library: dict[str, bool] = {}
         for m in p.modules:
             self.library[m.name] = "stdlib/" in m.path
             if m.init is not None:
                 self.inits[m.init.index] = True
+        # a program with threads (Syntax.Threads; not --threads=racy, which the document does not tell)
+        self.threads = "threading" in self.library
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
+        self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
-        self.unset_attributes: dict[tuple[str, str, str], bool] = {}
+        self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
+        self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
+        self.looked = ""
+        self.params: list[Param] = []
+        self.body: list[Stmt] = []
+        self.analysed: dict[str, Analysis] = {}
+        self.protocols = ProtocolReads(p)  # (Unset, a pass before this one)
         self.generator_raises: list[Cls] = []
         self.job_raises: list[Cls] = []
         self.fn_raises: list[tuple[Ty, list[Cls]]] = []
         self.sites = Sites()
-        # the __str__ and __repr__ methods of the program's exception classes, when the program
-        # makes an exception whose args may hold another (`raise B(e)`), whose text is part of
-        # the first one's
-        self.held_texts: list[Meth] = []
-        self.held: list[Cls] = []  # the classes of what the args of exceptions hold
-        self.holds_anything = False  # an Any among them
+        self.texts = Texts(p)
         self.value_types: list[Ty] = []
 
     def err(self, *names: str) -> list[Cls]:
@@ -547,38 +497,7 @@ class Effects:
     # -- what the runtime calls on objects --
 
     def classes_in(self, t: Ty) -> list[Cls]:
-        """The classes whose objects a value of type t may hold, itself or inside."""
-        out: list[Cls] = []
-        self.add_classes(t, out)
-        return out
-
-    def add_class(self, c: Cls, out: list[Cls]) -> None:
-        for a in c.targs:
-            self.add_classes(a, out)
-        g = generic_of(c)
-        if not any(g is d for d in out):
-            out.append(g)
-            if g.dataclass:
-                for f in g.dfields:
-                    self.add_classes(f.ty, out)
-
-    def add_classes(self, t: Ty, out: list[Cls]) -> None:
-        match t:
-            case TClass():
-                self.add_class(self.cls(t), out)
-            case TVar():  # any class the program gives a type parameter
-                for c in self.program.type_arguments:
-                    self.add_class(c, out)
-            case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
-                self.add_classes(x, out)
-            case TDict(k, v) | TDictView(_, k, v):
-                self.add_classes(k, out)
-                self.add_classes(v, out)
-            case TTuple(xs) | TUnion(xs):
-                for y in xs:
-                    self.add_classes(y, out)
-            case _:
-                pass
+        return self.texts.classes_in(t)
 
     def hashed_in(self, t: Ty) -> list[Cls]:
         """The classes of the keys and elements comparing a value of type t hashes."""
@@ -657,7 +576,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and f.index not in self.inits):
+        if f.host or (is_made(f.name) and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
@@ -693,12 +612,24 @@ class Effects:
             return union([c for c in r if not subclass(c, stop)], self.err("RuntimeError"))
         return r
 
+    def resumption_errors(self) -> list[Cls]:
+        """What the runtime raises for a resumption of any generator (Effects.resumption_errors)."""
+        return self.err("ValueError", "RuntimeError") if self.threads else self.err("ValueError")
+
+    def optional_global(self, x: Expr) -> bool:
+        """An optional module variable read as not None, which another thread may have changed."""
+        match x.e:
+            case Local(Var(ty=TOptional(), is_global=True)) if self.threads:
+                return not isinstance(x.ty, (TOptional, TNone))
+            case _:
+                return False
+
     def resumed_raises(self, g: Expr) -> list[Cls]:
         match g.e:
             case Call(CFunc(f) | CGeneric(f, _), _) if f.generator:
                 return f.raises
             case _:
-                return union(self.generator_raises, self.err("ValueError"))
+                return union(self.generator_raises, self.resumption_errors())
 
     def ty_match(self, a: Ty, b: Ty) -> bool:
         """Whether a value of type a may be one of type b, as a call of a function value sees it."""
@@ -739,10 +670,15 @@ class Effects:
     def runtime_raises(self, b: Builtin) -> list[Cls]:
         """The classes the runtime's own functions raise, by their C++ name."""
         name = b.cpp
+        if self.program.ffi and name in RESIZES:
+            return self.err("BufferError") + self.function_raises(b, name)
+        return self.function_raises(b, name)
+
+    def function_raises(self, b: Builtin, name: str) -> list[Cls]:
         if name in VALUE_ERROR:
             return self.err("ValueError")
         match name:
-            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float":
+            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits":
                 return self.err("ValueError", "OverflowError")
             case "ljust" | "rjust" | "center" | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::exception_code":
                 return self.err("TypeError")
@@ -770,8 +706,18 @@ class Effects:
                 return self.err("IndexError", "KeyError", "ValueError")
             case "remove":
                 return self.err("ValueError", "KeyError")
-            case "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
+            case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
+            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for":
+                return self.err("KeyboardInterrupt")
+            case "snakehead::threading::lock_release" | "snakehead::threading::thread_start":
+                return self.err("RuntimeError")
+            case "snakehead::sys::setrecursionlimit":
+                return self.err("ValueError", "OverflowError", "RecursionError")
+            case "snakehead::int_to_bytes":
+                return self.err("ValueError", "OverflowError", "MemoryError")
+            case "snakehead::int_from_bytes":
+                return self.err("ValueError")
             case "decode_named":
                 return self.err("UnicodeDecodeError", "LookupError", "ValueError")
             case "snakehead::encode_named":
@@ -786,6 +732,9 @@ class Effects:
             return self.err("ValueError")
         if name.startswith("snakehead::ffi::"):
             return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
+        if name.startswith("snakehead::array_"):
+            found = self.err("IndexError", "OverflowError", "ValueError", "TypeError", "MemoryError")
+            return found + self.err("BufferError") if self.program.ffi else found
         if name.startswith("snakehead::math::"):
             return self.err("ValueError", "OverflowError")
         if name.startswith("decode_"):
@@ -850,13 +799,36 @@ class Effects:
     def exit_raises(self, m: Meth) -> list[Cls]:
         """What a with's __exit__ raises, and the truth of what it returned (an Any's)."""
         own = self.meth_raises(m)
-        return union(own, self.dynamic_raises()) if isinstance(m.ret, TAny) else own
+        return union(own, self.dynamic_raises()) if isinstance(m.result, TAny) else own
+
+    def own_raises(self, m: Meth) -> list[Cls]:
+        """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
+        if m.host and not m.noraise:
+            return union(m.raises, self.host_raised())
+        return union(m.raises, self.err("OverflowError")) if self.claimed_overflow(m) else m.raises
+
+    def claimed_overflow(self, m: Meth) -> bool:
+        """Whether a call of m, a host's claimed @noraise, converts an int, which may be past 64 bits."""
+        if not m.host or not m.noraise or m.is_virtual or m.cpp in self.items:
+            return False
+        return any(converts_int(p.ty) for p in m.params)
+
+    def cannot_raise(self, c: Callee, xs: list[Expr]) -> bool:
+        """A call whose arguments show that what the callee may raise it does not."""
+        match c:
+            case CMethod(m) | CSuper(m) if m.host:
+                return self.claimed_overflow(m) and len(m.raises) == 0 and all(fits_host(x) for x in xs[1:])
+            case CCtor(k):
+                made = ctor_meth(k)
+                if made is None or not made.host:
+                    return False
+                return self.claimed_overflow(made) and len(made.raises) == 0 and all(fits_host(x) for x in xs)
+            case _:
+                return cannot_raise(c, xs)
 
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
-        own = m.raises
-        if m.host and not m.noraise:
-            own = union(own, self.host_raised())
+        own = self.own_raises(m)
         for o in m.overrides:
             own = union(own, self.meth_raises(o))
         for r in self.default_runs(m):
@@ -873,18 +845,18 @@ class Effects:
             case CMethod(m):
                 return self.meth_raises(m)
             case CGenericMethod(m) | CSuper(m):
-                return m.raises
+                return self.own_raises(m)
             case CCtor(k):
                 made = ctor_meth(k)
-                return [] if made is None else made.raises
+                return [] if made is None else self.own_raises(made)
             case CBuiltin(Builtin("generator_op", "send")):
-                return union(self.generator_raises, self.err("StopIteration", "TypeError", "ValueError"))
+                return union(self.generator_raises, union(self.err("StopIteration", "TypeError"), self.resumption_errors()))
             case CBuiltin(Builtin("generator_op", "next" | "throw")):
-                return union(self.generator_raises, self.err("StopIteration", "ValueError"))
+                return union(self.generator_raises, union(self.err("StopIteration"), self.resumption_errors()))
             case CBuiltin(Builtin("generator_op", "close")):
                 return union(self.generator_raises, self.err("RuntimeError", "ValueError"))
             case CBuiltin(Builtin("generator_op")):
-                return union(self.generator_raises, self.err("ValueError"))
+                return union(self.generator_raises, self.resumption_errors())
             case CBuiltin(Builtin("job_op", "result")):
                 return union(self.job_raises, self.err("RuntimeError"))
             case CBuiltin(b):
@@ -904,85 +876,18 @@ class Effects:
                 made = ctor_meth(k)
                 return made is not None and made.fails
 
-    # -- fields that may not be set --
-
-    def protocol_of(self, t: Ty) -> Cls | None:
-        """The Protocol a value of type t is read through."""
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return c if c.kind == "protocol" else None
-            case TVar(n):
-                return self.program.protocols.get(n)
-            case _:
-                return None
-
-    def reads_unset(self, t: Ty, name: str) -> bool:
-        """Whether a read of the field of a value of type t is checked."""
-        p = self.protocol_of(t)
-        if p is not None:
-            return (p.module, p.name, name) in self.unset_attributes
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return not c.value and field_may_be_unset(c, name)
-            case _:
-                return False
-
-    def bind(self, x: Expr, out: list[tuple[Cls, Ty]]) -> None:
-        """The Protocols a value is bound to in an expression, each with the value's type."""
-        match x.e:
-            case Call(CCtor(c), _):
-                proto = generic_of(c).erased
-                if proto is not None and len(c.targs) == 1:
-                    out.append((generic_of(proto), c.targs[0]))
-            case Call(CGeneric(f, ts), _):
-                for name, t in zip(f.tparams, ts):
-                    param = self.program.protocols.get(name)
-                    if param is not None:
-                        out.append((generic_of(param), t))
-            case _:
-                pass
-        for y in children(x):
-            self.bind(y, out)
-
-    def bind_block(self, body: list[Stmt], out: list[tuple[Cls, Ty]]) -> None:
-        for s in body:
-            for x in stmt_exprs(s):
-                self.bind(x, out)
-            for b in sub_blocks(s):
-                self.bind_block(b, out)
-
-    def protocol_bindings(self) -> None:
-        """The attributes of Protocols that a class bound to one may leave unset (Unset, a pass before
-        this one whose result the document does not have)."""
-        bindings: list[tuple[Cls, Ty]] = []
-        for f in self.funcs:
-            self.bind_block(f.body, bindings)
-        for m in self.meths:
-            self.bind_block(m.body, bindings)
-        changed = True
-        while changed:
-            changed = False
-            for proto, t in bindings:
-                for a in proto.fields:
-                    key = (proto.module, proto.name, a.name)
-                    if key not in self.unset_attributes and self.reads_unset(t, a.name):
-                        self.unset_attributes[key] = True
-                        changed = True
-
     # -- expressions --
 
     def checked(self, x: Expr) -> str:
         """The name of the field x reads through a check (it may not be set yet), or ""."""
         match x.e:
             case Field(o, f):
-                return f.name if self.reads_unset(o.ty, f.name) else ""
+                return f.name if self.protocols.reads_unset(o.ty, f.name) else ""
             case _:
                 return ""
 
     def checked_field(self, o: Expr, f: FieldRec) -> bool:
-        return self.checked(Expr(Field(o, f), f.ty)) != ""
+        return self.protocols.reads_unset(o.ty, f.name)
 
     def arith_raises(self, op: str, t: Ty, b: Expr | None, overflows: bool = True) -> list[Cls]:
         """What the arithmetic op on operands of type t raises of itself; b: the right operand;
@@ -990,7 +895,13 @@ class Effects:
         match op, t:
             case "mult", (TStr() | TBytes()):
                 return self.err("MemoryError", "OverflowError")
-            case "mult", (TByteArray() | TList()):
+            case "mult", (TByteArray() | TArray()) if self.program.ffi:
+                return self.err("MemoryError", "BufferError")
+            case "add", TArray():
+                return self.err("TypeError", "BufferError") if self.program.ffi else self.err("TypeError")
+            case "add", TByteArray() if self.program.ffi:
+                return self.err("BufferError")
+            case "mult", (TByteArray() | TArray() | TList()):
                 return self.err("MemoryError")
             case ("add" | "sub" | "mult"), (TInt() | TVar()):
                 return []
@@ -1009,34 +920,68 @@ class Effects:
             case _:
                 return []
 
+    def look(self, id: str, params: list[Param], body: list[Stmt]) -> None:
+        """The function whose raise set is looked at."""
+        self.looked = id
+        self.params = params
+        self.body = body
+
+    def ranges(self) -> Analysis:
+        """The ranges of its ints, found once."""
+        known = self.analysed.get(self.looked)
+        if known is not None:
+            return known
+        made = Analysis(Ranges(FOLDING.ints), self.program.enums, lambda line, col: "", [q.var for q in self.params], self.body)
+        self.analysed[self.looked] = made
+        return made
+
+    def float_overflows(self, x: Expr) -> bool:
+        """float(n) and n / m of an int that may be past a float's range. The raise sets are found with the ranges of the
+        function's ints; what is asked later, by the int's form alone."""
+        n = int_bits(x)
+        if not isinstance(x.ty, (TInt, TVar)) or (n is not None and n <= 1000):
+            return False
+        if self.by_form or x.ty != TInt():
+            return True
+        found = self.ranges().walk.exprs.get(id(x))
+        return found is None or not found.info.range.full()
+
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
-            case Arith(op, a, b, over):
-                if int_folded(x):
+            case Arith(op, a, b):
+                if FOLDING.folds(x):
                     return []
-                shift = masked_shift(x, op, a, b)
+                shift = masked_shift(FOLDING, x, op, a, b)
                 if shift is not None:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
                     return [] if small_repeat(a, b) else self.arith_raises(op, x.ty, b)
-                return self.arith_raises(op, a.ty, b, over)
-            case ToFloat(_, True):
-                return self.err("OverflowError")
+                return self.arith_raises(op, a.ty, b, op == "div" and self.float_overflows(a))
+            case ToFloat(y):
+                return self.err("OverflowError") if self.float_overflows(y) else []
             case Index(a, _):
                 match a.ty:
                     case TDict(k, _):
                         return self.err("KeyError", "ValueError") if hashes_float(k) else self.err("KeyError")
-                    case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray():
+                    case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray() | TArray():
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
+            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
+                return self.err("TypeError")
             case NotNone(_, use):
-                return self.err("TypeError") if use == "passed" else self.err("AttributeError")
+                match use:
+                    case "passed" | "raises":
+                        return self.err("TypeError")
+                    case "key":
+                        return self.err("KeyError")
+                    case _:
+                        return self.err("AttributeError")
             case Field():
                 return self.err("AttributeError") if self.checked(x) != "" else []
             case NarrowedAs():
@@ -1045,6 +990,58 @@ class Effects:
                 return self.err("ValueError")
             case Call(CBuiltin(), [_, *_]) if keyed_by_float(x.ty):
                 return self.err("ValueError")
+            case _:
+                return []
+
+    def arith_tested(self, x: Expr) -> bool:
+        """An arithmetic operation that may raise, whose own result says whether it did: tested where it is."""
+        match x.e:
+            case Arith(op, a, b):
+                if FOLDING.folds(x):
+                    return False
+                shift = masked_shift(FOLDING, x, op, a, b)
+                if shift is not None:
+                    return not not_negative(shift.right)
+                tested = op in ("div", "floordiv", "mod", "pow", "lshift", "rshift")
+                return tested and len(self.op_raises(x)) > 0
+            case _:
+                return False
+
+    def op_tested(self, x: Expr) -> bool:
+        """An operation whose failure the lowering tests before its value is read."""
+        match x.e:
+            case Arith():
+                return self.arith_tested(x)
+            case UnionCast(Expr(e=Call(CFunc(), _))) | NotNone() | NarrowedAs():
+                return True
+            case UnionGet(y) | UnionCast(y):
+                return may_change(y)
+            case Field(o, f):
+                return self.checked_field(o, f)
+            case _:
+                return False
+
+    def has_checked_read(self, x: Expr) -> bool:
+        if id(x) not in self.checked_reads:
+            match x.e:
+                case Field(o, f) if self.checked_field(o, f):
+                    found = True
+                case Comp(b):
+                    found = any(self.has_checked_read(y) for y in own_exprs(b))
+                case _:
+                    found = any(self.has_checked_read(y) for y in children(x))
+            self.checked_reads[id(x)] = found
+        return self.checked_reads[id(x)]
+
+    def compare_raises(self, op: str, a: Expr) -> list[Cls]:
+        """What a == b or a != b of objects that calls their methods raises of them."""
+        match a.ty:
+            case TClass() as t:
+                g = self.cls(t)
+                own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None
+                if own or (op == "ne" and find_method(g, "__ne__") is not None):
+                    return self.dunders_raise(cmp_dunders(op), a)
+                return []
             case _:
                 return []
 
@@ -1060,61 +1057,10 @@ class Effects:
                     out = union(out, self.meth_raises(m))
         return out
 
-    def exception_texts(self, x: Expr) -> list[Meth]:
-        """str(e) or repr(e) of an exception by its args, where a class of the program below the
-        static one has its own __str__ or __repr__: the methods the runtime finds by the object's
-        class; and those of the exceptions its args may hold."""
-        match x.e:
-            case Call(CBuiltin(Builtin(cpp="snakehead::exception_str" | "snakehead::exception_str_or_none")), [y]):
-                name = "__str__"
-            case Call(CBuiltin(Builtin(cpp="snakehead::exception_repr" | "snakehead::exception_repr_or_none")), [y]):
-                name = "__repr__"
-            case _:
-                return []
-        t = y.ty
-        if isinstance(t, TOptional):
-            t = t.item
-        if not isinstance(t, TClass):
-            return []
-        c = self.cls(t)
-        below = [
-            m
-            for k in reversed(self.program.declared)
-            if not k.builtin and k is not c and subclass(k, c)
-            for m in k.methods
-            if m.name == name
-        ]
-        return below + [m for m in self.held_texts if not any(m is o for o in below)]
-
-    def is_exception(self, c: Cls) -> bool:
-        return subclass(c, self.builtin["BaseException"])
-
-    def hold(self, xs: list[Expr]) -> None:
-        """xs are kept in an exception's args."""
-        for x in xs:
-            match x.e:
-                case Call(CBuiltin(Builtin("any_box")), [y]):
-                    t = y.ty
-                case _:
-                    t = x.ty
-            if holds_any(t):
-                self.holds_anything = True
-            else:
-                self.add_classes(t, self.held)
-
-    def note_held_texts(self) -> None:
-        self.held_texts = [
-            m
-            for k in reversed(self.program.declared)
-            if not k.builtin and (self.holds_anything or any(subclass(k, c) for c in self.held))
-            for m in k.methods
-            if m.name == "__str__" or m.name == "__repr__"
-        ]
-
     def runtime_calls_raise(self, x: Expr) -> list[Cls]:
         """What the runtime runs of the program's code inside the operation x itself raises."""
         out: list[Cls] = []
-        texts = self.exception_texts(x)
+        texts = self.texts.of(x)
         if len(texts) > 0:
             for m in texts:
                 out = union(out, self.meth_raises(m))
@@ -1154,7 +1100,7 @@ class Effects:
                 # (the exception thrown may come back)
                 rest = union(self.exprs_raise(xs), union(self.callee_raises(throw), [self.cls(t)]))
             case Call(c, xs):
-                rest = union(self.exprs_raise(xs), [] if cannot_raise(c, xs) else self.callee_raises(c))
+                rest = union(self.exprs_raise(xs), [] if self.cannot_raise(c, xs) else self.callee_raises(c))
             case Operator(m, a, b):
                 rest = union(self.exprs_raise([a, b]), self.meth_raises(m))
             case CallValue(value, xs):
@@ -1167,16 +1113,16 @@ class Effects:
 
     def expr_fails(self, x: Expr) -> bool:
         match x.e:
-            case Neg() | Arith() if int_folded(x):
+            case Neg() | Arith() if FOLDING.folds(x):
                 return False
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
-            case Arith(op, a, b, over):
-                return over or self.arith_fails(x, op, a, b)
-            case ToFloat(_, True):
-                return True
+            case Arith(op, a, b):
+                return (op == "div" and self.float_overflows(a)) or self.arith_fails(x, op, a, b)
+            case ToFloat(y):
+                return self.float_overflows(y) or self.expr_fails(y)
             case Call(c, xs):
-                return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
+                return (self.callee_fails(c) and not self.cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
                 g = self.program.classes[k]
                 own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
@@ -1185,9 +1131,11 @@ class Effects:
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
                 return True
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
+                return True
+            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
                 return True
             case Operator(m, a, b):
                 return m.fails or self.any_fails([a, b])
@@ -1199,7 +1147,7 @@ class Effects:
                 return self.any_fails(children(x))
 
     def arith_fails(self, x: Expr, op: str, a: Expr, b: Expr) -> bool:
-        shift = masked_shift(x, op, a, b)
+        shift = masked_shift(FOLDING, x, op, a, b)
         if shift is not None:
             return self.any_fails([shift.left, shift.right]) or not not_negative(shift.right)
         both = self.expr_fails(a) or self.expr_fails(b)
@@ -1237,6 +1185,8 @@ class Effects:
                 return union(self.err("IndexError"), self.arith_raises(op, t, x))
             case AugIndex(Expr(ty=TByteArray()), _, op, x):
                 return union(self.err("IndexError", "ValueError"), self.arith_raises(op, TInt(), x))
+            case AugIndex(Expr(ty=TArray(t)), _, op, x):
+                return union(self.err("IndexError", "OverflowError"), self.arith_raises(op, t, x))
             case AugIndex(_, _, op, x):
                 return union(self.err("IndexError", "KeyError"), self.arith_raises(op, TAny(), x))
             case SetIndex(Expr(ty=TDict(kt, _)), k, _):
@@ -1245,6 +1195,8 @@ class Effects:
                 return self.err("IndexError")
             case SetIndex(Expr(ty=TByteArray()), _, _):
                 return self.err("IndexError", "ValueError")
+            case SetIndex(Expr(ty=TArray()), _, _):
+                return self.err("IndexError", "OverflowError")
             case SetIndex():
                 return self.err("IndexError", "KeyError")
             case Unpack(_, Expr(ty=TList())):
@@ -1253,6 +1205,14 @@ class Effects:
                 return self.err("RuntimeError")
             case _:
                 return []
+
+    def idle_handler(self, raised: list[Cls], h: Handler) -> bool:
+        """Whether it never runs: the compiler's own around a generator expression, over a body that
+        raises no StopIteration."""
+        if h.var is None or not h.var.name.startswith("$part_stop_"):
+            return False
+        stop = self.err("StopIteration")[0]
+        return not any(subclass(c, stop) or subclass(stop, c) for c in raised)
 
     def block_raises(self, body: list[Stmt]) -> list[Cls]:
         out: list[Cls] = []
@@ -1286,9 +1246,11 @@ class Effects:
                     return union(own, self.resumed_raises(w))
                 return union(own, union(self.generator_raises, self.host_exceptions()))
             case Try(b, hs, o, f):
-                out = [c for c in self.block_raises(b) if not any(subclass(c, d) for h in hs for d in h.classes)]
+                raised = self.block_raises(b)
+                out = [c for c in raised if not any(subclass(c, d) for h in hs for d in h.classes)]
                 for h in hs:
-                    out = union(out, self.block_raises(h.body))
+                    if not self.idle_handler(raised, h):
+                        out = union(out, self.block_raises(h.body))
                 return union(union(out, self.block_raises(o)), self.block_raises(f))
             case With(_, _, enter, leave, b):
                 return union(own, union(self.meth_raises(enter), union(self.exit_raises(leave), self.block_raises(b))))
@@ -1324,7 +1286,7 @@ class Effects:
             case Yield(_, Var(ty=t)):
                 return not holds_none(t)
             case With(_, _, enter, leave, b):
-                return enter.fails or leave.fails or isinstance(leave.ret, TAny) or self.block_fails(b)
+                return enter.fails or leave.fails or isinstance(leave.result, TAny) or self.block_fails(b)
             case BaseInit(m, _):
                 run = self.base_init_runs(m)
                 return run is not None and run.fails
@@ -1396,18 +1358,23 @@ class Effects:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
                 out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
+                # ffi.release: a destructor, which may call the program as any C function
+                if len(self.program.called_by_c) > 0:
+                    out.append(NSet(HOST_REENTRY))
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(Builtin(cpp="snakehead::free_var")), _):
                 pass
-            case Call(CBuiltin(), _) if len(self.exception_texts(x)) > 0:
-                for m in self.exception_texts(x):
+            case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:
+                for m in self.texts.of(x):
                     out.append(NVirtual(m))
             case Call(CBuiltin(), xs):
                 for y in xs:
                     if isinstance(y.ty, TFunc):
                         out.append(self.value(y.ty))
+                for y in xs:
                     self.runs_on(KEY_DUNDERS, y, out)
             case Compare(op, a, _):
                 self.runs_on(cmp_dunders(op), a, out)
@@ -1527,8 +1494,8 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.dunder_reads(TEXT_DUNDERS, y, out)
-            case Call(CBuiltin(), _) if len(self.exception_texts(x)) > 0:
-                for m in self.exception_texts(x):
+            case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:
+                for m in self.texts.of(x):
                     self.meth_reads(m, out)
             case Call(CBuiltin(), xs):
                 for y in xs:
@@ -1572,13 +1539,12 @@ class Effects:
                         if h.var is not None:
                             self.assign(h.var)
                 case BaseInit(m, xs):
-                    if self.is_exception(m.cls):
-                        self.hold(xs)
+                    self.texts.note_args(m.cls, xs)
                 case _:
                     pass
             for x in stmt_exprs(s):
                 self.collect_expr(x)
-            for b in sub_blocks(s):
+            for b in stmt_blocks(s):
                 self.collect(b)
 
     def collect_expr(self, x: Expr) -> None:
@@ -1596,13 +1562,10 @@ class Effects:
                 self.sites.values.append((x.ty, NFunc(made)))
             case BoundMethod(_, m):
                 self.sites.values.append((x.ty, NVirtual(m)))
-            case Call(CCtor(c), xs):
-                if self.is_exception(generic_of(c)):
-                    self.hold(xs)
-            case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args")), [_, *xs]):
-                self.hold(xs)
-            case Call(CBuiltin(Builtin(cpp=cpp)), xs) if cpp.startswith("snakehead::exception_with<") or cpp == "snakehead::system_exit":
-                self.hold(xs)
+            case Call(CCtor() | CBuiltin()):
+                self.texts.note_call(x)
+            case Comp(b):  # (where it is: the order of the values is the raise sets')
+                self.collect(b)
             case _:
                 pass
         for y in children(x):
@@ -1613,13 +1576,20 @@ class Effects:
     def find_recursive(self, roots: list[Node]) -> None:
         calls = Graph(roots, lambda i, n: self.callees(n))
         inits = [isinstance(n, NFunc) and n.func.index in self.inits for n in calls.nodes]
-        cycle = on_cycle([[j for j in targets if not inits[j]] for targets in calls.succ])
+        succ = [[j for j in targets if not inits[j]] for targets in calls.succ]
+        cycle = on_cycle(succ)
         for i in range(calls.roots):
             if cycle[i]:
                 self.recursive[key_text(calls.nodes[i])] = True
         for key, n in self.generated_nodes.items():
             if any(cycle[i] for i in calls.find(NSet(n))):
                 self.recursive[key] = True
+        reentry = calls.find(NSet(HOST_REENTRY))
+        if len(reentry) > 0:
+            for i in reentry:
+                succ[i] = []
+            cycle = on_cycle(succ)
+        self.script_recursive = {key_text(calls.nodes[i]): True for i in range(calls.roots) if cycle[i]}
 
     def value_sets(self) -> list[tuple[Ty, list[Cls]]]:
         """What the function values of each type raise, the latest type first."""
@@ -1651,8 +1621,7 @@ class Effects:
         bodies = [f.body for f in self.funcs] + [m.body for m in self.meths]
         for b in bodies:
             self.collect(b)
-        self.note_held_texts()
-        self.protocol_bindings()
+        self.texts.note_held()
         self.find_recursive(roots)
         counted = [self.counts_func(f) for f in self.funcs] + [self.counts_meth(m) for m in self.meths]
         reads: list[list[Node]] = []
@@ -1665,6 +1634,7 @@ class Effects:
                 shared.append(i)
             reads.append(out)
         FixedPoint(self, dispatch(roots, reads), shared, counted).run()
+        self.by_form = True
 
 
 class FixedPoint:
@@ -1732,7 +1702,8 @@ class FixedPoint:
         if not same_sets(before, e.fn_raises):
             # (the next round's generators' set reads the function values')
             self.stale = True
-            self.work.again()
+            if [len(rs) for _, rs in before] != [len(rs) for _, rs in e.fn_raises]:
+                self.work.again()
             changed = True
         if changed:
             for i in self.shared:
@@ -1743,6 +1714,7 @@ class FixedPoint:
         counts = self.counted[i]
         match self.graph.nodes[i]:
             case NFunc(f):
+                e.look(func_id(f), f.params, f.body)
                 r = self.counted_raises(e.block_raises(f.body), counts, func_key(f))
                 fails = e.block_fails(f.body) or counts
                 if f.generator:
@@ -1752,6 +1724,7 @@ class FixedPoint:
                     f.fails = fails
                     self.changed(i)
             case NMeth(m):
+                e.look(meth_id(m), m.params, m.body)
                 r = self.counted_raises(e.block_raises(m.body), counts, meth_key(m))
                 fails = e.block_fails(m.body) or counts
                 if len(r) != len(m.raises) or fails != m.fails:
@@ -1819,11 +1792,51 @@ def generated_key(c: Cls, name: str) -> str:
     return f"g:{g.module}:{g.name}.{name}"
 
 
+def converts_int(t: Ty) -> bool:
+    """Whether a host's parameter of type t takes an int as a std::int64_t."""
+    match t:
+        case TInt():
+            return True
+        case TOptional(x) | TList(x) | TTupleOf(x):
+            return converts_int(x)
+        case TUnion(ts):
+            return any(converts_int(x) for x in ts)
+        case _:
+            return False
+
+
+def fits_host(x: Expr) -> bool:
+    """Whether the form alone of a host call's argument shows that its ints fit 64 bits."""
+    if not converts_int(x.ty):
+        return True
+    match x.e:
+        case IntLit(n):
+            return FOLDING.ints.fits(n)
+        case Call(CBuiltin(Builtin("len" | "ord")), _):
+            return True
+        case Local(v):
+            return v.raw
+        case ConstRef(k):
+            return fits_host(k.value)
+        case Neg(Expr(e=IntLit(n))):
+            return FOLDING.ints.fits(n) and n != -(2**63)
+        case Widen(Expr(ty=TFixed(name))):
+            return name != "u64"
+        case Test("to_union", y):
+            return fits_host(y)
+        case Items(xs, True, spread):
+            return not any(spread) and all(fits_host(y) for y in xs)
+        case ListLit(xs):
+            return all(fits_host(y) for y in xs)
+        case _:
+            return False
+
+
 def cannot_raise(c: Callee, xs: list[Expr]) -> bool:
     """str.expandtabs(n) of a constant n within a C int."""
     match c:
         case CBuiltin(Builtin(form="method", cpp="expandtabs")) if len(xs) == 2:
-            v = const_value(xs[1])
+            v = FOLDING.const_value(xs[1])
             return v is not None and -(2**31) <= v < 2**31
         case _:
             return False

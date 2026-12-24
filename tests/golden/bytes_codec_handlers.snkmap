@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file bytes_codec_handlers.cppm bytes_codec_handlers.py
-0 51 main()
+0 52 main()
 file bytes_codec_handlers.impl.cpp bytes_codec_handlers.py
-0 51 main()
-22 6 def decoded(b: bytes, enc: str, errors: str) -> None:
-31 7 try:
-35 8 print("decode", enc, errors, repr(b.decode(enc, errors)))
-l 32 47
-49 10 print("decode", enc, errors, "UnicodeDecodeError")
-l 48 53
-54 7 try:
-f 23 55 6 decoded
-58 13 def encoded(s: str, enc: str, errors: str) -> None:
-67 14 try:
-71 15 print("encode", enc, errors, repr(s.encode(enc, errors)))
-l 68 84
-86 17 print("encode", enc, errors, "UnicodeEncodeError")
-l 85 90
-91 14 try:
-f 59 92 13 encoded
-95 20 def main() -> None:
-108 21 broken = [b"a\xffb", b"\xe2\x82", b"\xe2(\xa1", b"\xed\xa0\x80", b"\xff\xff"]
-119 22 for b in broken:
-123 23 for enc in ["utf-8", "ascii"]:
-131 24 for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
-141 25 decoded(b, enc, errors)
-153 26 for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€"]:
-165 27 for enc in ["utf-8", "ascii", "latin-1"]:
-173 28 for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
-184 29 encoded(s, enc, errors)
-193 31 bogus = "bog" + "us"
-197 32 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
-209 34 print(repr("caf\xe9".encode("ascii", "ignore")))
-218 35 print(repr("caf\xe9".encode("ascii", "replace")))
-227 36 print(repr("caf€".encode("latin-1", "backslashreplace")))
-236 37 print(repr(b"a\xffb".decode("utf-8", "ignore")))
-246 38 print(repr(b"a\xffb".decode("utf-8", "replace")))
-256 39 print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
-266 40 print(repr(b"a\xffb".decode("ascii", "replace")))
-276 41 print(repr(b"abc".decode("ascii", "strict")))
-284 43 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
-295 44 decoded(b"a\xffb", "utf-8", errors)
-298 45 decoded(b"a\xffb", "ascii", errors)
-301 46 encoded("caf\xe9", "ascii", errors)
-303 47 encoded("caf€", "latin-1", errors)
-f 96 307 20 main
+0 52 main()
+23 7 def decoded(b: bytes, enc: str, errors: str) -> None:
+33 8 try:
+37 9 print("decode", enc, errors, repr(b.decode(enc, errors)))
+l 34 49
+53 11 print("decode", enc, errors, e.start, e.end)
+l 50 67
+68 8 try:
+f 24 69 7 decoded
+72 14 def encoded(s: str, enc: str, errors: str) -> None:
+82 15 try:
+86 16 print("encode", enc, errors, repr(s.encode(enc, errors)))
+l 83 99
+103 18 print("encode", enc, errors, e.start, e.end)
+l 100 117
+118 15 try:
+f 73 119 14 encoded
+122 21 def main() -> None:
+136 22 broken = [b"a\xffb", b"\xe2\x82", b"\xe2(\xa1", b"\xed\xa0\x80", b"\xff\xff", b"a\xed\xb2\x80b\xed\xb0"]
+148 23 for b in broken:
+152 24 for enc in ["utf-8", "ascii"]:
+160 25 for errors in ["ignore", "replace", "backslashreplace", "surrogateescape", "surrogatepass", "strict"]:
+171 26 decoded(b, enc, errors)
+183 27 for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€", chr(0xDC80) + "x" + chr(0xDCFF) + chr(0xDC41), "long enough to be ascii " + chr(0xDCE9)]:
+226 28 for enc in ["utf-8", "ascii", "latin-1"]:
+234 29 for errors in ["ignore", "replace", "backslashreplace", "surrogateescape", "surrogatepass", "strict"]:
+246 30 encoded(s, enc, errors)
+255 32 bogus = "bog" + "us"
+259 33 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
+270 35 print(repr("caf\xe9".encode("ascii", "ignore")))
+279 36 print(repr("caf\xe9".encode("ascii", "replace")))
+288 37 print(repr("caf€".encode("latin-1", "backslashreplace")))
+297 38 print(repr(b"a\xffb".decode("utf-8", "ignore")))
+306 39 print(repr(b"a\xffb".decode("utf-8", "replace")))
+315 40 print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
+325 41 print(repr(b"a\xffb".decode("ascii", "replace")))
+334 42 print(repr(b"abc".decode("ascii", "strict")))
+342 44 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
+353 45 decoded(b"a\xffb", "utf-8", errors)
+356 46 decoded(b"a\xffb", "ascii", errors)
+359 47 encoded("caf\xe9", "ascii", errors)
+361 48 encoded("caf€", "latin-1", errors)
+f 123 365 21 main

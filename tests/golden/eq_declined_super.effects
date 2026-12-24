@@ -1,0 +1,6 @@
+Draft.__init__: noraise; noalloc
+Draft.__eq__: may raise TypeError; noalloc
+Named.__eq__: may raise TypeError; noalloc
+main: may raise TypeError, ValueError; may allocate: line 19 allocates a Named object (its field n is a int | None)
+$init: may raise TypeError, ValueError; may allocate: line 23 calls main, which allocates a Named object (its field n is a int | None) (line 19)
+$start: may raise TypeError, ValueError; may allocate: line 23 calls $init, which calls main, which allocates a Named object (its field n is a int | None) (line 19)

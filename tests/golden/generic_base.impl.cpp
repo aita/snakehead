@@ -62,7 +62,7 @@ SNK_SMALL snakehead::str Named::get()
     snakehead::shadow::root<0>(snk_roots_, get_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    return "<" + get_1 + ">";
+    return snakehead::format("<", get_1, ">");
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int Deep::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 79};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -item;
 }
 
@@ -134,7 +134,7 @@ SNK_SMALL void Item::init_(snakehead::Int w)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 119};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->w = snakehead::stored<snakehead::Int>(this, w);
 }
 
@@ -158,23 +158,18 @@ snakehead::Int ItemBox::weight()
     SNK_ENTER();
     // L125: return self.item.w + sum([i.w for i in self.log])
     snakehead::Int tmp_1 = item->w;
-    snakehead::list<snakehead::Int> snk_h_comp_125_33;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>, Item*,
-              snakehead::Int);
+    snakehead::Int snk_h_sum_of_comp_125_33 = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, Item*);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_125_33);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_125_33);
     for (Item* snk_h_v_i_125_33 : log) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_125_33);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(125);
-        snk_h_comp_125_33.append(snk_h_v_i_125_33->w);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   snk_h_sum_of_comp_125_33 = snakehead::own::add<1>(snk_h_sum_of_comp_125_33, snk_h_v_i_125_33->w));
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(snk_h_comp_125_33);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_125_33);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return tmp_1 + snk_h_sum_of_comp_125_33;
 }
 
 void ItemBox::trace_fields(snakehead::Tracer& t) const
@@ -246,7 +241,7 @@ snakehead::str IntBox::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "generic_base.py", 65};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "int box";
 }
 
@@ -255,7 +250,7 @@ snakehead::Int IntBox::snk_h_get0_cap()
 {
     static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return IntBox::cap;
 }
 
@@ -264,8 +259,8 @@ snakehead::list<snakehead::str> IntBox::snk_h_get0_tags()
 {
     static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 52};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
-    return ::snk::generic_base::snk_h_class_IntBox_tags;
+    SNK_ENTER_LEAF();
+    return ::snk::generic_base::snk_h_class_IntBoxZd_tags;
 }
 
 // L138: def total(boxes: list[Box[int]]) -> int:
@@ -311,7 +306,8 @@ void main()
               Words*, snakehead::str, Item*, ItemBox*, snakehead::str, IntBox*, snakehead::str,
               Box<snakehead::str>*, snakehead::str, Deep*, snakehead::Int, Named*,
               snakehead::list<bool>, Box<snakehead::Int>*, IntBox*, Box<snakehead::Int>*,
-              snakehead::Int, Deep*, Box<snakehead::Int>*, snakehead::Int, snakehead::str);
+              snakehead::Int, Deep*, Box<snakehead::Int>*, IntFault*, snakehead::Int,
+              snakehead::str);
     snakehead::stack<Named> named_obj;
     snakehead::shadow::root<0>(snk_roots_, named_obj);
     snakehead::stack<Stack<snakehead::str>> stack_obj;
@@ -417,7 +413,7 @@ void main()
     snakehead::print(total_1, first_1);
     snakehead::shadow::root<23>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
-    boxes[0]->swap(b);
+    boxes.unchecked(0)->swap(b);
     SNK_CHECK(159);
     // L160: print(boxes[0].get(), b.get())
     snakehead::Int get_3 = boxes[0]->get();
@@ -647,21 +643,23 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L176: raise IntFault(41)
-            IntFault* intfault_1 = snakehead::init(snakehead::make<IntFault>(), 41);
+            IntFault* intfault_1 = snakehead::init_rooted(snakehead::make<IntFault>(), 41);
+            snakehead::shadow::root<58>(snk_roots_, intfault_1);
             SNK_CHECK(176);
+            snakehead::shadow::safe_point();
             SNK_RAISE(intfault_1, 176);
         },
         snakehead::except<IntFault>([&](IntFault* e) {
             // L178: print(e, e.value + 1)
             snakehead::Int snk_h_print_arg1_178_8 = e->value + 1;
-            snakehead::shadow::root<58>(snk_roots_, snk_h_print_arg1_178_8);
+            snakehead::shadow::root<59>(snk_roots_, snk_h_print_arg1_178_8);
             snakehead::str snk_h_print_text0_178_8 = snakehead::exception_str(e);
-            snakehead::shadow::root<59>(snk_roots_, snk_h_print_text0_178_8);
+            snakehead::shadow::root<60>(snk_roots_, snk_h_print_text0_178_8);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_178_8, snk_h_print_arg1_178_8);
-            snakehead::shadow::root<58>(snk_roots_, snk_h_print_arg1_178_8);
-            snakehead::shadow::root<59>(snk_roots_, snk_h_print_text0_178_8);
-            snakehead::shadow::unroot<59>(snk_roots_);
+            snakehead::shadow::root<59>(snk_roots_, snk_h_print_arg1_178_8);
+            snakehead::shadow::root<60>(snk_roots_, snk_h_print_text0_178_8);
+            snakehead::shadow::unroot<60>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -673,9 +671,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "generic_base.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::generic_base::snk_h_class_Box_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"box"});
-    ::snk::generic_base::snk_h_class_IntBox_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"int",
-                                                                                                                                             "box"});
+    ::snk::generic_base::snk_h_class_BoxZd_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"box"});
+    ::snk::generic_base::snk_h_class_IntBoxZd_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"int",
+                                                                                                                                               "box"});
 }
 
 // The module's initialisation (generic_base.py's top): it runs once, at the first import of the module (again after one that raised).

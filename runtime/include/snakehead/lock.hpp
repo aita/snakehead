@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: MIT
+// Snakehead runtime: the lock of one operation on a shared object (SPEC.md 5.3 T7), and the reads
+// and writes of a shared object's fields. Included by core.hpp, before the containers, not on its
+// own.
+//
+// In a program that imports threading (built with SNAKEHEAD_THREADS), each operation of a
+// container, and each read and store of a field, is atomic, as in CPython. An object that is not
+// promoted is reached by one thread and takes no lock: Locked asks the collector for the
+// object's lock byte (snakehead::gc::lock_byte), which only a promoted one has. In any other
+// program, and under --threads=racy (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
+// read as it is.
+//
+// The rule of a lock: while a Locked lives, no user code runs, nothing is raised and nothing
+// faults (a jump would leave the lock taken), no safe point is passed, and no other lock is
+// taken but the second of a LockedPair. A fault all the same (no memory for a list that grows) lets
+// go of what its thread holds (held_locks), so that the object stays usable by the others.
+#pragma once
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// Whether no other thread reaches a container, where a loop that shares nothing asked before it
+// (unshared(); Analysis.find_asks): the last argument of an operation in it, which then asks no more.
+struct Asked {
+    bool unshared = false;
+};
+
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+inline constexpr bool atomic_operations = true;
+
+namespace detail {
+// (the values of snakehead/gc/shared.hpp, whose collector takes the byte too: threads.cpp checks it)
+using LockWord = std::uint32_t;
+inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2, lock_state = 3, lock_count = 4;
+SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.cpp
+// (a read without the lock that met a change: a pause that grows with the tries)
+SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
+SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
+// A lock this thread holds, in the frame of the operation that took it, and the one it took before:
+// what a fault that jumps out of the operation lets go (drop_held_locks).
+struct HeldLock {
+    std::atomic<LockWord>* b;
+    HeldLock* before;
+};
+inline constinit thread_local HeldLock* held_locks = nullptr;
+SNAKEHEAD_INLINE void lock_acquire(std::atomic<LockWord>& b) noexcept
+{
+    LockWord was = b.load(std::memory_order_relaxed);
+    if ((was & lock_state) != lock_free || !b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
+        lock_wait(b);
+}
+SNAKEHEAD_INLINE void lock_release(std::atomic<LockWord>& b, LockWord counted) noexcept
+{
+    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + counted;
+    if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
+        lock_wake(b);
+}
+SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
+{
+    lock_acquire(*h.b);
+    h.before = held_locks;
+    held_locks = &h;
+}
+// (the last one taken)
+SNAKEHEAD_INLINE void lock_drop(HeldLock& h) noexcept
+{
+    held_locks = h.before;
+    lock_release(*h.b, lock_count);
+}
+// The same after an operation that changed nothing: the count stays, and a read without the lock that
+// was under way holds.
+SNAKEHEAD_INLINE void lock_drop_unchanged(HeldLock& h) noexcept
+{
+    held_locks = h.before;
+    lock_release(*h.b, 0);
+}
+
+// A read without the lock (docs/design/threads-gc.md section 10) looks at the count before and after, and
+// has to do it again when a change came between. Of an object that is written all the time most
+// reads fail, and the lock is the shorter way: each thread notes of the last object it failed on how
+// that goes, and takes its lock for a while when too many did. (The thread's own, not a note beside the
+// lock: that would be one more write to the line they all ask for.)
+struct FailedReads {
+    const std::atomic<LockWord>* of;
+    std::int32_t failed;   // the failures, less the reads that went well since
+    std::int32_t locked;   // the reads still to be made with the lock
+};
+inline constinit thread_local FailedReads failed_reads = {};
+// (a failure worth two, four or sixteen reads that go well was no better with many writes, and worse with one in ten)
+inline constexpr std::int32_t most_failures = 32, reads_with_lock = 256;
+SNAKEHEAD_INLINE bool read_with_lock(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of != b || f.locked == 0) [[likely]]
+        return false;
+    --f.locked;
+    return true;
+}
+inline void read_failed(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of != b)
+        f = {b, 0, 0};
+    if (++f.failed >= most_failures)
+        f = {b, most_failures / 2, reads_with_lock};
+}
+SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of == b && --f.failed <= 0) [[unlikely]]
+        f = {};
+}
+// On a fault's way out, before the jump: no Locked that it leaves is destroyed.
+inline void drop_held_locks() noexcept
+{
+    while (held_locks != nullptr)
+        lock_drop(*held_locks);
+}
+// The lock of the object p points into, or null: no other thread can be at it.
+template <class T>
+SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
+{
+    if constexpr (std::is_base_of_v<snakehead::gc::Object, T>) {
+        if (!snakehead::gc::shared_at(p)) [[likely]]
+            return nullptr;
+    } else if (one_thread_yet()) {
+        return nullptr;
+    }
+    return snakehead::gc::lock_byte(p);
+}
+// Whether another thread may reach the object p points into.
+// (T: a heap class, whose header answers, or whatever lies inside an object)
+template <class T>
+SNAKEHEAD_INLINE bool shared_now(const T* p) noexcept
+{
+    if constexpr (!std::is_base_of_v<snakehead::gc::Object, T>)
+        if (one_thread_yet())
+            return false;
+    return snakehead::gc::shared_at(p);
+}
+// The lock of a module variable of several words, which is in no heap: one of a few, by address.
+std::atomic<LockWord>& global_lock(const void* p) noexcept;
+}  // namespace detail
+
+// The lock of the object p points into (its start, or a member's address), while it lives.
+class Locked {
+public:
+    template <class T>
+    SNAKEHEAD_INLINE explicit Locked(const T* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : detail::lock_of(p), nullptr}
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_take(held_);
+    }
+    SNAKEHEAD_INLINE ~Locked()
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_drop(held_);
+    }
+    Locked(const Locked&) = delete;
+    Locked& operator=(const Locked&) = delete;
+
+    // (the object is shared, and its lock taken)
+    SNAKEHEAD_INLINE bool taken() const noexcept { return held_.b != nullptr; }
+
+private:
+    detail::HeldLock held_;
+};
+// The same, for an operation that only reads.
+class LockedRead {
+public:
+    template <class T>
+    SNAKEHEAD_INLINE explicit LockedRead(const T* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : detail::lock_of(p), nullptr}
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_take(held_);
+    }
+    SNAKEHEAD_INLINE ~LockedRead()
+    {
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_drop_unchanged(held_);
+    }
+    LockedRead(const LockedRead&) = delete;
+    LockedRead& operator=(const LockedRead&) = delete;
+
+private:
+    detail::HeldLock held_;
+};
+
+// The locks of two objects, in address order; one when they are the same object.
+class LockedPair {
+public:
+    template <class A, class B>
+    SNAKEHEAD_INLINE LockedPair(const A* a, const B* b) noexcept
+        : a_{detail::lock_of(a), nullptr}, b_{detail::lock_of(b), nullptr}
+    {
+        if (a_.b == b_.b)
+            b_.b = nullptr;
+        if (a_.b != nullptr && b_.b != nullptr && b_.b < a_.b)
+            std::swap(a_.b, b_.b);
+        if (a_.b != nullptr)
+            detail::lock_take(a_);
+        if (b_.b != nullptr)
+            detail::lock_take(b_);
+    }
+    SNAKEHEAD_INLINE ~LockedPair()
+    {
+        if (b_.b != nullptr)
+            detail::lock_drop(b_);
+        if (a_.b != nullptr)
+            detail::lock_drop(a_);
+    }
+    LockedPair(const LockedPair&) = delete;
+    LockedPair& operator=(const LockedPair&) = delete;
+
+private:
+    detail::HeldLock a_, b_;
+};
+namespace detail {
+void timed_change(const void* p) noexcept;   // (threads.cpp: gc::before_change, a pause where it is long)
+// The object p points into, just locked, is about to change: while the shared heap is being
+// marked, the collector first notes what it refers to (snakehead::gc::before_change).
+SNAKEHEAD_INLINE void changing(const void* p) noexcept
+{
+    if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
+        timed_change(p);
+    }
+}
+}  // namespace detail
+// The same, for an operation that changes the object in more than a value or two. One that adds
+// values, or replaces or removes one, takes Locked and calls dropping() (core.hpp) for what goes and
+// shifting() before elements move.
+class LockedWrite : public Locked {
+public:
+    template <class T>
+    SNAKEHEAD_INLINE explicit LockedWrite(const T* p) noexcept : Locked(p)
+    {
+        if (snakehead::gc::shared_at(p)) [[unlikely]]   // (locked or not: a mark may be under way)
+            detail::changing(p);
+    }
+};
+// a is changed, b only read.
+class LockedPairWrite : public LockedPair {
+public:
+    template <class A, class B>
+    SNAKEHEAD_INLINE LockedPairWrite(const A* a, const B* b) noexcept : LockedPair(a, b)
+    {
+        if (snakehead::gc::shared_at(a)) [[unlikely]]
+            detail::changing(a);
+    }
+};
+#else
+inline constexpr bool atomic_operations = false;
+namespace detail {
+inline void drop_held_locks() noexcept {}
+inline constexpr bool shared_now(const void*) noexcept { return false; }
+}  // namespace detail
+class Locked {
+public:
+    SNAKEHEAD_INLINE explicit Locked(const void*, Asked = {}) noexcept {}
+};
+class LockedPair {
+public:
+    SNAKEHEAD_INLINE LockedPair(const void*, const void*) noexcept {}
+};
+using LockedWrite = Locked;
+using LockedRead = Locked;
+using LockedPairWrite = LockedPair;
+#endif
+
+}  // namespace snakehead

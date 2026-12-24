@@ -8,7 +8,7 @@ flag: noraise; noalloc
 value: noraise; may allocate: line 123 allocates a str
 command: may raise IndexError; may allocate: line 139 allocates a str
 pair: noraise; may allocate: line 157 allocates a str
-nested: may raise IndexError; may allocate: line 166 allocates a list
+nested: noraise; may allocate: line 166 allocates a list
 grid: noraise; noalloc
 settings: may raise KeyError, RuntimeError; may allocate: line 192 allocates a dict
 maybe: noraise; may allocate: line 207 makes an int that has no range (`int(k)` is an int out of a union), which may be a big int, which allocates

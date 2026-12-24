@@ -56,6 +56,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     | _ ->
       F.note_type cname f.ret;
       ("snakehead::ffi::CData*", Some (Printf.sprintf "snakehead::ffi::of_pointer<%s>" (F.type_cpp f.ret))) in
+  let waits = !Syntax.Threads.on && F.waits (F.wrapper_cpp m f) in
   let fail = C.s (C.Return (if convert = None then None else Some (C.Id "{}"))) in
   let id t = C.Id t in
   let looked_up = F.looked_up m in
@@ -66,12 +67,18 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   (* a struct passed or returned by value: through the C translation unit, which knows it; a
      result is written into the memory of a new cdata *)
   let calls_back = F.may_call_back () in
+  (* what the call reads kept in a frame while the thread waits, which holds up no collection *)
+  let kept = if not waits then [] else List.concat (List.mapi (fun i (t : D.ctype) ->
+      match t.d with
+      | D.Scalar _ -> []
+      | _ -> [ C.s (C.ExprS (id (Printf.sprintf "const snakehead::shadow::Kept<snakehead::ffi::CData*> kept%d(const_cast<snakehead::ffi::CData*>(a%d))" i i))) ]) f.args) in
   let result_record = match f.ret.d with D.Rec _ -> true | _ -> false in
   let call =
     if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
     else Printf.sprintf "%s(%s)" (F.by_value_c m f) (String.concat ", " (target :: (if result_record then [ "result->data" ] else []) @ args)) in
+  let call = if waits then Printf.sprintf "[&] { const snakehead::threading::Blocked waiting; return %s; }()" call else call in
   (* each int argument that does not fit its C type: cffi's OverflowError; a char that is not
-     one byte: its TypeError *)
+     one byte: its TypeError; a cdata of a buffer given back: a RuntimeError *)
   let checks = List.concat (List.mapi (fun i (t : D.ctype) ->
       match t.d with
       | D.Scalar (n, cpp, D.KInt) ->
@@ -79,7 +86,9 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
         let name = if D.is_enum t then ", " ^ Cnames.c_string n else "" in
         [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d%s)" cpp i name), [ fail ], [])) ]
       | D.Scalar (_, _, D.KChar) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::one_byte(a%d)" i), [ fail ], [])) ]
-      | _ -> []) f.args) in
+      | D.Scalar _ | D.Void -> []
+      (* an address into a buffer given back (ffi.release) *)
+      | _ -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::in_use(a%d)" i), [ fail ], [])) ]) f.args) in
   let missing =
     if not looked_up then []
     else [ C.s (C.Decl ("auto const", "fn", C.Eq (id (Printf.sprintf "%s != nullptr ? reinterpret_cast<%s>(%s) : %s"
@@ -90,7 +99,8 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   C.DFunc {
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
-    body = missing @ checks
+    body = (if calls_back then [ C.s (C.ExprS (C.Call (id "snakehead::ffi::before_call", []))) ] else [])
+           @ missing @ checks @ kept
            @ (if not result_record then []
               else [ C.s (C.Decl ("snakehead::ffi::CData* const", "result", C.Eq (id (Printf.sprintf "snakehead::ffi::new_record(%s)" (F.type_cpp f.ret)))));
                      C.s (C.If (id "result == nullptr", [ fail ], []));
@@ -158,6 +168,7 @@ let module_decls cname (m : F.cmod) : C.decl list =
       C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
   let consts = List.filter_map (fun (c : D.const) ->
       if c.value <> None then None
+      else if c.ctype <> None then Some (C.DText (Printf.sprintf "extern \"C\" void %s(void*);" (F.const_c m c)))
       else Some (C.DText (Printf.sprintf "extern \"C\" unsigned long long %s(int*);" (F.const_c m c)))) m.consts in
   let consts = consts @ List.concat_map (fun (c : D.callback) ->
       [ C.DText (Printf.sprintf "extern \"C\" const void* const %s;" (F.python_address_c m c.cfn));
@@ -176,8 +187,10 @@ let module_decls cname (m : F.cmod) : C.decl list =
           let rec chain i =
             let one = Printf.sprintf "snakehead::ffi::symbol(%s, %s)" (F.lib_cpp m i) (Cnames.c_string f.name) in
             if i = n - 1 then one else Printf.sprintf "snakehead::ffi::either(%s, %s)" one (chain (i + 1)) in
-          C.DText (Printf.sprintf "void* const %s = %s;" (F.sym_cpp m f) (chain 0))) m.fns in
-      libs @ syms @ slots
+          (* (a macro of the header's: the C translation unit's function that calls it) *)
+          C.DText (Printf.sprintf "void* const %s = %s != 0 ? nullptr : %s;" (F.sym_cpp m f) (F.is_macro_c m f) (chain 0))) m.fns in
+      let macros = List.map (fun (f : D.fn) -> C.DText (Printf.sprintf "extern \"C\" const unsigned char %s;" (F.is_macro_c m f))) m.fns in
+      libs @ macros @ syms @ slots
     end
     else slots in
   [ C.DComment [ Printf.sprintf "snakehead.ffi: the C functions of %s (%s), %s" m.mname (Filename.basename m.build_file)
@@ -195,7 +208,14 @@ let callbacks cname ~cpp_name : C.decl list =
   List.concat_map (fun (d : F.defined) ->
       let m = d.cmod and f = d.cb.cfn in
       let thunk = Printf.sprintf "ffi_python_%s_%s_" (F.mangle m) f.name in
+      (* an integer that an int of a fixed size may not hold: read, and tested, before the call *)
+      let tested (t : D.ctype) = match t.d with
+        | D.Scalar (_, _, D.KInt) -> not !Syntax.Int_mode.bigint
+        | _ -> false in
+      let args_read = List.concat (List.mapi (fun i t ->
+          if tested t then [ Printf.sprintf "const auto p%d = snakehead::ffi::to_python(a%d);" i i; "if (snakehead::raised())"; "return;" ] else []) f.args) in
       let from i (t : D.ctype) = match t.d with
+        | D.Scalar _ when tested t -> Printf.sprintf "p%d" i
         | D.Scalar _ -> Printf.sprintf "snakehead::ffi::to_python(a%d)" i
         | D.Rec _ -> Printf.sprintf "snakehead::ffi::copied_record(%s, a%d)" (F.type_cpp t) i
         | _ -> Printf.sprintf "snakehead::ffi::of_pointer<%s>(a%d)" (F.type_cpp t) i in
@@ -220,6 +240,7 @@ let callbacks cname ~cpp_name : C.decl list =
         | _ -> [ Printf.sprintf "result = reinterpret_cast<%s>(value->data);" (D.cpp_name f.ret) ] in
       let body = String.concat " "
           ([ "[&](bool& converting) {" ]
+           @ args_read
            @ (if keep = [] then [ call ^ ";"; "static_cast<void>(converting);" ]
               else [ Printf.sprintf "const auto value = %s;" call; "if (snakehead::raised())"; "return;"; "converting = true;" ] @ keep)
            @ [ "}" ]) in

@@ -260,14 +260,14 @@ let private_names (m : module_) =
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
     | TEnum en -> name en.emod en.ename
-    | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t | TCoro t | TJob t -> ty t
+    | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t | TCoro t | TJob t | TMaybe t -> ty t
     | TGen (a, b, c) -> ty a; ty b; ty c
     | TDict (a, b) | TDictView (_, a, b) -> ty a; ty b
     | TTuple ts | TUnion ts -> List.iter ty ts
     | TFunc (ps, r) -> List.iter ty ps; ty r
     | TType t -> ty t
     | TLiteral (b, _) -> ty b
-    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TExcType | TTraceback | TExecutor | TFixed _ | TVar _ | TAny -> ()
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TExcType | TTraceback | TExecutor | TFixed _ | TVar _ | TAny -> ()
   in
   let func_ (f : func) = if f.extern = None then name f.fmod f.name in
   let expr_ (x : expr) =

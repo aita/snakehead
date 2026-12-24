@@ -35,6 +35,10 @@ std::string format_exception_text(const BaseException* e);
 // str(e) as the report writes it: the class's own __str__, or "<exception str() failed>"; [stopped]
 // gets the fatal error that stopped that __str__ (Fatal::none: none)
 std::string exception_text(const BaseException* e, Fatal* stopped = nullptr);
+#if defined(SNAKEHEAD_MCU)
+// What exception_text does where an exception may hold more than a str (link_argument_texts, any.hpp)
+extern std::string (*whole_text_hook)(const BaseException* e, Fatal* stopped);
+#endif
 // unwind(): the frames a jump to the record at stop leaves, recorded in front of e's traceback.
 void native_leg(BaseException* e, const void* stop);
 // The return addresses of the stack, innermost first, up to the frame holding stop (all: null).
@@ -46,6 +50,10 @@ namespace detail {
 // "ValueError: bad", or the type alone (no args, an empty str); E3 writes CPython's whole
 // str(e).
 std::string uncaught_message(const BaseException* e);
+#if defined(SNAKEHEAD_THREADS)
+// The report of what left a thread's run (threads.cpp).
+void report_thread(const std::string& name);
+#endif
 }  // namespace detail
 #if defined(__EMSCRIPTEN__)
 // the fault's location, taken at the fault from the JavaScript stack (report.cpp)

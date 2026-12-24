@@ -54,8 +54,19 @@ void main()
                                        snakehead::format_str("ab", ".<5")));
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{",.6_f", ".4,e", "._f", "030_.7,f",
-                                                            ".1_f", ".0,f", "#.0_f", "+.,"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                ",.6_f",
+                ".4,e",
+                "._f",
+                "030_.7,f",
+                ".1_f",
+                ".0,f",
+                "#.0_f",
+                "+.,",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::str spec : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, spec);

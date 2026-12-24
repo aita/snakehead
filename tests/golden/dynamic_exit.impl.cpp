@@ -47,7 +47,7 @@ SNK_SMALL void W::init_(snakehead::Any r)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_exit.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = snakehead::stored<snakehead::Any>(this, r);
 }
 
@@ -217,7 +217,9 @@ SNK_SMALL void Nones::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any t
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit.py", 112};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     snakehead::print("none", v);
+    snakehead::shadow::safe_point();
 }
 
 void Nones::trace_fields(snakehead::Tracer& t) const

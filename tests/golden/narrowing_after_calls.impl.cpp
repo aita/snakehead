@@ -23,7 +23,7 @@ SNK_SMALL void A::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowing_after_calls.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                               std::variant<snakehead::Int,
                                                                               std::monostate>{std::in_place_index<0>, v});
@@ -38,7 +38,7 @@ SNK_SMALL snakehead::Int A::clear()
 {
     static constexpr snakehead::Function fn_{"clear", "narrowing_after_calls.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
@@ -54,7 +54,7 @@ snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrowing_after_calls.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "A";
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int B::only()
 {
     static constexpr snakehead::Function fn_{"only", "narrowing_after_calls.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -107,7 +107,7 @@ SNK_SMALL void H::init_(A* a)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowing_after_calls.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = a;
 }
 
@@ -218,7 +218,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> val(A* a)
 {
     static constexpr snakehead::Function fn_{"val", "narrowing_after_calls.py", 35};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->v;
 }
 
@@ -227,7 +227,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> uni(A* a)
 {
     static constexpr snakehead::Function fn_{"uni", "narrowing_after_calls.py", 39};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->u;
 }
 
@@ -393,7 +393,7 @@ SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::mo
                                    std::monostate>{std::in_place_index<0>, snakehead::len(*std::get_if<1>(&x))});
         snakehead::shadow::root<0>(snk_roots_, x);
         snakehead::shadow::safe_point();
-        return y + snakehead::str(::snk::narrowing_after_calls::union_text_(x));
+        return snakehead::format(y, *std::get_if<0>(&x));
     }
     snakehead::shadow::root<0>(snk_roots_, x = std::variant<snakehead::Int, snakehead::str,
                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x) + 1});
@@ -574,7 +574,7 @@ SNK_SMALL snakehead::str n10(std::variant<snakehead::Int, snakehead::list<snakeh
     if (v.index() == 0) {
         snakehead::shadow::root<0>(snk_roots_, v = std::variant<snakehead::Int,
                                    snakehead::list<snakehead::Int>,
-                                   snakehead::str>{std::in_place_index<2>, "now " + snakehead::to_str(*std::get_if<0>(&v))});
+                                   snakehead::str>{std::in_place_index<2>, snakehead::format("now ", *std::get_if<0>(&v))});
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
     } else if (v.index() == 2) {

@@ -56,6 +56,9 @@ type fctx = {
   mutable tail_guard : int option;
   self_via : string option;  (** in a closure in a method: the field holding the captured self *)
   frames : (int, string) Hashtbl.t;  (** an object in the frame: its site (Hir.Ctor) -> its storage *)
+  asked : (int * int, string) Hashtbl.t;
+      (** a loop's id and a list's vid -> the local that says no other thread reaches the list
+          (Analysis.find_asks) *)
   frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
   framed : bool;
       (** its tests are snakehead/check.hpp's macros under a frame (Decls.with_frame): a function, a
@@ -79,6 +82,10 @@ type sctx = {
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
 let in_init = ref false
 
+(* snakehead-formal build: host calls through snakehead::trace's, and each function and method of the
+   program noting where host code calls it (runtime trace.hpp), for `snakehead-formal interp` *)
+let host_trace = ref false
+
 (* Lowering a module's initialisation (Decls.lower_init): the module. Its own variables are
    read there directly; elsewhere one the top may leave unassigned is read through its flag
    (Hir.var.vmaybe, Lexpr). *)
@@ -91,6 +98,8 @@ let init_of : string option ref = ref None
 let fresh_stem base =
   (* a hidden name's (a trampoline $dflt_f called) is its C++ form: snk_h_dflt_f *)
   let base = if Semantic.Names.is_hidden base then Semantic.Names.cpp base else base in
+  (* (nor a "$" within: a decorated function's, _decorated_f$_2) *)
+  let base = String.concat "" (String.split_on_char '$' base) in
   let b = Buffer.create (String.length base) in
   String.iteri (fun i c -> if not (c = '_' && i > 0 && base.[i - 1] = '_') then Buffer.add_char b c) base;
   let s = Buffer.contents b in

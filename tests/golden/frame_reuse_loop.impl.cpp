@@ -24,7 +24,7 @@ SNK_SMALL void Acc::init_(snakehead::Int n, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "frame_reuse_loop.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -81,7 +81,7 @@ SNK_SMALL snakehead::Int Peek::look(Peek* other)
 {
     static constexpr snakehead::Function fn_{"look", "frame_reuse_loop.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other == nullptr ? snakehead::Int(-1) : other->k;
 }
 
@@ -103,7 +103,7 @@ SNK_SMALL void Base::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "frame_reuse_loop.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -175,7 +175,7 @@ SNK_SMALL snakehead::Int larger(Acc* a, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"larger", "frame_reuse_loop.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a == nullptr ? k : a->n + k;
 }
 
@@ -205,7 +205,7 @@ void plain()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_,
-                                       a = snakehead::init(snakehead::make<Acc>(), snakehead::own::add<1>(a->n * 2, snakehead::small(i)), a->name + snakehead::to_str(snakehead::Int(i))));
+                                       a = snakehead::init(snakehead::make<Acc>(), snakehead::own::add<1>(a->n * 2, snakehead::small(i)), snakehead::format(a->name, i)));
             SNK_CHECK(48);
             snakehead::print(a->n, a->name);
         }

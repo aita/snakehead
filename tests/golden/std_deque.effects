@@ -1,48 +1,48 @@
 [../../stdlib/collections.py]
-_deque_items: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 32 is a generator, whose call allocates its frame
-_deque_items_reversed: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 43 is a generator, whose call allocates its frame
-_move: may raise ValueError, IndexError, KeyError; may allocate: line 57 appends to a list, which can allocate
-deque.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 72 allocates a list
+_deque_items: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 36 is a generator, whose call allocates its frame
+_deque_items_reversed: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 47 is a generator, whose call allocates its frame
+_move: may raise ValueError, IndexError, KeyError; may allocate: line 61 appends to a list, which can allocate
+deque.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 76 allocates a list
 deque.maxlen: noraise; noalloc
-deque._fill_left: may raise ValueError, IndexError, KeyError; may allocate: line 89 appends to a list, which can allocate
-deque._fill_right: may raise ValueError, IndexError, KeyError; may allocate: line 96 appends to a list, which can allocate
-deque.append: may raise ValueError, IndexError, KeyError; may allocate: line 101 appends to a list, which can allocate
-deque.appendleft: may raise ValueError, IndexError, KeyError; may allocate: line 108 appends to a list, which can allocate
-deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 118 calls deque._fill_right, which appends to a list, which can allocate (line 96)
-deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 127 calls deque._fill_left, which appends to a list, which can allocate (line 89)
-deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 133 resumes a generator, which may do anything
-deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 138 resumes a generator, which may do anything
-deque._items: may raise ValueError, IndexError, KeyError; may allocate: line 142 allocates a list
+deque._fill_left: may raise ValueError, IndexError, KeyError; may allocate: line 93 appends to a list, which can allocate
+deque._fill_right: may raise ValueError, IndexError, KeyError; may allocate: line 100 appends to a list, which can allocate
+deque.append: may raise ValueError, IndexError, KeyError; may allocate: line 105 appends to a list, which can allocate
+deque.appendleft: may raise ValueError, IndexError, KeyError; may allocate: line 112 appends to a list, which can allocate
+deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 122 calls deque._fill_right, which appends to a list, which can allocate (line 100)
+deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 131 calls deque._fill_left, which appends to a list, which can allocate (line 93)
+deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 137 resumes a generator, which may do anything
+deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 142 resumes a generator, which may do anything
+deque._items: may raise ValueError, IndexError, KeyError; may allocate: line 146 allocates a list
 deque.__len__: may raise ValueError, IndexError, KeyError; noalloc
-deque.__iter__: noraise; may allocate: line 150 calls _deque_items, which makes an int that has no range (`i` has no range), which may be a big int, which allocates (line 40)
-deque._iter_of: may raise ValueError, IndexError, KeyError; may allocate: line 155 calls deque._items, which allocates a list (line 142)
-deque.__reversed__: noraise; may allocate: line 159 calls _deque_items_reversed, which makes an int that has no range (`i` has no range), which may be a big int, which allocates (line 50)
-deque.__getitem__: may raise ValueError, IndexError, KeyError; may allocate: line 164 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__setitem__: may raise ValueError, IndexError, KeyError; may allocate: line 174 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__delitem__: may raise ValueError, IndexError, KeyError; may allocate: line 185 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__contains__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 197 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
-deque.__repr__: may raise ValueError, IndexError, KeyError; may allocate: line 211 calls deque._items, which allocates a list (line 142)
-deque.clear: may raise ValueError, IndexError, KeyError; may allocate: line 222 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
-deque.copy: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 226 calls deque._items, which allocates a list (line 142)
-deque.__copy__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 230 calls deque.copy, which calls deque._items, which allocates a list (line 142)
+deque.__iter__: noraise; may allocate: line 154 creates a generator, which allocates its frame
+deque._iter_of: may raise ValueError, IndexError, KeyError; may allocate: line 159 calls deque._items, which allocates a list (line 146)
+deque.__reversed__: noraise; may allocate: line 163 creates a generator, which allocates its frame
+deque.__getitem__: may raise ValueError, IndexError, KeyError; may allocate: line 168 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__setitem__: may raise ValueError, IndexError, KeyError; may allocate: line 178 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__delitem__: may raise ValueError, IndexError, KeyError; may allocate: line 189 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__contains__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 201 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__repr__: may raise ValueError, IndexError, KeyError; may allocate: line 215 calls deque._items, which allocates a list (line 146)
+deque.clear: may raise ValueError, IndexError, KeyError; may allocate: line 226 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+deque.copy: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 230 calls deque._items, which allocates a list (line 146)
+deque.__copy__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
 deque.reverse: noraise; noalloc
-deque.rotate: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 241 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
-deque.insert: may raise ValueError, IndexError, KeyError; may allocate: line 266 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.count: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 280 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
-deque.index: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 294 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
-deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 312 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 164)
-deque.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 322 calls deque.extend, which resumes a generator, which may do anything (line 133)
-deque.__add__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 326 calls deque.copy, which calls deque._items, which allocates a list (line 142)
-deque.__mul__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 332 calls deque.copy, which calls deque._items, which allocates a list (line 142)
-deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 338 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 222)
-deque.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 349 calls deque._items, which allocates a list (line 142)
+deque.rotate: may raise ValueError, IndexError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
+deque.insert: may raise ValueError, IndexError, KeyError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.count: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.index: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 316 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 326 calls deque.extend, which resumes a generator, which may do anything (line 137)
+deque.__add__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 330 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__mul__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 336 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 342 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 226)
+deque.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 353 calls deque._items, which allocates a list (line 146)
 [std_deque.py]
 E.__init__: noraise; noalloc
-E.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 15 calls deque.append, which appends to a list, which can allocate (line 101)
-show: may raise ValueError, IndexError, KeyError; noalloc
-mutate: may raise ValueError, RuntimeError, IndexError, KeyError, ZeroDivisionError; may allocate: line 30 allocates a list
+E.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 15 calls deque.append, which appends to a list, which can allocate (line 105)
+show: may raise ValueError, IndexError, KeyError; may allocate: line 26 calls deque.__str__, which allocates a str (line 64)
+mutate: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 30 allocates a list
 errors: may raise ValueError, IndexError, RuntimeError, KeyError; may allocate: line 62 allocates a list
-main: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 122 allocates a list
-$init: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 194 calls main, which allocates a list (line 122)
-$start: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 122)
+main: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 122 allocates a list
+$init: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 194 calls main, which allocates a list (line 122)
+$start: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 122)
 lambda (line 179): noraise; may allocate: line 179 allocates a str

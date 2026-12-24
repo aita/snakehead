@@ -14,20 +14,20 @@ def log(x: float | int, base: float | int | None) -> float: may raise ValueError
 def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
 def hypot(coordinates: tuple[float, ...]) -> float: may allocate
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
-def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def fabs(x: float) -> float: noalloc
 def fmod(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
 def ldexp(x: float, i: int) -> float: may raise ValueError, OverflowError; noalloc
 def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
-def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; may allocate
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
 def factorial(n: int) -> int: may raise ValueError; may allocate
-def _gcd2(a: int, b: int) -> int: noalloc
-def gcd(integers: tuple[int, ...]) -> int: noalloc
+def _gcd2(a: int, b: int) -> int: may allocate
+def gcd(integers: tuple[int, ...]) -> int: may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
-def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
+def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError; may allocate; escapes k
 def $init() -> None: may raise ValueError; noalloc
 cpp-interface 1d3143c21e0b9a699be02a96791d19da

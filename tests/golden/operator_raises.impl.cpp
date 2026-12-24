@@ -31,7 +31,7 @@ SNK_SMALL void Money::init_(snakehead::Int amount, snakehead::str unit)
 {
     static constexpr snakehead::Function fn_{"__init__", "operator_raises.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->amount = snakehead::stored<snakehead::Int>(this, amount);
     this->unit = snakehead::stored<snakehead::str>(this, unit);
 }
@@ -150,7 +150,8 @@ Money* total(snakehead::list<Money*> parts)
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
-        auto&& snk_held_1 = parts.slice(1, std::int64_t{9223372036854775807});
+        auto&& snk_held_1 = parts.slice(1,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (Money* p : snk_held_1) {

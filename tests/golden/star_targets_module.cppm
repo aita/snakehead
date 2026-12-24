@@ -97,8 +97,9 @@ template <class T> snakehead::list<T> same(snakehead::list<T> xs)
                   47);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    T head = snk_h_unpacked47_4[0];
-    snakehead::list<T> t = snk_h_unpacked47_4.slice(1, std::int64_t{9223372036854775807});
+    T head = snk_h_unpacked47_4.unchecked(0);
+    snakehead::list<T> t = snk_h_unpacked47_4.slice(1,
+                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

@@ -8,6 +8,7 @@
 // what after it is resumed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module assignment_expr_suspend;
@@ -234,7 +235,7 @@ bool g::snk_h_step(snakehead::Int& out)
         xs = snakehead::list<snakehead::Int>{1, 2, 3};
         i = 0;
         operand_10 = i;
-        current_2 = xs[operand_10];
+        current_2 = xs.unchecked(operand_10.value());
         // L23: yield i))
         snakehead::shadow::root<1>(snk_roots_, out = i);
         state = 9;
@@ -256,7 +257,7 @@ bool g::snk_h_step(snakehead::Int& out)
         // L23: xs[i] += (i := (yield i))
         i = sent_9;
         current_2 += i;
-        xs.set(operand_10, current_2);
+        xs.set_unchecked(operand_10.value(), current_2);
         snakehead::print(xs, i, x);
         snakehead::shadow::safe_point();
         // L25: yield i))
@@ -370,7 +371,22 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1};
+        auto&& snk_held_1 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                10,
+                20,
+                30,
+                4,
+                1,
+                9,
+                50,
+                60,
+                70,
+                2,
+                1,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (snakehead::Int v_item_1 : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, v_item_1);
