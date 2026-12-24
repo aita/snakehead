@@ -111,16 +111,16 @@ struct lambda_closure_5 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L68: max
+// L68: lambda a, b:
 struct lambda_closure_6 {
     snakehead::Any operator()(snakehead::Any a, snakehead::Any b);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L68: lambda a, b:
+// L69: lambda:
 struct lambda_closure_7 {
-    snakehead::Any operator()(snakehead::Any a, snakehead::Any b);
+    snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -128,69 +128,6 @@ struct lambda_closure_7 {
 // L69: lambda:
 struct lambda_closure_8 {
     snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L69: lambda:
-struct lambda_closure_9 {
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L69: lambda:
-struct lambda_closure_10 {
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: min
-struct lambda_closure_11 {
-    snakehead::Any operator()(snakehead::Any a, snakehead::Any b);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: max
-struct lambda_closure_12 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: min
-struct lambda_closure_13 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: sum
-struct lambda_closure_14 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: len
-struct lambda_closure_15 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: max
-struct lambda_closure_16 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L78: max
-struct lambda_closure_17 {
-    snakehead::Any operator()(snakehead::Any a, snakehead::Any b);
 
     void trace_fields(snakehead::Tracer&) const;
 };

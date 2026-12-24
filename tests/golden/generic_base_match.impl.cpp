@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Int IntBox::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "generic_base_match.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -53,7 +53,7 @@ const snakehead::Descriptor Big::descriptor{"Big", &IntBox::descriptor, &Big::gc
                                             snakehead::ancestors<Box<snakehead::Int>, IntBox>};
 
 // L19: def f(b: Box[int] | None) -> str:
-snakehead::str f(Box<snakehead::Int>* b)
+SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
 {
     static constexpr snakehead::Function fn_{"f", "generic_base_match.py", 19};
     SNK_FRAME(snakehead::str);
@@ -69,10 +69,10 @@ snakehead::str f(Box<snakehead::Int>* b)
         // L26: return "int " + str(i.twice())
         snakehead::Int twice_1 = i->twice();
         SNK_CHECK(26);
-        return "int " + snakehead::to_str(twice_1);
+        return snakehead::format("int ", twice_1);
     } else if (b != nullptr) {
         snakehead::Int x = b->x;
-        return "box " + snakehead::to_str(x);
+        return snakehead::format("box ", x);
     } else {
         return "none";
     }
@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Int g(IntBox* i)
 {
     static constexpr snakehead::Function fn_{"g", "generic_base_match.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int v = i->x;
     return v;
 }

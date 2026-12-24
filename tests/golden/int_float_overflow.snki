@@ -16,9 +16,9 @@ def outer(n: int, d: int) -> str: may raise OverflowError, RecursionError; may a
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
 def f(n: int) -> float: may raise OverflowError, RecursionError; noalloc
 def g(n: int) -> float: may raise OverflowError, RecursionError; noalloc
-def h(n: int, ys: list[float]) -> float: may raise OverflowError, IndexError, RecursionError; may allocate
+def h(n: int, ys: list[float]) -> float: may raise OverflowError, RecursionError; may allocate
 def k(n: int) -> None: may raise RecursionError; noalloc
-def more() -> None: may raise RecursionError, IndexError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError; may allocate
+def more() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
 cpp-interface e082d3ec49e55ffefa8a4438fd949666

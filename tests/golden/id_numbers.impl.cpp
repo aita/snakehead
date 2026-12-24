@@ -23,7 +23,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "id_numbers.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -171,8 +171,8 @@ void main()
             xs.append(node_2);
         }
     }
-    snakehead::print(snakehead::id_of(xs[0]) == ids[0], snakehead::id_of(xs[99]) == ids[99],
-                     snakehead::id_of(xs) == others[1]);
+    snakehead::print(snakehead::id_of(xs.unchecked(0)) == ids[0],
+                     snakehead::id_of(xs[99]) == ids[99], snakehead::id_of(xs) == others[1]);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);

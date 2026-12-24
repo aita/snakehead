@@ -27,7 +27,7 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_kinds.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -36,7 +36,7 @@ snakehead::str Animal::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 21};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "...";
 }
 
@@ -57,7 +57,7 @@ SNK_SMALL snakehead::str Dog::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "woof";
 }
 
@@ -860,14 +860,15 @@ bool greeter::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             // L68: a = yield a.name + " says " + a.sound()
-            tmp_1 = a->name + " says ";
+            tmp_1 = a->name;
             sound_1 = a->sound();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 68);
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::root<1>(snk_roots_, out = tmp_1 + sound_1);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       out = snakehead::format(tmp_1, " says ", sound_1));
             state = 2;
             return true;
         case 2:;

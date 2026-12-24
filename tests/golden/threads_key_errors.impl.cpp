@@ -26,9 +26,9 @@ SNK_SMALL void Key::init_(snakehead::Int n, snakehead::str bad)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_key_errors.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(this->bad, snakehead::stored<snakehead::str>(this, bad));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->bad, snakehead::stored<snakehead::str>(this, bad));
 }
 
 // L13: def __hash__(self) -> int:
@@ -53,9 +53,6 @@ bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     if (snakehead::load(bad) == "eq" || snakehead::load(other->bad) == "eq") {
         // L22: raise KeyError(f"eq {self.n + other.n}")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::format("eq ", snakehead::load(n) + snakehead::load(other->n)))),
@@ -181,7 +178,7 @@ void fail(::snk::threading::Event* start, snakehead::list<snakehead::str> out_)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(start), decltype(out_), snakehead::dict<snakehead::str,
-              snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str, Key*, snakehead::str);
+              snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str, Key*);
     snakehead::shadow::root<0>(snk_roots_, start);
     snakehead::shadow::root<1>(snk_roots_, out_);
     start->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -219,11 +216,8 @@ void fail(::snk::threading::Event* start, snakehead::list<snakehead::str> out_)
                             snakehead::shadow::unroot<5>(snk_roots_);
                             SNK_CHECK(69);
                             snakehead::str r = snakehead::format(tmp_1, " ", bad, " ", attempt_1);
-                            snakehead::shadow::root<6>(snk_roots_, r);
                             snakehead::shadow::root<4>(snk_roots_, bad);
-                            seen.set(r, seen.get(r, 0) + 1);
-                            snakehead::shadow::root<6>(snk_roots_, r);
-                            snakehead::shadow::unroot<6>(snk_roots_);
+                            seen.add_or(r, 0, 1);
                         }
                     }
                 }

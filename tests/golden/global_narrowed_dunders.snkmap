@@ -399,51 +399,51 @@ f 1430 1455 504 argument
 f 1459 1487 512 augmented
 1490 523 def comprehension(w: int) -> int:
 1496 525 cur = N(5)
-1503 526 if cur is not None:
-1505 527 return sum([x for x in bag]) + cur.k
-l 1518 1527
+1502 526 if cur is not None:
+1504 527 return sum([x for x in bag]) + cur.k
+l 1517 1527
 l 1528 1532
-1544 528 return 0
-f 1491 1545 523 comprehension
-1548 531 def kept(w: int) -> int:
-1554 533 cur = N(5)
-1558 534 if cur is not None:
-1559 535 a = 1 + 2
-1560 536 b = a < 3 or cur.k > 4
-1561 537 if b and w >= 0:
-1562 538 a += cur.k
-1564 539 return a + cur.k
-1566 540 return 0
-f 1549 1567 531 kept
-1570 543 def kept_text(w: int) -> int:
-1576 545 cur = N(5)
-1581 546 if cur is not None:
-1582 547 s = "a" + "b"
-1585 548 return len(s + str(cur.k))
-1587 549 return 0
-f 1571 1588 543 kept_text
-1591 27 def rank(self) -> int:
-1596 28 clear()
-1598 29 return 1
-f 1592 1599 27 Mode_rank
-1602 18 def __str__(self) -> str:
-1607 19 clear()
-1609 20 return "fast"
-f 1603 1610 18 Mode_str_
-1613 22 def __repr__(self) -> str:
-1618 23 clear()
-1620 24 return "FAST"
-f 1614 1621 22 Mode_repr_
-1624 117 cur: N | None = None
-1630 118 bag = Bag()
-1631 119 sized = Sized()
-1632 120 shown = Shown()
-1635 552 for f in [
-1689 600 try:
-1693 601 print(f(1))
-l 1690 1696
-1698 603 print(e)
-l 1697 1699
-1700 600 try:
-f 1625 1703 1 <module>
-1706 117 cur: N | None = None
+1538 528 return 0
+f 1491 1539 523 comprehension
+1542 531 def kept(w: int) -> int:
+1548 533 cur = N(5)
+1552 534 if cur is not None:
+1553 535 a = 1 + 2
+1554 536 b = a < 3 or cur.k > 4
+1555 537 if b and w >= 0:
+1556 538 a += cur.k
+1558 539 return a + cur.k
+1560 540 return 0
+f 1543 1561 531 kept
+1564 543 def kept_text(w: int) -> int:
+1570 545 cur = N(5)
+1575 546 if cur is not None:
+1576 547 s = "a" + "b"
+1579 548 return len(s + str(cur.k))
+1581 549 return 0
+f 1565 1582 543 kept_text
+1585 27 def rank(self) -> int:
+1590 28 clear()
+1592 29 return 1
+f 1586 1593 27 Mode_rank
+1596 18 def __str__(self) -> str:
+1601 19 clear()
+1603 20 return "fast"
+f 1597 1604 18 Mode_str_
+1607 22 def __repr__(self) -> str:
+1612 23 clear()
+1614 24 return "FAST"
+f 1608 1615 22 Mode_repr_
+1618 117 cur: N | None = None
+1624 118 bag = Bag()
+1625 119 sized = Sized()
+1626 120 shown = Shown()
+1629 552 for f in [
+1683 600 try:
+1687 601 print(f(1))
+l 1684 1690
+1692 603 print(e)
+l 1691 1693
+1694 600 try:
+f 1619 1697 1 <module>
+1700 117 cur: N | None = None

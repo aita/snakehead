@@ -6,43 +6,41 @@ file eq_raises_checked.impl.cpp eq_raises_checked.py
 26 9 self.v = v
 f 22 27 8 __init__
 30 11 def __eq__(self, other: object) -> bool:
-36 12 if not isinstance(other, Strict):
-37 13 return False
-39 14 if other.v < 0:
-41 15 raise ValueError("negative")
-44 16 return self.v == other.v
-f 31 45 11 __eq__
-48 18 def __ne__(self, other: Any) -> bool:
-55 19 if isinstance(other, Strict) and other.v == 0:
-63 20 raise KeyError("zero")
-67 21 return not isinstance(other, Strict) or self.v != other.v
-f 49 76 18 __ne__
-91 24 def check(a: Strict, b: Strict) -> bool:
-97 25 return a == b
-f 92 100 24 check
-103 28 def main() -> None:
-128 29 a = Strict(1)
-132 30 try:
-136 31 print(a == Strict(-1))
-l 133 146
-148 33 print("caught", e)
-l 147 150
-151 30 try:
-152 34 try:
-156 35 r = a != Strict(0)
-166 36 print("no", r)
-l 153 168
-170 38 print("caught", e)
-l 169 172
-173 34 try:
-175 39 print(a == Strict(1), a != Strict(2))
-194 40 try:
-198 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 195 214
-216 43 print("caught in call", e)
-l 215 218
-219 40 try:
-221 44 print(a == Strict(-2) or True)
-f 104 232 28 main
-235 47 main()
-f 236 243 1 <module>
+36 14 if other.v < 0:
+38 15 raise ValueError("negative")
+41 16 return self.v == other.v
+f 31 42 11 __eq__
+45 18 def __ne__(self, other: Any) -> bool:
+52 19 if isinstance(other, Strict) and other.v == 0:
+60 20 raise KeyError("zero")
+64 21 return not isinstance(other, Strict) or self.v != other.v
+f 46 73 18 __ne__
+88 24 def check(a: Strict, b: Strict) -> bool:
+94 25 return a == b
+f 89 97 24 check
+100 28 def main() -> None:
+125 29 a = Strict(1)
+129 30 try:
+133 31 print(a == Strict(-1))
+l 130 143
+145 33 print("caught", e)
+l 144 147
+148 30 try:
+149 34 try:
+153 35 r = a != Strict(0)
+163 36 print("no", r)
+l 150 165
+167 38 print("caught", e)
+l 166 169
+170 34 try:
+172 39 print(a == Strict(1), a != Strict(2))
+191 40 try:
+195 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 192 211
+213 43 print("caught in call", e)
+l 212 215
+216 40 try:
+218 44 print(a == Strict(-2) or True)
+f 101 229 28 main
+232 47 main()
+f 233 240 1 <module>

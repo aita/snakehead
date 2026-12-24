@@ -1,0 +1,14 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[opt_lines.py]
+bad: may raise ValueError; noalloc
+one: may raise ValueError; may allocate: line 15 allocates a list
+$init: may raise IndexError, ValueError; may allocate: line 44 allocates a list
+$start: may raise IndexError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 44)

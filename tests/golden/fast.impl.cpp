@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"twice", "fast.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 

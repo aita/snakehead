@@ -62,7 +62,7 @@ snakehead::Any g(snakehead::Any a)
     static constexpr snakehead::Function fn_{"g", "dyn_int_of_bool.py", 9};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Int, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (snakehead::any_is_int(a)) {
@@ -82,7 +82,7 @@ snakehead::Any g(snakehead::Any a)
         snakehead::shadow::root<0>(snk_roots_, a);
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
-        snakehead::str tmp_3 = snakehead::to_str(tmp_2);
+        snakehead::Int tmp_3 = snakehead::int_text(tmp_2);
         snakehead::shadow::root<3>(snk_roots_, tmp_3);
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::safe_point();
@@ -91,7 +91,7 @@ snakehead::Any g(snakehead::Any a)
         snakehead::shadow::root<0>(snk_roots_, a);
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
-        return snakehead::box(tmp_3 + snakehead::format(tmp_4));
+        return snakehead::box(snakehead::format(tmp_3, tmp_4));
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
     }

@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int total(Counter* c)
 {
     static constexpr snakehead::Function fn_{"total", "fixed_u64.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::Int::from_u64(c->hits) + snakehead::Int::from_u64(c->misses);
 }
 
@@ -105,7 +105,8 @@ void main()
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     snakehead::shadow::root<3>(snk_roots_, xs);
     xs.append(static_cast<std::uint64_t>(3));
-    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
+    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs.unchecked(0), xs.unchecked(2)),
+                     snakehead::len(xs));
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = -3;

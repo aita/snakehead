@@ -131,8 +131,8 @@ void main()
         SNK_SAFEPOINT(36);
         snk_h_comp_36_10.append(snakehead::same_object(snk_h_v_r_36_10, a));
     }
-    snakehead::print(snk_h_comp_36_10, snakehead::same_object(rows[0], rows[2]),
-                     snakehead::same_object(rows[0], rows[1]));
+    snakehead::print(snk_h_comp_36_10, snakehead::same_object(rows.unchecked(0), rows.unchecked(2)),
+                     snakehead::same_object(rows.unchecked(0), rows.unchecked(1)));
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_36_10);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -187,13 +187,12 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab",
-                                                                                               2)));
+    snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<12>(snk_roots_, raw);
     snakehead::shadow::safe_point();
     snakehead::bytearray raw2 = raw;
     snakehead::shadow::root<13>(snk_roots_, raw2);
-    snakehead::shadow::root<13>(snk_roots_, raw2 += snakehead::bytes(std::string_view("c", 1)));
+    snakehead::shadow::root<13>(snk_roots_, raw2 += snakehead::bytes_literal<"c">());
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::same_object(raw, raw2),
                      snakehead::same_object(raw, snakehead::bytearray::of_view(raw)), raw);

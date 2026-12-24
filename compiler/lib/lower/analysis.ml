@@ -70,20 +70,76 @@ let rec leaf (t : ty) =
   | TLiteral (t, _) | TOptional t -> leaf t
   | TTuple ts | TUnion ts -> List.for_all leaf ts
   | _ -> false
-let flat (t : ty) =
-  match t with
-  | TList t | TSet t | TFrozenSet t | TTupleOf t -> leaf t
-  | TDict (k, v) | TDictView (_, k, v) -> leaf k && leaf v
-  | t -> leaf t
 
-(* The program's functions found to publish nothing ([first_publish]), by key; one being looked at
+(* Whether a list or dict of type [target] may be reached from a value of type [t]: what a store of the value
+   into a shared object would then publish with it. By the types alone, of the whole program: a
+   class's fields, those of its bases and of every class below it. Whatever may hold anything (an Any, a
+   function value, a host's object, a generic or built-in class, a Protocol) does. *)
+let carries (target : ty) =
+  let same = Cnames.cty target in
+  let answers : (string, bool) Hashtbl.t = Hashtbl.create 16 in
+  let exception Reached in
+  let plain_class (c : cls) =
+    c.chost = None && (not c.cbuiltin) && c.tparams = [] && c.targs = [] && c.origin = None && not c.cself
+    && (match c.ckind with CKPlain -> true | _ -> false) in
+  let ask (t : ty) =
+    let seen = ref [] in
+    let is_target t = if Cnames.cty t = same then raise Reached in
+    let rec go (t : ty) =
+      match t with
+      | _ when leaf t -> ()
+      | TLiteral (t, _) | TOptional t -> go t
+      | TTuple ts | TUnion ts -> List.iter go ts
+      | TList e | TSet e | TFrozenSet e | TTupleOf e -> is_target t; go e
+      | TDict (k, v) -> is_target t; go k; go v
+      | TDictView (_, k, v) -> go (TDict (k, v))
+      | TClass c -> cls c
+      | _ -> raise Reached
+    and cls (c : cls) =
+      if not (List.memq c !seen) then begin
+        seen := c :: !seen;
+        if not (plain_class c) then raise Reached;
+        List.iter (fun (f : field) -> go f.fty) c.fields;
+        Option.iter above c.base;
+        List.iter cls c.subclasses
+      end
+    (* (a base's own fields: the classes beside this one are no part of the value) *)
+    and above (b : cls) =
+      if b.chost <> None || b.cbuiltin || b.tparams <> [] || b.origin <> None then raise Reached;
+      List.iter (fun (f : field) -> go f.fty) b.fields;
+      Option.iter above b.base in
+    try go t; false with Reached -> true in
+  fun t ->
+    if leaf t then false
+    else begin
+      let key = Cnames.cty t in
+      let r = match Hashtbl.find_opt answers key with
+        | Some r -> r
+        | None -> let r = ask t in Hashtbl.replace answers key r; r in
+      Semantic.Facts.note "carries" (key ^ " " ^ same) (fun () -> if r then "1" else "0");
+      r
+    end
+
+(* What a body is asked: whether a list's length may change (Lengths), or whether it may make a list or dict
+   of the type reachable from anywhere new (Publish, with its [carries]). *)
+type question = Lengths | Publish of string * (ty -> bool)
+
+(* The program's functions found to publish no list or dict of a type, by key and type; one being looked at
    counts as one that may. Lifetime: one module (Decls.lower_module clears it and [asked]). *)
-let quiet_calls : (string, bool) Hashtbl.t = Hashtbl.create 64
+let quiet_calls : (string * string, bool) Hashtbl.t = Hashtbl.create 64
 
 (* No appends and no calls that could append (through an alias) in the body: None, or what may
    change a length, with its line (for `snakehead check --checks`). A comprehension's statements are
    blocks of the statement holding it (blocks_of). *)
-let rec first_change ~publish (body : stmt list) : string option =
+let rec first_change (question : question) (body : stmt list) : string option =
+  let publish = match question with Lengths -> false | Publish _ -> true in
+  let leaf t = match question with Lengths -> leaf t | Publish (_, carries) -> not (carries t) in
+  let flat (t : ty) =
+    match t with
+    | TList t | TSet t | TFrozenSet t | TTupleOf t -> leaf t
+    | TDict (k, v) | TDictView (_, k, v) -> leaf k && leaf v
+    | t -> leaf t in
+  let quiet_callee c = match question with Lengths -> false | Publish (name, _) -> quiet_callee question name c in
   let exception Found of string in
   let found line fmt = Printf.ksprintf (fun w -> raise (Found (Printf.sprintf "line %d %s" line w))) fmt in
   let callee_text = function
@@ -97,6 +153,14 @@ let rec first_change ~publish (body : stmt list) : string option =
   in
   (* a type whose augmented assignment may change a list's length *)
   let resizable (t : ty) = match t with TList _ | TByteArray | TArray _ | TAny | TVar _ | TUnion _ | TOptional _ | TClass _ -> true | _ -> false in
+  (* whether t op= x may do what is asked about: xs += ys lengthens a list, and stores the elements of ys into
+     it; s |= t and d |= e store theirs, and hash and compare them; an object's runs its own method, and an
+     iterator on the right the generator *)
+  let in_place (t : ty) (x : expr) =
+    let runs_none = plain t && plain x.ty in
+    match question with
+    | Lengths -> resizable t || not runs_none
+    | Publish _ -> not (flat t && (runs_none || match (t, x.ty) with TList _, TList _ -> true | _ -> false)) in
   let plain_args line what (xs : expr list) =
     if not (List.for_all (fun (y : expr) -> plain y.ty) xs) then found line "%s a value that may run the program's code" what
   in
@@ -130,9 +194,13 @@ let rec first_change ~publish (body : stmt list) : string option =
     | Call (Builtin { info = { bcall = CMethod ("get" | "get_or_none" | "pop"); _ }; _ }, ({ ty = TDict (k, _); _ } :: _ as xs), _)
       when publish && plain k -> List.iter e xs
     | Call (Builtin { info = { bcall = CMethod "pop"; _ }; _ }, ({ ty = TList _; _ } :: _ as xs), _) when publish -> List.iter e xs
-    | Call (Builtin _, xs, _) when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    | Call (Builtin { bk = Append; _ }, xs, _) when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    | Call (Builtin { info = { bcall = CMethod ("copy" | "slice" | "insert" | "clear" | "reverse"); _ }; _ }, ({ ty = TList _; _ } :: _ as xs), _)
+      when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    (* (any other may compare, hash or print what it is given, by the program's code) *)
+    | Call (Builtin _, xs, _) when publish && List.for_all (fun (y : expr) -> plain y.ty && flat y.ty) xs -> List.iter e xs
     | Call (Builtin { bk = Append; _ }, { e = Local r; _ } :: _, _) -> found x.loc.line "appends to `%s`" r.vname
-    | Call (Ctor (c, _), xs, _) when publish && c.cbuiltin && List.for_all (fun (y : expr) -> leaf y.ty) xs -> List.iter e xs
+    | Call (Ctor (c, _), xs, _) when publish && c.cbuiltin && List.for_all (fun (y : expr) -> plain y.ty && leaf y.ty) xs -> List.iter e xs
     | Call (c, xs, _) when publish && quiet_callee c -> List.iter e xs
     | Call (c, _, _) -> found x.loc.line "calls %s" (callee_text c)
     (* a function value may be anything, a closure that appends among them *)
@@ -158,7 +226,7 @@ let rec first_change ~publish (body : stmt list) : string option =
     | _ -> found line "indexes a value that may run the program's code"
   in
   (* what a statement puts where another thread may come to it: a module variable, an object, a
-     container, a closure's cell *)
+     container, a closure's cell (op= on a container that a local names: in_place) *)
   let stores (s : stmt) =
     let into (v : var) = if (v.vglobal <> None || v.boxed) && not (leaf v.vty) then found s.sloc.line "stores into `%s`" v.vname in
     match s.s with
@@ -181,14 +249,12 @@ let rec first_change ~publish (body : stmt list) : string option =
          | BaseInit _ | SuperInit -> found s.sloc.line "runs a base class's __init__"
          | SetIndex (l, _, _) -> key_of s.sloc.line l
          (* xs += ys and xs *= n change the list itself, through whatever name holds it *)
-         | AugLocal (v, _, _) when publish && flat v.vty -> ()
-         | AugField (_, _, f, _, _) when publish && flat f.fty -> ()
-         | AugLocal (v, _, _) when resizable v.vty -> found s.sloc.line "changes the list `%s` in place" v.vname
-         | AugField (_, _, f, _, _) when resizable f.fty -> found s.sloc.line "changes the list in the field `%s` in place" f.fname
-         | AugIndex (l, _, _, _) ->
+         | AugLocal (v, _, x) when in_place v.vty x -> found s.sloc.line "changes `%s` in place" v.vname
+         | AugField (_, _, f, _, x) when in_place f.fty x -> found s.sloc.line "changes the field `%s` in place" f.fname
+         | AugIndex (l, _, _, x) ->
            key_of s.sloc.line l;
            let elt = match l.ty with TList t | TDict (_, t) -> Some t | _ -> None in
-           if Option.fold ~none:true ~some:resizable elt then found s.sloc.line "changes a list held in a container in place"
+           if Option.fold ~none:true ~some:(fun t -> in_place t x) elt then found s.sloc.line "changes what a container holds in place"
          | _ -> ());
         List.iter e (Hir.stmt_exprs s);
         List.iter block (blocks_of s)) b
@@ -196,29 +262,29 @@ let rec first_change ~publish (body : stmt list) : string option =
   try block body; None with Found w -> Some w
 
 (* Whether a call of the program's code publishes nothing: every function it may run. *)
-and quiet_callee (c : callee) =
+and quiet_callee question name (c : callee) =
   let known key ~extern body =
-    match Hashtbl.find_opt quiet_calls key with
+    match Hashtbl.find_opt quiet_calls (key, name) with
     | Some r -> r
     | None ->
-      Hashtbl.replace quiet_calls key false;
-      let r = (not extern) && first_change ~publish:true body = None in
-      Hashtbl.replace quiet_calls key r;
+      Hashtbl.replace quiet_calls (key, name) false;
+      let r = (not extern) && first_change question body = None in
+      Hashtbl.replace quiet_calls (key, name) r;
       r in
-  let noted id r = Semantic.Facts.note "publishes-nothing" id (fun () -> if r then "1" else "0"); r in
+  let noted id r = Semantic.Facts.note "publishes-nothing" (id ^ " " ^ name) (fun () -> if r then "1" else "0"); r in
   match c with
   | Func f | Generic (f, _) -> noted (Semantic.Effects.fact_func_key f) @@ (f.generator = None && known ("f " ^ func_key f) ~extern:(f.extern <> None) f.body)
   | Method m | GenericMethod (m, _) | Super m ->
     noted (meth_key m) @@ List.for_all (fun (m : meth) -> known ("m " ^ meth_key m) ~extern:(m.mhost <> None) m.mbody) (m :: Semantic.Effects.all_overrides m)
   | Ctor _ | Builtin _ -> false
 
-let first_length_change body = first_change ~publish:false body
+let first_length_change body = first_change Lengths body
 
-(* What may make an object reachable by another thread that was not (SPEC.md 5.3 T7), with its line:
-   the store of a list or an object into anything but a local, and every call but those known not
-   to; None when nothing in the body may. A list that is not shared before such statements is
-   not shared after them: nothing but its own thread's code shares it. *)
-let first_publish (body : stmt list) = first_change ~publish:true body
+(* What may make a list or dict of type [t] reachable by another thread that was not (SPEC.md 5.3 T7), with
+   its line: the store of a value it can be reached from into anything but a local, and every call but
+   those known not to; None when nothing in the body may. One that is not shared before such statements
+   is not shared after them: nothing but its own thread's code shares it. *)
+let first_publish (t : ty) (body : stmt list) = first_change (Publish (Cnames.cty t, carries t)) body
 
 let body_keeps_lengths (body : stmt list) = first_length_change body = None
 
@@ -296,7 +362,11 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false
 
-(* -- range proofs: list indexes that need no bounds check (R1-R2) ----------------
+(* -- range proofs of a program with threads (R1-R2) --------------------------------
+
+   Semantic.Relations proves the indexes (unchecked, below), but nothing of a list another thread may reach. In a
+   program with threads a loop asks once whether one does (find_asks), and where none does, an index
+   proven here needs no check; under --threads=racy, whose loops see no other thread's change, none is asked.
 
    An index xs[e] is unchecked only when xs is a local list (or str) and e >= 0 and
    e <= len(xs) - 1 hold wherever it runs. What is known of an int expression: [lo] (e >= lo)
@@ -548,8 +618,8 @@ let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit,
 (* -- lists no other thread reaches: one test a loop (SPEC.md 5.3 T7) ---------------------------
 
    In a program with threads each operation of a list asks whether another thread may reach it. A
-   loop that publishes nothing ([first_publish]) asks once, before it, for each local list or dict it reads
-   or stores by index and does not assign: a list that is not shared then is not shared in the loop,
+   loop that publishes no list or dict of its type ([first_publish]) asks once, before it, for each local one it
+   reads or stores by index and does not assign: a list that is not shared then is not shared in the loop,
    as only its own thread shares it. The operations are given the answer, and where it is yes an
    index proven in range needs no check either: what the proof read before the loop (a length) was
    read of the same unshared list. The outermost such loop asks. *)
@@ -564,25 +634,35 @@ let asks_for (l : expr) = Phys.find_opt asks l
 let asked_method (b : builtin) (t : ty) =
   match (t, b.bk, b.info.bcall) with
   | TList _, Append, _ | TList _, _, CMethod "pop" -> true
-  | TDict _, (DictSet | Contains _), _ | TDict _, _, CMethod ("get" | "get_or_none") -> true
+  | TDict _, (DictSet | Contains _), _ | TDict _, _, CMethod ("get" | "get_or_none" | "add_or") -> true
   | _ -> false
 
 let find_asks (body : stmt list) =
-  let rec outside b = List.iter stmt b
-  and stmt (s : stmt) =
+  (* covered: the variables that a loop around asks of *)
+  let rec outside covered b = List.iter (stmt covered) b
+  and stmt covered (s : stmt) =
     match s.s with
-    | (ForRange _ | ForList _ | While _) when first_publish [ s ] = None -> loop s
-    | _ -> List.iter outside (blocks_of s)
-  and loop (s : stmt) =
-    let vars = ref [] in
+    | ForRange _ | ForList _ | While _ ->
+      let vars = loop covered s in
+      List.iter (outside (vars @ covered)) (blocks_of s)
+    | _ -> List.iter (outside covered) (blocks_of s)
+  and loop covered (s : stmt) =
+    let has vs (v : var) = List.exists (fun (w : var) -> w.vid = v.vid) vs in
+    let vars = ref [] and not_ = ref [] in
+    let quiet : (string, bool) Hashtbl.t = Hashtbl.create 4 in
+    let publishes_none t =
+      let key = Cnames.cty t in
+      match Hashtbl.find_opt quiet key with
+      | Some r -> r
+      | None -> let r = first_publish t [ s ] = None in Hashtbl.replace quiet key r; r in
     let list_of (l : expr) =
       match (l.e, l.ty) with
-      | Local v, (TList _ | TDict _) when v.vglobal = None && not v.boxed ->
-        let known = List.exists (fun (w : var) -> w.vid = v.vid) !vars in
-        if known || not (assigns_var [ s ] v) then begin
-          if not known then vars := v :: !vars;
+      | Local v, (TList _ | TDict _) when v.vglobal = None && (not v.boxed) && not (has covered v || has !not_ v) ->
+        if has !vars v then Phys.replace asks l s.id
+        else if (not (assigns_var [ s ] v)) && publishes_none l.ty then begin
+          vars := v :: !vars;
           Phys.replace asks l s.id
-        end
+        end else not_ := v :: !not_
       | _ -> () in
     let expr (x : expr) = match x.e with
       | Index (l, _) | Call (Builtin { bk = Len; _ }, [ { ty = TList _; _ } as l ], _) -> list_of l
@@ -591,16 +671,40 @@ let find_asks (body : stmt list) =
     iter_stmt (fun (s : stmt) ->
         (match s.s with SetIndex (l, _, _) | AugIndex (l, _, _, _) | ForList (_, ({ ty = TList _; _ } as l), _) -> list_of l | _ -> ());
         List.iter (iter_expr expr) (Hir.stmt_exprs s)) s;
-    if !vars <> [] then Hashtbl.replace asked s.id (List.rev !vars)
+    if !vars <> [] then Hashtbl.replace asked s.id (List.rev !vars);
+    !vars
   in
-  outside body
+  outside [] body
 
 (* Whether xs[i] is proven in range of a list that is not shared, where the program asks for that
    ([asks_for]). *)
 let unchecked_unshared (l : expr) = match Phys.find_opt verdicts l with Some (Error w) -> w == threads_resize | _ -> false
 
-(* Whether the lowering may write xs.unchecked(i) for xs[i]: proven by prove_indices. *)
-let unchecked (l : expr) = match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false
+(* -- indexes that need no bounds check ----------------------------------------------
+
+   Relations (docs/design/relations.md) proves them before the effects are found, since an index
+   that cannot raise is part of what a function may raise; the lowering reads the answer. *)
+
+(* Whether the lowering may write xs.unchecked(i) for xs[i]: 0 <= i < len(xs) is proven, and the
+   container has the entry. *)
+let unchecked (l : expr) =
+  (match l.ty with TList _ | TStr | TBytes | TByteArray -> true | _ -> false)
+  && (Semantic.Relations.index l = Semantic.Relations.Inside
+      || (!Syntax.Threads.on && match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false))
+
+(* The indexes of a function's body with their answers, (list, index, answer), in the order met *)
+let answered_indexes (body : stmt list) =
+  let met = ref [] in
+  let add l i = met := (l, i, Semantic.Relations.index l) :: !met in
+  let rec expr (x : expr) =
+    (match x.e with Index (l, i) -> add l i | Comp (b, _) -> List.iter stmt b | _ -> ());
+    List.iter expr (children x)
+  and stmt (s : stmt) =
+    (match s.s with SetIndex (l, i, _) | AugIndex (l, i, _, _) -> add l i | _ -> ());
+    List.iter expr (stmt_exprs s);
+    List.iter (List.iter stmt) (stmt_blocks s) in
+  List.iter stmt body;
+  List.rev !met
 
 (* `snakehead check --checks`: each list index of a module that keeps its bounds check, with why,
    in source order, then how many keep it. *)
@@ -630,20 +734,23 @@ let checks_report (m : module_) : string list =
   in
   let found =
     List.concat_map (fun (name, generator, params, body) ->
-        let place = place ~generator body ~params:(Semantic.Cpp_shape.place_params ~params body) in
-        let proofs = prove_indices place body in
-        if Syntax.Threads.atomic () && not generator then find_asks body;
+        if !Syntax.Threads.on then begin
+          let place = place ~generator body ~params:(Semantic.Cpp_shape.place_params ~params body) in
+          ignore (prove_indices place body);
+          if Syntax.Threads.atomic () && not generator then find_asks body
+        end;
         List.filter_map (fun ((l : expr), i, v) ->
             (* (behind the loop's one test, for a list no other thread reaches) *)
-            let v = if unchecked_unshared l && asks_for l <> None then Ok () else v in
+            let v = if unchecked l || (!Syntax.Threads.on && unchecked_unshared l && asks_for l <> None) then Semantic.Relations.Inside else v in
             match l.ty with
             | TList _ -> Some (l.loc, name, text l i, v)
-            | _ -> None) proofs) funcs
+            | _ -> None) (answered_indexes body)) funcs
   in
   let at (loc : Syntax.Ast.loc) = (loc.line, loc.col) in
   let found = List.stable_sort (fun (a, _, _, _) (b, _, _, _) -> compare (at a) (at b)) found in
   let kept = List.filter_map (fun ((loc : Syntax.Ast.loc), name, t, v) ->
       match v with
-      | Ok () -> None
-      | Error why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
+      | Semantic.Relations.Inside -> None
+      | Safe -> Some (Printf.sprintf "line %d, in %s: %s: it may count from the end, which the check adds; it cannot raise" loc.line name t)
+      | Kept why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
   kept @ [ Printf.sprintf "%d of %d list indexes keep their bounds check" (List.length kept) (List.length found) ]

@@ -61,24 +61,24 @@ f 182 189 39 __repr__
 289 65 return str((1, xs) == (1, ys))
 295 66 if k == 9:
 297 67 return str(W.d == W.d) + str(xs == xs)
-307 68 return "?"
-f 193 308 43 attempt
-311 71 def main() -> None:
-318 72 for how in range(5):
-324 73 for k in range(10):
-330 74 W.xs = [Item(i) for i in range(5)]
-349 75 W.d = {i: Item(i) for i in range(5)}
-368 76 W.how = how
-369 77 W.calls = 0
-372 78 try:
-376 79 r = attempt(k)
-l 373 379
-381 81 r = f"error {e}"
-l 380 383
-384 78 try:
-386 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 312 399 71 main
-402 11 W = World()
-416 85 main()
-f 403 418 1 <module>
-421 11 W = World()
+305 68 return "?"
+f 193 306 43 attempt
+309 71 def main() -> None:
+316 72 for how in range(5):
+322 73 for k in range(10):
+328 74 W.xs = [Item(i) for i in range(5)]
+347 75 W.d = {i: Item(i) for i in range(5)}
+366 76 W.how = how
+367 77 W.calls = 0
+370 78 try:
+374 79 r = attempt(k)
+l 371 377
+379 81 r = f"error {e}"
+l 378 381
+382 78 try:
+384 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 310 397 71 main
+400 11 W = World()
+414 85 main()
+f 401 416 1 <module>
+419 11 W = World()

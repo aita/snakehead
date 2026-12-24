@@ -39,38 +39,34 @@ file dynamic_math_floor.impl.cpp dynamic_math_floor.py
 25 9 self.v = v
 f 21 26 8 __init__
 29 11 def __float__(self):
-35 12 return self.v
-f 30 38 11 __float__
-54 16 def __index__(self):
-59 17 return 7
-f 55 60 16 __index__
-75 21 def __floor__(self):
-80 22 return "fl"
-f 76 81 21 __floor__
-84 24 def __ceil__(self):
-89 25 return "ce"
-f 85 90 24 __ceil__
-93 27 def __trunc__(self):
-98 28 return "tr"
-f 94 99 27 __trunc__
-126 35 def show(f, v):
-134 36 try:
-138 37 print(f(v))
-l 135 146
-148 39 print(type(e).__name__, e)
-l 147 151
-152 36 try:
-f 127 153 35 show
-155 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-f 156 169 43 <lambda>
-f 174 187 43 <lambda>
-f 192 205 43 <lambda>
-210 42 def main():
-224 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 239
-240 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 244
-245 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+37 12 return self.v
+f 30 48 11 __float__
+64 16 def __index__(self):
+69 17 return 7
+f 65 70 16 __index__
+85 21 def __floor__(self):
+90 22 return "fl"
+f 86 91 21 __floor__
+94 24 def __ceil__(self):
+99 25 return "ce"
+f 95 100 24 __ceil__
+103 27 def __trunc__(self):
+108 28 return "tr"
+f 104 109 27 __trunc__
+136 35 def show(f, v):
+144 36 try:
+148 37 print(f(v))
+l 145 156
+158 39 print(type(e).__name__, e)
+l 157 161
+162 36 try:
+f 137 163 35 show
+165 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+f 166 179 43 <lambda>
+f 184 197 43 <lambda>
+f 202 215 43 <lambda>
+220 42 def main():
+234 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 g 249
 250 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 g 254
@@ -79,20 +75,24 @@ g 259
 260 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 g 264
 265 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-274 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-325 45 float("inf"), float("nan"), Own(), Plain()):
-328 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-329 45 float("inf"), float("nan"), Own(), Plain()):
-332 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-353 46 for f in fs:
-364 47 show(f, v)
-370 46 for f in fs:
-376 48 for v in (Half(2.5), Index()):
-393 49 for f in (fs[0], fs[1], fs[3], fs[4]):
-417 50 show(f, v)
-f 211 423 42 main
-430 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-470 4 import math
-477 53 main()
-f 471 480 1 <module>
-483 4 import math
+g 269
+270 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 274
+275 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+284 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+334 45 float("inf"), float("nan"), Own(), Plain()):
+337 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+338 45 float("inf"), float("nan"), Own(), Plain()):
+341 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+362 46 for f in fs:
+373 47 show(f, v)
+379 46 for f in fs:
+385 48 for v in (Half(2.5), Index()):
+402 49 for f in (fs[0], fs[1], fs[3], fs[4]):
+426 50 show(f, v)
+f 221 432 42 main
+439 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+479 4 import math
+486 53 main()
+f 480 489 1 <module>
+492 4 import math

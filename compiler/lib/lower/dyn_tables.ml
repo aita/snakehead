@@ -6,10 +6,10 @@
    (runtime/src/dynamic.cpp).
 
    - fields: its own fields, each read boxed and written from an Any converted to its type;
-   - methods: its own methods, each called with its arguments bound to its parameters by the
+   - methods: its own methods (of a bridge, the method behind it: Hir.bridges), each called with its arguments bound to its parameters by the
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
-   - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
+   - class attributes (class C: x = 1): the module variables _dyncls_C$_x (Semantic.Dynamic);
    - what @dataclass generates (__repr__, __eq__, the order methods, __hash__): which it has, and the
      fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
@@ -43,7 +43,7 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-let field_entry ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
+let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
   (* with threads, one atomic read and store, as the program's own (Lexpr.loaded); not of a value in
      its box, which no thread changes *)
   let atomic = Syntax.Threads.atomic_fields () && not boxed in
@@ -58,15 +58,23 @@ let field_entry ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      if atomic then Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { snakehead::store%s(%s, %s); }" self_of global read x
-      else Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+      let set fmt = Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s; }" self_of fmt in
+      (match written with
+       | Some at when atomic -> set (Printf.sprintf "snakehead::store_set_field(%s, %s)" x at)
+       | Some at -> set (Printf.sprintf "snakehead::set_field(%s) = %s" at x)
+       | None when atomic -> set (Printf.sprintf "snakehead::store%s(%s, %s)" global read x)
+       | None -> set (Printf.sprintf "%s = %s" read x))
     | None -> "nullptr" in
   (* a typed list, which two fields may hold: copy.deepcopy *)
   let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in
-  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set
+  let filled = typed_list || (self_of <> "" && immutable t) in
+  Printf.sprintf "    {%s, %s, %s%s%s}," (c_string name) get set
     (if typed_list then
        Printf.sprintf ", false, [](snakehead::Object* %s, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(%s, %s, set, fill); }" self_of self_of read
      else if self_of <> "" && immutable t then ", true" else "")
+    (match has with
+     | None -> ""
+     | Some test -> Printf.sprintf "%s, [](snakehead::Object* %s) -> bool { return %s; }" (if typed_list then "" else if filled then ", nullptr" else ", false, nullptr") self_of test)
 
 (* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
    too, whose class is the object's; not a @property): the
@@ -84,15 +92,24 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
     let pre = (if String.starts_with ~prefix:"_" id then "snk_dynp" else "snk_dyn_") ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
     let cast = if c.value then Printf.sprintf "snakehead::boxed_value<%s>(o)" cn else Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
-        field_entry ~cn:c.cname ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
-    let prefix = "_dyncls_" ^ c.cname ^ "__" in
+        let n = Semantic.Names.cpp f.fname in
+        (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp): [written] is where *)
+        let has, written = match bit_field c f.fname with
+          | Some (g, bit) when not (is_defaultable g f.fname) ->
+            let order = match Semantic.Unset.order_index g f.fname with
+              | Some i -> Printf.sprintf ", &%s::fields_order_, %d" cn i
+              | None -> "" in
+            (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
+             Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
+          | _ -> (None, None) in
+        field_entry ?has ?written ~cn:c.cname ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
-        if String.starts_with ~prefix v.vname && String.length v.vname > String.length prefix then
-          let name = String.sub v.vname (String.length prefix) (String.length v.vname - String.length prefix) in
+        match Syntax.Made.parts v.vname with
+        | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
           let e = field_entry ~cn:c.cname ~self_of:"" name v.vty (Lexpr.var_id v) in
           Some e
-        else None) mod_vars in
+        | _ -> None) mod_vars in
     (* a read-only @property: a class attribute whose get runs its getter on the object *)
     let props = List.filter_map (fun (me : meth) ->
         if not (Hir.is_user_property me) || me.mmono <> [] then None
@@ -105,7 +122,9 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
     let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && (me.mname <> "__init__" || (c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
-                                              && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
+                                               && not (Hir.is_user_property me)
+                                                && (Hir.shown_own me.mname <> me.mname || not (Semantic.Names.is_hidden me.mname)) && not (Semantic.Decl.is_bridge me)
+                                                && not (me.mast.type_params <> [] && List.exists (fun (o : meth) -> o != me && Hir.shown_own o.mname = me.mname) c.methods)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->
@@ -146,7 +165,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in
-      Printf.sprintf "    {%s, %s, %d, %s}," (c_string me.mname)
+      Printf.sprintf "    {%s, %s, %d, %s}," (c_string (Hir.shown_own me.mname))
         (if ps = [] then "nullptr" else params_name i) (List.length ps) fn in
     let array name ty entries =
       if entries = [] then ([], "nullptr")

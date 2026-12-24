@@ -7,21 +7,21 @@ file generator_values.cppm generator_values.py
 68 124 class Square(Shape):
 79 16 def count(n: int) -> Generator[int, None, None]:
 106 21 def averager() -> Generator[float, float, int]:
-133 35 def guarded() -> Generator[str, None, None]:
-176 46 def stubborn() -> Generator[int, None, None]:
-209 55 def delegating() -> Generator[float, float, None]:
-233 61 def inner_catch() -> Iterator[int]:
-265 69 def outer_catch() -> Generator[int, None, None]:
-288 74 def outer_close() -> Generator[int, None, None]:
-325 81 def chain(a: list[int], b: list[int]) -> Iterator[int]:
-353 87 def countdown(n: int) -> Iterator[int]:
-377 93 def leaves(n: int) -> Iterator[str]:
-402 130 def fib() -> Iterator[int]:
-427 138 def squares() -> Generator[int, None, str]:
-450 107 def walk(self) -> Iterator[int]:
-477 112 def lines(self, depth: int) -> Iterator[str]:
-506 120 def corners(self) -> Iterator[int]:
-529 125 def corners(self) -> Iterator[int]:
+132 35 def guarded() -> Generator[str, None, None]:
+175 46 def stubborn() -> Generator[int, None, None]:
+208 55 def delegating() -> Generator[float, float, None]:
+232 61 def inner_catch() -> Iterator[int]:
+264 69 def outer_catch() -> Generator[int, None, None]:
+287 74 def outer_close() -> Generator[int, None, None]:
+324 81 def chain(a: list[int], b: list[int]) -> Iterator[int]:
+352 87 def countdown(n: int) -> Iterator[int]:
+376 93 def leaves(n: int) -> Iterator[str]:
+401 130 def fib() -> Iterator[int]:
+426 138 def squares() -> Generator[int, None, str]:
+449 107 def walk(self) -> Iterator[int]:
+476 112 def lines(self, depth: int) -> Iterator[str]:
+505 120 def corners(self) -> Iterator[int]:
+528 125 def corners(self) -> Iterator[int]:
 file generator_values.impl.cpp generator_values.py
 0 226 main()
 26 11 def __init__(self, code: int) -> None:
@@ -40,189 +40,189 @@ c 89 125 16 count
 208 28 break
 210 29 total += x
 211 30 n += 1
-213 31 avg = total / n
-222 32 return n
-c 171 228 21 averager
-279 36 try:
-287 40 print("caught", e.code)
-289 41 yield "recovered"
-299 36 try:
-c 274 306 35 guarded
-312 43 print("guarded finally")
-c 310 313 35 guarded
-322 37 yield "first"
-332 38 yield "second"
-c 317 344 35 guarded
-361 36 try:
-c 348 383 35 guarded
-450 48 yield 1
-460 49 yield 2
-c 444 472 46 stubborn
-490 47 try:
-501 51 print("exit seen")
-504 52 raise
-510 47 try:
-c 476 517 46 stubborn
-584 56 n = yield from averager()
-604 57 print("averaged", n)
-607 58 yield -1.0
-c 571 622 55 delegating
-672 63 yield 1
-c 666 684 61 inner_catch
-702 62 try:
-713 65 print("inner caught", e.code)
-716 66 yield 2
-728 62 try:
-c 688 735 61 inner_catch
-802 70 yield from inner_catch()
-819 71 yield 3
-c 789 832 69 outer_catch
-881 76 yield from stubborn()
-c 875 895 74 outer_close
-902 78 print("outer finally")
-c 899 903 74 outer_close
-921 75 try:
-c 907 943 74 outer_close
-1012 82 yield from count(len(a))
-1028 83 for x in b:
-1040 84 yield x
-c 1000 1054 81 chain
-1113 88 if n > 0:
-1115 89 yield n
-1126 90 yield from countdown(n - 1)
-c 1101 1146 87 countdown
-1200 94 if n == 0:
-1202 95 yield "leaf"
-1212 96 return
-1215 97 for s in leaves(n - 1):
-1223 98 yield s + "<"
-1234 97 for s in leaves(n - 1):
-1241 99 yield str(n)
-c 1189 1255 93 leaves
-1310 131 a = 0
-1311 132 b = 1
-1312 133 while True:
-1319 134 yield a
-1329 135 a, b = b, a + b
-c 1299 1336 130 fib
-1392 139 for i in range(3):
-1395 140 yield i * i
-1406 141 return "squared"
-c 1380 1412 138 squares
-1467 108 yield self.value
-1477 109 for k in self.kids:
-1489 110 yield from k.walk()
-c 1454 1508 107 Tree_walk
-1567 113 yield "  " * depth + str(self.value)
-1579 114 for k in self.kids:
-1590 115 for line in k.lines(depth + 1):
-1598 116 yield line
-1608 115 for line in k.lines(depth + 1):
-c 1554 1618 112 Tree_lines
-1680 121 yield 0
-c 1667 1693 120 Shape_corners
-1749 126 for i in range(4):
-1752 127 yield i * 90
-c 1737 1765 125 Square_corners
-1807 103 def __init__(self, value: int, kids: list["Tree"]) -> None:
-1812 104 self.value = value
-1813 105 self.kids = kids
-f 1808 1814 103 __init__
-1817 107 def walk(self) -> Iterator[int]:
-f 1818 1823 107 walk
-1826 112 def lines(self, depth: int) -> Iterator[str]:
-f 1827 1832 112 lines
-1835 120 def corners(self) -> Iterator[int]:
-f 1836 1841 120 corners
-1844 125 def corners(self) -> Iterator[int]:
-f 1845 1850 125 corners
-1853 144 def main() -> None:
-1858 145 g = count(4)
-1881 146 print(next(g), next(g))
-1899 147 for x in g:
-1905 148 print("rest", x)
-1910 147 for x in g:
-1912 149 print(next(g, -1))
-1920 150 try:
-1923 151 next(g)
-l 1921 1927
-1929 153 print("stopped")
-l 1928 1931
-1933 150 try:
-1934 155 avg = averager()
-1937 156 print(next(avg))
-1944 157 print(avg.send(10.0))
-1951 158 print(avg.send(20.0))
-1957 159 try:
-1960 160 avg.send(-1.0)
-l 1958 1964
-1966 162 print("averager done")
-l 1965 1968
-1970 159 try:
-1971 164 gd = guarded()
-1974 165 print(next(gd))
-1984 166 print(gd.throw(Stop(7)))
-1995 167 gd.close()
-1999 168 gd.close()
-2004 169 try:
-2008 170 guarded().throw(Stop(1))
-l 2005 2014
-2016 172 print("unstarted throw", e.code)
-l 2015 2018
-2019 169 try:
-2020 173 fresh = guarded()
-2022 174 fresh.close()
-2027 175 print(next(fresh, "nothing"))
-2037 176 done = count(1)
-2043 177 for _ in done:
-2053 179 try:
-2057 180 done.throw(Stop(2))
-l 2054 2063
-2065 182 print("finished throw", e.code)
-l 2064 2067
-2069 179 try:
-2070 184 s = stubborn()
-2073 185 print(next(s))
-2081 186 s.close()
-2085 187 s.close()
-2090 189 d = delegating()
-2093 190 print(next(d))
-2100 191 print(d.send(4.0))
-2107 192 print(d.send(-1.0))
-2114 194 o = outer_catch()
-2117 195 print(next(o))
-2126 196 print(o.throw(Stop(2)))
-2137 197 print(next(o))
-2146 198 oc = outer_close()
-2149 199 print(next(oc))
-2157 200 oc.close()
-2164 202 for v in chain([5, 6], [7]):
-2171 203 print("chain", v)
-2176 202 for v in chain([5, 6], [7]):
-2179 204 for c in countdown(3):
-2185 205 print("countdown", c)
-2190 204 for c in countdown(3):
-2193 206 for leaf in leaves(2):
-2199 207 print("leaves", leaf)
-2205 206 for leaf in leaves(2):
-2207 209 t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
-2224 210 for v in t.walk():
-2230 211 print("walk", v)
-2235 210 for v in t.walk():
-2238 212 for line in t.lines(0):
-2246 213 print(line)
-2252 212 for line in t.lines(0):
-2253 214 shapes: list[Shape] = [Shape(), Square()]
-2255 215 for sh in shapes:
-2261 216 for c in sh.corners():
-2272 217 print("corner", c)
-l 2266 2276
-l 2277 2280
-2282 216 for c in sh.corners():
-2285 218 fb = fib()
-2288 219 print([next(fb) for _ in range(10)])
-2303 220 it: Iterator[int] = squares()
-2306 221 for v in it:
-2312 222 print("squares", v)
-2316 221 for v in it:
-f 1854 2317 144 main
+212 31 avg = total / n
+215 32 return n
+c 171 221 21 averager
+271 36 try:
+279 40 print("caught", e.code)
+281 41 yield "recovered"
+291 36 try:
+c 266 298 35 guarded
+304 43 print("guarded finally")
+c 302 305 35 guarded
+314 37 yield "first"
+324 38 yield "second"
+c 309 336 35 guarded
+353 36 try:
+c 340 375 35 guarded
+442 48 yield 1
+452 49 yield 2
+c 436 464 46 stubborn
+482 47 try:
+493 51 print("exit seen")
+496 52 raise
+502 47 try:
+c 468 509 46 stubborn
+576 56 n = yield from averager()
+596 57 print("averaged", n)
+599 58 yield -1.0
+c 563 614 55 delegating
+664 63 yield 1
+c 658 676 61 inner_catch
+694 62 try:
+705 65 print("inner caught", e.code)
+708 66 yield 2
+720 62 try:
+c 680 727 61 inner_catch
+794 70 yield from inner_catch()
+811 71 yield 3
+c 781 824 69 outer_catch
+873 76 yield from stubborn()
+c 867 887 74 outer_close
+894 78 print("outer finally")
+c 891 895 74 outer_close
+913 75 try:
+c 899 935 74 outer_close
+1004 82 yield from count(len(a))
+1020 83 for x in b:
+1032 84 yield x
+c 992 1046 81 chain
+1105 88 if n > 0:
+1107 89 yield n
+1118 90 yield from countdown(n - 1)
+c 1093 1138 87 countdown
+1192 94 if n == 0:
+1194 95 yield "leaf"
+1204 96 return
+1207 97 for s in leaves(n - 1):
+1215 98 yield s + "<"
+1226 97 for s in leaves(n - 1):
+1233 99 yield str(n)
+c 1181 1247 93 leaves
+1302 131 a = 0
+1303 132 b = 1
+1304 133 while True:
+1311 134 yield a
+1321 135 a, b = b, a + b
+c 1291 1328 130 fib
+1384 139 for i in range(3):
+1387 140 yield i * i
+1398 141 return "squared"
+c 1372 1404 138 squares
+1459 108 yield self.value
+1469 109 for k in self.kids:
+1481 110 yield from k.walk()
+c 1446 1500 107 Tree_walk
+1559 113 yield "  " * depth + str(self.value)
+1571 114 for k in self.kids:
+1582 115 for line in k.lines(depth + 1):
+1590 116 yield line
+1600 115 for line in k.lines(depth + 1):
+c 1546 1610 112 Tree_lines
+1672 121 yield 0
+c 1659 1685 120 Shape_corners
+1741 126 for i in range(4):
+1744 127 yield i * 90
+c 1729 1757 125 Square_corners
+1799 103 def __init__(self, value: int, kids: list["Tree"]) -> None:
+1804 104 self.value = value
+1805 105 self.kids = kids
+f 1800 1806 103 __init__
+1809 107 def walk(self) -> Iterator[int]:
+f 1810 1815 107 walk
+1818 112 def lines(self, depth: int) -> Iterator[str]:
+f 1819 1824 112 lines
+1827 120 def corners(self) -> Iterator[int]:
+f 1828 1833 120 corners
+1836 125 def corners(self) -> Iterator[int]:
+f 1837 1842 125 corners
+1845 144 def main() -> None:
+1850 145 g = count(4)
+1873 146 print(next(g), next(g))
+1891 147 for x in g:
+1897 148 print("rest", x)
+1902 147 for x in g:
+1904 149 print(next(g, -1))
+1912 150 try:
+1915 151 next(g)
+l 1913 1919
+1921 153 print("stopped")
+l 1920 1923
+1925 150 try:
+1926 155 avg = averager()
+1929 156 print(next(avg))
+1936 157 print(avg.send(10.0))
+1943 158 print(avg.send(20.0))
+1949 159 try:
+1952 160 avg.send(-1.0)
+l 1950 1956
+1958 162 print("averager done")
+l 1957 1960
+1962 159 try:
+1963 164 gd = guarded()
+1966 165 print(next(gd))
+1976 166 print(gd.throw(Stop(7)))
+1987 167 gd.close()
+1991 168 gd.close()
+1996 169 try:
+2000 170 guarded().throw(Stop(1))
+l 1997 2006
+2008 172 print("unstarted throw", e.code)
+l 2007 2010
+2011 169 try:
+2012 173 fresh = guarded()
+2014 174 fresh.close()
+2019 175 print(next(fresh, "nothing"))
+2029 176 done = count(1)
+2035 177 for _ in done:
+2045 179 try:
+2049 180 done.throw(Stop(2))
+l 2046 2055
+2057 182 print("finished throw", e.code)
+l 2056 2059
+2061 179 try:
+2062 184 s = stubborn()
+2065 185 print(next(s))
+2073 186 s.close()
+2077 187 s.close()
+2082 189 d = delegating()
+2085 190 print(next(d))
+2092 191 print(d.send(4.0))
+2099 192 print(d.send(-1.0))
+2106 194 o = outer_catch()
+2109 195 print(next(o))
+2118 196 print(o.throw(Stop(2)))
+2129 197 print(next(o))
+2138 198 oc = outer_close()
+2141 199 print(next(oc))
+2149 200 oc.close()
+2156 202 for v in chain([5, 6], [7]):
+2163 203 print("chain", v)
+2168 202 for v in chain([5, 6], [7]):
+2171 204 for c in countdown(3):
+2177 205 print("countdown", c)
+2182 204 for c in countdown(3):
+2185 206 for leaf in leaves(2):
+2191 207 print("leaves", leaf)
+2197 206 for leaf in leaves(2):
+2199 209 t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
+2216 210 for v in t.walk():
+2222 211 print("walk", v)
+2227 210 for v in t.walk():
+2230 212 for line in t.lines(0):
+2238 213 print(line)
+2244 212 for line in t.lines(0):
+2245 214 shapes: list[Shape] = [Shape(), Square()]
+2247 215 for sh in shapes:
+2253 216 for c in sh.corners():
+2264 217 print("corner", c)
+l 2258 2268
+l 2269 2272
+2274 216 for c in sh.corners():
+2277 218 fb = fib()
+2280 219 print([next(fb) for _ in range(10)])
+2295 220 it: Iterator[int] = squares()
+2298 221 for v in it:
+2304 222 print("squares", v)
+2308 221 for v in it:
+f 1846 2309 144 main

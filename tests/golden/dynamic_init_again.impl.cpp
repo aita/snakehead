@@ -18,7 +18,7 @@ SNK_SMALL void A::init_(snakehead::Any x, snakehead::Any y)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_init_again.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
     this->y = snakehead::stored<snakehead::Any>(this, y);
 }
@@ -81,7 +81,7 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, c = snakehead::box(_dyn_c_15_4));
             snakehead::shadow::root<4>(snk_roots_, _dyn_c_15_4);
             snakehead::shadow::root<1>(snk_roots_,
-                                       o = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {snakehead::list<snakehead::Any>{c}[0], snakehead::box(snakehead::Int(1))}));
+                                       o = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {snakehead::list<snakehead::Any>{c}.unchecked(0), snakehead::box(snakehead::Int(1))}));
             SNK_CHECK(16);
             snakehead::dyn::eval(snakehead::dyn::Op(35), "z",
                                  {o, snakehead::box(snakehead::Int(5))});

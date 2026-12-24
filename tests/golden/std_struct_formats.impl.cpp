@@ -89,7 +89,7 @@ void main()
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::structs::write_bytes(snk_h_part_struct_out_21_11, 0, 4,
-                                    snakehead::bytes(std::string_view("PWAD", 4)));
+                                    snakehead::bytes_literal<"PWAD">());
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_struct_out_21_11);
     snakehead::shadow::safe_point();
     // L21: struct.pack("<4sii", b"PWAD", 3, -12)
@@ -217,7 +217,7 @@ void main()
     auto snk_held_8 = snk_h_part_struct_struct_26_14;
     snakehead::shadow::root<19>(snk_roots_, snk_held_8);
     auto& [m, n, o] = snk_held_8;
-    snakehead::print(m == snakehead::bytes(std::string_view("PWAD", 4)), n, o);
+    snakehead::print(m == snakehead::bytes_literal<"PWAD">(), n, o);
     snakehead::shadow::safe_point();
     snakehead::bytearray buf = snakehead::bytearray::of_count(20);
     snakehead::shadow::root<20>(snk_roots_, buf);
@@ -233,12 +233,12 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, snk_h_part_struct_at_29_4);
     SNK_CHECK(29);
     snakehead::structs::write_bytes(snk_h_part_struct_buffer_29_4, snk_h_part_struct_at_29_4, 12,
-                                    snakehead::bytes(std::string_view("", 0)));
+                                    snakehead::bytes_literal<"">());
     snakehead::shadow::root<22>(snk_roots_, snk_h_part_struct_at_29_4);
     snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_buffer_29_4);
     snakehead::shadow::safe_point();
     snakehead::structs::write_bytes(snk_h_part_struct_buffer_29_4, snk_h_part_struct_at_29_4, 4,
-                                    snakehead::bytes(std::string_view("ab", 2)));
+                                    snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<22>(snk_roots_, snk_h_part_struct_at_29_4);
     snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_buffer_29_4);
     snakehead::shadow::safe_point();
@@ -272,7 +272,7 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, snk_h_part_struct_at_31_4);
     SNK_CHECK(31);
     snakehead::structs::write_bytes(snk_h_part_struct_buffer_31_4, snk_h_part_struct_at_31_4, 2,
-                                    snakehead::bytes(std::string_view("", 0)));
+                                    snakehead::bytes_literal<"">());
     snakehead::shadow::root<24>(snk_roots_, snk_h_part_struct_at_31_4);
     snakehead::shadow::root<23>(snk_roots_, snk_h_part_struct_buffer_31_4);
     snakehead::shadow::safe_point();
@@ -472,7 +472,7 @@ void main()
     snakehead::print(snk_h_part_struct_struct_35_10);
     snakehead::shadow::safe_point();
     // L36: (x,) = struct.unpack("?", b"\x02")
-    snakehead::bytes snk_h_part_struct_buffer_36_11 = snakehead::bytes(std::string_view("\002", 1));
+    snakehead::bytes snk_h_part_struct_buffer_36_11 = snakehead::bytes_literal<"\002">();
     snakehead::shadow::root<45>(snk_roots_, snk_h_part_struct_buffer_36_11);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_36_11 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_36_11),
@@ -531,8 +531,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L39: struct.unpack("<I", b"abc")
-            snakehead::bytes snk_h_part_struct_buffer_39_8 = snakehead::bytes(std::string_view("abc",
-                                                                                               3));
+            snakehead::bytes snk_h_part_struct_buffer_39_8 = snakehead::bytes_literal<"abc">();
             snakehead::shadow::root<54>(snk_roots_, snk_h_part_struct_buffer_39_8);
             snakehead::shadow::safe_point();
             snakehead::Int snk_h_part_struct_at_39_8 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_39_8),
@@ -595,8 +594,7 @@ void main()
     snakehead::shadow::root<57>(snk_roots_, snk_h_part_struct_out_46_10);
     snakehead::shadow::unroot<57>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::str anys_1 = ::snk::std_struct_formats::anys(snakehead::box(snakehead::bytes(std::string_view("ab",
-                                                                                                             2))));
+    snakehead::str anys_1 = ::snk::std_struct_formats::anys(snakehead::box(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::root<59>(snk_roots_, anys_1);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
@@ -636,8 +634,7 @@ void at_top()
     SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::Int, snakehead::bytes, snakehead::Int,
               snakehead::Int, std::tuple<snakehead::bytes, snakehead::Int, snakehead::Int>,
               snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::bytes snk_h_part_struct_buffer_53_10 = snakehead::bytes(std::string_view("WAD!12345678",
-                                                                                        12));
+    snakehead::bytes snk_h_part_struct_buffer_53_10 = snakehead::bytes_literal<"WAD!12345678">();
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_struct_buffer_53_10);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_53_10 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_53_10),
@@ -667,7 +664,7 @@ void at_top()
                                                                                                                                                                tmp_3};
     snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_struct_53_10);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::bytes snk_h_part_struct_buffer_53_42 = snakehead::bytes(std::string_view("abc", 3));
+    snakehead::bytes snk_h_part_struct_buffer_53_42 = snakehead::bytes_literal<"abc">();
     snakehead::shadow::root<6>(snk_roots_, snk_h_part_struct_buffer_53_42);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_53_42 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_53_42),
@@ -758,8 +755,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_out_59_6);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytes snk_h_part_struct_buffer_59_23 = snakehead::bytes(std::string_view("WAD!12345678",
-                                                                                        12));
+    snakehead::bytes snk_h_part_struct_buffer_59_23 = snakehead::bytes_literal<"WAD!12345678">();
     snakehead::shadow::root<4>(snk_roots_, snk_h_part_struct_buffer_59_23);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_59_23 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_59_23),
@@ -796,8 +792,7 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, snk_h_item60_4);
     // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
     //          print(h, b)
-    snakehead::bytes snk_h_part_struct_buffer_60_12 = snakehead::bytes(std::string_view("abcdef",
-                                                                                        6));
+    snakehead::bytes snk_h_part_struct_buffer_60_12 = snakehead::bytes_literal<"abcdef">();
     snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_buffer_60_12);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_records_60_12 = ::snk::struct_::_multiple(snakehead::len(snk_h_part_struct_buffer_60_12),

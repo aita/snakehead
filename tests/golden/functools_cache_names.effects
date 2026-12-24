@@ -14,7 +14,7 @@ $info_h: noraise; may allocate: line 12 allocates a CacheInfo object (its field 
 $clear_h: noraise; noalloc
 len: noraise; noalloc
 g: may raise KeyError; noalloc
-local: may raise IndexError; may allocate: line 26 allocates a list
+local: noraise; may allocate: line 26 allocates a list
 C.__init__: noraise; noalloc
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 7 allocates a dict
 $start: may raise IndexError, KeyError, ValueError; may allocate: line 1 calls $init, which allocates a dict (line 7)

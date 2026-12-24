@@ -20,32 +20,32 @@ f 74 87 16 keep
 90 29 def handed(k):
 97 30 b = N(k + 1)
 114 31 return keep(b)
-f 91 126 29 handed
-129 34 def boxed(k):
-139 35 b = N(k + 20)
-156 36 return Box(b).o.n
-f 130 170 34 boxed
-173 39 def back(k):
-180 40 b = N(k + 50)
-196 41 c: N = b
-204 42 return c
-f 174 205 39 back
-208 45 def fill(k):
-221 46 a: N = N(k * 7)
-231 47 b: N = N(k * 11)
-241 48 return a.n + b.n
-f 209 251 45 fill
-254 51 def main():
-265 52 got = []
-279 53 total = 0
-281 54 for i in range(4):
-289 55 total += handed(i) + boxed(i)
-303 56 got.append(back(i))
-309 57 total += fill(i + 100)
-328 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 255 402 51 main
-405 0 
-412 13 KEPT = []
-414 61 main()
-f 406 416 1 <module>
-419 0 
+f 91 124 29 handed
+127 34 def boxed(k):
+137 35 b = N(k + 20)
+154 36 return Box(b).o.n
+f 128 166 34 boxed
+169 39 def back(k):
+176 40 b = N(k + 50)
+192 41 c: N = b
+198 42 return c
+f 170 199 39 back
+202 45 def fill(k):
+215 46 a: N = N(k * 7)
+225 47 b: N = N(k * 11)
+235 48 return a.n + b.n
+f 203 245 45 fill
+248 51 def main():
+259 52 got = []
+273 53 total = 0
+275 54 for i in range(4):
+283 55 total += handed(i) + boxed(i)
+297 56 got.append(back(i))
+303 57 total += fill(i + 100)
+322 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 249 396 51 main
+399 0 
+406 13 KEPT = []
+408 61 main()
+f 400 410 1 <module>
+413 0 

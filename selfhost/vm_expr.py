@@ -81,7 +81,7 @@ from hir import (
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
-from vm_layout import all_fields, class_of, dc_link, field_index, mlink, ordered_by_fields, own_init, refuse_hosts, vslot
+from vm_layout import all_fields, class_of, dc_link, family_tracked, field_index, mlink, ordered_by_fields, own_init, refuse_hosts, vslot
 from vm_ops import (
     ADDF,
     ADDI,
@@ -240,6 +240,10 @@ def lappend(t: Ty) -> int:
     return LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)]
 
 
+# What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp)
+SYSTEM_WRAPPER = "ffi_fn_snakehead_system_"
+
+
 def native(g: Gen, code: Code, base: int, n: int, name: str) -> None:
     """The native `name` called on the n registers from base, its result in base."""
     code.abx(CALLN, base, n)
@@ -376,12 +380,30 @@ def is_u64(t: Ty) -> bool:
     return fixed_width(t) == 7
 
 
+def may_fail(g: Gen, x: Expr) -> bool:
+    """Whether an expression's own operation, no call, may raise: a traceback names its line."""
+    match x.e:
+        case Index() | NotNone() | ToFloat():
+            return True
+        case Arith(op, _, _):
+            return op in ("div", "floordiv", "mod", "pow", "lshift", "rshift")
+        case Field(_, _, c):
+            return family_tracked(g, c)
+        case _:
+            return False
+
+
 def into(g: Gen, code: Code, x: Expr, d: int) -> None:
     """An expression's value into register d."""
     line = x.line
     fresh = code.fresh == d
     code.fresh = -1
     saved = code.top
+    # an operation that may fail on a later line of its statement: on its own line, as a call is (below)
+    started = code.line
+    later = line > started and started > 0 and may_fail(g, x)
+    if later:
+        code.at_line(line)
     match x.e:
         case IntLit(n):
             if n < INT_MIN or n > INT_MAX:
@@ -401,10 +423,7 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
         case StrLit(_, data, False):
             load_str(g, code, data, d)
         case StrLit(_, data, _):
-            base = code.temp(line)
-            load_str(g, code, data.hex().encode("utf-8"), base)
-            native(g, code, base, 1, "bytes.lit")
-            code.move(d, base)
+            code.abx(LOADK, d, g.image.bytes_const(data))
         case Leaf() as lf:
             leaf(g, code, lf, line, d)
         case Local(v):
@@ -533,6 +552,8 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             narrowed_as(g, code, line, a, held, attribute, use, name, d)
         case Operator(m, a, b):
             call(g, code, x, CMethod(m), [a, b], [], d)
+    if later:
+        code.at_line(started)
     code.top = saved
 
 
@@ -579,13 +600,18 @@ def func_link(g: Gen, f: Func) -> str:
 
 
 def not_none(g: Gen, code: Code, x: Expr, a: Expr, use: str, name: str, d: int) -> None:
-    at = d if keeps(g, code, d, [x]) else code.temp(x.line)
+    # (a union's word in a register of its own: d is of the member's kind)
+    union = union_ok(g, base_ty(a.ty))
+    at = d if keeps(g, code, d, [x]) and not union else code.temp(x.line)
     into(g, code, a, at)
-    kind = 1 if use == "attr" else 2 if use == "attr_store" else 0
+    kind = {"attr": 1, "attr_store": 2, "raises": 3, "key": 4}.get(use, 0)
     text = name if kind != 0 else f"{read_place(a)}|{py_name(g, x.ty)}"
     code.abc(NOTNONE, at, kind, 0)
     code.word(g.image.str_const(text.encode("utf-8")))
-    code.move(d, at)
+    if union:
+        member_of_reg(g, code, x.line, at, x.ty, d)
+    else:
+        code.move(d, at)
 
 
 def read_place(a: Expr) -> str:
@@ -884,12 +910,24 @@ def format_(g: Gen, code: Code, line: int, f: Format, d: int) -> None:
 
 
 def to_str(g: Gen, code: Code, x: Expr, d: int) -> None:
+    # (an int whose text is tested in its place: made here, on its own line, as a call's)
+    was = code.line
+    later = False
+    match x.e:
+        case Call(CBuiltin(b), _, _) if b.cpp == "snakehead::int_text":
+            later = x.line > was and was > 0
+        case _:
+            pass
+    if later:
+        code.at_line(x.line)
     r = expr(g, code, x)
     if is_str(x.ty):
         code.move(d, r)
     else:
         code.abc(TOSTR, d, r, 0)
         code.word(type_index(g, x.ty, x.line))
+    if later:
+        code.at_line(was)
 
 
 def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
@@ -901,13 +939,20 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
             into(g, code, a, d)  # a member that is a union itself: the same Any
         case TClass(c) if generic_of(g.program.classes[c]).kind == "protocol":
             into(g, code, a, d)  # the object itself, of any class that conforms
+        case _:
+            member_of_reg(g, code, line, expr(g, code, a), m, d)
+
+
+def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
+    """The member m of a union in register r into d."""
+    match base_ty(m):
+        case TUnion() | TOptional():
+            code.move(d, r)
         case TClass(c) if not g.program.classes[c].builtin:
-            r = expr(g, code, a)
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
             code.word(0)
         case _:
-            r = expr(g, code, a)
             code.abc(UNBOX, d, r, 2)
             code.word(type_index(g, m, line))
             code.word(0)
@@ -1371,6 +1416,12 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
     line = x.line
     match callee:
         case CFunc(f):
+            if f.cpp.startswith(SYSTEM_WRAPPER):
+                # a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
+                base = window(g, code, line, args, order)
+                native(g, code, base, len(args), "sys:" + f.name)
+                code.move(d, base)
+                return
             if f.host:
                 raise NotPorted("hosts")
             base = window(g, code, line, args, order)
@@ -1588,17 +1639,18 @@ def new_exception(g: Gen, code: Code, line: int, c: Cls, args: list[Expr], order
     e = code.temp(line)
     code.abc(NEWEXC, e, 0, 0)
     code.word(classref(g, c))
-    set_args(g, code, line, e, [values + i for i in range(n)])
-    code.abc(MOV, d, e, 0)
+    code.abc(MOV, d, set_args(g, code, line, e, [values + i for i in range(n)]), 0)
 
 
-def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> None:
-    """Exception e's args set from registers, each holding an Any."""
+def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> int:
+    """Exception e's args set from registers, each holding an Any; the register of the exception, which for
+    an OSError made from an errno is another object."""
     w = code.temps(1 + len(anys), line)
     code.abc(MOV, w, e, 0)
     for i, r in enumerate(anys):
         code.abc(MOV, w + 1 + i, r, 0)
     native(g, code, w, 1 + len(anys), "exc.setargs")
+    return w
 
 
 # The modules of this cycle: after the definitions they import from here.

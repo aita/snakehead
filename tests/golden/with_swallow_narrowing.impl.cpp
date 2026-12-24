@@ -24,7 +24,7 @@ SNK_SMALL void Guard::init_(bool quiet)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_swallow_narrowing.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->quiet = quiet;
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL Guard* Guard::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_swallow_narrowing.py", 10};
     SNK_FRAME(Guard*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_swallow_narrowing.py", 13};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return quiet;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL void Node::init_(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_swallow_narrowing.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 

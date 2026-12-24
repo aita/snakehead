@@ -82,6 +82,7 @@ class TFrozenSet:
 @dataclass(frozen=True)
 class TOptional:
     item: "Ty"
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ class TTuple:
 @dataclass(frozen=True)
 class TUnion:
     members: tuple["Ty", ...]
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
@@ -221,6 +223,7 @@ class FieldRec:
     in_hash: bool | None = None  # None: as in_compare
     tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
     metadata: list["Entry"] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(eq=False)
@@ -261,6 +264,7 @@ class Enum:
     properties: list[str] = field(default_factory=list)
     own_str: "Func | None" = None
     own_repr: "Func | None" = None
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(frozen=True)
@@ -311,6 +315,16 @@ class Entry:
     value: Tag
 
 
+@dataclass(frozen=True)
+class Unsafe:
+    """Why code breaks a claim (@noalloc, @noraise): the place, the calls from there down, and what the last one does where."""
+
+    at: tuple[int, int]
+    path: list[str]
+    root_at: tuple[int, int]
+    root: str
+
+
 @dataclass(eq=False)
 class Cls:
     index: int
@@ -323,7 +337,11 @@ class Cls:
     base: "Cls | None" = None
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
+    constraints: dict[str, list[str]] = field(default_factory=dict)  # their names, as written
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
+    printed: bool = False  # printed or formatted somewhere
+    two_phase: bool = False  # made by a constructor and its __init__
+    init_skipped: bool = False  # a subclass's __init__ may not call its own
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -341,6 +359,7 @@ class Cls:
     maybe_unset: list[str] = field(default_factory=list)
     loc: tuple[int, int] = (0, 0)
     cpp: str = ""  # a host class's C++ name
+    host_module: str | None = None  # and its Python module
     not_required: list[str] = field(default_factory=list)  # a TypedDict's keys that may be missing
     class_vars: list["Const"] = field(default_factory=list)
     frozen: bool = False
@@ -364,7 +383,8 @@ class Func:
     tparams: list[str]
     generator: bool = False
     host: bool = False
-    reenters: bool = False
+    reenters: bool = False  # what it runs may call the program
+    must_be_statement: bool = False  # the stub says it reenters: a call of it is a statement of its own
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
@@ -379,6 +399,11 @@ class Func:
     captures: list[Var] = field(default_factory=list)
     captures_self: Cls | None = None
     instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
+    cpp_name: str | None = None  # its C++ name, if not its name's
+    allocates: bool = False  # a host's: its stub says @allocates
+    noalloc: tuple[int, int] | None = None  # where it is claimed @noalloc
+    noraise: tuple[int, int] | None = None
+    constraints: dict[str, list[str]] = field(default_factory=dict)
 
 
 @dataclass(eq=False)
@@ -400,11 +425,18 @@ class Meth:
     cpp: str = ""  # a host method's C++ name
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
+    class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
+    static: bool = False  # @staticmethod
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
     traceback_name: str | None = None
     instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)
+    allocates: bool = False
+    noalloc_at: tuple[int, int] | None = None
+    noraise_at: tuple[int, int] | None = None
+    constraints: dict[str, list[str]] = field(default_factory=dict)
+    allocation: Unsafe | None = None  # of a method the compiler makes, why it allocates
 
 
 @dataclass(eq=False)
@@ -433,6 +465,10 @@ class Module:
     closures: list[Func]
     closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
+    method_closure_classes: list[Cls]  # the class whose method each is in
+    items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
+    enums: list[Enum]
+    private_names: list[str]  # the definitions its C++ module does not export
 
 
 @dataclass(eq=False)
@@ -467,6 +503,11 @@ class Builtin:
     flag: bool = False  # print to stderr; a negated contains
     sep_end: bool = False  # print's sep= and end= come first
     ref: int = -1  # the enum or the class an operation is of
+    level: int = 0  # its side effects: levels.PURE, ORDERED or HEAP
+    args: str = "read"  # what it does with its arguments: "read", "stored" (in the first) or "passed" to code unknown
+    stored: str = ""  # "stored in a list"
+    allocates: str | None = None  # what it allocates ("allocates a list")
+    waits: bool = False  # it may wait, where a thread may stop
 
 
 @dataclass(eq=False)
@@ -500,6 +541,7 @@ class CSuper:
 class CCtor:
     cls: Cls
     leading: int  # of a program's exception class: how many arguments are its args too (0: none)
+    site: int = -1  # the allocation, numbered in the program
 
 
 @dataclass(eq=False)
@@ -569,7 +611,6 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
-    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -648,7 +689,6 @@ class Format:
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
-    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -894,6 +934,8 @@ class Handler:
     var: Var | None
     body: list["Stmt"]
     unbind: Var | None = None  # the `as` name its end deletes
+    line: int = 0
+    col: int = 0
 
 
 @dataclass(eq=False)
@@ -990,11 +1032,11 @@ def children(x: Expr) -> list[Expr]:
     match x.e:
         case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y, _) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
-        case Arith(_, a, b, _) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
             return [a, b]
         case IfExp(a, b, c):
             return [a, b, c]
@@ -1070,6 +1112,16 @@ def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     return out
 
 
+def own_exprs(body: list[Stmt]) -> list[Expr]:
+    """The expressions of a block's own statements, not those of the comprehensions' in them."""
+    out: list[Expr] = []
+    for s in body:
+        out += stmt_exprs(s)
+        for b in stmt_blocks(s):
+            out += own_exprs(b)
+    return out
+
+
 # -- classes ----------------------------------------------------------------------------------
 
 
@@ -1103,6 +1155,49 @@ def find_method(c: Cls, name: str) -> Meth | None:
                 return m
         k = None if k.base is None else generic_of(k.base)
     return None
+
+
+def shown_own(name: str) -> str:
+    """The name of a method behind a bridge as the program has it: plus of `$own_4_plus_B` (Hir.shown_own)."""
+    if not name.startswith("$own_"):
+        return name
+    end = name.index("_", 5)
+    return name[end + 1 : end + 1 + int(name[5:end])]
+
+
+def is_bridge(m: Meth) -> bool:
+    """Whether m is a bridge to a method of a wider signature (Decl.is_bridge): its body calls that one."""
+    if len(m.body) != 1:
+        return False
+    match m.body[0].s:
+        case Return(x) if x is not None:
+            return calls_own(x, m.name)
+        case ExprStmt(x):
+            return calls_own(x, m.name)
+        case _:
+            return False
+
+
+def is_self(x: Expr) -> bool:
+    match x.e:
+        case Leaf("self"):
+            return True
+        case _:
+            return False
+
+
+def calls_own(x: Expr, name: str) -> bool:
+    match x.e:
+        case Call(CMethod(w), args) if len(args) > 0 and is_self(args[0]):
+            if w.name.startswith("$dflt_"):
+                # (through the trampoline of defaults the overrides disagree on)
+                if shown_own("$" + w.name[6:]) == shown_own(name):
+                    return True
+            elif w.name.startswith("$own_") and w.name != name and shown_own(w.name) == shown_own(name):
+                return True
+        case _:
+            pass
+    return any(calls_own(y, name) for y in children(x))
 
 
 def is_default_text(m: Meth) -> bool:

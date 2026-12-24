@@ -49,7 +49,7 @@ snakehead::str DefragResult::repr_() const
 // L289: def geturl(self) -> str:
 SNK_SMALL snakehead::str DefragResult::geturl()
 {
-    return snakehead::len(fragment) != 0 ? url + "#" + fragment : url;
+    return snakehead::len(fragment) != 0 ? snakehead::format(url, "#", fragment) : url;
 }
 
 void DefragResult::trace_fields(snakehead::Tracer& t) const
@@ -390,7 +390,7 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
             snakehead::shadow::root<5>(snk_roots_, i_range_1);
-            snakehead::Int b = bs[i_big_1];
+            snakehead::Int b = bs.unchecked(i_big_1.value());
             snakehead::shadow::root<7>(snk_roots_, b);
             snakehead::str c = snakehead::chr(b);
             snakehead::shadow::root<8>(snk_roots_, c);
@@ -402,14 +402,15 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
                 out_.append(c);
             } else {
                 snakehead::shadow::root<8>(snk_roots_, c);
-                out_.append("%" + snakehead::str("0123456789ABCDEF")[snakehead::rshift(b,
-                                                                                       snakehead::Int(4))] + snakehead::str("0123456789ABCDEF")[static_cast<std::int64_t>(b.low_bits() & 15ULL)]);
+                out_.append(snakehead::format("%",
+                                              snakehead::str("0123456789ABCDEF")[snakehead::rshift64(b.value(), 4)],
+                                              snakehead::str("0123456789ABCDEF")[b.value() & 15]));
             }
             snakehead::shadow::unroot<8>(snk_roots_);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            snakehead::Int b = bs[i];
+            snakehead::Int b = bs.unchecked(i);
             snakehead::shadow::root<7>(snk_roots_, b);
             snakehead::str c = snakehead::chr(b);
             snakehead::shadow::root<8>(snk_roots_, c);
@@ -421,8 +422,9 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
                 out_.append(c);
             } else {
                 snakehead::shadow::root<8>(snk_roots_, c);
-                out_.append("%" + snakehead::str("0123456789ABCDEF")[snakehead::rshift(b,
-                                                                                       snakehead::Int(4))] + snakehead::str("0123456789ABCDEF")[static_cast<std::int64_t>(b.low_bits() & 15ULL)]);
+                out_.append(snakehead::format("%",
+                                              snakehead::str("0123456789ABCDEF")[snakehead::rshift64(b.value(), 4)],
+                                              snakehead::str("0123456789ABCDEF")[b.value() & 15]));
             }
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -557,14 +559,14 @@ snakehead::bytes unquote_to_bytes(std::variant<snakehead::bytes, snakehead::str>
         snakehead::shadow::root<0>(snk_roots_, string);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::list<snakehead::bytes> bits = data.split(snakehead::bytes(std::string_view("%", 1)));
+    snakehead::list<snakehead::bytes> bits = data.split(snakehead::bytes_literal<"%">());
     snakehead::shadow::root<2>(snk_roots_, bits);
     SNK_CHECK(141);
     if (snakehead::len(bits) == 1) {
         return data;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::bytearray res = snakehead::bytearray::of_view(bits[0]);
+    snakehead::bytearray res = snakehead::bytearray::of_view(bits.unchecked(0));
     snakehead::shadow::root<3>(snk_roots_, res);
     {
         auto&& snk_held_1 = bits.slice(1,
@@ -572,9 +574,9 @@ snakehead::bytes unquote_to_bytes(std::variant<snakehead::bytes, snakehead::str>
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         for (snakehead::bytes item : snk_held_1) {
             snakehead::shadow::root<5>(snk_roots_, item);
-            snakehead::Int high = snakehead::len(item) >= 2 ? ::snk::urllib::parse::_hex_value(item[0]) : snakehead::Int(-1);
+            snakehead::Int high = snakehead::len(item) >= 2 ? ::snk::urllib::parse::_hex_value(item.unchecked(0)) : snakehead::Int(-1);
             snakehead::shadow::root<6>(snk_roots_, high);
-            snakehead::Int low = snakehead::len(item) >= 2 ? ::snk::urllib::parse::_hex_value(item[1]) : snakehead::Int(-1);
+            snakehead::Int low = snakehead::len(item) >= 2 ? ::snk::urllib::parse::_hex_value(item.unchecked(1)) : snakehead::Int(-1);
             snakehead::shadow::root<7>(snk_roots_, low);
             if (high >= 0 && low >= 0) {
                 res.append(snakehead::own::add<1>(high * 16, low));
@@ -620,7 +622,7 @@ snakehead::str unquote(snakehead::str string, snakehead::str encoding, snakehead
         snakehead::Int end = start;
         snakehead::shadow::root<5>(snk_roots_, end);
         // L173: ascii = ord(string[start]) < 128
-        snakehead::Int tmp_1 = snakehead::ord(string[start]);
+        snakehead::Int tmp_1 = snakehead::ord(string.unchecked(start.value()));
         SNK_CHECK(173);
         bool ascii = tmp_1 < 128;
         // L174: while end < n and (ord(string[end]) < 128) == ascii:
@@ -628,7 +630,7 @@ snakehead::str unquote(snakehead::str string, snakehead::str encoding, snakehead
         while (true) {
             bool and_1 = end < snakehead::small(n);
             if (and_1) {
-                snakehead::Int tmp_2 = snakehead::ord(string[end]);
+                snakehead::Int tmp_2 = snakehead::ord(string.unchecked(end.value()));
                 SNK_CHECK(174);
                 and_1 = tmp_2 < 128 == ascii;
             }
@@ -719,7 +721,7 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl(snakehead::
         return r;
     }
     if (max_num_fields.index() != 1) {
-        if (*std::get_if<0>(&max_num_fields) < 1 + qs.count(separator)) {
+        if (*std::get_if<0>(&max_num_fields) < snakehead::small(1 + qs.count(separator).value())) {
             snakehead::shadow::root<3>(snk_roots_, max_num_fields);
             snakehead::shadow::root<4>(snk_roots_, separator);
             // L216: raise ValueError("Max number of fields exceeded")
@@ -925,7 +927,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> _hostname(snakehead::str 
     auto& [name, percent, zone] = snk_held_15;
     SNK_CHECK(269);
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                        name.lower() + percent + zone};
+                                                        snakehead::format(name.lower(), percent, zone)};
 }
 
 // L273: def _port(netloc: str) -> int | None:
@@ -982,7 +984,7 @@ bool _is_ipv4(snakehead::str s)
         }
         // L357: if (len(p) > 1 and p[0] == "0") or int(p) > 255:
         //           return False
-        bool or_1 = snakehead::len(p) > 1 && p.code_at(0) == U'0';
+        bool or_1 = snakehead::len(p) > 1 && p.code_unchecked(0) == U'0';
         if (!or_1) {
             snakehead::Int tmp_1 = snakehead::parse_int(p);
             snakehead::shadow::root<2>(snk_roots_, p);
@@ -1030,7 +1032,6 @@ bool _is_ipv6(snakehead::str s)
             return false;
         }
         parts.pop();
-        SNK_CHECK(375);
         parts.append("0");
         parts.append("0");
     }
@@ -1051,7 +1052,7 @@ bool _is_ipv6(snakehead::str s)
     if (skip >= 0) {
         before = skip;
         after = snakehead::len(parts).value() - skip - 1;
-        if (snakehead::len(parts[0]) == 0) {
+        if (snakehead::len(parts.unchecked(0)) == 0) {
             before -= 1;
             if (before != 0) {
                 return false;
@@ -1066,7 +1067,7 @@ bool _is_ipv6(snakehead::str s)
         if (8 - (before + after) < 1) {
             return false;
         }
-    } else if (snakehead::len(parts) != 8 || snakehead::len(parts[0]) == 0 ||
+    } else if (snakehead::len(parts) != 8 || snakehead::len(parts.unchecked(0)) == 0 ||
     snakehead::len(parts[-1]) == 0) {
         return false;
     }
@@ -1248,7 +1249,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
     snakehead::shadow::root<5>(snk_roots_, i);
     snakehead::str c;
     snakehead::shadow::root<6>(snk_roots_, c);
-    if (i > 0 && url[0].isascii_() && url[0].isalpha_()) {
+    if (i > 0 && url[0].isascii_() && url.unchecked(0).isalpha_()) {
         bool valid = true;
         {
             auto&& snk_held_21 = url.slice(0, i).chars();
@@ -1266,7 +1267,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
         if (valid) {
             // L460: scheme, url = url[:i].lower(), url[i + 1:]
             std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{url.slice(0, i).lower(),
-                                                                                                           url.slice(i + 1, snakehead::len(url))};
+                                                                                                           url.slice(i.value() + 1, snakehead::len(url))};
             snakehead::shadow::root<5>(snk_roots_, i);
             snakehead::str snk_h_unpacked460_12_0 = values_1.first;
             snakehead::shadow::root<0>(snk_roots_, url = values_1.second);
@@ -1359,7 +1360,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
                 if (snakehead::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠",
                                         c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters under NFKC normalization")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("netloc '" + *std::get_if<0>(&netloc) + "' contains invalid characters under NFKC normalization")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("netloc '", *std::get_if<0>(&netloc), "' contains invalid characters under NFKC normalization"))),
                               482);
                 }
             }
@@ -1390,8 +1391,10 @@ snakehead::str _join_parts(std::variant<snakehead::str, std::monostate> scheme,
             snakehead::shadow::root<2>(snk_roots_, url = "/" + url);
         }
         url_room = 0;
-        snakehead::shadow::root<2>(snk_roots_, url = "//" + *std::get_if<0>(&netloc) + url);
+        snakehead::shadow::root<2>(snk_roots_,
+                                   url = snakehead::format("//", *std::get_if<0>(&netloc), url));
         snakehead::shadow::root<1>(snk_roots_, netloc);
+        snakehead::shadow::root<2>(snk_roots_, url);
     } else if (url.slice(0, 2) == "//") {
         url_room = 0;
         snakehead::shadow::root<2>(snk_roots_, url = "//" + url);
@@ -1400,8 +1403,10 @@ snakehead::str _join_parts(std::variant<snakehead::str, std::monostate> scheme,
     if (scheme.index() != 1 && snakehead::len(*std::get_if<0>(&scheme)) != 0) {
         snakehead::shadow::root<0>(snk_roots_, scheme);
         url_room = 0;
-        snakehead::shadow::root<2>(snk_roots_, url = *std::get_if<0>(&scheme) + ":" + url);
+        snakehead::shadow::root<2>(snk_roots_,
+                                   url = snakehead::format(*std::get_if<0>(&scheme), ":", url));
         snakehead::shadow::root<0>(snk_roots_, scheme);
+        snakehead::shadow::root<2>(snk_roots_, url);
     } else {
         snakehead::shadow::root<0>(snk_roots_, scheme);
     }
@@ -1643,9 +1648,7 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
     if (snakehead::py_contains(::snk::urllib::parse::_uses_netloc, kind)) {
         snakehead::shadow::root<3>(snk_roots_, kind);
         if (netloc.index() != 1 && *std::get_if<0>(&netloc) != "") {
-            return ::snk::urllib::parse::_join_parts(scheme, std::variant<snakehead::str,
-                                                     std::monostate>{std::in_place_index<0>, *std::get_if<0>(&netloc)},
-                                                     path, query, fragment);
+            return ::snk::urllib::parse::_join_parts(scheme, netloc, path, query, fragment);
         }
         netloc = bnetloc;
         snakehead::shadow::root<2>(snk_roots_, snk_held_28);
@@ -1671,7 +1674,6 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
     SNK_CHECK(598);
     if (base_parts[-1] != "") {
         base_parts.pop();
-        SNK_CHECK(602);
     }
     snakehead::list<snakehead::str> segments = path.split("/");
     snakehead::shadow::root<5>(snk_roots_, segments);
@@ -1680,7 +1682,7 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
         snakehead::shadow::root<5>(snk_roots_, segments = base_parts + segments);
         if (snakehead::len(segments) > 2) {
             // L610: segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
-            snakehead::list<snakehead::str> snk_h_part_display_610_23{segments[0]};
+            snakehead::list<snakehead::str> snk_h_part_display_610_23{segments.unchecked(0)};
             snakehead::shadow::root<6>(snk_roots_, snk_h_part_display_610_23);
             // L610: [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
             snakehead::list<snakehead::str> snk_h_comp_610_38;
@@ -1710,7 +1712,6 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
         if (seg == "..") {
             if (snakehead::len(resolved) != 0) {
                 resolved.pop();
-                SNK_CHECK(615);
             }
         } else if (seg != ".") {
             resolved.append(seg);

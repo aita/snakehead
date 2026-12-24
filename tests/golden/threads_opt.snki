@@ -1,0 +1,18 @@
+snakehead-interface 1
+module threads_opt (threads_opt.py)
+imports threading
+class Counter: heap
+  field lock: Lock
+  field seen: dict[str, int]
+  field weights: dict[tuple[int, str], float]
+  field step: int
+  field name: str
+  def __init__() -> None: may raise RecursionError; may allocate
+  def count(words: list[str]) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+  def shown() -> str: may raise RecursionError; may allocate
+def own(k: int, rounds: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes k
+def reads(c: Counter, out: list[int], k: int) -> None: may raise IndexError, KeyboardInterrupt, ValueError, AssertionError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, MemoryError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, OverflowError, KeyError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, MemoryError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, OverflowError, KeyError; may allocate
+cpp-interface 9b1726532b297e2bffda9707ba909fe1

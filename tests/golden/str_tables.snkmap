@@ -53,14 +53,14 @@ f 235 290 44 mapping
 312 61 d: dict[str, int] = {"k": 5}
 315 62 n: dict[int, str] = {1: "one"}
 318 63 print("{0.x} {0.y:6.2f} {1[2]} {1[0]:>4}".format(p, xs))
-322 64 print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
-328 65 print("{0.name[0]} {1[1][2]}".format(p, t))
-333 66 pts = [Point(1, 0.5, "a"), Point(2, 1.5, "b")]
-337 67 print("{0[1].name} {0[0].x}".format(pts))
-f 294 340 57 lookups
-343 70 def percent() -> None:
-348 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
-357 72 print("%(w)s x %(h)6.2f" % d)
+323 64 print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
+329 65 print("{0.name[0]} {1[1][2]}".format(p, t))
+334 66 pts = [Point(1, 0.5, "a"), Point(2, 1.5, "b")]
+338 67 print("{0[1].name} {0[0].x}".format(pts))
+f 294 341 57 lookups
+344 70 def percent() -> None:
+349 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
+358 72 print("%(w)s x %(h)6.2f" % d)
 360 73 print("%(w)r|%(w)-6s|" % d)
 365 74 print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
 396 75 print("%*d|" % (-5, 3))
@@ -74,7 +74,7 @@ f 294 340 57 lookups
 499 83 names = ("ann", "bob", "cy")
 503 84 print("%s, %s and %s" % names)
 509 85 print("%d:%s" % pair(4))
-f 344 523 70 percent
+f 345 523 70 percent
 525 95 ps.sort(key=lambda q: (q[0], q[1]))
 f 526 531 95 <lambda>
 535 97 print(sorted(ps, key=lambda q: -q[1]))

@@ -31,10 +31,10 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
               snakehead::str, snakehead::Int, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               std::pair<double, double>, snakehead::list<snakehead::Int>, snakehead::bytes,
-              snakehead::str, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::Int, std::tuple<snakehead::str, snakehead::str, snakehead::str>,
-              snakehead::bytearray, snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::Int, std::tuple<snakehead::str,
+              snakehead::str, snakehead::str>, snakehead::bytearray, snakehead::str,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, z);
@@ -322,48 +322,53 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::safe_point();
             } else if (k == 41) {
                 // L53: r = str(math.gcd(n, z)) + str(math.comb(3, -1))
-                snakehead::str tmp_17 = snakehead::to_str(::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{n,
-                                                                                                               z}));
+                snakehead::Int tmp_17 = snakehead::int_text(::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{n,
+                                                                                                                 z}));
                 snakehead::shadow::root<19>(snk_roots_, tmp_17);
                 snakehead::shadow::safe_point();
                 snakehead::Int comb_1 = ::snk::math::comb(3, -1);
                 SNK_CHECK(53);
-                snakehead::str tmp_18 = snakehead::to_str(comb_1);
-                snakehead::shadow::root<20>(snk_roots_, tmp_18);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = tmp_17 + tmp_18);
-                snakehead::shadow::unroot<19>(snk_roots_);
-                snakehead::shadow::unroot<20>(snk_roots_);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::format(tmp_17, comb_1));
+                snakehead::shadow::root<19>(snk_roots_, tmp_17);
                 snakehead::shadow::safe_point();
             } else if (k == 42) {
                 // L54: r = str(s.index("Q"))
-                snakehead::Int tmp_19 = s.index("Q");
-                snakehead::shadow::root<21>(snk_roots_, tmp_19);
+                snakehead::Int tmp_18 = s.index("Q");
+                snakehead::shadow::root<20>(snk_roots_, tmp_18);
                 SNK_CHECK(54);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_19));
-                snakehead::shadow::root<21>(snk_roots_, tmp_19);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_18));
+                snakehead::shadow::root<20>(snk_roots_, tmp_18);
                 snakehead::shadow::safe_point();
             } else if (k == 43) {
                 // L55: r = str(min([x for x in xs if x > 99]))
-                snakehead::list<snakehead::Int> snk_h_comp_55_34;
-                snakehead::shadow::root<22>(snk_roots_, snk_h_comp_55_34);
+                snakehead::Int snk_h_min_of_comp_55_34 = 0;
+                snakehead::shadow::root<21>(snk_roots_, snk_h_min_of_comp_55_34);
+                bool snk_h_seen_of_comp_55_34 = false;
                 for (snakehead::Int snk_h_v_x_55_34 : xs) {
-                    snakehead::shadow::root<23>(snk_roots_, snk_h_v_x_55_34);
                     SNK_SAFEPOINT(55);
                     if (snk_h_v_x_55_34 > 99) {
-                        snakehead::shadow::safe_point();
-                        snk_h_comp_55_34.append(snk_h_v_x_55_34);
+                        if (!snk_h_seen_of_comp_55_34) {
+                            snakehead::shadow::root<21>(snk_roots_,
+                                                        snk_h_min_of_comp_55_34 = snk_h_v_x_55_34);
+                            snk_h_seen_of_comp_55_34 = true;
+                        } else if (snk_h_v_x_55_34 < snk_h_min_of_comp_55_34) {
+                            snakehead::shadow::root<21>(snk_roots_,
+                                                        snk_h_min_of_comp_55_34 = snk_h_v_x_55_34);
+                        }
                     }
                 }
-                snakehead::Int tmp_20 = snakehead::list_min(snk_h_comp_55_34);
-                snakehead::shadow::root<24>(snk_roots_, tmp_20);
-                snakehead::shadow::root<22>(snk_roots_, snk_h_comp_55_34);
-                snakehead::shadow::unroot<22>(snk_roots_);
-                SNK_CHECK(55);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_20));
-                snakehead::shadow::root<24>(snk_roots_, tmp_20);
+                if (!snk_h_seen_of_comp_55_34) {
+                    // L55: min([x for x in xs if x > 99]))
+                    snakehead::Int tmp_19 = snakehead::list_min(snakehead::list<snakehead::Int>());
+                    snakehead::shadow::root<22>(snk_roots_, tmp_19);
+                    SNK_CHECK(55);
+                    snakehead::shadow::safe_point();
+                    snakehead::shadow::root<21>(snk_roots_, snk_h_min_of_comp_55_34 = tmp_19);
+                }
+                snakehead::shadow::root<5>(snk_roots_,
+                                           r = snakehead::to_str(snk_h_min_of_comp_55_34));
+                snakehead::shadow::root<21>(snk_roots_, snk_h_min_of_comp_55_34);
                 snakehead::shadow::safe_point();
             } else if (k == 44) {
                 // L56: r = str(math.fsum([math.inf, -math.inf]))
@@ -375,29 +380,29 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::safe_point();
             } else if (k == 45) {
                 // L57: r = s.ljust(5, "ab")
-                snakehead::str tmp_21 = s.ljust(5, "ab");
-                snakehead::shadow::root<25>(snk_roots_, tmp_21);
+                snakehead::str tmp_20 = s.ljust(5, "ab");
+                snakehead::shadow::root<23>(snk_roots_, tmp_20);
                 SNK_CHECK(57);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = tmp_21);
-                snakehead::shadow::unroot<25>(snk_roots_);
+                snakehead::shadow::root<5>(snk_roots_, r = tmp_20);
+                snakehead::shadow::unroot<23>(snk_roots_);
             } else if (k == 46) {
                 snakehead::shadow::root<5>(snk_roots_,
                                            r = snakehead::to_str(snakehead::list_fsum(snakehead::list<double>{f, 1.0}, snakehead::to_float(n) * 1.0)));
                 snakehead::shadow::safe_point();
             } else if (k == 47) {
                 // L59: r = str(round(f * 1e308, -308))
-                double tmp_22 = snakehead::round_float_digits(f * 1e308, -308);
+                double tmp_21 = snakehead::round_float_digits(f * 1e308, -308);
                 SNK_CHECK(59);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_22));
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_21));
                 snakehead::shadow::safe_point();
             } else if (k == 48) {
                 // L60: r = str(math.fmod(math.inf, 1.0))
-                double tmp_23 = snakehead::math::fmod(::snk::math::inf, 1.0);
+                double tmp_22 = snakehead::math::fmod(::snk::math::inf, 1.0);
                 SNK_CHECK(60);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_23));
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_22));
                 snakehead::shadow::safe_point();
             } else if (k == 49) {
                 snakehead::shadow::root<5>(snk_roots_,
@@ -417,18 +422,17 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                                            r = snakehead::to_str(snakehead::max_of<double>(f, snakehead::to_float(n) * 1.0)));
                 snakehead::shadow::safe_point();
             } else if (k == 52) {
-                snakehead::shadow::root<5>(snk_roots_,
-                                           r = snakehead::to_str(f > n) + snakehead::to_str(f == n) + snakehead::to_str(n < f));
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::format(f > n, f == n, n < f));
                 snakehead::shadow::safe_point();
             } else if (k == 53) {
                 // L65: r = str(xs.index(n))
-                snakehead::Int tmp_24 = xs.index(n);
-                snakehead::shadow::root<26>(snk_roots_, tmp_24);
+                snakehead::Int tmp_23 = xs.index(n);
+                snakehead::shadow::root<24>(snk_roots_, tmp_23);
                 snakehead::shadow::root<1>(snk_roots_, n);
                 SNK_CHECK(65);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_24));
-                snakehead::shadow::root<26>(snk_roots_, tmp_24);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_23));
+                snakehead::shadow::root<24>(snk_roots_, tmp_23);
                 snakehead::shadow::safe_point();
             } else if (k == 54) {
                 xs.remove(n);
@@ -437,13 +441,13 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::safe_point();
             } else if (k == 55) {
                 // L67: r = s.partition("")[0]
-                std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_25 = s.partition("");
-                snakehead::shadow::root<27>(snk_roots_, tmp_25);
+                std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_24 = s.partition("");
+                snakehead::shadow::root<25>(snk_roots_, tmp_24);
                 SNK_CHECK(67);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = std::get<0>(tmp_25));
-                snakehead::shadow::root<27>(snk_roots_, tmp_25);
-                snakehead::shadow::unroot<27>(snk_roots_);
+                snakehead::shadow::root<5>(snk_roots_, r = std::get<0>(tmp_24));
+                snakehead::shadow::root<25>(snk_roots_, tmp_24);
+                snakehead::shadow::unroot<25>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (k == 56) {
                 snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(s.count("", n)));
@@ -451,32 +455,32 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::safe_point();
             } else if (k == 57) {
                 // L69: r = str(bytearray([n]))
-                snakehead::bytearray tmp_26 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{n});
-                snakehead::shadow::root<28>(snk_roots_, tmp_26);
+                snakehead::bytearray tmp_25 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{n});
+                snakehead::shadow::root<26>(snk_roots_, tmp_25);
                 SNK_CHECK(69);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::str(repr_text(tmp_26)));
-                snakehead::shadow::root<28>(snk_roots_, tmp_26);
-                snakehead::shadow::unroot<28>(snk_roots_);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::str(repr_text(tmp_25)));
+                snakehead::shadow::root<26>(snk_roots_, tmp_25);
+                snakehead::shadow::unroot<26>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (k == 58) {
                 // L70: r = s.expandtabs(n)
-                snakehead::str tmp_27 = s.expandtabs(n);
-                snakehead::shadow::root<29>(snk_roots_, tmp_27);
+                snakehead::str tmp_26 = s.expandtabs(n);
+                snakehead::shadow::root<27>(snk_roots_, tmp_26);
                 snakehead::shadow::root<1>(snk_roots_, n);
                 SNK_CHECK(70);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = tmp_27);
-                snakehead::shadow::unroot<29>(snk_roots_);
+                snakehead::shadow::root<5>(snk_roots_, r = tmp_26);
+                snakehead::shadow::unroot<27>(snk_roots_);
             } else if (k == 59) {
                 // L71: r = str(int(s, 99))
-                snakehead::Int tmp_28 = snakehead::parse_int_base(s, 99);
-                snakehead::shadow::root<30>(snk_roots_, tmp_28);
+                snakehead::Int tmp_27 = snakehead::parse_int_base(s, 99);
+                snakehead::shadow::root<28>(snk_roots_, tmp_27);
                 snakehead::shadow::root<3>(snk_roots_, s);
                 SNK_CHECK(71);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_28));
-                snakehead::shadow::root<30>(snk_roots_, tmp_28);
+                snakehead::shadow::root<5>(snk_roots_, r = snakehead::to_str(tmp_27));
+                snakehead::shadow::root<28>(snk_roots_, tmp_27);
                 snakehead::shadow::safe_point();
             }
         },
@@ -526,7 +530,7 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
     SNK_FRAME(double);
     SNK_ENTER();
     double t = 0.0;
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(n), decltype(z), snakehead::list<double>,
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(n), decltype(z),
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, n);
@@ -561,7 +565,7 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                         // L94: t = [n / 3, 1.0][0]
                         double truediv_3{};
                         SNK_REQUIRE(snakehead::truediv(n, 3, truediv_3), 94);
-                        t = snakehead::list<double>{truediv_3, 1.0}[0];
+                        t = snakehead::list<double>{truediv_3, 1.0}.unchecked(0);
                     } else if (k == 5) {
                         // L95: t = {1: n / 3}[1]
                         double truediv_4{};
@@ -591,25 +595,38 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                         t = -snakehead::to_float(n);
                     } else if (k == 11) {
                         // L101: t = sum([x / 3 for x in [1, n, 2]], 0.0)
-                        snakehead::list<double> snk_h_comp_101_34;
-                        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_101_34);
+                        double snk_h_sum_of_comp_101_34 = 0.0;
+                        double snk_h_low_of_comp_101_34 = 0.0;
                         {
                             auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, n, 2};
-                            snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+                            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
                             for (snakehead::Int snk_h_v_x_101_34 : snk_held_1) {
-                                snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_101_34);
+                                snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_101_34);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(101);
-                                // L101: [x / 3 for x in [1, n, 2]], 0.0)
+                                // L101: x / 3 for x in [1, n, 2]], 0.0)
                                 double truediv_9{};
                                 SNK_REQUIRE(snakehead::truediv(snk_h_v_x_101_34, 3, truediv_9),
                                             101);
-                                snk_h_comp_101_34.append(truediv_9);
+                                double snk_h_item_of_comp_101_34 = truediv_9;
+                                double snk_h_next_of_comp_101_34 = snk_h_sum_of_comp_101_34 +
+                                                                   snk_h_item_of_comp_101_34;
+                                if (snakehead::abs(snk_h_sum_of_comp_101_34) >= snakehead::abs(snk_h_item_of_comp_101_34)) {
+                                    snk_h_low_of_comp_101_34 += snk_h_sum_of_comp_101_34 -
+                                    snk_h_next_of_comp_101_34 +
+                                    snk_h_item_of_comp_101_34;
+                                } else {
+                                    snk_h_low_of_comp_101_34 += snk_h_item_of_comp_101_34 -
+                                    snk_h_next_of_comp_101_34 +
+                                    snk_h_sum_of_comp_101_34;
+                                }
+                                snk_h_sum_of_comp_101_34 = snk_h_next_of_comp_101_34;
                             }
                         }
-                        t = snakehead::list_fsum(snk_h_comp_101_34, 0.0);
-                        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_101_34);
-                        snakehead::shadow::unroot<3>(snk_roots_);
+                        if (snk_h_low_of_comp_101_34 != 0.0 && snk_h_low_of_comp_101_34 - snk_h_low_of_comp_101_34 == 0.0) {
+                            snk_h_sum_of_comp_101_34 += snk_h_low_of_comp_101_34;
+                        }
+                        t = snk_h_sum_of_comp_101_34;
                     }
                 },
                 snakehead::finally([&] {

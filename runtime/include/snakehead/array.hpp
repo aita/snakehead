@@ -52,9 +52,9 @@ SNAKEHEAD_INLINE constexpr std::uint8_t array_shift(char code)
 // the two's complement bits of an int of -2**63 to 2**64 - 1
 SNAKEHEAD_INLINE std::uint64_t int_bits_u64(Int value)
 {
-    if (value < Int(0) || value <= Int(INT64_MAX))
+    if (value < Int(0) || value <= INT64_MAX)
         return static_cast<std::uint64_t>(value.value());
-    return static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+    return static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
 }
 // CPython's OverflowError for an int the typecode cannot hold, or null
 const char* array_range_error(char code, Int value);
@@ -110,7 +110,7 @@ SNAKEHEAD_INLINE T array_value(char code, std::uint64_t bits)
             return static_cast<double>(std::bit_cast<float>(static_cast<std::uint32_t>(bits)));
         return std::bit_cast<double>(bits);
     } else {
-        return code == 'Q' || code == 'L' ? Int::from_u64(bits) : Int(static_cast<std::int64_t>(bits));
+        return code == 'Q' || code == 'L' ? Int::from_u64(bits) : Int::fit(static_cast<std::int64_t>(bits));
     }
 }
 // The bits of a value; what it cannot hold is reported in `f`
@@ -294,7 +294,7 @@ public:
             fault(FaultKind::ValueError, "array.remove(x): x not in array");
         detail::raise_array_fault(detail::array_erase(o_, at));
     }
-    SNAKEHEAD_INLINE Int index(T value, Int start = Int(0), Int stop = Int(INT64_MAX)) const
+    SNAKEHEAD_INLINE Int index(T value, Int start = Int(0), Int stop = Int(detail::word_max)) const
     {
         const std::int64_t at = find(value, start.clamped(), stop.clamped());
         if (at < 0) [[unlikely]]

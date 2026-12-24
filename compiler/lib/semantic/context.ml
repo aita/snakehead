@@ -78,6 +78,9 @@ module Hidden = struct
   (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
   let item (loc : A.loc) = h (Printf.sprintf "item%d_%d" loc.line loc.col)
 
+  (* a file without a name whose method's arguments may raise (Check.check_stmt) *)
+  let file (loc : A.loc) = h (Printf.sprintf "file_%d_%d" loc.line loc.col)
+
   (* the executor of `with InterpreterPoolExecutor(...)`, shut down when the block is left *)
   let executor (loc : A.loc) = h (Printf.sprintf "executor_%d_%d" loc.line loc.col)
 
@@ -262,6 +265,8 @@ module Hidden = struct
 
   (* the parameter of the lambda key=len (key=str.lower...) stands for *)
   let key = h "key"
+  let left = h "left"
+  let right = h "right"
 
   (* the key and the value of each item a mapping pattern's **rest takes *)
   let rest_key = h "rest_key"
@@ -386,15 +391,22 @@ type fn_ctx = {
   mutable self_of : cls option;  (** the class Self names in a generator method's function, where [cls] is not set *)
   mutable self_ann : [ `Yes | `Static ];  (** whether an annotation may name Self (not a static method's) *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
+  mutable meth : meth option;  (** the method whose body is checked (`return NotImplemented` of an operator's) *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None; meth = None }
 
 (* [k] run while a method bound as [b] is checked. *)
 let with_binding b k =
   let saved = fctx.binding in
   fctx.binding <- b;
   Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+(* [k] run while the body of method [m] is checked *)
+let with_method m k =
+  let saved = fctx.meth in
+  fctx.meth <- Some m;
+  Fun.protect ~finally:(fun () -> fctx.meth <- saved) k
 
 (* [k] run while a method's or a function's body is checked whose `self` is a Self, or not. *)
 let with_self_type b k =

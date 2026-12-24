@@ -1,0 +1,27 @@
+snakehead-interface 1
+module opt_fuse (opt_fuse.py)
+imports math
+def noted(x: int) -> int: may raise ValueError, RecursionError; may allocate; escapes x
+def shown(what: str) -> None: may raise RecursionError; may allocate
+def ints(xs: list[int]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def big(n: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def kept(n: int) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def floats(xs: list[float]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def strs(xs: list[str]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def later() -> int: may raise RecursionError; may allocate
+def effects() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
+def empty(xs: list[int]) -> None: may raise KeyboardInterrupt, OverflowError, RecursionError; may allocate
+class Row: heap dataclass
+  field cells: list[int]
+  dataclass eq repr; init(cells: list[int])
+  def total() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+  def widest() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def nested(rows: list[Row]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def running(xs: list[int]) -> Iterator[int]: generator; may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes xs
+def shared(xs: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def largest[T](xs: list[T]) -> T: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def named(xs: list[int]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, ValueError, RecursionError, OverflowError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError; may allocate
+cpp-interface 78440cd4825d2842d52a499d7cef1e48

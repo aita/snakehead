@@ -108,52 +108,52 @@ f 422 437 122 check
 f 454 471 128 __init__
 488 134 def show(b: Base) -> str:
 494 135 return b.label + " / " + str(b.n)
-f 489 503 134 show
-506 138 def churn(count: int) -> None:
-511 139 made = 0
-512 140 bad = 0
-513 141 kept: list[Checked] = []
-531 142 for i in range(count):
-554 143 try:
-558 144 p: Checked = Picky(i)
-561 145 if i % 5 == 0:
-563 146 p = Lazy(i)
-567 147 made += 1
-568 148 if i % 997 == 0:
-569 149 kept.append(p)
-l 555 571
-573 151 bad += e.code % 7
-l 572 574
-575 143 try:
-581 142 for i in range(count):
-585 143 try:
-589 144 p: Checked = Picky(i)
-592 145 if i % 5 == 0:
-594 146 p = Lazy(i)
-598 147 made += 1
-599 148 if i % 997 == 0:
-600 149 kept.append(p)
-l 586 602
-604 151 bad += e.code % 7
-l 603 605
-606 143 try:
-610 152 t = 0
-612 153 for p in kept:
-616 154 if isinstance(p, Lazy):
-617 155 t += len(p.mine)
-623 157 t += len(p.names) + len(p.tail)
-635 158 print(made, bad, len(kept), t)
-f 507 641 138 churn
-644 161 def main() -> None:
-697 162 h = Half(True)
-702 163 print(h.n, h.on)
-705 164 h.label = "late"
-708 165 print(show(h), Half(False).label)
-724 166 print(show(Matched("one")), Matched("two").n)
-743 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-777 168 print(show(Within(3)), Within(3).extra)
-795 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-823 170 print(C(True).a, C(False).a, D().d, B().a)
-858 171 churn(30000)
-861 172 print(Half(True).label)
-f 645 869 161 main
+f 489 502 134 show
+505 138 def churn(count: int) -> None:
+510 139 made = 0
+511 140 bad = 0
+512 141 kept: list[Checked] = []
+530 142 for i in range(count):
+553 143 try:
+557 144 p: Checked = Picky(i)
+560 145 if i % 5 == 0:
+562 146 p = Lazy(i)
+566 147 made += 1
+567 148 if i % 997 == 0:
+568 149 kept.append(p)
+l 554 570
+572 151 bad += e.code % 7
+l 571 573
+574 143 try:
+580 142 for i in range(count):
+584 143 try:
+588 144 p: Checked = Picky(i)
+591 145 if i % 5 == 0:
+593 146 p = Lazy(i)
+597 147 made += 1
+598 148 if i % 997 == 0:
+599 149 kept.append(p)
+l 585 601
+603 151 bad += e.code % 7
+l 602 604
+605 143 try:
+609 152 t = 0
+611 153 for p in kept:
+615 154 if isinstance(p, Lazy):
+616 155 t += len(p.mine)
+622 157 t += len(p.names) + len(p.tail)
+634 158 print(made, bad, len(kept), t)
+f 506 640 138 churn
+643 161 def main() -> None:
+696 162 h = Half(True)
+701 163 print(h.n, h.on)
+704 164 h.label = "late"
+707 165 print(show(h), Half(False).label)
+723 166 print(show(Matched("one")), Matched("two").n)
+742 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+776 168 print(show(Within(3)), Within(3).extra)
+794 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+822 170 print(C(True).a, C(False).a, D().d, B().a)
+857 171 churn(30000)
+860 172 print(Half(True).label)
+f 644 868 161 main

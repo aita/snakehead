@@ -18,7 +18,7 @@ SNK_SMALL snakehead::Any rd()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_module.py", 5};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::module_var(::snk::dynamic_except_as_module::s,
                                  ::snk::dynamic_except_as_module::snk_h_set_s,
                                  snakehead::FaultKind::NameError, "name 's' is not defined");

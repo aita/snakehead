@@ -22,7 +22,7 @@ snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "isinstance_generic.py", 8};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "A";
 }
 
@@ -84,7 +84,7 @@ SNK_SMALL snakehead::Int opt(Box<snakehead::Int>* b)
 {
     static constexpr snakehead::Function fn_{"opt", "isinstance_generic.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (b != nullptr) {
         return b->v;
     }
@@ -111,7 +111,7 @@ SNK_SMALL snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str
 {
     static constexpr snakehead::Function fn_{"either", "isinstance_generic.py", 58};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x.index() == 0 || x.index() == 1) {
         return "pair";
     }
@@ -141,7 +141,7 @@ SNK_SMALL bool not_box(A* a)
 {
     static constexpr snakehead::Function fn_{"not_box", "isinstance_generic.py", 72};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return !snakehead::is_of_generic(a, snakehead::type_id("__main__", "Box"));
 }
 

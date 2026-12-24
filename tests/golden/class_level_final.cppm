@@ -120,8 +120,8 @@ struct Square : Shape {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> snk_h_class_A_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> snk_h_class_Last_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_AZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_LastZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
 inline Shape* shape{};
 inline snakehead::list<A*> kept = snakehead::list<A*>::of_object(nullptr);
 inline A* a{};
@@ -132,8 +132,8 @@ inline bool snk_h_set_c{};
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_A_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Last_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_LastZd_names);
     snakehead::trace(snk_h_tracer, shape);
     snakehead::trace(snk_h_tracer, kept);
     snakehead::trace(snk_h_tracer, a);

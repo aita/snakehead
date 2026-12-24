@@ -22,21 +22,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
-  (CPython's); with `--no-bigint`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
+  (CPython's); with `--int 64`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
   more leaves the sign.
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
   constant expression past that is folded exactly and written into the program's data, once
   (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
-  The rest of this item, and the folding below, describe `--no-bigint`
-  (`tests/expect/no_bigint/`).
-- **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  The rest of this item, and the folding below, describe an int of a fixed size, with 64 bits
+  (`--int 64`; `tests/expect/no_bigint/`, `tests/int_size_test.py`); with 32 read 32.
+- **With `--int 64`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
   `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
   `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
   OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
   `int()` of a str beyond 64 bits is a catchable ValueError. A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
-  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on 64 unsigned bits, so no signed C++ overflow
+  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on unsigned bits, so no signed C++ overflow
   (undefined behaviour) is evaluated, and the raise sets and `fails` flags list none of it. A
   `range()` loop whose step is not 1 or -1 steps with `snakehead::range_step`, which gives the
   stop where the step would reach or pass it, so a counter near the limit ends the loop instead
@@ -68,7 +68,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError fault with CPython's message, and
-  with `--no-bigint` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  with `--int 64` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
   SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
@@ -115,6 +115,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   conditional expression does not join are rejected). `any()`,
   `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
   (`False`, `True`, `0`, `0`).
+- **Refused in `x or y` and `x and y`** (`tests/cases/bool_values.py` has what is taken), each a compile-time error:
+  operands with no type in common (`n or s` of an int and a str, `n or b` of an int and a bool, lists of different
+  elements); a bool first and another type after it (`b or n`, `(n > 0) and s`); a first operand whose truth
+  is not supported (an object of a class without `__bool__` and `__len__`, an `Any`). Write the conditional
+  expression, or an `if`.
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
   comparisons before it hold. Where a later operand needs statements before it (a raising
   call, a comprehension) or a middle one is read twice and is not stable (`a < f() < g() < c`),
@@ -241,32 +246,23 @@ runs no user code and raises nothing (`+ - *` of an int or a float, `& | ^` of a
 str) and `v` is a name or a constant: there `d.update(k, snakehead::aug_add{}, v)` looks it up
 once, which is what may run under the dict's lock (SPEC.md 5.3 T7).
 
-**Range proofs** (R1, R2, `Analysis.prove_indices`). `xs[e]` on a local list (or str)
-compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0`
-and `e <= len(xs) - 1` are proven wherever it runs; every other index keeps its check, and its
-IndexError. A field path (`self.items[i]`) always keeps its check, even where the same proof
-would hold of a local: another thread may resize a field's list between the proof and the read
-(the shared heap has data races). A field path still names a length in the bounds (`len(self.items)`,
-a length alias `n = len(self.items)`, R2), just never an unchecked index. Known of an int
-expression are a lower bound and upper bounds `len(xs) - c`: for constants, `len(xs)`, a length
-alias, a `range()` counter, and any of them plus or minus a constant. A counter (one only its
-`range()` loops assign, `Hir.var.raw`) of step 1 is at least its start's lower bound and at most
-its stop minus one; of step -1, at most its start and above its stop; `reversed(range(a, b))` (a
-start of `RangeLast (a, b, 1)`) is at most `b - 1`. So `range(len(xs) - 1)` proves `xs[i + 1]`,
-`range(1, len(xs))` proves `xs[i - 1]`, and in n-body's `n = len(bodies)`,
-`for i in range(n)`, `for j in range(i + 1, n)` both indexes are proven. A counter's upper
-bounds hold only where its loop's body keeps every length (`body_keeps_lengths`: no call but
-pure builtins and pure methods of value classes, no call of a function value, no augmented
-assignment to a list through any name, field or element (`ys *= 0`), no print, format, comparison
-or truth test of a value that may run the program's code (an item's `__repr__`), no `try`,
-`with`, iterator loop, `yield` or `await`; an append to the list a comprehension builds is
-allowed) and does not assign the list. A length alias `n = len(xs)` holds from its assignment
-on, in its block and the blocks inside, up to a statement that may change a length or assigns
-`xs`; `n` must be assigned once in the function and not be shared with a closure. Proven counter
-arithmetic (`i + c`) keeps the checked `snakehead::Int` arithmetic: R4 is dropped (the
-measurement asked for does not justify turning defined wrapping into signed-overflow
-assumptions). `snakehead check --checks FILE` lists each list index that keeps its check, with
-why (`tests/checks`).
+**Proven indexes** (`Semantic.Relations`; docs/design/relations.md). `xs[e]` on a list, a str, a
+bytes or a bytearray compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap,
+where `0 <= e < len(xs)` is proven wherever it runs (a store into a list to `set_unchecked`); every
+other index keeps its check, and its IndexError. What is known are linear inequalities between the
+values of the function: from the conditions on the branch taken and `assert`, assignments, `//` and
+`%` by a constant or a value above 0, `min` and `max`, the loops (`range()`, a loop over a list,
+`enumerate()`, and for a `while` what holds at every pass), and what each operation does to a
+length. So `lo` is proven after `if 0 <= lo and lo < hi and hi <= len(xs):`, and `mid` in a binary
+search. The container may be a local, a field path (`self.items[i]`) or an element (`rows[y][x]`
+under `x < len(rows[y])`). A call ends what is known of the lengths and fields it may change
+(`Semantic.Touches`: found for each function of the program; a function value, a host function and
+an object's `__str__`, `__eq__` or `__hash__` may change anything). An index proven to be inside from
+one end or the other (`xs[-1]` of a list that is not empty) keeps the checked form, which then
+cannot raise. `snakehead check --checks FILE` lists each list index that keeps its check, with the
+inequality that is not proven (`tests/checks`); `--relations` prints each proof (`tests/relations`).
+In a build with `--assert-ranges` each proven index, divisor, count and `pop()` is checked where it
+runs.
 
 ## str
 
@@ -322,7 +318,7 @@ None (`snakehead::str_translate`: an int beyond `range(0x110000)` is CPython's V
 Unequal lengths and a str key of more than one character are CPython's ValueErrors (an error
 here when both are literals).
 
-The Unicode tables are `runtime/src/unicode_data.cpp` (and `.hpp`), generated by
+The Unicode tables are `runtime/src/core_unicode.cpp` (and `snakehead/core/unicode.hpp`), generated by
 `python tools/unicode_tables.py` (`--check` to compare) with CPython 3.14, so they match its
 Unicode 16.0.0: every property and mapping is CPython's own answer for the character
 (Case_Ignorable from where `lower()` puts a final sigma), never read from Unicode data files.
@@ -359,7 +355,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
 - **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
-  CPython's errors (`snakehead::int_to_bytes`).
+  CPython's errors (`snakehead::int_to_bytes`). `int.from_bytes(b, byteorder="big", *, signed=False)` of a
+  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`).
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
@@ -400,8 +397,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace" and
-    "surrogatepass" (utf-8's: a lone surrogate is its three bytes) are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace",
+    "surrogateescape" and "surrogatepass" are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
@@ -416,7 +413,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
     a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
     its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
-    `errors` naming one of CPython's other handlers ("surrogateescape", "xmlcharrefreplace", ...)
+    `errors` naming one of CPython's other handlers ("xmlcharrefreplace", "namereplace", ...)
     raises LookupError where the codec meets an error, where CPython applies it
     (`tests/expect/bytes/error_handler_unsupported.py`).
 - **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
@@ -430,15 +427,17 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `UnicodeEncodeError(encoding, object, start, end, reason)` made by the script takes them from
   its five arguments; one made otherwise has none, and reading one raises TypeError
   (`tests/cases/unicode_error_attributes.py`). They are read, not assigned.
-- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
-  hashed and compared by content).
+- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values, dict keys (bytes;
+  hashed and compared by content), unions (`str | bytes`, narrowed by `isinstance` and by
+  `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
+  `tests/cases/bytes_unions.py`.
 
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
   lends a bytearray's bytes to C without a copy);
-- error handlers other than `"strict"`, codecs other than the three (above);
-- `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
-  `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
+- the other error handlers, codecs other than the three (above);
+- a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
+  bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
 - `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
   and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,
@@ -461,11 +460,19 @@ targets may be fields, items and nested tuples as well as names (`self.x, self.y
 `xs[i], xs[j] = xs[j], xs[i]`, `a, (b, c) = v`, `for i, (a, b) in ...`, in comprehensions too):
 the checker unpacks the value into hidden locals (`Context.Hidden.unpacked`) and then assigns
 each target from left to right, its own operands (an object, an index) evaluated when it is
-assigned, which is CPython's order. In `__init__` a field assigned so is declared as by
+assigned, which is CPython's order. A name given twice (`_, x, _ = f()`) keeps the last value
+(`tests/cases/unpack_same_name.py`). In `__init__` a field assigned so is declared as by
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
 neither target.
+
+**A value whose length is known only when the program runs** (`w, h = s.split("x")`,
+`A, B, C = range(3)`; a list, a `tuple[T, ...]`, a dict, a view, an iterator) is counted before the
+first name is assigned (`Check.unpack_counted`), with CPython's ValueErrors (`too many values to
+unpack (expected 2, got 3)`; without the count for an iterable that does not tell its length, of
+which one item past the names is taken). A str is rejected, as mypy does.
+`tests/cases/unpack_counted.py`.
 
 **Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
 comprehension and a nested tuple too): the starred name takes the list of the items the other
@@ -480,6 +487,13 @@ name's type declared. A str is rejected, as mypy does (`str-unpack`), and a Name
 supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before the star, two
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
+
+**None in a display** (`[1.5, None]`, `{"a": None, "b": 1}`, `[("a", 1.5), ("b", None)]`): where nothing
+gives the type of a list or of a dict's values, its items' is the first's (float for ints and
+floats, of objects their nearest common base class), and a None written among the items or, for tuples
+of one length, in one of their places makes that place `T | None`, `T` the others' type, as mypy
+joins them (`Check.optional_items`; `tests/cases/none_in_displays.py`). A place that is None
+everywhere still needs a hint.
 
 **Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
 it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
@@ -524,8 +538,8 @@ dummies and growth, how each operator builds its result, with `hash()`'s values
 (`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
 order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
 its `__eq__` only against elements of the same hash that are not the same object. A display of
-three to thirty constants is one frozenset constant CPython merges into a new set, another order
-than adding them gives (`Check.set_display`, `snakehead::set_constant`; a longer one's are added in turn). Equal constants of a
+three constants or more is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
 `Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
@@ -551,8 +565,8 @@ A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(
 `d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
-std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
-default); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
+std::variant, so only a value type that `Types.union_ty` admits; of a union value type, that union
+with None, `tests/cases/dict_get_union.py`); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
 values may not be None themselves (`tests/cases/dict_pop_none.py`), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
 new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
 and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
@@ -582,7 +596,7 @@ all the elements at once (`list()`, `tuple()`, `sorted()`, `set()`, `frozenset()
 `list(d.keys())` makes the one list CPython makes). The lazy consumers, `iter()`, `zip()`, `map()`,
 `filter()` and `enumerate()` outside a `for`, take the dict's own iterator
 (`snakehead::iter_view`), and `reversed()` walks the entries from the last
-(`snakehead::reversed_view`), both live with CPython's `RuntimeError` when the dict changes size
+(`snakehead::reversed_view`; of the dict itself, `reversed(d)`, its keys), both live with CPython's `RuntimeError` when the dict changes size
 between two steps (`for x in enumerate(d.items())` and the other `for` forms loop over the dict
 itself, no iterator made). Indexing a view, `append()` and the other list methods are compile-time errors with
 mypy's messages; `isdisjoint()`, `.mapping`, `is` between views and `==` with other types (a list:
@@ -622,7 +636,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   beyond 64 bits an OverflowError: a conversion); of an int, the int. `round(x, n)` of a float is x correctly
   rounded to n decimal places on its exact binary value, a half to even, as CPython's
   `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
-  expansion (`std::to_chars`, 1074 places) and reads the rounded digits back with `strtod`.
+  expansion and reads the rounded digits back (`snk_float_round`, `runtime/src/core_number.cpp`).
   `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; a result beyond 64
   bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
 - `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same

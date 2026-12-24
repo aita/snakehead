@@ -69,31 +69,31 @@ f 331 399 64 anys
 f 404 436 74 rebound
 439 82 def main() -> None:
 449 83 x = bytearray(b"m")
-453 84 opt(x)
-456 85 print(x)
-459 86 uni(x)
-462 87 uni(3)
-465 88 print(x)
-468 89 s = {1, 2}
-470 90 oset(s)
-473 91 print(sorted(s))
-475 92 d = {"a": 1}
-478 93 odict(d)
-482 94 print(d)
-485 95 h = H(x, s, d, x)
-494 96 field(h)
-496 97 xs = [1]
-498 98 olist(xs)
-501 99 ys: list[Any] = [xs[0]]
-504 100 anys(ys)
-508 101 ds: dict[str, Any] = {}
-510 102 anys(ds)
-514 103 bs = bytearray(b"m")
-518 104 anys(bs)
-522 105 print(xs, len(ys), len(ds), bs)
-530 106 b = bytearray(b"0")
-535 107 print(rebound(b), b)
-544 108 print(x, sorted(s), d)
-f 440 551 82 main
-554 111 main()
-f 555 562 1 <module>
+452 84 opt(x)
+455 85 print(x)
+458 86 uni(x)
+461 87 uni(3)
+464 88 print(x)
+467 89 s = {1, 2}
+469 90 oset(s)
+472 91 print(sorted(s))
+474 92 d = {"a": 1}
+477 93 odict(d)
+481 94 print(d)
+484 95 h = H(x, s, d, x)
+493 96 field(h)
+495 97 xs = [1]
+497 98 olist(xs)
+500 99 ys: list[Any] = [xs[0]]
+503 100 anys(ys)
+507 101 ds: dict[str, Any] = {}
+509 102 anys(ds)
+513 103 bs = bytearray(b"m")
+516 104 anys(bs)
+520 105 print(xs, len(ys), len(ds), bs)
+528 106 b = bytearray(b"0")
+532 107 print(rebound(b), b)
+541 108 print(x, sorted(s), d)
+f 440 548 82 main
+551 111 main()
+f 552 559 1 <module>

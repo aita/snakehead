@@ -55,7 +55,7 @@ void work(snakehead::Int k)
             SNK_CHECK(14);
             snakehead::structs::write_bytes(snk_h_part_struct_buffer_14_8,
                                             snk_h_part_struct_at_14_8, 8,
-                                            snakehead::bytes(std::string_view("", 0)));
+                                            snakehead::bytes_literal<"">());
             snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_at_14_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
             // L14: struct.pack_into("<II", SHARED, 8, word, word)
@@ -129,7 +129,7 @@ void work(snakehead::Int k)
             SNK_CHECK(19);
             snakehead::structs::write_bytes(snk_h_part_struct_buffer_19_8,
                                             snk_h_part_struct_at_19_8, 4,
-                                            snakehead::bytes(std::string_view("", 0)));
+                                            snakehead::bytes_literal<"">());
             snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_at_19_8);
             snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_19_8);
             // L19: struct.pack_into("<I", SHARED, 4 * k, k)

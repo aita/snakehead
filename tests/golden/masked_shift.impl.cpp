@@ -24,7 +24,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "masked_shift.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     state_ = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int Rng::next()
 {
     static constexpr snakehead::Function fn_{"next", "masked_shift.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int x = state_;
     x = x ^ snakehead::Int(static_cast<std::int64_t>(x.low_bits() << 13 & 4294967295ULL));
     x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
@@ -82,7 +82,7 @@ SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::I
 {
     static constexpr snakehead::Function fn_{"calls", "masked_shift.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     log.append(v);
     return v;
 }

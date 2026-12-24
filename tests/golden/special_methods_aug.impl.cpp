@@ -25,7 +25,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_aug.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -96,7 +96,7 @@ SNK_SMALL void Bag::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_aug.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -105,7 +105,7 @@ SNK_SMALL snakehead::Int Bag::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_aug.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -114,7 +114,7 @@ SNK_SMALL snakehead::Int Bag::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_aug.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -123,7 +123,7 @@ SNK_SMALL void Bag::snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_aug.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.set(i, v);
 }
 
@@ -252,7 +252,7 @@ SNK_SMALL snakehead::Int bump()
 {
     static constexpr snakehead::Function fn_{"bump", "special_methods_aug.py", 71};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::special_methods_aug::i += 1;
     ::snk::special_methods_aug::i = snakehead::stored_global<snakehead::Int>(::snk::special_methods_aug::i);
     return 1;
@@ -297,7 +297,7 @@ SNK_SMALL void drop()
 {
     static constexpr snakehead::Function fn_{"drop", "special_methods_aug.py", 87};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::special_methods_aug::g = snakehead::stored_global<Bag*>(nullptr);
     ::snk::special_methods_aug::q = snakehead::stored_global<::snk::collections::deque<snakehead::Int>*>(nullptr);
 }
@@ -634,7 +634,7 @@ void plain()
     snakehead::shadow::safe_point();
     snakehead::list<::snk::collections::deque<snakehead::Int>*> m{d};
     snakehead::shadow::root<31>(snk_roots_, m);
-    ::snk::collections::deque<snakehead::Int>* snk_h_aug_item139_4 = m[0];
+    ::snk::collections::deque<snakehead::Int>* snk_h_aug_item139_4 = m.unchecked(0);
     snakehead::shadow::root<32>(snk_roots_, snk_h_aug_item139_4);
     // L139: m[0] += deque([3])
     ::snk::collections::deque<snakehead::Int>* deque_1 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
@@ -650,7 +650,7 @@ void plain()
     snakehead::shadow::root<32>(snk_roots_,
                                 snk_h_aug_item139_4 = snk_h_aug_item139_4->snk_u_ZuZuiadd_Zu(_iter_of_1));
     SNK_CHECK(139);
-    m.set(0, snk_h_aug_item139_4);
+    m.set_unchecked(0, snk_h_aug_item139_4);
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::dict<snakehead::str, ::snk::collections::deque<snakehead::Int>*> k = snakehead::dict<snakehead::str, ::snk::collections::deque<snakehead::Int>*>{{"x",
                                                                                                                                                                  d}};
@@ -664,7 +664,7 @@ void plain()
     k.set("x", snk_h_aug_item141_4);
     snakehead::shadow::unroot<35>(snk_roots_);
     // L142: print(d, m[0] is d, k["x"] is d)
-    bool snk_h_print_arg1_142_4 = snakehead::same_object(m[0], d);
+    bool snk_h_print_arg1_142_4 = snakehead::same_object(m.unchecked(0), d);
     snakehead::shadow::unroot<31>(snk_roots_);
     bool snk_h_print_arg2_142_4 = snakehead::same_object(k["x"], d);
     snakehead::shadow::unroot<34>(snk_roots_);

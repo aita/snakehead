@@ -9,7 +9,7 @@ line 19, in shifts: 1 << k: none (at least 1); leaves 128 bits
 line 20, in shifts: local e: [-64, 0]; 64 bits
 line 20, in shifts: -a >> 2: [-64, 0]; 64 bits
 line 20, in shifts: -a: [-255, 0]; 64 bits
-line 21, in shifts: b + c + d + e: none (at least -63); leaves 128 bits
+line 21, in shifts: b + c + d + e: none (at least 1); leaves 128 bits
 line 21, in shifts: b + c + d: none (at least 1); leaves 128 bits
 line 21, in shifts: b + c: [0, 2295]; 64 bits
 line 25, in divisions: local a: [0, 999]; 64 bits
@@ -43,8 +43,8 @@ line 39, in powers: a**a: none; its exponent is not a constant
 line 40, in powers: p2 + p3 + p0 + pm: [-124, 96]; 64 bits
 line 40, in powers: p2 + p3 + p0: [-124, 90]; 64 bits
 line 40, in powers: p2 + p3: [-125, 89]; 64 bits
-line 44, in sources: local n: [0, 2**60]; 64 bits
-line 44, in sources: len(xs): [0, 2**60]; 64 bits
+line 44, in sources: local n: [0, 2**48]; 64 bits
+line 44, in sources: len(xs): [0, 2**48]; 64 bits
 line 45, in sources: local t: [1, 2]; 64 bits
 line 45, in sources: flag + 1: [1, 2]; 64 bits
 line 45, in sources: flag: [0, 1]; 64 bits
@@ -57,15 +57,15 @@ line 48, in sources: local x: [6, 24]; 64 bits
 line 48, in sources: mode * 3: [6, 24]; 64 bits
 line 49, in sources: local y: [1, 2**64]; 128 bits
 line 49, in sources: int(big) + 1: [1, 2**64]; 128 bits
-line 50, in sources: local z: [0, 2**60 - 100]; 64 bits
-line 50, in sources: abs(n - 100): [0, 2**60 - 100]; 64 bits
-line 50, in sources: n - 100: [-100, 2**60 - 100]; 64 bits
+line 50, in sources: local z: [0, 2**48 - 100]; 64 bits
+line 50, in sources: abs(n - 100): [0, 2**48 - 100]; 64 bits
+line 50, in sources: n - 100: [-100, 2**48 - 100]; 64 bits
 line 51, in sources: n + t + v + w + x + y + z: none; `lv` is the value of an IntEnum, not of a member named
 line 51, in sources: n + t + v + w + x + y: none; `lv` is the value of an IntEnum, not of a member named
 line 51, in sources: n + t + v + w + x: none; `lv` is the value of an IntEnum, not of a member named
 line 51, in sources: n + t + v + w: none; `lv` is the value of an IntEnum, not of a member named
-line 51, in sources: n + t + v: [81, 2**60 + 82]; 64 bits
-line 51, in sources: n + t: [1, 2**60 + 2]; 64 bits
+line 51, in sources: n + t + v: [81, 2**48 + 82]; 64 bits
+line 51, in sources: n + t: [1, 2**48 + 2]; 64 bits
 line 55, in main: shifts(300, u8(3)): none; `shifts(300, u8(3))` is a call's result of plain int
 line 55, in main: divisions(12345, i8(-7)): none; `divisions(12345, i8(-7))` is a call's result of plain int
 line 55, in main: powers(17): none; `powers(17)` is a call's result of plain int

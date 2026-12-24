@@ -23,10 +23,9 @@ A module may have both, as `json` does: the typed part answers for the common ca
 | Module | Waits for |
 |---|---|
 | `html.parser` | `re` |
-| `configparser` | `re`, `ChainMap` |
+| `configparser` | `re` |
 | `tomllib` | `re` |
 | `argparse` | `re`; it also reads `os` and `gettext` |
-| `calendar`'s methods that give dates | being written over `datetime` |
 
 ## Not ported, and why
 
@@ -38,11 +37,11 @@ Of the modules that need neither `re` nor files:
 | `numbers` | it is abstract classes to register against, which the type system does not take |
 | `secrets` | left out on purpose: it promises a cryptographic random source |
 | `hashlib`, `hmac` | the digests in plain code would be many times slower than CPython's C; they wait for a decision to write them in the runtime |
-| `ipaddress` | objects ordered and compared across classes, and reflected operators |
+| `ipaddress`'s networks and interfaces | objects ordered and compared across classes, reflected operators (the addresses are ported) |
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 
-Of `posixpath` only the functions that read the string are there: a program has no file system.
+Of `posixpath` a program without files has only the functions that read the string (`stdlib/nofiles/`).
 
 A module of bytes (`binascii`, `base64`) takes bytes only for now; a str or a bytearray beside
 it (a union) is not yet written.

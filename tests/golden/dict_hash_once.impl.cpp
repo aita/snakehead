@@ -23,7 +23,7 @@ SNK_SMALL void Key::init_(snakehead::Int n, snakehead::list<snakehead::str> log)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_hash_once.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
 }
@@ -53,7 +53,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     log.append(snakehead::format("e", n));
     snakehead::shadow::safe_point();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const
@@ -74,7 +74,7 @@ SNK_SMALL void Sum::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_hash_once.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total = 0;
 }
 

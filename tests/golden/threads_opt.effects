@@ -1,0 +1,40 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call1: noraise; may allocate: line 495 makes a function value, which allocates
+_call2: noraise; may allocate: line 501 makes a function value, which allocates
+_call3: noraise; may allocate: line 507 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 495): may raise RuntimeError, KeyError; may allocate: line 496 calls a function value, which may do anything
+run (line 501): may raise RuntimeError; may allocate: line 502 calls a function value, which may do anything
+run (line 507): may raise IndexError, ValueError, AssertionError; may allocate: line 508 calls a function value, which may do anything
+[threads_opt.py]
+Counter.__init__: noraise; may allocate: line 14 allocates a Lock object (it escapes: stored in a field at line 14)
+Counter.count: may raise RuntimeError, KeyError; may allocate: line 23 makes an int that has no range (`self.seen.get(w, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Counter.shown: noraise; may allocate: line 34 allocates a str
+own: may raise RuntimeError; may allocate: line 42 allocates a str
+reads: may raise IndexError, ValueError, AssertionError; may allocate: line 52 allocates a list
+main: may raise MemoryError, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError; may allocate: line 58 allocates a Counter object (it escapes: kept by a bound method at line 60)
+$init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise MemoryError, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError; may allocate: line 57 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

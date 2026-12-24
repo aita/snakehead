@@ -136,6 +136,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::fnmatch::snk_h_init();
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (std_fnmatch.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -125,7 +125,7 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, tmp_8);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::box(snakehead::bytes(std::string_view("abc", 3)));
+    snakehead::Any tmp_9 = snakehead::box(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<8>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_10 = snakehead::box(true);

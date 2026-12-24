@@ -2,7 +2,7 @@
 from typing import Any
 
 
-def f(x: int | Any) -> None:
+def f(x: int | str | Any) -> None:
     pass
 
 

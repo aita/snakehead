@@ -15,7 +15,7 @@ def $info_h() -> CacheInfo: may allocate
 def $clear_h() -> None: noalloc
 def len(x: str) -> int: may raise RecursionError; noalloc
 def g(cache: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc; escapes k
-def local() -> int: may raise KeyboardInterrupt, IndexError, RecursionError; may allocate
+def local() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 class C: heap
   field cache: int
   def __init__(cache: int) -> None: may raise RecursionError; noalloc; escapes cache

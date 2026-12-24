@@ -22,7 +22,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakeh
 {
     static constexpr snakehead::Function fn_{"collect", "tuple_of_ops.py", 5};
     SNK_FRAME(snakehead::tuple_of<snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return args;
 }
 

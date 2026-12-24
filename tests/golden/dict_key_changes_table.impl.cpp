@@ -84,7 +84,7 @@ void Key::init_(snakehead::Int n, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -111,14 +111,14 @@ bool Key::eq_(Key* other)
                 snakehead::dict<Key*, snakehead::Int> snk_u = ::snk::dict_key_changes_table::BOX->d;
                 snakehead::shadow::root<1>(snk_roots_, snk_u);
                 Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(1000 + i),
-                                             "x" + snakehead::to_str(snakehead::Int(i)));
+                                             snakehead::format("x", i));
                 SNK_CHECK(21);
                 snk_u.set(key_1, i);
                 snakehead::shadow::unroot<1>(snk_roots_);
             }
         }
     }
-    return true && n == other->n && name == other->name;
+    return n == other->n && name == other->name;
 }
 
 // L24: def __hash__(self) -> int:
@@ -127,7 +127,7 @@ snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_key_changes_table.py", 24};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(n.low_bits() & 7ULL));
 }
 
@@ -150,7 +150,7 @@ void Key2::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 38};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -165,7 +165,7 @@ bool Key2::eq_(Key2* other)
         ::snk::dict_key_changes_table::CLEAR->armed = false;
         ::snk::dict_key_changes_table::CLEAR->d.clear();
     }
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L47: def __hash__(self) -> int:
@@ -174,7 +174,7 @@ snakehead::Int Key2::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_key_changes_table.py", 47};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -198,7 +198,7 @@ void main()
             snakehead::shadow::safe_point();
             // L54: d[Key(8 * i, "k" + str(i))] = i
             Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(8 * i),
-                                         "k" + snakehead::to_str(snakehead::Int(i)));
+                                         snakehead::format("k", i));
             SNK_CHECK(54);
             d.set(key_1, i);
         }

@@ -47,6 +47,8 @@ struct SupportsClose_ : snakehead::Object {
 
     // L204: def close(self) -> None:
     virtual void close() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to _SupportsClose, stored as a _SupportsClose (type erasure): its functions call the object's
@@ -59,6 +61,8 @@ struct SupportsClose_of_ final : SupportsClose_ {
     explicit SupportsClose_of_(T obj);
 
     void close() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

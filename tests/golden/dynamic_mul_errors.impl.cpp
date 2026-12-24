@@ -22,6 +22,8 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmul_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmul__", "dynamic_mul_errors.py", 7};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("r")), o});
 }
@@ -45,6 +47,9 @@ SNK_SMALL snakehead::Any M::operator*(snakehead::Any o)
     SNK_FRAME(snakehead::Any);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("m")), o});
 }
@@ -78,7 +83,7 @@ SNK_SMALL snakehead::Int Three::snk_u_ZuZuindex_Zu()
 {
     static constexpr snakehead::Function fn_{"__index__", "dynamic_mul_errors.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3;
 }
 
@@ -172,7 +177,7 @@ void main()
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
-                               seqs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}), snakehead::box(snakehead::str("ab")), snakehead::box(snakehead::bytes(std::string_view("cd", 2))), snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ef", 2))))}));
+                               seqs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}), snakehead::box(snakehead::str("ab")), snakehead::box(snakehead::bytes_literal<"cd">()), snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ef">()))}));
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::make<R>()),
@@ -185,7 +190,7 @@ void main()
                                                             snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(3))}),
                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(4))}),
                                                             snakehead::box(snakehead::str("x")),
-                                                            snakehead::box(snakehead::bytes(std::string_view("y", 1)))};
+                                                            snakehead::box(snakehead::bytes_literal<"y">())};
         snakehead::shadow::root<6>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_x_27_4 : snk_held_1) {

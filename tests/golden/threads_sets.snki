@@ -5,7 +5,7 @@ class Key: heap
   field n: int
   field word: str
   def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
-  def __eq__(other: Key) -> bool: may raise IndexError, RecursionError; may allocate
+  def __eq__(other: Key) -> bool: may raise RecursionError; may allocate
   def __hash__() -> int: may raise RecursionError; noalloc
 class Shared: heap
   field ints: set[int]
@@ -15,9 +15,9 @@ class Shared: heap
   field updated: set[int]
   field marks: set[Key]
   def __init__() -> None: may raise RecursionError; may allocate
-def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None: may raise IndexError, RecursionError, ValueError, KeyError, KeyboardInterrupt; may allocate
-def reads(s: Shared, rounds: int, lost: list[int]) -> None: may raise IndexError, RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError, IndexError; may allocate
+def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def reads(s: Shared, rounds: int, lost: list[int]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError; may allocate
 cpp-interface e671be83a812e606814050fa4d00a938

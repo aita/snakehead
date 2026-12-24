@@ -1,0 +1,12 @@
+snakehead-interface 1
+module io_unnamed (io_unnamed.py)
+imports io os pathlib os.path
+def free() -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError; may allocate
+def first(path: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError, KeyError, NotImplementedError; may allocate; escapes path
+def fails(n: int) -> str: may raise ValueError, RecursionError; noalloc; escapes n
+def loops(path: str) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, UnicodeEncodeError, BaseException, io.UnsupportedOperation, KeyboardInterrupt, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate; escapes path
+def statements(path: str) -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, UnicodeEncodeError, BaseException, io.UnsupportedOperation, KeyboardInterrupt, ZeroDivisionError, KeyError, NotImplementedError; may allocate; escapes path
+def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
+cpp-interface bbcff22179961e0d71b1e824fcb8d6f6

@@ -2,7 +2,6 @@
 # Formats of every code, order and alignment, written out: values, bytes, errors, offsets.
 import struct
 
-
 S0 = struct.Struct('@ b2sH2Q0x')
 S1 = struct.Struct('@s1d')
 S2 = struct.Struct('>I1p')

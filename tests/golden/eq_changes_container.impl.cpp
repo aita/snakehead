@@ -65,7 +65,7 @@ void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_changes_container.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -164,7 +164,7 @@ bool Item::eq_(Item* other)
             snakehead::shadow::safe_point();
         }
     }
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L36: def __hash__(self) -> int:
@@ -173,7 +173,7 @@ snakehead::Int Item::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "eq_changes_container.py", 36};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -198,7 +198,7 @@ snakehead::str attempt(snakehead::Int k)
     snakehead::list<Item*> snk_h_comp_45_9;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::list<Item*>, snakehead::list<Item*>,
               snakehead::list<Item*>, Item*, snakehead::Int, Item*, snakehead::dict<snakehead::Int,
-              Item*>, snakehead::dict<snakehead::Int, Item*>, snakehead::str, snakehead::str);
+              Item*>, snakehead::dict<snakehead::Int, Item*>);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_45_9);
@@ -294,15 +294,13 @@ snakehead::str attempt(snakehead::Int k)
     snakehead::shadow::unroot<3>(snk_roots_);
     if (k == 9) {
         // L67: return str(W.d == W.d) + str(xs == xs)
-        snakehead::str tmp_2 = snakehead::to_str(snakehead::py_eq(::snk::eq_changes_container::W->d,
-                                                                  ::snk::eq_changes_container::W->d));
-        snakehead::shadow::root<9>(snk_roots_, tmp_2);
+        bool tmp_2 = snakehead::py_eq(::snk::eq_changes_container::W->d,
+                                      ::snk::eq_changes_container::W->d);
         snakehead::shadow::safe_point();
-        snakehead::str tmp_3 = snakehead::to_str(snakehead::py_eq(xs, xs));
-        snakehead::shadow::root<10>(snk_roots_, tmp_3);
+        bool tmp_3 = snakehead::py_eq(xs, xs);
         snakehead::shadow::root<1>(snk_roots_, xs);
         snakehead::shadow::safe_point();
-        return tmp_2 + tmp_3;
+        return snakehead::format(tmp_2, tmp_3);
     }
     return "?";
 }

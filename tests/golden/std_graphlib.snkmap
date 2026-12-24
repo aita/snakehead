@@ -104,7 +104,7 @@ file graphlib.impl.cpp ../../stdlib/graphlib.py
 714 197 f"node {node!r} was not passed out (still not ready)"
 720 199 elif stat == _NODE_DONE:
 726 200 raise ValueError(f"node {node!r} was already marked done")
-732 202 assert False, f"node {node!r}: unknown status {stat}"
+734 202 assert False, f"node {node!r}: unknown status {stat}"
 753 205 nodeinfo.npredecessors = _NODE_DONE
 763 209 for successor in nodeinfo.successors:
 777 210 successor_info = n2i[successor]
@@ -153,39 +153,39 @@ file std_graphlib.cppm std_graphlib.py
 file std_graphlib.impl.cpp std_graphlib.py
 0 39 main()
 21 10 def order(graph: dict[str, Any]) -> list[str]:
-31 11 ts = TopologicalSorter(graph)
-38 12 out: list[str] = []
-40 13 ts.prepare()
-47 14 while ts.is_active():
-54 15 ready = ts.get_ready()
-59 16 for node in sorted([narrow(str, n) for n in ready]):
-79 17 out.append(node)
-82 18 ts.done(*ready)
-86 19 return out
-f 22 87 10 order
-90 22 def main() -> None:
-99 23 print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
-108 24 try:
-111 25 order({"a": ["b"], "b": ["a"]})
-l 109 115
-119 27 print(type(e).__name__, narrow(str, e.args[0]))
-l 116 132
-133 24 try:
-134 28 ts = TopologicalSorter({"x": ["y"]})
-139 29 ts.add("z", "x")
-145 30 for n in ts.static_order():
-155 31 print(narrow(str, n))
-l 148 162
-l 163 167
-170 30 for n in ts.static_order():
-171 32 try:
-174 33 ts.add("late")
-l 172 177
-179 35 print(e)
-l 178 181
-182 32 try:
-f 91 183 22 main
-186 6 from graphlib import CycleError, TopologicalSorter
-f 187 192 1 <module>
-209 22 def main() -> None:
-214 39 main()
+30 11 ts = TopologicalSorter(graph)
+37 12 out: list[str] = []
+39 13 ts.prepare()
+46 14 while ts.is_active():
+53 15 ready = ts.get_ready()
+58 16 for node in sorted([narrow(str, n) for n in ready]):
+75 17 out.append(node)
+78 18 ts.done(*ready)
+82 19 return out
+f 22 83 10 order
+86 22 def main() -> None:
+95 23 print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
+104 24 try:
+107 25 order({"a": ["b"], "b": ["a"]})
+l 105 111
+115 27 print(type(e).__name__, narrow(str, e.args[0]))
+l 112 128
+129 24 try:
+130 28 ts = TopologicalSorter({"x": ["y"]})
+135 29 ts.add("z", "x")
+141 30 for n in ts.static_order():
+151 31 print(narrow(str, n))
+l 144 158
+l 159 163
+166 30 for n in ts.static_order():
+167 32 try:
+170 33 ts.add("late")
+l 168 173
+175 35 print(e)
+l 174 177
+178 32 try:
+f 87 179 22 main
+182 6 from graphlib import CycleError, TopologicalSorter
+f 183 188 1 <module>
+205 22 def main() -> None:
+210 39 main()

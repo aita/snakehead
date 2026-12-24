@@ -161,6 +161,16 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
         return false;
     return detail::shared_at_slow(p, e);
 }
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+/* The same of an object by its address (not null): its header's bit answers. True also of one that was shared
+ * and is its region's again: lock_byte() then gives none, and to publish what it is given does no harm. */
+template <class T>
+    requires std::is_base_of_v<Object, T>
+SNAKEHEAD_GC_INLINE bool shared_at(const T *o) noexcept
+{
+    return static_cast<const Object *>(o)->type.may_be_shared();
+}
+#endif
 
 /* T7's promotion at a store (SPEC.md 5.3): value, a data object of the current
  * region stored into a shared holder, is promoted together with every
@@ -424,6 +434,7 @@ struct SharedStats {
     std::uint64_t violations = 0;        /* a scanned shared object found referring to unpromoted data (never, if every store went through the entry) */
     std::uint64_t raced_stores = 0;      /* stores taken as local ones that found their holder promoted meanwhile */
 };
+/* (what other heaps' stores promoted lags by up to 4 KiB each) */
 SharedStats shared_stats() noexcept;
 
 /* Whether a shared cycle is marking (its barriers on). */
@@ -630,6 +641,22 @@ SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const void *p) noexcept
         return nullptr;
     return detail::lock_byte_slow(p, e);
 }
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+template <class T>
+    requires std::is_base_of_v<Object, T>
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const T *o) noexcept
+{
+    if (!shared_at(o)) [[likely]]
+        return nullptr;
+    /* (the lock of its cell, from its page's Bits, whose first member the locks are: shared.inc) */
+    const std::uintptr_t a = reinterpret_cast<std::uintptr_t>(static_cast<const Object *>(o));
+    const auto *pg = reinterpret_cast<const detail::PageHeader *>(a & ~std::uintptr_t{page_size - 1});
+    detail::Bits *b = pg->bits.load(std::memory_order_acquire);
+    if (b == nullptr) [[unlikely]]
+        return detail::lock_byte_slow(o, detail::entry_of(o));
+    return reinterpret_cast<std::atomic<LockWord> *>(b) + detail::cell_index(pg, (a & (page_size - 1)) - detail::page_header);
+}
+#endif
 
 }  // namespace snakehead::gc
 

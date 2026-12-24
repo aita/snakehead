@@ -3,7 +3,7 @@ _as_tuple: noraise; noalloc
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
 repeat: noraise; may allocate: line 75 is a generator, whose call allocates its frame
 chain: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 144 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
 _islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 359 resumes a generator, which may do anything
 _take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 365 resumes a generator, which may do anything

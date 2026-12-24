@@ -30,7 +30,7 @@ SNK_SMALL double Vec::length2()
 {
     static constexpr snakehead::Function fn_{"length2", "frames.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * x + y * y;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL void Shape::init_(double w)
 {
     static constexpr snakehead::Function fn_{"__init__", "frames.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->w = w;
 }
 
@@ -61,7 +61,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "frames.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * w;
 }
 
@@ -82,7 +82,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "frames.py", 27};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * w * w;
 }
 
@@ -104,7 +104,7 @@ SNK_SMALL void scale(Vec* v, double k)
 {
     static constexpr snakehead::Function fn_{"scale", "frames.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v->x *= k;
     v->y *= k;
 }

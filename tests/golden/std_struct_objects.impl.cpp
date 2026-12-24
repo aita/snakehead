@@ -22,7 +22,7 @@ SNK_SMALL void I::init_(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_struct_objects.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL double F::snk_u_ZuZufloat_Zu()
 {
     static constexpr snakehead::Function fn_{"__float__", "std_struct_objects.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2.5;
 }
 
@@ -77,7 +77,7 @@ SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "std_struct_objects.py", 22};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -121,7 +121,7 @@ SNK_SMALL void Grow::init_(snakehead::Any b, snakehead::Any grow)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_struct_objects.py", 64};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->b = snakehead::stored<snakehead::Any>(this, b);
     this->grow = snakehead::stored<snakehead::Any>(this, grow);
 }
@@ -143,7 +143,7 @@ SNK_SMALL snakehead::Int Grow::snk_u_ZuZuindex_Zu()
     snakehead::shadow::safe_point();
     if (tmp_1) {
         snakehead::dyn::eval(snakehead::dyn::Op(36), "extend",
-                             {b, snakehead::box(snakehead::bytes(std::string_view("x", 1)) * 100)});
+                             {b, snakehead::box(snakehead::bytes_literal<"x">() * 100)});
         SNK_CHECK(70);
         snakehead::shadow::safe_point();
     } else {
@@ -586,9 +586,9 @@ void main()
         auto&& snk_held_13 = snakehead::list<snakehead::Any>{snakehead::box(i_10),
                                                              snakehead::box(snakehead::Int(65)),
                                                              snakehead::box(snakehead::str("a")),
-                                                             snakehead::box(snakehead::bytes(std::string_view("ab", 2))),
-                                                             snakehead::box(snakehead::bytes(std::string_view("a", 1))),
-                                                             snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("a", 1))))};
+                                                             snakehead::box(snakehead::bytes_literal<"ab">()),
+                                                             snakehead::box(snakehead::bytes_literal<"a">()),
+                                                             snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()))};
         snakehead::shadow::root<51>(snk_roots_, snk_held_13);
         snakehead::shadow::root<50>(snk_roots_, i_10);
         snakehead::shadow::safe_point();

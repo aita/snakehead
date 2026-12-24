@@ -22,7 +22,7 @@ SNK_SMALL Exit* Exit::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exception_chaining.py", 16};
     SNK_FRAME(Exit*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

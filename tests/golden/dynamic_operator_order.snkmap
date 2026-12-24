@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file dynamic_operator_order.cppm dynamic_operator_order.py
+17 5 class A:
+35 18 class Same(A):
+43 22 class Own(A):
+57 31 class Shy(A):
+71 40 class Other:
+86 57 tried(names + " +", lambda: a + b)
+95 58 tried(names + " -", lambda: a - b)
+g 120
+g 121
+g 122
+123 58 tried(names + " -", lambda: a - b)
+g 135
+g 136
+137 58 tried(names + " -", lambda: a - b)
+g 145
+g 146
+147 58 tried(names + " -", lambda: a - b)
+g 154
+155 58 tried(names + " -", lambda: a - b)
+file dynamic_operator_order.impl.cpp dynamic_operator_order.py
+17 6 def __add__(self, other):
+27 7 print("A.add", end=" ")
+30 8 return NotImplemented
+f 18 36 6 __add__
+39 10 def __radd__(self, other):
+44 11 print("A.radd", end=" ")
+45 12 return "A.radd"
+f 40 46 10 __radd__
+49 14 def __sub__(self, other):
+55 15 return "A.sub"
+f 50 56 14 __sub__
+84 23 def __radd__(self, other):
+89 24 print("Own.radd", end=" ")
+90 25 return "Own.radd"
+f 85 91 23 __radd__
+94 27 def __rsub__(self, other):
+99 28 return "Own.rsub"
+f 95 100 27 __rsub__
+116 32 def __radd__(self, other):
+124 33 print("Shy.radd", end=" ")
+127 34 return NotImplemented
+f 117 133 32 __radd__
+136 36 def __rsub__(self, other):
+145 37 return NotImplemented
+f 137 151 36 __rsub__
+167 41 def __radd__(self, other):
+172 42 return "Other.radd"
+f 168 173 41 __radd__
+188 45 def tried(what, f):
+196 46 try:
+200 47 print(what, f())
+l 197 209
+211 49 print(what, "TypeError", e)
+l 210 214
+215 46 try:
+f 189 216 45 tried
+218 57 tried(names + " +", lambda: a + b)
+f 219 230 57 <lambda>
+238 58 tried(names + " -", lambda: a - b)
+f 239 250 58 <lambda>
+259 52 def main():
+274 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+306 54 for a in vs:
+325 55 for b in vs:
+338 56 names = type(a).__name__ + " " + type(b).__name__
+353 57 tried(names + " +", lambda: a + b)
+g 358
+361 58 tried(names + " -", lambda: a - b)
+g 366
+367 58 tried(names + " -", lambda: a - b)
+377 55 for b in vs:
+380 54 for a in vs:
+f 260 381 52 main
+384 61 main()
+f 385 392 1 <module>

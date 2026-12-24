@@ -21,7 +21,7 @@ SNK_SMALL void Manager::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "exit_arguments.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL Manager* Manager::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 11};
     SNK_FRAME(Manager*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -93,7 +93,7 @@ SNK_SMALL Quiet* Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 26};
     SNK_FRAME(Quiet*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

@@ -37,7 +37,7 @@ SNK_SMALL snakehead::str Cat::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "kinds.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "meow";
 }
 
@@ -336,7 +336,7 @@ void main()
         SNK_CHECK(76);
         snakehead::print(a->name);
     }
-    ::snk::creatures::Animal* leo = zoo[3];
+    ::snk::creatures::Animal* leo = zoo.unchecked(3);
     snakehead::shadow::root<7>(snk_roots_, leo);
     snakehead::shadow::unroot<0>(snk_roots_);
     // L79: print(getattr(leo, "mane"))

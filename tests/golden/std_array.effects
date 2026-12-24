@@ -6,7 +6,7 @@ items: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; 
 slices: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 77 allocates a list
 operators: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 96 allocates a list
 errors: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 113 allocates a list
-main: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 160 calls items, which allocates a list (line 39)
+main: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 163 calls items, which allocates a list (line 39)
 set_far (line 117): may raise IndexError, OverflowError; noalloc
 delete_far (line 120): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; noalloc
 stepped (line 123): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 124 allocates a list
@@ -28,8 +28,7 @@ lambda (line 147): may raise IndexError, OverflowError, ValueError, TypeError, M
 lambda (line 148): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 148 allocates a list
 lambda (line 149): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 149 allocates a list
 lambda (line 150): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 150 allocates a list
-lambda (line 151): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 151 allocates a list
-lambda (line 152): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 152 allocates a list
-lambda (line 153): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 153 allocates a list
-lambda (line 154): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 154 allocates a list
 lambda (line 155): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 155 allocates a list
+lambda (line 156): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 156 allocates a list
+lambda (line 157): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 157 allocates a list
+lambda (line 158): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 158 allocates a list

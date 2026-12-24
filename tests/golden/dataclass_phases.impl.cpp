@@ -152,7 +152,7 @@ SNK_SMALL void Dial::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     history.append(snakehead::to_float(ticks));
 }
 

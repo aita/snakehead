@@ -34,7 +34,7 @@ double Thermostat::celsius()
 {
     static constexpr snakehead::Function fn_{"celsius", "property_setters.py", 13};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _c;
 }
 
@@ -47,7 +47,7 @@ void Thermostat::snk_h_set_celsius(double value)
     SNK_ENTER();
     if (value < -273.15) {
         // L20: raise ValueError("below absolute zero: " + str(value))
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("below absolute zero: " + snakehead::to_str(value))),
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("below absolute zero: ", value))),
                   20);
     }
     _c = value;
@@ -191,7 +191,7 @@ SNK_SMALL snakehead::Int Account::euros()
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::floordiv(cents, snakehead::Int(100));
 }
 
@@ -200,7 +200,7 @@ SNK_SMALL void Account::snk_h_set_euros(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 66};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     cents = snakehead::stored<snakehead::Int>(this, n * 100);
 }
 

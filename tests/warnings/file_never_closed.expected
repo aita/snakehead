@@ -1,0 +1,4 @@
+tests/warnings/file_never_closed.py:4:9: warning: may differ from CPython: the file f is never closed: it is when a collection finds it or the program ends, where CPython closes it at its last reference [cpython-may-diff]
+  hint: write `with open(...) as f:`, or call f.close()
+tests/warnings/file_never_closed.py:9:9: warning: may differ from CPython: the file f is never closed: it is when a collection finds it or the program ends, where CPython closes it at its last reference [cpython-may-diff]
+  hint: write `with open(...) as f:`, or call f.close()

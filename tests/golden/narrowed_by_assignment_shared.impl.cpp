@@ -24,7 +24,7 @@ SNK_SMALL void C::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_by_assignment_shared.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL bool C::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "narrowed_by_assignment_shared.py", 10};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k > 0;
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "narrowed_by_assignment_shared.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::narrowed_by_assignment_shared::last = snakehead::stored_global<C*>(nullptr);
     ::snk::narrowed_by_assignment_shared::u = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(std::variant<snakehead::Int,
                                                                                                                      snakehead::str>{std::in_place_index<1>, "z"});
@@ -132,7 +132,7 @@ void reset_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"reset", "narrowed_by_assignment_shared.py", 48};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x->value = snakehead::stored<C*>(x, nullptr);
     y->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(y,
                                                                                std::variant<snakehead::Int,

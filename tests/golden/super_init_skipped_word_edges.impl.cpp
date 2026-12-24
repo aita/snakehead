@@ -28,7 +28,7 @@ void W64::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W64::a000, &W64::fields_set_, 0, &W64::fields_order_, 0) = 0;
     snakehead::set_field(this, &W64::a001, &W64::fields_set_, 1, &W64::fields_order_, 1) = 1;
     snakehead::set_field(this, &W64::a002, &W64::fields_set_, 2, &W64::fields_order_, 2) = 2;
@@ -206,7 +206,7 @@ void W65::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 83};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W65::a000, &W65::fields_set_, 0, &W65::fields_order_, 0) = 0;
     snakehead::set_field(this, &W65::a001, &W65::fields_set_, 1, &W65::fields_order_, 1) = 1;
     snakehead::set_field(this, &W65::a002, &W65::fields_set_, 2, &W65::fields_order_, 2) = 2;
@@ -386,7 +386,7 @@ void W128::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 159};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W128::a000, &W128::fields_set_, 0, &W128::fields_order_, 0) = 0;
     snakehead::set_field(this, &W128::a001, &W128::fields_set_, 1, &W128::fields_order_, 1) = 1;
     snakehead::set_field(this, &W128::a002, &W128::fields_set_, 2, &W128::fields_order_, 2) = 2;
@@ -720,7 +720,7 @@ void W129::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 298};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &W129::a000, &W129::fields_set_, 0, &W129::fields_order_, 0) = 0;
     snakehead::set_field(this, &W129::a001, &W129::fields_set_, 1, &W129::fields_order_, 1) = 1;
     snakehead::set_field(this, &W129::a002, &W129::fields_set_, 2, &W129::fields_order_, 2) = 2;
@@ -1068,7 +1068,7 @@ void Base::peek()
 {
     static constexpr snakehead::Function fn_{"peek", "super_init_skipped_word_edges.py", 442};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -1491,13 +1491,13 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::set_field(a, &W64::a063, &W64::fields_set_, 63, &W64::fields_order_, 63) = 1;
     snakehead::set_field(b, &W65::a064, &W65::fields_set_, 64, &W65::fields_order_, 64) = 2;
-    snakehead::reflect::setattr(c, snakehead::list<snakehead::str>{"a127"}[0],
+    snakehead::reflect::setattr(c, snakehead::list<snakehead::str>{"a127"}.unchecked(0),
                                 snakehead::box(snakehead::Int(3)));
     snakehead::shadow::root<2>(snk_roots_, c);
     SNK_CHECK(548);
     snakehead::shadow::safe_point();
     snakehead::set_field(d, &W129::a128, &W129::fields_set_, 128, &W129::fields_order_, 128) = 4;
-    snakehead::reflect::setattr(d, snakehead::list<snakehead::str>{"a064"}[0],
+    snakehead::reflect::setattr(d, snakehead::list<snakehead::str>{"a064"}.unchecked(0),
                                 snakehead::box(snakehead::Int(5)));
     snakehead::shadow::root<3>(snk_roots_, d);
     SNK_CHECK(550);

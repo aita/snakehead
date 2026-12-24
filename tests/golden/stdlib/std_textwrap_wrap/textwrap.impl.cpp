@@ -103,22 +103,21 @@ snakehead::list<snakehead::str> TextWrapper::_split(snakehead::str text)
 // . ! ?, then perhaps a quote).
 void TextWrapper::_fix_sentence_endings(snakehead::list<snakehead::str> chunks)
 {
-    snakehead::Int i = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(chunks), snakehead::Int, snakehead::str);
+    std::int64_t i = 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(chunks), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, chunks);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    while (i < snakehead::small(snakehead::len(chunks).value() - 1)) {
-        snakehead::str word = chunks[i];
-        snakehead::shadow::root<2>(snk_roots_, word);
+    while (i < snakehead::len(chunks).value() - 1) {
+        snakehead::str word = chunks.unchecked(i);
+        snakehead::shadow::root<1>(snk_roots_, word);
         if (word.endswith("\"") || word.endswith("'")) {
-            snakehead::shadow::root<2>(snk_roots_, word = word.slice(0, -1));
+            snakehead::shadow::root<1>(snk_roots_, word = word.slice(0, -1));
         }
         // L187: if chunks[i + 1] == " " and len(word) >= 2 and word[-1] in ".!?" and "a" <= word[-2] <= "z":
         //           chunks[i + 1] = "  "
         //           i += 2
         //       else:
         //           i += 1
-        bool and_1 = chunks[i + 1] == " ";
+        bool and_1 = chunks.unchecked(i + 1) == " ";
         if (and_1) {
             and_1 = snakehead::len(word) >= 2;
         }
@@ -129,12 +128,12 @@ void TextWrapper::_fix_sentence_endings(snakehead::list<snakehead::str> chunks)
             snakehead::str tmp_1 = word[-2];
             and_1 = "a" <= tmp_1 && tmp_1 <= "z";
         }
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
         if (and_1) {
-            chunks.set(i + 1, "  ");
-            snakehead::shadow::root<1>(snk_roots_, i += 2);
+            chunks.set_unchecked(i + 1, "  ");
+            i += 2;
         } else {
-            snakehead::shadow::root<1>(snk_roots_, i += 1);
+            i += 1;
         }
     }
 }
@@ -189,7 +188,7 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
                 and_1 = snk_h_comp_208_34;
             }
             if (and_1) {
-                snakehead::shadow::root<3>(snk_roots_, end = hyphen + 1);
+                snakehead::shadow::root<3>(snk_roots_, end = snakehead::small(hyphen.value() + 1));
             }
         }
         cur_line.append(chunk.slice(0, end));
@@ -247,15 +246,11 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
         snakehead::shadow::root<7>(snk_roots_, width);
         if (drop_whitespace && chunks[-1].strip() == "" && snakehead::len(lines) != 0) {
             chunks.pop();
-            SNK_CHECK(236);
         }
         while (snakehead::len(chunks) != 0) {
             std::int64_t size = snakehead::len(chunks[-1]).value();
             if (cur_len + snakehead::small(size) <= width) {
-                // L240: cur_line.append(chunks.pop())
-                snakehead::str tmp_1 = chunks.pop();
-                SNK_CHECK(240);
-                cur_line.append(tmp_1);
+                cur_line.append(chunks.pop());
                 snakehead::shadow::root<6>(snk_roots_, cur_len += size);
             } else {
                 break;
@@ -265,22 +260,20 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
             _handle_long_word(chunks, cur_line, cur_len, width);
             SNK_CHECK(246);
             // L247: cur_len = sum([len(c) for c in cur_line])
-            snakehead::list<snakehead::Int> snk_h_comp_247_30;
+            snakehead::Int snk_h_sum_of_comp_247_30 = 0;
             for (snakehead::str snk_h_v_c_247_30 : cur_line) {
-                snk_h_comp_247_30.append(snakehead::len(snk_h_v_c_247_30));
+                snk_h_sum_of_comp_247_30 += snakehead::len(snk_h_v_c_247_30);
             }
-            snakehead::shadow::root<6>(snk_roots_,
-                                       cur_len = snakehead::list_sum(snk_h_comp_247_30));
+            snakehead::shadow::root<6>(snk_roots_, cur_len = snk_h_sum_of_comp_247_30);
         }
         if (drop_whitespace && snakehead::len(cur_line) != 0 && cur_line[-1].strip() == "") {
             snakehead::shadow::root<6>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
             cur_line.pop();
-            SNK_CHECK(251);
         }
         if (snakehead::len(cur_line) != 0) {
             if (max_lines.index() == 1 || snakehead::small(snakehead::len(lines).value() + 1) < *std::get_if<0>(&max_lines) || (snakehead::len(chunks) == 0 ||
                     drop_whitespace && snakehead::len(chunks) == 1 &&
-                    snakehead::len(chunks[0].strip()) == 0) && cur_len <= width) {
+                    snakehead::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
                 snakehead::shadow::root<3>(snk_roots_, max_lines);
                 lines.append(indent + snakehead::str("").join(cur_line));
                 snakehead::shadow::root<5>(snk_roots_, cur_line);
@@ -295,7 +288,6 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
                     }
                     snakehead::shadow::root<6>(snk_roots_, cur_len -= snakehead::len(cur_line[-1]));
                     cur_line.pop();
-                    SNK_CHECK(264);
                 }
                 if (snakehead::len(lines) != 0) {
                     snakehead::str prev_line = lines[-1].rstrip();
@@ -328,7 +320,6 @@ SNK_SMALL snakehead::list<snakehead::str> TextWrapper::wrap(snakehead::str text)
     SNK_CHECK(279);
     if (fix_sentence_endings) {
         _fix_sentence_endings(chunks);
-        SNK_CHECK(281);
     }
     // L282: return self._wrap_chunks(chunks)
     snakehead::list<snakehead::str> _wrap_chunks_1 = _wrap_chunks(chunks);
@@ -419,10 +410,10 @@ snakehead::Int _dashes_then_word(snakehead::str text, snakehead::Int i)
 bool _hyphen_break(snakehead::str text, snakehead::Int j)
 {
     bool before = j >= 2 && ::snk::textwrap::_is_letter(text[j - 2]) &&
-                  ::snk::textwrap::_is_letter(text[j - 1]) || j >= 3 &&
+                  ::snk::textwrap::_is_letter(text[j.value() - 1]) || j >= 3 &&
     ::snk::textwrap::_is_letter(
-            snakehead::line_arg(text[j - 3])) && text.code_at(j -
-            2) == U'-' && ::snk::textwrap::_is_letter(text[j - 1]);
+            snakehead::line_arg(text[j - 3])) && text.code_at(j.value() -
+            2) == U'-' && ::snk::textwrap::_is_letter(text[j.value() - 1]);
     if (!before) {
         return false;
     }
@@ -456,7 +447,7 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, j);
     if (hyphens) {
-        if (i != 0 && text.code_at(i) == U'-' && ::snk::textwrap::_is_word_punct(text[i - 1])) {
+        if (i != 0 && text.code_at(i) == U'-' && ::snk::textwrap::_is_word_punct(text[i.value() - 1])) {
             snakehead::Int end = ::snk::textwrap::_dashes_then_word(text, i);
             SNK_CHECK(81);
             if (end != 0) {
@@ -476,11 +467,11 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
                 and_1 = _hyphen_break_1;
             }
             if (and_1) {
-                return j + 1;
+                return snakehead::small(j.value() + 1);
             }
             // L89: if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
             //          return j
-            bool and_2 = ::snk::textwrap::_is_word_punct(text[j - 1]);
+            bool and_2 = ::snk::textwrap::_is_word_punct(text[j.value() - 1]);
             if (and_2) {
                 snakehead::Int _dashes_then_word_1 = ::snk::textwrap::_dashes_then_word(text, j);
                 SNK_CHECK(89);

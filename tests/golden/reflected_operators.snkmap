@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file reflected_operators.cppm reflected_operators.py
+19 4 class Money:
+file reflected_operators.impl.cpp reflected_operators.py
+19 5 def __init__(self, cents: int) -> None:
+24 6 self.cents = cents
+f 20 25 5 __init__
+28 8 def __add__(self, other: int) -> "Money":
+36 9 return Money(self.cents + other)
+f 29 39 8 __add__
+42 11 def __radd__(self, other: int) -> "Money":
+49 12 print("radd", other)
+53 13 return Money(other + self.cents)
+f 43 56 11 __radd__
+59 15 def __rsub__(self, other: int) -> int:
+64 16 return other - self.cents
+f 60 65 15 __rsub__
+68 18 def __rtruediv__(self, other: str) -> str:
+73 19 return f"{other}/{self.cents}"
+f 69 74 18 __rtruediv__
+77 21 def __rmul__(self, other: float) -> float:
+82 22 return other * self.cents
+f 78 83 21 __rmul__
+98 25 def said(n: int) -> int:
+103 26 print("left", n)
+104 27 return n
+f 99 105 25 said
+108 30 def made(n: int) -> Money:
+115 31 print("right", n)
+119 32 return Money(n)
+f 109 122 30 made
+125 35 def main() -> None:
+134 36 m = Money(5)
+139 37 print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
+161 38 print((said(1) + made(2)).cents, said(9) - made(4))
+f 126 182 35 main
+185 41 main()
+f 186 193 1 <module>

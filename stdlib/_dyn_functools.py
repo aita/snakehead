@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
+# snakehead: dynamic
+"""functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
+(compiler/lib/syntax/twins.ml).
+
+Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz
+Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has no
+Placeholder.
+"""
+
+_missing = object()
+
+
+def reduce(function, iterable, initial=_missing, /):
+    """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+    try:
+        it = iter(iterable)
+    except TypeError:
+        raise TypeError("reduce() arg 2 must support iteration") from None
+    if initial is _missing:
+        value = next(it, _missing)
+        if value is _missing:
+            raise TypeError("reduce() of empty iterable with no initial value")
+    else:
+        value = initial
+    for element in it:
+        value = function(value, element)
+    return value
+
+
+_kwd_mark = (object(),)
+
+
+class CacheInfo:
+    def __init__(self, hits, misses, maxsize, currsize):
+        self.hits = hits
+        self.misses = misses
+        self.maxsize = maxsize
+        self.currsize = currsize
+
+    def __repr__(self):
+        return f"CacheInfo(hits={self.hits}, misses={self.misses}, maxsize={self.maxsize}, currsize={self.currsize})"
+
+
+class _lru_cache_wrapper:
+    def __init__(self, function, maxsize, typed):
+        self.__wrapped__ = function
+        self.__name__ = function.__name__
+        self._maxsize = maxsize
+        self._typed = typed
+        self._results = {}
+        self._hits = 0
+        self._misses = 0
+
+    def __call__(self, *args, **kwds):
+        # (_make_key: a call's arguments one after the other, a mark before those by keyword)
+        key = args
+        if kwds:
+            key = key + _kwd_mark
+            for item in kwds.items():
+                key = key + item
+        if self._typed:
+            key = key + tuple([type(a) for a in args])
+            if kwds:
+                key = key + tuple([type(v) for v in kwds.values()])
+        elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+            key = key[0]
+        results = self._results
+        result = results.get(key, _missing)
+        if result is not _missing:
+            self._hits += 1
+            if self._maxsize is not None:   # the last used is the last in the dict
+                del results[key]
+                results[key] = result
+            return result
+        self._misses += 1
+        result = self.__wrapped__(*args, **kwds)
+        if self._maxsize is None:
+            results[key] = result
+        elif self._maxsize > 0:
+            if key not in results and len(results) >= self._maxsize:
+                del results[next(iter(results))]
+            results[key] = result
+        return result
+
+    def cache_info(self):
+        """Report cache statistics"""
+        return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
+
+    def cache_clear(self):
+        """Clear the cache and cache statistics"""
+        self._results.clear()
+        self._hits = 0
+        self._misses = 0
+
+    def cache_parameters(self):
+        return {"maxsize": self._maxsize, "typed": self._typed}
+
+
+def lru_cache(maxsize=128, typed=False):
+    """Least-recently-used cache decorator.
+
+    If *maxsize* is set to None, the LRU features are disabled and the cache
+    can grow without bound.
+    """
+    if isinstance(maxsize, int):
+        maxsize = max(maxsize, 0)
+    elif maxsize is not None:
+        if not callable(maxsize):
+            raise TypeError("Expected first argument to be an integer, a callable, or None")
+        return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+
+    def decorating_function(user_function):
+        return _lru_cache_wrapper(user_function, maxsize, typed)
+
+    return decorating_function
+
+
+def cache(user_function, /):
+    'Simple lightweight unbounded cache.  Sometimes called "memoize".'
+    return _lru_cache_wrapper(user_function, None, False)
+
+
+class partial:
+    """Create a new function with partial application of the given arguments
+    and keywords.
+    """
+
+    def __init__(self, func, /, *args, **keywords):
+        if not callable(func):
+            raise TypeError("the first argument must be callable")
+        if isinstance(func, partial):
+            args = func.args + args
+            merged = dict(func.keywords)
+            merged.update(keywords)
+            keywords = merged
+            func = func.func
+        self.func = func
+        self.args = args
+        self.keywords = keywords
+
+    def __call__(self, /, *args, **keywords):
+        given = dict(self.keywords)
+        given.update(keywords)
+        return self.func(*self.args, *args, **given)
+
+    def __repr__(self):
+        args = [repr(self.func)]
+        args.extend([repr(x) for x in self.args])
+        args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+        return f"functools.partial({', '.join(args)})"
+
+
+class _Key:
+    def __init__(self, compare, obj):
+        self._compare = compare
+        self.obj = obj
+
+    def __lt__(self, other):
+        return self._compare(self.obj, other.obj) < 0
+
+    def __gt__(self, other):
+        return self._compare(self.obj, other.obj) > 0
+
+    def __eq__(self, other):
+        return self._compare(self.obj, other.obj) == 0
+
+    def __le__(self, other):
+        return self._compare(self.obj, other.obj) <= 0
+
+    def __ge__(self, other):
+        return self._compare(self.obj, other.obj) >= 0
+
+
+def cmp_to_key(mycmp):
+    """Convert a cmp= function into a key= function"""
+    return lambda obj: _Key(mycmp, obj)

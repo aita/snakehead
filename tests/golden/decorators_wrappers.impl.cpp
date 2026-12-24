@@ -179,7 +179,7 @@ snakehead::Int parse(snakehead::str s)
     //              last = str(e)
     //              print("retry", i, last)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = ::snk::decorators_wrappers::_decorated_parse_times;
+    snakehead::Int i_to_1 = ::snk::decorators_wrappers::snk_u_Zudecorated_parseZd_times;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -279,7 +279,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + snakehead::len(names);
 }
 
@@ -407,7 +407,7 @@ snakehead::Int lambda_closure_3::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + snakehead::len(names);
 }
 
@@ -513,7 +513,7 @@ SNK_SMALL bool _decorated_even(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"even", "decorators_wrappers.py", 58};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -560,7 +560,7 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int _decorated_k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _decorated_k + snakehead::len(_decorated_names);
 }
 
@@ -637,7 +637,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_wrappers.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::decorators_wrappers::_decorated_parse_times = 2;
+    ::snk::decorators_wrappers::snk_u_Zudecorated_parseZd_times = 2;
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,

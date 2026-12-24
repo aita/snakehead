@@ -33,7 +33,7 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
 
 export namespace snk::json::decoder {
 
-// L28: class JSONDecodeError(ValueError):
+// L29: class JSONDecodeError(ValueError):
 // Subclass of ValueError with the following additional properties:
 //
 // msg: The unformatted error message
@@ -50,13 +50,13 @@ struct JSONDecodeError : snakehead::ValueError {
     snakehead::Int lineno{};
     snakehead::Int colno{};
 
-    // L39: def __init__(self, msg: str, doc: str, pos: int) -> None:
+    // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
     void init_(snakehead::str msg, snakehead::str doc, snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L281: class JSONDecoder:
+// L284: class JSONDecoder:
 // Simple JSON <https://json.org> decoder
 //
 // Performs the following translations in decoding by default:
@@ -123,14 +123,14 @@ inline snakehead::Any scanstring{};
 
 namespace snk::json::decoder {
 
-// L59: def _space(s: str, end: int) -> int:
+// L60: def _space(s: str, end: int) -> int:
 snakehead::Int _space(snakehead::str s, snakehead::Int end);
 
 }  // namespace snk::json::decoder
 
 export namespace snk::json::decoder {
 
-// L69: def py_scanstring(s, end, strict=True):
+// L70: def py_scanstring(s, end, strict=True):
 snakehead::Any py_scanstring(snakehead::Any s, snakehead::Any end,
                              snakehead::Any strict = snakehead::box(true));
 
@@ -138,16 +138,16 @@ snakehead::Any py_scanstring(snakehead::Any s, snakehead::Any end,
 
 namespace snk::json::decoder {
 
-// L91: def JSONObject(decoder, s, end):
+// L94: def JSONObject(decoder, s, end):
 snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::Any end);
 
-// L171: def JSONArray(decoder, s, end):
+// L174: def JSONArray(decoder, s, end):
 snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::Any end);
 
-// L211: def _number(s, idx):
+// L214: def _number(s, idx):
 snakehead::Any _number(snakehead::Any s, snakehead::Any idx);
 
-// L244: def _scan_once(decoder, string, idx):
+// L247: def _scan_once(decoder, string, idx):
 snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehead::Any idx);
 
 }  // namespace snk::json::decoder

@@ -95,20 +95,20 @@ struct Low : Counter {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Int snk_h_class_Counter_made{};
-inline double snk_h_class_Counter_total{};
-inline Counter* snk_h_class_Counter_last{};
-inline snakehead::list<snakehead::str> snk_h_class_Counter_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str snk_h_class_Counter_label{};
-inline snakehead::Int snk_h_class_Counter_big{};
-inline snakehead::Int snk_h_class_Own_made{};
+inline snakehead::Int snk_h_class_CounterZd_made{};
+inline double snk_h_class_CounterZd_total{};
+inline Counter* snk_h_class_CounterZd_last{};
+inline snakehead::list<snakehead::str> snk_h_class_CounterZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::str snk_h_class_CounterZd_label{};
+inline snakehead::Int snk_h_class_CounterZd_big{};
+inline snakehead::Int snk_h_class_OwnZd_made{};
 inline Counter* c{};
 inline Sub* s{};
 inline Own* o{};
 inline snakehead::Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::Int snk_h_class_Cell_made{};
-inline snakehead::str snk_h_class_Low_label{};
+inline snakehead::Int snk_h_class_CellZd_made{};
+inline snakehead::str snk_h_class_LowZd_label{};
 inline Low* low{};
 inline snakehead::str first{};
 
@@ -117,10 +117,10 @@ template <class T> void Cell<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_attributes.py", 65};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
-    ::snk::class_attributes::snk_h_class_Cell_made += 1;
-    ::snk::class_attributes::snk_h_class_Cell_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_Cell_made);
+    ::snk::class_attributes::snk_h_class_CellZd_made += 1;
+    ::snk::class_attributes::snk_h_class_CellZd_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_CellZd_made);
 }
 
 // L77: def clear() -> None:
@@ -132,18 +132,18 @@ snakehead::str kept();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Counter_made);
-    snakehead::trace(snk_h_tracer, snk_h_class_Counter_last);
-    snakehead::trace(snk_h_tracer, snk_h_class_Counter_names);
-    snakehead::trace(snk_h_tracer, snk_h_class_Counter_label);
-    snakehead::trace(snk_h_tracer, snk_h_class_Counter_big);
-    snakehead::trace(snk_h_tracer, snk_h_class_Own_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_CounterZd_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_CounterZd_last);
+    snakehead::trace(snk_h_tracer, snk_h_class_CounterZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_CounterZd_label);
+    snakehead::trace(snk_h_tracer, snk_h_class_CounterZd_big);
+    snakehead::trace(snk_h_tracer, snk_h_class_OwnZd_made);
     snakehead::trace(snk_h_tracer, c);
     snakehead::trace(snk_h_tracer, s);
     snakehead::trace(snk_h_tracer, o);
     snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, snk_h_class_Cell_made);
-    snakehead::trace(snk_h_tracer, snk_h_class_Low_label);
+    snakehead::trace(snk_h_tracer, snk_h_class_CellZd_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_LowZd_label);
     snakehead::trace(snk_h_tracer, low);
     snakehead::trace(snk_h_tracer, first);
 }

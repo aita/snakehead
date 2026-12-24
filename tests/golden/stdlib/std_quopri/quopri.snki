@@ -1,0 +1,7 @@
+snakehead-interface 1
+module quopri (../../stdlib/quopri.py)
+imports binascii
+def encodestring(s: bytes, quotetabs: bool, header: bool) -> bytes: may raise IndexError, ValueError; may allocate; escapes quotetabs, header
+def decodestring(s: bytes, header: bool) -> bytes: may raise ValueError; may allocate
+def $init() -> None: may allocate
+cpp-interface 0a10420bf7b78b86199b036720290002

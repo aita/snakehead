@@ -20,9 +20,7 @@ snakehead::str A::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 5};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y));
-    snakehead::shadow::root<0>(snk_roots_, y);
-    return "A" + snakehead::to_str(x) + y;
+    return snakehead::format("A", x, y);
 }
 
 // L8: def g(self, x: float = 1.5) -> float:
@@ -30,7 +28,7 @@ double A::g(double x)
 {
     static constexpr snakehead::Function fn_{"g", "override_defaults.py", 8};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -39,7 +37,7 @@ snakehead::Int A::h(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"h", "override_defaults.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k;
 }
 
@@ -134,9 +132,7 @@ snakehead::str B::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y));
-    snakehead::shadow::root<0>(snk_roots_, y);
-    return "B" + snakehead::to_str(x) + y;
+    return snakehead::format("B", x, y);
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
@@ -144,7 +140,7 @@ SNK_SMALL double B::g(double x)
 {
     static constexpr snakehead::Function fn_{"g", "override_defaults.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 10.0;
 }
 
@@ -153,7 +149,7 @@ SNK_SMALL snakehead::Int B::h(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"h", "override_defaults.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + 100;
 }
 
@@ -251,9 +247,7 @@ SNK_SMALL snakehead::str C::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(y));
-    snakehead::shadow::root<0>(snk_roots_, y);
-    return "C" + snakehead::to_str(x) + y;
+    return snakehead::format("C", x, y);
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:

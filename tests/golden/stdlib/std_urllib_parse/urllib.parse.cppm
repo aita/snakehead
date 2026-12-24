@@ -285,7 +285,9 @@ template <> inline snakehead::str urlencode<snakehead::str>(snakehead::dict<snak
                                                                            safe, encoding, errors);
             snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             SNK_CHECK(196);
-            out_.append(quote_plus_1 + "=" + quote_plus_2);
+            out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
+            snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
+            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -331,7 +333,9 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
                                                                            safe, encoding, errors);
             snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             SNK_CHECK(196);
-            out_.append(quote_plus_1 + "=" + quote_plus_2);
+            out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
+            snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
+            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -376,7 +380,9 @@ template <> inline snakehead::str urlencode<double>(snakehead::dict<snakehead::s
                                                                            safe, encoding, errors);
             snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             SNK_CHECK(196);
-            out_.append(quote_plus_1 + "=" + quote_plus_2);
+            out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
+            snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
+            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -421,7 +427,9 @@ template <> inline snakehead::str urlencode<bool>(snakehead::dict<snakehead::str
                                                                            safe, encoding, errors);
             snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             SNK_CHECK(196);
-            out_.append(quote_plus_1 + "=" + quote_plus_2);
+            out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
+            snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
+            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
         }

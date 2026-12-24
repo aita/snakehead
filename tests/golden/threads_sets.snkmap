@@ -99,24 +99,22 @@ file threads_sets.impl.cpp threads_sets.py
 24 8 def __init__(self, n: int) -> None:
 29 9 self.n = n
 33 10 self.word = f"k{n}"
-f 25 37 8 __init__
-40 12 def __eq__(self, other: object) -> bool:
-47 13 if not isinstance(other, Key):
-48 14 return False
-50 15 made = [self.word, other.word]  # (allocates: a collection may run here)
-51 16 return made[0] == made[1]
-f 41 52 12 __eq__
-55 18 def __hash__(self) -> int:
-61 19 return self.n % 7
-f 56 62 18 __hash__
-78 23 def __init__(self) -> None:
-85 24 self.ints: set[int] = set()
-88 25 self.words: set[str] = set()
-91 26 self.keys: set[Key] = set()
-93 27 self.pairs: set[tuple[int, str]] = set()
-96 28 self.updated: set[int] = set()
-99 29 self.marks: set[Key] = set()
-f 79 101 23 __init__
+f 25 38 8 __init__
+41 12 def __eq__(self, other: object) -> bool:
+48 15 made = [self.word, other.word]  # (allocates: a collection may run here)
+49 16 return made[0] == made[1]
+f 42 50 12 __eq__
+53 18 def __hash__(self) -> int:
+59 19 return self.n % 7
+f 54 60 18 __hash__
+76 23 def __init__(self) -> None:
+83 24 self.ints: set[int] = set()
+86 25 self.words: set[str] = set()
+89 26 self.keys: set[Key] = set()
+92 27 self.pairs: set[tuple[int, str]] = set()
+95 28 self.updated: set[int] = set()
+98 29 self.marks: set[Key] = set()
+f 77 101 23 __init__
 121 32 def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None:
 164 33 for i in range(rounds):
 187 34 mine = who * 10000 + i % 50

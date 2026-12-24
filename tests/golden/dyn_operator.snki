@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dyn_operator (dyn_operator.py)
-imports _functools functools _operator
+imports functools _dyn_functools operator_ _dyn_operator _dyn_builtins
 class V: heap
   field x: Any
   def __init__(x: Any) -> None: may raise RecursionError; noalloc; escapes x
@@ -13,4 +13,4 @@ def fold(f: Any, xs: Any, _dyn_start: tuple[Any, ...]) -> Any: may raise TypeErr
 def local(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 67d302c7eeb6b12b3f4c691d6d781084
+cpp-interface 65161d967504e10179ea53eeadeca815

@@ -22,6 +22,8 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZuradd_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__radd__", "dynamic_bytes_objects.py", 6};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("radd")), o});
 }
@@ -32,6 +34,8 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmul_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmul__", "dynamic_bytes_objects.py", 9};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("rmul")), o});
 }
@@ -42,6 +46,8 @@ SNK_SMALL snakehead::Any R::snk_u_ZuZurmod_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__rmod__", "dynamic_bytes_objects.py", 12};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{snakehead::box(snakehead::str("rmod")), o});
 }
@@ -52,7 +58,7 @@ SNK_SMALL bool R::snk_u_ZuZult_Zu(snakehead::Any o)
     static constexpr snakehead::Function fn_{"__lt__", "dynamic_bytes_objects.py", 15};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -61,7 +67,7 @@ SNK_SMALL bool R::snk_u_ZuZugt_Zu(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"__gt__", "dynamic_bytes_objects.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -82,7 +88,7 @@ SNK_SMALL void Ix::init_(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_bytes_objects.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -116,7 +122,7 @@ SNK_SMALL void Sh::init_(snakehead::Any b, snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_bytes_objects.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->b = snakehead::stored<snakehead::Any>(this, b);
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
@@ -554,7 +560,7 @@ snakehead::Any lambda_closure_14::operator()()
     // L75: dict([b"kv", b"ab"]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("kv", 2))), snakehead::box(snakehead::bytes(std::string_view("ab", 2)))})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"kv">()), snakehead::box(snakehead::bytes_literal<"ab">())})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
@@ -571,7 +577,7 @@ snakehead::Any lambda_closure_15::operator()()
     // L76: dict([bytearray(b"kv")]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("kv", 2))))})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"kv">()))})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
@@ -605,7 +611,7 @@ snakehead::Any lambda_closure_17::operator()()
     // L78: dict([b"kvx"]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("kvx", 3)))})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"kvx">())})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
@@ -639,7 +645,7 @@ snakehead::Any lambda_closure_19::operator()()
     // L80: sum([b"a", b"b"], b""))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("a", 1))), snakehead::box(snakehead::bytes(std::string_view("b", 1)))}), snakehead::box(snakehead::bytes(std::string_view("", 0)))});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"a">()), snakehead::box(snakehead::bytes_literal<"b">())}), snakehead::box(snakehead::bytes_literal<"">())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
@@ -656,7 +662,7 @@ snakehead::Any lambda_closure_20::operator()()
     // L81: sum([bytearray(b"a")], bytearray()))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("a", 1))))}), snakehead::box(snakehead::bytearray())});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()))}), snakehead::box(snakehead::bytearray())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
@@ -673,7 +679,7 @@ snakehead::Any lambda_closure_21::operator()()
     // L82: sum([b"a", b"b"]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("a", 1))), snakehead::box(snakehead::bytes(std::string_view("b", 1)))})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"a">()), snakehead::box(snakehead::bytes_literal<"b">())})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
@@ -708,7 +714,7 @@ snakehead::Any lambda_closure_23::operator()()
     snakehead::Any snk_u = b->value;
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, Sh*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes(std::string_view("c", 1)));
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes_literal<"c">());
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     Sh* sh_1 = snakehead::init(snakehead::make<Sh>(), b->value, snakehead::box(snakehead::Int(0)));
@@ -742,7 +748,7 @@ snakehead::Any lambda_closure_24::operator()()
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, Sh*,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes(std::string_view("c", 1)));
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes_literal<"c">());
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u_2 = snakehead::box(snakehead::Int(0));
@@ -779,7 +785,7 @@ snakehead::Any lambda_closure_25::operator()()
     snakehead::Any snk_u = b->value;
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, Sh*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes(std::string_view("abc", 3)));
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     Sh* sh_1 = snakehead::init(snakehead::make<Sh>(), b->value, snakehead::box(snakehead::Int(0)));
@@ -812,7 +818,7 @@ snakehead::Any lambda_closure_26::operator()()
     snakehead::Any snk_u = b->value;
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, Sh*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes(std::string_view("c", 1)));
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes_literal<"c">());
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     Sh* sh_1 = snakehead::init(snakehead::make<Sh>(), b->value, snakehead::box(snakehead::Int(3)));
@@ -846,10 +852,10 @@ snakehead::Any lambda_closure_27::operator()()
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, Sh*,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes(std::string_view("c", 1)));
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::bytes_literal<"c">());
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u_2 = snakehead::box(snakehead::bytes(std::string_view("d", 1)));
+    snakehead::Any snk_u_2 = snakehead::box(snakehead::bytes_literal<"d">());
     snakehead::shadow::root<2>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     Sh* sh_1 = snakehead::init(snakehead::make<Sh>(), b->value, snakehead::box(snakehead::Int(3)));
@@ -1102,8 +1108,8 @@ void main()
     b->value = snakehead::stored<snakehead::Any>(b, tmp_2);
     SNK_CHECK(58);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("ab", 2))),
-                                                            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2)))),
+        auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"ab">()),
+                                                            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">())),
                                                             snakehead::box(snakehead::str("ab")),
                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}),
                                                             snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))})};
@@ -1166,8 +1172,8 @@ void main()
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("ab", 2))),
-                                                            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2))))};
+        auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"ab">()),
+                                                            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()))};
         snakehead::shadow::root<7>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_x_70_4 : snk_held_2) {
@@ -1237,7 +1243,7 @@ void main()
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_23{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1245,7 +1251,7 @@ void main()
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_24{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1253,7 +1259,7 @@ void main()
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_25{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1261,7 +1267,7 @@ void main()
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_26{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1269,7 +1275,7 @@ void main()
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_27{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1277,7 +1283,7 @@ void main()
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_28{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1285,7 +1291,7 @@ void main()
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_29{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1293,7 +1299,7 @@ void main()
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab\011cabc", 7)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab\011cabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_30{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1301,7 +1307,7 @@ void main()
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_31{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1309,7 +1315,7 @@ void main()
     SNK_CHECK(101);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_32{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
@@ -1317,7 +1323,7 @@ void main()
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
-                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcabc", 6)))));
+                                                 snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_objects::t(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_33{b}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),

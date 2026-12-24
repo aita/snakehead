@@ -24,8 +24,8 @@ SNK_SMALL void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_identity.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const

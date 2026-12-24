@@ -65,8 +65,71 @@ SNK_SMALL snakehead::str M::str_()
     static constexpr snakehead::Function fn_{"__str__", "dynamic_namedtuple.py", 22};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "M!";
+}
+
+// L15: NamedTuple
+SNK_SMALL snakehead::Any M::_make(snakehead::Any iterable)
+{
+    static constexpr snakehead::Function fn_{"_make", "dynamic_namedtuple.py", 15};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::Any made = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<2>(snk_roots_, made);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<2>(snk_roots_, made = snakehead::box(snakehead::type_of(this)));
+    snakehead::shadow::safe_point();
+    // L15: NamedTuple):
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {iterable});
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return tmp_3;
+}
+
+// L15: NamedTuple
+SNK_SMALL snakehead::str M::repr_()
+{
+    static constexpr snakehead::Function fn_{"__repr__", "dynamic_namedtuple.py", 15};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    // L15: NamedTuple):
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30), "",
+                                                                       {x}));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30), "",
+                                                                       {y}));
+    snakehead::shadow::root<3>(snk_roots_, tmp_3);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return snakehead::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
 void M::trace_fields(snakehead::Tracer& t) const
@@ -94,7 +157,7 @@ SNK_SMALL bool Q::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple.py", 29};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -104,8 +167,66 @@ SNK_SMALL snakehead::Int Q::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_namedtuple.py", 32};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
+}
+
+// L26: NamedTuple
+SNK_SMALL snakehead::Any Q::_make(snakehead::Any iterable)
+{
+    static constexpr snakehead::Function fn_{"_make", "dynamic_namedtuple.py", 26};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::Any made = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<2>(snk_roots_, made);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<2>(snk_roots_, made = snakehead::box(snakehead::type_of(this)));
+    snakehead::shadow::safe_point();
+    // L26: NamedTuple):
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {iterable});
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    return tmp_3;
+}
+
+// L26: NamedTuple
+SNK_SMALL snakehead::str Q::repr_()
+{
+    static constexpr snakehead::Function fn_{"__repr__", "dynamic_namedtuple.py", 26};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    // L26: NamedTuple):
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30), "",
+                                                                       {k}));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    return snakehead::format(tmp_1, "(k=", tmp_2, ")");
 }
 
 void Q::trace_fields(snakehead::Tracer& t) const
@@ -155,7 +276,7 @@ snakehead::Any lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 45};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return f->value;
 }
 
@@ -188,7 +309,7 @@ snakehead::Any lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 47};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return f->value;
 }
 
@@ -308,11 +429,12 @@ snakehead::Any lambda_closure_5::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_namedtuple.py", 50};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<M>);
-    snakehead::stack<M> m_obj;
-    snakehead::shadow::root<0>(snk_roots_, m_obj);
-    return snakehead::box(snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                       {snakehead::box(snakehead::init_rooted(m_obj.make(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}))), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})})})));
+    // L50: M(1, [2]) == (1, [2]))
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                              {snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}))), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})})}));
+    SNK_CHECK(50);
+    snakehead::shadow::safe_point();
+    return snakehead::box(tmp_1);
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
@@ -325,7 +447,7 @@ snakehead::Any lambda_closure_6::operator()()
     // L51: hash([M(1, [2])][0]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash",
-                                                {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})))}[0]});
+                                                {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})))}.unchecked(0)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
@@ -360,7 +482,7 @@ snakehead::Any lambda_closure_8::operator()()
     // L53: sorted([[M(3)][0], (1, 9), m]))
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(2))))}[0], snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9))}), m->value})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(2))))}.unchecked(0), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9))}), m->value})});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -379,7 +501,7 @@ snakehead::Any lambda_closure_9::operator()()
     SNK_ENTER();
     // L54: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))))}), snakehead::box(snakehead::Int(2))))}[0], snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))})}), snakehead::box(snakehead::Int(2))})}));
+                                                              {snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::init_rooted(snakehead::make<M>(), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))))}), snakehead::box(snakehead::Int(2))))}.unchecked(0), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::Int(2))})}), snakehead::box(snakehead::Int(2))})}));
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_1);
@@ -497,9 +619,17 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_namedtuple.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,
+                                                                                                                     snakehead::Any>{snakehead::box(snakehead::str("x")), snakehead::box(snakehead::str("y"))}));
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("k"))}));
+    snakehead::shadow::safe_point();
     ::snk::dynamic_namedtuple::main();
     SNK_CHECK(57);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (dynamic_namedtuple.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -510,18 +640,23 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;
     }
 }
 
-// L57: main()
+// L0: from dataclasses import dataclass from typing import NamedTuple @dataclass(frozen=True) class F:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::dynamic_namedtuple::snk_h_init();
-    SNK_CHECK(57);
+    SNK_CHECK(0);
 }
 
 }  // namespace snk::dynamic_namedtuple

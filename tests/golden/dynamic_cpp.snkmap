@@ -1,134 +1,134 @@
 snakehead-sourcemap 1
 file dynamic_cpp.cppm dynamic_cpp.py
 file dynamic_cpp.impl.cpp dynamic_cpp.py
-19 7 def area(w, h):
-28 8 return w * h
-f 20 35 7 area
-38 11 def describe(v):
-45 12 if v is None:
-46 13 return "nothing"
-49 14 if isinstance(v, str):
-52 15 return "text " + v
-63 16 return "value " + str(v)
-f 39 70 11 describe
-73 19 def total(xs):
-81 20 s = 0
-95 21 for x in xs:
-108 22 s += x
-113 21 for x in xs:
-114 23 return s
-f 74 115 19 total
-118 26 def words(text):
-127 27 counts = {}
-147 28 for w in text.split():
-165 29 w = w.lower().strip(".,")
-175 30 if w in counts:
-180 31 counts[w] = counts[w] + 1
-192 33 counts[w] = 1
-199 28 for w in text.split():
-200 34 return counts
-f 119 201 26 words
-204 37 def main():
-235 38 x = 7
-289 39 y = 2
-292 40 print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
-333 41 print(x << 3, x >> 1, x & 3, x | 8, x ^ 5, ~x, True + 1, 7.5 // 2, -7 % 3)
-371 42 s = "ab" + "c"
-375 43 print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")
-426 44 print(s.replace("b", "B"), "-".join(["a", "b", s]), s.find("c"), s.startswith("a"), "x,y".split(","))
-462 45 print("%d items, %s" % (x, s) if False else "%d items" % x, s.center(7) + "|", s.zfill(5))
-501 46 n = 0
-505 47 while n < 3:
-513 48 n += 1
-518 49 print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9), round(2.5) if False else 0)
-562 50 v = None
-565 51 print(v is None, v is not None, 1 if v else 2, "a" in s, "z" not in s, describe(v), describe(s), describe(x))
-594 53 xs = [3, 1, 2]
-597 54 xs.append(10)
-601 55 xs += [5]
-605 56 xs[0] = 4
-610 57 print(xs, len(xs), xs[-1], total(xs), xs.index(10), xs.count(1), xs.pop(), xs, 2 in xs, [1] * 3 + xs)
-657 58 print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
-695 59 zs = list(xs)
-699 60 zs[1:3] = "pq"
-703 61 del zs[0]
-706 62 zs += "r"
-710 63 del zs[::2]
-714 64 print(zs, xs)
-718 65 ys = []
-720 66 for i in range(4):
-724 67 ys.append(i * i)
-732 68 print(ys, ys == [0, 1, 4, 9], ys != [0], bool(ys), bool([]))
-747 69 for ch in "hi":
-757 70 print(ch, end=" ")
-761 71 print()
-763 73 d = words("The cat and the hat. The end.")
-768 74 print(d, len(d), d["the"], "cat" in d, d.get("dog"), d.get("dog", 0))
-804 75 for k in d:
-819 76 if d[k] > 1:
-827 77 print(k, d[k])
-835 75 for k in d:
-836 78 d["new"] = [1, 2]
-840 79 del d["and"]
-844 80 print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x), dict())
-894 81 vals = [5, 3, 8, 1, 9, 2, 7, 3]
-898 82 print(sorted(vals), sorted(["b", "a", "c"]), sorted([]), sum(vals), sum([1.5, 2], 10), min(vals), max(vals), min(4, x, 9))
-945 83 print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(), list(d)[:0] == [])
-1000 84 print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
-1046 86 try:
-1050 87 print(x + s)
-l 1047 1058
-1060 89 print("TypeError:", e)
-l 1059 1062
-1063 86 try:
-1064 90 try:
-1068 91 print(xs[10])
-l 1065 1077
-1079 93 print("IndexError:", e)
-l 1078 1081
-1082 90 try:
-1083 94 try:
-1087 95 print(d["dog"])
-l 1084 1096
-1098 97 print("KeyError:", e)
-l 1097 1100
-1101 94 try:
-1102 98 try:
-1106 99 print(x < s)
-l 1103 1112
-1114 101 print("TypeError:", e)
-l 1113 1116
-1117 98 try:
-1118 102 try:
-1122 103 print(x / 0)
-l 1119 1131
-1133 105 print("ZeroDivisionError:", e)
-l 1132 1135
-1136 102 try:
-1137 106 try:
-1141 107 print(s.nope())
-l 1138 1149
-1151 109 print("AttributeError:", e)
-l 1150 1153
-1154 106 try:
-1155 110 try:
-1159 111 print(sorted([1, "a"]))
-l 1156 1168
-1170 113 print("TypeError:", e)
-l 1169 1172
-1173 110 try:
-1174 114 try:
-1178 115 print(max([]))
-l 1175 1187
-1189 117 print("ValueError:", e)
-l 1188 1191
-1291 114 try:
-1292 118 try:
-1296 119 print(int("x1"))
-l 1293 1303
-1305 121 print("ValueError:", e)
-l 1304 1307
-1308 118 try:
-f 205 1310 37 main
-1313 124 main()
-f 1314 1321 1 <module>
+18 7 def area(w, h):
+27 8 return w * h
+f 19 34 7 area
+37 11 def describe(v):
+44 12 if v is None:
+45 13 return "nothing"
+48 14 if isinstance(v, str):
+51 15 return "text " + v
+62 16 return "value " + str(v)
+f 38 69 11 describe
+72 19 def total(xs):
+80 20 s = 0
+94 21 for x in xs:
+107 22 s += x
+112 21 for x in xs:
+113 23 return s
+f 73 114 19 total
+117 26 def words(text):
+126 27 counts = {}
+146 28 for w in text.split():
+164 29 w = w.lower().strip(".,")
+174 30 if w in counts:
+179 31 counts[w] = counts[w] + 1
+191 33 counts[w] = 1
+198 28 for w in text.split():
+199 34 return counts
+f 118 200 26 words
+203 37 def main():
+233 38 x = 7
+287 39 y = 2
+290 40 print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
+331 41 print(x << 3, x >> 1, x & 3, x | 8, x ^ 5, ~x, True + 1, 7.5 // 2, -7 % 3)
+369 42 s = "ab" + "c"
+373 43 print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")
+424 44 print(s.replace("b", "B"), "-".join(["a", "b", s]), s.find("c"), s.startswith("a"), "x,y".split(","))
+460 45 print("%d items, %s" % (x, s) if False else "%d items" % x, s.center(7) + "|", s.zfill(5))
+485 46 n = 0
+489 47 while n < 3:
+497 48 n += 1
+502 49 print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9), round(2.5) if False else 0)
+532 50 v = None
+535 51 print(v is None, v is not None, 1 if v else 2, "a" in s, "z" not in s, describe(v), describe(s), describe(x))
+564 53 xs = [3, 1, 2]
+567 54 xs.append(10)
+571 55 xs += [5]
+575 56 xs[0] = 4
+580 57 print(xs, len(xs), xs[-1], total(xs), xs.index(10), xs.count(1), xs.pop(), xs, 2 in xs, [1] * 3 + xs)
+627 58 print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
+665 59 zs = list(xs)
+669 60 zs[1:3] = "pq"
+673 61 del zs[0]
+676 62 zs += "r"
+680 63 del zs[::2]
+684 64 print(zs, xs)
+688 65 ys = []
+690 66 for i in range(4):
+694 67 ys.append(i * i)
+702 68 print(ys, ys == [0, 1, 4, 9], ys != [0], bool(ys), bool([]))
+717 69 for ch in "hi":
+727 70 print(ch, end=" ")
+731 71 print()
+733 73 d = words("The cat and the hat. The end.")
+738 74 print(d, len(d), d["the"], "cat" in d, d.get("dog"), d.get("dog", 0))
+774 75 for k in d:
+789 76 if d[k] > 1:
+797 77 print(k, d[k])
+805 75 for k in d:
+806 78 d["new"] = [1, 2]
+810 79 del d["and"]
+814 80 print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x), dict())
+864 81 vals = [5, 3, 8, 1, 9, 2, 7, 3]
+868 82 print(sorted(vals), sorted(["b", "a", "c"]), sorted([]), sum(vals), sum([1.5, 2], 10), min(vals), max(vals), min(4, x, 9))
+915 83 print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(), list(d)[:0] == [])
+970 84 print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
+1016 86 try:
+1020 87 print(x + s)
+l 1017 1028
+1030 89 print("TypeError:", e)
+l 1029 1032
+1033 86 try:
+1034 90 try:
+1038 91 print(xs[10])
+l 1035 1047
+1049 93 print("IndexError:", e)
+l 1048 1051
+1052 90 try:
+1053 94 try:
+1057 95 print(d["dog"])
+l 1054 1066
+1068 97 print("KeyError:", e)
+l 1067 1070
+1071 94 try:
+1072 98 try:
+1076 99 print(x < s)
+l 1073 1082
+1084 101 print("TypeError:", e)
+l 1083 1086
+1087 98 try:
+1088 102 try:
+1092 103 print(x / 0)
+l 1089 1101
+1103 105 print("ZeroDivisionError:", e)
+l 1102 1105
+1106 102 try:
+1107 106 try:
+1111 107 print(s.nope())
+l 1108 1119
+1121 109 print("AttributeError:", e)
+l 1120 1123
+1124 106 try:
+1125 110 try:
+1129 111 print(sorted([1, "a"]))
+l 1126 1138
+1140 113 print("TypeError:", e)
+l 1139 1142
+1143 110 try:
+1144 114 try:
+1148 115 print(max([]))
+l 1145 1157
+1159 117 print("ValueError:", e)
+l 1158 1161
+1260 114 try:
+1261 118 try:
+1265 119 print(int("x1"))
+l 1262 1272
+1274 121 print("ValueError:", e)
+l 1273 1276
+1277 118 try:
+f 204 1279 37 main
+1282 124 main()
+f 1283 1290 1 <module>

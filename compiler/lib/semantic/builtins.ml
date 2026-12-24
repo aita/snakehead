@@ -16,6 +16,7 @@ let error = Syntax.Diag.error
 let rec hashed_as_cpython = function
   | TInt | TFloat | TBool | TStr | TBytes | TFixed _ | TNone -> true
   | TLiteral (b, _) -> hashed_as_cpython b
+  | TMaybe t -> hashed_as_cpython (or_none t)
   | TTuple ts | TUnion ts -> List.for_all hashed_as_cpython ts
   | TFrozenSet t -> hashed_as_cpython t
   | _ -> false
@@ -44,6 +45,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> true
     | TLiteral (b, _) -> ok b
+    | TMaybe t -> ok (or_none t)
     | TFixed _ -> true
     | TClass c when find_method c "__repr__" <> None ->   (* its own __repr__ is its repr_ *)
       if List.exists has_type_var c.targs then ignore (Type_args.show ());
@@ -330,6 +332,15 @@ let rec eq_below (c : cls) =
    types the generated code compares as CPython does (lists, dicts and tuples element by
    element, an object by its __eq__ or else its identity). *)
 let eq_comparable t =
+  (* an __eq__ of the program's in a union: the members' own (Types.union_family), or it answers False
+     for every other member *)
+  let own_eq_apart ts =
+    union_family ts <> None
+    || List.for_all (function
+        | TClass c as t when find_method c "__eq__" <> None && not c.cbuiltin ->
+          List.for_all (fun u -> u == t || u = TNone || Dunders.eq_other_type t u = None
+                                 || (match u with TClass d -> union_family [ t; TClass d ] <> None | _ -> false)) ts
+        | _ -> true) ts in
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
      one met again is taken as comparable. Each class is looked at once, on whatever way it is
      met: a union of dataclasses that hold it has as many ways as orders of its members *)
@@ -338,6 +349,7 @@ let eq_comparable t =
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b
+    | TMaybe t -> ok (or_none t)
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
@@ -356,7 +368,7 @@ let eq_comparable t =
     | TDict (_, v) -> ok v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
     | TTuple ts -> List.for_all ok ts
-    | TUnion ts -> union_eq_ok ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
+    | TUnion ts -> union_eq_ok ts && own_eq_apart ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
   ok t
@@ -380,7 +392,7 @@ let rec mark_compared (t : ty) =
           d.compared <- true;
           List.iter (fun f -> mark_compared f.fty) (dc_fields d)
         end) (subtree (eq_root k))
-  | TList t | TTupleOf t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
+  | TList t | TTupleOf t | TOptional t | TMaybe t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
   | _ -> ()
@@ -466,6 +478,8 @@ let get_optional ?(what = "get() with one argument") loc (v : ty) =
     match v with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
+    (* a union without None (one with it: Check.container_method_call gives None as the default) *)
+    | TUnion ts when not (List.mem TNone ts) -> union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
       error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
         what (ty_name v)
@@ -664,10 +678,11 @@ let rec const_float (e : expr) : float option =
 
 (* The int of a float right inside a fixed-width conversion, i32(math.floor(x)): its low 64 bits,
    computed on the float (snakehead::floor_bits...), so that no big int is made, which @noalloc code may
-   not and which costs. Whole as before where the int is not (with --no-bigint it does not wrap, it fails). *)
+   not and which costs. Whole as before with an int of 64 bits (it does not wrap, it fails); an int of 32 bits takes
+   the float's bits too, as i64(math.floor(x)) is of values past it. *)
 let float_bits (x : expr) =
   let bits name y = Some (call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc ("snakehead::" ^ name ^ "_bits"))) (TFixed I64) x.loc [ y ]) in
-  if not !Syntax.Int_mode.bigint then None
+  if (not !Syntax.Int_mode.bigint) && not (Syntax.Int_mode.narrow ()) then None
   else match x.e with
     | Call (Builtin { bk = FloatToInt; _ }, [ y ], _) when y.ty = TFloat -> bits "trunc" y
     | Call (Builtin { bk = Round; _ }, [ y ], _) when y.ty = TFloat -> bits "round" y

@@ -12,12 +12,43 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "vectors.hpp"
+
+namespace snk::motion {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::motion
 
 namespace snk::motion {
 
@@ -81,6 +112,29 @@ struct Loop : vectors::Track {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L90: class Matrix:
+// A class of the script's that a host's vector does not know: v * m asks its __rmul__.
+struct Matrix : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    double a{};
+    double d{};
+
+    // L93: def __init__(self, a: float, d: float) -> None:
+    SNK_SMALL void init_(double a, double d);
+
+    // L97: def __rmul__(self, v: Vec) -> Vec:
+    SNK_SMALL vectors::Vec* snk_u_ZuZurmul_Zu(vectors::Vec* v);
+
+    // L100: def __mul__(self, k: float) -> "Matrix":
+    SNK_SMALL Matrix* operator*(double k);
+
+    // L103: def __rtruediv__(self, v: Vec) -> Vec:
+    SNK_SMALL vectors::Vec* snk_u_ZuZurtruediv_Zu(vectors::Vec* v);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L10: def text(v: Vec) -> str:
 SNK_SMALL snakehead::str text(vectors::Vec* v);
 
@@ -96,22 +150,29 @@ SNK_SMALL bool longer(vectors::Vec* v, vectors::Vec* w);
 // L60: def tracks() -> None:
 void tracks();
 
-// L66: def arithmetic() -> None:
+// L66: def heading() -> None:
+// Properties that may be None, both ways: a pointer, and a std::optional.
+void heading();
+
+// L107: def mixed() -> None:
+void mixed();
+
+// L118: def arithmetic() -> None:
 void arithmetic();
 
-// L86: def in_place() -> None:
+// L138: def in_place() -> None:
 void in_place();
 
-// L109: def equality() -> None:
+// L161: def equality() -> None:
 void equality();
 
-// L126: def numbers() -> None:
+// L178: def numbers() -> None:
 void numbers();
 
-// L134: def unpacking() -> None:
+// L186: def unpacking() -> None:
 void unpacking();
 
-// L159: def main() -> None:
+// L211: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::motion

@@ -239,7 +239,17 @@ struct NoStep : Frame {
     NoStep(const NoStep&) = delete;
     NoStep& operator=(const NoStep&) = delete;
 
+    // The same before the calling thread waits where others may collect what it holds: whether one does while
+    // it waits is chance.
+    static inline void none_here() noexcept
+    {
+        for (const auto* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr; f = f->prev)
+            if (f->trace == &found)
+                waited_under(static_cast<const NoStep*>(f)->name_);
+    }
+
 private:
+    [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
     static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
     [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
     const char* name_;
@@ -290,12 +300,8 @@ SNAKEHEAD_INLINE void safe_point()
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
-#elif defined(SNAKEHEAD_THREADS)
-    // (or the shared heap's collector asks every thread to stop: threads.hpp)
-    if (snakehead::gc::step_wanted()
-        || (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0) [[unlikely]]
-        step();
 #else
+    // (in a program with threads also when the shared heap's collector asks every thread to stop: ask_to_stop)
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();
 #endif

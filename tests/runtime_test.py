@@ -95,7 +95,7 @@ def main() -> int:
     out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else "") + ("-store" if args.store_entry else "")
                  + (f"-mini{args.gc_mini}" if args.gc_mini is not None else ""))
     out.mkdir(parents=True, exist_ok=True)
-    # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
+    # (-DSNAKEHEAD_DEBUG as the driver's dev builds: the runtime's checks and
     # the collector's, its poisoning of freed cells included)
     flags = ["-std=c++20", "-O1", "-g", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", "-DSNAKEHEAD_DEBUG",
              f"-I{ROOT / 'runtime' / 'include'}"]

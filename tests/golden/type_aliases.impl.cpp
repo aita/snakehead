@@ -25,7 +25,7 @@ SNK_SMALL void Ship::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_aliases.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -69,11 +69,11 @@ SNK_SMALL Ship* first(snakehead::list<Ship*> ships)
 {
     static constexpr snakehead::Function fn_{"first", "type_aliases.py", 40};
     SNK_FRAME(Ship*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (snakehead::len(ships) == 0) {
         return nullptr;
     }
-    return ships[0];
+    return ships.unchecked(0);
 }
 
 // L46: def describe(s: MaybeShip) -> str:
@@ -81,7 +81,7 @@ SNK_SMALL snakehead::str describe(Ship* s)
 {
     static constexpr snakehead::Function fn_{"describe", "type_aliases.py", 46};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s == nullptr) {
         return "nobody";
     }
@@ -97,7 +97,7 @@ SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
-        return "int " + snakehead::to_str(*std::get_if<0>(&x));
+        return snakehead::format("int ", *std::get_if<0>(&x));
     }
     return "str " + *std::get_if<1>(&x);
 }
@@ -107,7 +107,7 @@ SNK_SMALL snakehead::str mode_name(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"mode_name", "type_aliases.py", 58};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return m;
 }
 
@@ -124,9 +124,9 @@ void main()
     SNK_CHECK(63);
     SNK_ROOTS(depth_.context(), snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Int>, snakehead::str, Ship*, snakehead::str,
-              snakehead::list<Box<snakehead::Int>*>, snakehead::list<snakehead::Int>,
-              Box<snakehead::Int>*, std::variant<snakehead::Int, std::monostate>,
-              std::variant<snakehead::Int, std::monostate>, Ship*);
+              snakehead::list<Box<snakehead::Int>*>, snakehead::Int, Box<snakehead::Int>*,
+              std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int,
+              std::monostate>, Ship*);
     snakehead::print(add_1);
     snakehead::shadow::safe_point();
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
@@ -184,18 +184,18 @@ void main()
     snakehead::list<Box<snakehead::Int>*> bs{box_1, box_2};
     snakehead::shadow::root<4>(snk_roots_, bs);
     // L71: print(sum(b.item for b in bs))
-    snakehead::list<snakehead::Int> snk_h_comp_71_13;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_71_13);
+    snakehead::Int snk_h_sum_of_comp_71_13 = 0;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13);
     for (Box<snakehead::Int>* snk_h_v_b_71_13 : bs) {
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_b_71_13);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(71);
-        snk_h_comp_71_13.append(snk_h_v_b_71_13->item);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13 += snk_h_v_b_71_13->item);
+        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_71_13);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13);
     }
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::print(snakehead::list_sum(snk_h_comp_71_13));
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_71_13);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_71_13);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_71_13);
     snakehead::shadow::safe_point();
     // L72: names: Named = {"s": Ship("s")}
     Ship* ship_3 = snakehead::init(snakehead::make<Ship>(), "s");

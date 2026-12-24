@@ -38,7 +38,7 @@ snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "regressions.py", 14};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "A";
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL snakehead::str B::name()
 {
     static constexpr snakehead::Function fn_{"name", "regressions.py", 19};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "B";
 }
 
@@ -77,7 +77,7 @@ SNK_SMALL void Later::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int Later::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "regressions.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -107,7 +107,7 @@ SNK_SMALL void Plain::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 109};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     depth = 0;
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL void Plain::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "regressions.py", 112};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     depth += 1;
 }
 
@@ -125,7 +125,7 @@ SNK_SMALL bool Plain::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "regressions.py", 115};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     depth -= 1;
     return false;
 }
@@ -147,7 +147,7 @@ SNK_SMALL void Link::init_(snakehead::Int n, Link* prev)
 {
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 125};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->prev = prev;
 }
@@ -170,7 +170,7 @@ SNK_SMALL void Bag::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 174};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -209,7 +209,7 @@ SNK_SMALL snakehead::Int Runner::run()
 {
     static constexpr snakehead::Function fn_{"run", "regressions.py", 207};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -527,7 +527,7 @@ SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs)
     SNK_CHECK(76);
     snakehead::Int target_1 = trace_1;
     xs.set(target_1, snakehead::floordiv(xs[target_1], snakehead::Int(3)));
-    snakehead::print(xs[0], xs[1], xs[2]);
+    snakehead::print(xs.unchecked(0), xs[1], xs[2]);
 }
 
 // L80: def range_bounds() -> int:
@@ -568,7 +568,7 @@ SNK_SMALL double shift(double p, double by)
 {
     static constexpr snakehead::Function fn_{"shift", "regressions.py", 93};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     p = p + by;
     return p;
 }
@@ -648,7 +648,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 165};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -817,7 +817,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 185};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v + 1;
 }
 
@@ -827,7 +827,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 186};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -837,7 +837,7 @@ snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v - 1;
 }
 
@@ -847,7 +847,7 @@ snakehead::Int lambda_closure_4::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3;
 }
 
@@ -857,7 +857,7 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 188};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v + 7;
 }
 
@@ -867,7 +867,7 @@ snakehead::Int lambda_closure_6::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 190};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -877,7 +877,7 @@ snakehead::Int lambda_closure_7::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 192};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 10;
 }
 

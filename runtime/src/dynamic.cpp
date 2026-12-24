@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Dynamic code's operations on the values every engine shares (snakehead/dynamic.hpp).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/dynamic.hpp"
 
+#include <deque>
+#include <mutex>
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -18,6 +22,8 @@
 #include "snakehead/modules.hpp"
 #include "snakehead/reflect.hpp"
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
@@ -45,6 +51,13 @@ Int int_val(const Any& a) { return a.kind() == Kind::Bool ? Int(a.bool_value() ?
 // the same as a machine integer, where one is needed (an index, a count, a width): a big int is
 // the OverflowError fault of Int::value()
 std::int64_t int_of(const Any& a) { return int_val(a).value(); }
+// what a __len__ gave, not below 0
+std::int64_t len_of(const Any& a)
+{
+    if (int_val(a) < Int(0))
+        fault(FaultKind::ValueError, "__len__() should return >= 0");
+    return int_of(a);
+}
 double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : snakehead::to_float(int_val(a)); }
 str str_of(const Any& a) { return str::of_object(static_cast<StrObject*>(a.object())); }
 Any of_str(const str& s) { return box(s); }
@@ -185,6 +198,10 @@ const char* type_name(const Any& a)
     case Kind::Bool: return "bool";
     case Kind::Int: return "int";
     case Kind::Float: return "float";
+    case Kind::Type:
+        if (a.type_value() == &not_implemented)
+            return "NotImplementedType";
+        [[fallthrough]];
     default: return type_short_name(a.type());
     }
 }
@@ -392,9 +409,8 @@ std::string ascii_of(const std::string& text)
             out += static_cast<char>(v);
             continue;
         }
-        char buf[16];
-        std::snprintf(buf, sizeof buf, v < 0x100 ? "\\x%02x" : v < 0x10000 ? "\\u%04x" : "\\U%08x", static_cast<unsigned>(v));
-        out += buf;
+        char buf[snk_escape_max];
+        out.append(buf, snk_escape_hex(buf, static_cast<std::uint32_t>(v)));
     }
     return out;
 }
@@ -519,7 +535,9 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             out += '%';
             continue;
         }
-        const Any v = take();
+        Any v = take();
+        if (Any x; conv != 's' && conv != 'r' && conv != 'a' && enum_prim(v, conv == 'c', x))   // (an IntEnum's member)
+            v = x;
         const auto pad = [&](std::string s) {
             const std::int64_t len = str(std::string_view(s)).size().value();
             if (width > len) {
@@ -612,9 +630,8 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             break;
         default: {
             char buf[96];
-            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %lu", conv,
-                          static_cast<unsigned>(static_cast<unsigned char>(conv)), static_cast<unsigned long>(i - 1));
-            fault_message(FaultKind::ValueError, buf, std::strlen(buf));
+            const std::size_t size = detail::message(buf, "unsupported format character '", conv, "' (0x", detail::Hex{static_cast<unsigned char>(conv)}, ") at index ", i - 1);
+            fault_message(FaultKind::ValueError, buf, size);
         }
         }
     }
@@ -774,7 +791,7 @@ std::int64_t index_sized(const Any& a, bool item)
     const Int v = int_val(a);
     if (v.is_small()) [[likely]]   // (the bounds below are big ints: made anew each time)
         return v.value();
-    if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+    if (v > INT64_MAX || v < INT64_MIN)
         fault(item ? FaultKind::IndexError : FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
     return v.value();
 }
@@ -831,7 +848,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         if (!is_intlike(a))
             type_error(quoted(a) + " object cannot be interpreted as an integer");
         const Int v = int_val(a);
-        if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+        if (v > INT64_MAX || v < INT64_MIN)
             fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
         return v;
     };
@@ -1025,6 +1042,12 @@ bool contains(const Any& a, const Any& x, bool& out)
 void binary_error(Op op, const Any& a, const Any& b, bool inplace)
 {
     const std::string symbol = inplace ? std::string(op == Op::Pow ? "**" : op_symbol(op)) + "=" : std::string(op_symbol(op));
+    if (op == Op::Add && a.kind() == Kind::Str)
+        type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+    if (op == Op::Add && is_bytes_like(a))
+        type_error(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
+    if (op == Op::Mul && (is_bytes_like(a) || is_bytes_like(b)))
+        type_error(std::string("can't multiply sequence by non-int of type '") + type_name(is_bytes_like(a) ? b : a) + "'");
     type_error("unsupported operand type(s) for " + symbol + ": " + quoted(a) + " and " + quoted(b));
 }
 
@@ -1115,6 +1138,15 @@ bool builtin_attribute(const Any& a, std::string_view name)
     return a.is_none() && object_names.find(word) != std::string_view::npos;
 }
 
+std::string builtin_names(std::string_view type)
+{
+    std::string names(object_names);
+    for (const auto& t : type_names)
+        if ((type == "bool" ? "int" : type) == t.type)
+            names += t.names;
+    return names;
+}
+
 void attribute_error(const Any& a, std::string_view name)
 {
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
@@ -1126,6 +1158,9 @@ void attribute_error(const Any& a, std::string_view name)
 
 void no_setter(const Any& a, std::string_view name)
 {
+    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)   // (an Enum's member: stdlib/_enum.py)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+            fault_built(FaultKind::AttributeError, [&] { return "<enum 'Enum'> cannot set attribute '" + std::string(name) + "'"; });
     fault_built(FaultKind::AttributeError, [&] {
         return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
     });
@@ -1158,46 +1193,10 @@ void not_container(const Any& a) { type_error("argument of type " + quoted(a) + 
 
 namespace {
 
-// -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c), as the VM's --
+// (CPython's hashes: snakehead/core/hash.hpp)
 
-constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
-std::int64_t hash_fix(std::int64_t h) { return h == -1 ? -2 : h; }
-
-std::int64_t int_hash(std::int64_t v)
-{
-    const std::uint64_t a = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-    const auto x = static_cast<std::int64_t>(a % HASH_MOD);
-    return hash_fix(v < 0 ? -x : x);
-}
-
-std::int64_t float_hash(double v)
-{
-    if (std::isinf(v))
-        return v > 0 ? 314159 : -314159;
-    if (std::isnan(v))
-        return 0;
-    int e;
-    double m = std::frexp(v, &e);
-    std::uint64_t sign = 1;
-    if (m < 0) {
-        sign = ~0ull;
-        m = -m;
-    }
-    std::uint64_t x = 0;
-    while (m != 0.0) {
-        x = ((x << 28) & HASH_MOD) | x >> (61 - 28);
-        m *= 268435456.0;
-        e -= 28;
-        const auto y = static_cast<std::uint64_t>(m);
-        m -= static_cast<double>(y);
-        x += y;
-        if (x >= HASH_MOD)
-            x -= HASH_MOD;
-    }
-    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
-    x = ((x << e) & HASH_MOD) | x >> (61 - e);
-    return hash_fix(static_cast<std::int64_t>(x * sign));
-}
+// What the program sees of a hash is what its sets use too: an object's __hash__ may be another value's
+std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h)); }
 
 // -- the objects --
 
@@ -1632,7 +1631,7 @@ const char* method_class(const Any& self, const Method* m)
 {
     for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
-            return d->name;
+            return type_short_name(d);
     return type_name(self);
 }
 
@@ -1641,6 +1640,13 @@ constexpr std::size_t max_params = 16;
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
 // TypeErrors; `shown` names the function there, and `self` is 1 for a method (CPython counts it)
+// a function value's name: a built-in's (stdlib/_dyn_builtins.py) is marked, for its repr
+std::string shown_name(const FuncInfo* info)
+{
+    const std::string_view n = info->name;
+    return std::string(n.starts_with("<built-in>") ? n.substr(10) : n);
+}
+
 void bind_args(const std::string& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
                std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound)
 {
@@ -1753,7 +1759,7 @@ Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t np
 Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held)
 {
     Any bound[max_params];
-    bind_args(f->info->name, f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
+    bind_args(shown_name(f->info), f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
     const Unrooted unrooted(held);   // (as call_bound's)
     // the function value in a root: its closure may be held by nothing else once it runs
     Context& c = ctx();
@@ -1881,9 +1887,9 @@ bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any&
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
-    declined = false;
+    Asking asking;
     out = call_bound(v, c.method, rest, n, nullptr, 0);
-    return !said_no(out);
+    return !said_no(asking, out);
 }
 
 // whether v is an object of a class of dynamic code with the method `name`
@@ -1894,7 +1900,7 @@ Any indexed(const Any& x)
 {
     Any r;
     if (!dunder(x, "__index__", nullptr, 0, r))
-        return x;
+        return enum_prim(x, true, r) ? r : x;   // (a StrEnum's member: the str a method of a str takes)
     if (raised())
         raise_onward();
     if (!is_intlike(r))
@@ -1912,10 +1918,21 @@ const char* binary_dunder(Op op, bool reflected)
     return names[static_cast<int>(op)][reflected ? 1 : 0];
 }
 
-// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a))
+// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
+// one class have a's asked alone, and b's goes first where its class derives from a's and has another
+// __radd__ than a's (CPython's binary_op1 and slot functions)
 bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
 {
-    return dunder(a, binary_dunder(op, false), &b, 1, out) || dunder(b, binary_dunder(op, true), &a, 1, out);
+    const char* const name = binary_dunder(op, false);
+    const char* const reflected = binary_dunder(op, true);
+    if (has_table(a) && has_table(b)) {
+        if (a.type() == b.type())
+            return dunder(a, name, &b, 1, out);
+        const auto* theirs = find_member(b, reflected).method;
+        if (theirs != nullptr && theirs != find_member(a, reflected).method && is_subtype(b.type(), a.type()))
+            return dunder(b, reflected, &a, 1, out) || dunder(a, name, &b, 1, out);
+    }
+    return dunder(a, name, &b, 1, out) || dunder(b, reflected, &a, 1, out);
 }
 
 // a op b by __eq__ ... __ge__ (the reflected one of b: __eq__, __ne__, __gt__ ...); != by __eq__
@@ -1985,7 +2002,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
-        std::string_view n = func_obj(v)->info->name;
+        const std::string shown = shown_name(func_obj(v)->info);
+        std::string_view n = shown;
         if (name == "__name__" && n.rfind('.') != std::string_view::npos)
             n = n.substr(n.rfind('.') + 1);
         out = of_str(str(n));
@@ -2011,7 +2029,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = Any::of_object(&NativeBound::descriptor, b);
         return true;
     }
-    if (const Field* f = find_field(v, name)) {
+    if (const Field* f = find_field(v, name); f != nullptr && (f->has == nullptr || f->has(v.object()))) {
         out = f->get(v.object());
         return true;
     }
@@ -2083,16 +2101,14 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
 {
     if (!has_table(v))
         return false;
-    if (const Field* f = find_field(v, name)) {
-        if (!put && namedtuple_table(v) != nullptr) {
-            raise_text<AttributeError>("can't set attribute", 19);
+    if (!put && namedtuple_table(v) != nullptr)
+        namedtuple_set_error(type_name(v), name, find_field(v, name) != nullptr, find_member(v, name).method != nullptr);
+    for (const Descriptor* d = put ? nullptr : v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
+            raise_frozen(name);
             raise_onward();
         }
-        for (const Descriptor* d = put ? nullptr : v.type(); d != nullptr; d = d->base)
-            if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
-                raise_frozen(name);
-                raise_onward();
-            }
+    if (const Field* f = find_field(v, name)) {
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
         f->set(v.object(), x);
@@ -2125,12 +2141,12 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
-    case Kind::None: *out = 0xFCA86420; return true;
+    case Kind::None: *out = detail::hash_of_none; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
-    case Kind::Float: *out = float_hash(a.float_value()); return true;
-    case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
-    case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
+    case Kind::Float: *out = detail::word_bits == 32 && !std::isnan(a.float_value()) ? detail::hash_double_32(a.float_value()) : snk_hash_double(a.float_value()); return true;
+    case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
+    case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
     if (is_bytes(a)) {
@@ -2147,30 +2163,23 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return true;
         }
         [[maybe_unused]] const nested_count depth;
-        constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
-        std::uint64_t acc = P5;
+        std::uint64_t acc = snk_hash_tuple_start;
         const list<Any> items = list_of(a);
         for (const Any& x : items) {
             std::int64_t lane;
             if (!hash_of(x, &lane, bad))
                 return false;
-            acc += static_cast<std::uint64_t>(lane) * P2;
-            acc = (acc << 31) | (acc >> 33);
-            acc *= P1;
+            acc = snk_hash_tuple_add(acc, lane);
         }
-        acc += static_cast<std::uint64_t>(items.size().value()) ^ (P5 ^ 3527539ull);
-        *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value())));
         return true;
     }
     if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
         std::uint64_t h = 0;
         for (const SetSlot& e : set_obj(a)->table)
             if (e.state == 1)
-                h ^= detail::shuffle_bits(static_cast<std::uint64_t>(e.hash));
-        h ^= (static_cast<std::uint64_t>(set_obj(a)->used) + 1) * 1927868237ULL;
-        h ^= (h >> 11) ^ (h >> 25);
-        h = h * 69069U + 907133923ULL;
-        *out = h == ~0ull ? 590923713 : static_cast<std::int64_t>(h);
+                h = snk_hash_set_add(h, e.hash);
+        *out = detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used)));
         return true;
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -2196,11 +2205,11 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = hash_fix(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = hash_fix(snakehead::identity_hash(identity(a)));
+    *out = seen(snakehead::identity_hash(identity(a)));
     return true;
 }
 
@@ -3039,6 +3048,34 @@ bool TableIter::next(Any& out)
 // iter(v): an iterator itself; a list's or a tuple's items live; a range's; a dict's, a
 // view's or a set's; the characters of a str taken now; an object's __iter__, or its __getitem__. An object with a
 // __next__ is given as it is (iter(v) is that object), or `stepped` as an iterator over it.
+// An Enum of dynamic code (stdlib/_enum.py) as a value: its __members__, the dict of its members by
+// name, which the class's iteration, len(), `in`, C[name] and C(value) read
+bool enum_members(const Any& v, Any& out)
+{
+    return v.kind() == Kind::Type && object_getattr(v, "__members__", out) && is_dict(out);
+}
+// (each once, under its own name: another name of one is an alias)
+list<Any> enum_list(const Any& members)
+{
+    list<Any> out;
+    for (const Any& name : dict_list(members, 0)) {
+        const Any m = *dict_find(members, name);
+        if (Any own; object_getattr(m, "_name_", own) && equal(own, name))
+            out.append(m);
+    }
+    return out;
+}
+// the member that is x or has the value x
+bool enum_find(const Any& members, const Any& x, Any& out)
+{
+    for (const Any& m : enum_list(members))
+        if (Any value; (x.object() != nullptr && x.object() == m.object()) || (object_getattr(m, "_value_", value) && item_equal(value, x))) {
+            out = m;
+            return true;
+        }
+    return false;
+}
+
 Any next_iter(const Any& v)
 {
     NextIter* it = make<NextIter>();
@@ -3057,6 +3094,8 @@ Any make_iter(const Any& v, bool stepped = true)
     }
     if (is_iter(v))
         return v;
+    if (Any members; enum_members(v, members))
+        return new_iter(enum_list(members));
     if (is_seq(v))
         return seq_iter(Any::of_object(list_desc(), list_of(v).object()));
     if (is_bytes_like(v))
@@ -3104,6 +3143,8 @@ list<Any> values_of(const Any& v)
         const std::int64_t n = s.size().value();
         for (std::int64_t i = 0; i < n; i++)
             out.append(of_str(s[Int(i)]));
+    } else if (Any members; enum_members(v, members)) {
+        out = enum_list(members);
     } else if (is_bytes_like(v)) {
         for (const char c : byte_view(v))
             out.append(Any::of_int(static_cast<std::int64_t>(static_cast<unsigned char>(c))));
@@ -3340,16 +3381,20 @@ void repr_into(std::string& out, const Any& a)
         if (!raised())
             out += str_of(r).view();
     } else if (is_func(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        if (const char* name = func_obj(a)->info->name; shown_name(func_obj(a)->info) != name) {
+            out += "<built-in function ";
+            out += shown_name(func_obj(a)->info);
+            out += '>';
+            return;
+        }
+        const std::string address = detail::address_text(a.object());
         out += "<function ";
         out += func_obj(a)->info->name;
         out += " at ";
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(native_bound(a)->self.object()));
+        const std::string address = detail::address_text(native_bound(a)->self.object());
         out += "<built-in method " + std::string(str_of(native_bound(a)->name).view()) + " of " + type_name(native_bound(a)->self)
             + " object at " + address + ">";
     } else if (is_bound(a)) {
@@ -3387,7 +3432,7 @@ bool truth(const Any& a)
         if (dunder(a, "__bool__", nullptr, 0, r))
             return !raised() && r.kind() == Kind::Bool && r.bool_value();
         if (dunder(a, "__len__", nullptr, 0, r))
-            return !raised() && int_of(r) != 0;
+            return !raised() && len_of(r) != 0;
     }
     return true;
 }
@@ -3429,6 +3474,8 @@ Int slice_step(const Any& a)
 bool contains_any(const Any& c, const Any& x)
 {
     bool in = false;
+    if (Any members, m; enum_members(c, members))
+        return enum_find(members, x, m);
     if (contains(c, is_bytes_like(c) ? indexed(x) : x, in))
         return in;
     if (is_seq(c)) {
@@ -3475,6 +3522,8 @@ bool contains_any(const Any& c, const Any& x)
 
 std::int64_t length(const Any& a)
 {
+    if (Any members; enum_members(a, members))
+        return enum_list(members).size().value();
     if (is_seq(a))
         return list_of(a).size().value();
     if (is_dict(a))
@@ -3489,7 +3538,7 @@ std::int64_t length(const Any& a)
     if (unary(Op::Len, a, r))
         return r.int_value().value();
     if (dunder(a, "__len__", nullptr, 0, r))
-        return raised() ? 0 : int_of(r);
+        return raised() ? 0 : len_of(r);
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
 }
 
@@ -3505,6 +3554,8 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 {
     if (after < 0 && is_tuple(v) && list_of(v).size() == n)
         return v;
+    if (Any members; enum_members(v, members))
+        return unpack(list_any(enum_list(members)), n, after);
     if (has_method(v, "__iter__") || has_method(v, "__getitem__")) {
         const Any it = make_iter(v);
         return raised() ? Any() : unpack(it, n, after);
@@ -3700,6 +3751,11 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 continue;
             }
             const Any& m = x[at++];
+            if (Any ks; !is_dict(m) && dunder(m, "keys", nullptr, 0, ks)) {   // an object with keys(), a mapping
+                for (const Any& k : values_of(ks))
+                    add(k, eval(Op::GetItem, "", {m, k}));
+                continue;
+            }
             if (!is_dict(m))
                 type_error(call ? std::string("argument after ** must be a mapping, not ") + type_name(m)
                                 : std::string("'") + type_name(m) + "' object is not a mapping");
@@ -3831,7 +3887,8 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
         const list<Any> items = values_of(it);
         if (raised())
             return Any();
-        for (const Any& v : items) {
+        for (const Any& given : items) {
+            const Any v = indexed(given);
             if (v.kind() != Kind::Str)
                 type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + type_name(v) + " found");
             parts.append(str_of(v));
@@ -4237,6 +4294,14 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             b.name = of;
             return builtin(b, args, s.npos + s.nkw);
         }
+        if (Any members, m; enum_members(f, members)) {   // an Enum: the member with that value
+            const std::string shown = type_attr_name(f.type_value()).text();
+            if (s.npos != 1 || s.nkw != 0)
+                type_error(shown + "(...) of an Enum takes a member's value");
+            if (!enum_find(members, args[0], m))
+                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + shown; });
+            return m;
+        }
         if (t == nullptr || t->make == nullptr)
             not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object");
         const std::string shown = t->init_name;
@@ -4344,7 +4409,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
 {
     const std::string_view name = s.name;
     if (has_table(self)) {   // an attribute of the object holding a callable, then its class's method
-        if (const Field* f = find_field(self, name))
+        if (const Field* f = find_field(self, name); f != nullptr && (f->has == nullptr || f->has(self.object())))
             return call_spec(f->get(self.object()), s, args, held);
         if (const std::optional<Any> x = extra_attr(self, name))
             return call_spec(*x, s, args, held);
@@ -4619,11 +4684,18 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             type_error(std::string(name) + "() takes " + (lo == hi ? std::to_string(lo) : "from " + std::to_string(lo) + " to " + std::to_string(hi))
                        + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given");
     };
+    if (name == "omitted")
+        return Any::of_type(&omitted);
     if (name == "notimplemented")
         return Any::of_type(&not_implemented);
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
         declined = true;
         return Any::of_bool(false);
+    }
+    if (name == "float_result") {   // what a __float__ returns: (self, the value)
+        if (x[1].kind() != Kind::Float)
+            type_error(std::string(type_name(x[0])) + ".__float__ returned non-float (type " + type_name(x[1]) + ")");
+        return x[1];
     }
     if (name == "unbound")   // a local before its first assignment: a value no script makes
         return Any::of_object(&unbound_desc, nullptr);
@@ -4700,7 +4772,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / set)
         const std::string_view t = str_of(x[1]).view();
-        return Any::of_bool(t == "object" || (t == "tuple" && is_tuple(x[0])) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
+        return Any::of_bool(t == "object" || (t == "tuple" && (is_tuple(x[0]) || instance_of(x[0], builtin_type(t))))
+                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
                             || (t == "frozenset" && is_frozenset(x[0])) || (t == "bytes" && is_bytes(x[0])) || (t == "bytearray" && is_bytearray(x[0]))
                             || (t == "type" && x[0].kind() == Kind::Type));
     }
@@ -4744,6 +4817,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (n == 1 && is_frozenset(x[0]))
             return x[0];
         return Any::of_object(&frozenset_desc, n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_member)
+        enum_members_given(enum_twin((str_of(x[0]).text() + "." + str_of(x[1]).text()).c_str()), x[2].object());
+        return Any();
     }
     if (name == "__clone__") {
         if (is_bytearray(x[0]))
@@ -4802,7 +4879,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         std::int64_t h = 0;
         const char* bad = nullptr;
         (void)hash_of(x[0], &h, &bad);
-        return Any::of_int((std::int64_t{1} << 60) + (h & ((std::int64_t{1} << 56) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
+        constexpr int top = detail::word_bits == 32 ? 30 : 60;
+        return Any::of_int((std::int64_t{1} << top) + (h & ((std::int64_t{1} << (top - 4)) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
     }
     if (name == "hash") {
         only({});
@@ -5110,6 +5188,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (name == "ord") {
         only({});
         arity(1, 1);
+        if (Any text; enum_prim(x[0], true, text))
+            return builtin(s, &text, 1);
         if (is_bytes_like(x[0])) {
             const std::string_view b = byte_view(x[0]);
             if (b.size() != 1)
@@ -5124,6 +5204,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         only({});
         arity(1, 1);
         return chr_any(indexed(x[0]));
+    }
+    if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
+        const Any a = indexed(x[0]);
+        if (!is_intlike(a)) {
+            const std::string what(str_of(x[1]).view());
+            type_error(what + (what == "string" ? " indices must be integers, not " + quoted(a) : std::string(" indices must be integers or slices, not ") + type_name(a)));
+        }
+        return Any::of_int(int_val(a));
     }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Any a = need_intlike(x[0]);
@@ -5267,8 +5355,19 @@ bool has_builtin_method(std::string_view type, std::string_view name)
 const GcType PlainObject::gc_type = heap_type<PlainObject>();
 const Descriptor PlainObject::descriptor = detail::runtime_descriptor<PlainObject>("object");
 
-const Descriptor not_implemented{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
-thread_local bool declined = false;
+// (its text is its name, as that of list[int])
+const Descriptor not_implemented{"NotImplemented", nullptr, nullptr, "builtins", type_id("builtins", "NotImplemented"), Kind::Class, DescFlags::type_form};
+const Descriptor not_implemented_type{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
+const Descriptor omitted{"<omitted>", nullptr, nullptr, "builtins", type_id("builtins", "<omitted>"), Kind::Class, DescFlags::type_form};
+
+void namedtuple_set_error(std::string_view cls, std::string_view name, bool field, bool method)
+{
+    const std::string c = "'" + std::string(cls) + "' object ", n = "'" + std::string(name) + "'";
+    fault_built(FaultKind::AttributeError, [&] {
+        return field ? "can't set attribute" : method ? c + "attribute " + n + " is read-only"
+               : c + "has no attribute " + n + " and no __dict__ for setting new attributes";
+    });
+}
 
 Any pow_mod(const Any& b, const Any& e, const Any& m)
 {
@@ -5285,11 +5384,14 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = box(args);
         return true;
     }
-    const std::int64_t at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : -1;
+    int at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : name == "filename2" ? 3 : -1;
+#if defined(_WIN32)
+    if (name == "winerror")
+        at = 4;
+#endif
     if (at < 0 || !is_instance(o, &OSError::descriptor))
         return false;
-    const std::int64_t n = args.size().value();
-    out = n >= 2 && n <= 5 && at < n ? args[at] : Any();
+    out = os_error_attribute(static_cast<BaseException*>(o), at);
     return true;
 }
 
@@ -5336,6 +5438,11 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out)
             mantissa *= 2.0;
             exponent--;
         }
+#if !SNAKEHEAD_BIGINT
+        // (one of the two past an int of a fixed size: not what wraps)
+        if (exponent < 0 ? -exponent > detail::word_bits - 2 || !detail::word_holds(mantissa) : !detail::word_holds(f))
+            fault(FaultKind::OverflowError, detail::float_past_int);
+#endif
         const Any scale = Any::of_int(exponent < 0 ? -exponent : exponent);
         out.value = Any::of_int(snakehead::to_int(mantissa));
         if (exponent > 0)
@@ -5391,7 +5498,7 @@ const Descriptor* builtin_type(std::string_view name)
 const Descriptor* type_of_value(const Any& a)
 {
     if (a.kind() == Kind::Type)
-        return &type_type;
+        return a.type_value() == &not_implemented ? &not_implemented_type : &type_type;
     const Descriptor* d = a.type();
     if (known(a) || d == nullptr || d->module == nullptr || std::string_view(d->module) == "builtins")
         if (const Descriptor* t = builtin_type(type_name(a)))
@@ -5399,12 +5506,47 @@ const Descriptor* type_of_value(const Any& a)
     return d;
 }
 
+// Whether v is an object of a class derived from `base` of stdlib/_dyn_collections.py
+bool collections_class(const Any& v, std::string_view base)
+{
+    for (const Descriptor* b = v.type(); b != nullptr; b = b->base)
+        if (b->module != nullptr && std::strcmp(b->module, "collections") == 0 && type_short_name(b) == base)
+            return true;
+    return false;
+}
+
+bool own_member_value(const Any& a, Any& out)
+{
+    const Field* f = find_field(a, "_value_");
+    if (f == nullptr)
+        return false;
+    out = f->get(a.object());
+    return true;
+}
+bool (*enum_member_value)(const Any& a, Any& out) = own_member_value;
+
+bool enum_prim(const Any& a, bool text, Any& out)
+{
+    if (a.object() == nullptr || known(a))
+        return false;
+    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+            if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
+                return enum_member_value(a, out);
+    return false;
+}
+
 bool instance_of(const Any& a, const Descriptor* t)
 {
+    if (Any x; (t == &int_type && enum_prim(a, false, x)) || (t == &StrObject::descriptor && enum_prim(a, true, x)))
+        return true;
     if (t == &PlainObject::descriptor)
         return true;
     const Descriptor* d = type_of_value(a);
     if (d == t || (d == &bool_type && t == &int_type) || (t == &tuple_type && is_tuple(a)))
+        return true;
+    // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
+    if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
         return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
@@ -5436,8 +5578,61 @@ void trace_functions(Tracer& t, void*) noexcept
     for (FuncSlot* s = function_slots.load(std::memory_order_acquire); s != nullptr; s = s->next)
         t.edge(*reinterpret_cast<FuncObj* const*>(&s->value));
 }
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool functions_rooted = (snakehead::add_module_roots(&trace_functions, nullptr), true);
+#else
 [[maybe_unused]] const bool functions_rooted = (snakehead::add_root_tracer(&trace_functions, nullptr), true);
+#endif
 }  // namespace
+
+// The members dynamic code has for typed modules' Enums, by position (any.hpp, enum_twin_): the names'
+// numbers are given as they are met, the members as the module that has them runs its top
+namespace {
+struct EnumTwin {
+    std::string name;
+    Object* members = nullptr;   // a list[Any]
+};
+std::mutex enum_lock;
+std::deque<EnumTwin> enum_table;
+void trace_enums(Tracer& t, void*) noexcept
+{
+    for (const EnumTwin& e : enum_table)
+        if (e.members != nullptr)
+            t.edge(e.members);
+}
+[[maybe_unused]] const bool enums_rooted = (snakehead::add_root_tracer(&trace_enums, nullptr), true);
+}  // namespace
+
+int enum_twin(const char* name)
+{
+    const std::lock_guard<std::mutex> hold(enum_lock);
+    for (std::size_t i = 0; i < enum_table.size(); i++)
+        if (enum_table[i].name == name)
+            return static_cast<int>(i);
+    enum_table.push_back(EnumTwin{name});
+    return static_cast<int>(enum_table.size() - 1);
+}
+
+void enum_members_given(int twin, Object* members) { enum_table[static_cast<std::size_t>(twin)].members = members; }
+
+Any enum_member(int twin, int position)
+{
+    Object* o = enum_table[static_cast<std::size_t>(twin)].members;
+    return o == nullptr ? Any() : list<Any>::of_object(static_cast<ListObject<Any>*>(o))[Int(position)];
+}
+
+int enum_position(int twin, const Any& a)
+{
+    Object* o = enum_table[static_cast<std::size_t>(twin)].members;
+    if (o == nullptr || a.kind() != Kind::Class)
+        return -1;
+    const list<Any> all = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
+    if (a.type() != all[Int(0)].type())
+        return -1;
+    const Field* place = find_field(a, "_sort_order_");   // (stdlib/_enum.py: its position)
+    const Int at = place == nullptr ? Int(-1) : int_val(place->get(a.object()));
+    return at >= Int(0) && at < all.size() && all[at].object() == a.object() ? static_cast<int>(at.value()) : -1;
+}
 
 // (no collection happens in it: `made` needs no root until the slot is listed)
 FuncObj* keep_function(FuncSlot& slot, FuncObj* made)
@@ -5625,6 +5820,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return of_str(str(std::string_view(text(x[0], true))));
         type_error(std::string("unsupported format string passed to ") + type_name(x[0]) + ".__format__");
     case Op::GetItem:
+        if (Any members; enum_members(x[0], members))
+            return eval(Op::GetItem, "", {members, x[1]});
         if (getitem(x[0], x[0].kind() == Kind::Str || is_bytes_like(x[0]) ? indexed(x[1]) : x[1], r))
             return r;
         if (is_seq(x[0])) {
@@ -5676,6 +5873,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         no_item_assignment(x[0]);
     case Op::GetSlice: {
+        if (Any text; enum_prim(x[0], true, text))
+            return eval(Op::GetSlice, "", {text, x[1], x[2], x[3]});   // (a StrEnum's member's is its str's)
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
         if (x[0].kind() == Kind::Str)
@@ -5843,18 +6042,22 @@ Any tuple_sized(const Any& a, std::int64_t n, const char* type)
             return tuple_any(items);
     expected(a, type);
 }
-bool any_is_tuple(const Any& a) { return is_tuple(a); }
+bool is_any_tuple(const Any& a) { return is_tuple(a); }
 
 Any item(const Any& a, std::int64_t i) { return list_of(a)[Int(i)]; }
 
 Int to_int(const Any& a)
 {
+    if (Any x; !is_intlike(a) && enum_prim(a, false, x))
+        return int_val(x);
     if (!is_intlike(a))
         expected(a, "int");
     return int_val(a);
 }
 double to_float(const Any& a)
 {
+    if (Any x; !is_num(a) && enum_prim(a, false, x))
+        return float_of(x);
     if (!is_num(a))
         expected(a, "float");
     return float_of(a);
@@ -5867,6 +6070,8 @@ bool to_bool(const Any& a)
 }
 str to_str(const Any& a)
 {
+    if (Any x; a.kind() != Kind::Str && enum_prim(a, true, x))
+        return str_of(x);
     if (a.kind() != Kind::Str)
         expected(a, "str");
     return str_of(a);

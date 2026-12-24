@@ -34,7 +34,7 @@ SNK_SMALL void World::add(::snk::cyclepkg::units::Unit* u)
 {
     static constexpr snakehead::Function fn_{"add", "cyclepkg/world.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     units.append(u);
 }
 

@@ -35,7 +35,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::bytes(std::string_view("\377", 1)).decode_utf8();
+            snakehead::bytes_literal<"\377">().decode_utf8();
             SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
@@ -77,7 +77,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::bytes(std::string_view("ab\303", 3)).decode_utf8();
+            snakehead::bytes_literal<"ab\303">().decode_utf8();
             SNK_CHECK(12);
             snakehead::shadow::safe_point();
         },
@@ -119,7 +119,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::bytes(std::string_view("ok\200\201", 4)).decode_ascii();
+            snakehead::bytes_literal<"ok\200\201">().decode_ascii();
             SNK_CHECK(16);
             snakehead::shadow::safe_point();
         },
@@ -255,7 +255,9 @@ void main()
             snakehead::shadow::root<26>(snk_roots_, tmp_27);
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
-            snakehead::print("ab" + tmp_26 + tmp_27 + "c");
+            snakehead::print(snakehead::format("ab", tmp_26, tmp_27, "c"));
+            snakehead::shadow::root<25>(snk_roots_, tmp_26);
+            snakehead::shadow::root<26>(snk_roots_, tmp_27);
             snakehead::shadow::unroot<25>(snk_roots_);
             snakehead::shadow::unroot<26>(snk_roots_);
             snakehead::shadow::safe_point();
