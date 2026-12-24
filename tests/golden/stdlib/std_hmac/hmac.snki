@@ -19,4 +19,4 @@ class HMAC: heap
 def new(key: bytes, msg: bytes | None, digestmod: Any) -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digestmod
 def digest(key: bytes, msg: bytes, digest: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digest
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 551c30ce29bac367f5efe2ff01160507
+cpp-interface a21af39eea88f547f34cbed5b856c0b2

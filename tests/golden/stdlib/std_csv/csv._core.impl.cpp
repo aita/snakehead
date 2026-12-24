@@ -326,7 +326,23 @@ SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::mono
     return old;
 }
 
-// L141: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
+// L141: def join_strs(row: list[str], d: Dialect) -> str:
+// the line of a row of strs
+SNK_SMALL snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect* d)
+{
+    SNK_LIB_FRAME(snakehead::str);
+    snakehead::Int how = d->quoting;
+    bool wrap = how == QUOTE_ALL || how == QUOTE_NONNUMERIC || how == QUOTE_STRINGS ||
+                how == QUOTE_NOTNULL;
+    std::int64_t n = snakehead::len(row).value();
+    // L146: return join_row(row, [wrap] * n, [False] * n, d)
+    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, snakehead::list<bool>{wrap} * n,
+                                                            snakehead::list<bool>{false} * n, d);
+    SNK_CHECK(146);
+    return join_row_1;
+}
+
+// L149: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
 // the line of a row: each field's text, whether the quoting asks for quotes around it, and
 // whether it was None
 snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<bool> quoted,
@@ -338,41 +354,50 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
     std::variant<snakehead::str, std::monostate> quote = d->quotechar;
     std::variant<snakehead::str, std::monostate> escape = d->escapechar;
     snakehead::str terminator = d->lineterminator;
-    // L149: for i in range(len(fields)):
+    // L157: for i in range(len(fields)):
     //           field = fields[i]
     //           wrap = quoted[i]
     //           if not field and delimiter == " " and d.skipinitialspace:
     //               if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
     //                   raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
     //               wrap = True
-    //           special = False
-    //           for c in field:
-    //               if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-    //                   special = True
-    //                   break
+    //           special = (delimiter in field or "\n" in field or "\r" in field
+    //                      or (quote is not None and quote in field) or (escape is not None and escape in field))
+    //           if not special and terminator != "\r\n" and terminator != "\n":
+    //               for c in terminator:
+    //                   if c in field:
+    //                       special = True
     //           if special:
-    //               chars: list[str] = []
-    //               for c in field:
-    //                   if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-    //                       want_escape = False
-    //                       if d.quoting == QUOTE_NONE:
-    //                           want_escape = True
-    //                       else:
-    //                           if c == quote:
-    //                               if d.doublequote:
-    //                                   chars.append(c)
-    //                               else:
-    //                                   want_escape = True
-    //                           elif c == escape:
+    //               # quotes alone to double, or nothing to escape: no walk through the field
+    //               simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+    //                         and (quote is None or d.doublequote or quote not in field))
+    //               if simple:
+    //                   if quote is not None and quote in field:
+    //                       field = field.replace(quote, quote + quote)
+    //                   wrap = True
+    //               else:
+    //                   chars: list[str] = []
+    //                   for c in field:
+    //                       if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+    //                           want_escape = False
+    //                           if d.quoting == QUOTE_NONE:
     //                               want_escape = True
-    //                           if not want_escape:
-    //                               wrap = True
-    //                       if want_escape:
-    //                           if escape is None:
-    //                               raise Error("need to escape, but no escapechar set")
-    //                           chars.append(escape)
-    //                   chars.append(c)
-    //               field = "".join(chars)
+    //                           else:
+    //                               if c == quote:
+    //                                   if d.doublequote:
+    //                                       chars.append(c)
+    //                                   else:
+    //                                       want_escape = True
+    //                               elif c == escape:
+    //                                   want_escape = True
+    //                               if not want_escape:
+    //                                   wrap = True
+    //                           if want_escape:
+    //                               if escape is None:
+    //                                   raise Error("need to escape, but no escapechar set")
+    //                               chars.append(escape)
+    //                       chars.append(c)
+    //                   field = "".join(chars)
     //           if wrap and quote is not None:
     //               field = quote + field + quote
     //           out.append(field)
@@ -416,87 +441,111 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             bool wrap = quoted[i_big_1];
             if (snakehead::len(field) == 0 && delimiter == " " && d->skipinitialspace) {
                 if (d->quoting == QUOTE_NONE || nulls[i_big_1] && (d->quoting == QUOTE_STRINGS || d->quoting == QUOTE_NOTNULL)) {
-                    // L154: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                    // L162: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
                     SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
-                              154);
+                              162);
                 }
                 wrap = true;
             }
-            bool special = false;
+            bool special = field.contains(delimiter) || field.contains("\n") ||
+                           field.contains("\r") || quote.index() != 1 &&
+            field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
+            field.contains(*std::get_if<0>(&escape));
+            snakehead::shadow::root<5>(snk_roots_, delimiter);
+            snakehead::shadow::root<6>(snk_roots_, quote);
+            snakehead::shadow::root<7>(snk_roots_, escape);
             snakehead::str c;
             snakehead::shadow::root<14>(snk_roots_, c);
-            {
-                auto&& snk_held_3 = field.chars();
-                snakehead::shadow::root<15>(snk_roots_, snk_held_3);
-                for (snakehead::str c_item_3 : snk_held_3) {
-                    snakehead::shadow::root<16>(snk_roots_, c_item_3);
-                    snakehead::shadow::root<14>(snk_roots_, c = c_item_3);
-                    if (c == delimiter || std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
-                        snakehead::shadow::root<14>(snk_roots_, c);
-                        special = true;
-                        break;
-                    } else {
-                        snakehead::shadow::root<14>(snk_roots_, c);
+            if (!special && terminator != "\r\n" && terminator != "\n") {
+                {
+                    auto&& snk_held_3 = terminator.chars();
+                    snakehead::shadow::root<15>(snk_roots_, snk_held_3);
+                    for (snakehead::str c_item_3 : snk_held_3) {
+                        snakehead::shadow::root<16>(snk_roots_, c_item_3);
+                        snakehead::shadow::root<14>(snk_roots_, c = c_item_3);
+                        if (field.contains(c)) {
+                            snakehead::shadow::root<14>(snk_roots_, c);
+                            special = true;
+                        } else {
+                            snakehead::shadow::root<14>(snk_roots_, c);
+                        }
                     }
                 }
             }
             if (special) {
-                snakehead::list<snakehead::str> chars;
-                snakehead::shadow::root<17>(snk_roots_, chars);
-                {
-                    auto&& snk_held_4 = field.chars();
-                    snakehead::shadow::root<18>(snk_roots_, snk_held_4);
-                    for (snakehead::str c_item_4 : snk_held_4) {
-                        snakehead::shadow::root<19>(snk_roots_, c_item_4);
-                        snakehead::shadow::root<14>(snk_roots_, c = c_item_4);
-                        if (c == delimiter || std::variant<snakehead::str,
-                            std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
-                            std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
-                            snakehead::shadow::root<14>(snk_roots_, c);
-                            bool want_escape = false;
-                            if (d->quoting == QUOTE_NONE) {
-                                want_escape = true;
-                            } else {
-                                if (std::variant<snakehead::str,
-                                    std::monostate>{std::in_place_index<0>, c} == quote) {
-                                    if (d->doublequote) {
-                                        chars.append(c);
-                                    } else {
+                bool simple = d->quoting != QUOTE_NONE &&
+                              (escape.index() == 1 || !field.contains(*std::get_if<0>(&escape))) &&
+                (quote.index() == 1 ||
+                        d->doublequote || !field.contains(*std::get_if<0>(&quote)));
+                snakehead::shadow::root<7>(snk_roots_, escape);
+                snakehead::shadow::root<6>(snk_roots_, quote);
+                if (simple) {
+                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                        snakehead::shadow::root<13>(snk_roots_,
+                                                    field = field.replace(*std::get_if<0>(&quote), *std::get_if<0>(&quote) + *std::get_if<0>(&quote)));
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                    } else {
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                    }
+                    wrap = true;
+                } else {
+                    snakehead::list<snakehead::str> chars;
+                    snakehead::shadow::root<17>(snk_roots_, chars);
+                    {
+                        auto&& snk_held_4 = field.chars();
+                        snakehead::shadow::root<18>(snk_roots_, snk_held_4);
+                        for (snakehead::str c_item_4 : snk_held_4) {
+                            snakehead::shadow::root<19>(snk_roots_, c_item_4);
+                            snakehead::shadow::root<14>(snk_roots_, c = c_item_4);
+                            if (c == delimiter || std::variant<snakehead::str,
+                                std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
+                                std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
+                                snakehead::shadow::root<14>(snk_roots_, c);
+                                bool want_escape = false;
+                                if (d->quoting == QUOTE_NONE) {
+                                    want_escape = true;
+                                } else {
+                                    if (std::variant<snakehead::str,
+                                        std::monostate>{std::in_place_index<0>, c} == quote) {
+                                        if (d->doublequote) {
+                                            chars.append(c);
+                                        } else {
+                                            want_escape = true;
+                                        }
+                                    } else if (std::variant<snakehead::str,
+                                               std::monostate>{std::in_place_index<0>, c} == escape) {
                                         want_escape = true;
                                     }
-                                } else if (std::variant<snakehead::str,
-                                           std::monostate>{std::in_place_index<0>, c} == escape) {
-                                    want_escape = true;
+                                    if (!want_escape) {
+                                        wrap = true;
+                                    }
                                 }
-                                if (!want_escape) {
-                                    wrap = true;
+                                if (want_escape) {
+                                    if (escape.index() == 1) {
+                                        // L197: raise Error("need to escape, but no escapechar set")
+                                        SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("need to escape, but no escapechar set"))),
+                                                  197);
+                                    }
+                                    chars.append(*std::get_if<0>(&escape));
+                                    snakehead::shadow::root<7>(snk_roots_, escape);
                                 }
+                            } else {
+                                snakehead::shadow::root<14>(snk_roots_, c);
                             }
-                            if (want_escape) {
-                                if (escape.index() == 1) {
-                                    // L180: raise Error("need to escape, but no escapechar set")
-                                    SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("need to escape, but no escapechar set"))),
-                                              180);
-                                }
-                                chars.append(*std::get_if<0>(&escape));
-                                snakehead::shadow::root<7>(snk_roots_, escape);
-                            }
-                        } else {
-                            snakehead::shadow::root<14>(snk_roots_, c);
+                            chars.append(c);
                         }
-                        chars.append(c);
                     }
+                    snakehead::shadow::root<13>(snk_roots_, field = snakehead::str("").join(chars));
+                    snakehead::shadow::root<17>(snk_roots_, chars);
+                    snakehead::shadow::unroot<17>(snk_roots_);
                 }
-                snakehead::shadow::root<13>(snk_roots_, field = snakehead::str("").join(chars));
-                snakehead::shadow::root<17>(snk_roots_, chars);
-                snakehead::shadow::unroot<17>(snk_roots_);
             }
             snakehead::shadow::unroot<14>(snk_roots_);
             if (wrap && quote.index() != 1) {
                 snakehead::shadow::root<13>(snk_roots_,
-                                            field = *std::get_if<0>(&quote) + field + *std::get_if<0>(&quote));
+                                            field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote)));
+                snakehead::shadow::root<13>(snk_roots_, field);
                 snakehead::shadow::root<6>(snk_roots_, quote);
             }
             out_.append(field);
@@ -508,87 +557,111 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             bool wrap = quoted[i];
             if (snakehead::len(field) == 0 && delimiter == " " && d->skipinitialspace) {
                 if (d->quoting == QUOTE_NONE || nulls[i] && (d->quoting == QUOTE_STRINGS || d->quoting == QUOTE_NOTNULL)) {
-                    // L154: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                    // L162: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
                     SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
-                              154);
+                              162);
                 }
                 wrap = true;
             }
-            bool special = false;
+            bool special = field.contains(delimiter) || field.contains("\n") ||
+                           field.contains("\r") || quote.index() != 1 &&
+            field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
+            field.contains(*std::get_if<0>(&escape));
+            snakehead::shadow::root<5>(snk_roots_, delimiter);
+            snakehead::shadow::root<6>(snk_roots_, quote);
+            snakehead::shadow::root<7>(snk_roots_, escape);
             snakehead::str c;
             snakehead::shadow::root<14>(snk_roots_, c);
-            {
-                auto&& snk_held_1 = field.chars();
-                snakehead::shadow::root<20>(snk_roots_, snk_held_1);
-                for (snakehead::str c_item_1 : snk_held_1) {
-                    snakehead::shadow::root<21>(snk_roots_, c_item_1);
-                    snakehead::shadow::root<14>(snk_roots_, c = c_item_1);
-                    if (c == delimiter || std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
-                        snakehead::shadow::root<14>(snk_roots_, c);
-                        special = true;
-                        break;
-                    } else {
-                        snakehead::shadow::root<14>(snk_roots_, c);
+            if (!special && terminator != "\r\n" && terminator != "\n") {
+                {
+                    auto&& snk_held_1 = terminator.chars();
+                    snakehead::shadow::root<20>(snk_roots_, snk_held_1);
+                    for (snakehead::str c_item_1 : snk_held_1) {
+                        snakehead::shadow::root<21>(snk_roots_, c_item_1);
+                        snakehead::shadow::root<14>(snk_roots_, c = c_item_1);
+                        if (field.contains(c)) {
+                            snakehead::shadow::root<14>(snk_roots_, c);
+                            special = true;
+                        } else {
+                            snakehead::shadow::root<14>(snk_roots_, c);
+                        }
                     }
                 }
             }
             if (special) {
-                snakehead::list<snakehead::str> chars;
-                snakehead::shadow::root<17>(snk_roots_, chars);
-                {
-                    auto&& snk_held_2 = field.chars();
-                    snakehead::shadow::root<22>(snk_roots_, snk_held_2);
-                    for (snakehead::str c_item_2 : snk_held_2) {
-                        snakehead::shadow::root<23>(snk_roots_, c_item_2);
-                        snakehead::shadow::root<14>(snk_roots_, c = c_item_2);
-                        if (c == delimiter || std::variant<snakehead::str,
-                            std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
-                            std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
-                            snakehead::shadow::root<14>(snk_roots_, c);
-                            bool want_escape = false;
-                            if (d->quoting == QUOTE_NONE) {
-                                want_escape = true;
-                            } else {
-                                if (std::variant<snakehead::str,
-                                    std::monostate>{std::in_place_index<0>, c} == quote) {
-                                    if (d->doublequote) {
-                                        chars.append(c);
-                                    } else {
+                bool simple = d->quoting != QUOTE_NONE &&
+                              (escape.index() == 1 || !field.contains(*std::get_if<0>(&escape))) &&
+                (quote.index() == 1 ||
+                        d->doublequote || !field.contains(*std::get_if<0>(&quote)));
+                snakehead::shadow::root<7>(snk_roots_, escape);
+                snakehead::shadow::root<6>(snk_roots_, quote);
+                if (simple) {
+                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                        snakehead::shadow::root<13>(snk_roots_,
+                                                    field = field.replace(*std::get_if<0>(&quote), *std::get_if<0>(&quote) + *std::get_if<0>(&quote)));
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                    } else {
+                        snakehead::shadow::root<6>(snk_roots_, quote);
+                    }
+                    wrap = true;
+                } else {
+                    snakehead::list<snakehead::str> chars;
+                    snakehead::shadow::root<17>(snk_roots_, chars);
+                    {
+                        auto&& snk_held_2 = field.chars();
+                        snakehead::shadow::root<22>(snk_roots_, snk_held_2);
+                        for (snakehead::str c_item_2 : snk_held_2) {
+                            snakehead::shadow::root<23>(snk_roots_, c_item_2);
+                            snakehead::shadow::root<14>(snk_roots_, c = c_item_2);
+                            if (c == delimiter || std::variant<snakehead::str,
+                                std::monostate>{std::in_place_index<0>, c} == escape || std::variant<snakehead::str,
+                                std::monostate>{std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" || terminator.contains(c)) {
+                                snakehead::shadow::root<14>(snk_roots_, c);
+                                bool want_escape = false;
+                                if (d->quoting == QUOTE_NONE) {
+                                    want_escape = true;
+                                } else {
+                                    if (std::variant<snakehead::str,
+                                        std::monostate>{std::in_place_index<0>, c} == quote) {
+                                        if (d->doublequote) {
+                                            chars.append(c);
+                                        } else {
+                                            want_escape = true;
+                                        }
+                                    } else if (std::variant<snakehead::str,
+                                               std::monostate>{std::in_place_index<0>, c} == escape) {
                                         want_escape = true;
                                     }
-                                } else if (std::variant<snakehead::str,
-                                           std::monostate>{std::in_place_index<0>, c} == escape) {
-                                    want_escape = true;
+                                    if (!want_escape) {
+                                        wrap = true;
+                                    }
                                 }
-                                if (!want_escape) {
-                                    wrap = true;
+                                if (want_escape) {
+                                    if (escape.index() == 1) {
+                                        // L197: raise Error("need to escape, but no escapechar set")
+                                        SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("need to escape, but no escapechar set"))),
+                                                  197);
+                                    }
+                                    chars.append(*std::get_if<0>(&escape));
+                                    snakehead::shadow::root<7>(snk_roots_, escape);
                                 }
+                            } else {
+                                snakehead::shadow::root<14>(snk_roots_, c);
                             }
-                            if (want_escape) {
-                                if (escape.index() == 1) {
-                                    // L180: raise Error("need to escape, but no escapechar set")
-                                    SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("need to escape, but no escapechar set"))),
-                                              180);
-                                }
-                                chars.append(*std::get_if<0>(&escape));
-                                snakehead::shadow::root<7>(snk_roots_, escape);
-                            }
-                        } else {
-                            snakehead::shadow::root<14>(snk_roots_, c);
+                            chars.append(c);
                         }
-                        chars.append(c);
                     }
+                    snakehead::shadow::root<13>(snk_roots_, field = snakehead::str("").join(chars));
+                    snakehead::shadow::root<17>(snk_roots_, chars);
+                    snakehead::shadow::unroot<17>(snk_roots_);
                 }
-                snakehead::shadow::root<13>(snk_roots_, field = snakehead::str("").join(chars));
-                snakehead::shadow::root<17>(snk_roots_, chars);
-                snakehead::shadow::unroot<17>(snk_roots_);
             }
             snakehead::shadow::unroot<14>(snk_roots_);
             if (wrap && quote.index() != 1) {
                 snakehead::shadow::root<13>(snk_roots_,
-                                            field = *std::get_if<0>(&quote) + field + *std::get_if<0>(&quote));
+                                            field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote)));
+                snakehead::shadow::root<13>(snk_roots_, field);
                 snakehead::shadow::root<6>(snk_roots_, quote);
             }
             out_.append(field);
@@ -604,9 +677,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         if (d->quoting == QUOTE_NONE ||
                 nulls[snakehead::len(nulls).value() - 1] &&
                 (d->quoting == QUOTE_STRINGS || d->quoting == QUOTE_NOTNULL)) {
-            // L192: raise Error("single empty field record must be quoted")
+            // L209: raise Error("single empty field record must be quoted")
             SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("single empty field record must be quoted"))),
-                      192);
+                      209);
         }
         if (quote.index() != 1) {
             snakehead::shadow::root<24>(snk_roots_,

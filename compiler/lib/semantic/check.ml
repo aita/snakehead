@@ -2855,15 +2855,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) =
-    if is_dynamic_any p && not (dynamic_now ()) then
-      let x = match a.desc with
-        | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
-        (* a list of tuples ([(1, "a"), (2, "b")]): each boxed as a tuple passed alone is *)
-        | A.List ((_ :: _) as elts) when List.for_all (fun (e : A.expr) -> match e.desc with A.Tuple _ -> true | _ -> false) elts ->
-          mk (ListLit (List.map (fun (e : A.expr) -> let y = check_expr fs e in for_dynamic (fun () -> to_any e.loc y)) elts)) (TList TAny) a.loc
-        | A.List _ | A.Dict _ -> check_expr fs ~expected:TAny a
-        | _ -> as_bound (check_expr fs a) in
-      for_dynamic (fun () -> to_any a.loc x)
+    if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
     else expect_ty a.loc ~target:p.pty (std_arg p.pty a) in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
@@ -3567,8 +3559,9 @@ and call_builtin_fn fs loc n args kws =
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
     | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset" | "bytes" | "bytearray" | "str"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
-       those whose values a deep copy copies, and a field made another's typed list or that list filled (stdlib/copy.py) *)
-    | "__clone__" | "__fields__" | "__alias__" | "__fill__"
+       those whose values a deep copy copies, a field made another's typed list or that list
+       filled, and setattr() that a frozen dataclass takes too (stdlib/copy.py) *)
+    | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__"
       when dynamic_now () && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
@@ -4681,13 +4674,14 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
         | A.Name "str" -> TStr
         | A.Name "list" -> TList TAny
         | A.Name "dict" -> TDict (TStr, TAny)
+        | A.Name "tuple" when builtin_name fs "tuple" && not (dynamic_now ()) -> TTupleOf TAny
         | A.Name n when (match global_of fs n with Some (GClass _) -> true | _ -> false) -> (
           let c = match global_of fs n with Some (GClass c) -> c | _ -> assert false in
           match unboxable (TClass c) with
           | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
           | None -> TClass c)
         | A.Name (("tuple" | "object" | "range" | "type" | "set" | "frozenset" | "bytes" | "bytearray") as n) when dynamic_now () && builtin_name fs n -> TNone
-        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
+        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, tuple, dict or a class here" in
       match t.A.desc with
       | A.Name n when nt = TNone -> dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr loc ]
       | _ -> call_builtin (AnyIs nt) TBool loc [ x ]
@@ -6874,8 +6868,9 @@ and percent_format loc (fmt : string) (b : expr) : expr =
       if width = None && prec = None then None
       else begin
         let int_of d = function Some (e : expr) -> e | None -> mk (Int d) TInt loc in
-        let lit_width = if cv.width = "" then 0L else Int64.of_string cv.width in
-        let lit_prec = match precision with Some p when p <> "" -> Int64.of_string p | _ -> 0L in
+        let number what s = match Int64.of_string_opt s with Some n -> n | None -> error loc "%s too big" what in
+        let lit_width = if cv.width = "" then 0L else number "width" cv.width in
+        let lit_prec = match precision with Some p when p <> "" -> number "precision" p | _ -> 0L in
         let spec = call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::percent_spec")) TStr loc
             [ mk (Str cv.flags) TStr loc; mk (Str (String.make 1 c)) TStr loc; mk (Str ty) TStr loc;
               int_of lit_width width; mk (Bool (precision <> None)) TBool loc; int_of lit_prec prec ] in
@@ -6912,7 +6907,7 @@ and percent_format loc (fmt : string) (b : expr) : expr =
        | Some s -> format_field loc text 0 s
        | None -> if spec = "" then FValue text else format_field loc text 0 (`Lit spec))
     | 'a' -> error loc "%%a is not supported"
-    | c -> error loc "unsupported format character '%c'" c in
+    | _ -> error loc "unsupported format character '%s'" cv.shown in
   let parts = Format_parse.percent loc fmt ~lit:(fun s -> FLit s) ~conversion in
   if !rest <> [] && Option.is_none mapping then error loc "not all arguments converted during string formatting";
   formatted loc !pre parts
@@ -8461,6 +8456,8 @@ and comp_append fs (cs : comp_state) loc =
     let x = match expected with
       | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
       | _ -> unwiden (check_expr fs e) in
+    (* None where an object or None is expected keeps its own type: the elements' is the one expected *)
+    let x = match expected with Some (TOptional _ as t) when x.ty = TNone && not (has_type_var t) -> { x with ty = t } | _ -> x in
     if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
     (pre, x) in
   let res_ty_of xs = match (cs.cs_kind, xs) with
@@ -11044,6 +11041,17 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     (hold :: text) @ held @ set @ set_text
   | _ -> assign_field_ fs loc target f value
 
+(* what typed code gives to an Any of dynamic code (a parameter, an object's field): boxed as that code boxes it *)
+and given_to_dynamic fs (a : A.expr) =
+  let x = match a.desc with
+    | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
+    (* a list of tuples ([(1, "a"), (2, "b")]): each boxed as a tuple passed alone is *)
+    | A.List ((_ :: _) as elts) when List.for_all (fun (e : A.expr) -> match e.desc with A.Tuple _ -> true | _ -> false) elts ->
+      mk (ListLit (List.map (fun (e : A.expr) -> let y = check_expr fs e in for_dynamic (fun () -> to_any e.loc y)) elts)) (TList TAny) a.loc
+    | A.List _ | A.Dict _ -> check_expr fs ~expected:TAny a
+    | _ -> as_bound (check_expr fs a) in
+  for_dynamic (fun () -> to_any a.loc x)
+
 and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let t = match target.desc with
@@ -11075,7 +11083,8 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
     (* the value first, under what holds before the assignment (`self.n = self.n + 1`) *)
-    let x = check_expr fs ~expected:fty value in
+    let x = if fty = TAny && not (dynamic_now ()) && Hashtbl.mem dynamic_mods c.cmod then given_to_dynamic fs value
+      else check_expr fs ~expected:fty value in
     fs.narrowed <- drop_field f fs.narrowed;
     let given = x.ty in
     let x = expect_ty value.loc ~target:fty x in

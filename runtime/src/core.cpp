@@ -128,11 +128,77 @@ void add_root_tracer(RootTracerFn fn, void* data)
 }
 
 #if defined(SNAKEHEAD_THREADS)
-void add_module_roots(RootTracerFn fn, void* data)
+namespace {
+struct ModuleRoots {
+    RootTracerFn fn;
+    void* data;
+    snakehead::gc::Heap* heap;   // whose roots they are until begin_sharing()
+};
+std::vector<ModuleRoots>& module_roots()
+{
+    static std::vector<ModuleRoots> all;
+    return all;
+}
+void add_shared_roots(RootTracerFn fn, void* data)
 {
     const snakehead::gc::Status status = snakehead::gc::add_shared_root_tracer(fn, data);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+}
+}  // namespace
+
+void add_module_roots(RootTracerFn fn, void* data)
+{
+    if (!detail::one_thread_yet()) {
+        add_shared_roots(fn, data);
+        return;
+    }
+    snakehead::add_root_tracer(fn, data);
+    module_roots().push_back({fn, data, &snakehead::gc::current_heap()});
+}
+
+void detail::begin_sharing()
+{
+    if (!one_thread_yet())
+        return;
+    if (in_poll)
+        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
+    const Context* const first = first_entered.load(std::memory_order_acquire);
+    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
+        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
+    for (const ModuleRoots& m : module_roots()) {
+        Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
+        m.fn(t, m.data);
+    }
+    for (const ModuleRoots& m : module_roots()) {
+        add_shared_roots(m.fn, m.data);
+        const snakehead::gc::Heap::Scope in(*m.heap);
+        snakehead::gc::remove_root_tracer(m.fn, m.data);
+    }
+    module_roots().clear();
+    threads_met.store(true, std::memory_order_seq_cst);
+}
+
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+void detail::share_sometimes()
+{
+    static long left = [] {
+        const char* const at = std::getenv("SNAKEHEAD_SHARE_AT");
+        return at != nullptr ? std::atol(at) : 1;
+    }();
+    if (one_thread_yet() && first_entered.load(std::memory_order_relaxed) == &ctx() && !snakehead::gc::current_heap().state.apart && --left <= 0)
+        begin_sharing();
+}
+#endif
+
+void detail::other_thread_entered(const Context* c)
+{
+    const Context* first = nullptr;
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || !one_thread_yet())
+        return;
+    if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
+        return;
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
 }
 #endif
 
@@ -189,6 +255,13 @@ void detail::new_holder_shared()
 {
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
 }
+
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
+void detail::not_shared_after_all()
+{
+    fatal(Fatal::host_contract, "a reference to an object whose header says shared, and which its region took back");
+}
+#endif
 
 void detail::check_store_entry()
 {

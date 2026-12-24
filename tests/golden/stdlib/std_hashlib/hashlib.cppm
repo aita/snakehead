@@ -136,62 +136,62 @@ export namespace snk::hashlib {
 
 // L141: def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns an md5 hash object; optionally initialized with a string
-SNK_SMALL Hash_* md5(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* md5(snakehead::bytes data = snakehead::bytes_literal<"">(),
                      bool usedforsecurity = true);
 
 // L146: def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha1 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha1(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha1(snakehead::bytes data = snakehead::bytes_literal<"">(),
                       bool usedforsecurity = true);
 
 // L151: def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha224 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha224(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha224(snakehead::bytes data = snakehead::bytes_literal<"">(),
                         bool usedforsecurity = true);
 
 // L156: def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha256 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha256(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha256(snakehead::bytes data = snakehead::bytes_literal<"">(),
                         bool usedforsecurity = true);
 
 // L161: def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha384 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha384(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha384(snakehead::bytes data = snakehead::bytes_literal<"">(),
                         bool usedforsecurity = true);
 
 // L166: def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha512 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha512(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha512(snakehead::bytes data = snakehead::bytes_literal<"">(),
                         bool usedforsecurity = true);
 
 // L171: def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-224 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_224(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha3_224(snakehead::bytes data = snakehead::bytes_literal<"">(),
                           bool usedforsecurity = true);
 
 // L176: def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-256 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_256(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha3_256(snakehead::bytes data = snakehead::bytes_literal<"">(),
                           bool usedforsecurity = true);
 
 // L181: def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-384 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_384(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha3_384(snakehead::bytes data = snakehead::bytes_literal<"">(),
                           bool usedforsecurity = true);
 
 // L186: def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-512 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_512(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* sha3_512(snakehead::bytes data = snakehead::bytes_literal<"">(),
                           bool usedforsecurity = true);
 
 // L191: def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-128 variable hash object; optionally initialized with a string
-SNK_SMALL Hash_* shake_128(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* shake_128(snakehead::bytes data = snakehead::bytes_literal<"">(),
                            bool usedforsecurity = true);
 
 // L196: def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-256 variable hash object; optionally initialized with a string
-SNK_SMALL Hash_* shake_256(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* shake_256(snakehead::bytes data = snakehead::bytes_literal<"">(),
                            bool usedforsecurity = true);
 
 }  // namespace snk::hashlib
@@ -211,11 +211,11 @@ export namespace snk::hashlib {
 
 // L234: def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2b hash object.
-SNK_SMALL Hash_* blake2b(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* blake2b(snakehead::bytes data = snakehead::bytes_literal<"">(),
                          snakehead::Int digest_size = 64,
-                         snakehead::bytes key = snakehead::bytes(std::string_view("", 0)),
-                         snakehead::bytes salt = snakehead::bytes(std::string_view("", 0)),
-                         snakehead::bytes person = snakehead::bytes(std::string_view("", 0)),
+                         snakehead::bytes key = snakehead::bytes_literal<"">(),
+                         snakehead::bytes salt = snakehead::bytes_literal<"">(),
+                         snakehead::bytes person = snakehead::bytes_literal<"">(),
                          snakehead::Int fanout = 1, snakehead::Int depth = 1,
                          snakehead::Int leaf_size = 0, snakehead::Int node_offset = 0,
                          snakehead::Int node_depth = 0, snakehead::Int inner_size = 0,
@@ -223,11 +223,11 @@ SNK_SMALL Hash_* blake2b(snakehead::bytes data = snakehead::bytes(std::string_vi
 
 // L241: def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0, node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False, usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2s hash object.
-SNK_SMALL Hash_* blake2s(snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* blake2s(snakehead::bytes data = snakehead::bytes_literal<"">(),
                          snakehead::Int digest_size = 32,
-                         snakehead::bytes key = snakehead::bytes(std::string_view("", 0)),
-                         snakehead::bytes salt = snakehead::bytes(std::string_view("", 0)),
-                         snakehead::bytes person = snakehead::bytes(std::string_view("", 0)),
+                         snakehead::bytes key = snakehead::bytes_literal<"">(),
+                         snakehead::bytes salt = snakehead::bytes_literal<"">(),
+                         snakehead::bytes person = snakehead::bytes_literal<"">(),
                          snakehead::Int fanout = 1, snakehead::Int depth = 1,
                          snakehead::Int leaf_size = 0, snakehead::Int node_offset = 0,
                          snakehead::Int node_depth = 0, snakehead::Int inner_size = 0,
@@ -248,8 +248,7 @@ export namespace snk::hashlib {
 // L256: def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
 // new(name, data=b'') - Return a new hashing object using the named algorithm;
 // optionally initialized with data (which must be a bytes-like object).
-SNK_SMALL Hash_* new_(snakehead::str name,
-                      snakehead::bytes data = snakehead::bytes(std::string_view("", 0)),
+SNK_SMALL Hash_* new_(snakehead::str name, snakehead::bytes data = snakehead::bytes_literal<"">(),
                       bool usedforsecurity = true);
 
 // L263: def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:

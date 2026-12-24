@@ -62,4 +62,4 @@ def decompressobj(wbits: int, zdict: bytes) -> _Decompress: may raise OverflowEr
 def crc32(data: bytes, value: int) -> int: may allocate
 def adler32(data: bytes, value: int) -> int: may allocate
 def $init() -> None: may allocate
-cpp-interface ec825953de1642416c6e94f3319c4b28
+cpp-interface 722a1eb15e7efd8fe926af66f2029b56

@@ -36,13 +36,13 @@ void main()
               snakehead::bytes);
     snakehead::stack<::snk::hmac::HMAC> hmac_obj;
     snakehead::shadow::root<0>(snk_roots_, hmac_obj);
-    snakehead::list<snakehead::bytes> keys{snakehead::bytes(std::string_view("", 0)),
-                                           snakehead::bytes(std::string_view("key", 3)),
-                                           snakehead::bytes(std::string_view("k", 1)) * 64,
-                                           snakehead::bytes(std::string_view("k", 1)) * 65,
-                                           snakehead::bytes(std::string_view("k", 1)) * 128,
-                                           snakehead::bytes(std::string_view("k", 1)) * 129,
-                                           snakehead::bytes(std::string_view("k", 1)) * 300};
+    snakehead::list<snakehead::bytes> keys{snakehead::bytes_literal<"">(),
+                                           snakehead::bytes_literal<"key">(),
+                                           snakehead::bytes_literal<"k">() * 64,
+                                           snakehead::bytes_literal<"k">() * 65,
+                                           snakehead::bytes_literal<"k">() * 128,
+                                           snakehead::bytes_literal<"k">() * 129,
+                                           snakehead::bytes_literal<"k">() * 300};
     snakehead::shadow::root<1>(snk_roots_, keys);
     snakehead::shadow::safe_point();
     {
@@ -71,7 +71,7 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(10);
                 ::snk::hmac::HMAC* h = ::snk::hmac::new_(key, std::variant<snakehead::bytes,
-                                                         std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("what is said", 12))},
+                                                         std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"what is said">()},
                                                          snakehead::box(name));
                 snakehead::shadow::root<5>(snk_roots_, h);
                 snakehead::shadow::root<3>(snk_roots_, name);
@@ -93,7 +93,7 @@ void main()
                 ::snk::hmac::HMAC* other = h->copy();
                 snakehead::shadow::root<9>(snk_roots_, other);
                 SNK_CHECK(13);
-                h->update(snakehead::bytes(std::string_view(", and more", 10)));
+                h->update(snakehead::bytes_literal<", and more">());
                 SNK_CHECK(14);
                 // L15: print(h.hexdigest() == hmac.digest(key, b"what is said, and more", name).hex(), other.digest() == hmac.new(key, b"what is said", digestmod=name).digest(),
                 //            other.name)
@@ -102,7 +102,7 @@ void main()
                 snakehead::shadow::unroot<5>(snk_roots_);
                 SNK_CHECK(15);
                 snakehead::bytes digest_1 = ::snk::hmac::digest(key,
-                                                                snakehead::bytes(std::string_view("what is said, and more", 22)),
+                                                                snakehead::bytes_literal<"what is said, and more">(),
                                                                 snakehead::box(name));
                 snakehead::shadow::root<11>(snk_roots_, digest_1);
                 snakehead::shadow::root<3>(snk_roots_, name);
@@ -114,7 +114,7 @@ void main()
                 snakehead::shadow::root<12>(snk_roots_, digest_2);
                 SNK_CHECK(15);
                 ::snk::hmac::HMAC* new_1 = ::snk::hmac::new_(key, std::variant<snakehead::bytes,
-                                                             std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("what is said", 12))},
+                                                             std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"what is said">()},
                                                              snakehead::box(name));
                 snakehead::shadow::root<13>(snk_roots_, new_1);
                 snakehead::shadow::root<3>(snk_roots_, name);
@@ -131,11 +131,11 @@ void main()
         }
     }
     // L17: print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
-    snakehead::bytes key_1 = snakehead::bytes(std::string_view("key", 3));
+    snakehead::bytes key_1 = snakehead::bytes_literal<"key">();
     snakehead::shadow::root<15>(snk_roots_, key_1);
     snakehead::shadow::safe_point();
     snakehead::Any digestmod = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                          bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes(std::string_view("", 0))) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
+                                                                                                                                                          bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
     snakehead::shadow::root<16>(snk_roots_, digestmod);
     snakehead::shadow::safe_point();
     ::snk::hmac::HMAC* new_2 = ::snk::hmac::new_(key_1, std::variant<snakehead::bytes,
@@ -146,15 +146,15 @@ void main()
     snakehead::str hexdigest_3 = new_2->hexdigest();
     snakehead::shadow::root<18>(snk_roots_, hexdigest_3);
     SNK_CHECK(17);
-    snakehead::bytes key_2 = snakehead::bytes(std::string_view("key", 3));
+    snakehead::bytes key_2 = snakehead::bytes_literal<"key">();
     snakehead::shadow::root<19>(snk_roots_, key_2);
     snakehead::shadow::safe_point();
     std::variant<snakehead::bytes, std::monostate> msg = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                                                                                                        snakehead::bytes(std::string_view("m", 1))};
+                                                                                                        snakehead::bytes_literal<"m">()};
     snakehead::shadow::root<20>(snk_roots_, msg);
     snakehead::shadow::safe_point();
     snakehead::Any digestmod_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                            bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes(std::string_view("", 0))) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
+                                                                                                                                                            bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
     snakehead::shadow::root<21>(snk_roots_, digestmod_1);
     snakehead::shadow::safe_point();
     ::snk::hmac::HMAC* new_3 = ::snk::hmac::new_(key_2, msg, digestmod_1);
@@ -163,8 +163,8 @@ void main()
     snakehead::bytes digest_4 = new_3->digest();
     snakehead::shadow::root<23>(snk_roots_, digest_4);
     SNK_CHECK(17);
-    snakehead::bytes digest_5 = ::snk::hmac::digest(snakehead::bytes(std::string_view("key", 3)),
-                                                    snakehead::bytes(std::string_view("m", 1)),
+    snakehead::bytes digest_5 = ::snk::hmac::digest(snakehead::bytes_literal<"key">(),
+                                                    snakehead::bytes_literal<"m">(),
                                                     snakehead::box(snakehead::str("sha256")));
     snakehead::shadow::root<24>(snk_roots_, digest_5);
     SNK_CHECK(17);
@@ -173,15 +173,15 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, hexdigest_3);
     snakehead::shadow::safe_point();
     // L18: print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
-    snakehead::bytes key_3 = snakehead::bytes(std::string_view("key", 3));
+    snakehead::bytes key_3 = snakehead::bytes_literal<"key">();
     snakehead::shadow::root<25>(snk_roots_, key_3);
     snakehead::shadow::safe_point();
     std::variant<snakehead::bytes, std::monostate> msg_1 = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                                                                                                          snakehead::bytes(std::string_view("m", 1))};
+                                                                                                          snakehead::bytes_literal<"m">()};
     snakehead::shadow::root<26>(snk_roots_, msg_1);
     snakehead::shadow::safe_point();
     snakehead::Any digestmod_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha3_256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                              bool)>>(::snk::hashlib::sha3_256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha3_256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes(std::string_view("", 0))) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
+                                                                                                                                                              bool)>>(::snk::hashlib::sha3_256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha3_256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
     snakehead::shadow::root<27>(snk_roots_, digestmod_2);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
@@ -205,7 +205,7 @@ void main()
     snakehead::shadow::root<29>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<28>(snk_roots_);
     ::snk::hmac::HMAC* hmac_1 = snakehead::init_rooted(hmac_obj.make(),
-                                                       snakehead::bytes(std::string_view("key", 3)),
+                                                       snakehead::bytes_literal<"key">(),
                                                        std::variant<snakehead::bytes,
                                                        std::monostate>{std::in_place_index<1>},
                                                        snakehead::box(snakehead::str("md5")));
@@ -220,20 +220,20 @@ void main()
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
     // L19: print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
-    bool compare_digest_1 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes(std::string_view("abc", 3))),
-                                                        snakehead::box(snakehead::bytes(std::string_view("abc", 3))));
+    bool compare_digest_1 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"abc">()),
+                                                        snakehead::box(snakehead::bytes_literal<"abc">()));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    bool compare_digest_2 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes(std::string_view("abc", 3))),
-                                                        snakehead::box(snakehead::bytes(std::string_view("abd", 3))));
+    bool compare_digest_2 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"abc">()),
+                                                        snakehead::box(snakehead::bytes_literal<"abd">()));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    bool compare_digest_3 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes(std::string_view("abc", 3))),
-                                                        snakehead::box(snakehead::bytes(std::string_view("ab", 2))));
+    bool compare_digest_3 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"abc">()),
+                                                        snakehead::box(snakehead::bytes_literal<"ab">()));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    bool compare_digest_4 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes(std::string_view("", 0))),
-                                                        snakehead::box(snakehead::bytes(std::string_view("", 0))));
+    bool compare_digest_4 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"">()),
+                                                        snakehead::box(snakehead::bytes_literal<"">()));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::print(compare_digest_1, compare_digest_2, compare_digest_3, compare_digest_4);
@@ -251,8 +251,8 @@ void main()
                                                         snakehead::box(snakehead::str("a")));
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    bool compare_digest_8 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes(std::string_view("a", 1))),
-                                                        snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("a", 1)))));
+    bool compare_digest_8 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"a">()),
+                                                        snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">())));
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(compare_digest_5, compare_digest_6, compare_digest_7, compare_digest_8);
@@ -267,15 +267,15 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     if (turn == 0) {
-                        ::snk::hmac::new_(snakehead::bytes(std::string_view("k", 1)),
+                        ::snk::hmac::new_(snakehead::bytes_literal<"k">(),
                                           std::variant<snakehead::bytes,
-                                          std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("m", 1))},
+                                          std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"m">()},
                                           snakehead::box(snakehead::str("nope")));
                         SNK_CHECK(24);
                     } else if (turn == 1) {
-                        ::snk::hmac::new_(snakehead::bytes(std::string_view("k", 1)),
+                        ::snk::hmac::new_(snakehead::bytes_literal<"k">(),
                                           std::variant<snakehead::bytes,
-                                          std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("m", 1))},
+                                          std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"m">()},
                                           snakehead::box(snakehead::str("")));
                         SNK_CHECK(26);
                     } else if (turn == 2) {
@@ -284,8 +284,8 @@ void main()
                         SNK_CHECK(28);
                     } else {
                         // L30: print(hmac.digest(b"k", b"m", "MD5").hex())
-                        snakehead::bytes digest_6 = ::snk::hmac::digest(snakehead::bytes(std::string_view("k", 1)),
-                                                                        snakehead::bytes(std::string_view("m", 1)),
+                        snakehead::bytes digest_6 = ::snk::hmac::digest(snakehead::bytes_literal<"k">(),
+                                                                        snakehead::bytes_literal<"m">(),
                                                                         snakehead::box(snakehead::str("MD5")));
                         snakehead::shadow::root<31>(snk_roots_, digest_6);
                         SNK_CHECK(30);

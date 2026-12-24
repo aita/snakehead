@@ -25,8 +25,7 @@ void main()
     SNK_ENTER();
     std::int64_t three = 3;
     std::int64_t one = 1;
-    SNK_ROOTS(depth_.context(), snakehead::list<bool>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<bool>, snakehead::list<snakehead::Int>);
     snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
                      -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
                      5 > three && three == snakehead::Int(true),
@@ -69,30 +68,23 @@ void main()
     snakehead::list<bool> flags{true, false, true};
     snakehead::shadow::root<0>(snk_roots_, flags);
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
-    snakehead::list<snakehead::Int> snk_h_comp_18_13;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_13);
+    std::int64_t snk_h_sum_of_comp_18_13 = 0;
     for (bool snk_h_v_x_18_13 : flags) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
-        snk_h_comp_18_13.append(snakehead::Int(snk_h_v_x_18_13));
+        snk_h_sum_of_comp_18_13 += snakehead::Int(snk_h_v_x_18_13).value();
     }
-    snakehead::Int snk_u_10 = snakehead::list_sum(snk_h_comp_18_13);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_10);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_13);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_18_38;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_18_38);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
     for (bool snk_h_v_x_18_38 : flags) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
         snk_h_comp_18_38.append(snakehead::small(snakehead::Int(snk_h_v_x_18_38).value() * 10));
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(snk_u_10, snk_h_comp_18_38);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_18_38);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_10);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_18_13, snk_h_comp_18_38);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

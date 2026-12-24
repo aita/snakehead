@@ -292,7 +292,7 @@ snakehead::bytes decompress(snakehead::bytes data, snakehead::Int wbits = 15,
 Compress_* compressobj(snakehead::Int level = -1, snakehead::Int method = 8,
                        snakehead::Int wbits = 15, snakehead::Int memLevel = 8,
                        snakehead::Int strategy = 0,
-                       snakehead::bytes zdict = snakehead::bytes(std::string_view("", 0)));
+                       snakehead::bytes zdict = snakehead::bytes_literal<"">());
 
 // L417: def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
 // Return a decompressor object.
@@ -303,7 +303,7 @@ Compress_* compressobj(snakehead::Int level = -1, snakehead::Int method = 8,
 // The predefined compression dictionary.  This must be the same
 // dictionary as used by the compressor that produced the input data.
 SNK_SMALL Decompress_* decompressobj(snakehead::Int wbits = 15,
-                                     snakehead::bytes zdict = snakehead::bytes(std::string_view("", 0)));
+                                     snakehead::bytes zdict = snakehead::bytes_literal<"">());
 
 // L432: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute a CRC-32 checksum of data.

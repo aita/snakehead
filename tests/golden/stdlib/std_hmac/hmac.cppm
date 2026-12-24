@@ -109,7 +109,7 @@ namespace snk::hmac {
 
 // L58: def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
 ::snk::hashlib::Hash_* _hash(snakehead::Any digestmod,
-                             snakehead::bytes data = snakehead::bytes(std::string_view("", 0)));
+                             snakehead::bytes data = snakehead::bytes_literal<"">());
 
 }  // namespace snk::hmac
 

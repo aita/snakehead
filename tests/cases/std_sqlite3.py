@@ -19,8 +19,15 @@ def show(v: object) -> str:
     return "other"
 
 
+def values_of(row: Any) -> list[str]:
+    """a row's values shown: an Any, which is a tuple where there is no row_factory"""
+    if isinstance(row, tuple):
+        return [show(v) for v in row]
+    return ["no row"]
+
+
 def rows(cur: sqlite3.Cursor) -> str:
-    return "; ".join([", ".join([show(v) for v in row]) for row in cur])
+    return "; ".join([", ".join(values_of(row)) for row in cur])
 
 
 def values(con: sqlite3.Connection) -> None:
@@ -86,8 +93,7 @@ def cursors(con: sqlite3.Connection) -> None:
     if names is not None:
         print(len(names))
     first = cur.fetchone()
-    if first is not None:
-        print([show(v) for v in first])
+    print(values_of(first))
     print(len(cur.fetchmany()), len(cur.fetchmany(2)), len(cur.fetchall()), cur.fetchone() is None, len(cur.fetchall()))
     # two cursors in the middle of one statement
     a = con.execute("select id from t order by id")
@@ -95,9 +101,7 @@ def cursors(con: sqlite3.Connection) -> None:
     out: list[str] = []
     for _ in range(3):
         for c in (a, b):
-            row = c.fetchone()
-            if row is not None:
-                out.append(show(row[0]))
+            out += values_of(c.fetchone())
     print(out)
     # a cursor used again in the middle of its rows
     a.execute("select name from t where id = 2")
@@ -213,7 +217,7 @@ def many() -> None:
     for i in range(400):
         cur = con.execute(f"select {i % 40} union all select 1000")
         row = cur.fetchone()
-        if row is not None:
+        if isinstance(row, tuple):
             v = row[0]
             if isinstance(v, int):
                 total += v
@@ -226,6 +230,43 @@ def many() -> None:
     print(total, rows(con.execute("select count(*), sum(length(s)), max(id) from big")))
 
 
+def lengths(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> Any:
+    return [len(row), cursor.rowcount]
+
+
+def factories() -> None:
+    con = sqlite3.connect(":memory:")
+    before = con.cursor()
+    con.row_factory = sqlite3.Row
+    sql = "select 1 as id, 'one' as Name, null as rest union all select 2, 'two', x'00'"
+    kept: list[sqlite3.Row] = []
+    for row in con.execute(sql):
+        if isinstance(row, sqlite3.Row):
+            key, name = row["ID"], row["name"]
+            if isinstance(key, int) and isinstance(name, str):
+                print(key + 1, name.upper(), len(row), row.keys(), show(row[0]), show(row[-2]), [show(v) for v in row][:2])
+            kept.append(row)
+            missing: list[Any] = ["no such", 3, -4]
+            for wrong in missing:
+                try:
+                    print(show(row[wrong]))
+                except IndexError as e:
+                    print(e)
+    again = [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
+    print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
+    print(values_of(before.execute(sql).fetchone()))   # (made before the store)
+    before.row_factory = lengths
+    got = before.execute(sql).fetchone()
+    if isinstance(got, list):
+        print([show(v) for v in got])
+    con.row_factory = lambda cursor, row: [row, "made"]
+    for row in con.execute("select 5"):
+        if isinstance(row, list):
+            print(values_of(row[0]), show(row[1]))
+    con.row_factory = None
+    print(rows(con.execute("select 6")))
+
+
 def main() -> None:
     con = sqlite3.connect(":memory:")
     values(con)
@@ -233,6 +274,7 @@ def main() -> None:
     cursors(con)
     errors(con)
     con.close()
+    factories()
     transactions()
     shared()
     many()

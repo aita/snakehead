@@ -364,7 +364,8 @@ implemented and tested.
   container. A function passed to the host becomes a `snakehead::fn` before the host call (making
   it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
   tracer or a traced field (below; in a program with threads a Handle is read on the thread that made
-  it, or on any after its `share()`: SPEC.md 5.3 T6), and calls a function it kept later inside a host entry
+  it, or on any after its `share()`: SPEC.md 5.3 T6; a host whose own second thread is to run script code
+  calls `snakehead::begin_sharing()` first, on the thread that ran it until then), and calls a function it kept later inside a host entry
   (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
   or grows one, is `@allocates` (B7). After any host call a container may have changed
   (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
@@ -733,6 +734,8 @@ implemented and tested.
 
   `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
   (usage.md, "Build profiles").
+  `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
+  but those named ([usage.md](usage.md)).
 
   `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,

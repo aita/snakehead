@@ -75,7 +75,7 @@ snakehead::bytes member(snakehead::bytes data, snakehead::Int flag, snakehead::b
     snakehead::shadow::root<1>(snk_roots_, flag);
     snakehead::shadow::root<2>(snk_roots_, extra);
     ::snk::zlib::Compress_* body = ::snk::zlib::compressobj(-1, 8, -15, 8, 0,
-                                                            snakehead::bytes(std::string_view("", 0)));
+                                                            snakehead::bytes_literal<"">());
     snakehead::shadow::root<3>(snk_roots_, body);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -93,7 +93,7 @@ snakehead::bytes member(snakehead::bytes data, snakehead::Int flag, snakehead::b
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L24: return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw + zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
-    snakehead::bytes tmp_1 = snakehead::bytes(std::string_view("\037\213\010", 3));
+    snakehead::bytes tmp_1 = snakehead::bytes_literal<"\037\213\010">();
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_2 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{flag});
@@ -101,8 +101,9 @@ snakehead::bytes member(snakehead::bytes data, snakehead::Int flag, snakehead::b
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = tmp_1 + tmp_2 + snakehead::bytes(std::string_view("\000\000\000\000\000\377",
-                                                                               6)) + extra + raw;
+    snakehead::bytes tmp_3 = tmp_1 + tmp_2 +
+                             snakehead::bytes_literal<"\000\000\000\000\000\377">() + extra +
+    raw;
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -247,8 +248,7 @@ void main()
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::bytes text = snakehead::bytes(std::string_view("some text, some more text\012",
-                                                              26)) * 40;
+    snakehead::bytes text = snakehead::bytes_literal<"some text, some more text\012">() * 40;
     snakehead::shadow::root<13>(snk_roots_, text);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
@@ -274,8 +274,7 @@ void main()
     bool snk_u_5 = decompress_3 == text * 2;
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytes decompress_4 = ::snk::gzip::decompress(packed + snakehead::bytes(std::string_view("\000",
-                                                                                                       1)) * 9 + packed + snakehead::bytes(std::string_view("\000", 1)));
+    snakehead::bytes decompress_4 = ::snk::gzip::decompress(packed + snakehead::bytes_literal<"\000">() * 9 + packed + snakehead::bytes_literal<"\000">());
     snakehead::shadow::root<16>(snk_roots_, decompress_4);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
@@ -285,26 +284,23 @@ void main()
     snakehead::print(snk_u_5, snk_u_6);
     snakehead::shadow::safe_point();
     // L38: print(gzip.decompress(b""), tried(b"\0"), tried(packed + b"rest"), tried(b"\x1f"), tried(b"PK\x03\x04"))
-    snakehead::bytes decompress_5 = ::snk::gzip::decompress(snakehead::bytes(std::string_view("",
-                                                                                              0)));
+    snakehead::bytes decompress_5 = ::snk::gzip::decompress(snakehead::bytes_literal<"">());
     snakehead::shadow::root<17>(snk_roots_, decompress_5);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::str tried_1 = ::snk::std_gzip::tried(snakehead::bytes(std::string_view("\000", 1)));
+    snakehead::str tried_1 = ::snk::std_gzip::tried(snakehead::bytes_literal<"\000">());
     snakehead::shadow::root<18>(snk_roots_, tried_1);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::str tried_2 = ::snk::std_gzip::tried(packed + snakehead::bytes(std::string_view("rest",
-                                                                                               4)));
+    snakehead::str tried_2 = ::snk::std_gzip::tried(packed + snakehead::bytes_literal<"rest">());
     snakehead::shadow::root<19>(snk_roots_, tried_2);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::str tried_3 = ::snk::std_gzip::tried(snakehead::bytes(std::string_view("\037", 1)));
+    snakehead::str tried_3 = ::snk::std_gzip::tried(snakehead::bytes_literal<"\037">());
     snakehead::shadow::root<20>(snk_roots_, tried_3);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::str tried_4 = ::snk::std_gzip::tried(snakehead::bytes(std::string_view("PK\003\004",
-                                                                                      4)));
+    snakehead::str tried_4 = ::snk::std_gzip::tried(snakehead::bytes_literal<"PK\003\004">());
     snakehead::shadow::root<21>(snk_roots_, tried_4);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
@@ -320,10 +316,10 @@ void main()
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::Int, snakehead::bytes> fields = snakehead::dict<snakehead::Int, snakehead::bytes>{{4, snakehead::bytes(std::string_view("\003\000abc", 5))},
-                                                                                                                 {8, snakehead::bytes(std::string_view("name.txt\000", 9))},
-                                                                                                                 {16, snakehead::bytes(std::string_view("a comment\000", 10))},
-                                                                                                                 {2, snakehead::bytes(std::string_view("\000\000", 2))}};
+    snakehead::dict<snakehead::Int, snakehead::bytes> fields = snakehead::dict<snakehead::Int, snakehead::bytes>{{4, snakehead::bytes_literal<"\003\000abc">()},
+                                                                                                                 {8, snakehead::bytes_literal<"name.txt\000">()},
+                                                                                                                 {16, snakehead::bytes_literal<"a comment\000">()},
+                                                                                                                 {2, snakehead::bytes_literal<"\000\000">()}};
     snakehead::shadow::root<22>(snk_roots_, fields);
     snakehead::shadow::safe_point();
     for (std::int64_t flag = 0; flag < 32; ) {
@@ -333,7 +329,7 @@ void main()
         for (; flag < flag_end_1; flag += 2) {
             snakehead::shadow::safe_point();
             // L41: extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
-            snakehead::bytes snk_u_7 = snakehead::bytes(std::string_view("", 0));
+            snakehead::bytes snk_u_7 = snakehead::bytes_literal<"">();
             snakehead::shadow::root<23>(snk_roots_, snk_u_7);
             snakehead::list<snakehead::bytes> snk_h_comp_41_25;
             snakehead::shadow::root<24>(snk_roots_, snk_h_comp_41_25);

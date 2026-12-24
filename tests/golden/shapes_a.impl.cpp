@@ -64,7 +64,7 @@ SNK_SMALL snakehead::str describe(Shape* s)
     snakehead::Int area_1 = s->area();
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
-    return label_1 + " of area " + snakehead::to_str(area_1);
+    return snakehead::format(label_1, " of area ", area_1);
 }
 
 // L29: def total_area() -> int:

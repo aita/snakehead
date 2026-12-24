@@ -174,8 +174,7 @@ void main()
         snakehead::shadow::safe_point();
         snakehead::shadow::root<11>(snk_roots_, name = name_item_1);
         SNK_SAFEPOINT(11);
-        ::snk::hashlib::Hash_* whole = ::snk::hashlib::new_(name,
-                                                            snakehead::bytes(std::string_view("", 0)),
+        ::snk::hashlib::Hash_* whole = ::snk::hashlib::new_(name, snakehead::bytes_literal<"">(),
                                                             true);
         snakehead::shadow::root<13>(snk_roots_, whole);
         SNK_CHECK(12);
@@ -199,7 +198,7 @@ void main()
             ::snk::hashlib::Hash_* before = whole->copy();
             snakehead::shadow::root<16>(snk_roots_, before);
             SNK_CHECK(17);
-            whole->update(snakehead::bytes(std::string_view("more", 4)));
+            whole->update(snakehead::bytes_literal<"more">());
             SNK_CHECK(18);
             // L19: print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
             snakehead::str hexdigest_2 = before->hexdigest(std::variant<snakehead::Int,
@@ -237,8 +236,7 @@ void main()
     }
     snakehead::shadow::unroot<10>(snk_roots_);
     // L20: print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
-    ::snk::hashlib::Hash_* new_2 = ::snk::hashlib::new_("SHA256",
-                                                        snakehead::bytes(std::string_view("abc", 3)),
+    ::snk::hashlib::Hash_* new_2 = ::snk::hashlib::new_("SHA256", snakehead::bytes_literal<"abc">(),
                                                         true);
     snakehead::shadow::root<23>(snk_roots_, new_2);
     SNK_CHECK(20);
@@ -248,7 +246,7 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, digest_3);
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(20);
-    ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(snakehead::bytes(std::string_view("abc", 3)),
+    ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(snakehead::bytes_literal<"abc">(),
                                                              true);
     snakehead::shadow::root<25>(snk_roots_, sha256_1);
     SNK_CHECK(20);
@@ -258,8 +256,7 @@ void main()
     snakehead::shadow::root<26>(snk_roots_, digest_4);
     snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(20);
-    ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(snakehead::bytes(std::string_view("", 0)),
-                                                             false);
+    ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(snakehead::bytes_literal<"">(), false);
     snakehead::shadow::root<27>(snk_roots_, sha256_2);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
@@ -270,12 +267,12 @@ void main()
     snakehead::shadow::safe_point();
     // L21: for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
     //          print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-    ::snk::hashlib::Hash_* shake_128_1 = ::snk::hashlib::shake_128(snakehead::bytes(std::string_view("abc", 3)),
+    ::snk::hashlib::Hash_* shake_128_1 = ::snk::hashlib::shake_128(snakehead::bytes_literal<"abc">(),
                                                                    true);
     snakehead::shadow::root<28>(snk_roots_, shake_128_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* shake_256_1 = ::snk::hashlib::shake_256(snakehead::bytes(std::string_view("abc", 3)),
+    ::snk::hashlib::Hash_* shake_256_1 = ::snk::hashlib::shake_256(snakehead::bytes_literal<"abc">(),
                                                                    true);
     snakehead::shadow::root<29>(snk_roots_, shake_256_1);
     SNK_CHECK(21);
@@ -327,8 +324,7 @@ void main()
         }
     }
     // L23: print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* md5_1 = ::snk::hashlib::md5(snakehead::bytes(std::string_view("a", 1)),
-                                                       true);
+    ::snk::hashlib::Hash_* md5_1 = ::snk::hashlib::md5(snakehead::bytes_literal<"a">(), true);
     snakehead::shadow::root<39>(snk_roots_, md5_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
@@ -337,8 +333,7 @@ void main()
     snakehead::shadow::root<40>(snk_roots_, hexdigest_6);
     snakehead::shadow::unroot<39>(snk_roots_);
     SNK_CHECK(23);
-    ::snk::hashlib::Hash_* sha1_1 = ::snk::hashlib::sha1(snakehead::bytes(std::string_view("a", 1)),
-                                                         true);
+    ::snk::hashlib::Hash_* sha1_1 = ::snk::hashlib::sha1(snakehead::bytes_literal<"a">(), true);
     snakehead::shadow::root<41>(snk_roots_, sha1_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
@@ -347,8 +342,7 @@ void main()
     snakehead::shadow::root<42>(snk_roots_, hexdigest_7);
     snakehead::shadow::unroot<41>(snk_roots_);
     SNK_CHECK(23);
-    ::snk::hashlib::Hash_* sha224_1 = ::snk::hashlib::sha224(snakehead::bytes(std::string_view("a", 1)),
-                                                             true);
+    ::snk::hashlib::Hash_* sha224_1 = ::snk::hashlib::sha224(snakehead::bytes_literal<"a">(), true);
     snakehead::shadow::root<43>(snk_roots_, sha224_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
@@ -361,8 +355,7 @@ void main()
     snakehead::shadow::root<45>(snk_roots_, snk_u_7);
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha384_1 = ::snk::hashlib::sha384(snakehead::bytes(std::string_view("a", 1)),
-                                                             true);
+    ::snk::hashlib::Hash_* sha384_1 = ::snk::hashlib::sha384(snakehead::bytes_literal<"a">(), true);
     snakehead::shadow::root<46>(snk_roots_, sha384_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
@@ -386,8 +379,7 @@ void main()
     snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::shadow::safe_point();
     // L24: print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* sha512_1 = ::snk::hashlib::sha512(snakehead::bytes(std::string_view("a", 1)),
-                                                             true);
+    ::snk::hashlib::Hash_* sha512_1 = ::snk::hashlib::sha512(snakehead::bytes_literal<"a">(), true);
     snakehead::shadow::root<49>(snk_roots_, sha512_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -400,7 +392,7 @@ void main()
     snakehead::shadow::root<51>(snk_roots_, snk_u_9);
     snakehead::shadow::unroot<50>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_224_1 = ::snk::hashlib::sha3_224(snakehead::bytes(std::string_view("a", 1)),
+    ::snk::hashlib::Hash_* sha3_224_1 = ::snk::hashlib::sha3_224(snakehead::bytes_literal<"a">(),
                                                                  true);
     snakehead::shadow::root<52>(snk_roots_, sha3_224_1);
     SNK_CHECK(24);
@@ -414,7 +406,7 @@ void main()
     snakehead::shadow::root<54>(snk_roots_, snk_u_10);
     snakehead::shadow::unroot<53>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_256_1 = ::snk::hashlib::sha3_256(snakehead::bytes(std::string_view("a", 1)),
+    ::snk::hashlib::Hash_* sha3_256_1 = ::snk::hashlib::sha3_256(snakehead::bytes_literal<"a">(),
                                                                  true);
     snakehead::shadow::root<55>(snk_roots_, sha3_256_1);
     SNK_CHECK(24);
@@ -437,7 +429,7 @@ void main()
     snakehead::shadow::unroot<51>(snk_roots_);
     snakehead::shadow::safe_point();
     // L25: print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* sha3_384_1 = ::snk::hashlib::sha3_384(snakehead::bytes(std::string_view("a", 1)),
+    ::snk::hashlib::Hash_* sha3_384_1 = ::snk::hashlib::sha3_384(snakehead::bytes_literal<"a">(),
                                                                  true);
     snakehead::shadow::root<58>(snk_roots_, sha3_384_1);
     SNK_CHECK(25);
@@ -451,7 +443,7 @@ void main()
     snakehead::shadow::root<60>(snk_roots_, snk_u_12);
     snakehead::shadow::unroot<59>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_512_1 = ::snk::hashlib::sha3_512(snakehead::bytes(std::string_view("a", 1)),
+    ::snk::hashlib::Hash_* sha3_512_1 = ::snk::hashlib::sha3_512(snakehead::bytes_literal<"a">(),
                                                                  true);
     snakehead::shadow::root<61>(snk_roots_, sha3_512_1);
     SNK_CHECK(25);
@@ -499,7 +491,7 @@ void main()
     snakehead::shadow::root<64>(snk_roots_, snk_u_14);
     snakehead::shadow::unroot<64>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytes big = snakehead::bytes(std::string_view("0123456789abcdef", 16)) * 70000;
+    snakehead::bytes big = snakehead::bytes_literal<"0123456789abcdef">() * 70000;
     snakehead::shadow::root<67>(snk_roots_, big);
     snakehead::shadow::safe_point();
     // L28: print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
@@ -512,10 +504,10 @@ void main()
     snakehead::shadow::unroot<68>(snk_roots_);
     SNK_CHECK(28);
     ::snk::hashlib::Hash_* blake2b_1 = ::snk::hashlib::blake2b(big, 64,
-                                                               snakehead::bytes(std::string_view("", 0)),
-                                                               snakehead::bytes(std::string_view("", 0)),
-                                                               snakehead::bytes(std::string_view("", 0)),
-                                                               1, 1, 0, 0, 0, 0, false, true);
+                                                               snakehead::bytes_literal<"">(),
+                                                               snakehead::bytes_literal<"">(),
+                                                               snakehead::bytes_literal<"">(), 1, 1,
+                                                               0, 0, 0, 0, false, true);
     snakehead::shadow::root<70>(snk_roots_, blake2b_1);
     snakehead::shadow::unroot<67>(snk_roots_);
     SNK_CHECK(28);
@@ -530,12 +522,11 @@ void main()
     snakehead::shadow::unroot<69>(snk_roots_);
     snakehead::shadow::unroot<71>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* b = ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("text", 4)),
-                                                       20,
-                                                       snakehead::bytes(std::string_view("a key", 5)),
-                                                       snakehead::bytes(std::string_view("salt", 4)),
-                                                       snakehead::bytes(std::string_view("person", 6)),
-                                                       2, 3, std::int64_t{4294967295},
+    ::snk::hashlib::Hash_* b = ::snk::hashlib::blake2b(snakehead::bytes_literal<"text">(), 20,
+                                                       snakehead::bytes_literal<"a key">(),
+                                                       snakehead::bytes_literal<"salt">(),
+                                                       snakehead::bytes_literal<"person">(), 2, 3,
+                                                       std::int64_t{4294967295},
                                                        ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                        4, 64, true, true);
     snakehead::shadow::root<72>(snk_roots_, b);
@@ -562,13 +553,12 @@ void main()
     snakehead::shadow::unroot<75>(snk_roots_);
     snakehead::shadow::unroot<73>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* s = ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("text", 4)),
-                                                       7,
-                                                       snakehead::bytes(std::string_view("k", 1)) * 32,
-                                                       snakehead::bytes(std::string_view("8 octets", 8)),
-                                                       snakehead::bytes(std::string_view("p", 1)),
-                                                       0, 255, 1, std::int64_t{281474976710655},
-                                                       255, 32, false, true);
+    ::snk::hashlib::Hash_* s = ::snk::hashlib::blake2s(snakehead::bytes_literal<"text">(), 7,
+                                                       snakehead::bytes_literal<"k">() * 32,
+                                                       snakehead::bytes_literal<"8 octets">(),
+                                                       snakehead::bytes_literal<"p">(), 0, 255, 1,
+                                                       std::int64_t{281474976710655}, 255, 32,
+                                                       false, true);
     snakehead::shadow::root<77>(snk_roots_, s);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
@@ -594,11 +584,11 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
             // L37: print(hashlib.blake2b(digest_size=size).hexdigest())
-            ::snk::hashlib::Hash_* blake2b_2 = ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)),
+            ::snk::hashlib::Hash_* blake2b_2 = ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(),
                                                                        size,
-                                                                       snakehead::bytes(std::string_view("", 0)),
-                                                                       snakehead::bytes(std::string_view("", 0)),
-                                                                       snakehead::bytes(std::string_view("", 0)),
+                                                                       snakehead::bytes_literal<"">(),
+                                                                       snakehead::bytes_literal<"">(),
+                                                                       snakehead::bytes_literal<"">(),
                                                                        1, 1, 0, 0, 0, 0, false,
                                                                        true);
             snakehead::shadow::root<82>(snk_roots_, blake2b_2);
@@ -628,8 +618,8 @@ void main()
                     SNK_SAFEPOINT(40);
                     // L41: print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
                     snakehead::bytes pbkdf2_hmac_1 = ::snk::hashlib::pbkdf2_hmac(name,
-                                                                                 snakehead::bytes(std::string_view("password", 8)),
-                                                                                 snakehead::bytes(std::string_view("salt", 4)) * rounds,
+                                                                                 snakehead::bytes_literal<"password">(),
+                                                                                 snakehead::bytes_literal<"salt">() * rounds,
                                                                                  rounds,
                                                                                  std::variant<snakehead::Int,
                                                                                  std::monostate>{std::in_place_index<1>});
@@ -639,8 +629,8 @@ void main()
                     snakehead::shadow::root<88>(snk_roots_, snk_u_19);
                     snakehead::shadow::unroot<87>(snk_roots_);
                     snakehead::bytes pbkdf2_hmac_2 = ::snk::hashlib::pbkdf2_hmac(name,
-                                                                                 snakehead::bytes(std::string_view("p", 1)) * 200,
-                                                                                 snakehead::bytes(std::string_view("", 0)),
+                                                                                 snakehead::bytes_literal<"p">() * 200,
+                                                                                 snakehead::bytes_literal<"">(),
                                                                                  rounds,
                                                                                  std::variant<snakehead::Int,
                                                                                  std::monostate>{std::in_place_index<0>, 150});
@@ -674,146 +664,140 @@ void errors()
                 [&] {
                     SNK_FRAME(void);
                     if (turn == 0) {
-                        ::snk::hashlib::new_("nope", snakehead::bytes(std::string_view("", 0)),
-                                             true);
+                        ::snk::hashlib::new_("nope", snakehead::bytes_literal<"">(), true);
                         SNK_CHECK(48);
                     } else if (turn == 1) {
-                        ::snk::hashlib::new_("Sha3_256", snakehead::bytes(std::string_view("", 0)),
-                                             true);
+                        ::snk::hashlib::new_("Sha3_256", snakehead::bytes_literal<"">(), true);
                         SNK_CHECK(50);
                     } else if (turn == 2) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 0,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 0,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(52);
                     } else if (turn == 3) {
-                        ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("", 0)), 33,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 33,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(54);
                     } else if (turn == 4) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("x", 1)) * 65,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"x">() * 65,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(56);
                     } else if (turn == 5) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("x", 1)) * 17,
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"x">() * 17,
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(58);
                     } else if (turn == 6) {
-                        ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("", 0)), 32,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("x", 1)) * 9, 1,
-                                                1, 0, 0, 0, 0, false, true);
+                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"x">() * 9, 1, 1, 0, 0, 0,
+                                                0, false, true);
                         SNK_CHECK(60);
                     } else if (turn == 7) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 256, 1,
-                                                0, 0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 256, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(62);
                     } else if (turn == 8) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 0, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 0, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(64);
                     } else if (turn == 9) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1,
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1,
                                                 std::int64_t{4294967296}, 0, 0, 0, false, true);
                         SNK_CHECK(66);
                     } else if (turn == 10) {
-                        ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("", 0)), 32,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
+                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0,
                                                 std::int64_t{281474976710656}, 0, 0, false, true);
                         SNK_CHECK(68);
                     } else if (turn == 11) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 256, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 256, 0,
+                                                false, true);
                         SNK_CHECK(70);
                     } else if (turn == 12) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 65, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 65,
+                                                false, true);
                         SNK_CHECK(72);
                     } else if (turn == 13) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                -1, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, -1, 0, 0,
+                                                false, true);
                         SNK_CHECK(74);
                     } else if (turn == 14) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1",
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    snakehead::bytes(std::string_view("", 0)), 0,
+                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
+                                                    snakehead::bytes_literal<"">(), 0,
                                                     std::variant<snakehead::Int,
                                                     std::monostate>{std::in_place_index<1>});
                         SNK_CHECK(76);
                     } else if (turn == 15) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1",
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    snakehead::bytes(std::string_view("", 0)), 1,
+                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
+                                                    snakehead::bytes_literal<"">(), 1,
                                                     std::variant<snakehead::Int,
                                                     std::monostate>{std::in_place_index<0>, 0});
                         SNK_CHECK(78);
                     } else if (turn == 16) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1",
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    snakehead::bytes(std::string_view("", 0)), 1,
+                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
+                                                    snakehead::bytes_literal<"">(), 1,
                                                     std::variant<snakehead::Int,
                                                     std::monostate>{std::in_place_index<0>, std::int64_t{2147483648}});
                         SNK_CHECK(80);
                     } else if (turn == 17) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1",
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    snakehead::bytes(std::string_view("", 0)),
+                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
+                                                    snakehead::bytes_literal<"">(),
                                                     ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                     std::variant<snakehead::Int,
                                                     std::monostate>{std::in_place_index<1>});
                         SNK_CHECK(82);
                     } else if (turn == 18) {
-                        ::snk::hashlib::blake2b(snakehead::bytes(std::string_view("", 0)), 64,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, -1,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, -1, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(84);
                     } else if (turn == 19) {
-                        ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("", 0)), 32,
-                                                snakehead::bytes(std::string_view("x", 1)) * 33,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, 0, false, true);
+                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
+                                                snakehead::bytes_literal<"x">() * 33,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                                                false, true);
                         SNK_CHECK(86);
                     } else {
-                        ::snk::hashlib::blake2s(snakehead::bytes(std::string_view("", 0)), 32,
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)),
-                                                snakehead::bytes(std::string_view("", 0)), 1, 1, 0,
-                                                0, 0, -1, false, true);
+                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(),
+                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, -1,
+                                                false, true);
                         SNK_CHECK(88);
                     }
                     snakehead::print(turn, "no error");

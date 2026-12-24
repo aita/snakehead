@@ -51,14 +51,22 @@ int main()
     int inside = 1;
     garbage(20000);
     const auto full = info();
+#if defined(SNAKEHEAD_GC_MINI)
+    // (it collects inside an allocation, where its arena is full, so most of the garbage is gone again; and
+    // it scans the stack, so a step is safe, and is done, while script code runs)
+    constexpr bool mini = true;
+    expect(full.used_bytes > 0 && full.collections > 0, "what was allocated is in used_bytes");
+#else
+    constexpr bool mini = false;
     expect(full.used_bytes > (std::uint64_t{4} << 20), "what was allocated is in used_bytes");
+#endif
     (void)enter([&] {
         did = collect_for(1000);
         inside = snakehead_collect_within(1000000);
     });
     expect(!did, "collect_for() under a host's entry does nothing");
-    expect(inside == 0, "nor does the host's step while script code runs");
-    expect(info().collections == full.collections && info().last_pause_ns == full.last_pause_ns, "... and counts nothing");
+    expect((inside == 0) == !mini, "nor does the host's step while script code runs");
+    expect(mini || (info().collections == full.collections && info().last_pause_ns == full.last_pause_ns), "... and counts nothing");
 
     for (int i = 0; i < 1000 && (info().collections == full.collections || detail::collecting()); ++i)
         (void)snakehead_collect_within(200000);

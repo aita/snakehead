@@ -36,7 +36,7 @@ namespace snk::threading {
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
 {
-    snakehead::store(_state, 0);
+    snakehead::store(this, _state, 0);
 }
 
 // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -106,9 +106,9 @@ const snakehead::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::g
 // L135: def __init__(self) -> None:
 SNK_SMALL void RLock::init_()
 {
-    snakehead::store(_block, snakehead::init(snakehead::make<Lock>()));
-    snakehead::store(_owner, 0);
-    snakehead::store(_count, 0);
+    snakehead::store(this, _block, snakehead::init(snakehead::make<Lock>()));
+    snakehead::store(this, _owner, 0);
+    snakehead::store(this, _count, 0);
 }
 
 // L140: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -123,15 +123,15 @@ SNK_SMALL bool RLock::acquire(bool blocking, double timeout)
     snakehead::Int me = snakehead::threading::get_ident();
     snakehead::shadow::root<1>(snk_roots_, me);
     if (snakehead::load(_owner) == me) {
-        snakehead::store(_count,
+        snakehead::store(this, _count,
                          snakehead::stored<snakehead::Int>(this, snakehead::load(_count) + 1));
         return true;
     }
     bool rc = snakehead::threading::lock_acquire(snakehead::load(_block), blocking, timeout);
     SNK_CHECK(147);
     if (rc) {
-        snakehead::store(_owner, snakehead::stored<snakehead::Int>(this, me));
-        snakehead::store(_count, 1);
+        snakehead::store(this, _owner, snakehead::stored<snakehead::Int>(this, me));
+        snakehead::store(this, _count, 1);
     }
     return rc;
 }
@@ -146,9 +146,10 @@ void RLock::release()
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   156);
     }
-    snakehead::store(_count, snakehead::stored<snakehead::Int>(this, snakehead::load(_count) - 1));
+    snakehead::store(this, _count,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(_count) - 1));
     if (snakehead::load(_count) == 0) {
-        snakehead::store(_owner, 0);
+        snakehead::store(this, _owner, 0);
         snakehead::threading::lock_release(snakehead::load(_block));
         SNK_CHECK(160);
     }
@@ -188,8 +189,8 @@ SNK_SMALL void RLock::_acquire_restore(snakehead::Int count, snakehead::Int owne
     snakehead::shadow::root<1>(snk_roots_, count);
     snakehead::shadow::root<2>(snk_roots_, owner);
     snakehead::threading::lock_restore(snakehead::load(_block));
-    snakehead::store(_count, snakehead::stored<snakehead::Int>(this, count));
-    snakehead::store(_owner, snakehead::stored<snakehead::Int>(this, owner));
+    snakehead::store(this, _count, snakehead::stored<snakehead::Int>(this, count));
+    snakehead::store(this, _owner, snakehead::stored<snakehead::Int>(this, owner));
 }
 
 // L179: def _release_save(self) -> int:
@@ -202,8 +203,8 @@ snakehead::Int RLock::_release_save()
                   181);
     }
     snakehead::Int count = snakehead::load(_count);
-    snakehead::store(_count, 0);
-    snakehead::store(_owner, 0);
+    snakehead::store(this, _count, 0);
+    snakehead::store(this, _owner, 0);
     snakehead::threading::lock_release(snakehead::load(_block));
     SNK_CHECK(185);
     return count;
@@ -232,22 +233,22 @@ const snakehead::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock
 // L203: def __init__(self, lock: Lock | RLock | None = None) -> None:
 SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
 {
-    snakehead::store(_lock, nullptr);
-    snakehead::store(_rlock, nullptr);
+    snakehead::store(this, _lock, nullptr);
+    snakehead::store(this, _rlock, nullptr);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lock));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, lock);
     if (lock.index() == 2) {
-        snakehead::store(_rlock, snakehead::init_rooted(snakehead::make<RLock>()));
+        snakehead::store(this, _rlock, snakehead::init_rooted(snakehead::make<RLock>()));
     } else if (lock.index() == 0) {
-        snakehead::store(_lock, *std::get_if<0>(&lock));
+        snakehead::store(this, _lock, *std::get_if<0>(&lock));
         snakehead::shadow::root<1>(snk_roots_, lock);
     } else {
-        snakehead::store(_rlock, *std::get_if<1>(&lock));
+        snakehead::store(this, _rlock, *std::get_if<1>(&lock));
         snakehead::shadow::root<1>(snk_roots_, lock);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::store(_waiters,
+    snakehead::store(this, _waiters,
                      snakehead::stored<snakehead::list<Lock*>>(this, snakehead::list<Lock*>()));
 }
 
@@ -550,7 +551,9 @@ const snakehead::Descriptor Condition::descriptor{"threading.Condition", nullptr
 // L357: def __init__(self) -> None:
 SNK_SMALL void Event::init_()
 {
-    snakehead::store(_cond,
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::store(this, _cond,
                      snakehead::init_rooted(snakehead::make<Condition>(), std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<Lock>())}));
     snakehead::store(_flag, false);
 }
@@ -658,7 +661,7 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
                              std::monostate> name, snakehead::str _target_name)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(_target, snakehead::stored<snakehead::fn<void()>>(this, target));
+    snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, target));
     // L432: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(_target_name),
@@ -677,10 +680,10 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
         snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<0>(&name));
         snakehead::shadow::root<1>(snk_roots_, name);
     }
-    snakehead::store(this->name, snakehead::stored<snakehead::str>(this, value_1));
-    snakehead::store(_ident, 0);
-    snakehead::store(_started, 0);
-    snakehead::store(_done, 0);
+    snakehead::store(this, this->name, snakehead::stored<snakehead::str>(this, value_1));
+    snakehead::store(this, _ident, 0);
+    snakehead::store(this, _started, 0);
+    snakehead::store(this, _done, 0);
 }
 
 // L437: def start(self) -> None:

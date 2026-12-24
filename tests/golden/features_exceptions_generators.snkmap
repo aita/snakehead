@@ -212,8 +212,8 @@ l 1108 1111
 1225 167 assert len("abc") == 3, "length"
 1230 168 assert 1 < 2
 1235 169 assert False, "tail assert"
-f 986 1240 128 main
-1243 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
-1248 172 main()
-f 1244 1251 1 <module>
-1254 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+f 986 1238 128 main
+1241 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+1246 172 main()
+f 1242 1249 1 <module>
+1252 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with

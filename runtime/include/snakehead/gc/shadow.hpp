@@ -295,12 +295,8 @@ SNAKEHEAD_INLINE void safe_point()
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
-#elif defined(SNAKEHEAD_THREADS)
-    // (or the shared heap's collector asks every thread to stop: threads.hpp)
-    if (snakehead::gc::step_wanted()
-        || (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0) [[unlikely]]
-        step();
 #else
+    // (in a program with threads also when the shared heap's collector asks every thread to stop: ask_to_stop)
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();
 #endif

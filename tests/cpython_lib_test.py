@@ -400,7 +400,7 @@ SUITES: dict[str, Suite] = {
         "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
         "ZlibDecompressorTest.test_refleaks_in___init__": "counts references",
     }),
-    "sqlite3": Suite([f"test_sqlite3/test_{name}.py" for name in ("dbapi", "transactions", "types", "regression")], changes=[
+    "sqlite3": Suite([f"test_sqlite3/test_{name}.py" for name in ("dbapi", "transactions", "types", "regression", "factory")], changes=[
         (r"(?m)^from \.util import .*\n", ""), (r"(?m)^try:\n    import zlib\n.*\n    zlib = None$", ""), (r"(?m)^class ", MEMORY_DATABASE + "class ", 1),
         (r"(?m)^    @threading_helper\..*\n|^@.*(?:\n    .*)*\n(?=class )", ""),
         (r"\(MemoryDatabaseMixin, unittest\.TestCase\)", "(MemoryDatabaseMixin)"), (r"\bis sqlite\.PrepareProtocol", "is None"),
@@ -419,8 +419,18 @@ SUITES: dict[str, Suite] = {
             "DeclTypesTests.*", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
             "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
             "RegressionTests.test_register_adapter", "RegressionTests.test_convert_timestamp_microsecond_padding", "RecursiveUseOfCursors.*")},
-        **{f"{t}": "needs row_factory and Row" for t in ("RowTests.*", "ConnectionTests.test_connection_reinit")},
-        "BlobTests.*": "needs blobopen()", "SerializeTests.*": "needs serialize()", "AutocommitAttribute.*": "needs autocommit=",
+        "RowTests.test_row_is_a_sequence": "collections.abc.Sequence", "RowFactoryTests.test_sqlite_row_as_sequence": "collections.abc.Sequence",
+        "RowFactoryTests.test_sqlite_row_slice": "a slice of an object of a class", "RowFactoryTests.test_sqlite_row_index": "complex",
+        **{f"{t}": "needs text_factory" for t in (
+            "TextFactoryTests.test_string", "TextFactoryTests.test_custom", "TextFactoryTestsWithEmbeddedZeroBytes.test_bytes",
+            "TextFactoryTestsWithEmbeddedZeroBytes.test_bytearray", "TextFactoryTestsWithEmbeddedZeroBytes.test_custom", "ConnectionTests.test_connection_reinit")},
+        **{f"{t}": "needs factory=, or a class of the test's derived from Connection or Cursor" for t in (
+            "ConnectionFactoryTests.*", "CursorFactoryTests.test_is_instance", "RowFactoryTestsBackwardsCompat.*", "RowFactoryTests.test_fake_cursor_class")},
+        "BlobTests.*": "needs blobopen()", "SerializeTests.*": "needs serialize()",
+        **{f"AutocommitAttribute.test_autocommit_{t}": "needs autocommit=" for t in (
+            "setget", "setget_invalid", "disabled", "disabled_implicit_rollback", "enabled", "enabled_txn_ctl", "disabled_then_enabled",
+            "enabled_then_disabled", "explicit_then_disabled", "enabled_ctx_mgr", "disabled_ctx_mgr", "compat_ctx_mgr",
+            "enabled_executescript", "disabled_executescript", "compat_executescript", "disabled_implicit_shutdown")},
         "ConnectionTests.test_connection_config": "needs setconfig()",
         "TransactionTests.test_toggle_auto_commit": "a store of None into isolation_level commits at the connection's next use",
         "ConnectionTests.test_connection_init_bad_isolation_level": "a store into isolation_level is checked at the connection's next use",
@@ -444,7 +454,8 @@ SUITES: dict[str, Suite] = {
             "CursorTests.test_execute_param_sequence", "CursorTests.test_execute_param_sequence_bad_len", "CursorTests.test_execute_dict_mapping_mapping")},
         "CursorTests.test_execute_named_param_and_sequence": RE,
         **{f"{t}": "functools.partial" for t in ("CursorTests.test_invalid_array_size", "RegressionTests.test_bpo37347")},
-        **{f"{t}": "del of a name" for t in (
+        **{f"{t}": "del of a name or an attribute" for t in (
+            "RowFactoryTests.test_delete_connection_row_factory", "RowFactoryTests.test_delete_connection_text_factory",
             "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault",
             "RegressionTests.test_table_lock_cursor_dealloc", "RegressionTests.test_table_lock_cursor_non_readonly_select")},
         **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},

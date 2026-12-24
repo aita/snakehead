@@ -1,0 +1,103 @@
+snakehead-sourcemap 1
+file opt_simplify.cppm opt_simplify.py
+0 114 main()
+23 56 def nothing() -> Iterator[int]:
+45 61 def one() -> Iterator[int]:
+75 71 def twice(x: int) -> int:
+86 77 def scaled[T: (int, float)](x: T, n: int) -> T:
+91 80 return x * 2 + n
+f 87 92 77 scaled
+94 77 def scaled[T: (int, float)](x: T, n: int) -> T:
+99 80 return x * 2 + n
+f 95 100 77 scaled
+103 84 def filled[T: (int, float)](x: T, n: int) -> T:
+108 85 y = x
+114 86 for i in range(n):
+139 87 while not False:
+142 88 y = y + x
+143 89 if i >= 0:
+144 90 break
+152 86 for i in range(n):
+156 87 while not False:
+159 88 y = y + x
+160 89 if i >= 0:
+161 90 break
+167 91 return y
+f 104 168 84 filled
+file opt_simplify.impl.cpp opt_simplify.py
+0 114 main()
+34 57 return
+37 58 yield 1
+c 23 50 56 nothing
+103 63 yield 1
+113 64 if False:
+115 65 yield 2
+126 66 while False:
+133 67 yield 3
+c 91 146 61 one
+184 8 def said(x: str, answer: bool) -> bool:
+189 9 print("said", x)
+190 10 return answer
+f 185 191 8 said
+194 13 def conditions(n: int) -> str:
+199 15 n += 1
+202 22 if said("a", True) and True and said("b", n > 3):
+211 23 n += 10
+215 24 if said("c", False) or True or said("d", True):
+218 25 n += 20
+222 26 if said("e", True) and False and said("f", True):
+225 27 n += 40
+229 28 if False or said("g", True):
+232 29 n += 80
+234 30 word = "yes" if True else "no"
+235 31 return f"{word} {n}"
+f 195 236 13 conditions
+239 34 def jumps(xs: list[int]) -> int:
+246 35 total = 0
+247 36 for x in xs:
+256 37 if x == 2:
+257 38 continue
+259 40 if x == 5:
+260 41 break
+263 43 total += x
+266 36 for x in xs:
+267 45 return -total
+269 46 try:
+272 47 if total > 3:
+274 48 raise ValueError("large")
+l 270 277
+279 51 return len(str(e))
+l 278 283
+284 46 try:
+288 53 return total
+f 240 289 34 jumps
+291 71 def twice(x: int) -> int:
+296 72 return 2 * x
+f 292 297 71 twice
+302 70 def nested() -> Callable[[int], int]:
+307 71 def twice(x: int) -> int:
+308 74 return twice
+f 303 309 70 nested
+312 94 def instances() -> None:
+318 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
+336 96 for n in (4, 10**400):
+344 97 try:
+348 98 print(scaled(0.5, n))
+l 345 351
+353 100 print("OverflowError", e)
+l 352 354
+355 97 try:
+f 313 358 94 instances
+361 103 def main() -> None:
+371 104 instances()
+375 105 print(conditions(1), "/", conditions(3))
+385 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+398 107 print(list(nothing()), list(one()), nested()(4))
+443 108 if DEBUG:
+444 109 print("debug")
+448 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 362 468 103 main
+471 5 DEBUG = False
+f 472 477 1 <module>
+494 103 def main() -> None:
+499 114 main()

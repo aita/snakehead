@@ -101,11 +101,9 @@ SNK_SMALL snakehead::bytes Compress_::flush(snakehead::Int mode)
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<1>(snk_roots_, _c_int_1);
     if (_c_int_1 == Z_NO_FLUSH) {
-        return snakehead::bytes(std::string_view("", 0));
+        return snakehead::bytes_literal<"">();
     }
-    snakehead::Any reply = snakehead::zlib::deflate(_stream,
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    mode);
+    snakehead::Any reply = snakehead::zlib::deflate(_stream, snakehead::bytes_literal<"">(), mode);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(198);
@@ -169,10 +167,8 @@ SNK_SMALL void Decompress_::init_(snakehead::Any stream, snakehead::bytes zdict)
 {
     _stream = snakehead::stored<snakehead::Any>(this, stream);
     _zdict = snakehead::stored<snakehead::bytes>(this, zdict);
-    unused_data = snakehead::stored<snakehead::bytes>(this,
-                                                      snakehead::bytes(std::string_view("", 0)));
-    unconsumed_tail = snakehead::stored<snakehead::bytes>(this,
-                                                          snakehead::bytes(std::string_view("", 0)));
+    unused_data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
+    unconsumed_tail = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
     eof = false;
 }
 
@@ -296,9 +292,8 @@ snakehead::bytes Decompress_::flush(snakehead::Int length)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::bytes data = unconsumed_tail;
     snakehead::shadow::root<2>(snk_roots_, data);
-    snakehead::Any reply = snakehead::zlib::inflate(_stream, data,
-                                                    snakehead::bytes(std::string_view("", 0)), 0,
-                                                    true);
+    snakehead::Any reply = snakehead::zlib::inflate(_stream, data, snakehead::bytes_literal<"">(),
+                                                    0, true);
     snakehead::shadow::root<3>(snk_roots_, reply);
     snakehead::shadow::root<2>(snk_roots_, data);
     SNK_CHECK(273);

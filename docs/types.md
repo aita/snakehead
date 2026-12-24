@@ -773,7 +773,7 @@ a union of `Any` with other types is rejected.
   through the tag's display of ancestors, so a subclass's object narrows to its base) and
   narrows a local,
   or a field of a local or self, to `T` where it holds, as for a union: `int`, `float`, `bool`,
-  `str`, `list` (to `list[Any]`), `dict` (to `dict[str, Any]`) or a class. A Protocol or a
+  `str`, `list` (to `list[Any]`), `tuple` (to `tuple[Any, ...]`), `dict` (to `dict[str, Any]`) or a class. A Protocol or a
   TypedDict as `T` is rejected, as for any value, and an `Any` where one is expected is
   rejected too (narrow it to a class first). Where the test fails the value stays an `Any`. A
   narrowed `Any` reads as its `T` (`snakehead::unbox_int` ...), the tag itself checked again (a

@@ -61,13 +61,11 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
                   84);
     }
     // L85: self._outer: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_1 = ::snk::hmac::_hash(digestmod,
-                                                        snakehead::bytes(std::string_view("", 0)));
+    ::snk::hashlib::Hash_* _hash_1 = ::snk::hmac::_hash(digestmod, snakehead::bytes_literal<"">());
     SNK_CHECK(85);
     _outer = _hash_1;
     // L86: self._inner: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_2 = ::snk::hmac::_hash(digestmod,
-                                                        snakehead::bytes(std::string_view("", 0)));
+    ::snk::hashlib::Hash_* _hash_2 = ::snk::hmac::_hash(digestmod, snakehead::bytes_literal<"">());
     SNK_CHECK(86);
     _inner = _hash_2;
     digest_size = snakehead::stored<snakehead::Int>(this, _inner->digest_size);
@@ -128,8 +126,7 @@ HMAC* HMAC::copy()
     snakehead::shadow::root<1>(snk_roots_, other);
     SNK_CHECK(107);
     // L111: other = HMAC(b"", None, self._inner.name)
-    HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(),
-                                          snakehead::bytes(std::string_view("", 0)),
+    HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(), snakehead::bytes_literal<"">(),
                                           std::variant<snakehead::bytes,
                                           std::monostate>{std::in_place_index<1>},
                                           snakehead::box(_inner->name));

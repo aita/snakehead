@@ -35,7 +35,7 @@ void main()
     snakehead::print(b, snakehead::len(b));
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::bytes c = snakehead::bytes(std::string_view("a\\ub \\x41 \\N{x}", 15));
+    snakehead::bytes c = snakehead::bytes_literal<"a\\ub \\x41 \\N{x}">();
     snakehead::shadow::root<2>(snk_roots_, c);
     snakehead::shadow::safe_point();
     snakehead::print(c, snakehead::len(c));
@@ -72,7 +72,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, g);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytes h = snakehead::bytes(std::string_view("\\\\u\\x41", 7));
+    snakehead::bytes h = snakehead::bytes_literal<"\\\\u\\x41">();
     snakehead::shadow::root<7>(snk_roots_, h);
     snakehead::shadow::safe_point();
     snakehead::print(h, snakehead::len(h));

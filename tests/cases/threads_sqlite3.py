@@ -16,9 +16,10 @@ def own(seed: int) -> None:
     total = 0
     for turn in range(5):
         for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-            v = row[0]
-            if isinstance(v, int):
-                total += v
+            if isinstance(row, tuple):
+                v = row[0]
+                if isinstance(v, int):
+                    total += v
         con.execute("select id from t").fetchone()   # (left in the middle of its rows)
     con.commit()
     con.close()
@@ -42,10 +43,11 @@ def add(who: int) -> None:
         shared.execute(f"insert into c values ({who}, ?)", (n,))
         # (a text of its own: CPython's threads share the statement of one text, and disturb each other)
         for row in shared.execute(f"select count(*) from c where who = {who}"):
-            v = row[0]
-            if not isinstance(v, int) or v != n + 1:
-                with lock:
-                    sums.append(-1)
+            if isinstance(row, tuple):
+                v = row[0]
+                if not isinstance(v, int) or v != n + 1:
+                    with lock:
+                        sums.append(-1)
 
 
 strict = sqlite3.connect(":memory:")
@@ -83,4 +85,5 @@ for t in threads:
     t.join()
 print(sorted(sums), said)
 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-    print([v for v in row if isinstance(v, int)])
+    if isinstance(row, tuple):
+        print([v for v in row if isinstance(v, int)])

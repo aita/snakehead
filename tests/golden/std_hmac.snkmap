@@ -115,59 +115,59 @@ file hmac.impl.cpp ../../stdlib/hmac.py
 55 83 if not digestmod:
 60 84 raise TypeError("Missing required argument 'digestmod'.")
 64 85 self._outer: hashlib._Hash = _hash(digestmod)
-69 86 self._inner: hashlib._Hash = _hash(digestmod)
-73 87 self.digest_size: int = self._inner.digest_size
-74 88 self.block_size: int = self._inner.block_size
-75 89 if self.digest_size == 0:   # (a shake)
-77 90 raise ValueError("no reason supplied")
-80 91 if len(key) > self.block_size:
-82 92 key = _hash(digestmod, key).digest()
-91 93 self._outer.update(_padded(key, self.block_size, 0x5C))
-94 94 self._inner.update(_padded(key, self.block_size, 0x36))
-98 95 if msg is not None:
-99 96 self._inner.update(msg)
-106 99 def name(self) -> str:
-108 100 return f"hmac-{self._inner.name}"
-113 102 def update(self, msg: bytes) -> None:
-116 104 self._inner.update(msg)
-121 106 def copy(self) -> HMAC:
-127 107 """Return a separate copy of this hashing object.
-131 111 other = HMAC(b"", None, self._inner.name)
-141 112 other._inner = self._inner.copy()
-148 113 other._outer = self._outer.copy()
-154 114 other.digest_size = self.digest_size
-158 115 return other
-164 117 def digest(self) -> bytes:
-170 118 """Return the hash value of this hashing object.
-174 124 h = self._outer.copy()
-180 125 h.update(self._inner.digest())
-188 126 return h.digest()
-200 128 def hexdigest(self) -> str:
-205 130 return self.digest().hex()
-232 28 def _same(a: bytes, b: bytes) -> bool: ...
-238 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
-248 35 def compare_digest(a: Any, b: Any, /) -> bool:
-256 36 """Return 'a == b'.
-259 48 if isinstance(a, str) and isinstance(b, str):
-264 49 if not a.isascii() or not b.isascii():
-280 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
-284 51 return _same(a.encode(), b.encode())
-300 52 for x in (a, b):
-308 53 if not isinstance(x, (bytes, bytearray)):
-322 54 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
-333 55 return _same(bytes(a), bytes(b))
-354 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-360 59 if isinstance(digestmod, str):
-363 60 return hashlib.new(digestmod, data)
-373 61 made: hashlib._Hash = digestmod(data)
-380 62 return made
-402 133 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
-411 149 return HMAC(key, msg, digestmod)
-423 152 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
-434 160 return HMAC(key, msg, digest).digest()
-447 18 import hashlib
-452 0 
-456 18 import hashlib
+68 86 self._inner: hashlib._Hash = _hash(digestmod)
+71 87 self.digest_size: int = self._inner.digest_size
+72 88 self.block_size: int = self._inner.block_size
+73 89 if self.digest_size == 0:   # (a shake)
+75 90 raise ValueError("no reason supplied")
+78 91 if len(key) > self.block_size:
+80 92 key = _hash(digestmod, key).digest()
+89 93 self._outer.update(_padded(key, self.block_size, 0x5C))
+92 94 self._inner.update(_padded(key, self.block_size, 0x36))
+96 95 if msg is not None:
+97 96 self._inner.update(msg)
+104 99 def name(self) -> str:
+106 100 return f"hmac-{self._inner.name}"
+111 102 def update(self, msg: bytes) -> None:
+114 104 self._inner.update(msg)
+119 106 def copy(self) -> HMAC:
+125 107 """Return a separate copy of this hashing object.
+129 111 other = HMAC(b"", None, self._inner.name)
+138 112 other._inner = self._inner.copy()
+145 113 other._outer = self._outer.copy()
+151 114 other.digest_size = self.digest_size
+155 115 return other
+161 117 def digest(self) -> bytes:
+167 118 """Return the hash value of this hashing object.
+171 124 h = self._outer.copy()
+177 125 h.update(self._inner.digest())
+185 126 return h.digest()
+197 128 def hexdigest(self) -> str:
+202 130 return self.digest().hex()
+229 28 def _same(a: bytes, b: bytes) -> bool: ...
+235 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
+245 35 def compare_digest(a: Any, b: Any, /) -> bool:
+253 36 """Return 'a == b'.
+256 48 if isinstance(a, str) and isinstance(b, str):
+261 49 if not a.isascii() or not b.isascii():
+277 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
+281 51 return _same(a.encode(), b.encode())
+297 52 for x in (a, b):
+305 53 if not isinstance(x, (bytes, bytearray)):
+319 54 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
+330 55 return _same(bytes(a), bytes(b))
+351 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+357 59 if isinstance(digestmod, str):
+360 60 return hashlib.new(digestmod, data)
+370 61 made: hashlib._Hash = digestmod(data)
+377 62 return made
+399 133 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
+408 149 return HMAC(key, msg, digestmod)
+420 152 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
+431 160 return HMAC(key, msg, digest).digest()
+444 18 import hashlib
+449 0 
+453 18 import hashlib
 file std_hmac.cppm std_hmac.py
 file std_hmac.impl.cpp std_hmac.py
 22 7 def main() -> None:

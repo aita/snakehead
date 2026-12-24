@@ -72,7 +72,7 @@ SNK_SMALL snakehead::Int _number(snakehead::bytes data, snakehead::Int at)
 // The position past the null-terminated string at start.
 SNK_SMALL snakehead::Int _past_text(snakehead::bytes data, snakehead::Int start)
 {
-    snakehead::Int end = data.find(snakehead::bytes(std::string_view("\000", 1)), start);
+    snakehead::Int end = data.find(snakehead::bytes_literal<"\000">(), start);
     return end < 0 ? snakehead::len(data) : end + 1;
 }
 
@@ -83,7 +83,7 @@ snakehead::Int _header_end(snakehead::bytes data)
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
-    if (data.slice(0, 2) != snakehead::bytes(std::string_view("\037\213", 2))) {
+    if (data.slice(0, 2) != snakehead::bytes_literal<"\037\213">()) {
         // L56: raise BadGzipFile(f"Not a gzipped file ({data[:2]!r})")
         SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::format("Not a gzipped file (", data.slice(0, 2), ")"))),
                   56);
@@ -157,7 +157,7 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel, s
                   90);
     }
     // L91: return b"".join([gzip_data[:4], seconds.to_bytes(4, "little"), gzip_data[8:9], b"\xff", gzip_data[10:]])
-    snakehead::bytes snk_u = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes snk_u = snakehead::bytes_literal<"">();
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::bytes tmp_3 = gzip_data.slice(0, 4);
     snakehead::shadow::root<4>(snk_roots_, tmp_3);
@@ -166,7 +166,7 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel, s
     snakehead::shadow::root<2>(snk_roots_, seconds);
     SNK_CHECK(91);
     return snk_u.join(snakehead::list<snakehead::bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9),
-                                                        snakehead::bytes(std::string_view("\377", 1)),
+                                                        snakehead::bytes_literal<"\377">(),
                                                         gzip_data.slice(10, snakehead::int_constant<std::int64_t{9223372036854775807}>())});
 }
 
@@ -186,7 +186,7 @@ snakehead::bytes decompress(snakehead::bytes data)
         snakehead::shadow::root<2>(snk_roots_, start);
         SNK_CHECK(101);
         ::snk::zlib::Decompress_* do_ = ::snk::zlib::decompressobj(-::snk::zlib::MAX_WBITS,
-                                                                   snakehead::bytes(std::string_view("", 0)));
+                                                                   snakehead::bytes_literal<"">());
         snakehead::shadow::root<3>(snk_roots_, do_);
         SNK_CHECK(102);
         snakehead::bytes decompressed = do_->decompress(data.slice(start, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
@@ -218,11 +218,11 @@ snakehead::bytes decompress(snakehead::bytes data)
         decompressed_members.append(decompressed);
         snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::root<0>(snk_roots_,
-                                   data = do_->unused_data.slice(8, snakehead::int_constant<std::int64_t{9223372036854775807}>()).lstrip(snakehead::bytes(std::string_view("\000", 1))));
+                                   data = do_->unused_data.slice(8, snakehead::int_constant<std::int64_t{9223372036854775807}>()).lstrip(snakehead::bytes_literal<"\000">()));
         snakehead::shadow::unroot<3>(snk_roots_);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::bytes(std::string_view("", 0)).join(decompressed_members);
+    return snakehead::bytes_literal<"">().join(decompressed_members);
 }
 
 // ../../stdlib/gzip.py's top, which the initialisation runs.

@@ -109,7 +109,7 @@ SNK_SMALL snakehead::str node_text(Node* n)
     }
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return "node " + snakehead::to_str(n->v);
+    return snakehead::format("node ", n->v);
 }
 
 // L67: def main() -> None:

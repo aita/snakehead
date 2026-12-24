@@ -251,7 +251,9 @@ let from_sources (toolchain : Toolchain.t) l ~runtime ~cache ~dir =
                ~on_success:(fun () ->
                    Toolchain.write_file_atomic (obj ^ ".key") key;
                    if cache <> None then (try copy obj there; copy (obj ^ ".key") (there ^ ".key") with Sys_error _ -> ()))) steps)) s.files in
-  { lib = l; cflags = List.map (fun d -> (match toolchain.kind with Toolchain.Msvc _ -> "/I" | _ -> "-I") ^ d) includes; libs = []; objects = List.map fst units;
+  (* (a library's headers, not held to the runtime's warnings; their text is in the key) *)
+  let include_flags = List.concat_map (fun d -> match toolchain.kind with Toolchain.Msvc _ -> [ "/I" ^ d ] | _ -> [ "-isystem"; d ]) includes in
+  { lib = l; cflags = include_flags; libs = []; objects = List.map fst units;
     archives = []; jobs = List.concat_map snd units; inside = true; identity = "sources " ^ key }
 
 (* The error of a library that is not there, at the import that needs it. *)

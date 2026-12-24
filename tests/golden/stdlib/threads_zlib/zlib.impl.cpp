@@ -54,7 +54,7 @@ const snakehead::Descriptor error::descriptor{"zlib.error", &snakehead::Exceptio
 // L168: def __init__(self, stream: Any) -> None:
 SNK_SMALL void Compress_::init_(snakehead::Any stream)
 {
-    snakehead::store(_stream, snakehead::stored<snakehead::Any>(this, stream));
+    snakehead::store(this, _stream, snakehead::stored<snakehead::Any>(this, stream));
 }
 
 // L171: def compress(self, data: bytes, /) -> bytes:
@@ -101,11 +101,10 @@ SNK_SMALL snakehead::bytes Compress_::flush(snakehead::Int mode)
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<1>(snk_roots_, _c_int_1);
     if (_c_int_1 == Z_NO_FLUSH) {
-        return snakehead::bytes(std::string_view("", 0));
+        return snakehead::bytes_literal<"">();
     }
     snakehead::Any reply = snakehead::zlib::deflate(snakehead::load(_stream),
-                                                    snakehead::bytes(std::string_view("", 0)),
-                                                    mode);
+                                                    snakehead::bytes_literal<"">(), mode);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(198);
@@ -167,12 +166,12 @@ const snakehead::Descriptor Compress_::descriptor{"zlib._Compress", nullptr, &Co
 // L216: def __init__(self, stream: Any, zdict: bytes) -> None:
 SNK_SMALL void Decompress_::init_(snakehead::Any stream, snakehead::bytes zdict)
 {
-    snakehead::store(_stream, snakehead::stored<snakehead::Any>(this, stream));
-    snakehead::store(_zdict, snakehead::stored<snakehead::bytes>(this, zdict));
-    snakehead::store(unused_data,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
-    snakehead::store(unconsumed_tail,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
+    snakehead::store(this, _stream, snakehead::stored<snakehead::Any>(this, stream));
+    snakehead::store(this, _zdict, snakehead::stored<snakehead::bytes>(this, zdict));
+    snakehead::store(this, unused_data,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
+    snakehead::store(this, unconsumed_tail,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
     snakehead::store(eof, false);
 }
 
@@ -209,13 +208,13 @@ void Decompress_::_save(snakehead::bytes data, snakehead::Any reply)
     SNK_CHECK(229);
     if (tmp_1) {
         if (left != 0) {
-            snakehead::store(unused_data,
+            snakehead::store(this, unused_data,
                              snakehead::stored<snakehead::bytes>(this, snakehead::load(unused_data) + rest));
         }
         snakehead::shadow::root<3>(snk_roots_, left = 0);
     }
     if (left != 0 || snakehead::len(snakehead::load(unconsumed_tail)) != 0) {
-        snakehead::store(unconsumed_tail, snakehead::stored<snakehead::bytes>(this, rest));
+        snakehead::store(this, unconsumed_tail, snakehead::stored<snakehead::bytes>(this, rest));
     }
 }
 
@@ -299,8 +298,7 @@ snakehead::bytes Decompress_::flush(snakehead::Int length)
     snakehead::bytes data = snakehead::load(unconsumed_tail);
     snakehead::shadow::root<2>(snk_roots_, data);
     snakehead::Any reply = snakehead::zlib::inflate(snakehead::load(_stream), data,
-                                                    snakehead::bytes(std::string_view("", 0)), 0,
-                                                    true);
+                                                    snakehead::bytes_literal<"">(), 0, true);
     snakehead::shadow::root<3>(snk_roots_, reply);
     snakehead::shadow::root<2>(snk_roots_, data);
     SNK_CHECK(273);
@@ -337,9 +335,9 @@ SNK_SMALL Decompress_* Decompress_::copy()
     SNK_CHECK(284);
     Decompress_* other = snakehead::init(snakehead::make<Decompress_>(), tmp_1,
                                          snakehead::load(_zdict));
-    snakehead::store(other->unused_data,
+    snakehead::store(other, other->unused_data,
                      snakehead::stored<snakehead::bytes>(other, snakehead::load(unused_data)));
-    snakehead::store(other->unconsumed_tail,
+    snakehead::store(other, other->unconsumed_tail,
                      snakehead::stored<snakehead::bytes>(other, snakehead::load(unconsumed_tail)));
     snakehead::store(other->eof, snakehead::load(eof));
     return other;
