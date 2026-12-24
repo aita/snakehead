@@ -354,11 +354,15 @@ let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to
                 "random_fill"; "random_settle"; "random_seek"; "random_put";
                 "child_start"; "child_sleep"; "child_ready" ]
 let system_waits = lazy (List.map (fun n -> "ffi_fn_snakehead_system_" ^ n ^ "_") waiting)
-let waits cpp = List.mem cpp (Lazy.force system_waits)
+let system_wrapper = "ffi_fn_snakehead_system_"
 
 (* Whether a host function's C++ name is a wrapper's (wrapper_cpp): it takes an int argument as
    the snakehead::Int *)
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
+
+(* Whether a call of it is a wait, in a program with threads: any C function of the program's may take long, and
+   only those of the system named above do *)
+let waits cpp = if String.starts_with ~prefix:system_wrapper cpp then List.mem cpp (Lazy.force system_waits) else is_wrapper_cpp cpp
 
 (* Whether the program defines functions that C calls (extern "Python"), in any generated module
    it imports *)
