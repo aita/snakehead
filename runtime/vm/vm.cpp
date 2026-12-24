@@ -701,6 +701,8 @@ struct VClass {
     // a TypedDict's "<keys>": the list[int] of the fields it has, in the order they were
     // added (its repr and == are a dict's, over these)
     int keys_slot = -1;
+    // "<attrs>": the attributes an object of dynamic code was given after __init__ (extra_attr)
+    int attrs_slot = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
@@ -4717,6 +4719,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         for (std::uint32_t j = 0; j < nfl; j++) {
             if (c->fields[j] == "<set>" && c->set_slot < 0)
                 c->set_slot = static_cast<int>(j);
+            else if (c->fields[j] == "<attrs>")
+                c->attrs_slot = static_cast<int>(j);
             else if (c->fields[j] == "<order>")
                 c->order_slot = static_cast<int>(j);
             else if (c->fields[j] == "<keys>")

@@ -2212,27 +2212,34 @@ std::string_view const_name(const Image* im, std::uint32_t name)
 }
 
 // a class attribute of dynamic code (class C: x = 1), of c or a base: the module global
-// mod._dyncls_C__x the compiler made of it
-Word* class_attr(const VClass* c, std::string_view name)
+// mod._dyncls_C__x the compiler made of it, by its place among the globals (which only grow), or -1
+int class_attr_place(const VClass* c, std::string_view name)
 {
     while (c != nullptr) {
         const std::size_t dot = c->link.rfind('.');
         if (dot != std::string::npos) {
             const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "__" + std::string(name);
-            if (Word* slot = find_named(linker.globals, g))
-                return slot;
+            for (std::size_t i = linker.globals.size(); i-- > 0;)
+                if (linker.globals[i].first == g)
+                    return static_cast<int>(i);
         }
         const Descriptor* b = c->descp->base;
         c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
     }
-    return nullptr;
+    return -1;
+}
+
+Word* class_attr(const VClass* c, std::string_view name)
+{
+    const int i = class_attr_place(c, name);
+    return i < 0 ? nullptr : linker.globals[static_cast<std::size_t>(i)].second;
 }
 
 // the attributes an object of dynamic code was given after __init__ (its "<attrs>" field, a dict
 // once one is set): the one named, or null
 Word* extra_attr(const VClass* c, Object* o, std::string_view name)
 {
-    const int a = field_of(c, "<attrs>");
+    const int a = c->attrs_slot;
     if (a < 0 || fields_of(o)[a].p == nullptr)
         return nullptr;
     return dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(o)[a].p)).find(str(name));
@@ -2435,7 +2442,7 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         }
         if (is_property(c, name))
             snakehead::dyn::no_setter(to_any(v), name);
-        if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
+        if (const int a = c->attrs_slot; a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
                 d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
@@ -2519,14 +2526,26 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         i = e->i;
     } else {
         i = field_of(c, name);
+        // (no field nor method: a class attribute, as -2 less its place)
+        if (i < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
+            if (const int g = class_attr_place(c, name); g >= 0)
+                i = -2 - g;
         if (e != nullptr)
             *e = FieldEntry{c, i};
+    }
+    // (an object given one of its own keeps it among its attributes)
+    if (i <= -2 && op == DOp::GetAttr && (c->attrs_slot < 0 || fields_of(x[0].p)[c->attrs_slot].p == nullptr)) {
+        *out = *linker.globals[static_cast<std::size_t>(-2 - i)].second;
+        return true;
     }
     if (i < 0 || c->image == nullptr || static_cast<std::size_t>(i) >= c->field_types.size())
         return false;
     const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
     if (op == DOp::GetAttr) {
-        *out = box_field(fields_of(x[0].p)[i], c->image, t);
+        const Word w = fields_of(x[0].p)[i];
+        const TypeDesc& d = c->image->types[t];
+        *out = d.tag == T_INT ? box_int(iv(w)) : d.tag == T_FLOAT ? box_float(w.f)
+             : d.tag == T_STR || (d.tag == T_ANY && d.items.empty()) ? w : box_field(w, c->image, t);
         return true;
     }
     if (c->image->types[t].tag != T_ANY)
@@ -3672,6 +3691,8 @@ Word dyn_aslist(Word v)
 // list between them.
 Word dyn_unpack(Word v, std::string_view count)
 {
+    if (count.size() == 1 && is_tuple_w(v) && tuple_size(v.p) == count[0] - '0')   // (as many values as targets, under ten)
+        return v;
     const std::size_t star = count.find('*');
     const bool starred = star != std::string_view::npos;
     const std::int64_t before = starred ? std::stoll(std::string(count.substr(0, star))) : 0;
@@ -3805,6 +3826,17 @@ void dyn_sort(Object* xs, Word key, bool reverse)
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::vector<std::string_view>& kws);
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
+    if (n == 2 && (spec == "min" || spec == "max")) {   // of two ints or two floats
+        const bool less = spec == "min";
+        if (anyw::is_int48(x[0]) && anyw::is_int48(x[1])) {
+            const std::int64_t i = static_cast<std::int64_t>(x[0].u << 16), j = static_cast<std::int64_t>(x[1].u << 16);
+            return (less ? j < i : j > i) ? x[1] : x[0];
+        }
+        if (anyw::is_float(x[0]) && anyw::is_float(x[1])) {
+            const double u = any_float(x[0]), v = any_float(x[1]);
+            return (less ? v < u : v > u) ? x[1] : x[0];
+        }
+    }
     if (spreads(spec)) {
         std::vector<std::string_view> names;
         Object* all = spread_args(nullptr, 0, x, names);
