@@ -1,0 +1,22 @@
+A.__init__: noraise; noalloc
+A.m: noraise; noalloc
+A.show: noraise; may allocate: line 14 allocates a list
+A.kind: noraise; noalloc
+B.__init__: noraise; noalloc
+B.m: noraise; may allocate: line 26 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+B.show: noraise; may allocate: line 29 allocates a list
+B.kind: noraise; noalloc
+C.kind: noraise; noalloc
+noisy: noraise; noalloc
+make: noraise; may allocate: line 50 allocates a B object (it escapes: returned at line 50)
+f: noraise; may allocate: line 54 makes an int that has no range (`x.n` is a field of plain int), which may be a big int, which allocates
+kinds: noraise; may allocate: line 64 makes the text it prints, which allocates
+text: noraise; noalloc
+both: may raise UnicodeDecodeError; may allocate: line 77 allocates a bytes
+emptied: noraise; noalloc
+last: may raise IndexError, KeyError, ValueError; noalloc
+one: noraise; may allocate: line 94 calls B.m, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 26)
+Pair.__init__: noraise; noalloc
+Pair.step: noraise; may allocate: line 115 makes an int that has no range (`self.left.n` is a field of plain int), which may be a big int, which allocates
+$init: may raise UnicodeDecodeError, IndexError, KeyError, ValueError; may allocate: line 97 allocates a A object (its field tag is a int | str)
+$start: may raise UnicodeDecodeError, IndexError, KeyError, ValueError; may allocate: line 97 calls $init, which allocates a A object (its field tag is a int | str) (line 97)

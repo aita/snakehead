@@ -2362,7 +2362,7 @@ and field_access fs loc (b : expr) attr =
 (* r.line of a union whose members (those left by the narrowing) all have the attribute: read of
    the member it holds, as mypy types it (the union of the types, where they differ). *)
 and union_field fs loc given (b : expr) ts attr =
-  let left = match List.assq_opt given fctx.narrowed_reads with Some (TUnion us) -> us | _ -> ts in
+  let left = union_left given ts in
   let has = function
     | TClass c when not (is_typeddict c || is_protocol c) ->
       ensure_fields fs.menv c ~reader:fs;
@@ -2371,10 +2371,29 @@ and union_field fs loc given (b : expr) ts attr =
   (match List.filter (fun t -> not (has t)) left with
    | t :: _ -> error loc "%s has no attribute %s: a field is read of a union where each member's class has it, and %s has none" (ty_name (TUnion left)) attr (ty_name t)
    | [] -> ());
+  of_each_member fs loc b ts left (fun x -> field_access fs loc x attr)
+
+(* The members of the union [ts] that [given] may hold where it is read *)
+and union_left (given : expr) ts =
+  match List.assq_opt given fctx.narrowed_reads with Some (TUnion us) -> us | _ -> ts
+
+(* What [of_member] gives of the member that [b], a union of [ts], holds, one of [left]: [b] read once, and of the
+   union of the types where they differ *)
+and of_each_member fs loc (b : expr) ts left (of_member : expr -> expr) =
   bind_first fs "union" loc b (fun b ->
       let reads = List.map (fun t ->
           let k = Option.get (List.find_index (equal_ty t) ts) in
-          (k, field_access fs loc (mk (UnionGet (b, k)) t b.loc) attr)) left in
+          (k, of_member (mk (UnionGet (b, k)) t b.loc))) left in
+      if List.for_all (fun (_, (r : expr)) -> r.ty = TNone) reads then begin
+        (* calls without a result: statements *)
+        let rec chain = function
+          | [] -> []
+          | [ (_, r) ] -> [ mk_stmt (ExprStmt r) loc ]
+          | (k, r) :: rest -> [ mk_stmt (If (mk (IsInstance (b, k)) TBool loc, [ mk_stmt (ExprStmt r) loc ], chain rest)) loc ] in
+        let res = new_var (Hidden.part "union_none" loc) TNone in
+        mk (Comp (chain reads @ [ mk_stmt (Assign (res, mk None_ TNone loc)) loc ], res)) TNone loc
+      end
+      else
       let types = List.fold_left (fun acc (_, (r : expr)) -> if List.exists (equal_ty r.ty) acc then acc else acc @ [ r.ty ]) [] reads in
       let ty = match types with [ t ] -> t | ts -> Types.union_ty loc (List.map (fun t -> (loc, t)) ts) in
       let rec chain = function
@@ -2382,6 +2401,51 @@ and union_field fs loc given (b : expr) ts attr =
         | [ (_, r) ] -> expect_ty loc ~target:ty r
         | (k, r) :: rest -> mk (IfExp (mk (IsInstance (b, k)) TBool loc, expect_ty loc ~target:ty r, chain rest)) ty loc in
       chain reads)
+
+(* x.m(...) of a union: the method of the member it holds, as mypy types it. The arguments are written once in each
+   member's call, of which one runs. *)
+and union_method fs loc (f : A.expr) given (b : expr) ts attr args kws =
+  let left = union_left given ts in
+  of_each_member fs loc b ts left (fun x -> method_call fs loc f x attr args kws)
+
+(* b.f = v or b.f op= v of [b], a union of classes: [set] for the member it holds, in a local of its own *)
+and union_store fs loc (b : A.expr) f (set : A.expr -> A.stmt) =
+  let bx = check_expr fs b in
+  let whole = as_bound bx in
+  let ts = match whole.ty with TUnion ts -> ts | _ -> assert false in
+  let left = union_left bx ts in
+  List.iter (function
+      | TNone -> error loc "this value may be None: test `is not None` first"
+      | TClass _ -> ()
+      | t -> error loc "%s has no attribute %s to assign" (ty_name t) f) left;
+  let local n ty =
+    let v = new_var n ty in
+    Hashtbl.replace fs.vars n v;
+    v in
+  let held = local (Hidden.part "union_object" b.loc) whole.ty in
+  (* (the statements' ids in order: Cpp_shape.place) *)
+  let hold = mk_stmt (Assign (held, whole)) loc in
+  let of_member t =
+    let k = Option.get (List.find_index (equal_ty t) ts) in
+    let v = local (Hidden.part (Printf.sprintf "union_member%d" k) b.loc) t in
+    let take = mk_stmt (Assign (v, mk (UnionGet (mk (Local held) held.vty loc, k)) t loc)) loc in
+    (k, take :: check_stmt fs (set (A.mk (A.Name v.vname) b.loc))) in
+  let parts = List.map of_member left in
+  let rec chain = function
+    | [] -> []
+    | [ (_, body) ] -> body
+    | (k, body) :: rest -> [ mk_stmt (If (mk (IsInstance (mk (Local held) held.vty loc, k)) TBool loc, body, chain rest)) loc ] in
+  fs.narrowed <- drop_field f fs.narrowed;
+  let set = chain parts in
+  hold :: set
+
+(* Whether [b], an attribute's object in a target, is a union *)
+and is_union_object fs (b : A.expr) =
+  (match b.desc with
+   | A.Name n -> (match lookup_local fs n with Some _ -> true | None -> (match global_of fs n with Some (GVar _) -> true | _ -> false))
+   | A.Attribute _ | A.Subscript _ | A.Call ({ desc = A.Name _; _ }, _, _) -> true
+   | _ -> false)
+  && match (try (as_bound (check_expr_ fs b)).ty with Syntax.Diag.Error _ -> TNone) with TUnion _ -> true | _ -> false
 
 (* [x] as the union [u], which has its type's members: a `T | None` of an object, a pointer, is
    None or a T of it. *)
@@ -4029,6 +4093,13 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     | TAny when dynamic_now () -> call_of_any fs loc c args kws
     | TClass k when dynamic_now () && find_method k "__call__" <> None -> call_of_any fs loc (to_any loc c) args kws   (* itemgetter(1)(xs) *)
     | TAny -> any_use loc "calling it"
+    | TClass k when find_method k "__call__" <> None -> object_method_call fs loc f c k "__call__" args kws
+    | TUnion ts when List.for_all (function TFunc _ -> true | TClass k -> find_method k "__call__" <> None | _ -> false) (union_left c ts) ->
+      of_each_member fs loc c ts (union_left c ts) (fun x ->
+          match x.ty with
+          | TClass k -> object_method_call fs loc f x k "__call__" args kws
+          | _ -> call_value fs loc x args kws)
+    | TOptional (TClass _ | TFunc _) -> error loc "this value may be None: test `is not None` first"
     (* type(self)(...) in a method that names Self: as cls(...), so that a class of a module checked
        later is made too *)
     | TType (TClass k) when Decl.type_self f && fctx.self_type && fctx.binding = Instance && fs.outer = None
@@ -6755,6 +6826,7 @@ and cffi_unknown loc cm m attr =
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   let b = settle (Attr attr) b in
+  let given = b in
   let b = attribute_read (as_bound b) attr in
   match b.ty with
   | TClass { cmod; cname = "Struct"; _ } when List.mem attr Struct_expand.functions && struct_typed cmod ->
@@ -6907,6 +6979,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TAny | TType _ when dynamic_now () ->
     method_by_name fs loc b attr args kws
   | TAny -> any_use loc ("calling its method " ^ attr)
+  | TUnion ts when not (List.mem TNone (union_left given ts)) -> union_method fs loc f given b ts attr args kws
   | t -> error loc "%s has no method %s" (ty_name t) attr
 
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
@@ -9719,6 +9792,19 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
     let v = Hidden.stored value.loc in
     List.concat_map (check_stmt fs) [ a_assign v value loc; { st with s = A.Assign ([ target ], a_name v value.loc) } ]
+  | A.Assign ([ ({ desc = A.Attribute (b, f); _ } as target) ], value) when is_union_object fs b ->
+    (* the value first, of the type every member's f has if there is one *)
+    let each = List.map (fun (t : ty) -> (match t with TClass c -> ensure_fields fs.menv c ~reader:fs; Option.map (fun (x : field) -> member_ty c x.fty) (find_field c f) | _ -> None))
+        (match (check_expr fs b) with bx -> union_left bx (match (as_bound bx).ty with TUnion ts -> ts | _ -> [])) in
+    let expected = match each with Some t :: rest when List.for_all (function Some u -> equal_ty t u | None -> false) rest -> Some t | _ -> None in
+    let x = check_expr fs ?expected value in
+    let x = match expected with Some t -> expect_ty value.loc ~target:t x | None -> unwiden x in
+    let v = new_var (Hidden.stored value.loc) x.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    let first = mk_stmt (Assign (v, x)) loc in
+    first :: union_store fs loc b f (fun o -> { st with s = A.Assign ([ { target with desc = A.Attribute (o, f) } ], a_name v.vname value.loc) })
+  | A.AugAssign (({ desc = A.Attribute (b, f); _ } as target), op, value) when is_union_object fs b ->
+    union_store fs loc b f (fun o -> { st with s = A.AugAssign ({ target with desc = A.Attribute (o, f) }, op, value) })
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value

@@ -640,8 +640,11 @@ instead, converted at the call ("The host API and the project file").
   and a bytearray) is rejected.
 - `r.line` of a union whose members all have the attribute, a field or a property (of those a test
   left, where it is narrowed): read of the member it holds, one `isinstance` test after another;
-  its type is the attributes', or their union where they differ. A store (`r.line = 1`) and a
-  method call want a narrowed `r`, and so does a union with a member that has none.
+  its type is the attributes', or their union where they differ. A method call (`r.close()`), of
+  classes and built-in types alike, a store (`r.line = 1`) and `r.line += 1` are of the member held
+  too (`Check.of_each_member`, `union_store`; `tests/cases/union_methods.py`): the arguments are
+  checked against each member's method and evaluated once. A union with a member that has none, None
+  among them, wants a narrowed `r`.
 - A list display added to a list, `xs + [x]` and `xs += [x]`, is a list of its type, as mypy types
   it from the context: `[A(1)]` beside a `list[A | B]`, `[]` beside any.
 - A tuple display where a tuple is expected gives each item its own type there: None and a
