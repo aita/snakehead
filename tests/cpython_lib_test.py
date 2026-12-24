@@ -302,7 +302,7 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
         "TestSFpatches.test_html_diff": "reads a file",
-        "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
     "fractions": Suite(["test_fractions.py"], changes=[
