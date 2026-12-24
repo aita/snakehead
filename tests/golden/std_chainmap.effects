@@ -1,0 +1,51 @@
+[../../stdlib/collections.py]
+_merged: may raise ValueError, KeyError, IndexError; may allocate: line 994 allocates a dict
+_chain_values: may raise ValueError, KeyError, IndexError; may allocate: line 1000 is a generator, whose call allocates its frame
+_chain_items: may raise ValueError, KeyError, IndexError; may allocate: line 1005 is a generator, whose call allocates its frame
+chainmap_keys.__init__: noraise; noalloc
+chainmap_keys.__len__: may raise ValueError, KeyError, IndexError; may allocate: line 1017 calls ChainMap.__len__, which calls _merged, which allocates a dict (line 994)
+chainmap_keys.__iter__: may raise ValueError, KeyError, IndexError; may allocate: line 1020 calls ChainMap.__iter__, which calls _merged, which allocates a dict (line 994)
+chainmap_keys.__contains__: may raise ValueError; noalloc
+chainmap_keys.__repr__: noraise; may allocate: line 1029 allocates a str
+chainmap_values.__init__: noraise; noalloc
+chainmap_values.__len__: may raise ValueError, KeyError, IndexError; may allocate: line 1041 calls ChainMap.__len__, which calls _merged, which allocates a dict (line 994)
+chainmap_values.__iter__: may raise ValueError, KeyError, IndexError; may allocate: line 1044 calls ChainMap.__iter__, which calls _merged, which allocates a dict (line 994)
+chainmap_values.__contains__: may raise ValueError, KeyError, IndexError; may allocate: line 1047 calls _merged, which allocates a dict (line 994)
+chainmap_values.__repr__: noraise; may allocate: line 1053 allocates a str
+chainmap_items.__init__: noraise; noalloc
+chainmap_items.__len__: may raise ValueError, KeyError, IndexError; may allocate: line 1065 calls ChainMap.__len__, which calls _merged, which allocates a dict (line 994)
+chainmap_items.__iter__: may raise ValueError, KeyError, IndexError; may allocate: line 1068 calls ChainMap.__iter__, which calls _merged, which allocates a dict (line 994)
+chainmap_items.__contains__: may raise ValueError, KeyError, IndexError; may allocate: line 1072 allocates a list
+chainmap_items.__repr__: noraise; may allocate: line 1078 allocates a str
+ChainMap.__init__: noraise; may allocate: line 1100 allocates a list
+ChainMap._dict: may raise ValueError, KeyError, IndexError; may allocate: line 1106 calls _merged, which allocates a dict (line 994)
+ChainMap._as_dict: may raise ValueError, KeyError, IndexError; may allocate: line 1109 calls _merged, which allocates a dict (line 994)
+ChainMap.__getitem__: may raise ValueError, KeyError, IndexError; noalloc
+ChainMap.get: may raise ValueError, KeyError; noalloc
+ChainMap.__len__: may raise ValueError, KeyError, IndexError; may allocate: line 1124 calls _merged, which allocates a dict (line 994)
+ChainMap.__iter__: may raise ValueError, KeyError, IndexError; may allocate: line 1127 calls _merged, which allocates a dict (line 994)
+ChainMap.__contains__: may raise ValueError; noalloc
+ChainMap.__bool__: noraise; noalloc
+ChainMap.__repr__: noraise; may allocate: line 1145 allocates a str
+ChainMap.keys: noraise; may allocate: line 1150 allocates a chainmap_keys object (it escapes: returned at line 1150)
+ChainMap.values: noraise; may allocate: line 1153 allocates a chainmap_values object (it escapes: returned at line 1153)
+ChainMap.items: noraise; may allocate: line 1156 allocates a chainmap_items object (it escapes: returned at line 1156)
+ChainMap._with: may raise IndexError; may allocate: line 1160 allocates the tuple of *args
+ChainMap.copy: may raise IndexError, ValueError; may allocate: line 1166 allocates a list
+ChainMap.__copy__: may raise IndexError, ValueError; may allocate: line 1171 calls ChainMap.copy, which allocates a list (line 1166)
+ChainMap.new_child: may raise IndexError; may allocate: line 1177 allocates a dict
+ChainMap.parents: may raise IndexError; may allocate: line 1185 allocates a list
+ChainMap.__setitem__: may raise ValueError, IndexError; may allocate: line 1192 stores into a dict, which can allocate
+ChainMap.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+ChainMap.popitem: may raise IndexError, KeyError; noalloc
+ChainMap.pop: may raise ValueError, IndexError, KeyError; noalloc
+ChainMap.setdefault: may raise ValueError, KeyError, IndexError; may allocate: line 1214 stores into a dict, which can allocate
+ChainMap.update: may raise ValueError, IndexError; may allocate: line 1218 can insert into a dict, which can allocate
+ChainMap.clear: may raise IndexError; noalloc
+ChainMap.__eq__: may raise ValueError, KeyError, IndexError; may allocate: line 1227 calls _merged, which allocates a dict (line 994)
+ChainMap.__or__: may raise IndexError, ValueError; may allocate: line 1230 calls ChainMap.copy, which allocates a list (line 1166)
+ChainMap.__ior__: may raise ValueError, IndexError; may allocate: line 1235 can insert into a dict, which can allocate
+[std_chainmap.py]
+show: may raise ValueError, KeyError, IndexError; may allocate: line 7 allocates a dict
+$init: may raise ValueError, KeyError, IndexError; may allocate: line 62 calls show, which allocates a dict (line 7)
+$start: may raise ValueError, KeyError, IndexError; may allocate: line 2 calls $init, which calls show, which allocates a dict (line 7)

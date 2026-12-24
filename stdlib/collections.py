@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-"""collections: deque, defaultdict, Counter and OrderedDict.
+"""collections: deque, defaultdict, Counter, OrderedDict and ChainMap.
 
 `collections.abc` is the compiler's own (its names are types), not a submodule of this one.
 
@@ -7,11 +7,14 @@ defaultdict, Counter and OrderedDict are dicts in CPython; here each is a class 
 (deriving from dict, and overloads of methods, are not supported yet), so none is accepted where a
 dict[K, V] is expected: write dict(d). What a dict has and the class does not define is called on
 the dict it holds. Every type is typeshed's or narrower. Not yet: deque's < <= > >= (they need an
-order of T), ChainMap, namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
+order of T), namedtuple (typing.NamedTuple is supported), UserDict, UserList, UserString,
 fromkeys(), a mapping and keywords in one call, and a class of the program's deriving from one of
 these.
 
-OrderedDict (its linked list) and Counter, and the public docstrings, are adapted from CPython
+A ChainMap is of dicts. get(k, d) is a V | None, pop() takes no default, update() takes one dict,
+and the KeyError of del and pop() does not name the key (a K has no repr there).
+
+OrderedDict (its linked list), ChainMap and Counter, and the public docstrings, are adapted from CPython
 3.14's Lib/collections/__init__.py (the docstrings of what CPython writes in C from
 Modules/_collectionsmodule.c and Objects/odictobject.c). Copyright (c) 2001 Python Software
 Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's
@@ -26,7 +29,8 @@ from collections.abc import Callable, Iterable, Iterator
 
 # (the odict_ views are not in CPython's __all__: a program that calls keys(), values() or items()
 # names them, which only names in __all__ allow)
-__all__ = ["Counter", "OrderedDict", "defaultdict", "deque", "odict_items", "odict_keys", "odict_values"]
+__all__ = ["ChainMap", "Counter", "OrderedDict", "chainmap_items", "chainmap_keys", "chainmap_values", "defaultdict", "deque",
+           "odict_items", "odict_keys", "odict_values"]
 
 
 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
@@ -983,3 +987,250 @@ class Counter[K]:
             if other[elem] < count:
                 self[elem] = other[elem]
         return self._keep_positive()
+
+
+def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
+    """the keys in CPython's order (the last mapping's first), each with the first mapping's value"""
+    d: dict[K, V] = {}
+    for mapping in reversed(maps):
+        d.update(mapping)
+    return d
+
+
+def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
+    for key in keys:
+        yield cm[key]
+
+
+def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+    for key in keys:
+        yield (key, cm[key])
+
+
+class chainmap_keys[K, V]:
+    """What ChainMap.keys() gives: a live view of its keys."""
+
+    def __init__(self, cm: "ChainMap[K, V]") -> None:
+        self._cm = cm
+
+    def __len__(self) -> int:
+        return len(self._cm)
+
+    def __iter__(self) -> Iterator[K]:
+        return iter(self._cm)
+
+    def __contains__(self, key: K, /) -> bool:
+        return key in self._cm
+
+    def __repr__(self) -> str:
+        text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+        for m in self._cm.maps:
+            if text:
+                text += ", "
+            text += repr(m)
+        return f"KeysView(ChainMap({text}))"
+
+
+class chainmap_values[K, V]:
+    """What ChainMap.values() gives: a live view of its values."""
+
+    def __init__(self, cm: "ChainMap[K, V]") -> None:
+        self._cm = cm
+
+    def __len__(self) -> int:
+        return len(self._cm)
+
+    def __iter__(self) -> Iterator[V]:
+        return _chain_values(self._cm, iter(self._cm))
+
+    def __contains__(self, value: V, /) -> bool:
+        return value in list(_merged(self._cm.maps).values())
+
+    def __repr__(self) -> str:
+        text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+        for m in self._cm.maps:
+            if text:
+                text += ", "
+            text += repr(m)
+        return f"ValuesView(ChainMap({text}))"
+
+
+class chainmap_items[K, V]:
+    """What ChainMap.items() gives: a live view of its (key, value) pairs."""
+
+    def __init__(self, cm: "ChainMap[K, V]") -> None:
+        self._cm = cm
+
+    def __len__(self) -> int:
+        return len(self._cm)
+
+    def __iter__(self) -> Iterator[tuple[K, V]]:
+        return _chain_items(self._cm, iter(self._cm))
+
+    def __contains__(self, item: tuple[K, V], /) -> bool:
+        key, value = item
+        return key in self._cm and value in [self._cm[key]]
+
+    def __repr__(self) -> str:
+        text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+        for m in self._cm.maps:
+            if text:
+                text += ", "
+            text += repr(m)
+        return f"ItemsView(ChainMap({text}))"
+
+
+class ChainMap[K, V]:
+    """A ChainMap groups multiple dicts (or other mappings) together
+    to create a single, updateable view.
+
+    The underlying mappings are stored in a list.  That list is public and can
+    be accessed or updated using the *maps* attribute.  There is no other
+    state.
+
+    Lookups search the underlying mappings successively until a key is found.
+    In contrast, writes, updates, and deletions only operate on the first
+    mapping.
+    """
+
+    def __init__(self, *maps: dict[K, V]) -> None:
+        """Initialize a ChainMap by setting *maps* to the given mappings.
+        If no mappings are provided, a single empty dictionary is used.
+        """
+        self.maps: list[dict[K, V]] = [m for m in maps]
+        if not self.maps:
+            empty: dict[K, V] = {}
+            self.maps.append(empty)
+
+    def _dict(self) -> dict[K, V]:
+        return _merged(self.maps)
+
+    def _as_dict(self) -> dict[K, V]:
+        return _merged(self.maps)
+
+    def __getitem__(self, key: K, /) -> V:
+        for mapping in self.maps:
+            if key in mapping:
+                return mapping[key]
+        return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's __missing__ raises
+
+    def get(self, key: K, default: V | None = None) -> V | None:
+        for mapping in self.maps:
+            if key in mapping:
+                return mapping[key]
+        return default
+
+    def __len__(self) -> int:
+        return len(_merged(self.maps))
+
+    def __iter__(self) -> Iterator[K]:
+        return iter(list(_merged(self.maps)))
+
+    def __contains__(self, key: K, /) -> bool:
+        for mapping in self.maps:
+            if key in mapping:
+                return True
+        return False
+
+    def __bool__(self) -> bool:
+        for mapping in self.maps:
+            if mapping:
+                return True
+        return False
+
+    def __repr__(self) -> str:
+        text = ""
+        for m in self.maps:
+            if text:
+                text += ", "
+            text += repr(m)
+        return f"ChainMap({text})"
+
+    def keys(self) -> chainmap_keys[K, V]:
+        return chainmap_keys(self)
+
+    def values(self) -> chainmap_values[K, V]:
+        return chainmap_values(self)
+
+    def items(self) -> chainmap_items[K, V]:
+        return chainmap_items(self)
+
+    def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
+        """a ChainMap of the list's mappings, themselves"""
+        made = ChainMap(maps[0])
+        made.maps = maps
+        return made
+
+    def copy(self) -> "ChainMap[K, V]":
+        """New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]"""
+        maps = list(self.maps)
+        maps[0] = dict(maps[0])
+        return self._with(maps)
+
+    def __copy__(self) -> "ChainMap[K, V]":
+        return self.copy()
+
+    def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
+        """New ChainMap with a new map followed by all previous maps.
+        If no map is provided, an empty dict is used.
+        """
+        first: dict[K, V] = {}
+        if m is not None:
+            first = m
+        return self._with([first] + self.maps)
+
+    @property
+    def parents(self) -> "ChainMap[K, V]":
+        """New ChainMap from maps[1:]."""
+        rest = self.maps[1:]
+        if not rest:
+            empty: dict[K, V] = {}
+            rest.append(empty)
+        return self._with(rest)
+
+    def __setitem__(self, key: K, value: V, /) -> None:
+        self.maps[0][key] = value
+
+    def __delitem__(self, key: K, /) -> None:
+        if key not in self.maps[0]:
+            raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
+        del self.maps[0][key]
+
+    def popitem(self) -> tuple[K, V]:
+        """Remove and return an item pair from maps[0]. Raise KeyError if maps[0] is empty."""
+        if not self.maps[0]:
+            raise KeyError("No keys found in the first mapping.")
+        return self.maps[0].popitem()
+
+    def pop(self, key: K, /) -> V:
+        """Remove *key* from maps[0] and return its value."""
+        if key not in self.maps[0]:
+            raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
+        return self.maps[0].pop(key)
+
+    def setdefault(self, key: K, default: V, /) -> V:
+        if key in self:
+            return self[key]
+        self.maps[0][key] = default
+        return default
+
+    def update(self, other: dict[K, V], /) -> None:
+        self.maps[0].update(other)
+
+    def clear(self) -> None:
+        """Clear maps[0], leaving maps[1:] intact."""
+        self.maps[0].clear()
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ChainMap):
+            return NotImplemented
+        return _merged(self.maps) == _merged(other.maps)
+
+    def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+        m = self.copy()
+        m.maps[0].update(value)
+        return m
+
+    def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+        self.maps[0].update(value)
+        return self
