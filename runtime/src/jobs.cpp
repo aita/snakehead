@@ -613,6 +613,7 @@ void Executor::shutdown(bool wait)
     if (pool == nullptr || on_job_worker())
         return;
     if (wait) {
+        // (this object may be collected meanwhile; the pool is never freed)
         detail::stop_and_join(*pool);
         return;
     }
