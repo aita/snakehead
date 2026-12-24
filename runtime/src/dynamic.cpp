@@ -2115,8 +2115,14 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         f->set(v.object(), x);
         return true;
     }
-    if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
-        no_setter(v, name);
+    if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set) {
+        if (c.attr->put == nullptr)
+            no_setter(v, name);
+        c.attr->put(v.object(), x);
+        if (raised())
+            raise_onward();
+        return true;
+    }
     Any* slot = extras_of(v);
     if (slot == nullptr) {
         if (put)

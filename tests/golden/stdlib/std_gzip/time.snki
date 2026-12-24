@@ -1,0 +1,5 @@
+snakehead-interface 1
+module time (../../stdlib/time.py)
+imports 
+def time() -> float: noalloc
+cpp-interface 7568f68f18cbf89a266827497366b042

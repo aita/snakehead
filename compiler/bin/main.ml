@@ -59,6 +59,11 @@ options:
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
+  --libs=auto|system|static|source
+                     build, run, vm --run: where the C library of a standard module (zlib) comes from: the
+                     system's where it is found, else sources of a pinned version that are fetched, checked
+                     and compiled (auto, the default); only the system's; the system's static one, else
+                     the sources; the sources. Also build(libs="...") in snakehead.build
   --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
                      running script (SPEC.md 4.6); the default, the development kind, has them,
@@ -175,6 +180,7 @@ type opts = {
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
+  mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
@@ -203,7 +209,7 @@ let int_size s =
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; small = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_uses = None; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
@@ -229,6 +235,10 @@ let parse_opts args =
     | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
+    | x :: rest when String.starts_with ~prefix:"--libs=" x ->
+      let m = String.sub x 7 (String.length x - 7) in
+      if Driver.Native.mode_of m = None then (prerr_endline ("--libs= takes auto, system, static or source, not " ^ m); exit 2);
+      o.libs <- Some m; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | ("--size=small" | "--size=normal" as s) :: rest -> o.small <- Some (s = "--size=small"); go rest
@@ -479,6 +489,7 @@ let () =
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
     end;
     Opt.configure ~command:o.no_opt ~project:project.opt;
+    let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -552,7 +563,7 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
-      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
+      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
         | Some p -> p
@@ -579,7 +590,7 @@ let () =
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args

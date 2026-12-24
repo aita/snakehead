@@ -1372,10 +1372,28 @@ def jump_unless(g: Gen, code: Code, c: Expr) -> int:
     return code.jump(JF, r)
 
 
+def narrowed_tuple(a: Expr) -> Expr | None:
+    """The Any of a local read as the tuple isinstance() showed it to be: its items and its length are read there,
+    as a tuple[Any, ...] of it is a copy."""
+    match a.e:
+        case Call(CBuiltin(Builtin("any_get", of=TTupleOf(TAny()))), [x]):
+            match x.e:
+                case Local():
+                    return x
+                case _:
+                    return None
+        case _:
+            return None
+
+
 def index(g: Gen, code: Code, line: int, a: Expr, i: Expr, d: int) -> None:
     if is_adict(a.ty):
         item = vm_dyn.dyn("getitem", ANY, line, [a, any_box(i)])
         into(g, code, vm_dyn.dyn_to(vm_dyn.key_value(a.ty)[1], line, item), d)
+        return
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, vm_dyn.dyn("getitem", ANY, line, [narrowed, any_box(i)]), d)
         return
     match base_ty(a.ty):
         case TBytes() | TByteArray() | TArray():

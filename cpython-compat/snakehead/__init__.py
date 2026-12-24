@@ -7,6 +7,7 @@ their compiled meaning. Nothing is meant to be imported from the package itself:
   stubs of host APIs.
 - `snakehead.runtime`: what a running program asks of the runtime.
 - `snakehead.reflect` (specification 3.6): fields by name, typed.
+- `snakehead.log`: records with fields, for a program's log.
 - `snakehead.futures`: the jobs of `concurrent.futures`, by the package's own name.
 - "snakehead.ffi", C functions of a library: a static subset of cffi's API mode; under CPython, the real
   cffi (COMPILER.md, "snakehead.ffi"). There is no module of this package for it.

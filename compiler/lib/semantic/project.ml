@@ -205,6 +205,9 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  libs : string option;
+      (** where the C libraries of standard modules come from (Driver.Native): build(libs="auto" |
+          "system" | "static" | "source"); --libs overrides it *)
   files : bool option;
       (** build(files=True | False): whether the program has open() and the modules of the operating
           system ([has_files]) *)
@@ -217,7 +220,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* Whether the build's program has files: as build(files=) says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -258,6 +261,11 @@ let read path : t =
                   | "normal" -> false
                   | s -> error loc "size= takes \"small\" or \"normal\", not %S" s) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
+            | "libs" ->
+              let m = str loc "libs" v in
+              if not (List.mem m [ "auto"; "system"; "static"; "source" ]) then
+                error loc "libs= takes \"auto\", \"system\", \"static\" or \"source\", not %S" m;
+              p := { !p with libs = Some m }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
             | "opt" ->

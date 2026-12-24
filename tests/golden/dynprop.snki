@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynprop (dynprop.py)
+imports box
+def shown(v: Any) -> str: may raise TypeError, AttributeError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes v
+def member(v: str | tuple[Any, ...] | None) -> str: may raise RecursionError; may allocate
+def packed(xs: tuple[Any, ...]) -> tuple[Any, ...]: may raise RecursionError; noalloc; escapes xs
+def twice(n: int) -> int: may raise RecursionError; may allocate
+def stores(b: Box) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes b
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+cpp-interface 53b51d3a6d1340f77a95a3132962925f

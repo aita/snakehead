@@ -29,7 +29,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ | TEnum _ -> box_text e "" <> None | _ -> false)
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false)
                  && not (field && has_typed_list e) ->
     Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
   | TClass k when value_boxes k -> Some ("snakehead::box(" ^ c ^ ")")   (* (in a box, a copy) *)

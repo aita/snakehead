@@ -15,6 +15,9 @@ used under the PSF License Agreement, with the rest of CPython's LICENSE, which 
 
 What is used, from where, and what was changed:
 - snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__.
+- snakehead/stdlib/gzip.py: Lib/gzip.py (compress(), decompress() and the header's reader). Changes: type annotations; the functions of files left out; the header read from the bytes by position; integer arithmetic for struct's functions.
+- snakehead/stdlib/hashlib.py: Lib/hashlib.py, Modules/blake2module.c and Modules/_hashopenssl.c (the interface, the messages and docstrings). Changes: one class for all hashes, in Python over functions of the runtime's.
+- snakehead/stdlib/hmac.py: Lib/hmac.py. Changes: type annotations; its own Python version alone, without OpenSSL's and HACL*'s HMAC; the key's pads by the runtime.
 - snakehead/stdlib/json/__init__.py: Lib/json/__init__.py. Changes: dynamic code with typeshed's types on the public signatures; no bytes, so no detect_encoding().
 - snakehead/stdlib/json/_scan.py: Lib/json/scanner.py and Lib/json/decoder.py, and Modules/_json.c (scanstring_unicode's messages and places). Changes: typed code; a class over UTF-8 bytes instead of closures over regular expressions.
 - snakehead/stdlib/json/_encode.py: Lib/json/encoder.py (_make_iterencode, py_encode_basestring and py_encode_basestring_ascii). Changes: typed code; a class writing into one list instead of closures that yield; the escapes by hand.
@@ -48,6 +51,9 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/decimal.py: Lib/_pydecimal.py. Changes: written with types; no regular expressions; the conditions of an operation raised when it is done, as libmpdec does.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color; diff_bytes() reads latin-1.
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
+- snakehead/stdlib/bz2.py: Lib/bz2.py (compress() and decompress()) and Modules/_bz2module.c (the classes, their messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/lzma.py: Lib/lzma.py (compress() and decompress()) and Modules/_lzmamodule.c (the classes, the filters' options, the messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/compression/zstd.py: Lib/compression/zstd/__init__.py and Modules/_zstd (the classes, the messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
 - snakehead/stdlib/pprint.py: Lib/pprint.py. Changes: dynamic code with typeshed's types on the public signatures; what is laid out told by the type; dataclasses and the types of collections not laid out; no regular expressions.
 - snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger) and Modules/_heapqmodule.c (the docstrings of the functions CPython writes in C). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest(): min() or max() for n == 1, sorted() for n at least the length, else the heap of (element, order) entries as indices on merge()'s sifts, sorted at the end through float ranks (a nan keyed by a nan); no key=.
@@ -65,6 +71,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
+- snakehead/stdlib/sqlite3.py: the logic, messages and docstrings of Modules/_sqlite (module.c, connection.c, cursor.c, statement.c, util.c). Changes: in Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
+- snakehead/stdlib/zlib.py: the behaviour, messages and docstrings of Modules/zlibmodule.c. Changes: the classes and the checks of arguments in Python, over functions of the runtime's.
 - snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
 - snakehead/stdlib/ntpath.py: Lib/ntpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; realpath() asks the system for the final path; no isdevdrive.
@@ -110,6 +118,12 @@ What is used, from where, and what was changed:
 - snakehead/runtime/include/snakehead/array.hpp: Modules/arraymodule.c (the typecodes' widths and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
 - snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: the checks as one function.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
+- snakehead/runtime/native/bz2.cpp: Modules/_bz2module.c (the loops over BZ2_bzCompress() and BZ2_bzDecompress(), the messages). Changes: C++; an error is a reply that the Python module raises.
+- snakehead/runtime/native/lzma.cpp: Modules/_lzmamodule.c (the loops over lzma_code(), which function makes each stream, the messages). Changes: C++; an error is a reply that the Python module raises; filters come as numbers.
+- snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
+- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
+- snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
+- snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/runtime/src/re.cpp: Modules/_sre/sre.c (sre_category; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables; one switch for a category and its negation.
 - snakehead/runtime/include/snakehead/re.hpp: Modules/_sre/sre.c (unicode_iscased; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables.
 - snakehead/tests/re/ (patterns.jsonl, texts.jsonl, calls.jsonl; test data, in no program): Lib/test/test_re.py and Lib/test/re_tests.py (the patterns, texts and calls they use). Changes: recorded as JSON lines.

@@ -790,6 +790,9 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
+  `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
+  (usage.md, "Build profiles").
+
   `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for

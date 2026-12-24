@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,6 +136,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         try:
             vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
                                 cwd=src.parent, env=run_env)
+            if needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr):
+                vm = subprocess.run([str(shvm_with(snakehead, needs[1])), str(image), *args], capture_output=True, text=True, timeout=120,
+                                    cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"

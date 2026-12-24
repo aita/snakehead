@@ -339,10 +339,14 @@ PROGRAMS += [
     ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("dyntop", "tests/modules/dyntop/dyntop.py", "tests/modules/dyntop/dyntop.py", []),
+    # an item of another module's tuple, in a module that names no tuple of its own
+    ("tupleitem", "tests/modules/tupleitem/tupleitem.py", "tests/modules/tupleitem/tupleitem.py", []),
+    ("dynconst", "tests/modules/dynconst/dynconst.py", "tests/modules/dynconst/dynconst.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py

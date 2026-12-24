@@ -6,11 +6,12 @@ The line is the file's first, or its second after a `#!` line:
 OCaml, Menhir and Rocq. Snakehead's own code is MIT (LICENSE). A file adapted from CPython, as
 runtime/THIRD-PARTY-NOTICES.txt and formal/THIRD-PARTY-NOTICES.txt list them, is `MIT AND PSF-2.0`; the Unicode tables are
 `MIT AND Unicode-3.0`; the binary-trees benchmark, after the Benchmarks Game's program, is
-`MIT AND BSD-3-Clause`.
+`MIT AND BSD-3-Clause`; a C library's licence that a program with the library in it carries
+(runtime/native/*_notice.inc) is that licence's own.
 
 Test inputs and expected outputs (tests/cases, tests/golden and the like) carry no line: a
 line there would move every position the tests check. tools/bench_drafts/langs keeps its own
-licence files.
+licence files, and runtime/native/hacl is a library's sources as they are, each with its licence.
 
     python tests/spdx_test.py          # check
     python tests/spdx_test.py --fix    # add or correct the lines
@@ -31,7 +32,7 @@ NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIR
 # only, not the directories of inputs below them)
 TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
-SKIP = ("tools/bench_drafts/",)
+SKIP = ("tools/bench_drafts/", "runtime/native/hacl/")
 
 COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),
@@ -49,6 +50,11 @@ OTHER = {
     "runtime/src/core_number.cpp": "MIT AND PSF-2.0 AND BSL-1.0",   # (and MIT is fast_float's too)
     "compiler/lib/formal/unicode_tables.ml": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
+    "runtime/native/zlib_notice.inc": "Zlib",
+    "runtime/native/sqlite3_notice.inc": "blessing",
+    "runtime/native/bz2_notice.inc": "bzip2-1.0.6",
+    "runtime/native/lzma_notice.inc": "0BSD",
+    "runtime/native/zstd_notice.inc": "BSD-3-Clause AND MIT",
 }
 
 LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")

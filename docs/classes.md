@@ -455,7 +455,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the type the getter gives; a subclass overriding the property gives a setter too.
   - Not yet: `cls(*args)`, `cls(...)` in a generic class, a call on a class deriving from a host
     class (on an object of it works), a static or class method overriding another kind, either in
-    a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
+    a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker

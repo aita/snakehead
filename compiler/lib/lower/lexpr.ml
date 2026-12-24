@@ -829,6 +829,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     (match args with
      | [ { e = Str name; _ }; { e = Int level; _ } ] -> C.Call (C.Id (Printf.sprintf "%s<%s, %Ld>" f (c_string name) level), [])
      | _ -> assert false)
+  | CFunc n, _ when String.starts_with ~prefix:"std::get<" n -> need_parts first_ty; C.Call (C.Id n, cargs)
   | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
     C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])

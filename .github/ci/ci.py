@@ -143,6 +143,7 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
+        py("tests/native_test.py", "--fetch"),
         py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
         py("tests/output_test.py"),
@@ -237,6 +238,7 @@ JOBS = [
     Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", FULL, MSVC, [
         py("tests/argv_test.py", "--cc", "msvc"),
+        py("tests/native_test.py", "--cc", "msvc", "--fetch"),
         py("tests/output_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),

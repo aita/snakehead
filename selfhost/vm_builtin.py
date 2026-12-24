@@ -47,6 +47,7 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    dyn,
     dynamic,
     flag_function,
     flag_members,
@@ -73,6 +74,7 @@ from vm_expr import (
     is_boxed_type,
     is_tuple_list,
     key_there,
+    narrowed_tuple,
     lappend,
     native,
     read_place,
@@ -157,6 +159,9 @@ from vm_types import (
     union_boxes,
     union_ok,
 )
+
+# The standard modules over a C library: Stdmods.native_modules
+NATIVE_MODULES = ["zlib", "sqlite3", "hashlib", "bz2", "lzma", "zstd"]
 
 # The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
 MATH = {
@@ -615,6 +620,10 @@ def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) 
 
 
 def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, dyn("len", INT, line, [narrowed]), d)
+        return
     match base_ty(a.ty):
         case TList() | TTupleOf():
             one(g, code, LLEN, a, d)
@@ -1095,6 +1104,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     if known is not None:
         native_call(g, code, line, known, args, order, d)
         return
+    for module in NATIVE_MODULES:   # (its natives are in a shvm built with it)
+        if name.startswith(f"snakehead::{module}::"):
+            native_call(g, code, line, module + ":" + name[len(module) + 13:], args, order, d)
+            return
     match name:
         case "snakehead::id_of" if n == 1 and kind_of(args[0].ty) == KR:
             native_call(g, code, line, "id", args, order, d)

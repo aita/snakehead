@@ -119,8 +119,24 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
-          Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
-    let attrs = props @ attrs in
+          (* its setter, where it has one: given the value converted to its parameter's type *)
+          let put = match Hir.property_setter me with
+            | None -> ""
+            | Some s ->
+              match s.msig.params with
+              | [ p ] ->
+                (match to_text p.pty "v" with
+                 | Some x -> Printf.sprintf ", false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { %s->%s(%s); }" cast (cpp_name s) x
+                 | None -> "")
+              | _ -> "" in
+          Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set%s}," (c_string me.mname) get put)) c.methods in
+    (* a ClassVar: a constant of the C++ class, which nothing sets *)
+    let constants = List.filter_map (fun (k : const) ->
+        let read = cn ^ "::" ^ const_member c k.kname in
+        let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
+        Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
+          (box_text k.kty read)) c.classvars in
+    let attrs = props @ constants @ attrs in
     let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && (me.mname <> "__init__" || (c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
                                                 && (Hir.shown_own me.mname <> me.mname || not (Semantic.Names.is_hidden me.mname)) && not (Semantic.Decl.is_bridge me)

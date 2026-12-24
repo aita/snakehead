@@ -224,6 +224,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+- **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
+  lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
+  program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
+  and is tried again, so it goes through; another *process* waits until this one collects or closes the
+  connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
+  `--gc mini`, whose collector scans the stack, a leftover word there may keep one for longer.
 
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
@@ -365,6 +371,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
+- In dynamic code, compiled to C++, a call with keyword arguments that fails in the runtime
+  (`sorted(5, reverse=True)`) loses about 30 bytes each time: a loop that catches the error grows by them.
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.

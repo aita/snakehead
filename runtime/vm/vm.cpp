@@ -67,6 +67,8 @@ import snakehead;
 #include "vm_host.hpp"
 // the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
+// the natives of the standard modules over C libraries that shvm was built with
+constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 // the standard library's functions of the system ("sys:" and the name), where shvm is built with
 // them (runtime/vm/system.py): not on a microcontroller
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
@@ -2898,6 +2900,10 @@ Native native_named(const std::string& n)
         for (; e != nullptr && e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
+    for (const host::Natives* t = host::added_natives; t != nullptr; t = t->next)
+        for (const host::Entry* e = t->entries; e->name != nullptr; e++)
+            if (n == e->name)
+                return reinterpret_cast<Native>(e->fn);
     return nullptr;
 }
 
@@ -4592,7 +4598,11 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
-    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
+    case T_TUPOF:
+        if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
+            return k == A_OBJ && is_tuple_object(w.p);
+        [[fallthrough]];
+    case T_TUPLE: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
@@ -5734,7 +5744,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         const std::string n = r.text();
         Native fn = native_named(n);
         if (fn == nullptr) {
-            load_error = "unknown native " + n;
+            const std::size_t colon = n.find(':');
+            if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
+                load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
+            else
+                load_error = "unknown native " + n;
             return load_error.c_str();
         }
         im->natives.push_back(fn);
@@ -7981,6 +7995,14 @@ int resume(std::uint64_t gen, std::uint64_t* out)
     *out = w.u;
     return g->state == G_SUSPENDED ? 1 : 0;
 }
+
+snakehead::Any host::any_of_word(std::uint64_t w)
+{
+    Word x;
+    x.u = w;
+    return to_any(x);
+}
+std::uint64_t host::word_of_any(const snakehead::Any& a) { return from_any(a).u; }
 
 // An int, a float, a bool or a str (kind 0 to 3, vm_host.hpp's) as an Any word (an `X | None` of
 // the VM's), and back: false for None

@@ -282,6 +282,11 @@ def main() -> int:
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
+        # (docs/design/native-libs.md: the C libraries are linked by snakehead build alone)
+        for made in gen.glob("*.cpp"):
+            if made.stem in profiles.NATIVE and f"snakehead::{made.stem}::" in made.read_text():
+                sys.stderr.write(f"{program}: the standard module {made.stem} is over a C library, which the board builds do not have\n")
+                return 1
     elif vm_program:
         # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
         program = pathlib.Path(a.program).resolve()

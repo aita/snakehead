@@ -1,0 +1,49 @@
+[../../stdlib/hashlib.py]
+_open: may raise Exception; may allocate: line 55 allocates a hash
+_open_blake2: may raise Exception; may allocate: line 59 allocates a hash
+_update: may raise Exception; noalloc
+_digest: may raise Exception; may allocate: line 68 allocates bytes
+_copy: may raise Exception; may allocate: line 72 allocates a hash
+_Hash.__init__: may raise IndexError; noalloc
+_Hash.update: may raise Exception; noalloc
+_Hash.digest: may raise TypeError, ValueError, OverflowError, Exception; may allocate: line 113 allocates bytes
+_Hash.hexdigest: may raise TypeError, ValueError, OverflowError, Exception; may allocate: line 120 calls _Hash.digest, which allocates bytes (line 113)
+_Hash.copy: may raise Exception, IndexError; may allocate: line 124 allocates a hash
+_Hash.__repr__: noraise; may allocate: line 127 allocates a str
+_made: may raise Exception, IndexError; may allocate: line 131 allocates a hash
+md5: may raise Exception, IndexError; may allocate: line 143 calls _made, which allocates a hash (line 131)
+sha1: may raise Exception, IndexError; may allocate: line 148 calls _made, which allocates a hash (line 131)
+sha224: may raise Exception, IndexError; may allocate: line 153 calls _made, which allocates a hash (line 131)
+sha256: may raise Exception, IndexError; may allocate: line 158 calls _made, which allocates a hash (line 131)
+sha384: may raise Exception, IndexError; may allocate: line 163 calls _made, which allocates a hash (line 131)
+sha512: may raise Exception, IndexError; may allocate: line 168 calls _made, which allocates a hash (line 131)
+sha3_224: may raise Exception, IndexError; may allocate: line 173 calls _made, which allocates a hash (line 131)
+sha3_256: may raise Exception, IndexError; may allocate: line 178 calls _made, which allocates a hash (line 131)
+sha3_384: may raise Exception, IndexError; may allocate: line 183 calls _made, which allocates a hash (line 131)
+sha3_512: may raise Exception, IndexError; may allocate: line 188 calls _made, which allocates a hash (line 131)
+shake_128: may raise Exception, IndexError; may allocate: line 193 calls _made, which allocates a hash (line 131)
+shake_256: may raise Exception, IndexError; may allocate: line 198 calls _made, which allocates a hash (line 131)
+_blake2: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 227 allocates a hash
+blake2b: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 238 calls _blake2, which allocates a hash (line 227)
+blake2s: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 245 calls _blake2, which allocates a hash (line 227)
+_number_of: may raise ValueError; may allocate: line 250 allocates a list
+new: may raise ValueError, Exception, IndexError; may allocate: line 260 calls _number_of, which allocates a list (line 250)
+$init: may raise Exception; may allocate: line 79 allocates a list
+[../../stdlib/hmac.py]
+_same: noraise; noalloc
+_padded: noraise; may allocate: line 32 allocates bytes
+compare_digest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate: line 36 runs a dynamic operation, which may do anything
+_hash: may raise TypeError, AttributeError, ValueError, Exception, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 calls new, which calls _number_of, which allocates a list (line 250)
+HMAC.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 83 runs a dynamic operation, which may do anything
+HMAC.name: noraise; may allocate: line 100 allocates a str
+HMAC.update: may raise Exception; noalloc
+HMAC.copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 107 runs a dynamic operation, which may do anything
+HMAC.digest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 118 runs a dynamic operation, which may do anything
+HMAC.hexdigest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 130 calls HMAC.digest, which runs a dynamic operation, which may do anything (line 118)
+new: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 149 allocates a HMAC object (it escapes: returned at line 149)
+digest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 160 calls HMAC.__init__, which runs a dynamic operation, which may do anything (line 83)
+$init: may raise Exception; may allocate: line 18 calls $init, which allocates a list (line 79)
+[std_hmac.py]
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate: line 8 allocates a bytes
+$init: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate: line 3 calls $init, which allocates a list (line 79)
+$start: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate: line 3 calls $init, which calls $init, which allocates a list (line 79)

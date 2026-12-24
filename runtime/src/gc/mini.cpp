@@ -1407,6 +1407,7 @@ void collect_locked(bool compacting = false) noexcept
     last_stats.live_bytes = fig.live_bytes;
     last_stats.live_objects = live_objects;
     since_mark = 0;
+    detail::current->state.mark_asked = false;
     plan_step();
     collecting = false;
 }
@@ -1792,7 +1793,8 @@ Status collect_step() noexcept
     ensure_arena();
     if (test_mode && ++test_steps % test_period == 0)
         return collect();
-    if (since_mark >= step_at())
+    /* (request_mark(): memory outside the heap waits for the finalizers of what owns it) */
+    if (since_mark >= step_at() || detail::current->state.mark_asked)
         return collect();
     plan_step();
     return Status::ok;

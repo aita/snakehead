@@ -1188,7 +1188,6 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
 let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if cls.ckind = CKProtocol then error s.sloc "a property in a Protocol is not supported yet";
   if cls.frozen then error s.sloc "a property's setter in a frozen dataclass is not supported";
-  if Hashtbl.mem dynamic_mods cls.cmod then error s.sloc "a property's setter in a dynamic module is not supported yet";
   if f.is_async || W.contains_yield f.body then error s.sloc "a property's setter that is a generator or a coroutine is not supported";
   (match f.returns with
    | Some { desc = A.Constant A.None_; _ } -> ()

@@ -190,10 +190,10 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   List.iter (fun (l, t) ->
       match t with
       | TVar n when constraints_of n <> None -> ()
-      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ | TFunc _ -> ()
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ | TClass _ | TEnum _ | TFunc _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
-    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | TFunc _ -> Some "Callable" | _ -> None in
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ | TTupleOf _ -> Some "tuple" | TFunc _ -> Some "Callable" | _ -> None in
   List.iter (fun a ->
       List.iter (fun b ->
           if a != b then begin

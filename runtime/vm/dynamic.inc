@@ -2886,8 +2886,15 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
-        if (is_property(c, name))
-            snakehead::dyn::no_setter(to_any(v), name);
+        if (is_property(c, name)) {
+            // (its setter: a hidden method, Hir.setter_prefix)
+            const Func* f = find_method(c, "$set_" + std::string(name));
+            if (f == nullptr)
+                snakehead::dyn::no_setter(to_any(v), name);
+            Word a[2] = {v, f->ptypes[1] == 0 ? x : dyn_convert(x, f->image, f->ptypes[1] - 1, nullptr)};
+            (void)call_function(f, a, 2);
+            return;
+        }
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
