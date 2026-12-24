@@ -136,7 +136,7 @@ PARAMETERS = [
     ("void f(Texts keys, Texts pad = {}) noexcept;", 'args="keys"', "def f(*keys: str, pad: str | list[str] = []) -> None: ..."),
     ("void f(std::int64_t n, std::span<const double> xs, bool b = true) noexcept;", 'keyword_only="b"',
      "def f(n: int, xs: float | list[float], *, b: bool = True) -> None: ..."),
-    ("void f(std::span<const std::int32_t> xs) noexcept;", 'args="xs"', "def f(*xs: snakehead.i32) -> None: ..."),
+    ("void f(std::span<const std::int32_t> xs) noexcept;", 'args="xs"', "def f(*xs: snakehead.types.i32) -> None: ..."),
     ("void f(std::span<const std::int32_t> xs) noexcept;", "", "a fixed-width number in a union is not supported yet"),
     ("void f(std::span<double> xs) noexcept;", "", "a host does not write what it is given"),
     ("void f(std::span<const double, 3> xs) noexcept;", "", "leave its extent out"),
