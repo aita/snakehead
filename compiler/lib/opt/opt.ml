@@ -77,13 +77,8 @@ let run ?(vm = false) (p : program) : report =
         met := !met @ found;
         if changed then (any := true; set (Rewrite.renumber m.stmt_locs after));
         changed in
-    (* The body of a constrained generic function is its instances' bodies one after the other, each after
-       its parameters' assignments (Check.monomorphise), with their very statements: the analyses mark by them
-       what the lowering of an instance asks. So the instances alone are rewritten, and the body made again. *)
-    let instances ~at (params : param list) (gs : (param list * stmt list) list) =
-      List.concat_map (fun (ps, body) ->
-          List.map2 (fun (p : param) (q : param) ->
-              Semantic.Guards.mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty at)) at) params ps @ body) gs in
+    (* a constrained generic function: its instances alone, then its body of theirs *)
+    let instances = Semantic.Hold.of_instances in
     (* each function once: an instance of a constrained generic function is beside it *)
     let seen = ref [] in
     let rec func (f : func) =
