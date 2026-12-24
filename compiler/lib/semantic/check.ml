@@ -13444,6 +13444,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     gen_methods := List.concat_map (class_members menv ~const:const_expr) !classes in
   let p3b () =
     let menv = menv () in
+    protocol_members !classes;
     check_bases !classes;
     overrides !classes;
     dynamic_instances !classes;

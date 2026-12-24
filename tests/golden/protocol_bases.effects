@@ -1,0 +1,26 @@
+Closable.close: noraise; noalloc
+Reader.read: noraise; noalloc
+Seekable.seek: noraise; noalloc
+Seekable.tell: noraise; noalloc
+ReadSeeker.read: noraise; noalloc
+ReadSeeker.seek: noraise; noalloc
+ReadSeeker.tell: noraise; noalloc
+File.read: noraise; noalloc
+File.seek: noraise; noalloc
+File.tell: noraise; noalloc
+File.close: noraise; noalloc
+File.flush: noraise; noalloc
+Text.__init__: noraise; noalloc
+Text.read: noraise; may allocate: line 42 makes an int that has no range (`self.pos` is a field of plain int), which may be a big int, which allocates
+Text.seek: noraise; noalloc
+Text.tell: noraise; noalloc
+Text.close: noraise; noalloc
+Text.flush: noraise; noalloc
+Loud.read: noraise; may allocate: line 63 calls Text.read, which makes an int that has no range (`self.pos` is a field of plain int), which may be a big int, which allocates (line 42)
+head: noraise; may allocate: line 67 calls Text.read, which makes an int that has no range (`self.pos` is a field of plain int), which may be a big int, which allocates (line 42)
+twice: noraise; may allocate: line 72 calls head, which calls Text.read, which makes an int that has no range (`self.pos` is a field of plain int), which may be a big int, which allocates (line 42)
+same: noraise; noalloc
+finish: noraise; noalloc
+shut: noraise; noalloc
+$init: may raise IndexError; may allocate: line 92 allocates a Text object (it escapes: stored in a module variable at line 92)
+$start: may raise IndexError; may allocate: line 92 calls $init, which allocates a Text object (it escapes: stored in a module variable at line 92) (line 92)

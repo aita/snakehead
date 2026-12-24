@@ -954,6 +954,9 @@ parameter types and the same result (or a subclass of a class result). Conforman
 at each use (`Types.conform_error`), and an error names what differs (`its method area is ()
 -> int, where Shape's is () -> float`).
 
+`class File(ReadSeeker, Closable, Protocol)` has the members of every Protocol it names and its own
+(`Decl.protocol_members`, `tests/cases/protocol_bases.py`); a member that two of them have must be of one type.
+
 Two C++ shapes, by where the value is:
 
 - **A parameter of a module function** makes the function a template: `def describe(s:

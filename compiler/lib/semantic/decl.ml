@@ -754,13 +754,21 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
         if k.origin <> None then List.iter2 (fun (p : A.type_param) a -> note p.tname a) (generic_of k).tparams k.targs) (i :: strict_ancestors i)
   | t -> error loc "deriving from %s is not supported" (ty_name t)
 
+(* The Protocols a Protocol names beside Protocol itself (`class ReadSeeker(Reader, Seeker, Protocol)`), with their
+   places: it has the members of all of them (protocol_members) *)
+let protocol_bases : (cls * (cls * A.loc) list) list ref = ref []
+
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
+let named_protocol menv (b : A.expr) = match b.desc with
+  | A.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "Protocol")
+  | _ -> false
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   let structural = match c.bases with
     | [ { desc = A.Name b; _ } ] -> (
       match Hashtbl.find_opt menv.globals b with
       | Some (GTyping ("NamedTuple" | "TypedDict" | "Protocol" as k)) -> Some k
       | _ -> None)
+    | bs when List.length bs > 1 && List.exists (named_protocol menv) bs -> Some "Protocol"
     | _ -> None in
   if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
@@ -771,7 +779,16 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
       | "NamedTuple" ->
         (* a frozen dataclass that is also a tuple (COMPILER.md, "Structural types") *)
         cls.ckind <- CKNamedTuple; cls.dataclass <- true; cls.frozen <- true
-      | "Protocol" -> cls.ckind <- CKProtocol
+      | "Protocol" ->
+        cls.ckind <- CKProtocol;
+        let above = List.filter_map (fun (b : A.expr) ->
+            if named_protocol menv b then None
+            else match b.desc with
+              | A.Name n -> (match Hashtbl.find_opt menv.globals n with
+                  | Some (GClass p) when p != cls -> Some (p, b.loc)
+                  | _ -> error b.loc "a Protocol's bases are Protocols: %s is not one" n)
+              | _ -> error b.loc "a Protocol's base is the name of a Protocol: a generic one is not supported yet") c.bases in
+        if above <> [] then protocol_bases := (cls, above) :: !protocol_bases
       | _ ->
         let total = List.fold_left (fun _ (kw : A.keyword) ->
             match (kw.arg, kw.value.desc) with
@@ -1552,6 +1569,43 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   gens
 
 (* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
+(* The members a Protocol has of the Protocols it names, the bases' in their order and then its own; one that two of them
+   have, or that it writes again, is of one type *)
+let protocol_members classes =
+  let ready = Hashtbl.create 4 in
+  let rec members (p : cls) =
+    if not (Hashtbl.mem ready (p.cmod, p.cname)) then begin
+      Hashtbl.replace ready (p.cmod, p.cname) ();
+      match List.assq_opt p !protocol_bases with
+      | None -> ()
+      | Some above ->
+        protocol_bases := List.filter (fun (q, _) -> q != p) !protocol_bases;
+        let own_fields = p.fields and own_methods = p.methods in
+        p.fields <- []; p.methods <- [];
+        let differs loc n = error loc "%s has a member %s of its own or of another base with another type" p.cname n in
+        let same_field (f : field) (g : field) = equal_ty f.fty g.fty in
+        let same_method (m : meth) (n : meth) =
+          equal_ty m.msig.ret n.msig.ret && List.length m.msig.params = List.length n.msig.params
+          && List.for_all2 (fun a b -> equal_ty a.pty b.pty) m.msig.params n.msig.params in
+        let add loc fields methods =
+          List.iter (fun (f : field) ->
+              if List.exists (fun (m : meth) -> m.mname = f.fname) p.methods then differs loc f.fname;
+              match List.find_opt (fun (g : field) -> g.fname = f.fname) p.fields with
+              | Some g -> if not (same_field f g) then differs loc f.fname
+              | None -> p.fields <- p.fields @ [ f ]) fields;
+          List.iter (fun (m : meth) ->
+              if List.exists (fun (f : field) -> f.fname = m.mname) p.fields then differs loc m.mname;
+              match List.find_opt (fun (n : meth) -> n.mname = m.mname) p.methods with
+              | Some n -> if not (same_method m n) then differs loc m.mname
+              | None -> p.methods <- p.methods @ [ (if m.mcls == p then m else { m with mcls = p; moverrides = []; mvirtual = false }) ]) methods in
+        List.iter (fun ((b : cls), loc) ->
+            if b.ckind <> CKProtocol then error loc "a Protocol's bases are Protocols: %s is not one" b.cname;
+            members b;
+            add loc b.fields b.methods) above;
+        add p.cloc own_fields own_methods
+    end in
+  List.iter (fun (cls, _, _) -> members cls) classes
+
 let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
       | Some b when b.frozen && b.dataclass && not cls.frozen && not cls.dataclass ->

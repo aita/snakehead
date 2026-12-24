@@ -105,7 +105,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | Feature | Today | Verdict and cost (estimates) |
 |---|---|---|
 | Default methods | an ABC with a body works, as a base and as a bound. In a Protocol: `a Protocol's method has no body here: write ...` | the ABC is the way: a class names it as its base. A Protocol's body, taken by a class that names it: 0.4, small |
-| Several bounds | `class Key(Ordered, Hashable, Protocol)`: `multiple inheritance is not supported`; both checkers accept it (tried) | **0.3**, small: the members of all bases. File-likes need it |
+| Several bounds | works for Protocols of plain methods and attributes, the members of all bases; `class Key(Ordered, Hashable, Protocol)` not yet | the rest with `Hashable`, **0.3** |
 | Associated types, generic Protocols | `a generic Protocol is not supported yet` | with files, at least for a Protocol given its argument where it is written (`io.Reader[str]`); inference of the argument 0.4 |
 | Defaults in a Protocol's method | `a default value in a Protocol's method is not supported yet` | with files (`read(size=...)`) |
 | `T.parse(s)` | Python has no T at run time. `cls: type[T]` with a base class as the bound: `type[T] has no method parse` | 0.4. `parse: Callable[[str], T]` does it today |
@@ -138,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
