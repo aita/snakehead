@@ -4411,7 +4411,10 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             *out = w;
             break;
         }
-        case T_DICT: ok = k == A_OBJ && is_typed_dict(w.p, im, what); *out = w; break;
+        case T_DICT:   // (a dict of dynamic code, of any keys, where a dict[str, Any] is read: a copy, as the C++ path's)
+            *out = w;
+            ok = k == A_OBJ && (is_typed_dict(w.p, im, what) || (w.p->type == &VDictA::gc_type && dyn_to(w, im, what, out)));
+            break;
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
