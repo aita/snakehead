@@ -799,7 +799,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "repr_common"
         ).split()},
         **{f"PurePosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "fspath_common eq_common"
+            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -815,9 +815,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"PurePosixPathTest.test_{t}": "a method whose signature names Self as a value" for t in (
             "with_name_empty with_stem_empty"
-        ).split()},
-        **{f"PurePosixPathTest.test_{t}": "needs urllib" for t in (
-            "as_uri_non_ascii"
         ).split()},
         **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "walk_follow_symlinks"
@@ -837,7 +834,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "concrete_parser different_parsers_unequal different_parsers_unordered"
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "constructor_nested_foreign_flavour fspath_common eq_common"
+            "constructor_nested_foreign_flavour fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -910,12 +907,8 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathTest.test_{t}": "needs a function Snakehead's module does not have" for t in (
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
-        **{f"PathTest.test_{t}": "reads an OSError's errno held in an Any" for t in (
-            "resolve_loop unlink unlink_missing_ok rmdir mkdir_parents mkdir_exist_ok mkdir_exist_ok_with_parent mkdir_with_child_file "
-            "mkdir_no_parents_file"
-        ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common eq_common"
+            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -936,7 +929,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "open_mode"
         ).split()},
         **{f"PathTest.test_{t}": "needs urllib" for t in (
-            "from_uri_pathname2url_posix as_uri_non_ascii"
+            "from_uri_pathname2url_posix"
         ).split()},
         **{f"PathTest.test_{t}": "derives a class from a built-in type" for t in (
             "str_subclass_common"
