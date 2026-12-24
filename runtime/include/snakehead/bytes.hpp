@@ -680,6 +680,33 @@ inline constexpr bool key_runs_code<bytes> = false;
 // boxed as an Any (dynamic code); an empty bytes has no object
 inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
 inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
+// ... tested and read back, as any.hpp's of the other types
+inline bool any_is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
+inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes unbox_bytes(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_bytes(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytes", where), bytes();
+    return bytes::of_object(static_cast<BytesObject*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_bytearray(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytearray", where), bytearray();
+    return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+}
+SNAKEHEAD_RAISES inline bytes narrow_any_bytes(const Any& a)
+{
+    if (!any_is_bytes(a))
+        return detail::narrow_any_failed("bytes", a), bytes();
+    return bytes::of_object(static_cast<BytesObject*>(a.object()));
+}
+SNAKEHEAD_RAISES inline bytearray narrow_any_bytearray(const Any& a)
+{
+    if (!any_is_bytearray(a))
+        return detail::narrow_any_failed("bytearray", a), bytearray();
+    return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+}
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)
