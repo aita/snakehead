@@ -3,14 +3,17 @@
 corpus, the test programs (cases, modules, cycles, expect, escapes, ranges, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).
 
-    python tests/mypy_test.py
+    python tests/mypy_test.py [FILE ...]
 
+With files, only the groups that hold one of them (of the corpus and tests/cases, those files alone).
 In a host test directory, script files are checked against the host API stubs
 (`host.pyi` wins over `host.py`, as it does for any mypy user), and each CPython
 twin of a stub (`host.py`) is checked on its own.
 """
 from __future__ import annotations
 
+import argparse
+import contextlib
 import os
 import re
 import shutil
@@ -54,6 +57,9 @@ def system_stub() -> str:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("files", nargs="*", type=Path, help="only what holds these files")
+    given = {f.resolve() for f in ap.parse_args().files}
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "types.py", ROOT / "cpython-compat" / "snakehead" / "runtime.py", ROOT / "cpython-compat" / "snakehead" / "pragma.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
@@ -102,6 +108,9 @@ def main() -> int:
         for t in sorted(twins):
             if t.exists():
                 groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
+    if given:
+        groups = [(name, [f for f in files if f in given] if name in ("corpus", "tests/cases") else files, cwd, path) for name, files, cwd, path in groups
+                  if given & set(files) or (name not in ("corpus", "tests/cases") and cwd != ROOT and any(g.is_relative_to(cwd) for g in given))]
     failed = 0
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
         results = list(pool.map(lambda g: mypy(g[1], g[2], g[3]), groups))
@@ -113,7 +122,11 @@ def main() -> int:
     # the standard modules Snakehead ships, as a package of their own: mypy refuses a top-level
     # module named like one of CPython's it needs itself (abc), and from stdlib/ CPython would
     # import them in place of its own; an import of one another is checked against CPython's
-    with tempfile.TemporaryDirectory() as tmp:
+    stdlib = not given or any(g.is_relative_to(ROOT / "stdlib") for g in given)
+    with tempfile.TemporaryDirectory() if stdlib else contextlib.nullcontext("") as tmp:
+        if not stdlib:
+            print(f"{len(groups) - failed} of {len(groups)} groups clean")
+            return 1 if failed else 0
         pkg = Path(tmp) / "snakehead_stdlib"
         shutil.copytree(ROOT / "stdlib", pkg)
         (pkg / "__init__.py").write_text("", encoding="utf-8")

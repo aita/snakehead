@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address] [--programs FILE]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -12,6 +12,8 @@ device: the QEMU board, for instance). It also checks that the compiler's opcode
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
+--programs FILE runs the programs FILE names and nothing else, one a line: a case and a host program
+by its path (tests/vm/cases/X.py), a program of corpus_test by its name there.
 
 shvm is built first (runtime/vm/build.py) unless --shvm names one; with --sanitize address under
 AddressSanitizer, whose report fails a case as any other text of stderr or exit status does.
@@ -29,6 +31,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import shard
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
 from native_vm import shvm_with
 from oracle import require_oracle
@@ -108,7 +111,7 @@ def frames(err: str) -> list[tuple[str, str, str]]:
     return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
-def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
+def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
     above): each must give CPython's stdout and exit status on the VM,
@@ -121,6 +124,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     for name, py_file, build, args in PROGRAMS:
         src = ROOT / build
         wanted = needs_python(py_file)
+        if names is not None and name not in names:
+            continue
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             continue
         total += 1
@@ -512,8 +517,14 @@ def main() -> int:
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
     ap.add_argument("--repl", action="store_true", help="the REPL's transcript and sessions only")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line")
     args = ap.parse_args()
     require_oracle("tests/vm_test.py")
+    names = set(shard.named(args.programs)) if args.programs else None
+    if names is not None:
+        known = {f"tests/vm/cases/{p.name}" for p in CASES.glob("*.py")} | {prog for _, prog in HOST_PROGRAMS} | {p[0] for p in PROGRAMS}
+        if unknown := names - known:
+            ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
 
     failures = 0
     defs, gen = opcode_lists()
@@ -540,6 +551,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     for case in [] if args.repl else sorted(CASES.glob("*.py")):
+        if names is not None and f"tests/vm/cases/{case.name}" not in names:
+            continue
         image = out / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
@@ -564,7 +577,7 @@ def main() -> int:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
 
     # a host program the VM refuses, with why
-    for prog, why in HOST_REFUSED:
+    for prog, why in HOST_REFUSED if names is None else []:
         src = ROOT / prog
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
         ok = vm.returncode != 0 and why in vm.stderr
@@ -574,6 +587,8 @@ def main() -> int:
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
     for twin, prog in [] if args.repl else HOST_PROGRAMS:
+        if names is not None and prog not in names:
+            continue
         src = ROOT / prog
         image = out / ("host_" + src.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
@@ -591,8 +606,11 @@ def main() -> int:
         else:
             print(f"ok   host {prog}")
 
-    if args.corpus:
-        failures += corpus(args.snakehead, shvm, out)
+    if args.corpus or names is not None:
+        failures += corpus(args.snakehead, shvm, out, names)
+    if names is not None:
+        print("ALL OK" if failures == 0 else f"{failures} FAILED")
+        return 0 if failures == 0 else 1
 
     if not args.repl:
         failures += verify_check(args.snakehead, shvm, out, defs)

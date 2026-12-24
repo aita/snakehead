@@ -25,6 +25,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import shard
+
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
@@ -81,10 +83,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--update", action="store_true")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names by their paths, one a line (tests/affected.py)")
     args = ap.parse_args()
     failed = 0
     runs = [(source, ["--modules"], GOLDEN, True) for source in PROGRAMS]
     runs += [(source, [], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
+    if args.programs:
+        names = set(shard.named(args.programs))
+        if unknown := names - {r[0] for r in runs}:
+            ap.error(f"--programs: no golden program is {', '.join(sorted(unknown))}")
+        runs = [r for r in runs if r[0] in names]
     for source, form, golden_dir, effects in runs:
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(source).stem
