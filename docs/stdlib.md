@@ -171,7 +171,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     With `max_bytes` a line that would make it larger starts it anew: what it held is in `path.1` then, up to `path.keep`. The call raises
     `open()`'s `OSError`; a write that fails later is one line on stderr, and the program goes on. The file stays open: for `logrotate`,
     `copytruncate`.
-  - **Not yet**: spans, `traced`, `on_error`, `adopt_logging`.
+  - **Not yet**: spans, `traced`, `on_error`, `adopt_logging` (0.4; [design/log.md](design/log.md), section 15).
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

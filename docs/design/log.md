@@ -2,8 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided; step 1 is built**, but for `logging` on it and `adopt_logging()`, which wait for the
-port of `logging` to be in 0.3. What a program and a host write is in [stdlib.md](../stdlib.md) ("The log
+**Status: decided; step 1 is built.** `logging` on it and `adopt_logging()` are 0.4's (section 12), as spans are. What a program and a host write is in [stdlib.md](../stdlib.md) ("The log
 library") and [hosts.md](../hosts.md) ("A host's log"). A design for Snakehead 0.3 and after. Every point is
 decided here, with what it gives up; section 14 lists what was refused.
 
@@ -502,7 +501,8 @@ whole by `configure`.
   - A write or a rename that fails is one line on stderr, the first time; the record is lost where it
     could not be written, and a file that cannot be renamed is written on, past its size.
   - It is never closed by itself: the process holds one open file for each path.
-  - On a microcontroller there is none: `OSError`, function not implemented.
+  - On a microcontroller there is none: `OSError`, function not implemented. A WebAssembly program that uses it has
+    node's own files, as one that uses `open()` has, and does not start in a browser.
 - **The uncaught exception's report stays CPython's traceback** on stderr (SPEC.md 4.8), also
   when the records are JSON. A program that wants it as a record catches it in `main`.
 
@@ -762,6 +762,12 @@ forbids. Decided:
    the program has one output in both. Given up: the owner's outline had this happen by
    itself; it takes one line, because CPython cannot be made to do it without one.
 
+**0.4's, with `adopt_logging()`.** The port of `logging` in 0.3 keeps neither the file, the line nor the function of
+a call, and refuses `extra=`, all of which CPython's side has: an adopted record would differ from CPython's without a
+word. What it needs: the compiler hands each call of `logging` its place (C1), those on an `Any` in dynamic code
+too, which gives `%(lineno)d` and the others by the same work; and the port with filters and `extra=`. Nothing of
+`snakehead.log` changes for it.
+
 The mapping, and where it stops:
 
 | `logging` | Compiled |
@@ -833,7 +839,7 @@ The mapping, and where it stops:
 
 Each is useful alone and is tested against CPython on the same source.
 
-**Step 1 (0.3).** Values, `bind`, sinks, `File`, the environment, `capture`, `logging`.
+**Step 1 (0.3).** Values, `bind`, sinks, `File`, the environment, `capture`.
 
 - The compiler: C1, C2, C3; the reserved and repeated keys; the set and dict-key errors.
   `tests/rejects/log_*.py` for each compile error, `tests/golden` for a call's C++.
@@ -853,14 +859,14 @@ Each is useful alone and is tested against CPython on the same source.
   `tests/log_env_test.py` runs a built program and CPython under several `SNAKEHEAD_LOG`
   values, with and without a terminal; `tests/cpython-compat` unit tests for the twin;
   `tests/hosts/log` for section 11; the VM runs the same cases.
-- `logging` on the site, once its first port is in 0.3: `logging_lineno.py` becomes a case that prints the line, and
+- (0.4) `logging` on the site, and `adopt_logging`: `logging_lineno.py` becomes a case that prints the line, and
   `std_logging.py` grows the fields of section 12; `log_adopt.py` uses both libraries and
   compares one JSON output.
 - `File` with rotation: `tests/cases/log_file.py`, `threads_log_file.py`, and a full disk in `tests/log_env_test.py`.
   `logging.FileHandler` on it waits for `logging`.
 - `bench/log/`: section 9's figures, stored.
 
-**Step 2 (0.4).** Spans, `traced`, `on_error`: the largest piece left, which nothing else of 0.3 needs. A `Record` has
+**Step 2 (0.4).** `logging` (section 12). Spans, `traced`, `on_error`: the largest piece left, which nothing else of 0.3 needs. A `Record` has
 the fields of a span already, empty, so no line changes its form.
 
 - `span`, `Span.set`, `current_span`, `parent=`, ids; `@log.traced` (waits on decorators of another

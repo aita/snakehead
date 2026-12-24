@@ -976,6 +976,30 @@ struct LogFile {
     std::int64_t size = 0, most = 0, keep = 0;
 };
 
+// The number of an error as Python sees it: the system's, on WebAssembly Linux's (stdlib/snakehead_system_build.py)
+#if defined(__EMSCRIPTEN__)
+constexpr short error_numbers[][2] = {{EPERM, 1}, {ENOENT, 2}, {EIO, 5}, {ENXIO, 6}, {EBADF, 9}, {ENOMEM, 12}, {EACCES, 13}, {EBUSY, 16}, {EEXIST, 17},
+    {EXDEV, 18}, {ENODEV, 19}, {ENOTDIR, 20}, {EISDIR, 21}, {EINVAL, 22}, {ENFILE, 23}, {EMFILE, 24}, {EFBIG, 27}, {ENOSPC, 28}, {EROFS, 30},
+    {EPIPE, 32}, {ENAMETOOLONG, 36}, {ENOSYS, 38}, {ELOOP, 40}};
+int python_errno(int code)
+{
+    for (const auto& n : error_numbers)
+        if (n[0] == code)
+            return n[1];
+    return code;
+}
+int native_errno(int code)
+{
+    for (const auto& n : error_numbers)
+        if (n[1] == code)
+            return n[0];
+    return code;
+}
+#else
+int python_errno(int code) { return code; }
+int native_errno(int code) { return code; }
+#endif
+
 #if defined(SNAKEHEAD_MCU)
 int open_append(const std::string&) { errno = ENOSYS; return -1; }
 int close_file(int) { return 0; }
@@ -1802,7 +1826,7 @@ Int file_plan(Text path, bool text, Int max_bytes, Int keep)
         std::lock_guard<snakehead::os::mutex> hold_file(f->lock);
         const int before = f->fd;
         if (!open_file(*f)) {
-            const int code = errno;
+            const int code = python_errno(errno);
             f->fd = before;
             if (at == files->end())
                 delete f;
@@ -1824,7 +1848,7 @@ Int file_plan(Text path, bool text, Int max_bytes, Int keep)
     return Int(static_cast<std::int64_t>(plans->size()) + 1);
 }
 
-str error_text(Int code) { return str(std::string_view(std::strerror(static_cast<int>(code.value())))); }
+str error_text(Int code) { return str(std::string_view(std::strerror(native_errno(static_cast<int>(code.value()))))); }
 
 Int tee_plan(Text parts)
 {

@@ -39,6 +39,13 @@ type generated = {
           the sorted record (Semantic.Facts, B6); else none *)
 }
 
+let contains text part =
+  let n = String.length part in
+  let rec from i = match String.index_from_opt text i part.[0] with
+    | Some i when i + n <= String.length text -> String.sub text i n = part || from (i + 1)
+    | _ -> false in
+  from 0
+
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
 (* The header form includes the runtime and the hosts as headers: a host given as a C++ module
@@ -1227,9 +1234,11 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         obj) (Semantic.Ffi.used ()) in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
-    (* a program with files (stdlib/'s functions of the system) has node's own file system, which the
+    (* a program with files (stdlib/'s functions of the system, snakehead.log's File) has node's own file system, which the
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
-    let libraries = libraries @ (if !Semantic.Ffi.web && Semantic.Ffi.std_files () <> [] then [ "-sNODERAWFS=1" ] else []) in
+    let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
+        (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: Option.to_list (Option.map (fun c -> (n, c)) c)) g.headers)) in
+    let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
