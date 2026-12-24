@@ -36,7 +36,14 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
-  (* what holds typed lists or tuples of any length: a copy, each part boxed; None where it is *)
+  (* what holds a typed list within it (list[list[int]], tuple[list[int], int]): not boxed, as its copy would
+     take what dynamic code changes in it, and the typed list would not have it. (A list alone, an optional one or
+     one an iterator gives is a copy) *)
+  | t when (match t with
+            | (TList e | TOptional (TList e) | TUnion ([ TList e; TNone ] | [ TNone; TList e ])) when not field -> has_typed_list e
+            | TIter (TList e) | TIter e -> has_typed_list e
+            | t -> has_typed_list t) -> None
+  (* tuples of any length, unions within a list: a copy, each part boxed; None where it is *)
   | (TList e | TOptional (TList e)) when not field && parts [ e ] -> boxed c
   | TOptional (TDict (TStr, TAny)) when not field -> boxed c
   | TTuple ts when not field && parts ts -> boxed c
@@ -77,7 +84,7 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
-  | TList e when to_text e "x" <> None ->
+  | TList e when to_text e "x" <> None && not (has_typed_list e) ->
     Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TTupleOf e when to_text e "x" <> None ->

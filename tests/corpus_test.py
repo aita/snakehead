@@ -289,6 +289,8 @@ PROGRAMS += [
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
+    # typed lists as dynamic code reaches them: a change is seen by typed code or refused
+    ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
     ("dynvalueclasses", "tests/modules/dynvalues/dynvalueclasses.py", "tests/modules/dynvalues/dynvalueclasses.py", []),
     ("dynvalues_threads", "tests/modules/dynvalues/dynvalues_threads.py", "tests/modules/dynvalues/dynvalues_threads.py", []),
