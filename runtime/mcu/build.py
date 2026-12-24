@@ -59,7 +59,7 @@ COMMON_CXX = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
 BARE = ("gba", "ps1")
 
 
-def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bool) -> dict[str, Any]:
+def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bool, libstdcxx: bool) -> dict[str, Any]:
     bdir = HERE / "boards" / board
     bare = HERE / "bare"
     inc = [f"-I{RUNTIME / 'include'}", f"-I{bdir}", f"-I{bare}", f"-I{HERE / 'freertos'}", f"-I{HERE / 'host'}"]
@@ -76,17 +76,18 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         prefix = "mipsel-none-elf-"
         default_arena = (384 if vm else 512) * 1024
         sources = [bdir / "start.s", bdir / "board.c"]
-    defines = [f"-DSNAKEHEAD_GC_MINI_ARENA={arena or default_arena}u"]
+    # (its own arena and a large one: these ports give the collector no more)
+    defines = [f"-DSNAKEHEAD_GC_MINI_ARENA={arena or default_arena}u", "-DSNAKEHEAD_GC_MINI_ARENAS=2u"]
     if measure:
         defines.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     return {
         "cc": prefix + "gcc", "cxx": prefix + "g++", "prefix": prefix,
         "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections"] + inc + defines,
         "cxxflags": ["-DSNAKEHEAD_MCU", "-Dthread_local=", "-fno-threadsafe-statics"],
-        "c_sources": sources + [bare / "syscalls.c", bare / "atomic.c"],
+        "c_sources": sources + [bare / "syscalls.c", bare / "atomic.c"] + ([] if libstdcxx else [bare / "stdio.c"]),
         # the GBA's collector in the fast RAM (32 bits wide, no wait states), as ARM code: link.ld
         # places its object there by its name
-        "gc_flags": ["-marm", "-O2"] if gba else ["-O2"],
+        "gc_flags": (["-marm", "-O2"] if gba else ["-O2"]) + ["-fno-lto"],
         "port": bare / "snakehead_bare.cpp", "port_flags": ["-DSNAKEHEAD_BARE_STATS"] if stats else [],
         "ldflags": arch + ["-nostartfiles", "-T", str(bdir / "link.ld"), "-Wl,--gc-sections"]
         + (["-specs=nano.specs"] if gba else []),   # (no -u _printf_float, 10 KB: the runtime prints no float by printf)
@@ -227,6 +228,9 @@ def main() -> int:
     ap.add_argument("--libstdcxx", action=argparse.BooleanOptionalAction, default=None,
                     help="a board without FreeRTOS: link libstdc++. Without it, the default there, bare/libstdcxx.cpp gives "
                     "the few functions used, and the C heap's end is a fatal error with a message")
+    ap.add_argument("--lto", action=argparse.BooleanOptionalAction, default=None,
+                    help="a board without FreeRTOS: link-time optimisation of the runtime and the program, 10 to 20 KB "
+                    "smaller; the default there. --no-lto for sizes.py, which reads the link map by its files")
     ap.add_argument("--stats", action="store_true",
                     help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
@@ -239,6 +243,9 @@ def main() -> int:
     if bare and a.hot_sram is None:
         a.hot_sram = "off"   # (the dispatch loop is larger than the fast RAM these boards have to spare)
     libstdcxx = not bare if a.libstdcxx is None else a.libstdcxx
+    lto = bare if a.lto is None else a.lto
+    if lto and not bare:
+        raise SystemExit("build.py: --lto is for a board without FreeRTOS")
     if not bare and not libstdcxx:
         # (the library's guards of a static's start and of thread_local, which one thread needs none of)
         raise SystemExit("build.py: --no-libstdcxx is for a board without FreeRTOS")
@@ -284,7 +291,7 @@ def main() -> int:
         if not src.exists() or src.read_text() != text:
             src.write_text(text)
 
-    b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm) if bare
+    b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm, libstdcxx) if bare
          else board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu))
     cflags: list[str] = b["cflags"]
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
@@ -295,7 +302,7 @@ def main() -> int:
                                                 for f in gen.glob("*_main.cpp"))), None)
     if said:
         cflags = cflags + [f"-DSNAKEHEAD_INT_BITS={said[1]}"]
-    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]
+    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"] + (["-flto"] if lto else [])
     rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
         RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]
     for src in rt:
@@ -304,7 +311,8 @@ def main() -> int:
     if not libstdcxx:
         jobs.append((cxx, HERE / "bare" / "libstdcxx.cpp", objdir / "libstdcxx.rt.o"))
     if a.vm:
-        vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"] + profiles.defines(vm_options, board=True)
+        # (a source of its own size, whose parts link.ld places by its object's name)
+        vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi", "-fno-lto"] + profiles.defines(vm_options, board=True)
         if vm_program:
             vm_flags.append("-DSNAKEHEAD_VM_PROGRAM")
             jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
@@ -324,7 +332,7 @@ def main() -> int:
     exe = out / "program.elf"
     objs = [str(o) for _, _, o in jobs]
     # (the C compiler's driver links no C++ library, so a function that bare/libstdcxx.cpp lacks is an error here)
-    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + [f"-Wl,-Map={out / 'program.map'}"] + objs
+    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + (["-Os", "-flto=auto"] if lto else []) + [f"-Wl,-Map={out / 'program.map'}"] + objs
                        + (["-lstdc++"] if libstdcxx and a.board == "ps1" else []) + b["libs"] + ["-o", str(exe)],
                        capture_output=True, text=True)
     if r.returncode != 0:

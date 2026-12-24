@@ -216,7 +216,12 @@ struct Arena {
     std::uint32_t dirty_end = UINT32_MAX;
 };
 
-constexpr std::uint32_t max_arenas = 16;
+/* How many arenas there can be: 148 bytes each on a 32-bit machine, so a port that gives none by
+   `more` sets it to what it has. */
+#ifndef SNAKEHEAD_GC_MINI_ARENAS
+#define SNAKEHEAD_GC_MINI_ARENAS 16u
+#endif
+constexpr std::uint32_t max_arenas = SNAKEHEAD_GC_MINI_ARENAS;
 /* The arenas and their span (a quick test of a word the conservative scan reads), in one
    struct the scan leaves out: the span's low end is an arena's first block, which it would pin */
 struct ArenaSet {
