@@ -5,7 +5,8 @@
        parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
                                                  `template TEXT`, `percent TEXT`, `spec TEXT` (TEXT in hex)
        parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions, and
-                                                 what keeps each function from being a job, and the operations on its types *)
+                                                 what keeps each function from being a job, the ranges of its ints, and the
+                                                 operations on its types *)
 
 open Hir
 module A = Syntax.Ast
@@ -34,7 +35,7 @@ let show (r : R.range) =
   let held = match R.width r with R.H64 -> "word" | R.H128 -> "wide" | R.Tagged -> "tagged" in
   let b = function R.NegInf -> "-inf" | R.PosInf -> "inf" | R.Fin x -> B.to_string x in
   Printf.sprintf "[%s, %s] = [%s, %s] %s %b%s" (b r.lo) (b r.hi) (R.show_bound r.lo) (R.show_bound r.hi) held (R.in_small r)
-    (match r.why with None -> "" | Some w -> " " ^ w)
+    (match r.why with None | Some "" -> "" | Some w -> " " ^ w)
 
 let range op a b n =
   match op with
@@ -105,6 +106,28 @@ let constants (p : program) =
   List.iter (fun (f : func) -> block f.body) (program_funcs p);
   List.iter (fun (m : meth) -> block m.mbody) (program_meths p);
   String.concat "" (List.sort compare !out)
+
+(* the ranges of each function's ints; a text is its place *)
+let ranges (p : program) =
+  let out = Buffer.create 4096 in
+  let line fmt = Printf.bprintf out fmt in
+  let info (i : R.info) = show i.range ^ (match i.held with R.H64 -> " word" | H128 -> " wide" | Tagged -> " tagged") in
+  let func name params body =
+    let r = R.analyse ~text:(fun l -> Printf.sprintf "%d:%d" l.line l.col) ~params:(List.map (fun (q : param) -> q.pvar) params) body in
+    line "ranges of %s\n" name;
+    List.iter (fun (l : R.local_info) ->
+        line "  %s from %d: %s; %s\n" l.var.vname l.first_line (info l.linfo) (match l.how with Hull | Rounds -> "" | Rule3 -> "rule 3" | No_range why -> "none " ^ why))
+      r.local_infos;
+    let at what (l : A.loc) i = Printf.sprintf "  %s %d:%d %s\n" what l.line l.col (info i) in
+    let lines =
+      Hashtbl.fold (fun _ xs acc -> List.map (fun ((x : expr), i) -> at "expr" x.loc i) xs @ acc) r.exprs []
+      @ Hashtbl.fold (fun _ ((s : stmt), i) acc -> at "aug" s.sloc i :: acc) r.augs []
+      @ List.map (fun ((x : expr), i) -> at "read" x.loc i) r.reads
+      @ List.map (fun ((x : expr), range) -> at "plain" x.loc { R.range; held = R.width range }) r.conversions in
+    List.iter (Buffer.add_string out) (List.sort compare lines) in
+  List.iter (fun (f : func) -> func f.name f.fsig.params f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> func (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p);
+  Buffer.contents out
 
 (* each function of the program as a job: whether it may be one *)
 let jobs (p : program) =
@@ -213,7 +236,7 @@ let () =
         | [ json; out ] ->
           let _, p = Hirjson.Read.of_string (read json) in
           Syntax.Int_mode.bigint := bigint;
-          write out (constants p ^ jobs p ^ type_answers p)
+          write out (constants p ^ jobs p ^ ranges p ^ type_answers p)
         | _ -> failwith job) (lines (read list))
   | [ questions; out ] ->
     Syntax.Int_mode.bigint := bigint;

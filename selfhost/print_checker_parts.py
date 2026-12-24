@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Runs the port of the checker's parts that depend on nothing else of it (folding.py, ranges.py,
+range_walk.py,
 format_parse.py, jobs_check.py, type_ops.py), in the form of
 compiler/tests/checker_parts/parts.ml, to compare with the OCaml's (tests/checker_parts_test.py).
 
@@ -22,6 +23,7 @@ from hir import (
     Func,
     IntLit,
     Neg,
+    Param,
     Program,
     Stmt,
     TArray,
@@ -58,6 +60,7 @@ from hostio import read_text, write_text
 from jobs_check import JobError, check_job
 from json_value import parse
 from pyast import Loc, SourceError
+from range_walk import Analysis, Info
 from ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
 from type_names import ty_name
 from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain
@@ -228,6 +231,37 @@ class Printer:
             for b in sub_blocks(s):
                 self.block(b, out)
 
+    def info(self, i: Info) -> str:
+        return f"{self.show(i.range)} {i.held}"
+
+    def ranges_of(self, p: Program, name: str, params: list[Param], body: list[Stmt]) -> str:
+        """A text is its place."""
+        a = Analysis(self.ranges, p.enums, lambda line, col: f"{line}:{col}", [q.var for q in params], body)
+        out = [f"ranges of {name}\n"]
+        for v in a.locals:
+            how = v.how if v.has_range else "none " + v.how
+            out.append(f"  {v.var.name} from {v.first_line}: {self.info(v.info)}; {how}\n")
+        lines: list[str] = []
+        for x in a.walk.exprs.values():
+            lines.append(f"  expr {x.line}:{x.col} {self.info(x.info)}\n")
+        for x in a.walk.augs.values():
+            lines.append(f"  aug {x.line}:{x.col} {self.info(x.info)}\n")
+        for x in a.walk.reads:
+            lines.append(f"  read {x.line}:{x.col} {self.info(x.info)}\n")
+        for x in a.walk.conversions:
+            lines.append(f"  plain {x.line}:{x.col} {self.info(x.info)}\n")
+        return "".join(out + sorted(lines))
+
+    def program_ranges(self, p: Program) -> str:
+        out: list[str] = []
+        for f in functions_of(p):
+            out.append(self.ranges_of(p, f.name, f.params, f.body))
+        for m in p.modules:
+            for c in m.classes:
+                for me in c.methods:
+                    out.append(self.ranges_of(p, f"{c.name}.{me.name}", me.params, me.body))
+        return "".join(out)
+
     def constants(self, p: Program) -> str:
         out: list[str] = []
         for m in p.modules:
@@ -239,6 +273,18 @@ class Printer:
         return "".join(sorted(out))
 
 
+def functions_of(p: Program) -> list[Func]:
+    """(Hir.program_funcs' order.)"""
+    funcs: list[Func] = []
+    for m in p.modules:
+        funcs += m.funcs
+    for m in p.modules:
+        funcs += m.closures
+    for m in p.modules:
+        funcs += m.method_closures
+    return funcs
+
+
 def jobs(p: Program) -> str:
     """Each function of the program as a job: whether it may be one."""
     out = "program: "
@@ -247,14 +293,7 @@ def jobs(p: Program) -> str:
         out += "may be a job\n"
     except JobError as e:
         out += f"{e.line}:{e.col} {e.text}\n"
-    funcs: list[Func] = []
-    for m in p.modules:
-        funcs += m.funcs
-    for m in p.modules:
-        funcs += m.closures
-    for m in p.modules:
-        funcs += m.method_closures
-    for f in funcs:
+    for f in functions_of(p):
         try:
             check_job(p, f.line, f)
             out += f"{f.name}: may be a job\n"
@@ -504,7 +543,7 @@ def main() -> None:
         for job in read_text(args[1]).splitlines():
             path, _, out = job.partition(" ")
             p = read_document(parse(read_text(path))).program
-            write_text(out, printer.constants(p) + jobs(p) + TypeAnswers(p).text())
+            write_text(out, printer.constants(p) + jobs(p) + printer.program_ranges(p) + TypeAnswers(p).text())
     else:
         write_text(args[1], "".join([printer.question(q) + "\n" for q in read_text(args[0]).splitlines()]))
 

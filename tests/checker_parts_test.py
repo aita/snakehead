@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 """The port of the checker's parts that depend on nothing else of it (selfhost/folding.py: constant int expressions, and
-selfhost/ranges.py: the operations on ranges; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
+selfhost/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
 job may reach; type_ops.py: operations on types) against the OCaml ones (compiler/lib/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
 questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and random format strings; what the
-constant expressions of the test programs fold to, what keeps each of their functions from being a job, and the operations on their types, alone and in pairs; with ints of any size and without (compiler/tests/checker_parts/parts.ml and
+constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size and without (compiler/tests/checker_parts/parts.ml and
 selfhost/print_checker_parts.py write them).
 
     python tests/checker_parts_test.py                # the port under CPython
@@ -111,7 +111,7 @@ def main() -> int:
         tests = ROOT / "tests"
         # (hosts' and C's functions too: a job reaches none)
         programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted((tests / "hosts").glob("*/*.py")),
-                    tests / "checker_parts" / "leaves.py", ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]
+                    tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The ranges of ints (compiler/lib/semantic/ranges.ml; docs/design/integers.md, section 2): bounds (2.1), operations
-(2.3), and how a value of a range is held (2.7). The facts and the walk over a function (2.4 to 2.6) are not here yet."""
+(2.3), and how a value of a range is held (2.7). The facts and the walk over a function are range_walk.py's."""
 
 from __future__ import annotations
 

@@ -236,19 +236,19 @@ The parts of the checker that depend on nothing else of it, before the checker i
 | Piece | What |
 |---|---|
 | `selfhost/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
-| `selfhost/ranges.py` | the bounds and operations of `ranges.ml` (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)) |
+| `selfhost/ranges.py`, `range_walk.py` | `ranges.ml`: the bounds and operations (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)); the facts, the walk over a function and the ranges of its locals (2.2, 2.4 to 2.6) |
 | `selfhost/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
 | `selfhost/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
 | `selfhost/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
 | `selfhost/type_ops.py` | operations on types (`types.ml`): instances of generic classes, unions, comparing and hashing, what fits where, Protocols, what an Any holds, matching to infer. What the OCaml reads from the checker's state (the bounds in scope, the class being read) is given |
-| not yet | the facts and the walk of `ranges.ml`. `type_args.ml` is tables the checker fills as it runs, and the rest of `types.ml` reads annotations or makes expressions: they come with it |
+| not yet | `type_args.ml` is tables the checker fills as it runs, and the rest of `types.ml` reads annotations or makes expressions: they come with it |
 
 The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
 
 **The same result.** `tests/checker_parts_test.py` asks both sides 222,000 questions (every operation on the edges of a word and
-of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 787 programs fold to, what keeps
-each of their functions from being a job, and the operations on their types, alone and in pairs, with ints of any size and with ints that
-wrap: 860,289 lines, the same.
+of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 792 programs fold to, what keeps
+each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs, with ints of any size and with ints that
+wrap: 961,954 lines and 961,100, the same.
 
 The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the compiler with an exception and
 `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
