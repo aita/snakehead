@@ -429,10 +429,12 @@ let own_ty (x : expr) : ty =
   | Call (Method m, o :: _, _) -> member o m.mcls m.msig.ret
   | _ -> x.ty
 
-(* A value of a type parameter read as its bound *)
+(* A value of a type parameter read as its bound; in an instance's body whose types are put in
+   already (sub_expr), a value of the class that fills the parameter *)
 let as_bound (x : expr) = match[@warning "-4"] own_ty x, x.ty with
   | TVar _, TVar _ -> false
   | TVar _, t -> not (equal_ty t (own_ty x))
+  | TClass d, TClass c when !tsubst <> [] && d != c && d.ckind = CKPlain -> c.ckind = CKProtocol || subclass d c
   | _ -> false
 
 (* The class a member is read of: where that is a generic class, the instance [o] is of *)
@@ -3536,6 +3538,15 @@ let source_params u (fd : Syntax.Ast.funcdef) =
    method's self never: it is its class) *)
 let sig_holes u (fn : F.func) : bool list * bool =
   let none = (List.map (fun _ -> false) fn.fparams, false) in
+  (* a hint left out where the method overridden has one is that one (Infer.forced_hints) *)
+  let above = match[@warning "-4"] u with
+    | UMeth m ->
+      let rec up (c : cls) = Option.bind c.base (fun b -> match own_method b m.mname with Some bm -> Some (Option.value (source_def (UMeth bm)) ~default:bm.mast) | None -> up b) in
+      up (generic_of m.mcls)
+    | _ -> None in
+  let given k = match above with
+    | Some fd -> (match List.nth_opt (fd.fargs.posonlyargs @ fd.fargs.args) k with Some x -> x.annotation <> None | None -> false)
+    | None -> false in
   match source_def u with
   | None -> none
   | Some fd ->
@@ -3545,8 +3556,8 @@ let sig_holes u (fn : F.func) : bool list * bool =
     if fd.fargs.vararg <> None || fd.fargs.kwonlyargs <> [] || fd.fargs.kwarg <> None || List.length env + List.length ps <> List.length fn.fparams then none
     else
       let self = match u with UMeth _ -> true | UFunc _ | UInit _ | UVal _ -> false in
-      (env @ List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps,
-       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true)
+      (env @ List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0) && not (given k)) ps,
+       fd.returns = None && (match above with Some b -> b.returns = None | None -> true) && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true)
        (* `lambda: []` (defaultdict(list) makes one): only where it is used says of what *)
        && not (fd.fname = "lambda" && List.exists (fun s -> count_s (fun e -> match[@warning "-4"] e with
            | F.ListLit (_, []) | F.X (F.XDictNew _, []) -> true | _ -> false) s > 0) fn.fbody))

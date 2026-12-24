@@ -93,16 +93,18 @@ INTERP_GAPS = {
     "tests/cases/bytearray_repr_quotes.py": "a bytearray's repr escapes a quote",
     "tests/cases/eq_changes_container.py": "an __eq__ that changes the list or dict being searched",
     "tests/cases/text_changes_container.py": "a __repr__ that changes the list or dict being shown",
-    "tests/cases/fixed_from_big_int.py": "a shift by an int past 64 bits",
     "tests/cases/float_percent_inf.py": "the % format of a float whose hundredfold is past the range is no inf",
     "tests/cases/format_fraction_separators.py": "a separator in the digits of a fraction (3.14)",
     "tests/cases/format_spec_checks.py": "the text of a format specifier's error",
+    "tests/cases/format_spec_runtime.py": "the text of a format specifier's error, and a separator in the digits of a fraction (3.14)",
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
     "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
     "tests/cases/int_float_overflow.py": "float(n) of an n past a float's range is inf, not an OverflowError",
     "tests/cases/int_text_noraise.py": "the text of an int past 4300 digits is no error",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
+    "tests/cases/map_function_stops.py": "a StopIteration of map()'s function does not end the loop",
+    "tests/cases/int_big_conversions.py": "float(n) of an n past a float's range, and the text of an int past 4300 digits, are no error",
 }
 
 # The functions the verified inference finds no type for, and what it does not know.
@@ -114,7 +116,10 @@ UNTYPED = {
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/threads_faults.py", "main"): "a comprehension's list",
     ("tests/cases/threads_pop_none.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_key_errors.py", "main"): "a comprehension's list",
     ("tests/cases/threads_racefree.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_recursion_limit.py", "in_threads"): "a comprehension's list",
+    ("tests/cases/threads_recursion_limit.py", "main"): "a comprehension's list",
     ("tests/cases/threads_reads.py", "main"): "a comprehension's list",
     ("tests/cases/threads_reads_dicts.py", "main"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
@@ -124,10 +129,12 @@ UNTYPED = {
 
 
 # The functions the verified inference types otherwise than the compiler with their hints there: a display
-# in `[x] * n`, whose element type the compiler takes from where the list goes (Any in dynamic code); and
+# in `[x] * n` or inside another display, whose element type the compiler takes from where the list goes (Any
+# in dynamic code); and
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
+            ("dynamic_list_of_tuples.py", "dl"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
 
@@ -439,7 +446,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     if "out of time" in i.stderr:   # (its 60 s, which a busy machine may take)
         n["runs"] += 1
         n["slow"] += 1
-    elif i.returncode != 2:
+    elif i.returncode != 2 or "Fatal error: exception" in i.stderr:   # (2: it does not model something; an OCaml exception's exit code too)
         n["runs"] += 1
         how, d = oracle(i, python, f, snakehead)
         n["by_expect"] += how == "expect"
