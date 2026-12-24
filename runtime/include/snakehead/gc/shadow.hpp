@@ -303,6 +303,8 @@ struct NoStep : Frame {
                 waited_under(static_cast<const NoStep*>(f)->name_);
     }
 
+    static bool is(const Frame* f) noexcept { return f != nullptr && f->trace == &found; }
+
 private:
     [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
     static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
@@ -387,6 +389,8 @@ SNAKEHEAD_COLD void step_with(Ts... live)
 {
     Roots<Ts...> roots(ctx());
     const Unlink unlink{ctx(), roots.prev};
+    if (NoStep::is(roots.prev))   // (of the function whose safe point this is)
+        roots.prev = roots.prev->prev;
     root_each(roots, std::index_sequence_for<Ts...>{}, live...);
     step();
 }
@@ -459,7 +463,7 @@ template <bool Sub, Cmp C, bool Poll, class... Ts>
 SNAKEHEAD_COLD bool update_slow(Int& x, std::int64_t n, std::int64_t m, Ts... live)
 {
     x = Sub ? x - Int(n) : x + Int(n);
-    if constexpr (Poll && sizeof...(Ts) != 0)
+    if constexpr (Poll)
         safe_point_big_with(x, live...);
     else if constexpr (Poll)
         safe_point_big(x);

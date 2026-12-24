@@ -58,7 +58,7 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
     SNK_ENTER();
     snakehead::Int t = 0;
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{a, b, c};
+        auto snk_held_1 = snakehead::list<snakehead::Int>{a, b, c};
         for (snakehead::Int x : snk_held_1) {
             snakehead::shadow::safe_point_with(a, b, c, t, snk_held_1, x);
             SNK_SAFEPOINT(16);

@@ -7193,12 +7193,12 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     snakehead::list<snakehead::str> snk_h_comp_1800_12;
     {
-        auto&& snk_held_3 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
-                                                                                       snakehead::str>{CR_, "\r"},
-                                                                                       std::pair<snakehead::Int,
-                                                                                       snakehead::str>{LF_, "\n"},
-                                                                                       std::pair<snakehead::Int,
-                                                                                       snakehead::str>{CRLF_, "\r\n"}};
+        auto snk_held_3 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
+                                                                                     snakehead::str>{CR_, "\r"},
+                                                                                     std::pair<snakehead::Int,
+                                                                                     snakehead::str>{LF_, "\n"},
+                                                                                     std::pair<snakehead::Int,
+                                                                                     snakehead::str>{CRLF_, "\r\n"}};
         for (auto snk_held_2 : snk_held_3) {
             auto& [snk_h_v_bit_1800_12, snk_h_v_end_1800_12] = snk_held_2;
             if ((seen & snk_h_v_bit_1800_12) != 0) {

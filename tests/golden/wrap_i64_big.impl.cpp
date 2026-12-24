@@ -48,8 +48,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 5,
-                                                            std::int64_t{9223372036854775807}};
+        auto snk_held_1 = snakehead::list<snakehead::Int>{0, 5, std::int64_t{9223372036854775807}};
         for (snakehead::Int k_item_1 : snk_held_1) {
             snakehead::shadow::safe_point_with(snk_held_1, k_item_1);
             ::snk::wrap_i64_big::k = k_item_1;

@@ -600,8 +600,8 @@ snakehead::Int targets()
     SNK_ENTER();
     snakehead::Int t = 0;
     {
-        auto&& snk_held_3 = snakehead::list<Acc*>{snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1}),
-                                                  snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2})};
+        auto snk_held_3 = snakehead::list<Acc*>{snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1}),
+                                                snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2})};
         for (Acc* a : snk_held_3) {
             snakehead::shadow::safe_point_with(t, snk_held_3, a);
             SNK_SAFEPOINT(150);

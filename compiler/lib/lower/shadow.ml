@@ -721,7 +721,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
   and one scopes (x : C.stmt) =
     if safe x then
       match live scopes, x.st with
-      | [], _ -> x
+      | [], _ when not (Lazy.force checked) -> x
       | vs, C.ExprS (C.Call (C.Id f, xs)) ->
         let f = if f = safe_point_fn then safe_point_with_fn else safe_point_big_with_fn in
         { x with st = C.ExprS (C.Call (C.Id f, xs @ List.map (fun v -> C.Id v) vs)) }
@@ -730,6 +730,8 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
     else
       let sub = block scopes and loop ?names = block ~around:x ?names scopes in
       { x with st = (match x.st with
+          (* (what a for walks, itself and not the place it was read from, which its body may bind again) *)
+          | C.Decl ("auto&&", v, (C.Eq _ as i)) when is_held v -> C.Decl ("auto", v, i)
           (* what no value was given yet is null until it has one *)
           | C.Decl (t, v, C.NoInit) when slotted v && pointer t -> C.Decl (t, v, C.Eq (C.Id "nullptr"))
           | C.Decl (t, v, C.NoInit) when slotted v && bare_name t -> C.Decl (t, v, C.Brace [])
@@ -1021,7 +1023,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let plain = not !Syntax.Threads.on && clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
       match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
                  ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
-      | Some body -> body
+      | Some body -> no_step body
       | None ->
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)

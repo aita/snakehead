@@ -251,7 +251,7 @@ snakehead::list<snakehead::Int> g_closure_4::operator()()
         for (; snk_h_v_e_37_15 < snk_h_v_e_37_15_end_1; snk_h_v_e_37_15++) {
             snakehead::shadow::safe_point_with(snk_h_comp_37_15);
             {
-                auto&& snk_held_5 = d[snk_h_v_e_37_15];
+                auto snk_held_5 = d[snk_h_v_e_37_15];
                 for (snakehead::Int snk_h_v_v_37_15 : snk_held_5) {
                     snakehead::shadow::safe_point_with(snk_h_comp_37_15, snk_held_5,
                                                        snk_h_v_v_37_15);
@@ -414,7 +414,7 @@ snakehead::dict<snakehead::Int, snakehead::Int> lambda_closure_6::operator()()
         for (; snk_h_v_e_53_46 < snk_h_v_e_53_46_end_1; snk_h_v_e_53_46++) {
             snakehead::shadow::safe_point_with(snk_h_comp_53_46);
             {
-                auto&& snk_held_10 = d[snk_h_v_e_53_46];
+                auto snk_held_10 = d[snk_h_v_e_53_46];
                 for (snakehead::Int snk_h_v_v_53_46 : snk_held_10) {
                     snakehead::shadow::safe_point_with(snk_h_comp_53_46, snk_held_10,
                                                        snk_h_v_v_53_46);
@@ -616,8 +616,8 @@ snakehead::list<snakehead::Int> lambda_closure_9::operator()()
             snakehead::shadow::safe_point_with(snk_h_comp_71_41, snk_h_v_e_71_41, snk_h_v_w_71_41);
             SNK_SAFEPOINT(71);
             {
-                auto&& snk_held_13 = snakehead::list<snakehead::Int>{snk_h_v_w_71_41,
-                                                                     snk_h_v_w_71_41};
+                auto snk_held_13 = snakehead::list<snakehead::Int>{snk_h_v_w_71_41,
+                                                                   snk_h_v_w_71_41};
                 for (snakehead::Int snk_h_v_v_71_41 : snk_held_13) {
                     snakehead::shadow::safe_point_with(snk_h_comp_71_41, snk_h_v_e_71_41,
                                                        snk_h_v_w_71_41, snk_held_13,

@@ -477,7 +477,7 @@ snakehead::Any lambda_closure_9::operator()()
     // L33: [stop(x) for x in xs]),
     snakehead::list<snakehead::Any> snk_h_comp_33_18;
     {
-        auto&& snk_held_10 = ::snk::dynamic_genexp_stop::xs;
+        auto snk_held_10 = ::snk::dynamic_genexp_stop::xs;
         for (snakehead::Int snk_h_v_x_33_18 : snk_held_10) {
             snakehead::shadow::safe_point_with(snk_h_comp_33_18, snk_held_10, snk_h_v_x_33_18);
             SNK_SAFEPOINT(33);

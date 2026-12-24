@@ -62,7 +62,7 @@ snakehead::list<snakehead::Int> Box::big()
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_39_15;
     {
-        auto&& snk_held_1 = xs;
+        auto snk_held_1 = xs;
         for (snakehead::Int snk_h_v_x_39_15 : snk_held_1) {
             SNK_SAFEPOINT(39);
             if (snk_h_v_x_39_15 > snakehead::len(xs)) {

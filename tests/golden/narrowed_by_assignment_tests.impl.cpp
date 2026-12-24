@@ -190,7 +190,7 @@ snakehead::Int loop()
     SNK_ENTER();
     std::variant<snakehead::Int, std::monostate> best = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{3, 1, 2};
+        auto snk_held_1 = snakehead::list<snakehead::Int>{3, 1, 2};
         for (snakehead::Int i : snk_held_1) {
             snakehead::shadow::safe_point_with(best, snk_held_1, i);
             SNK_SAFEPOINT(83);

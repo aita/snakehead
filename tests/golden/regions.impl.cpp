@@ -1267,7 +1267,7 @@ snakehead::Int saved_total(Saved* sink)
     SNK_ENTER();
     snakehead::Int total = 0;
     {
-        auto&& snk_held_1 = sink->payloads;
+        auto snk_held_1 = sink->payloads;
         for (Payload* p : snk_held_1) {
             snakehead::shadow::safe_point_with(sink, total, snk_held_1, p);
             SNK_SAFEPOINT(136);

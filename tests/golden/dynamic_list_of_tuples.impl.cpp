@@ -72,7 +72,7 @@ snakehead::Any f(snakehead::Any px, snakehead::Any py)
     SNK_CHECK(6);
     snakehead::list<snakehead::Any> snk_h_comp_6_12;
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 90};
+        auto snk_held_1 = snakehead::list<snakehead::Int>{0, 90};
         for (snakehead::Int snk_h_v_a_6_12 : snk_held_1) {
             snakehead::shadow::safe_point_with(px, py, spots, snk_h_comp_6_12, snk_held_1,
                                                snk_h_v_a_6_12);
