@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
-// Snakehead runtime: compression.zstd over the C library libzstd (stdlib/compression/zstd.py;
+// Snakehead runtime: compression.zstd over the C library libzstd (stdlib/_zstd.py;
 // docs/design/native-libs.md). Built only for a program that imports compression.zstd.
 //
 // The loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, and the
@@ -148,7 +148,7 @@ bool more(Output& out, ZSTD_outBuffer& z, std::size_t first = 0)
     return true;
 }
 
-// The sizes of the samples, as zstd.py packs them: 8 bytes each, the lowest first.
+// The sizes of the samples, as _zstd.py packs them: 8 bytes each, the lowest first.
 std::vector<std::size_t> unpacked(std::string_view sizes)
 {
     std::vector<std::size_t> out(sizes.size() / 8);

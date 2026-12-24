@@ -126,13 +126,29 @@ def main() -> int:
         # (the modules of its own that no CPython has, which the others import by name)
         for p in pkg.glob("snakehead_*.py"):
             shutil.move(p, stubs)
+        # (gzip and its kin, over private names of io and zlib here: each checked against the others, not CPython's)
+        own = Path(tmp) / "own"
+        shutil.copytree(stubs, own)
+        for name in ("io.py", "zlib.py"):
+            shutil.copy(pkg / name, own)
+        for name in ("bz2.py", "gzip.py", "lzma.py", "_bz2.py", "_gzip.py", "_lzma.py", "_zstd.py", "compression"):
+            shutil.move(pkg / name, own)
+            if (pkg / "nofiles" / name).exists():
+                (own / "nofiles").mkdir(exist_ok=True)
+                shutil.move(pkg / "nofiles" / name, own / "nofiles")
+        (own / "nofiles" / "__init__.py").write_text("", encoding="utf-8")
+        ok, out = mypy(sorted(p for p in own.rglob("*.py") if not is_dynamic(p)), own, [own])
+        print(f"{'ok  ' if ok else 'FAIL'} stdlib's files of compressed data")
+        if not ok:
+            failed += 1
+            print("    " + out.replace("\n", "\n    "))
         ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-    print(f"{len(groups) + 1 - failed} of {len(groups) + 1} groups clean")
+    print(f"{len(groups) + 2 - failed} of {len(groups) + 2} groups clean")
     return 1 if failed else 0
 
 

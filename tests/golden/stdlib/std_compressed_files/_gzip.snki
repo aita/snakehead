@@ -1,0 +1,7 @@
+snakehead-interface 1
+module _gzip (../../stdlib/_gzip.py)
+imports struct_ time zlib
+class BadGzipFile(OSError): heap
+def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime
+def $init() -> None: may allocate
+cpp-interface a60daad683b887040b62abc1bfe0021d

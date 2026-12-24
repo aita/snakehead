@@ -137,8 +137,10 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         try:
             vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
                                 cwd=src.parent, env=run_env)
-            if needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr):
-                vm = subprocess.run([str(shvm_with(snakehead, needs[1])), str(image), *args], capture_output=True, text=True, timeout=120,
+            libraries: list[str] = []   # (the VM names the first that it does not have)
+            while (needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr)) and needs[1] not in libraries:
+                libraries.append(needs[1])
+                vm = subprocess.run([str(shvm_with(snakehead, *libraries)), str(image), *args], capture_output=True, text=True, timeout=120,
                                     cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:

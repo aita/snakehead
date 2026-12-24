@@ -37,7 +37,8 @@ Of the modules that need neither `re` nor files:
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 
-Of `posixpath` a program without files has only the functions that read the string (`stdlib/nofiles/`).
+Of `posixpath` a program without files has only the functions that read the string, and of `gzip`, `bz2`,
+`lzma` and `compression.zstd` what is of bytes alone (`stdlib/nofiles/`).
 
 Not ported at all are the modules that CPython writes over a C library: `zlib`, `sqlite3`,
 `hashlib`, `bz2`, `lzma`, `compression.zstd`, and later others, use that library ([native-libs.md](design/native-libs.md)).

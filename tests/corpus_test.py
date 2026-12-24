@@ -250,6 +250,7 @@ PROGRAMS += [
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
     # a program without files (snakehead.build's files=False)
     ("nofiles", "tests/modules/nofiles/nofiles.py", "tests/modules/nofiles/nofiles.py", []),
+    ("nofiles_compressed", "tests/modules/nofiles_compressed/nofiles_compressed.py", "tests/modules/nofiles_compressed/nofiles_compressed.py", []),
     # a first module named main.py (its C++ module is snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)

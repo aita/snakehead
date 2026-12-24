@@ -116,21 +116,22 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target, std::variant<snakehea
     snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, target));
     // L432: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(_target_name),
-              snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target), decltype(name),
+              decltype(_target_name), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, _target_name);
-    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, target);
+    snakehead::shadow::root<2>(snk_roots_, name);
+    snakehead::shadow::root<3>(snk_roots_, _target_name);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
     if (name.index() == 1 || *std::get_if<0>(&name) == "") {
-        snakehead::shadow::root<1>(snk_roots_, name);
+        snakehead::shadow::root<2>(snk_roots_, name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);
         SNK_CHECK(432);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = _newname_1);
+        snakehead::shadow::root<4>(snk_roots_, value_1 = _newname_1);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, name);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = *std::get_if<0>(&name));
-        snakehead::shadow::root<1>(snk_roots_, name);
+        snakehead::shadow::root<2>(snk_roots_, name);
+        snakehead::shadow::root<4>(snk_roots_, value_1 = *std::get_if<0>(&name));
+        snakehead::shadow::root<2>(snk_roots_, name);
     }
     snakehead::store(this, this->name, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::store(this, _ident, 0);
@@ -279,7 +280,12 @@ SNK_SMALL bool _lock_locked(Lock* lock)
 SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(thread), decltype(run));
+    snakehead::shadow::root<0>(snk_roots_, thread);
+    snakehead::shadow::root<1>(snk_roots_, run);
     snakehead::threading::thread_start(thread, name, run);
+    snakehead::shadow::root<1>(snk_roots_, run);
+    snakehead::shadow::root<0>(snk_roots_, thread);
     SNK_CHECK(62);
 }
 
@@ -288,7 +294,10 @@ SNK_SMALL bool _thread_join(Thread* thread, double timeout)
 {
     SNK_LIB_FRAME(bool);
     // L66: def _thread_join(thread: Thread, timeout: float) -> bool: ...
+    SNK_ROOTS(snakehead::ctx(), decltype(thread));
+    snakehead::shadow::root<0>(snk_roots_, thread);
     bool tmp_1 = snakehead::threading::thread_join(thread, timeout);
+    snakehead::shadow::root<0>(snk_roots_, thread);
     SNK_CHECK(66);
     return tmp_1;
 }

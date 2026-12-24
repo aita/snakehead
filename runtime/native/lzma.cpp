@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
-// Snakehead runtime: lzma over the C library liblzma (stdlib/lzma.py; docs/design/native-libs.md). Built only
+// Snakehead runtime: lzma over the C library liblzma (stdlib/_lzma.py; docs/design/native-libs.md). Built only
 // for a program that imports lzma.
 //
 // The loops over lzma_code(), which function of liblzma's makes each stream, and the messages are those of
@@ -37,7 +37,7 @@ namespace {
 using native::Failure;
 using native::Resource;
 
-// lzma.py's
+// _lzma.py's
 enum Format : std::int64_t { format_auto, format_xz, format_alone, format_raw };
 constexpr std::int64_t check_unknown = LZMA_CHECK_ID_MAX + 1;
 
@@ -80,7 +80,7 @@ bool failed(Outcome& o, lzma_ret code)
     return true;
 }
 
-// The filters lzma.py gives (_packed() there): for each its id, a bit for each of the nine numbers after it
+// The filters _lzma.py gives (_packed() there): for each its id, a bit for each of the nine numbers after it
 // that the program gave, and those numbers, of 8 bytes each, the lowest first.
 class Filters {
 public:
@@ -131,7 +131,7 @@ public:
                 f.options = &delta_[i];
                 kind = "delta";
                 break;
-            default:   // (lzma.py lets the BCJ filters through alone)
+            default:   // (_lzma.py lets the BCJ filters through alone)
                 bcj_[i].start_offset = option(0, 0);
                 f.options = &bcj_[i];
                 kind = "BCJ";
