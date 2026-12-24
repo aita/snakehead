@@ -41,7 +41,7 @@ snakehead::str _newname(snakehead::str target);
 
 export namespace snk::threading {
 
-// L88: class Lock:
+// L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
 struct Lock : snakehead::Object {
@@ -49,35 +49,35 @@ struct Lock : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int _state{};
 
-    // L93: def __init__(self) -> None:
+    // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L96: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Lock the lock.  Without argument, this blocks if the lock is already
     // locked (even by the same thread), waiting for another thread to release
     // the lock, and return True once the lock is acquired.
     SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
-    // L104: def release(self) -> None:
+    // L108: def release(self) -> None:
     // Release the lock, allowing another thread that is blocked waiting for
     // the lock to acquire the lock.  The lock must be in the locked state,
     // but it needn't be locked by the same thread that unlocks it.
     SNK_SMALL void release();
 
-    // L111: def locked(self) -> bool:
+    // L115: def locked(self) -> bool:
     // Return whether the lock is in the locked state.
     SNK_SMALL bool locked();
 
-    // L115: def __enter__(self) -> bool:
+    // L119: def __enter__(self) -> bool:
     SNK_SMALL bool enter_();
 
-    // L118: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L410: class Thread:
+// L414: class Thread:
 // A class that represents a thread of control.
 //
 // This class can be safely subclassed in a limited fashion. There are two ways
@@ -92,7 +92,7 @@ struct Thread : snakehead::Object {
     snakehead::Int _started{};
     snakehead::Int _done{};
 
-    // L418: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
+    // L422: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
     // target is the callable object to be invoked by the run()
     // method. Defaults to None, meaning nothing is called.
     //
@@ -102,14 +102,14 @@ struct Thread : snakehead::Object {
                          std::monostate> name = std::variant<snakehead::str,
                          std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
 
-    // L433: def start(self) -> None:
+    // L437: def start(self) -> None:
     // Start the thread's activity.
     //
     // It must be called at most once per thread object. It arranges for the
     // object's run() method to be invoked in a separate thread of control.
     SNK_SMALL void start();
 
-    // L441: def run(self) -> None:
+    // L445: def run(self) -> None:
     // Method representing the thread's activity.
     //
     // You may override this method in a subclass. The standard run() method
@@ -117,7 +117,7 @@ struct Thread : snakehead::Object {
     // target argument.
     void run();
 
-    // L452: def join(self, timeout: float | None = None) -> None:
+    // L456: def join(self, timeout: float | None = None) -> None:
     // Wait until the thread terminates.
     //
     // This blocks the calling thread until the thread whose join() method is
@@ -126,11 +126,11 @@ struct Thread : snakehead::Object {
     void join(std::variant<double, std::monostate> timeout = std::variant<double,
               std::monostate>{std::in_place_index<1>});
 
-    // L470: def ident(self) -> int | None:
+    // L474: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
     SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
 
-    // L475: def is_alive(self) -> bool:
+    // L479: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
@@ -168,20 +168,23 @@ SNK_SMALL bool _thread_join(Thread* thread, double timeout);
 // L70: def _thread_done(thread: Thread) -> bool:
 SNK_SMALL bool _thread_done(Thread* thread);
 
-// L73: def _check_range(timeout: float) -> None:
+// L74: def _isnan(x: float) -> bool:
+SNK_SMALL bool _isnan(double x);
+
+// L77: def _check_range(timeout: float) -> None:
 void _check_range(double timeout);
 
-// L80: def _check_timeout(blocking: bool, timeout: float) -> None:
+// L84: def _check_timeout(blocking: bool, timeout: float) -> None:
 void _check_timeout(bool blocking, double timeout);
 
-// L400: def _newname(target: str) -> str:
+// L404: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target);
 
 }  // namespace snk::threading
 
 export namespace snk::threading {
 
-// L491: def run() -> None:
+// L495: def run() -> None:
 template <class A>
 struct run_closure_0 {
     snakehead::fn<void(A)> function;
@@ -195,7 +198,7 @@ template <class A> void run_closure_0<A>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a);
-    SNK_CHECK(492);
+    SNK_CHECK(496);
 }
 
 template <class A> void run_closure_0<A>::trace_fields(snakehead::Tracer& t) const
@@ -204,14 +207,14 @@ template <class A> void run_closure_0<A>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->a);
 }
 
-// L490: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+// L494: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 template <class A> snakehead::fn<void()> _call1(snakehead::fn<void(A)> function, A a)
 {
     snakehead::fn<void()> run = run_closure_0<A>{function, a};
     return run;
 }
 
-// L497: def run() -> None:
+// L501: def run() -> None:
 template <class A, class B>
 struct run_closure_1 {
     snakehead::fn<void(A, B)> function;
@@ -226,7 +229,7 @@ template <class A, class B> void run_closure_1<A, B>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a, b);
-    SNK_CHECK(498);
+    SNK_CHECK(502);
 }
 
 template <class A, class B> void run_closure_1<A, B>::trace_fields(snakehead::Tracer& t) const
@@ -236,7 +239,7 @@ template <class A, class B> void run_closure_1<A, B>::trace_fields(snakehead::Tr
     snakehead::trace(t, this->b);
 }
 
-// L496: def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+// L500: def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
 template <class A, class B> snakehead::fn<void()> _call2(snakehead::fn<void(A, B)> function, A a,
                                                          B b)
 {
@@ -244,7 +247,7 @@ template <class A, class B> snakehead::fn<void()> _call2(snakehead::fn<void(A, B
     return run;
 }
 
-// L503: def run() -> None:
+// L507: def run() -> None:
 template <class A, class B, class C>
 struct run_closure_2 {
     snakehead::fn<void(A, B, C)> function;
@@ -260,7 +263,7 @@ template <class A, class B, class C> void run_closure_2<A, B, C>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a, b, c);
-    SNK_CHECK(504);
+    SNK_CHECK(508);
 }
 
 template <class A, class B, class C> void run_closure_2<A, B, C>::trace_fields(snakehead::Tracer& t) const
@@ -271,7 +274,7 @@ template <class A, class B, class C> void run_closure_2<A, B, C>::trace_fields(s
     snakehead::trace(t, this->c);
 }
 
-// L502: def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+// L506: def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 template <class A, class B, class C> snakehead::fn<void()> _call3(snakehead::fn<void(A, B, C)> function,
                                                                   A a, B b, C c)
 {
@@ -279,7 +282,7 @@ template <class A, class B, class C> snakehead::fn<void()> _call3(snakehead::fn<
     return run;
 }
 
-// L509: def run() -> None:
+// L513: def run() -> None:
 template <class A, class B, class C, class D>
 struct run_closure_3 {
     snakehead::fn<void(A, B, C, D)> function;
@@ -296,7 +299,7 @@ template <class A, class B, class C, class D> void run_closure_3<A, B, C, D>::op
 {
     SNK_LIB_FRAME(void);
     function(a, b, c, d);
-    SNK_CHECK(510);
+    SNK_CHECK(514);
 }
 
 template <class A, class B, class C, class D> void run_closure_3<A, B, C, D>::trace_fields(snakehead::Tracer& t) const
@@ -308,7 +311,7 @@ template <class A, class B, class C, class D> void run_closure_3<A, B, C, D>::tr
     snakehead::trace(t, this->d);
 }
 
-// L508: def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+// L512: def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
 template <class A, class B, class C, class D> snakehead::fn<void()> _call4(snakehead::fn<void(A, B, C, D)> function,
                                                                            A a, B b, C c, D d)
 {

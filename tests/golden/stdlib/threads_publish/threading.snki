@@ -5,6 +5,7 @@ def get_ident() -> int: noalloc
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
+def _isnan(x: float) -> bool: noalloc
 def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 def _check_timeout(blocking: bool, timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 class Lock: heap
@@ -16,4 +17,4 @@ class Lock: heap
   def __enter__() -> bool: may raise KeyboardInterrupt; noalloc
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; noalloc
 def $init() -> None: may allocate
-cpp-interface f94b2c26249f185e997b6bdcd1ad165e
+cpp-interface 933064370c7ac2b8bcf3020b2575f8d7

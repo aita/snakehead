@@ -523,8 +523,9 @@ bool fill_bytes(unsigned char* p, const CType* type, std::int64_t length, std::s
     return true;
 }
 
-bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& xs)
+bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& given)
 {
+    const list<CData*> xs = given.stable();
     if (xs.size().value() > length)
         return detail::raise_too_many("too many initializers for '", type, xs.size().value()), false;
     for (const CData* x : xs) {

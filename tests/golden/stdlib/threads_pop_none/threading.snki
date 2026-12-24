@@ -9,6 +9,7 @@ def _lock_restore(lock: Lock) -> None: noalloc
 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; noalloc; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
+def _isnan(x: float) -> bool: noalloc
 def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 def _check_timeout(blocking: bool, timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 class Lock: heap
@@ -71,4 +72,4 @@ class Thread: heap
   def is_alive() -> bool: noalloc
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b
 def $init() -> None: may allocate
-cpp-interface ce6c98a308f89dcf7a2e11e3a06fc1d5
+cpp-interface 7051e722ba1b214f537e4a4bcaa3e296

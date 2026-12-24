@@ -70,8 +70,12 @@ def _thread_join(thread: Thread, timeout: float) -> bool: ...
 def _thread_done(thread: Thread) -> bool: ...
 
 
+@cpp("snakehead::math::isnan", raises=False)
+def _isnan(x: float) -> bool: ...
+
+
 def _check_range(timeout: float) -> None:
-    if timeout != timeout:
+    if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
         raise ValueError("Invalid value NaN (not a number)")
     if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
         raise OverflowError("timestamp out of range for platform time_t")

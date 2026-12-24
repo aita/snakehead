@@ -42,7 +42,7 @@ void _check_timeout(bool blocking, double timeout);
 
 export namespace snk::threading {
 
-// L88: class Lock:
+// L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
 struct Lock : snakehead::Object {
@@ -50,29 +50,29 @@ struct Lock : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int _state{};
 
-    // L93: def __init__(self) -> None:
+    // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L96: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Lock the lock.  Without argument, this blocks if the lock is already
     // locked (even by the same thread), waiting for another thread to release
     // the lock, and return True once the lock is acquired.
     SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
-    // L104: def release(self) -> None:
+    // L108: def release(self) -> None:
     // Release the lock, allowing another thread that is blocked waiting for
     // the lock to acquire the lock.  The lock must be in the locked state,
     // but it needn't be locked by the same thread that unlocks it.
     SNK_SMALL void release();
 
-    // L111: def locked(self) -> bool:
+    // L115: def locked(self) -> bool:
     // Return whether the lock is in the locked state.
     SNK_SMALL bool locked();
 
-    // L115: def __enter__(self) -> bool:
+    // L119: def __enter__(self) -> bool:
     SNK_SMALL bool enter_();
 
-    // L118: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -118,10 +118,13 @@ SNK_SMALL void _lock_release(Lock* lock);
 // L53: def _lock_locked(lock: Lock) -> bool:
 SNK_SMALL bool _lock_locked(Lock* lock);
 
-// L73: def _check_range(timeout: float) -> None:
+// L74: def _isnan(x: float) -> bool:
+SNK_SMALL bool _isnan(double x);
+
+// L77: def _check_range(timeout: float) -> None:
 void _check_range(double timeout);
 
-// L80: def _check_timeout(blocking: bool, timeout: float) -> None:
+// L84: def _check_timeout(blocking: bool, timeout: float) -> None:
 void _check_timeout(bool blocking, double timeout);
 
 }  // namespace snk::threading

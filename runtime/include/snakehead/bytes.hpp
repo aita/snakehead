@@ -177,8 +177,9 @@ public:
 
     // sep.join(parts) of bytes or bytearrays
     template <class P>
-    Self join(const list<P>& items) const
+    Self join(const list<P>& given) const
     {
+        const list<P> items = given.stable();
         const std::string_view sep = self().view();
         std::string out;
         bool first = true;

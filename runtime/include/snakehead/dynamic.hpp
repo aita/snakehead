@@ -258,8 +258,9 @@ T* to_object(const Any& a, bool optional)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
 template <class T>
-Any box_copy(const list<T>& xs)
+Any box_copy(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     list<Any> out;
     for (const T& x : xs)
         out.append(box(x));
@@ -272,7 +273,8 @@ Any box_field_list(const list<T>& xs)
     FieldList* out = make<FieldList>();
     out->of = stored_new(out, xs.object());
     list<Any> items = list<Any>::of_object(out);
-    for (const T& x : xs)
+    const list<T> now = xs.stable();
+    for (const T& x : now)
         items.append(box(x));
     return Any::of_object(&FieldList::descriptor, out);
 }

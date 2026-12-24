@@ -439,7 +439,8 @@ template <class T>
 frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
-    for (const T& x : xs)
+    const list<T> items = xs.stable();
+    for (const T& x : items)
         out.add_(x);
     return out;
 }
@@ -457,7 +458,8 @@ template <class T>
 set<T> set_of(const list<T>& xs)
 {
     set<T> out;
-    for (const T& x : xs)
+    const list<T> items = xs.stable();   // (at one moment, T7)
+    for (const T& x : items)
         out.add(x);
     return out;
 }

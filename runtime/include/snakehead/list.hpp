@@ -609,6 +609,26 @@ public:
             fault(FaultKind::ValueError, error);
     }
 
+    // Dynamic code's sort: every element taken out of the list, which is left empty and with no block; and
+    // the elements of `from` put into it, whether something came into it meanwhile.
+    list set_aside() const
+    {
+        const list out;
+        const LockedPairWrite hold(o_, out.o_);
+        snakehead::gc::before_move(o_);
+        out.o_->items.swap(o_->items);
+        return out;
+    }
+    bool put_back(const list& from) const
+    {
+        const list back = from.copy();
+        (void)stored(o_, static_cast<Object*>(back.o_));
+        const LockedPairWrite hold(o_, back.o_);
+        const bool modified = o_->items.capacity() != 0;
+        o_->items.swap(back.o_->items);
+        return modified;
+    }
+
     // sort_by's work: null, or the text of its ValueError.
     //
     // The list's elements are set aside while the keys are computed: its block is swapped into a
@@ -1178,8 +1198,9 @@ T max_of(T a, T b)
 }
 
 // sum(xs) and sum(xs, start) of ints: wraps modulo 2**64, as + does
-inline Int list_sum(const list<Int>& xs, Int start = 0)
+inline Int list_sum(const list<Int>& given, Int start = 0)
 {
+    const list<Int> xs = given.stable();
     Int total = start;
     for (const Int& x : xs)
         total = total + x;
@@ -1246,8 +1267,14 @@ private:
     template <class S>
     void add(const Spread<S>& s) const
     {
-        for (const auto& x : s.items)
-            this->append(x);
+        if constexpr (requires { s.items.stable(); }) {   // (as it is at one moment, T7)
+            const auto items = s.items.stable();
+            for (const auto& x : items)
+                this->append(x);
+        } else {
+            for (const auto& x : s.items)
+                this->append(x);
+        }
     }
     template <class... Ts>
     void add(const Spread<std::tuple<Ts...>>& s) const

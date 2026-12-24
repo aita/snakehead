@@ -2895,8 +2895,7 @@ list<Any> values_of(const Any& v)
 {
     list<Any> out;
     if (is_seq(v)) {
-        for (const Any& x : list_of(v))
-            out.append(x);
+        return list_of(v).copy();   // (at one moment, T7)
     } else if (v.kind() == Kind::Str) {
         const str s = str_of(v);
         const std::int64_t n = s.size().value();
@@ -3056,8 +3055,9 @@ bool seq_compare(Op op, const Any& a, const Any& b)
 
 void repr_into(std::string& out, const Any& a);
 
-void items_into(std::string& out, const list<Any>& items)
+void items_into(std::string& out, const list<Any>& given)
 {
+    const list<Any> items = given.stable();
     bool first = true;
     for (const Any& x : items) {
         if (!first)
@@ -3226,7 +3226,7 @@ bool contains_any(const Any& c, const Any& x)
     if (contains(c, x, in))
         return in;
     if (is_seq(c)) {
-        for (const Any& v : list_of(c))
+        for (const Any& v : list_of(c).stable())
             if (item_equal(v, x) || raised())
                 return !raised();
         return false;
@@ -3408,8 +3408,7 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 // items back in their order where one raises; one that changed the list is a ValueError after it
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
-    const list<Any> items = l.copy(), sorted_l = l.copy();
-    decltype(l.object()->items)().swap(l.object()->items);
+    const list<Any> items = l.set_aside(), sorted_l = items.copy();
     bool done = false, modified = false;
     try_finally(
         [&] {
@@ -3417,10 +3416,7 @@ void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
             done = !raised();
         },
         [&] {
-            modified = l.object()->items.capacity() != 0;
-            decltype(l.object()->items)().swap(l.object()->items);
-            for (const Any& x : done ? sorted_l : items)
-                l.append(x);
+            modified = l.put_back(done ? sorted_l : items);
         });
     if (done && modified)
         fault_message(FaultKind::ValueError, "list modified during sort", 25);
@@ -4226,7 +4222,7 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
             type_error(std::string("can't multiply sequence by non-int of type '") + type_name(k) + "'");
         if (l.kind() == Kind::Str)
             return arithmetic(o, l, k, in);
-        const list<Any> items = list_of(l);
+        const list<Any> items = list_of(l).stable();
         const std::int64_t given = index_sized(k, false), times = items.size() == 0 ? 0 : given;
         if (times > 0 && items.size().value() > INT64_MAX / static_cast<std::int64_t>(sizeof(Any)) / times)
             fault(FaultKind::MemoryError, "");

@@ -955,8 +955,9 @@ std::string to_text(const std::tuple<Ts...>& t)
 
 // print([1, 'a'])
 template <class T>
-std::string to_text(const list<T>& xs)
+std::string to_text(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     std::string out = "[";
     bool first = true;
     for (const T& x : xs) {
