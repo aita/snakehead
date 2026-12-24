@@ -1125,7 +1125,10 @@ SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
     using T = std::variant_alternative_t<0, V>;
     if (!o)
         return V{std::in_place_index<1>};
-    return V{std::in_place_index<0>, T(*o)};
+    if constexpr (std::is_same_v<T, Int>)
+        return V{std::in_place_index<0>, Int::fit(static_cast<std::int64_t>(*o))};
+    else
+        return V{std::in_place_index<0>, T(*o)};
 }
 
 }  // namespace snakehead

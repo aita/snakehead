@@ -27,9 +27,13 @@ the value raises.** Only N differs between the sizes.
 | | with `32` |
 |---|---|
 | `+ - * // % ** << >> & \| ^ ~`, unary `-`, `abs`, `divmod`, `pow`, `sum`, `round(n, -k)` | modulo 2\*\*32, signed; a shift by 32 or more is 0 or -1 |
-| a literal past 2\*\*31 - 1 | a compile-time error; the hint names `u32(...)` and `i64(...)`, in which it may stand |
+| a literal past 2\*\*31 - 1 (`-2147483648` is one that fits), an Enum member's value or its `auto()` | a compile-time error; the hint names `u32(...)` and `i64(...)`, in which it may stand |
 | a constant expression that wraps | folded wrapped, with item 20's `cpython-diff` warning |
-| `int()` of a float, `round`, `floor`, `ceil`, `trunc` out of range | `OverflowError` |
+| `int()` of a float, `round`, `floor`, `ceil`, `trunc` out of range | `OverflowError`, which the program can catch |
+| `x in xs`, `d[x]`, `xs.count(x)` of an `i64` or `u32` that does not fit | that of a value that is not there, as with a `u64` |
+| `range()` whose span or count does not fit, though its values do | runs as CPython's: counted on 64 unsigned bits |
+| `random.randint`, `randrange`, `randbytes` | CPython's values, for spans past an int too |
+| `random.getrandbits(k)` | `OverflowError` for `k` above 31 (63 with `64`), whatever the draw: a number of `k` bits has no sign |
 | `int(s)` of a str past 32 bits | `ValueError` ("int() result does not fit in 32 bits") |
 | `int(x)` of an `i64`, `u64` or `u32` that does not fit | `OverflowError`, a fault |
 | `i64`, `u64` | 64 bits on every target; an int beside one is widened |
@@ -39,7 +43,7 @@ the value raises.** Only N differs between the sizes.
 | `hash()` | what CPython gives on a 32-bit machine: a number's modulo 2\*\*31 - 1, the low 32 bits of another's |
 | `time.perf_counter_ns()` and the other `_ns` clocks | a compile-time error that names `perf_counter()`: they pass 2\*\*31 after 2.1 seconds. One taken as a value (`clock = time.perf_counter_ns`) compiles, and faults when it no longer fits |
 | `id()` | a number the runtime gives out in turn: `OverflowError` past 2\*\*31 |
-| `datetime`, `base64`, `binascii` | a compile-time error: they compute past 32 bits |
+| `datetime`, `base64`, `binascii` | a compile-time error: they compute past 32 bits. `statistics` is one with `64` too: it needs ints of any size |
 
 A set's order is CPython's by the hashes a program sees, so with `32` it is what those of a 32-bit
 machine give, and a set of strs may have another order than with 64. A `dict` is in order of insertion.
@@ -67,7 +71,8 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
   generated `main` has `static_assert(snakehead::int_bits == N)`. **A runtime or a host library compiled apart,
   for another size, does not link:** the runtime defines a name that says its size
   (`snakehead_int_has_32_bits`), and each object of the header form refers to its own (`int.hpp`; under
-  MSVC `detect_mismatch`). A microcontroller's build compiles everything at once and leaves that out.
+  MSVC `detect_mismatch`). A file compiled without `SNAKEHEAD_NO_MODULES` refers to none and is not covered.
+  A microcontroller's build compiles everything at once and leaves that out.
 - **Hosts** see no difference: an `int` crosses as `std::int64_t`. One that does not fit raises
   `OverflowError` on its way into the program. `snakehead.ffi` does the same for `long long` and `size_t`.
 - `snakehead cpp` alone does not know its target: `--native-bits 32` says what `native` is, and a
@@ -86,7 +91,8 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
 ## 5. Tests
 
 - `tests/int_size_test.py`: each operation on values around the edges, computed, folded and in place,
-  against CPython's result modulo 2\*\*N; the conversions, wide widths, `hash()`; the errors; that sizes do not link together.
+  against CPython's result modulo 2\*\*N; the programs of `tests/int_size`, whose values fit and whose spans,
+  products and hashes would not, against CPython's own output; the conversions, wide widths, `hash()`; the errors; that sizes do not link together.
 - `tests/int_fuzz_test.py --int 32` (and `64`): random programs, against CPython with each operation's result
   taken modulo 2\*\*N. With no proof of the ranges for 32 bits, it is what tests them.
 - `tests/corpus_test.py --int 32` (and `64`): the corpus with that size. `tests/int32_not_run.txt` and

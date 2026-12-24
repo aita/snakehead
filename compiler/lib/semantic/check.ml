@@ -339,6 +339,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     builtin_next fs ~float:true loc [ g; d ] []
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   | A.BinOp (a, op, b) -> check_binop_expr fs ?expected loc a op b
+  | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) when least_literal s -> mk (Int (Syntax.Int_mode.min_value ())) TInt loc
   | A.UnaryOp (op, a) -> check_unary fs loc op a
   | A.BoolOp (op, vs) ->
     let dyn_vs = if dynamic_now () then Some (List.map (fun v -> as_bound (check_expr fs v)) vs) else None in
@@ -2095,6 +2096,11 @@ and field_of_implicit_init (c : cls) attr =
                 c.cname attr init init))
   | _ -> None
 
+(* -2147483648 with an int of 32 bits, -2**63 written out with 64: the most negative int, whose digits alone an
+   int does not hold *)
+and least_literal s = (not !Syntax.Int_mode.bigint) && Int64.of_string_opt s = None && Int64.of_string_opt ("-" ^ s) = Some Int64.min_int && not (Syntax.Int_mode.narrow ())
+                      || (Syntax.Int_mode.narrow () && Int64.of_string_opt s = Some 2147483648L)
+
 (* u32(0xFFFFFFFF), i64(10**10 written out): a literal an int of 32 bits does not hold, in a width: held as the
    width's own value *)
 and wide_literal s = Syntax.Int_mode.narrow () && (match Int64.of_string_opt s with Some v -> not (Syntax.Int_mode.fits v) | None -> false)
@@ -2118,8 +2124,9 @@ and expect_read loc ~target (x : expr) =
   | TInt, Widen { ty = TFixed k; _ } when not (fixed_is_float k) -> x
   | _ -> expect_ty loc ~target x
 
-(* A u64 read as an int (where ints are compared: expect_read), not one of a u64 container *)
-and u64_as_int (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> x.ty = TInt | _ -> false
+(* A u64 (with an int of 32 bits an i64 or a u32 too: past_int) read as an int (where ints are compared:
+   expect_read), not one of a u64 container *)
+and u64_as_int (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> x.ty = TInt && past_int k | _ -> false
 
 (* An integer of a fixed width (i8 ... u64) read where an operator takes it: its kind. *)
 and fixed_int_of (x : expr) =
@@ -2525,7 +2532,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
   let in_fixed_tuple = match c'.ty with TTuple _ -> true | _ -> false in
-  if in_fixed_tuple && u64_as_int x then
+  if in_fixed_tuple && u64_as_int x && fixed_int_of x = Some U64 then
     error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
   let x = expect_read a.loc ~target:elt x in
   let memo_key = match x.e with Local v -> v.vname = Syntax.Memo.key | _ -> false in
@@ -2542,7 +2549,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   end;
   compared_by_identity elt (fun () ->
       error c.loc "`in` on a %s is not supported yet: a class below the elements' defines __eq__, which would compare them" (ty_name c'.ty));
-  if in_fixed_tuple then begin
+  if in_fixed_tuple && not (u64_as_int (expect_read a.loc ~target:elt x)) then begin
     (* x in (a, b): compared with each item by ==, as CPython's tuple containment does *)
     let has = call_rt_ (runtime ~allocates:nothing (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
@@ -9152,9 +9159,29 @@ and computed_range fs loc (target : A.expr) rloc ~back a b k body =
   let count = bin (bin (bin (bin (name "range_stop") A.Sub start) A.Add step) A.Sub (at (A.IfExp (positive, int 1, bin (int 0) A.Sub (int 1))))) A.FloorDiv step in
   let place = if back then bin (bin n A.Sub (int 1)) A.Sub i else i in
   let zero = at (A.Call (at (A.Name (Hidden.builtin "ValueError")), [ at (A.Constant (A.Str "range() arg 3 must not be zero")) ], [])) in
-  check_block fs [
+  let bounds = check_block fs [
     set "range_start" a; set "range_stop" b; set "range_step" k;
-    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], []));
+    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], [])) ] in
+  bounds @
+  if not !Syntax.Int_mode.bigint then begin
+    (* an int of a fixed size: the count, on 64 unsigned bits (range_count), counted down; what is added to
+       the place after the last value wraps, and is not read *)
+    let part p = check_expr fs (name p) in
+    let count = call_rt (runtime ~allocates:nothing ~level:Pure (CFunc "snakehead::range_count")) (TFixed U64) rloc [ part "range_start"; part "range_stop"; part "range_step" ] in
+    let left = declare_var fs rloc (Hidden.part "range_count" rloc) (TFixed U64) in
+    let counted = mk_stmt (Assign (left, count)) loc in   (* (before the loop: their ids are their order) *)
+    let n = name "range_count" in
+    let last = if not back then [] else
+        (match (part "range_start").e with
+         | Local v -> [ mk_stmt (Assign (v, call_builtin RangeLast TInt rloc [ part "range_start"; part "range_stop"; part "range_step" ])) loc ]
+         | _ -> assert false) in
+    let loop = check_block fs [ stmt (A.While (at (A.Compare (n, [ A.NotEq ], [ int 0 ])),
+                                      { A.s = A.Assign ([ target ], start); sloc = target.loc }
+                                      :: stmt (A.AugAssign (start, (if back then A.Sub else A.Add), step))
+                                      :: stmt (A.AugAssign (n, A.Sub, int 1)) :: body, [])) ] in
+    (counted :: last) @ loop
+  end
+  else check_block fs [
     set "range_count" count;
     stmt (A.For (i, at (A.Call (at (A.Name "range"), [ n ], [])),
                  { A.s = A.Assign ([ target ], bin start A.Add (bin place A.Mult step)); sloc = target.loc } :: body, [])) ]

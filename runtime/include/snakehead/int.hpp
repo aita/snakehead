@@ -56,6 +56,7 @@ namespace detail {
 inline constexpr int word_bits = SNAKEHEAD_INT_BITS == 32 ? 32 : 64;
 inline constexpr std::int64_t word_max = word_bits == 32 ? std::int64_t{INT32_MAX} : INT64_MAX;
 inline constexpr std::int64_t word_min = -word_max - 1;
+inline constexpr const char* float_past_int = word_bits == 32 ? "the int of this float does not fit in 32 bits" : "the int of this float does not fit in 64 bits";
 SNAKEHEAD_INLINE constexpr bool word_holds(std::int64_t v) { return word_bits == 64 || (v >= word_min && v <= word_max); }
 SNAKEHEAD_INLINE constexpr bool word_holds(double whole)
 {

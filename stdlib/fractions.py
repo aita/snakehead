@@ -16,17 +16,29 @@ complex numbers and no pickling.
 """
 
 import math
+import sys
 from typing import Any
 
 __all__ = ['Fraction']
 
 
 # Constants related to the hash implementation;  hash(x) is based
-# on the reduction of x modulo the prime _PyHASH_MODULUS.
-_PyHASH_MODULUS = (1 << 61) - 1
+# on the reduction of x modulo the prime _PyHASH_MODULUS: 2**61 - 1, or 2**31 - 1 where an int has 32 bits.
+_PyHASH_MODULUS = sys.maxsize >> 2 if sys.maxsize > 2147483647 else sys.maxsize
 # Value to be used for rationals that reduce to infinity modulo
 # _PyHASH_MODULUS.
 _PyHASH_INF = 314159
+
+
+def _product(a, b):
+    "a * b modulo _PyHASH_MODULUS, of two ints below it, by sums that an int of its size holds"
+    result = 0
+    while b:
+        if b & 1:
+            result = result - (_PyHASH_MODULUS - a) if result >= _PyHASH_MODULUS - a else result + a
+        a = a - (_PyHASH_MODULUS - a) if a >= _PyHASH_MODULUS - a else a + a
+        b >>= 1
+    return result
 
 
 def _hash_algorithm(numerator, denominator):
@@ -46,7 +58,8 @@ def _hash_algorithm(numerator, denominator):
         # the hash is
         #    (|N| * dinv) % P
         # where N is self._numerator and P is _PyHASH_MODULUS.
-        hash_ = hash(hash(abs(numerator)) * dinv)
+        h = hash(abs(numerator))
+        hash_ = hash(h * dinv) if sys.maxsize + 1 > 0 else _product(h, dinv)
     result = hash_ if numerator >= 0 else -hash_
     return -2 if result == -1 else result
 

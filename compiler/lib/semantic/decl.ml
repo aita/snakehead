@@ -635,6 +635,11 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
             | _ -> Option.map (fun k -> match snd (List.nth !members k) with EInt x -> x | EStr _ -> 0L) (List.assoc_opt m !aliases))
           | A.Constant (A.Int t) -> Int64.of_string_opt t
           | _ -> None in
+        (* (a member is a machine integer, whatever the size of int) *)
+        let held k =
+          if Syntax.Int_mode.fits k then EInt k
+          else error v.loc "the Enum member %s is past the %d bits of an int (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+        let past () = error v.loc "auto() passes the %d bits of an Enum member's value" (Syntax.Int_mode.word_bits ()) in
         let value =
           match v.desc with
           | A.Constant (A.Str x) -> EStr x
@@ -643,11 +648,13 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
             else if flag then begin
               (* the power of two above every value so far *)
               let top = List.fold_left (fun acc (_, x) -> match x with EInt k -> max acc k | EStr _ -> acc) 0L !members in
-              let rec next p = if Int64.compare p top > 0 then p else next (Int64.shift_left p 1) in
+              let rec next p = if Int64.compare p top > 0 then p else if Int64.compare p 0L < 0 || not (Syntax.Int_mode.fits (Int64.shift_left p 1)) || Int64.compare (Int64.shift_left p 1) 0L < 0 then past () else next (Int64.shift_left p 1) in
               EInt (next 1L)
             end
+            else if !last_int = Syntax.Int_mode.max_value () then past ()
             else EInt (Int64.add !last_int 1L)
-          | _ when flag && flag_value v <> None -> EInt (Option.get (flag_value v))
+          | A.Constant (A.Int t) when (match Int64.of_string_opt t with Some k -> not (Syntax.Int_mode.fits k) | None -> false) -> held (Int64.of_string t)
+          | _ when flag && flag_value v <> None -> held (Option.get (flag_value v))
           | _ -> (
             let x = (try Some (check_value v) with Syntax.Diag.Error _ -> None) in
             match Option.bind x const_int with

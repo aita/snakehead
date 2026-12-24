@@ -105,7 +105,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(r));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
     }
     return Int(static_cast<std::int64_t>(r));
@@ -691,7 +691,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(f));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
     }
     return Int(static_cast<std::int64_t>(f));

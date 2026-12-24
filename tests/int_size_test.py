@@ -2,7 +2,8 @@
 """int of a fixed size (`snakehead build --int 64`, `--int 32`; docs/design/int-size.md): each operation on
 values around the edges, computed when the program runs, folded by the compiler, and in place on a
 local, against CPython's result modulo 2**N; and what cannot wrap (conversions, wide fixed widths,
-hash()) against what SPEC.md 3.3 says of it.
+hash()) against what SPEC.md 3.3 says of it. The programs of tests/int_size (`# int-size:` names their
+sizes) hold values that fit, over spans, products and containers that would not: they print what CPython does.
 
     python tests/int_size_test.py [--cc clang] [--snakehead PATH] [--size 32]
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -88,8 +90,7 @@ def program(bits: int) -> tuple[str, list[str]]:
     # range() at the edges: no step wraps
     top = 1 << (bits - 1)
     for lo, hi, step in [(top - 10, top - 1, 3), (top - 5, top - 1, 1), (-top + 9, -top, -4), (-top, -top + 3, 1), (top - 1, top - 9, -3)]:
-        body.append(f"    print([i for i in range({literal(lo, bits)}, {literal(hi, bits)}, {step})], len(range({literal(lo, bits)}, {literal(hi, bits)}, {step})))"
-                    if False else f"    print([i for i in range({literal(lo, bits)}, {literal(hi, bits)}, {step})])")
+        body.append(f"    print([i for i in range({literal(lo, bits)}, {literal(hi, bits)}, {step})])")
         want.append(str(list(range(lo, hi, step))))
         body += [f"    lo, hi = VS[0] + {literal(lo, bits)}, VS[0] + {literal(hi, bits)}", "    seen: list[int] = []", f"    for i in range(lo, hi, {step}):", "        seen.append(i)",
                  "    print(seen, [i for i in reversed(range(lo, hi, " + str(step) + "))])"]
@@ -168,11 +169,63 @@ def narrow_wants() -> list[str]:
     ]
 
 
+# with 32 bits: what is an OverflowError the program can catch
+CAUGHT = '''import math
+import random
+
+
+def main() -> None:
+    for x in (3e9, -2147483648.0):
+        for k in range(4):
+            try:
+                print(int(x) if k == 0 else math.floor(x) if k == 1 else math.ceil(x) if k == 2 else round(x))
+            except OverflowError:
+                print("past")
+    for bits in (31, 32, 33):
+        try:
+            print(random.getrandbits(bits) >= 0)
+        except OverflowError as e:
+            print(e)
+
+
+main()
+'''
+CAUGHT_WANT = ["past"] * 4 + ["-2147483648"] * 4 + ["True"] + [f"getrandbits({k}): an int holds 31 random bits" for k in (32, 33)]
+
+# a host's std::optional<std::int64_t> that an int of 32 bits does not hold: an error, not its low bits
+HOST = {
+    "wide.hpp": """#pragma once
+#include <cstdint>
+#include <optional>
+namespace wide {
+inline std::optional<std::int64_t> twice(std::int64_t n) noexcept { return n < 0 ? std::nullopt : std::optional<std::int64_t>(n * 2); }
+}
+""",
+    "snakehead.build": 'stubgen_files("wide.snkstub")\n',
+    "wide.pyi": '''from typing import Final
+
+from snakehead import cpp
+
+__cpp_header__: Final = "wide.hpp"
+
+
+@cpp("wide::twice")
+def twice(n: int) -> int | None: ...
+''',
+    "wide.snkstub": 'stubgen(header="wide.hpp", namespace="wide", output="wide.pyi", module="wide")\n',
+    "wide_use.py": "from wide import twice\n\n\ndef main() -> None:\n    print(twice(5), twice(-1))\n    print(twice(2000000000))\n\n\nmain()\n",
+}
+
 # what a program of 32-bit ints is refused, and why
 REFUSED = [
     ("x = 2147483648\n", "integer literal beyond 32 bits"),
     ("import time\nprint(time.time_ns())\n", "use time.time()"),
     ("import datetime\nprint(datetime.timedelta(days=1))\n", "the standard module datetime needs ints past 32 bits"),
+    ("import statistics\nprint(statistics.mean([1.5]))\n", "import of statistics: it needs ints of any size"),
+    ("from enum import IntFlag, auto\nclass F(IntFlag):\n    A = 1073741824\n    B = auto()\n", "auto() passes the 32 bits"),
+    ("from enum import IntEnum, auto\nclass E(IntEnum):\n    A = 2147483647\n    B = auto()\n", "auto() passes the 32 bits"),
+    ("from enum import Flag\nclass F(Flag):\n    A = 4294967296\n", "the Enum member A is past the 32 bits of an int"),
+    ("from enum import IntEnum\nclass E(IntEnum):\n    A = 2147483648\n", "the Enum member A is past the 32 bits of an int"),
     ("from typing import Literal\nx: Literal[4294967296] = 4294967296\n", "beyond 32 bits"),
 ]
 
@@ -227,8 +280,24 @@ def main() -> int:
         for bits in a.size or [64, 32]:
             text, want = program(bits)
             check(f"arithmetic_{bits}", text, want, "--int", str(bits))
+            for f in sorted((ROOT / "tests" / "int_size").glob("*.py")):
+                text = f.read_text(encoding="utf-8")
+                sizes = next(line for line in text.splitlines() if line.startswith("# int-size: ")).split()[2:]
+                if str(bits) in sizes:
+                    oracle = subprocess.run([sys.executable, str(f)], capture_output=True, text=True, check=True, encoding="utf-8",
+                                            env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONIOENCODING": "utf-8"})
+                    check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), "--int", str(bits))
         if 32 in (a.size or [32]):
             check("narrow", NARROW, narrow_wants(), "--int", "32")
+            check("caught", CAUGHT, CAUGHT_WANT, "--int", "32")
+            for name, text in HOST.items():
+                (Path(tmp) / "host" / name).parent.mkdir(exist_ok=True)
+                (Path(tmp) / "host" / name).write_text(text, encoding="utf-8")
+            r = subprocess.run([a.snakehead, "run", str(Path(tmp) / "host" / "wide_use.py"), "--cc", a.cc, "-o", str(Path(tmp) / "build"), "--int", "32"],
+                               capture_output=True, text=True, encoding="utf-8")
+            if r.returncode != 1 or r.stdout != "10 None\n" or "OverflowError" not in r.stderr:
+                failed += 1
+                print(f"FAIL a host's optional: status {r.returncode}\n{r.stdout}{r.stderr[-1500:]}")
             for i, (text, why) in enumerate(REFUSED):
                 src = Path(tmp) / f"refused_{i}.py"
                 src.write_text(text, encoding="utf-8")

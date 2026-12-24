@@ -41,7 +41,8 @@
 Snakehead: typed, over the runtime's Mersenne Twister (the same sequences as CPython's for the same
 int seed).  seed() takes an int of up to 64 bits or nothing; choice(), sample() and choices() take
 a list or a str (sample() a range's start and stop through randrange()); no getstate()/setstate(),
-SystemRandom; counts= of sample() is not there yet.
+SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (--int 64, 32)
+getrandbits(k) raises an OverflowError for more bits than an int holds without its sign.
 
 This is CPython 3.14's Lib/random.py, with getrandbits() and the Mersenne Twister of
 Modules/_randommodule.c.
@@ -54,10 +55,11 @@ Changes: typed; the module's functions call a hidden generator object; a generat
 from __future__ import annotations
 
 import math as _math
+import sys as _sys
 from collections.abc import Iterable
 from typing import Final
 
-from snakehead import cpp, u32
+from snakehead import cpp, i64, u32, u64
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",
@@ -65,6 +67,8 @@ __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "exp
            "uniform", "vonmisesvariate", "weibullvariate"]
 
 _BPF: Final = 53  # Number of bits in a float
+_FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+_INT_BITS: Final = _sys.maxsize.bit_length()
 _RECIP_BPF: Final = 1.0 / 9007199254740992.0  # 2 ** -_BPF
 
 
@@ -164,6 +168,9 @@ class Random:
 
     def getrandbits(self, k: int) -> int:
         """getrandbits(k) -> x.  Generates an int with k random bits."""
+        # (an int of a fixed size: as many bits as it holds, whatever the draw)
+        if k > _INT_BITS and _FIXED:
+            raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
         if k < 0:
             raise ValueError("Cannot convert negative int")
         if k == 0:
@@ -185,12 +192,51 @@ class Random:
         """Generate n random bytes."""
         if n < 0:
             raise ValueError("negative argument not allowed")
+        if _FIXED:
+            return self._bytes_of_words(n)
         value = self.getrandbits(n * 8)
         out: list[int] = []
         for i in range(n):
             out.append(value & 255)
             value >>= 8
         return bytes(out)
+
+    def _bytes_of_words(self, n: int) -> bytes:
+        """What the bits of an int of 8 * n bits are, drawn a word at a time."""
+        out: list[int] = []
+        while n > 0:
+            r = self._next()
+            if n < 4:
+                r >>= 32 - 8 * n
+            for i in range(min(n, 4)):
+                out.append(int(r & 255))
+                r >>= 8
+            n -= 4
+        return bytes(out)
+
+    def _step_below(self, start: int, last: u64, step: u64) -> int:
+        """start + step * r, r a random int in the range [0, last]: _randbelow(last + 1), where last + 1 is
+        past an int of a fixed size.  The sum is taken modulo 2**64, and is in the range asked for."""
+        k = 0
+        n = last + 1
+        if n == 0:
+            k = 65
+        while n != 0:
+            n >>= 1
+            k += 1
+        while True:
+            r = u64(0)
+            fits = True
+            for i in range(0, k, 32):
+                w = u64(self._next())
+                if k - i < 32:
+                    w >>= 32 - (k - i)
+                if i < 64:
+                    r |= w << i
+                elif w != 0:
+                    fits = False
+            if fits and r <= last:
+                return int(i64(u64(start) + r * step))
 
     def _randbelow(self, n: int) -> int:
         """Return a random int in the range [0,n).  Defined for n > 0."""
@@ -211,6 +257,12 @@ class Random:
                 return self._randbelow(start)
             raise ValueError("empty range for randrange()")
         width = stop - start
+        if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+            # (past an int of a fixed size)
+            if step > 0 and stop > start:
+                return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+            if step < 0 and stop < start:
+                return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
         if step == 1:
             if width > 0:
                 return start + self._randbelow(width)
@@ -229,7 +281,10 @@ class Random:
         """Return random integer in range [a, b], including both end points."""
         if b < a:
             raise ValueError(f"empty range in randint({a}, {b})")
-        return a + self._randbelow(b - a + 1)
+        n = b - a + 1
+        if n <= 0:  # (past an int of a fixed size)
+            return self._step_below(a, u64(b) - u64(a), u64(1))
+        return a + self._randbelow(n)
 
     # -------------------- sequence methods  -------------------
 

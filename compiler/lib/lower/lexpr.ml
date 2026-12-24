@@ -351,7 +351,7 @@ let rec residual_done fx (c : C.expr) =
 (* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
    snakehead::getitem_u64 looks up by its value (a KeyError above 2**63 - 1, as CPython) *)
 let u64_key (l : expr) (i : expr) =
-  match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed U64; _ } as m) when i.ty = TInt -> Some m | _ -> None
+  match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
 
 (* xs[i] proven in range (Analysis.prove_indices: range() counters, length aliases). *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l

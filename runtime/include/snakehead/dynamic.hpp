@@ -58,23 +58,47 @@ inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_
 {
     return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
 }
-inline Int range_size(std::uint64_t n) { return detail::word_bits == 32 ? Int::from_u64(n) : Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+#if SNAKEHEAD_BIGINT
+inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+using RangeInt = Int;   // what a range's bounds and places are computed in
+#else
+inline Int range_size(std::uint64_t n)
+{
+    if (n > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
+        fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+    return Int(static_cast<std::int64_t>(n));
+}
+#ifdef __SIZEOF_INT128__
+__extension__ typedef __int128 RangeInt;
+#else
+using RangeInt = std::int64_t;
+#endif
+#endif
 // range(start, stop, step)[lo:hi:by] of n values (by is not 0): its start, stop and step in out, as
 // CPython computes them (PySlice_AdjustIndices); false where one is past 64 bits
 inline bool range_slice_of(std::int64_t start, std::int64_t step, std::uint64_t n, const Bound& lo, const Bound& hi, Int by, std::int64_t (&out)[3])
 {
-    const Int size = range_size(n), low = by < Int(0) ? Int(-1) : Int(0), high = by < Int(0) ? size - Int(1) : size;
-    auto place = [&](const Bound& b, Int otherwise) {
+#if SNAKEHEAD_BIGINT
+    const RangeInt size = range_size(n), step_by = by;
+#else
+    const RangeInt size = static_cast<RangeInt>(n), step_by = by.value();
+#endif
+    const RangeInt none(0), one(1), low = step_by < none ? none - one : none, high = step_by < none ? size - one : size;
+    auto place = [&](const Bound& b, RangeInt otherwise) {
         if (!b.given)
             return otherwise;
-        const Int at = b.value < 0 ? Int(b.value) + size : Int(b.value);
+        const RangeInt at = b.value < 0 ? RangeInt(b.value) + size : RangeInt(b.value);
         return at < low ? low : high < at ? high : at;
     };
-    const Int from = place(lo, by < Int(0) ? high : low), to = place(hi, by < Int(0) ? low : high);
-    const Int values[3] = {Int(start) + from * Int(step), Int(start) + to * Int(step), Int(step) * by};
+    const RangeInt from = place(lo, step_by < none ? high : low), to = place(hi, step_by < none ? low : high);
+    const RangeInt values[3] = {RangeInt(start) + from * RangeInt(step), RangeInt(start) + to * RangeInt(step), RangeInt(step) * step_by};
     for (int i = 0; i < 3; i++) {
+#if SNAKEHEAD_BIGINT
         out[i] = values[i].clamped();
-        if (Int(out[i]) != values[i])
+#else
+        out[i] = static_cast<std::int64_t>(values[i]);
+#endif
+        if (RangeInt(out[i]) != values[i])
             return false;
     }
     return true;
@@ -97,23 +121,32 @@ bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
 // x in the range of n values from start by step (a range object of dynamic code, both paths):
-// compared, not subtracted as machine integers, which may pass 64 bits
+// subtracted on unsigned bits, once x is known to be on the right side of start
 inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::uint64_t n)
 {
-    if (n == 0)
+    const std::int64_t v = x.clamped();
+    if (n == 0 || Int(v) != x || (step > 0 ? v < start : v > start))
         return false;
-    const Int d = x - Int(start);
-    const Int at = floordiv(d, Int(step));
-    return d % Int(step) == Int(0) && at >= Int(0) && at < range_size(n);
+    const auto from = static_cast<std::uint64_t>(start), at = static_cast<std::uint64_t>(v), by = static_cast<std::uint64_t>(step);
+    const std::uint64_t d = step > 0 ? at - from : from - at, stride = step > 0 ? by : 0 - by;
+    return d % stride == 0 && d / stride < n;
 }
 // range(start, stop, step)[key]: false where the key is outside
 inline bool range_item(Int key, std::int64_t start, std::int64_t step, std::uint64_t n, Int& out)
 {
+#if SNAKEHEAD_BIGINT
     if (key < Int(0))
         key = key + range_size(n);
     if (key < Int(0) || key >= range_size(n))
         return false;
     out = Int(start) + key * Int(step);
+#else
+    const std::int64_t k = key.value();
+    const std::uint64_t from_end = 0 - static_cast<std::uint64_t>(k);
+    if (k < 0 ? from_end > n : static_cast<std::uint64_t>(k) >= n)
+        return false;
+    out = Int(range_at(start, step, k < 0 ? n - from_end : static_cast<std::uint64_t>(k)));
+#endif
     return true;
 }
 
@@ -351,7 +384,7 @@ struct FieldFormatter {
         std::int64_t n = 0;
         for (const char c : digits) {
             const int d = c - '0';
-            if (n > (INT64_MAX - d) / 10)
+            if (n > (detail::word_max - d) / 10)   // (sys.maxsize, as CPython's)
                 bad("Too many decimal digits in format string");
             n = n * 10 + d;
         }
