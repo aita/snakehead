@@ -655,6 +655,11 @@ STRESS_NOT_RUN: dict[str, str] = {
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
 }
 
+# Programs that are not run on Windows, and why
+WINDOWS_NOT_RUN = {
+    "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
+}
+
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
@@ -796,6 +801,9 @@ def main() -> int:
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
+            continue
+        if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
+            rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
             continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
