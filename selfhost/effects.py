@@ -510,6 +510,7 @@ class Effects:
         overflow = self.builtin["OverflowError"]
         self.converted: Cls = replace(overflow, base=overflow)
         self.converting = False
+        self.unlogged = False  # calls_of leaves out what a log call runs: what a __repr__ raises there stays in the record
         self.looked = ""
         self.params: list[Param] = []
         self.body: list[Stmt] = []
@@ -1433,10 +1434,13 @@ class Effects:
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):
+                if self.unlogged:
+                    xs = []
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
-                for m in self.texts.logged(x):
-                    out.append(NVirtual(m))
+                if not self.unlogged:
+                    for m in self.texts.logged(x):
+                        out.append(NVirtual(m))
             case Call(CBuiltin(Builtin(cpp="snakehead::free_var")), _):
                 pass
             case Call(CBuiltin(), _) if len(self.texts.of(x)) > 0:

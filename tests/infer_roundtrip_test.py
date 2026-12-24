@@ -141,6 +141,19 @@ BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an obj
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
+    "tests/cases/os_pread.py::shown": UNION_RESULTS,
+    "tests/cases/std_compressed_files.py::reading": BY_DESIGN_PROTOCOL,
+    "tests/cases/std_csv_sniffer.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/std_lzma.py::chain": NARROWED_UNIONS,
+    "tests/cases/std_sqlite3.py::show": BY_DESIGN_ANY,
+    "tests/cases/std_sqlite3.py::values_of": BY_DESIGN_ANY,
+    "tests/cases/std_sqlite3.py::cursors:out": PARTIAL_TYPES,
+    "tests/cases/std_sqlite3.py::nothing": FUNCTION_VALUES,
+    "tests/cases/std_sqlite3.py::parameters_that_use": BY_DESIGN_ANY,
+    "tests/cases/std_sqlite3.py::lengths": FUNCTION_VALUES,
+    "tests/cases/std_sqlite3.py::factories:kept": MODULE_SPELLING,
+    "tests/cases/std_zstd.py::options": BY_DESIGN_ENUM,
     "tests/cases/log_dynamic.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_dynamic.py::keep": LOG_SINK,
     "tests/cases/log_limits.py::Out.write": PROTOCOL_CONFORMANCE,

@@ -16,7 +16,7 @@ dropped: what it copies cannot be read from a function value."""
 from __future__ import annotations
 
 import memo
-from ast_map import map_block, map_blocks
+from ast_map import Mapper, map_block, map_blocks
 from ast_names import assigned_names, binding_sites, main_guard, scope_bindings
 from ast_walk import blocks, children, own_exprs, target_names
 from ctxmgr import Facts, Used, after_doc, contains_yield, import_at, import_one
@@ -38,6 +38,7 @@ from pyast import (
     If,
     Import,
     ImportFrom,
+    Keyword,
     Lambda,
     ListComp,
     Loc,
@@ -46,6 +47,7 @@ from pyast import (
     Simple,
     SourceError,
     Stmt,
+    StmtDesc,
     name_expr,
 )
 from wrappers import (
@@ -59,7 +61,9 @@ from wrappers import (
     functions,
     is_paramspec,
     is_wraps,
+    kept,
     root,
+    state_names,
     transparent,
     uses,
     with_body,
@@ -72,7 +76,17 @@ ANY = "$any"  # the annotation of a variable of dynamic code
 CLASS = "$decorated_class"  # `$decorated_class(d(C), d)`: d called with the class, which it must give back
 
 KNOWN_MODULES = [
-    "snakehead", "snakehead.pragma", "snakehead.types", "snakehead.runtime", "typing", "abc", "dataclasses", "contextlib", "functools", "enum", "warnings",
+    "snakehead",
+    "snakehead.pragma",
+    "snakehead.types",
+    "snakehead.runtime",
+    "typing",
+    "abc",
+    "dataclasses",
+    "contextlib",
+    "functools",
+    "enum",
+    "warnings",
 ]
 # those modules' decorators, which stay known where the module does not import them (the checker asks for the import)
 KNOWN_NAMES = [
@@ -241,9 +255,13 @@ class Local:
 class Held:
     """The arguments of a decorator that its wrapper uses, each a module variable of the parameter's type (written in as
     constants, a test of one, `if n == 0`, would be decided when compiling): the statements that set them, their names by
-    the parameters', and the locals that the wrapper reads at its start."""
+    the parameters', and the locals that the wrapper reads at its start. Also the decorator's variables, each a module
+    variable of this application's, by their names, and the wrapping with them in its wrapper."""
 
-    def __init__(self) -> None:
+    def __init__(self, wrapping: Wrapping, after: Loc) -> None:
+        self.wrapping = wrapping
+        self.after = after
+        self.vars: dict[str, str] = {}
         self.sets: list[Stmt] = []
         self.names: dict[str, str] = {}
         self.locals: list[Local] = []
@@ -257,6 +275,84 @@ class Held:
         for x in self.locals:
             first.append(Stmt(AnnAssign(name_expr(x.name, at), x.annotation, name_expr(x.held, at), True), at))
         return with_body(g, g.args, first + g.body)
+
+    def keep(self, name: str, to: str) -> None:
+        w = self.wrapping
+        body = kept(name, to, w.wrapper.body)
+        if body is None:
+            raise ValueError("a wrapper with another variable of the name")
+        f = with_body(w.wrapper, w.wrapper.args, body)
+        self.vars[name] = to
+        self.wrapping = Wrapping(w.param, f, w.loc, w.wrapped, w.spec, w.result, w.state)
+
+    def before(self, target: str, shown: str, returns: Expr | None) -> list[Stmt]:
+        """What sets the decorator's variables, once it is known what the wrapper calls (`target`, whose __name__ is
+        `shown`) and gives."""
+        return [Stmt(Setting(self, target, shown, returns).stmt(s.s), self.after) for s in self.wrapping.state]
+
+
+class Setting:
+    """A statement of a decorator's state as one of the module's."""
+
+    def __init__(self, held: Held, target: str, shown: str, returns: Expr | None) -> None:
+        self.held = held
+        self.target = target
+        self.shown = shown
+        self.returns = returns
+
+    def place(self, x: Expr) -> Expr:
+        """At the place of the decorator's end, the result's type parameter written in a str replaced."""
+        return Mapper(self.placed).expr(Mapper(lambda y: Expr(y.e, self.held.after)).expr(x))
+
+    def placed(self, x: Expr) -> Expr:
+        match x.e:
+            case Call(f, xs, kws):
+                return Expr(Call(f, xs, [Keyword(k.arg, k.value, self.held.after) for k in kws]), x.loc)
+            case Constant("str", text):
+                if self.is_result(text.decode("utf-8")):
+                    return self.place(x if self.returns is None else self.returns)
+                return x
+            case _:
+                return x
+
+    def is_result(self, name: str) -> bool:
+        return name != "" and name == self.held.wrapping.result
+
+    def typed(self, x: Expr) -> Expr:
+        match x.e:
+            case Name(n):
+                r = self.returns
+                return Expr(r.e, x.loc) if r is not None and self.is_result(n) else x
+            case _:
+                return x
+
+    def value(self, x: Expr) -> Expr:
+        match x.e:
+            case Attribute(Expr(e=Name(n)), "__name__") if n == self.target:
+                return Expr(Constant("str", self.shown.encode("utf-8")), x.loc)
+            case Name(n):
+                if n == self.held.wrapping.param:
+                    return name_expr(self.target, x.loc)
+                if n in self.held.vars:
+                    return name_expr(self.held.vars[n], x.loc)
+                return name_expr(self.held.names[n], x.loc) if n in self.held.names else x
+            case _:
+                return x
+
+    def final(self, x: Expr) -> Expr:
+        return self.place(Mapper(self.value).expr(x))
+
+    def stmt(self, s: StmtDesc) -> StmtDesc:
+        match s:
+            case AnnAssign(t, a, v, simple):
+                annotation = Mapper(self.typed).expr(self.place(a))
+                return AnnAssign(self.final(t), annotation, None if v is None else self.final(v), simple)
+            case Assign(ts, v):
+                return Assign([self.final(t) for t in ts], self.final(v))
+            case ExprStmt(x):
+                return ExprStmt(self.final(x))
+            case _:
+                return s
 
 
 class Decorated:
@@ -373,11 +469,12 @@ class Rewriter:
     # -- a decorated function --
 
     def arguments(self, of: list[str], d: Expr, shape: Shape) -> Held:
-        out = Held()
         # (their place is the decorator's end, its start being the wrapper's; after the wrapper, whose uses are else
         # taken for theirs)
         after = Loc(d.loc.end_line, d.loc.end_col, d.loc.end_line, d.loc.end_col)
-        used = [g for g in shape.given if uses(g.name, shape.wrapping.wrapper.body)]
+        w = shape.wrapping
+        out = Held(w, after)
+        used = [g for g in shape.given if uses(g.name, w.wrapper.body) or uses(g.name, w.state)]
         for g in used:
             x = self.fresh_part(of + [g.name])
             out.names[g.name] = x
@@ -392,6 +489,8 @@ class Rewriter:
                     l = self.fresh_part(of + [g.name])
                     out.locals.append(Local(l, out.names[g.name], g.annotation))
                     out.names[g.name] = l
+        for n in state_names(w.state):
+            out.keep(n, self.fresh_part(of + [n]))
         return out
 
     def decorated(
@@ -426,8 +525,12 @@ class Rewriter:
             g = self.function(d)
             if g is not None and not self.shadowed(scopes, d) and is_paramspec(g):
                 raise SourceError(d.loc, f"the ParamSpec decorator {g.name} is not supported: {why} {DOCS}")
+        spec = any(x.wrapping.spec for x in shapes)
         expanded = at_top and len(f.type_params) == 0 and len(failed) == 0
-        if not expanded and any(x.wrapping.spec for x in shapes):
+        # (one that keeps something is a value where it can be: its variables live in its closure)
+        if not spec and any(len(x.wrapping.state) > 0 for x in shapes):
+            expanded = False
+        if not expanded and spec:
             if not at_top:
                 where = "on a nested function"
             elif len(f.type_params) > 0:
@@ -487,9 +590,9 @@ class Rewriter:
         below = f
         for i in range(len(ds) - 1, -1, -1):
             d = ds[i]
-            w = shapes[i].wrapping
             name = f.name if i == 0 else self.fresh(f.name)
             held = self.arguments([f.name], d, shapes[i])
+            w = held.wrapping
             g = Expansion(w, held.names, target, shown, below).function(name, d.loc, self.fresh, self.copy())
             self.source(name, d.loc.line, w.wrapper.name)
             if not w.spec:
@@ -497,6 +600,7 @@ class Rewriter:
             g = held.with_locals(g, d.loc)
             out.append(Stmt(g, d.loc))
             out.extend(held.sets)
+            out.extend(held.before(target, shown, below.returns))
             target = name
             if not w.wrapped:
                 shown = w.wrapper.name
@@ -563,7 +667,9 @@ class Rewriter:
             w = shapes[i].wrapping
             name = f.name if i == 0 else self.own(cname, f.name)
             self.check_count(w, d, under.args, f"{cname}.{f.name}")
+            self.check_state(w, d, f"{cname}.{f.name}")
             held = self.arguments([cname, f.name], d, shapes[i])
+            w = held.wrapping
             made = expand_method(w, held.names, cname, target, shown, under, name, d.loc, self.fresh, self.copy())
             g = held.with_locals(made, d.loc)
             self.source(name, d.loc.line, w.wrapper.name)
@@ -573,6 +679,7 @@ class Rewriter:
             if not w.spec:
                 after.append(checked(call_one(d, calling(w.wrapper.args, target, d.loc))))
             after.extend(held.sets)
+            after.extend(held.before(target, shown, under.returns))
             target = name
             if not w.wrapped:
                 shown = w.wrapper.name
@@ -588,6 +695,12 @@ class Rewriter:
         if few or (given > takes and own.vararg is None):
             what = f"{root(d)} takes a function of {given} parameters"
             raise SourceError(d.loc, f"{what}, and {method} has others (self is one)")
+
+    def check_state(self, w: Wrapping, d: Expr, method: str) -> None:
+        """The function's __name__ is all that a decorator of a method may ask of it before the wrapper."""
+        if uses(w.param, map_block(lambda x: without_name(w.param, x), w.state)):
+            what = f"{root(d)} uses the function itself before it defines its wrapper"
+            raise SourceError(d.loc, f"{what}: on a method ({method}) that is not supported yet")
 
     # -- a decorated class --
 
@@ -723,6 +836,14 @@ class Rewriter:
                 return Stmt(If(c, body + [Stmt(Simple("Pass"), s.loc)], orelse), s.loc)
             case _:
                 return s
+
+
+def without_name(param: str, x: Expr) -> Expr:
+    match x.e:
+        case Attribute(Expr(e=Name(n)), "__name__") if n == param:
+            return Expr(Constant("None", b""), x.loc)
+        case _:
+            return x
 
 
 def calling(a: Arguments, target: str, l: Loc) -> Expr:
