@@ -98,7 +98,13 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
-    let attrs = props @ attrs in
+    (* a ClassVar: a constant of the C++ class, which nothing sets *)
+    let constants = List.filter_map (fun (k : const) ->
+        let read = cn ^ "::" ^ const_member c k.kname in
+        let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
+        Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
+          (box_text k.kty read)) c.classvars in
+    let attrs = props @ constants @ attrs in
     let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in

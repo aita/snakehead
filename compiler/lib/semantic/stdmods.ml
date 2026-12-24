@@ -68,7 +68,7 @@ let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "c
 
 (* The standard modules over a C library (docs/design/native-libs.md): the C++ namespace of the functions of
    each, snakehead::NAME, which are in a program that imports it alone (runtime/native/NAME.cpp). *)
-let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma" ]
+let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd" ]
 
 (* "snakehead::zlib::crc32": ("zlib", "crc32") *)
 let native_function f =

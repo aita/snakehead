@@ -25,12 +25,14 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import unicodedata
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -212,6 +214,18 @@ def of_str(text: str) -> str:
     head: list[ast.stmt] = [ast.parse(line).body[0] for line in ("import unittest", "import posixpath")]
     main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
     return ast.unparse(ast.Module([*head, tests, *main], []))
+
+
+def set_up_at_top(text: str) -> str:
+    """test_zstd.py's setUpModule() as the module's top, with no file read and no random"""
+    text = re.sub(r"(?m)^[A-Z_0-9]+ = None$", "", text)
+    for old, new in (("random.randint(0, 127)", "_ * _ * 31 % 8191 % 128"), ("random.choice(words)", "words[(i * 7 + j * j) % len(words)]"),
+                     ("random.randrange(100)", "i * j % 100")):
+        text = text.replace(old, new)
+    text = text.replace("b'%s = %d' % (", "b' = '.join((").replace("i * j % 100)", "str(i * j % 100).encode()))")
+    a, b = text.index("def setUpModule():"), text.index("class FunctionsTestCase")
+    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n', text[a:b].split("\n", 1)[1])
+    return text[:a] + textwrap.dedent(re.sub(r"(?m)^    global .*$", "", body)) + "\n\n" + text[b:]
 
 
 def of_floats(text: str) -> str:
@@ -508,6 +522,41 @@ SUITES: dict[str, Suite] = {
         "CompressorDecompressorTestCase.test_uninitialized_LZMADecompressor_crash": "a class made without its __init__()",
         **{"MiscellaneousTestCase." + n: "private functions of CPython's module" for n in (
             "test__encode_filter_properties", "test__decode_filter_properties", "test_filter_properties_roundtrip")}}),
+    "zstd": Suite(["test_zstd.py"], rewrite=set_up_at_top, changes=[
+        (r"(?m)^import (array|gc|io|pathlib|re|os|tempfile|threading)$", ""), (r"(?m)^from test\..*$", ""),
+        (r'(?m)^_zstd = import_module.*$', ""), (r'(?m)^zstd = import_module.*$', "from compression import zstd"),
+        (r"(?m)^    (open|ZstdFile),$", ""), (r"\b_1M\b", "1048576"),
+        (r"(?m)^_1K = 1024$", """_1K = 1024
+
+
+class Pieces:
+    def __init__(self, data):
+        self.rest = data
+
+    def read(self, n=-1):
+        end = len(self.rest) if n < 0 else n
+        piece = self.rest[:end]
+        self.rest = self.rest[end:]
+        return piece
+
+"""), (r"io\.BytesIO\(DAT\)", "Pieces(DAT)"),
+        (r"(?m)^    @classmethod\n    def setUpClass", "    def setUp"), (r"\bcls\b", "self"),
+        (r"\bSAMPLES, ", "[bytes(s) for s in SAMPLES], "),
+        (r"options = \{CompressionParameter.checksum_flag:1\}\n        c = ZstdCompressor\(options=options\)", "c = ZstdCompressor(options={201: 1})")], not_run={
+        "FileTestCase.*": "ZstdFile (there are no files)", "OpenTestCase.*": "zstd.open() (there are no files)",
+        "FreeThreadingMethodTests.*": "threads in dynamic code",
+        "FunctionsTestCase.test_version": "iterates a tuple of typed code",
+        **{"CompressorTestCase.test_" + n: "a member of an Enum as a dynamic value, or a regular expression" for n in (
+            "simple_compress_bad_args", "compress_parameters", "unknown_compression_parameter", "zstd_multithread_compress",
+            "set_pledged_input_size")},
+        **{"DecompressorTestCase.test_" + n: "a member of an Enum as a dynamic value" for n in (
+            "decompress_parameters", "unknown_decompression_parameter", "decompressor_arg")},
+        **{"ZstdDictTestCase.test_" + n: "an argument of a wrong type is an error of the compiler's" for n in (
+            "is_raw", "finalize_dict_arguments")},
+        **{"ZstdDictTestCase.test_" + n: "a regular expression" for n in ("invalid_dict", "train_dict")},
+        **{"ZstdDictTestCase.test_" + n: "functions of _zstd" for n in ("train_dict_c", "finalize_dict_c")},
+        "ZstdDictTestCase.test_train_buffer_protocol_samples": "arrays and memoryviews as samples",
+        "ZstdDictTestCase.test_advanced_compression_parameters": "a member of an Enum as a dynamic value"}),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
@@ -1016,8 +1065,8 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
            "warnings", "datetime", "gc"}
 
 
-# the modules over a C library, and the one a shvm of their own has (runtime/vm/build.py --native)
-NATIVE = {"bz2": "bz2", "gzip": "zlib", "lzma": "lzma", "sqlite3": "sqlite3", "zlib": "zlib"}
+# the modules over a C library, and the library a shvm of their own has (native_vm.py)
+NATIVE = {"bz2": "bz2", "gzip": "zlib", "lzma": "lzma", "sqlite3": "sqlite3", "zlib": "zlib", "zstd": "zstd"}
 
 
 def lib_file(lib: Path | None, name: str) -> Path:
@@ -1242,10 +1291,12 @@ def main() -> int:
     for module in args.modules or list(SUITES):
         suite = SUITES[module]
         # (shvm: with the C library that the module is written over)
-        native = ["--native", NATIVE[module]] if module in NATIVE else []
-        out = ROOT / "build" / ("vm-native-" + NATIVE[module] if native else "vm")
-        subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), *native], check=True, stdout=subprocess.DEVNULL)
-        shvm = str(out / "shvm")
+        if module in NATIVE:
+            shvm = str(shvm_with(args.snakehead.resolve(), NATIVE[module]))
+        else:
+            out = ROOT / "build" / "vm"
+            subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out)], check=True, stdout=subprocess.DEVNULL)
+            shvm = str(out / "shvm")
         jobs: list[tuple[Case, Path, str]] = []
         for name in suite.files:
             path = lib_file(args.lib, name)

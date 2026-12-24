@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib`, `bz2` and `lzma`. Modules that CPython writes over a C library
+A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma` and `compression.zstd`. Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 
@@ -129,6 +129,10 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    A filter of `lzma` goes to the binding as eleven numbers: its id, which options are given, the options; the binding
    fills in the others from the preset. liblzma's sources are compiled for one thread a stream and without the
    instructions that only some processors have (its CRC of large data is then slower than the system's).
+   A dictionary of `compression.zstd` is owned by its `ZstdDict` and by each stream that uses it, as the collector frees
+   them in any order. A zstd stream takes most of its memory at its first call: what it has grown by is counted then,
+   for the collector's pace. libzstd from its sources has no threads of its own: `nb_workers` is refused, as its bounds
+   (0, 0) say.
 5. **`decimal`**: over libmpdec; CPython's own Python version is much slower.
 6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a
    piece of input in C's memory and Python goes through them after the call.

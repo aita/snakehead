@@ -102,6 +102,24 @@ let libraries = [
                           @ List.concat_map (fun f -> [ "HAVE_ENCODER_" ^ f; "HAVE_DECODER_" ^ f ])
                               [ "LZMA1"; "LZMA2"; "DELTA"; "X86"; "POWERPC"; "IA64"; "ARM"; "ARMTHUMB"; "ARM64"; "RISCV"; "SPARC" ] };
     install = "Debian, Ubuntu: apt install liblzma-dev; Fedora: dnf install xz-devel" };
+  (* (one thread a stream; no assembly) *)
+  { name = "zstd"; modules = [ "compression.zstd" ]; header = "zstd.h";
+    test = "#include <zdict.h>\n#include <zstd.h>\nint main(void) { return ZSTD_versionString()[0] == 0 || ZDICT_isError(0); }\n";
+    pkg = "libzstd"; link = "zstd"; windows = "zstd"; port = [];
+    sources = { version = "1.6.0"; archive = "zstd-1.6.0.tar.gz";
+                urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/zstd-1.6.0.tar.gz" ];
+                sha256 = "eb34eed79af88b8dd7c07481d55192520b9545f865416c31c828b96b01d335d3"; top = "cpython-source-deps-zstd-1.6.0";
+                files = List.map (fun f -> "lib/" ^ f ^ ".c")
+                    [ "common/debug"; "common/entropy_common"; "common/error_private"; "common/fse_decompress"; "common/pool"; "common/threading";
+                      "common/xxhash"; "common/zstd_common"; "compress/fse_compress"; "compress/hist"; "compress/huf_compress";
+                      "compress/zstd_compress"; "compress/zstd_compress_literals"; "compress/zstd_compress_sequences";
+                      "compress/zstd_compress_superblock"; "compress/zstd_double_fast"; "compress/zstd_fast"; "compress/zstd_lazy";
+                      "compress/zstd_ldm"; "compress/zstd_opt"; "compress/zstd_preSplit"; "compress/zstdmt_compress";
+                      "decompress/huf_decompress"; "decompress/zstd_ddict"; "decompress/zstd_decompress"; "decompress/zstd_decompress_block";
+                      "dictBuilder/cover"; "dictBuilder/divsufsort"; "dictBuilder/fastcover"; "dictBuilder/zdict" ];
+                includes = [ "lib" ];
+                defines = [ "ZSTD_DISABLE_ASM=1"; "_POSIX_C_SOURCE=200809L" ] };
+    install = "Debian, Ubuntu: apt install libzstd-dev; Fedora: dnf install libzstd-devel" };
   (* (HACL*, as CPython carries it: no system has it, and it has no archive of its own) *)
   { name = "hashlib"; modules = [ "hashlib" ]; header = ""; test = ""; pkg = ""; link = ""; windows = ""; port = [];
     sources = { version = "8ba599b2f6c9"; archive = ""; urls = []; sha256 = ""; top = "hacl";

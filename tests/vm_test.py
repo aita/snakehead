@@ -18,7 +18,6 @@ shvm is built first (runtime/vm/build.py) unless --shvm names one.
 from __future__ import annotations
 
 import argparse
-import functools
 import os
 import re
 import subprocess
@@ -26,6 +25,7 @@ import sys
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -101,14 +101,6 @@ def frames(err: str) -> list[tuple[str, str, str]]:
     return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
-@functools.cache
-def shvm_with(module: str) -> Path:
-    """shvm built with a standard module over a C library (runtime/vm/build.py --native)"""
-    r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--native", module, "-o", str(ROOT / "build" / f"vm-native-{module}")],
-                       capture_output=True, text=True, check=True)
-    return Path(r.stdout.strip().splitlines()[-1])
-
-
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
@@ -139,7 +131,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
             vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
                                 cwd=src.parent, env=run_env)
             if needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr):
-                vm = subprocess.run([str(shvm_with(needs[1])), str(image), *args], capture_output=True, text=True, timeout=120,
+                vm = subprocess.run([str(shvm_with(snakehead, needs[1])), str(image), *args], capture_output=True, text=True, timeout=120,
                                     cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:

@@ -44,7 +44,7 @@ Of the modules that need neither `re` nor files:
 Of `posixpath` only the functions that read the string are there: a program has no file system.
 
 Not ported at all are the modules that CPython writes over a C library: `zlib`, `sqlite3`,
-`hashlib`, `bz2`, `lzma`, and later others, use that library ([native-libs.md](design/native-libs.md)).
+`hashlib`, `bz2`, `lzma`, `compression.zstd`, and later others, use that library ([native-libs.md](design/native-libs.md)).
 
 A module of bytes (`binascii`, `base64`) takes bytes only for now; a str or a bytearray beside
 it (a union) is not yet written.

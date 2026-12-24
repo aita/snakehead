@@ -217,6 +217,34 @@ bool is_check_supported(Int check);
 
 }  // namespace snakehead::lzma
 
+// compression.zstd (runtime/native/zstd.cpp): a dictionary is a Resource, as a stream is.
+SNAKEHEAD_EXPORT namespace snakehead::zstd {
+
+using native::data;
+using native::ended;
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+str version();
+Int version_number();
+Int default_level();
+Any bound(Int key, bool compressing, bool highest);
+Any open_dict(const bytes& content);
+Any open(bool compressing);
+Any set_parameter(const Any& stream, Int key, Int value);
+Any load_dict(const Any& stream, const Any& dict, Int how);
+Any pledge(const Any& stream, Int size);
+Any compress(const Any& stream, const bytes& data, Int mode);
+Any decompress(const Any& stream, const bytes& data, Int max_length);
+Any train(const bytes& samples, const bytes& sizes, Int dict_size);
+Any finalize(const bytes& content, const bytes& samples, const bytes& sizes, Int dict_size, Int level);
+Any frame_size(const bytes& data);
+Any frame_info(const bytes& data);
+
+}  // namespace snakehead::zstd
+
 // hashlib (runtime/native/hashlib.cpp): a hash is a Resource; an algorithm a number, hashlib.py's.
 SNAKEHEAD_EXPORT namespace snakehead::hashlib {
 

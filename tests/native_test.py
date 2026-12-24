@@ -70,6 +70,13 @@ from snakehead import third_party_notices
 print(lzma.decompress(lzma.compress(b"text " * 50)) == b"text " * 50)
 print("The XZ Utils authors" in third_party_notices())
 '''
+ZSTD = '''from compression import zstd
+
+from snakehead import third_party_notices
+
+print(zstd.decompress(zstd.compress(b"text " * 50)) == b"text " * 50)
+print("For Zstandard software" in third_party_notices() and "Yuta Mori" in third_party_notices())
+'''
 BOTH = '''import sqlite3
 import zlib
 
@@ -135,6 +142,7 @@ class Checks:
         (tmp / "both.py").write_text(BOTH)
         (tmp / "bzip2.py").write_text(BZIP2)
         (tmp / "xz.py").write_text(XZ)
+        (tmp / "zst.py").write_text(ZSTD)
         (tmp / "handles.py").write_text(HANDLES)
         (tmp / "hash.py").write_text('import hashlib\n\nfrom snakehead import third_party_notices\n\n'
                                      'print(hashlib.sha256(b"abc").hexdigest())\nprint("INRIA, CMU and Microsoft" in third_party_notices())\n')
@@ -157,6 +165,7 @@ class Checks:
         self.built("app.py", mode, "libz.so", "Jean-loup Gailly", ["True", str(zlib_crc()), str(inside)], shared, inside)
         self.built("bzip2.py", mode, "libbz2.so", "Julian R Seward", ["True", str(inside)], shared, inside)
         self.built("xz.py", mode, "liblzma.so", "The XZ Utils authors", ["True", str(inside)], shared, inside)
+        self.built("zst.py", mode, "libzstd.so", "For Zstandard software", ["True", str(inside)], shared, inside)
         self.built("db.py", mode, "libsqlite3.so", "May you find forgiveness", ["True", str(inside)], shared, inside)
 
     def built(self, program: str, mode: str, library: str, licence: str, output: list[str], shared: bool, inside: bool) -> None:
