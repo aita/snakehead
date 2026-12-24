@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file dynamic_bytes_basics.cppm dynamic_bytes_basics.py
+file dynamic_bytes_basics.impl.cpp dynamic_bytes_basics.py
+18 22 def f(x: bytes) -> int:
+23 23 return len(x)
+f 19 24 22 f
+27 26 def g(x: bytearray) -> None:
+32 27 x.append(1)
+f 28 34 26 g
+37 0 
+61 4 name = b"POSS"
+64 5 print(name)
+67 6 print(name[0], name[1:3], len(name), name[-1], name[::-1])
+100 7 d = {name: 1, b"x": 2}
+108 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
+132 9 ba = bytearray(b"hello")
+135 10 ba[0] = 72
+139 11 ba[1:3] = b"EYA"
+143 12 ba.append(33)
+148 13 ba += b"??"
+156 14 print(ba, len(ba), ba[1], bytes(ba))
+178 15 for c in name:
+191 16 print(c, end=" ")
+193 15 for c in name:
+194 17 print()
+197 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
+216 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
+255 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
+281 31 g(ba)
+288 32 print(ba, type(name).__name__, type(ba) is bytearray)
+302 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+332 34 e = b""
+336 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+365 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 38 435 1 <module>
+438 0 

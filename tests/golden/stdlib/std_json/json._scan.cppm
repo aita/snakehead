@@ -138,7 +138,7 @@ inline const bool snk_dyn_ScanError_registered_ = snakehead::dyn::register_class
 // the names of class Scanner for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Scanner_fields_[] = {
     {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Scanner*>(o)->text = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"data", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute 'data' of a 'Scanner'"); }, nullptr, true},
+    {"data", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->data); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Scanner*>(o)->data = snakehead::stored<snakehead::bytes>(o, snakehead::dyn::to_bytes(v)); }, true},
     {"strict", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->strict); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Scanner*>(o)->strict = snakehead::dyn::to_bool(v); }, true},
     {"ascii", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->ascii); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Scanner*>(o)->ascii = snakehead::dyn::to_bool(v); }, true},
     {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Scanner*>(o)->size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},

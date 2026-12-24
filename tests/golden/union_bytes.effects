@@ -1,0 +1,6 @@
+show: may raise IndexError; may allocate: line 6 allocates a str
+many: may raise UnicodeDecodeError; may allocate: line 11 allocates a str
+H.__init__: noraise; noalloc
+H.put: noraise; may allocate: line 24 allocates a bytearray
+$init: may raise IndexError, UnicodeDecodeError, ValueError; may allocate: line 27 allocates a dict
+$start: may raise IndexError, UnicodeDecodeError, ValueError; may allocate: line 27 calls $init, which allocates a dict (line 27)

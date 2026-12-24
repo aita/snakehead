@@ -640,6 +640,8 @@ def union_member_ok(g: Gen, t: Ty) -> bool:
     match t:
         case TInt() | TFloat() | TBool() | TNone() | TStr() | TList() | TDict() | TAny() | TSet() | TFrozenSet():
             return True
+        case TBytes() | TByteArray():
+            return True
         case TUnion(ts) | TTuple(ts):
             return all(union_member_ok(g, u) for u in ts)
         case TOptional(e):
@@ -808,7 +810,11 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
             return im.add_type("g", [11])
         case TFunc():
             return im.add_type("F", [12])
-        case TAny() | TJob() | TBytes() | TByteArray() | TPlain("executor" | "traceback"):
+        case TBytes():
+            return im.add_type("B1", [20], 1)
+        case TByteArray():
+            return im.add_type("B2", [20], 2)
+        case TAny() | TJob() | TPlain("executor" | "traceback"):
             return im.add_type("a", [13])
         case TUnion(ts) if union_ok(g, t):
             return any_of(g, list(ts), line)

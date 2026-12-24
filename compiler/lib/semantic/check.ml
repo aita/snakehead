@@ -360,16 +360,20 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       mk (Comp (chain cs, res)) TAny loc
     | Some cs -> mk (if op = A.And then And cs else Or cs) TBool loc
     | None ->
-    List.iter (fun (v : A.expr) -> match v.desc with
-        | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) ->
-          error loc "`x or []` is not supported yet (`and`/`or` give a bool here): write `x if x is not None else []`"
-        | _ -> ()) vs;
+    let first, rest = List.hd vs, List.tl vs in
+    let entry = fs.narrowed in
+    drop_rebound fs [ first ];
+    let x = check_expr fs ?expected first in
+    if x.ty <> TBool then begin
+      restore fs entry;
+      operand_value fs ?expected loc op first x (match rest with [ b ] -> b | _ -> { e with desc = A.BoolOp (op, rest) })
+    end else
     (* a later operand sees what the earlier ones narrow, as in a condition (check_cond):
        `x is not None and x.v > 0` as a value too *)
-    let saved = fs.narrowed in
-    let vs = List.map (fun v ->
-        drop_rebound fs [ v ];
-        let c = check_expr fs v in
+    let saved = entry in
+    let vs = List.map (fun (v : A.expr) ->
+        if v != first then drop_rebound fs [ v ];
+        let c = if v == first then x else check_expr fs v in
         if c.ty = TBool then fs.narrowed <- (if op = A.And then fst else snd) (narrowings fs c) @ fs.narrowed;
         c) vs in
     restore fs saved;
@@ -579,6 +583,30 @@ and check_unary fs loc op (a : A.expr) =
     | t -> error loc "~ on %s is not supported" (ty_name t))
 
 (* b if t else o *)
+(* `a or b` and `a and b` as a value, where [a] is no bool: a if its truth decides, else b, as the
+   conditional expression that says so (whose types join as its branches'); an [a] that is more than
+   a read is held first *)
+and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
+  let choice (a : A.expr) =
+    let may_be_none = match x.ty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false in
+    let test = if may_be_none then a_and [ a_cmp a A.IsNot (A.mk (A.Constant A.None_) a.loc) a.loc; a ] a.loc else a in
+    let a, b = if op = A.Or then (a, b) else (b, a) in
+    check_ifexp fs ?expected loc test a b in
+  (* what nothing else may assign between the reads: a constant, or a local no other function and
+     no thread has *)
+  let rec settled (y : expr) = match y.e with
+    | Local v -> not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+    | Field _ -> false
+    | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> settled z
+    | _ -> plain_read y in
+  if settled x then choice a
+  else begin
+    let v, held = hold_hidden fs loc "operand" a.loc x in
+    let value = choice (a_name v.vname a.loc) in
+    let r, set = hold_hidden fs loc "chosen" loc value in
+    mk (Comp ([ held; set ], r)) value.ty loc
+  end
+
 and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   let t = check_cond fs t in
   (* each branch sees what the condition narrows, as an if statement's do:
@@ -3520,7 +3548,7 @@ and call_builtin_fn fs loc n args kws =
   let dyn_seq_builtin = match n with
     | "sorted" | "sum" | "min" | "max" | "enumerate" | "zip" | "list" | "tuple" | "any" | "all" | "reversed" | "iter"
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
-    | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset"
+    | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset" | "bytes" | "bytearray" | "str"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
        those whose values a deep copy copies, and a field made another's typed list or that list filled (stdlib/copy.py) *)
     | "__clone__" | "__fields__" | "__alias__" | "__fill__"
@@ -3537,7 +3565,12 @@ and call_builtin_fn fs loc n args kws =
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_expr fs k.value))) kws in
       let all = xs @ List.map snd ks in
       if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
-      if (all <> [] || List.mem n [ "list"; "tuple"; "dict"; "set"; "object"; "frozenset" ]) && dyn_boxable all then
+      (* bytes(x) of typed values stays typed, as str(x) does; str(b, encoding) has no typed form *)
+      let of_any = match n with
+        | "bytes" | "bytearray" -> List.exists (fun (x : expr) -> match x.ty with TAny | TList TAny | TTupleOf TAny -> true | _ -> false) all
+        | "str" -> List.length all > 1
+        | _ -> true in
+      if of_any && (all <> [] || List.mem n [ "list"; "tuple"; "dict"; "set"; "object"; "frozenset" ]) && dyn_boxable all then
         Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
       else None
     | _ -> None in
@@ -4556,7 +4589,7 @@ and builtin_isinstance fs loc args kws =
 (* Whether the type named [n] in an isinstance() is the union member [m] *)
 and isinstance_names fs n (m : ty) =
   match (n, m) with
-  | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr
+  | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "bytes", TBytes | "bytearray", TByteArray
   | "list", TList _ | "dict", TDict _ | "set", TSet _ | "frozenset", TFrozenSet _ | "tuple", TTuple _ -> true
   | _, TClass c -> (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
   | _, TEnum en -> (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
@@ -4592,7 +4625,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
     (* a typed value of dynamic code (a display, a str method's result): as an Any *)
     let x = match x.ty with
-      | TInt | TFloat | TBool | TStr | TList _ | TTuple _ | TTupleOf _ | TDict _ when dyn_boxable [ x ] -> to_any x.loc x
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TDict _ when dyn_boxable [ x ] -> to_any x.loc x
       | _ -> x in
     (match t.A.desc with
      | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p | _ -> false) ->
@@ -5712,7 +5745,18 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     call_rt_ (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc "snakehead::int_to_bytes")) TBytes loc
       ((if b.ty = TBool then bool_int b else b) :: xs) (order @ List.filter (fun i -> not (List.mem i order)) [ 1; 2; 3 ])
   | TStr when attr = "encode" -> Bytes_check.str_encode (fun ?expected a -> check_expr fs ?expected a) loc b args kws
-  | (TBytes | TByteArray) as t -> Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws
+  | (TBytes | TByteArray) as t ->
+    let typed () = Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws in
+    let plain = List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ | A.GeneratorExp _ | A.Lambda _ -> false | _ -> true) args
+                && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws in
+    if not (dynamic_now () && plain) then typed ()
+    else
+      (* of dynamic code: a method typed code has not, or not with these arguments, is found when it runs *)
+      (try typed () with Syntax.Diag.Error _ as typed_error ->
+         let xs = List.map (fun a -> as_bound (check_expr fs a)) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
+         if not (dyn_boxable xs) then raise typed_error;
+         let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
+         dyn ("callmethod:" ^ attr ^ (if names = [] then "" else "/" ^ String.concat "," names)) TAny loc (b :: xs))
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | TFrozenSet t -> frozenset_method fs loc b t attr args kws
   | TTupleOf t when attr = "index" || attr = "count" -> container_method_call fs loc (as_seq b) (TList t) attr args kws
@@ -8299,6 +8343,12 @@ and comp_statement fs (st : A.stmt) =
   match st.s with
   | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
     comp_value v (Option.map (fun (x : var) -> x.vty) (lookup_local fs n)) (fun v -> A.Assign ([ t ], v))
+  | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) when comp_form v <> None && not (dynamic_now ()) ->
+    (* a field declared already: its type is the comprehension's (self.rows = [[] for _ in range(n)]) *)
+    let declared = match check_expr_ fs t with
+      | { e = NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, None, _); _ } | x -> (match x.e with Field (_, c, f) -> Some (member_ty c f.fty) | _ -> None)
+      | exception Syntax.Diag.Error _ -> None in
+    comp_value v declared (fun v -> A.Assign ([ t ], v))
   | A.Assign ([ t ], v) -> comp_value v None (fun v -> A.Assign ([ t ], v))
   | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
   | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
@@ -8654,6 +8704,15 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | _ -> check_aug_assign_ fs loc target op value
   end
 
+(* A list, a set, a dict or a bytearray read out of a union, an Optional or an Any it was narrowed
+   from, by a name or by a field *)
+and narrowed_container fs (target : A.expr) =
+  (match target.desc with A.Name n -> lookup_local fs n <> None | _ -> true)
+  && (let t = check_expr_ fs target in
+      match t.ty, t.e with
+      | (TList _ | TSet _ | TDict _ | TByteArray), (UnionGet _ | NotNone _ | Call (Builtin { bk = AnyGet _; _ }, _, _)) -> true
+      | _ -> false)
+
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
@@ -8674,6 +8733,12 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | A.Attribute _ when dynamic_now () -> (check_expr_ fs target).ty = TAny
         | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true) && (check_expr_ fs b).ty = TAny -> true
         | _ -> let t = (check_expr fs target).ty in Dunders.check_iop_below loc t op; Dunders.aug t op) -> aug_by_item fs loc target op value
+  | A.Name _ | A.Attribute _ when narrowed_container fs target ->
+    (* changed in place, then stored where it was, as CPython does: h = x, h op= v, x = h *)
+    let h = Hidden.aug_object target.loc in
+    let st d = { A.s = d; sloc = loc } in
+    List.concat_map (check_stmt fs)
+      [ a_assign h target loc; st (A.AugAssign (a_name h target.loc, op, value)); st (A.Assign ([ target ], a_name h target.loc)) ]
   | _ ->
   (* xs += [x]: the display is a list of xs's type *)
   let expected =
@@ -8743,9 +8808,6 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
        one (Assign (var, x))
      | UnionGet _ ->
        (* a local narrowed to one member of its union: var = var op v, stored as that member *)
-       (match t.ty with
-        | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
-        | _ -> ());
        let _, x = assign_var fs loc n (check_binop fs loc op t v) in
        one (Assign (var, x))
      | _ -> one (AugLocal (var, op, v')))
@@ -8763,9 +8825,6 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     | NotNone _ | UnionGet _ ->
       (* a field (of a local or self, read once either way) narrowed to a member: obj.f =
          obj.f op v, which narrows it to the result's member *)
-      (match t.ty with
-       | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
-       | _ -> ());
       assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
     | NarrowedAs _ | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
       error loc "an augmented assignment to a narrowed field is not supported yet"
@@ -8992,6 +9051,14 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
   let name, body = loop_target fs loc target source_body in
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
+    match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
+    | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty) && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty) ->
+      (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`): assigned from a hidden one *)
+      let item = Hidden.item target.loc in
+      let first_line = { loc with end_line = loc.line; end_col = loc.col } in
+      let var = declare_var fs target.loc item ty in
+      loop_body fs loc ({ A.s = A.Assign ([ target ], A.mk (A.Name item) target.loc); sloc = first_line } :: body) (make var)
+    | _ ->
     let var = declare_var fs target.loc name ty in
     loop_body fs loc body (make var) in
   (* a range whose step dynamic code computes: its object, iterated *)
