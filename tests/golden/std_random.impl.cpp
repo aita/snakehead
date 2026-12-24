@@ -100,7 +100,7 @@ void shared(snakehead::Int seed)
     snakehead::list<snakehead::Int> snk_h_comp_19_10;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_10);
     {
-        auto&& snk_held_3 = [] {
+        auto&& snk_held_5 = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 0,
                 1,
@@ -114,8 +114,8 @@ void shared(snakehead::Int seed)
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
         }();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
-        for (snakehead::Int snk_h_v_k_19_10 : snk_held_3) {
+        snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+        for (snakehead::Int snk_h_v_k_19_10 : snk_held_5) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_19_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
@@ -494,9 +494,9 @@ void shared(snakehead::Int seed)
     snakehead::list<double> snk_h_comp_39_17;
     snakehead::shadow::root<37>(snk_roots_, snk_h_comp_39_17);
     {
-        auto&& snk_held_4 = snakehead::list<double>{0.3, 1.0, 2.7, 9.0};
-        snakehead::shadow::root<38>(snk_roots_, snk_held_4);
-        for (double snk_h_v_a_39_17 : snk_held_4) {
+        auto&& snk_held_6 = snakehead::list<double>{0.3, 1.0, 2.7, 9.0};
+        snakehead::shadow::root<38>(snk_roots_, snk_held_6);
+        for (double snk_h_v_a_39_17 : snk_held_6) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(39);
             // L39: [random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] + [random.betavariate(2, 3),
@@ -538,7 +538,7 @@ void binomial(snakehead::Int seed)
     snakehead::list<snakehead::Int> snk_h_comp_45_10;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_45_10);
     {
-        auto&& snk_held_6 = snakehead::list<std::pair<snakehead::Int, double>>{std::pair<snakehead::Int,
+        auto&& snk_held_8 = snakehead::list<std::pair<snakehead::Int, double>>{std::pair<snakehead::Int,
                                                                                double>{1, 0.5},
                                                                                std::pair<snakehead::Int,
                                                                                double>{10, 0.3},
@@ -552,11 +552,11 @@ void binomial(snakehead::Int seed)
                                                                                double>{100, 1.0},
                                                                                std::pair<snakehead::Int,
                                                                                double>{1000000, 0.5}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
-        for (auto snk_held_5 : snk_held_6) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
+        for (auto snk_held_7 : snk_held_8) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_7);
             snakehead::shadow::safe_point();
-            auto& [snk_h_v_n_45_10, snk_h_v_p_45_10] = snk_held_5;
+            auto& [snk_h_v_n_45_10, snk_h_v_p_45_10] = snk_held_7;
             SNK_SAFEPOINT(45);
             for (std::int64_t snk_h_v_ZuZu45_10 = 0; snk_h_v_ZuZu45_10 < 4; ) {
                 snakehead::shadow::safe_point();
@@ -870,13 +870,13 @@ void snk_h_top()
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Int>{0, 1, 42, -42, std::int64_t{4294967295},
+        auto&& snk_held_9 = snakehead::list<snakehead::Int>{0, 1, 42, -42, std::int64_t{4294967295},
                                                             std::int64_t{4294967296},
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 668304384u, 172751547u, 175927511u, 7523u}}; return snakehead::bigint::constant_int(k); }())};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_7);
-        for (snakehead::Int seed_item_1 : snk_held_7) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_9);
+        for (snakehead::Int seed_item_1 : snk_held_9) {
             snakehead::shadow::root<1>(snk_roots_, seed_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_random::seed = seed_item_1;

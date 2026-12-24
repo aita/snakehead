@@ -1,7 +1,7 @@
 snakehead-interface 1
 module threads_random (threads_random.py)
 imports threading random
-def draw(rng: Random, out: list[bool]) -> None: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def draw(rng: Random, out: list[bool]) -> None: may raise IndexError, ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate
