@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -59,6 +59,10 @@ sanitizer, and its report fails the program: the threaded programs (--threads: o
 tested so, with --stress as well (a stop of every thread and a shared cycle at each safe point).
 Programs that import threading are not run with --store-entry (their store entry is always on),
 with the mini collector or on WebAssembly, which have no threads.
+
+With --all-threads every program is built as one that imports threading (`snakehead build --threads=always`),
+so its module variables' objects are shared, and a store into one that does not publish what it stores is a
+fatal error in the next shared cycle: with --stress, at the next safe point.
 
 With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
@@ -627,6 +631,12 @@ STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
 }
 
+# Programs that --all-threads does not run, and why
+ALL_THREADS_NOT_RUN = {
+    name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
+    for name in ("global_narrowed_noraise", "global_narrowed_silent")
+}
+
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
@@ -758,6 +768,9 @@ def main() -> int:
             continue
         if args.no_bigint and program in NO_BIGINT_NOT_RUN:
             rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
+            continue
+        if args.all_threads and program in ALL_THREADS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
             continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
