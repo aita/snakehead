@@ -236,3 +236,79 @@ let files ~allowed (m : A.module_) : A.module_ =
   let used = List.filter (fun n -> not (String.starts_with ~prefix:"_sys_" n) || reads n body) !used in
   let body = List.fold_left (fun body n -> add ~m:"io" n body) body used in
   { A.body = List.fold_left (fun body n -> add ~m:"snakehead_sys" n body) body values }
+
+(* -- modules of stdlib/ that some systems do not have yet ------------------------------------------- *)
+
+(* The module, the function of its own that raises ImportError on such a system, and those systems. An
+   import of it is there for the checker on every system; when it runs, it calls the function, as
+   CPython's import of a module its platform is without raises (docs/differences.md). *)
+let some_systems = [ ("subprocess", "_snk_on_this_system", [ "Windows"; "WebAssembly" ]) ]
+
+(* The system the program is built for, where it is one of those *)
+let target : string option ref = ref None
+
+(* Their imports that no `except ImportError` is around: where, and the module *)
+let uncaught : (string * A.loc * string) list ref = ref []
+
+let warn_uncaught () =
+  let file = !Diag.file in
+  List.iter (fun (path, loc, m) ->
+      let _, _, without = List.find (fun (n, _, _) -> n = m) some_systems in
+      match !target with
+      | Some system when List.mem system without ->
+        Diag.file := path;
+        Diag.warn Diag.May_diff loc ~hint:(Printf.sprintf "put it in a try with an `except ImportError`, and do without %s there" m)
+          "%s is not supported on %s yet, which this program is built for: this import raises ImportError when it runs" m system
+      | _ -> ()) (List.rev !uncaught);
+  Diag.file := file
+
+(* Whether the except clause takes an ImportError *)
+let catches_import (h : A.handler) =
+  let rec named (e : A.expr) = match e.desc with
+    | A.Name ("ImportError" | "ModuleNotFoundError" | "Exception" | "BaseException") -> true
+    | A.Tuple xs -> List.exists named xs
+    | _ -> false in
+  match h.htype with None -> true | Some t -> named t
+
+let on_some_systems (m : A.module_) : A.module_ =
+  let used = ref [] in
+  let here n = "_snk_on_this_system_" ^ n in
+  let named n = List.find_opt (fun (m, _, _) -> m = n) some_systems in
+  let limited (s : A.stmt) = match s.s with
+    | A.Import als -> List.filter_map (fun (a : A.alias) -> Option.map (fun (m, _, _) -> (a.alias_loc, m)) (named a.aname)) als
+    | A.ImportFrom (Some n, _, 0) -> Option.to_list (Option.map (fun (m, _, _) -> (s.sloc, m)) (named n))
+    | _ -> [] in
+  let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in
+  let calls ~caught (s : A.stmt) =
+    List.map (fun (loc, n) ->
+        if not (List.mem n !used) then used := !used @ [ n ];
+        if not caught then uncaught := (!Diag.file, loc, n) :: !uncaught;
+        { s with s = A.Expr (A.mk (A.Call (A.mk (A.Name (here n)) loc, [], [])) loc) }) (limited s) in
+  let rec block ~top (body : A.stmt list) = List.concat_map (stmt ~top) body
+  and stmt ~top (s : A.stmt) : A.stmt list = match s.s with
+    | A.Import _ | A.ImportFrom _ -> s :: calls ~caught:false s
+    | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = block ~top:false f.body } } ]
+    | A.ClassDef c ->
+      [ { s with s = A.ClassDef { c with cbody = List.concat_map (fun (x : A.stmt) -> match x.s with A.FunctionDef _ | A.ClassDef _ -> stmt ~top:false x | _ -> [ x ]) c.cbody } } ]
+    | A.Try (body, handlers, orelse, final) when List.exists (fun x -> limited x <> []) body ->
+      (* the imports first, then the calls: an import of a module that is there does nothing that can fail *)
+      let caught = List.exists catches_import handlers in
+      let rec leading seen = function
+        | (x : A.stmt) :: rest when is_import x -> leading (x :: seen) rest
+        | rest -> (List.rev seen, rest) in
+      let imports, rest = leading [] body in
+      let asked = List.concat_map (calls ~caught) imports in
+      if top then [ { s with s = A.Try (imports @ asked @ rest, handlers, orelse, final) } ]
+      else
+        (* in a function an import stands before the try *)
+        let there, others = List.partition (fun x -> limited x <> []) imports in
+        there @ [ { s with s = A.Try (others @ asked @ rest, handlers, orelse, final) } ]
+    | _ -> [ s ] in
+  let body = block ~top:true m.body in
+  let add body n =
+    let _, ask, _ = List.find (fun (m, _, _) -> m = n) some_systems in
+    List.map (fun (s : A.stmt) -> match s.s with
+        | A.ImportFrom (Some m, [ { A.aname; asname = None; _ } as a ], 0) when m = n && aname = ask ->
+          { s with s = A.ImportFrom (Some m, [ { a with asname = Some (here n) } ], 0) }
+        | _ -> s) (add ~m:n ask body) in
+  if !used = [] then m else { A.body = List.fold_left add body !used }

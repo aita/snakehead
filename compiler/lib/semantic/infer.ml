@@ -445,7 +445,10 @@ and cdata_hint (u : unit_in) (c : cls) : string =
 
 and hint_spelled (u : unit_in) (t : ty) : string =
   let h = hint u in
-  let cls_name (c : cls) =
+  let rec cls_name (c : cls) =
+    match given_name c with
+    | Some (g, a) -> cls_name { c with cname = g } ^ "[" ^ a ^ "]"
+    | None ->
     let c = generic_of c in
     if (match c.chost with Some h -> String.starts_with ~prefix:"snakehead::ffi::" h | None -> false) then cdata_hint u c
     else if c.cmod = u.cname || c.cbuiltin || c.chost <> None && List.mem_assoc c.cname u.imports = false && true then begin

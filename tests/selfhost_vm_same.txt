@@ -775,6 +775,7 @@ shift_constants
 skipped
 slice_big
 snakehead_types
+some_systems
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -860,6 +861,8 @@ std_struct_dynamic_formats
 std_struct_formats
 std_struct_layouts
 std_struct_objects
+std_subprocess
+std_subprocess_types
 std_sys
 std_sys_maxsize
 std_tempfile

@@ -759,9 +759,11 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
   let saved = fctx.type_vars and saved_b = fctx.type_bounds in
   fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
-  let t = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
+  as_base := true;
+  let t = Fun.protect ~finally:(fun () -> as_base := false; fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
   match t with
   | TClass ({ origin = Some g; _ } as i) ->
+    if maker g <> None then error loc "deriving from %s is not supported: the arguments of its call choose its type parameter; hold one in a field" g.cname;
     if g == cls then error loc "%s cannot derive from itself" cls.cname;
     if g.ckind <> CKPlain then error loc "deriving from %s is not supported" (ty_name t);
     cls.base <- Some i;

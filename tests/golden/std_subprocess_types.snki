@@ -1,0 +1,17 @@
+snakehead-interface 1
+module std_subprocess_types (std_subprocess_types.py)
+imports subprocess io os
+class Tool: heap
+  field child: Popen[str]
+  field raw: Popen[bytes] | None
+  def __init__(name: str) -> None: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate; escapes name
+  def ask(text: str) -> str: may raise AssertionError, io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, ZeroDivisionError; may allocate
+  def end() -> int: may raise ValueError, AttributeError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, ZeroDivisionError, subprocess.TimeoutExpired, subprocess.SubprocessError; may allocate
+def first(p: Popen[str], text: str) -> str: may raise AssertionError, io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, ZeroDivisionError; may allocate
+def sizes(done: list[CompletedProcess[bytes]]) -> list[int]: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
+def open_files() -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def let_go() -> None: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, BaseException; may allocate
+def main() -> None: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, BaseException, AssertionError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, OverflowError, MemoryError, UnicodeDecodeError, OSError, AttributeError, ZeroDivisionError, subprocess.TimeoutExpired, subprocess.CalledProcessError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ImportError, subprocess.SubprocessError, RecursionError, KeyboardInterrupt, BaseException, AssertionError, io.UnsupportedOperation, UnicodeEncodeError, OSError, AttributeError, ZeroDivisionError, subprocess.TimeoutExpired, subprocess.CalledProcessError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ImportError, subprocess.SubprocessError, RecursionError, KeyboardInterrupt, BaseException, AssertionError, io.UnsupportedOperation, UnicodeEncodeError, OSError, AttributeError, ZeroDivisionError, subprocess.TimeoutExpired, subprocess.CalledProcessError; may allocate
+cpp-interface 17926ec009de688156ecb22f0bd527dd

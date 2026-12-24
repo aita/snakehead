@@ -4006,6 +4006,13 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
   | A.Subscript ({ desc = A.Name n; _ }, _)
+    when (match global_of fs n with Some (GClass c) -> maker c <> None | _ -> false) ->
+    let g = match global_of fs n with Some (GClass c) -> c | _ -> assert false in
+    let t = ann_ty fs.menv f in
+    let x = overload_call ~name:n fs loc (Option.get (maker g)) args kws in
+    if not (equal_ty x.ty t) then error loc "a call with these arguments does not make the type written: another %s" n;
+    x
+  | A.Subscript ({ desc = A.Name n; _ }, _)
     when (match global_of fs n with Some (GClass c) -> c.tparams <> [] | _ -> false) -> (
     (* Box[int](x): the instance named *)
     match ann_ty fs.menv f with
@@ -6668,6 +6675,7 @@ and call_global fs ?expected loc n args kws =
         if fn.name = "deepcopy" then deep_fields fs loc (given x);
         (match given x with TAny -> call | t -> for_dynamic (fun () -> dyn_to loc ~target:t call))
       | _ -> memo_call fs loc fn args kws xs order)
+  | Some (GClass c) when maker c <> None -> overload_call ~name:n fs loc (Option.get (maker c)) args kws
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
     match expected with

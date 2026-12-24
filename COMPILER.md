@@ -112,7 +112,7 @@ note and the sections above disagree about what is built, the sections above are
 | The REPL on a desktop: sessions, editing, completion, files, speed | [docs/design/repl.md](docs/design/repl.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |
-| subprocess (proposed for 0.3) | [docs/design/subprocess.md](docs/design/subprocess.md) |
+| subprocess (POSIX built, Windows later) | [docs/design/subprocess.md](docs/design/subprocess.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits (decided; `Ordered` built) | [docs/design/types-module.md](docs/design/types-module.md) |
 | Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |

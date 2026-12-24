@@ -645,12 +645,7 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
     | _ -> None in
   let missing s = absent_of s <> None in
   let absent s = Option.value (absent_of s) ~default:"" in
-  let catches (h : A.handler) =
-    let rec named (e : A.expr) = match e.desc with
-      | A.Name ("ImportError" | "ModuleNotFoundError" | "Exception" | "BaseException") -> true
-      | A.Tuple xs -> List.exists named xs
-      | _ -> false in
-    match h.htype with None -> true | Some t -> named t in
+  let catches = Syntax.Implicit_import.catches_import in
   let inert (s : A.stmt) = match s.s with
     | A.Pass | A.Expr { desc = A.Constant _; _ } -> true
     | A.Assign (ts, v) -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) ts
@@ -713,6 +708,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       (* open(), input() and sys.stdin, which every module sees, are io's *)
       let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
+      let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
       let parsed = decided_imports st u parsed in
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
@@ -1543,6 +1539,8 @@ let reach st (root : unit_) =
       Hashtbl.replace seen (u.pyname, n) ();
       List.iter (visit u) (Syntax.Memo.parts n);
       List.iter (visit u) (Syntax.Overloads.parts n);
+      (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class) *)
+      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes" ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
@@ -2551,7 +2549,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
-  closing := []; Syntax.Implicit_import.unclosed := []; not_there := [];
+  closing := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();
   Hashtbl.reset fn_copies;
@@ -2665,6 +2663,7 @@ and load_program_once ~again ~project source : program =
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();
+    Syntax.Implicit_import.warn_uncaught ();
     List.iter (fun (file, loc, n) ->
         let saved = !Syntax.Diag.file in
         Syntax.Diag.file := file;

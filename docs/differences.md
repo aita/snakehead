@@ -78,6 +78,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - After a large `read(n)` of a text file opened to read and write, or after a `for` loop over one, a `write()` needs a
   `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
+- `Popen.communicate()` gives an empty str or bytes for an output that is no pipe, where CPython gives None (typeshed's type
+  says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
+- `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
 - `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
@@ -423,6 +426,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
       (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
       that is not there takes the except clause, with a warning (CPython may have it installed);
       a module CPython has and Snakehead does not is an error there too, not a missing one;
+    - a module that some systems do not have yet: `subprocess`, on Windows and WebAssembly. A program that imports it
+      is checked and built on every system; there the import raises `ImportError` ("subprocess is not supported on
+      Windows yet") when it runs, at the module's top or in a function, as CPython's does for a module its platform
+      is without. `try: import subprocess` with an `except ImportError` takes the other way at run time, in a function too;
+      an import that no such clause is around is warned of when the program is built for such a system
+      (`Implicit_import.on_some_systems`, `tests/cases/some_systems.py`, `tests/warnings/some_systems.py`);
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any

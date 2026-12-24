@@ -432,6 +432,10 @@ let () =
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
+  (* (a VM image runs on any system) *)
+  if cmd <> "vm" then
+    Syntax.Implicit_import.target :=
+      (if o.cc = "wasm" || o.cc = "emscripten" then Some "WebAssembly" else if Sys.win32 then Some "Windows" else None);
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
   if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");

@@ -65,6 +65,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(sna
 // snakehead_system.lib.sys_is_windows (linked): sys_is_windows() -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept;
 
+// snakehead_system.lib.sys_no_children (linked): sys_no_children() -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept;
+
 // snakehead_system.lib.sys_utf8_whole (linked): sys_utf8_whole(const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const snakehead::ffi::CData* a0,
                                                                                snakehead::Int a1) noexcept;
@@ -1731,7 +1734,7 @@ SNK_SMALL void _request_collection();
 SNK_SMALL bool _claim(IOBase* file);
 
 // L74: def _leave(file: IOBase) -> None:
-SNK_SMALL void _leave(IOBase* file);
+SNK_SMALL void snk_u_Zuleave(IOBase* file);
 
 // L80: def _claim_now(file: IOBase) -> bool:
 SNK_SMALL bool _claim_now(IOBase* file);

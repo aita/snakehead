@@ -101,6 +101,24 @@ suspending, inside a guard's lambda; which outermost call is a statement of its 
 `Lstmt` and `Genregions`. `tests/rejects_test.py` runs every reject through both `snakehead check`
 and `snakehead cpp`.
 
+## Hooks for stdlib/
+
+A few names in a module of `stdlib/` tell the checker what the language does not have yet. They mean nothing in a
+program's own modules, and each is meant to go when the language has the feature.
+
+| name | what it is |
+|---|---|
+| `_snk_method_NAME(self, ...)` | a module's function, overloaded, that is the method `NAME` of its first parameter's class |
+| `_snk_narrow_NAME` | a property: the narrower type a subclass gives the property `NAME` |
+| `_snk_sort_key` | what `sorted()` and `sort()` compare of a class |
+| `_snk_then_close_NAME` | the method `NAME` of a file nothing names (`open(p).read()`): it closes the file afterwards (`Types.unnamed_file`) |
+| `_snk_new_NAME` | an overloaded function: what a call of the generic class `NAME` means (`Types.maker`) |
+| `_snk_on_this_system()` | raises ImportError on a system that the module does not support yet; an import of the module calls it (`Implicit_import.some_systems`) |
+| `_snk_class_NAME_str`, `_snk_class_NAME_bytes` | the classes that `NAME[str]` and `NAME[bytes]` name (`Types.given_class`); `Hir.given_name` prints them as they are written |
+
+A class with `_snk_new_NAME` cannot be a base class of a program's (`class P(Popen[str])`), a value (`make = Popen`),
+or have other type arguments than those two: each is a compile error that says so (`tests/rejects/std_popen_*.py`).
+
 ## Global state
 
 Every user error prints as `WHERE: error: MESSAGE`: `file:line:col` for a place in a program,
