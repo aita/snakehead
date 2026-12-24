@@ -358,6 +358,15 @@ struct Record {
 // Converted values as the program's Record keeps them, and back.
 dict<str, Any> to_dict(const Value& v);
 
+// While one lives, the settings this thread has seen are not freed: a record may hold their values.
+class Reading {
+public:
+    Reading();
+    ~Reading();
+    Reading(const Reading&) = delete;
+    Reading& operator=(const Reading&) = delete;
+};
+
 // What the compiler's call hands over, before the values.
 class Call {
 public:
@@ -388,6 +397,7 @@ public:
     inline Values& values() { return values_; }
 
 private:
+    Reading reading_;
     Store store_;
     Values values_;
     Convert convert_;

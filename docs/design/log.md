@@ -741,7 +741,8 @@ The mapping, and where it stops:
 
 - **The configuration** is one object that is never written after it is published; `configure`
   builds another and stores its address atomically. A record reads the address once and uses
-  that configuration to its end. Old ones are not freed while the program runs (a handful).
+  that configuration to its end. A record counts its
+  thread as a reader while it is made, and a change frees the replaced ones when it finds no reader.
 - **A site's byte** is an atomic read with relaxed order. The list of registered sites and the
   writes of every byte at a `configure` are under one `snakehead::os::mutex`; a thread that
   reads a stale byte writes or skips one record by the old levels, which is what a record made

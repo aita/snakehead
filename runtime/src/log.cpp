@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <string>
@@ -55,8 +56,8 @@ struct Route {
 
 constexpr std::int64_t never = INT64_MAX;
 
-// What configure() and SNAKEHEAD_LOG came to: never changed once other threads can see it, and never
-// freed (a handful in a program's life).
+// What configure() and SNAKEHEAD_LOG came to: never changed once other threads can see it. One that a
+// change replaced is freed by the first change that finds no thread reading (Reading).
 struct Config {
     std::int64_t level = level_info;          // as configure() was told
     std::vector<Level> levels;
@@ -64,7 +65,8 @@ struct Config {
     std::vector<Level> names;
     std::vector<std::string> redact;
     std::uint32_t redact_starts = 0;    // a bit for each first letter there is among them
-    const Value* values = nullptr;      // a dict's (in a store of its own), or null
+    const Value* values = nullptr;      // a dict's, or null
+    std::shared_ptr<Store> values_store;   // what holds it, with every settings that have the same
     Route route{1, never};
 };
 
@@ -91,6 +93,8 @@ struct Environment {
 
 snakehead::os::mutex settings_lock;   // over the writes of all that follows
 std::atomic<const Config*> current{nullptr};
+std::atomic<std::uint32_t> readers{0};   // the threads with a Reading
+std::vector<const Config*>* replaced = nullptr;
 std::vector<const Plan*>* plans = nullptr;
 Site* sites = nullptr;
 Environment environment;
@@ -107,6 +111,7 @@ struct Thread {
     std::vector<Route>* routes = nullptr;   // the `with log.to(...)` blocks this thread is in
     bool in_sink = false;
     bool in_job = false;
+    std::uint32_t readings = 0;
     ~Thread() { delete routes; }
 };
 thread_local Thread here;
@@ -315,7 +320,17 @@ void set_redact_keys(Config& c, std::string_view keys)
 // (under settings_lock)
 void publish(const Config* c)
 {
-    current.store(c, std::memory_order_release);
+    if (const Config* before = current.exchange(c, std::memory_order_seq_cst); before != nullptr) {
+        if (replaced == nullptr)
+            replaced = new std::vector<const Config*>;
+        replaced->push_back(before);
+        // (a thread that starts to read after this load counts itself first, and so finds c)
+        if (readers.load(std::memory_order_seq_cst) == 0) {
+            for (const Config* old : *replaced)
+                delete old;
+            replaced->clear();
+        }
+    }
     for (Site* s = sites; s != nullptr; s = s->next) {
         const std::int64_t from = s->name[0] == '\0' ? lowest(*c) : level_of(*c, s->name);
         s->on.store(s->level >= from ? 1 : 0, std::memory_order_relaxed);
@@ -343,9 +358,10 @@ const Config& settings(Line& problems)
     return *made;
 }
 
+// The settings: good while a Reading of the caller's lives
 const Config& config()
 {
-    if (const Config* c = current.load(std::memory_order_acquire); c != nullptr) [[likely]]
+    if (const Config* c = current.load(std::memory_order_seq_cst); c != nullptr) [[likely]]
         return *c;
     Line problems;
     const Config* c;
@@ -1298,6 +1314,7 @@ void Values::add(std::string_view key, const Value& v)
         items_ = bigger;
         room_ *= 2;
     }
+    const Reading reading;
     const Config& c = config();
     items_[2 * size_] = Value::of(key);
     items_[2 * size_ + 1] = is_secret(c, key) ? Value::of(std::string_view("***")) : redacted(c, store_, v);
@@ -1329,6 +1346,19 @@ dict<str, Any> to_dict(const Value& v)
 
 // -- a call ----------------------------------------------------------------------------------------
 
+// (an error that leaves a call without its end leaves it counted: settings are kept then, never freed early)
+Reading::Reading()
+{
+    if (here.readings++ == 0)
+        readers.fetch_add(1, std::memory_order_seq_cst);
+}
+
+Reading::~Reading()
+{
+    if (--here.readings == 0)
+        readers.fetch_sub(1, std::memory_order_release);
+}
+
 bool settle(Site& s)
 {
     (void)config();
@@ -1343,8 +1373,17 @@ bool settle(Site& s)
     return s.on.load(std::memory_order_relaxed) == 1;
 }
 
-bool wanted_of_any(Int level) { return level.value() >= lowest(config()); }
-bool wanted(Text logger, Int level) { return level.value() >= level_of(config(), logger.view()); }
+bool wanted_of_any(Int level)
+{
+    const Reading reading;
+    return level.value() >= lowest(config());
+}
+
+bool wanted(Text logger, Int level)
+{
+    const Reading reading;
+    return level.value() >= level_of(config(), logger.view());
+}
 
 bool Call::dropped() const
 {
@@ -1437,10 +1476,13 @@ void set_redact(Text keys)
 
 void set_values(const Value& values)
 {
-    auto* kept = new Store;   // (the settings are never freed)
+    const auto kept = std::make_shared<Store>();
     Value* all = kept->values(1);
     *all = deep_copy(*kept, values);
-    change([&](Config& c) { c.values = all; });
+    change([&](Config& c) {
+        c.values = all;
+        c.values_store = kept;
+    });
 }
 
 void set_values(const dict<str, Any>& values)
@@ -1643,7 +1685,7 @@ std::size_t to_text(const HostRecord& r, char* out, std::size_t size) { return h
 
 void emit(int level, std::string_view logger, std::string_view msg, std::span<const std::string_view> keys, std::span<const Value> values)
 {
-    if (level < level_of(config(), logger))
+    if (!wanted(logger, Int(std::int64_t{level})))
         return;
     Call call(logger, Int(std::int64_t{level}), msg, "", "", Int(std::int64_t{0}), "");
     if (call.dropped())
