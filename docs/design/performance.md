@@ -204,5 +204,4 @@ much of its time in the kernel and in memory; the aim of step 4 is to equal it.
 2. **The GPU: Vulkan or OpenCL first**, and kernels run on the CPU too. The back end is SPMD or LLVM.
 3. **Step 1 is begun**, on 0.3.
 
-Open: whether `Span` is a type of its own (proposed: parameters and locals only, no allocation) or a writable
-`memoryview` made cheap. 0.4's plan has the `memoryview` with slices and `cast`; one design should give both.
+`Span`, a writable `memoryview` and `mmap` are one design: [span.md](span.md).

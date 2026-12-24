@@ -7,6 +7,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 UTF-8 of a `str` as one, so that code which reads characters (the engine of `re`, later `str` methods, `int()`
 of a text, `json`) can be written in Snakehead. Section 7 has a trial with the engine's loops.
 
+**Writing through a view, a `bytearray`'s, `cast` and `mmap`: [span.md](span.md)**, which also changes what a view owns.
+
 For a `str`, [utf8-view.md](utf8-view.md) takes the place of this note: a type of its own, one word instead of three.
 
 **In short.** The type is worth having for library code. The engine of `re` should keep its few readers in C++
