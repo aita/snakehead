@@ -245,10 +245,10 @@ The parts of the checker that depend on nothing else of it, before the checker i
 
 The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
 
-**The same result.** `tests/checker_parts_test.py` asks both sides, for ints of any size, of 64 bits and of 32, 222,000 questions (every operation on the edges of a word and
-of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 792 programs fold to, what keeps
-each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs, with ints of any size and with ints that
-wrap: 961,954 lines and 961,100, the same.
+**The same result.** `tests/checker_parts_test.py` asks both sides 222,000 questions (every operation on the edges of a word and
+of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 860 programs fold to, what keeps
+each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs, with ints of any size, of 64 bits
+and of 32: 1,066,089 lines, 1,065,186 and 983,316, the same.
 
 The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the compiler with an exception and
 `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
