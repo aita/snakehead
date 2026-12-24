@@ -137,6 +137,8 @@ template <class T> void Holder<T>::init_(T item, bool ready)
     SNK_FRAME(void);
     SNK_ENTER();
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (ready) {
         Base::init_(snakehead::len(items));
         SNK_CHECK(82);

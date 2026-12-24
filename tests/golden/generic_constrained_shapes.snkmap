@@ -14,41 +14,41 @@ f 121 126 24 twice
 132 25 return x * 2
 f 128 133 24 twice
 134 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-145 28 print(len([self.a, self.a]), len([v]))
-149 29 return x * 2 + n
-f 137 150 27 pair
-151 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-160 28 print(len([self.a, self.a]), len([v]))
-164 29 return x * 2 + n
-f 153 165 27 pair
-166 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-174 34 print(len([v, v, v]))
-177 35 return x + 1
-f 167 178 33 mix
-179 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-186 34 print(len([v, v, v]))
-189 35 return x + 1
-f 180 190 33 mix
-195 42 def bump[U](self, u: U) -> T:
-201 43 self.x = self.x + 1
-204 44 print(len([u]))
-207 45 return self.x * 2
-f 197 208 42 bump
-209 42 def bump[U](self, u: U) -> T:
-215 43 self.x = self.x + 1
-218 44 print(len([u]))
-221 45 return self.x * 2
-f 211 222 42 bump
-228 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-270 49 print(len([y, y]))
-273 50 yield x * 2
-284 51 yield x * 3
-c 258 297 48 doubles
-348 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-390 49 print(len([y, y]))
-393 50 yield x * 2
-404 51 yield x * 3
-c 378 417 48 doubles
+146 28 print(len([self.a, self.a]), len([v]))
+150 29 return x * 2 + n
+f 137 151 27 pair
+152 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+162 28 print(len([self.a, self.a]), len([v]))
+166 29 return x * 2 + n
+f 154 167 27 pair
+168 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+176 34 print(len([v, v, v]))
+179 35 return x + 1
+f 169 180 33 mix
+181 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+188 34 print(len([v, v, v]))
+191 35 return x + 1
+f 182 192 33 mix
+197 42 def bump[U](self, u: U) -> T:
+203 43 self.x = self.x + 1
+207 44 print(len([u]))
+210 45 return self.x * 2
+f 199 211 42 bump
+212 42 def bump[U](self, u: U) -> T:
+218 43 self.x = self.x + 1
+222 44 print(len([u]))
+225 45 return self.x * 2
+f 214 226 42 bump
+232 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+274 49 print(len([y, y]))
+277 50 yield x * 2
+288 51 yield x * 3
+c 262 301 48 doubles
+352 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+394 49 print(len([y, y]))
+397 50 yield x * 2
+408 51 yield x * 3
+c 382 421 48 doubles
 file generic_constrained_shapes.impl.cpp generic_constrained_shapes.py
 0 70 main()
 42 39 def __init__(self, x: T) -> None:

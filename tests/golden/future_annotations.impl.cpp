@@ -201,12 +201,13 @@ Node* Node::add(snakehead::Int value)
     static constexpr snakehead::Function fn_{"add", "future_annotations.py", 18};
     SNK_FRAME(Node*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(value), Node*);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(value), Node*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     Node* child = snakehead::init_rooted(snakehead::make<Node>(), value, tree,
                                          snakehead::list<Node*>());
-    snakehead::shadow::root<1>(snk_roots_, child);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, child);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     children.append(child);
     if (tree != nullptr) {

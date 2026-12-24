@@ -37,12 +37,13 @@ SNK_SMALL E* E::of(snakehead::Int n)
     SNK_FRAME(E*);
     SNK_ENTER();
     // L13: return cls("n", n)
-    SNK_ROOTS(depth_.context(), decltype(n), E*);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), E*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     E* snk_h_new_2_E_2_1 = snk_h_new_2_E_2(snakehead::box(snakehead::str("n")), snakehead::box(n));
-    snakehead::shadow::root<1>(snk_roots_, snk_h_new_2_E_2_1);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_new_2_E_2_1);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return snk_h_new_2_E_2_1;

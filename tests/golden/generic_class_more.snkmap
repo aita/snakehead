@@ -21,35 +21,35 @@ f 224 238 36 apply
 f 242 247 41 maker
 250 44 def counted[T](self, xs: list[T]) -> int:
 255 45 def bump() -> None:
-258 47 bump()
-262 48 return self.n
-f 251 263 44 counted
-271 56 return lambda: self.item
-284 59 def both() -> tuple[T, U]:
-299 51 class Box[T]:
-312 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
-317 59 def both() -> tuple[T, U]:
-318 61 return both
-f 313 319 58 pair_with
-325 52 def __init__(self, item: T) -> None:
-330 53 self.item = item
-f 326 331 52 __init__
-334 55 def getter(self) -> Callable[[], T]:
-339 56 return lambda: self.item
-f 335 340 55 getter
-356 37 def same() -> T:
-361 38 return x
-f 357 362 37 same
-364 42 return lambda: [x, x]
-f 365 370 42 <lambda>
-372 45 def bump() -> None:
-377 46 self.n += len(xs)
-f 373 378 45 bump
-380 56 return lambda: self.item
-f 381 386 56 <lambda>
-388 59 def both() -> tuple[T, U]:
-393 60 return (self.item, other)
-f 389 394 59 both
+259 47 bump()
+263 48 return self.n
+f 251 264 44 counted
+272 56 return lambda: self.item
+285 59 def both() -> tuple[T, U]:
+300 51 class Box[T]:
+313 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
+318 59 def both() -> tuple[T, U]:
+319 61 return both
+f 314 320 58 pair_with
+326 52 def __init__(self, item: T) -> None:
+331 53 self.item = item
+f 327 332 52 __init__
+335 55 def getter(self) -> Callable[[], T]:
+340 56 return lambda: self.item
+f 336 341 55 getter
+357 37 def same() -> T:
+362 38 return x
+f 358 363 37 same
+365 42 return lambda: [x, x]
+f 366 371 42 <lambda>
+373 45 def bump() -> None:
+378 46 self.n += len(xs)
+f 374 379 45 bump
+381 56 return lambda: self.item
+f 382 387 56 <lambda>
+389 59 def both() -> tuple[T, U]:
+394 60 return (self.item, other)
+f 390 395 59 both
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
 g 28

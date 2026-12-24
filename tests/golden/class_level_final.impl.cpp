@@ -138,9 +138,10 @@ SNK_SMALL Shape* Shape::unit()
     SNK_FRAME(Shape*);
     SNK_ENTER();
     // L55: return cls()
-    SNK_ROOTS(depth_.context(), Shape*);
+    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape* snk_h_new_1_Shape_0_1 = snk_h_new_1_Shape_0();
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_1_Shape_0_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_1_Shape_0_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return snk_h_new_1_Shape_0_1;
@@ -153,9 +154,10 @@ SNK_SMALL Shape* Shape::another()
     SNK_FRAME(Shape*);
     SNK_ENTER();
     // L58: return type(self)()
-    SNK_ROOTS(depth_.context(), Shape*);
+    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape* snk_h_new_1_Shape_0_1 = snk_h_new_1_Shape_0();
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_1_Shape_0_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_1_Shape_0_1);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     return snk_h_new_1_Shape_0_1;
@@ -243,9 +245,10 @@ A* A::make(snakehead::Int x)
     SNK_FRAME(A*);
     SNK_ENTER();
     // L15: return cls(x)
-    SNK_ROOTS(depth_.context(), A*);
+    SNK_ROOTS(depth_.context(), decltype(this), A*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     A* snk_h_new_0_A_1_1 = snk_h_new_0_A_1(x);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_A_1_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_A_1_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return snk_h_new_0_A_1_1;
@@ -258,9 +261,10 @@ A* A::own(snakehead::Int x)
     SNK_FRAME(A*);
     SNK_ENTER();
     // L19: return cls(x)
-    SNK_ROOTS(depth_.context(), A*);
+    SNK_ROOTS(depth_.context(), decltype(this), A*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     A* snk_h_new_0_A_1_1 = snk_h_new_0_A_1(x);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_A_1_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_A_1_1);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return snk_h_new_0_A_1_1;
@@ -285,9 +289,10 @@ A* A::copy()
     SNK_FRAME(A*);
     SNK_ENTER();
     // L26: return type(self)(self.x)
-    SNK_ROOTS(depth_.context(), A*);
+    SNK_ROOTS(depth_.context(), decltype(this), A*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     A* snk_h_new_0_A_1_1 = snk_h_new_0_A_1(x);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_A_1_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_A_1_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     return snk_h_new_0_A_1_1;

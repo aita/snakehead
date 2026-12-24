@@ -28,55 +28,55 @@ file typing_self_more.impl.cpp typing_self_more.py
 30 9 return self
 f 22 31 7 tagged
 34 12 def of(cls, n: int) -> Self:
-42 13 return cls("n", n)
-f 35 49 12 of
-52 12 def of(cls, n: int) -> Self:
-70 16 class F(E):
-g 91
-97 24 def swap(self) -> Self:
-102 25 return self._replace(x=self.y, y=self.x)
-f 98 103 24 swap
-137 68 def go(self) -> Self:
-145 69 return self.each(3).pick(self).pick()
-f 138 170 68 go
-173 65 class B(A):
-f 174 179 65 $get1_w
-194 43 def __init__(self) -> None:
-199 44 self.v = 0
-f 195 200 43 __init__
-203 46 def each(self, k: int) -> Self:
-208 47 def add(n: int) -> None:
-209 49 f: Callable[[], Self] = lambda: self
-212 50 for i in range(k):
-237 51 add(i)
-245 50 for i in range(k):
-249 51 add(i)
-256 52 return f()
-f 204 262 46 each
-265 54 def pick(self, other: Self | None = None) -> Self:
-270 55 if other is None:
-271 56 return self
-273 57 if isinstance(other, B):
-274 58 print("B", other.w)
-276 59 return other if self.v == 0 else self
-f 266 277 54 pick
-280 61 def pair(self) -> tuple[Self, int]:
-285 62 return self, self.v
-f 281 286 61 pair
-289 47 def add(n: int) -> None:
-294 48 self.v += n
-f 290 295 47 add
-298 49 f: Callable[[], Self] = lambda: self
-f 299 304 49 <lambda>
-307 72 def main() -> None:
-314 73 try:
-318 74 raise F.of(3).tagged("note")
-l 315 336
-338 76 print(e, e.extra)
-l 337 340
-341 73 try:
-343 77 print(P(1, 2).swap())
-348 78 b = Box(3).put(4).put(5)
-356 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
-376 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 308 410 72 main
+43 13 return cls("n", n)
+f 35 50 12 of
+53 12 def of(cls, n: int) -> Self:
+71 16 class F(E):
+g 92
+98 24 def swap(self) -> Self:
+103 25 return self._replace(x=self.y, y=self.x)
+f 99 104 24 swap
+138 68 def go(self) -> Self:
+146 69 return self.each(3).pick(self).pick()
+f 139 171 68 go
+174 65 class B(A):
+f 175 180 65 $get1_w
+195 43 def __init__(self) -> None:
+200 44 self.v = 0
+f 196 201 43 __init__
+204 46 def each(self, k: int) -> Self:
+209 47 def add(n: int) -> None:
+210 49 f: Callable[[], Self] = lambda: self
+213 50 for i in range(k):
+238 51 add(i)
+246 50 for i in range(k):
+250 51 add(i)
+257 52 return f()
+f 205 263 46 each
+266 54 def pick(self, other: Self | None = None) -> Self:
+271 55 if other is None:
+272 56 return self
+274 57 if isinstance(other, B):
+275 58 print("B", other.w)
+277 59 return other if self.v == 0 else self
+f 267 278 54 pick
+281 61 def pair(self) -> tuple[Self, int]:
+286 62 return self, self.v
+f 282 287 61 pair
+290 47 def add(n: int) -> None:
+295 48 self.v += n
+f 291 296 47 add
+299 49 f: Callable[[], Self] = lambda: self
+f 300 305 49 <lambda>
+308 72 def main() -> None:
+315 73 try:
+319 74 raise F.of(3).tagged("note")
+l 316 337
+339 76 print(e, e.extra)
+l 338 341
+342 73 try:
+344 77 print(P(1, 2).swap())
+349 78 b = Box(3).put(4).put(5)
+357 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
+377 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 309 411 72 main

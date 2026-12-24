@@ -18,61 +18,61 @@ f 25 29 10 __enter__
 32 13 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
 f 33 38 13 __exit__
 62 29 def __init__(self, k: int) -> None:
-67 30 super().__init__(k)
-f 63 70 29 __init__
-101 38 def __init__(self, k: int) -> None:
-109 39 super().__init__(k + 1)
-112 40 self.twice = k * 2
-f 102 113 38 __init__
-174 60 def __init__(self, x: int) -> None:
-179 61 super().__init__(x, x + 1)
-f 175 181 60 __init__
-197 69 def __init__(self, k: int) -> None:
-202 70 self.k = k
-205 71 if k < 0:
-207 72 raise ValueError(text(k))
-f 198 213 69 __init__
-228 76 def __init__(self, k: int) -> None:
-233 77 self.tag = k * 3
-234 78 super().__init__(k)
-f 229 237 76 __init__
-254 21 def __init__(self, k: int) -> None:
-259 22 self.k = k
-260 23 with quiet:
-l 260 261
-263 25 print("base", k)
-f 255 265 21 __init__
-268 48 def __post_init__(self) -> None:
-273 49 with quiet:
-l 273 274
-276 51 print("point", self.x)
-f 269 278 48 __post_init__
-281 64 def text(k: int) -> str:
-288 65 return ", ".join([str(k)] * 20)
-f 282 289 64 text
-292 81 def main() -> None:
-297 82 made: list[Derived] = []
-298 83 below: list[Below] = []
-299 84 points: list[Point] = []
-310 85 for i in range(5):
-317 86 made.append(Derived(i + 100))
-322 87 below.append(Below(i + 200))
-327 88 points.append(Named(i, i * i, "n" + str(i)))
-333 89 points.append(Placed(i + 50))
-340 90 print([d.k for d in made])
-354 91 print([(b.k, b.twice) for b in below])
-369 92 print([(p.x, p.y) for p in points])
-383 93 kept: list[Strict] = []
-385 94 for i in range(4):
-391 95 try:
-395 96 kept.append(Strict(1 - i))
-l 392 399
-401 98 print("ValueError", str(e)[:8])
-l 400 402
-403 95 try:
-407 99 print([(s.k, s.tag) for s in kept])
-f 293 421 81 main
-424 17 quiet = Quiet()
-f 425 430 1 <module>
-452 81 def main() -> None:
-457 103 main()
+69 30 super().__init__(k)
+f 63 72 29 __init__
+103 38 def __init__(self, k: int) -> None:
+111 39 super().__init__(k + 1)
+114 40 self.twice = k * 2
+f 104 115 38 __init__
+176 60 def __init__(self, x: int) -> None:
+183 61 super().__init__(x, x + 1)
+f 177 185 60 __init__
+201 69 def __init__(self, k: int) -> None:
+206 70 self.k = k
+210 71 if k < 0:
+212 72 raise ValueError(text(k))
+f 202 218 69 __init__
+233 76 def __init__(self, k: int) -> None:
+238 77 self.tag = k * 3
+241 78 super().__init__(k)
+f 234 244 76 __init__
+261 21 def __init__(self, k: int) -> None:
+266 22 self.k = k
+267 23 with quiet:
+l 267 268
+272 25 print("base", k)
+f 262 274 21 __init__
+277 48 def __post_init__(self) -> None:
+282 49 with quiet:
+l 282 283
+287 51 print("point", self.x)
+f 278 289 48 __post_init__
+292 64 def text(k: int) -> str:
+299 65 return ", ".join([str(k)] * 20)
+f 293 300 64 text
+303 81 def main() -> None:
+308 82 made: list[Derived] = []
+309 83 below: list[Below] = []
+310 84 points: list[Point] = []
+321 85 for i in range(5):
+328 86 made.append(Derived(i + 100))
+333 87 below.append(Below(i + 200))
+338 88 points.append(Named(i, i * i, "n" + str(i)))
+344 89 points.append(Placed(i + 50))
+351 90 print([d.k for d in made])
+365 91 print([(b.k, b.twice) for b in below])
+380 92 print([(p.x, p.y) for p in points])
+394 93 kept: list[Strict] = []
+396 94 for i in range(4):
+402 95 try:
+406 96 kept.append(Strict(1 - i))
+l 403 410
+412 98 print("ValueError", str(e)[:8])
+l 411 413
+414 95 try:
+418 99 print([(s.k, s.tag) for s in kept])
+f 304 432 81 main
+435 17 quiet = Quiet()
+f 436 441 1 <module>
+463 81 def main() -> None:
+468 103 main()

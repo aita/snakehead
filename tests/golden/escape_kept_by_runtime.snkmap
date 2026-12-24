@@ -23,62 +23,62 @@ f 96 104 17 __eq__
 f 108 113 23 __init__
 116 26 def __repr__(self) -> str:
 123 27 REPR.append(self)
-124 28 return f"R{self.n}"
-f 117 125 26 __repr__
-128 32 def __init__(self, n: int) -> None:
-133 33 self.n = n
-f 129 134 32 __init__
-137 35 def __str__(self) -> str:
-144 36 STR.append(self)
-145 37 return f"T{self.n}"
-f 138 146 35 __str__
-149 40 def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
-164 41 if how == 0: return str(K(n) in s)
-171 42 if how == 1: return str(K(n) not in s)
-178 43 if how == 2: return str(K(n) in d)
-185 44 if how == 3: return str(K(n) in fs)
-193 45 if how == 4: return str(K(n) in xs)
-200 46 if how == 5: return str(R(n))
-208 47 if how == 6: return f"{R(n)}"
-216 48 if how == 7: return "%s" % R(n)
-224 49 if how == 8: return format(R(n))
-232 50 if how == 9:
-234 51 print(R(n))
-240 52 return ""
-242 53 if how == 10: return f"{T(n)}"
-250 54 if how == 11: return format(T(n))
-258 55 if how == 12: return f"{R(n)!r}"
-265 56 if how == 13: return "{}".format(R(n))
-277 57 if how == 14: return str(d.get(K(n), 5))
-285 58 if how == 15: return str(xs.count(K(n)))
-293 59 if how == 16: return str([R(n)])
-300 60 if how == 17: return str(hash(K(n)))
-312 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
-330 62 if how == 19: return str(s & {K(n)} == s)
-338 63 if how == 21:
-339 64 r = R(n)
-344 65 print("a", r, sep=str(T(n)))
-358 66 return repr(r)
-360 67 if how == 22: return str((R(n), 1))
-367 68 return ""
-f 151 368 40 use
-371 71 def burn(n: int) -> int:
-380 72 k = R(n * 1000)
-385 73 return k.n if n == 0 else burn(n - 1) + k.n
-f 372 395 71 burn
-398 76 def main() -> None:
-408 77 for how in range(23):
-415 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-447 79 KEPT.clear()
-449 80 print(how, use(how, how, s, d, fs, xs))
-454 81 burn(20)
-457 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-500 83 REPR.clear()
-501 84 STR.clear()
-f 399 504 76 main
-507 4 KEPT: list["K"] = []
-514 5 REPR: list["R"] = []
-516 6 STR: list["T"] = []
-518 87 main()
-f 508 520 1 <module>
-523 4 KEPT: list["K"] = []
+126 28 return f"R{self.n}"
+f 117 127 26 __repr__
+130 32 def __init__(self, n: int) -> None:
+135 33 self.n = n
+f 131 136 32 __init__
+139 35 def __str__(self) -> str:
+146 36 STR.append(self)
+149 37 return f"T{self.n}"
+f 140 150 35 __str__
+153 40 def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
+168 41 if how == 0: return str(K(n) in s)
+175 42 if how == 1: return str(K(n) not in s)
+182 43 if how == 2: return str(K(n) in d)
+189 44 if how == 3: return str(K(n) in fs)
+197 45 if how == 4: return str(K(n) in xs)
+204 46 if how == 5: return str(R(n))
+212 47 if how == 6: return f"{R(n)}"
+220 48 if how == 7: return "%s" % R(n)
+228 49 if how == 8: return format(R(n))
+236 50 if how == 9:
+238 51 print(R(n))
+244 52 return ""
+246 53 if how == 10: return f"{T(n)}"
+254 54 if how == 11: return format(T(n))
+262 55 if how == 12: return f"{R(n)!r}"
+269 56 if how == 13: return "{}".format(R(n))
+281 57 if how == 14: return str(d.get(K(n), 5))
+289 58 if how == 15: return str(xs.count(K(n)))
+297 59 if how == 16: return str([R(n)])
+304 60 if how == 17: return str(hash(K(n)))
+316 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
+334 62 if how == 19: return str(s & {K(n)} == s)
+342 63 if how == 21:
+343 64 r = R(n)
+348 65 print("a", r, sep=str(T(n)))
+362 66 return repr(r)
+364 67 if how == 22: return str((R(n), 1))
+371 68 return ""
+f 155 372 40 use
+375 71 def burn(n: int) -> int:
+384 72 k = R(n * 1000)
+389 73 return k.n if n == 0 else burn(n - 1) + k.n
+f 376 399 71 burn
+402 76 def main() -> None:
+412 77 for how in range(23):
+419 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
+451 79 KEPT.clear()
+453 80 print(how, use(how, how, s, d, fs, xs))
+458 81 burn(20)
+461 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
+504 83 REPR.clear()
+505 84 STR.clear()
+f 403 508 76 main
+511 4 KEPT: list["K"] = []
+518 5 REPR: list["R"] = []
+520 6 STR: list["T"] = []
+522 87 main()
+f 512 524 1 <module>
+527 4 KEPT: list["K"] = []

@@ -101,8 +101,9 @@ bool Inventory::add(Item* item)
     static constexpr snakehead::Function fn_{"add", "dataclass_fields.py", 40};
     SNK_FRAME(bool);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(items) >= Inventory::LIMIT) {
         log.append("full: " + item->name);
         snakehead::shadow::safe_point();
@@ -110,7 +111,7 @@ bool Inventory::add(Item* item)
     }
     items.append(item);
     log.append("added " + item->name);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     version += 1;
     return true;

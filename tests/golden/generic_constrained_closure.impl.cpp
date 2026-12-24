@@ -98,11 +98,13 @@ template <> snakehead::Int Box<snakehead::Int>::scaled()
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_8{};
     // L39: return f(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int result_1 = f(x);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return result_1;
@@ -116,10 +118,11 @@ template <> double Box<double>::scaled()
     SNK_ENTER();
     snakehead::fn<double(double)> f = lambda_closure_9{};
     // L39: return f(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<double(double)>);
-    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<double(double)>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, f);
     double result_1 = f(x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return result_1;
@@ -133,11 +136,13 @@ template <> snakehead::Int Box<snakehead::Int>::nested()
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = g_closure_10{};
     // L44: return g(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, g);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, g);
     snakehead::Int result_1 = g(x);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return result_1;
@@ -151,10 +156,11 @@ template <> double Box<double>::nested()
     SNK_ENTER();
     snakehead::fn<double(double)> g = g_closure_11{};
     // L44: return g(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<double(double)>);
-    snakehead::shadow::root<0>(snk_roots_, g);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<double(double)>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, g);
     double result_1 = g(x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return result_1;

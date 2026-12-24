@@ -17,48 +17,48 @@ f 71 76 14 get
 85 19 self.history.append(item)
 f 80 86 17 put
 89 21 def apply(self, f: Callable[[T], T]) -> None:
-97 22 self.put(f(self.item))
-f 90 104 21 apply
-107 27 def copy(self) -> "Box[T]":
-114 28 return Box(self.item)
-f 108 119 27 copy
-137 31 class Stack[T]:
-159 32 def __init__(self) -> None:
-166 33 self.items: list[T] = []
-f 160 168 32 __init__
-171 35 def push(self, x: T) -> None:
-176 36 self.items.append(x)
-f 172 177 35 push
-180 38 def pop(self) -> T:
-186 39 return self.items.pop()
-f 181 189 38 pop
-192 41 def size(self) -> int:
-197 42 return len(self.items)
-f 193 198 41 size
-217 46 class Pair[K, V]:
-g 246
-g 254
-281 53 class Unit:
-299 97 class Tagged[T]:
-329 105 class Tag:
-342 112 class Mark[T]:
-g 357
-363 115 def same(self, x: T) -> T:
-368 116 return x
-f 364 369 115 same
-382 100 def __init__(self, v: T) -> None:
-388 101 self.tag = Tag("x")
-391 102 self.v: T = v
-f 383 392 100 __init__
-395 57 def unbox[T](b: Box[T]) -> T:
-401 58 return b.get()
-f 396 404 57 unbox
-407 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
-415 62 for x in xs:
-419 63 s.push(x)
-422 64 return s
-f 408 423 61 fill
-426 70 b.apply(lambda x: x * 10)
+98 22 self.put(f(self.item))
+f 90 105 21 apply
+108 27 def copy(self) -> "Box[T]":
+116 28 return Box(self.item)
+f 109 121 27 copy
+139 31 class Stack[T]:
+161 32 def __init__(self) -> None:
+168 33 self.items: list[T] = []
+f 162 170 32 __init__
+173 35 def push(self, x: T) -> None:
+178 36 self.items.append(x)
+f 174 179 35 push
+182 38 def pop(self) -> T:
+188 39 return self.items.pop()
+f 183 191 38 pop
+194 41 def size(self) -> int:
+199 42 return len(self.items)
+f 195 200 41 size
+219 46 class Pair[K, V]:
+g 248
+g 256
+283 53 class Unit:
+301 97 class Tagged[T]:
+331 105 class Tag:
+344 112 class Mark[T]:
+g 359
+365 115 def same(self, x: T) -> T:
+370 116 return x
+f 366 371 115 same
+384 100 def __init__(self, v: T) -> None:
+390 101 self.tag = Tag("x")
+393 102 self.v: T = v
+f 385 394 100 __init__
+397 57 def unbox[T](b: Box[T]) -> T:
+403 58 return b.get()
+f 398 406 57 unbox
+409 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
+417 62 for x in xs:
+421 63 s.push(x)
+424 64 return s
+f 410 425 61 fill
+428 70 b.apply(lambda x: x * 10)
 file generic_classes.impl.cpp generic_classes.py
 0 120 main()
 g 29

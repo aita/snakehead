@@ -27,8 +27,9 @@ SNK_SMALL void Maybe::init_(snakehead::Int n, bool ready)
     SNK_FRAME(void);
     SNK_ENTER();
     this->ready = ready;
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (ready) {
         ::snk::parts::Part::init_(n);
         SNK_CHECK(13);

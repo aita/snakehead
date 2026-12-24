@@ -13,77 +13,77 @@ f 29 35 6 __hash__
 44 10 return isinstance(other, K) and self.x == other.x
 f 39 45 9 __eq__
 48 12 def __repr__(self) -> str:
-55 13 return f"K{self.x}"
-f 49 56 12 __repr__
-70 22 def change() -> None:
-77 23 if act == 0:
-78 24 d[(9, "z")] = 0
-79 25 elif act == 1:
-80 26 d.pop((2, "b"), 0)
-82 27 elif act == 2:
-83 28 d.pop((1, "a"), 0)
-85 29 d[(seen + 10, "y")] = 5
-88 31 d[(1, "a")] += 1
-f 71 96 22 change
-106 16 def main() -> None:
-133 17 for act in range(4):
-140 18 for how in range(8):
-146 19 d = {(1, "a"): 1, (2, "b"): 2, (3, "c"): 3}
-150 20 seen = 0
-151 22 def change() -> None:
-153 33 try:
-158 34 if how == 0:
-159 35 for k in d:
-168 36 seen += 1
-169 37 change()
-173 38 elif how == 1:
-174 39 for k in d.keys():
-183 40 seen += 1
-184 41 change()
-191 42 elif how == 2:
-192 43 for v in d.values():
-200 44 seen += v
-201 45 change()
-205 46 elif how == 3:
-206 47 for k, v in d.items():
-221 48 seen += v
-222 49 change()
-226 50 elif how == 4:
-227 51 for i, k in enumerate(d):
-246 52 seen += i
-247 53 change()
-251 54 elif how == 5:
-253 55 print([bool(d.pop(k, 0)) for k in d])
-273 56 elif how == 6:
-274 57 for k in d:
-283 58 seen += 1
-284 59 change()
-286 60 break
-290 62 for k in d:
-299 63 for v in d.values():
-308 64 seen += v
-312 65 change()
-319 66 print(act, how, seen, d)
-l 154 320
-323 68 print(act, how, seen, e, d)
-l 321 336
-338 33 try:
-346 69 o = {K(1): 1, K(2): 2}
-352 70 try:
-355 71 for q in o:
-360 72 o[K(q.x + 10)] = 1
-l 353 364
-366 74 print(e, o)
-l 365 369
-371 70 try:
-372 75 f = {1.5: 1}
-374 76 try:
-377 77 for g in f.keys():
-384 78 f.clear()
-l 375 387
-389 80 print(e, f)
-l 388 392
-393 76 try:
-f 107 394 16 main
-397 83 main()
-f 398 405 1 <module>
+57 13 return f"K{self.x}"
+f 49 58 12 __repr__
+72 22 def change() -> None:
+79 23 if act == 0:
+80 24 d[(9, "z")] = 0
+81 25 elif act == 1:
+82 26 d.pop((2, "b"), 0)
+84 27 elif act == 2:
+85 28 d.pop((1, "a"), 0)
+87 29 d[(seen + 10, "y")] = 5
+90 31 d[(1, "a")] += 1
+f 73 98 22 change
+108 16 def main() -> None:
+135 17 for act in range(4):
+142 18 for how in range(8):
+148 19 d = {(1, "a"): 1, (2, "b"): 2, (3, "c"): 3}
+152 20 seen = 0
+153 22 def change() -> None:
+155 33 try:
+160 34 if how == 0:
+161 35 for k in d:
+170 36 seen += 1
+171 37 change()
+175 38 elif how == 1:
+176 39 for k in d.keys():
+185 40 seen += 1
+186 41 change()
+193 42 elif how == 2:
+194 43 for v in d.values():
+202 44 seen += v
+203 45 change()
+207 46 elif how == 3:
+208 47 for k, v in d.items():
+223 48 seen += v
+224 49 change()
+228 50 elif how == 4:
+229 51 for i, k in enumerate(d):
+248 52 seen += i
+249 53 change()
+253 54 elif how == 5:
+255 55 print([bool(d.pop(k, 0)) for k in d])
+275 56 elif how == 6:
+276 57 for k in d:
+285 58 seen += 1
+286 59 change()
+288 60 break
+292 62 for k in d:
+301 63 for v in d.values():
+310 64 seen += v
+314 65 change()
+321 66 print(act, how, seen, d)
+l 156 322
+325 68 print(act, how, seen, e, d)
+l 323 338
+340 33 try:
+348 69 o = {K(1): 1, K(2): 2}
+354 70 try:
+357 71 for q in o:
+362 72 o[K(q.x + 10)] = 1
+l 355 366
+368 74 print(e, o)
+l 367 371
+373 70 try:
+374 75 f = {1.5: 1}
+376 76 try:
+379 77 for g in f.keys():
+386 78 f.clear()
+l 377 389
+391 80 print(e, f)
+l 390 394
+395 76 try:
+f 109 396 16 main
+399 83 main()
+f 400 407 1 <module>

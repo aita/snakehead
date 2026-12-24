@@ -142,8 +142,9 @@ SNK_SMALL P* P::add(P* o)
     static constexpr snakehead::Function fn_{"add", "frame_objects_in_loops.py", 157};
     SNK_FRAME(P*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, o);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P>(), x + o->x, y + o->y);
 }
 

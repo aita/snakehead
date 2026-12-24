@@ -81,17 +81,18 @@ void World::act()
     if (calls != 2) {
         return;
     }
-    SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::list<Item*>,
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<Item*>, snakehead::list<Item*>,
               snakehead::list<Item*>, snakehead::list<Item*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (how == 1) {
         xs.clear();
         snakehead::shadow::safe_point();
     } else if (how == 2) {
         // L18: self.xs.extend([Item(50 + i) for i in range(40)])
         snakehead::list<Item*> snk_u = xs;
-        snakehead::shadow::root<0>(snk_roots_, snk_u);
+        snakehead::shadow::root<1>(snk_roots_, snk_u);
         snakehead::list<Item*> snk_h_comp_18_27;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_27);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_18_27);
         for (std::int64_t snk_h_v_i_18_27 = 0; snk_h_v_i_18_27 < 40; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
@@ -107,9 +108,9 @@ void World::act()
             }
         }
         snk_u.extend(snk_h_comp_18_27);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_27);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_18_27);
+        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<1>(snk_roots_);
-        snakehead::shadow::unroot<0>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (how == 3) {
         xs.erase_slice(2, nullptr);
@@ -129,7 +130,7 @@ void World::act()
         snakehead::shadow::safe_point();
     }
     snakehead::list<Item*> snk_h_comp_27_15;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_27_15);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_27_15);
     for (std::int64_t snk_h_v_i_27_15 = 0; snk_h_v_i_27_15 < 300; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
@@ -145,8 +146,8 @@ void World::act()
         }
     }
     snakehead::list<Item*> junk = snk_h_comp_27_15;
-    snakehead::shadow::root<3>(snk_roots_, junk);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, junk);
+    snakehead::shadow::unroot<3>(snk_roots_);
     if (!(snakehead::len(junk) == 300)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(28);
@@ -171,6 +172,8 @@ snakehead::str Item::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::text_changes_container::W->act();
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
@@ -203,6 +206,8 @@ snakehead::Int Item::key()
     static constexpr snakehead::Function fn_{"key", "text_changes_container.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::text_changes_container::W->act();
     SNK_CHECK(49);
     snakehead::shadow::safe_point();

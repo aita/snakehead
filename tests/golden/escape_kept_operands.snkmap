@@ -22,116 +22,116 @@ f 69 77 22 __hash__
 f 81 89 26 __lt__
 92 30 def __format__(self, spec: str) -> str:
 99 31 KEPT.append(self)
-100 32 return "F" + str(self.n)
-f 93 101 30 __format__
-104 34 def __str__(self) -> str:
-111 35 return "S" + str(self.n)
-f 105 112 34 __str__
-115 37 def name(self) -> str:
-120 38 return "base"
-f 116 121 37 name
-124 42 def __str__(self) -> str:
-131 43 KEPT.append(self)
-132 44 return "D" + str(self.n)
-f 125 133 42 __str__
-136 46 def name(self) -> str:
-141 47 KEPT.append(self)
-142 48 return "derived"
-f 137 143 46 name
-146 7 def churn(n: int) -> int:
-151 8 xs = [n + i for i in range(20)]
-162 9 return sum(xs)
-f 147 163 7 churn
-166 51 def eq() -> bool:
-172 52 return Base(5) == Base(6)
-f 167 188 51 eq
-191 55 def ne() -> bool:
-197 56 return Base(5) != Base(61)
-f 192 213 55 ne
-216 59 def hsh() -> int:
-222 60 return hash(Base(7))
-f 217 232 59 hsh
-235 63 def lt() -> bool:
-240 64 return True
-f 236 241 63 lt
-244 67 def fmt() -> str:
-250 68 return f"{Base(10)}"
-f 245 260 67 fmt
-263 71 def fmt2() -> str:
-268 72 b = Base(11)
-273 73 return "%s" % b
-f 264 279 71 fmt2
-282 76 def derived_str() -> str:
-287 77 b: Base = Derived(12)
-292 78 return str(b)
-f 283 298 76 derived_str
-301 81 def derived_print() -> None:
-306 82 b: Base = Derived(13)
-311 83 print(b)
-f 302 320 81 derived_print
-323 86 def derived_name() -> str:
-328 87 b: Base = Derived(14)
-333 88 return b.name()
-f 324 339 86 derived_name
-342 91 def optional_str(k: int) -> str:
-349 92 b: Derived | None = Derived(15) if k > 0 else None
-359 93 return str(b)
-f 343 360 91 optional_str
-363 96 def in_list() -> bool:
-369 97 xs = [Base(16)]
-373 98 return Base(17) in xs
-f 364 376 96 in_list
-379 101 def look_up() -> int:
-384 102 d: dict[Base, int] = {}
-386 103 return d[Base(20)]
-f 380 389 101 look_up
-392 106 def look_up_twice() -> None:
-397 107 d: dict[Base, int] = {}
-398 108 k = Base(21)
-400 109 d[k] += 1
-f 393 401 106 look_up_twice
-404 112 def remove() -> None:
-409 113 s: set[Base] = set()
-411 114 s.remove(Base(22))
-f 405 419 112 remove
-422 117 def key_of(i: int) -> str:
-433 118 try:
-436 119 if i == 0:
-438 120 print(look_up())
-445 121 elif i == 1:
-446 122 look_up_twice()
-450 124 remove()
-l 434 454
-457 126 churn(i)
-460 127 k = e.args[0]
-463 128 if isinstance(k, Base):
-466 129 return f"{k.n} {k.name()}"
-l 455 494
-495 118 try:
-498 130 return "none"
-f 423 499 117 key_of
-502 133 def show(i: int) -> None:
-511 134 churn(i)
-515 135 print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
-f 503 552 133 show
-555 138 def main() -> None:
-561 139 for i in range(12):
-567 140 KEPT.clear()
-568 141 if i == 0: print(eq())
-573 142 elif i == 1: print(ne())
-578 143 elif i == 2: print(hsh())
-583 144 elif i == 3: print(lt())
-588 145 elif i == 4: print(fmt())
-593 146 elif i == 5: print(fmt2())
-598 147 elif i == 6: print(derived_str())
-603 148 elif i == 7: derived_print()
-606 149 elif i == 8: print(derived_name())
-611 150 elif i == 9: print(optional_str(1))
-616 151 elif i == 10: print(in_list())
-622 152 show(i)
-627 153 print([key_of(i) for i in range(3)])
-f 556 646 138 main
-649 4 KEPT: list["Base"] = []
-656 156 main()
-f 650 658 1 <module>
-661 4 KEPT: list["Base"] = []
+102 32 return "F" + str(self.n)
+f 93 103 30 __format__
+106 34 def __str__(self) -> str:
+115 35 return "S" + str(self.n)
+f 107 116 34 __str__
+119 37 def name(self) -> str:
+124 38 return "base"
+f 120 125 37 name
+128 42 def __str__(self) -> str:
+135 43 KEPT.append(self)
+138 44 return "D" + str(self.n)
+f 129 139 42 __str__
+142 46 def name(self) -> str:
+147 47 KEPT.append(self)
+148 48 return "derived"
+f 143 149 46 name
+152 7 def churn(n: int) -> int:
+157 8 xs = [n + i for i in range(20)]
+168 9 return sum(xs)
+f 153 169 7 churn
+172 51 def eq() -> bool:
+178 52 return Base(5) == Base(6)
+f 173 194 51 eq
+197 55 def ne() -> bool:
+203 56 return Base(5) != Base(61)
+f 198 219 55 ne
+222 59 def hsh() -> int:
+228 60 return hash(Base(7))
+f 223 238 59 hsh
+241 63 def lt() -> bool:
+246 64 return True
+f 242 247 63 lt
+250 67 def fmt() -> str:
+256 68 return f"{Base(10)}"
+f 251 266 67 fmt
+269 71 def fmt2() -> str:
+274 72 b = Base(11)
+279 73 return "%s" % b
+f 270 285 71 fmt2
+288 76 def derived_str() -> str:
+293 77 b: Base = Derived(12)
+298 78 return str(b)
+f 289 304 76 derived_str
+307 81 def derived_print() -> None:
+312 82 b: Base = Derived(13)
+317 83 print(b)
+f 308 326 81 derived_print
+329 86 def derived_name() -> str:
+334 87 b: Base = Derived(14)
+339 88 return b.name()
+f 330 345 86 derived_name
+348 91 def optional_str(k: int) -> str:
+355 92 b: Derived | None = Derived(15) if k > 0 else None
+365 93 return str(b)
+f 349 366 91 optional_str
+369 96 def in_list() -> bool:
+375 97 xs = [Base(16)]
+379 98 return Base(17) in xs
+f 370 382 96 in_list
+385 101 def look_up() -> int:
+390 102 d: dict[Base, int] = {}
+392 103 return d[Base(20)]
+f 386 395 101 look_up
+398 106 def look_up_twice() -> None:
+403 107 d: dict[Base, int] = {}
+404 108 k = Base(21)
+406 109 d[k] += 1
+f 399 407 106 look_up_twice
+410 112 def remove() -> None:
+415 113 s: set[Base] = set()
+417 114 s.remove(Base(22))
+f 411 425 112 remove
+428 117 def key_of(i: int) -> str:
+439 118 try:
+442 119 if i == 0:
+444 120 print(look_up())
+451 121 elif i == 1:
+452 122 look_up_twice()
+456 124 remove()
+l 440 460
+463 126 churn(i)
+466 127 k = e.args[0]
+469 128 if isinstance(k, Base):
+472 129 return f"{k.n} {k.name()}"
+l 461 500
+501 118 try:
+504 130 return "none"
+f 429 505 117 key_of
+508 133 def show(i: int) -> None:
+517 134 churn(i)
+521 135 print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
+f 509 558 133 show
+561 138 def main() -> None:
+567 139 for i in range(12):
+573 140 KEPT.clear()
+574 141 if i == 0: print(eq())
+579 142 elif i == 1: print(ne())
+584 143 elif i == 2: print(hsh())
+589 144 elif i == 3: print(lt())
+594 145 elif i == 4: print(fmt())
+599 146 elif i == 5: print(fmt2())
+604 147 elif i == 6: print(derived_str())
+609 148 elif i == 7: derived_print()
+612 149 elif i == 8: print(derived_name())
+617 150 elif i == 9: print(optional_str(1))
+622 151 elif i == 10: print(in_list())
+628 152 show(i)
+633 153 print([key_of(i) for i in range(3)])
+f 562 652 138 main
+655 4 KEPT: list["Base"] = []
+662 156 main()
+f 656 664 1 <module>
+667 4 KEPT: list["Base"] = []

@@ -59,11 +59,12 @@ SNK_SMALL void Leaf::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(name));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     Node::init_(name, snakehead::list<snakehead::str>());
-    snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     weight = 1.5;

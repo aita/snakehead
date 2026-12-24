@@ -37,8 +37,9 @@ SNK_SMALL bool Tag::eq_(Tag* other)
     if (!true) {
         return false;
     }
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     log.append(name + "==" + other->name);
     snakehead::shadow::safe_point();
     return name.lower() == other->name.lower();

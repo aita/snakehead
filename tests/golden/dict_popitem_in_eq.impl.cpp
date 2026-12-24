@@ -48,6 +48,8 @@ snakehead::Int K::hash_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::dict_popitem_in_eq::LOG.append(snakehead::format("hash ", n));
     snakehead::shadow::safe_point();
     return h;
@@ -64,14 +66,15 @@ bool K::eq_(K* other)
     if (!true) {
         return false;
     }
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     ::snk::dict_popitem_in_eq::LOG.append(snakehead::format(n, " == ", other->n));
     snakehead::shadow::safe_point();
     if (pops > 0) {
         pops -= 1;
         auto snk_held_2 = ::snk::dict_popitem_in_eq::D.popitem();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         auto& [key, value] = snk_held_2;
         SNK_CHECK(24);

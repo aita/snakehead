@@ -2074,9 +2074,10 @@ snakehead::Any PrettyPrinter::format(snakehead::Any object, snakehead::Any conte
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
     // L391: return self._safe_repr(object, context, maxlevels, level)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any _safe_repr_1 = _safe_repr(object, context, maxlevels, level);
-    snakehead::shadow::root<0>(snk_roots_, _safe_repr_1);
+    snakehead::shadow::root<1>(snk_roots_, _safe_repr_1);
     SNK_CHECK(391);
     snakehead::shadow::safe_point();
     return _safe_repr_1;

@@ -158,19 +158,20 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 62};
     SNK_FRAME(V);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), V);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), V);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     if (!d.contains(k)) {
-        snakehead::shadow::root<0>(snk_roots_, k);
+        snakehead::shadow::root<1>(snk_roots_, k);
         // L64: self.d[k] = self.make()
         V result_1 = make();
-        snakehead::shadow::root<1>(snk_roots_, result_1);
+        snakehead::shadow::root<2>(snk_roots_, result_1);
         SNK_CHECK(64);
         snakehead::shadow::safe_point();
         d.set(k, result_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, k);
+        snakehead::shadow::root<1>(snk_roots_, k);
     }
     snakehead::shadow::safe_point();
     return d[k];

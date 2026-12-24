@@ -33,6 +33,8 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "plugin " + snakehead::to_str(n);
 }
 
@@ -54,6 +56,8 @@ SNK_SMALL snakehead::str Echo::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return "echo " + snakehead::to_str(n);
 }
 
