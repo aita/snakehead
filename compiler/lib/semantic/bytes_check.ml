@@ -211,6 +211,7 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
   match args with
   | [ a ] ->
     let x = chk a in
+    let x = if x.ty = TAny && dynamic_now () then dyn_to a.loc ~target:TStr x else x in
     if x.ty <> TStr then error a.loc "%s.fromhex() takes a str here, not %s" (ty_name t) (ty_name x.ty);
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)

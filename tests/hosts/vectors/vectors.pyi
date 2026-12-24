@@ -122,6 +122,14 @@ class Body:
     def sets(self) -> int: ...
 
 
+@cpp("vectors::Track")
+class Track:
+    @allocates
+    def __init__(self, length: float = 1.0) -> None: ...
+
+    def end(self) -> Vec: ...
+
+
 @cpp("vectors::Row")
 class Row:
     @cpp("vectors::Row::len")

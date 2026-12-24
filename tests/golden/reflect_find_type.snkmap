@@ -33,9 +33,9 @@ l 190 194
 f 93 242 31 load
 245 44 def main() -> None:
 251 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
-261 46 load(name)
-f 246 265 44 main
-268 24 LIMIT = 3
-f 269 274 1 <module>
-296 44 def main() -> None:
-301 50 main()
+272 46 load(name)
+f 246 276 44 main
+279 24 LIMIT = 3
+f 280 285 1 <module>
+307 44 def main() -> None:
+312 50 main()

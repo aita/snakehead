@@ -1,5 +1,5 @@
 [../../stdlib/textwrap.py]
-indent: noraise; may allocate: line 63 allocates a list
+indent: noraise; may allocate: line 374 allocates a list
 [shadow_roots.py]
 churn: noraise; may allocate: line 16 allocates a str
 chunks: may raise MemoryError, OverflowError; may allocate: line 21 is a generator, whose call allocates its frame

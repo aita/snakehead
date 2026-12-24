@@ -96,6 +96,63 @@ MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "h
         "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]"}
 
 
+# a loop below a call made on a value of no known type (`# snakehead: dynamic`): each callee runs
+# work(), whose steps make a list of three each
+DYNAMIC_STEPS = 1500000
+DYNAMIC = {
+    "method": "a.run(n)",
+    "method_by_keyword": "a.run(n=n)",
+    "method_default": "a.maybe()",
+    "method_star_args": "a.many(n, 1, 2)",
+    "method_spread": "a.many(*[n, 1, 2], **{'k': 3})",
+    "function_value": "held['f'](n)",
+    "function_in_a_field": "a.f(n)",
+    "bound_method_value": "held['m'](n)",
+    "callable_object": "a(n)",
+}
+DYNAMIC_PROGRAM = f"""# snakehead: dynamic
+import sys
+
+
+def work(n):
+    t = 0
+    for i in range(n):
+        xs = [i, i + 1, i + 2]
+        t = t + len(xs)
+    return t
+
+
+class App:
+    def __init__(self):
+        self.f = lambda n: work(n)
+
+    def run(self, n):
+        return work(n)
+
+    def maybe(self, n={DYNAMIC_STEPS}):
+        return work(n)
+
+    def many(self, *args, **kw):
+        return work(args[0]) + len(args) + len(kw)
+
+    def __call__(self, n):
+        return work(n)
+
+
+def pick(a):
+    return a
+
+
+def main():
+    way = sys.argv[1]
+    n = {DYNAMIC_STEPS}
+    a = pick(App())
+    held = {{"f": lambda n: work(n), "m": a.run}}
+""" + "".join(f"""    if way == "{name}":
+        print({call})
+""" for name, call in DYNAMIC.items()) + "\n\nmain()\n"
+
+
 def program() -> str:
     out = ["from __future__ import annotations", "", "import math", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
@@ -122,22 +179,24 @@ def main() -> int:
     args = ap.parse_args()
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "ways.py"
-        src.write_text(program(), encoding="utf-8")
-        r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--release", "--no-debug", "--runtime", str(ROOT / "runtime"),
-                            "-o", str(Path(tmp) / "out")], capture_output=True, text=True, cwd=ROOT)
-        if r.returncode:
-            print((r.stdout + r.stderr)[-3000:])
-            return 1
-        exe = next((Path(tmp) / "out").glob("*/ways.exe"))
-        for name in WAYS:
-            want = subprocess.run([sys.executable, str(src), name], capture_output=True, text=True, check=True).stdout.strip()
-            got, mb = peak_mb([str(exe), name])
-            limit = LIMITS.get(name, LIMIT_MB)
-            if got != want or mb > limit:
-                bad += 1
-                print(f"FAIL {name}: {mb} MB at the peak (at most {limit}), {got!r}, CPython {want!r}")
-    print(f"{len(WAYS) - bad} of {len(WAYS)} ways to make garbage stay under their limits")
+        for stem, text, ways in (("ways", program(), WAYS), ("dynamic_ways", DYNAMIC_PROGRAM, DYNAMIC)):
+            src = Path(tmp) / f"{stem}.py"
+            src.write_text(text, encoding="utf-8")
+            r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--release", "--no-debug", "--runtime", str(ROOT / "runtime"),
+                                "-o", str(Path(tmp) / "out")], capture_output=True, text=True, cwd=ROOT)
+            if r.returncode:
+                print((r.stdout + r.stderr)[-3000:])
+                return 1
+            exe = next((Path(tmp) / "out").glob(f"*/{stem}.exe"))
+            for name in ways:
+                want = subprocess.run([sys.executable, str(src), name], capture_output=True, text=True, check=True).stdout.strip()
+                got, mb = peak_mb([str(exe), name])
+                limit = LIMITS.get(name, LIMIT_MB)
+                if got != want or mb > limit:
+                    bad += 1
+                    print(f"FAIL {name}: {mb} MB at the peak (at most {limit}), {got!r}, CPython {want!r}")
+    total = len(WAYS) + len(DYNAMIC)
+    print(f"{total - bad} of {total} ways to make garbage stay under their limits")
     return 1 if bad else 0
 
 

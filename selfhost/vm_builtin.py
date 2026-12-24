@@ -182,6 +182,7 @@ NATIVES = {
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
+    "snakehead::random::entropy": "random.entropy",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
     "snakehead::structs::read_bool": "struct.read_bool",
@@ -286,6 +287,8 @@ MATH = {
     "remainder": "ff",
     "pow": "ff",
     "fma": "fff",
+    "hypot2": "ff",
+    "hypot3": "fff",
     "ldexp": "fi",
     "frexp_mantissa": "f",
     "frexp_exponent": "f",
@@ -563,7 +566,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)

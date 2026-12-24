@@ -170,14 +170,14 @@ file std_fnmatch.impl.cpp std_fnmatch.py
 0 18 main()
 21 7 def main() -> None:
 26 8 names = ["main.py", "Main.py", "notes.txt", "a.b.c", ".hidden", "x[1].py", "é.py", "line\nbreak.py"]
-32 9 for pattern in ["*.py", "?.py", "[!a-m]*", "*.*.*", "[[]*", "x[[]1].py", "[]-a]*", "*", "", "**.t?t", "[z-a]*", "m[a"]:
-42 10 print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)], repr(fnmatch.translate(pattern)))
-69 11 print(fnmatch.filter(names, "*.py"))
-80 12 print(fnmatch.filterfalse(names, "*.py"))
-92 13 print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
-99 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
-f 22 105 7 main
-108 4 import fnmatch
-f 109 114 1 <module>
-131 7 def main() -> None:
-136 18 main()
+43 9 for pattern in ["*.py", "?.py", "[!a-m]*", "*.*.*", "[[]*", "x[[]1].py", "[]-a]*", "*", "", "**.t?t", "[z-a]*", "m[a"]:
+67 10 print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)], repr(fnmatch.translate(pattern)))
+94 11 print(fnmatch.filter(names, "*.py"))
+105 12 print(fnmatch.filterfalse(names, "*.py"))
+117 13 print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
+124 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
+f 22 130 7 main
+133 4 import fnmatch
+f 134 139 1 <module>
+156 7 def main() -> None:
+161 18 main()

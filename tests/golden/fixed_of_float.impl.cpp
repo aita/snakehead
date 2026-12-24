@@ -180,14 +180,44 @@ snakehead::list<double> values()
     static constexpr snakehead::Function fn_{"values", "fixed_of_float.py", 46};
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
-    snakehead::list<double> out_{0.0, -0.0, 0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 0.49999999999999994,
-                                 127.5, 128.0, 255.5, 32767.5, 65535.9};
+    snakehead::list<double> out_ = [] {
+        static constexpr double snk_rows_[] = {
+            0.0,
+            -0.0,
+            0.5,
+            1.5,
+            2.5,
+            -0.5,
+            -1.5,
+            -2.5,
+            0.49999999999999994,
+            127.5,
+            128.0,
+            255.5,
+            32767.5,
+            65535.9,
+        };
+        return snakehead::of_rows<snakehead::list<double>>(snk_rows_);
+    }();
     SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::list<double>);
     snakehead::shadow::root<0>(snk_roots_, out_);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{31, 32, 52, 53, 62, 63, 64, 65, 100,
-                                                            1000};
+        auto&& snk_held_1 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                31,
+                32,
+                52,
+                53,
+                62,
+                63,
+                64,
+                65,
+                100,
+                1000,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (snakehead::Int power : snk_held_1) {
             snakehead::shadow::root<2>(snk_roots_, power);

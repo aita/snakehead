@@ -54,7 +54,6 @@ Changes: typed; the module's functions call a hidden generator object; a generat
 from __future__ import annotations
 
 import math as _math
-import time as _time
 from collections.abc import Iterable
 from typing import Final
 
@@ -83,6 +82,12 @@ def random() -> float:
 def _word() -> int: ...
 
 
+@cpp("snakehead::random::entropy", raises=False, allocates=None)
+def _entropy() -> int:
+    """a seed for seed() without one: no two calls give the same"""
+    ...
+
+
 class Random:
     """Random number generator base class used by bound module functions."""
 
@@ -97,7 +102,7 @@ class Random:
 
     def seed(self, a: int | None = None) -> None:
         """Initialize internal state from a seed."""
-        n = _time.time_ns() if a is None else abs(a)
+        n = _entropy() if a is None else abs(a)
         key: list[int] = []
         while True:
             key.append(n & 0xFFFFFFFF)
@@ -137,13 +142,14 @@ class Random:
 
     def _next(self) -> int:
         mt = self._state
-        if self._index >= 624:
+        i = self._index  # (read once: another thread may draw from the same generator)
+        if i >= 624:
             for k in range(624):
                 y = (mt[k] & 0x80000000) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
                 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (0x9908B0DF if y & 1 else 0)
-            self._index = 0
-        y = mt[self._index]
-        self._index += 1
+            i = 0
+        y = mt[i]
+        self._index = i + 1
         y ^= y >> 11
         y ^= (y << 7) & 0x9D2C5680
         y ^= (y << 15) & 0xEFC60000
@@ -533,7 +539,7 @@ class _Shared(Random):
         pass
 
     def seed(self, a: int | None = None) -> None:
-        _seed(_time.time_ns() if a is None else a)
+        _seed(_entropy() if a is None else a)
         self._gauss_next = None
 
     def _next(self) -> int:

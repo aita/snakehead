@@ -8,7 +8,6 @@
 // tuples, comparison chains, integer floor semantics, f-strings, evaluation
 // order of arguments with side effects, and a generator with while and if.
 #include "math.hpp"
-#include "time.hpp"
 #include "random.hpp"
 #include "mixed.hpp"
 

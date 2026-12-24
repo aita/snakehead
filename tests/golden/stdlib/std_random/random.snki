@@ -1,10 +1,11 @@
 snakehead-interface 1
 module random (../../stdlib/random.py)
-imports math time
+imports math
 const _RECIP_BPF: float
 def _seed(n: int) -> None: may allocate
 def random() -> float: noalloc
 def _word() -> int: may allocate
+def _entropy() -> int: may allocate
 class Random: heap
   field _state: list[int]
   field _index: int
@@ -66,4 +67,4 @@ def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, Z
 def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
 def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 225850764cb14aba9af4d21b591d3a07
+cpp-interface 1e0feb6f613173d94ebd49f388bcadd9

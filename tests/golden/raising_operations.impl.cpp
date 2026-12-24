@@ -401,7 +401,7 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::safe_point();
             } else if (k == 49) {
                 snakehead::shadow::root<5>(snk_roots_,
-                                           r = snakehead::to_str(::snk::math::hypot(snakehead::tuple_of<double>{f, snakehead::to_float(n)})));
+                                           r = snakehead::to_str(snakehead::math::hypot2(f, snakehead::to_float(n))));
                 snakehead::shadow::safe_point();
             } else if (k == 50) {
                 // L62: r = str(math.floor(n / 1))

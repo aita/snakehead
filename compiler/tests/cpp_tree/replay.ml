@@ -36,6 +36,7 @@ let rec expr : json -> expr = function
     | "Index", [ b; i ] -> Index (expr b, expr i)
     | "Cond", [ c; a; b ] -> Cond (expr c, expr a, expr b)
     | "Braced", [ t; xs ] -> Braced (opt str t, list expr xs)
+    | "Rows", [ make; row; xs ] -> Rows (str make, str row, list expr xs)
     | "Post", [ op; a ] -> Post (str op, expr a)
     | "Lined", [ id; a ] -> Lined (int id, expr a)
     | _ -> bad j)

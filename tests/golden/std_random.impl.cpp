@@ -100,7 +100,20 @@ void shared(snakehead::Int seed)
     snakehead::list<snakehead::Int> snk_h_comp_19_10;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_10);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 7, 31, 32, 33, 64, 65, 200};
+        auto&& snk_held_3 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                0,
+                1,
+                7,
+                31,
+                32,
+                33,
+                64,
+                65,
+                200,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<3>(snk_roots_, snk_held_3);
         for (snakehead::Int snk_h_v_k_19_10 : snk_held_3) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_19_10);

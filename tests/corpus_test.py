@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -59,6 +59,10 @@ sanitizer, and its report fails the program: the threaded programs (--threads: o
 tested so, with --stress as well (a stop of every thread and a shared cycle at each safe point).
 Programs that import threading are not run with --store-entry (their store entry is always on),
 with the mini collector or on WebAssembly, which have no threads.
+
+With --all-threads every program is built as one that imports threading (`snakehead build --threads=always`),
+so its module variables' objects are shared, and a store into one that does not publish what it stores is a
+fatal error in the next shared cycle: with --stress, at the next safe point.
 
 With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
@@ -148,8 +152,8 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
-    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/stage)
-    ("bounce", "tests/hosts/stage/run.py", "tests/hosts/stage/bounce.py", []),
+    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
+    ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
@@ -230,6 +234,8 @@ PROGRAMS += [
     # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
     # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
+    ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
+     "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
     # division and gcd of large integers: in a directory of its own, since CPython's division past
     # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
     ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),
@@ -562,9 +568,13 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
 # V8's default JavaScript stack holds (4.3), so a program that prints the depth it reached
 # prints another number. Each side starts with its pinned text; the rest of the two is the same.
 KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
+    # l L n N and P are 4 bytes on a 32-bit machine (CPython's native sizes are its machine's)
+    "std_struct": ("'' [1, 1, 1, 1, 1, 2, 2, 4, 4, 4, 4, 8, 8, 2, 4, 8, 1, 1, 4, 4, 4]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 8, 8, 16, 16, 4, 8, 16, 2, 2, 8, 8, 8]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 16, 16, 32, 32, 8, 16, 32, 4, 4, 16, 16, 16]\n'@' [1, 1, 1, 1, 1, 2, 2, 4, 4, 4, 4, 8, 8, 2, 4, 8, 1, 1, 4, 4, 4]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 8, 8, 16, 16, 4, 8, 16, 2, 2, 8, 8, 8]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 16, 16, 32, 32, 8, 16, 32, 4, 4, 16, 16, 16]\n",
+                   "'' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n'@' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n"),
     "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 4815 1\n400 rec\n900 rec\n1300 rec\n",
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
+    "recursion_limit": ("200\n", "1000\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),
@@ -627,9 +637,16 @@ STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
 }
 
+# Programs that --all-threads does not run, and why
+ALL_THREADS_NOT_RUN = {
+    name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
+    for name in ("global_narrowed_noraise", "global_narrowed_silent")
+} | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
+
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
+    "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
@@ -687,6 +704,9 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
+    ap.add_argument("--all-threads", action="store_true",
+                    help="build every program as one that imports threading (--threads=always): its module variables' objects are shared, "
+                         "so each store into one that does not publish what it stores is found (with --stress at once, in a cycle of the shared heap)")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -713,7 +733,7 @@ def main() -> int:
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -756,6 +776,9 @@ def main() -> int:
         if args.no_bigint and program in NO_BIGINT_NOT_RUN:
             rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
             continue
+        if args.all_threads and program in ALL_THREADS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -785,7 +808,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)

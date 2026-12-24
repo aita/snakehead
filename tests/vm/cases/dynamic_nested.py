@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# The text and == of values nested some hundreds deep, and of a list and a dict that hold themselves.
+# The text and == of values nested a hundred and more deep (WebAssembly holds 200), and of a list and a dict that hold themselves.
 def nest(n):
     x = []
     i = 0
@@ -20,4 +20,4 @@ def show(n):
     print(loop, d, [loop, loop])
 
 
-show(300)
+show(150)

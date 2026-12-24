@@ -110,7 +110,9 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
         (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
         if is_param then begin
           let arg = C.Id (boxed_param_name v) in
-          let arg = shaded_store v.vty (arg) in
+          let arg = match shaded_store v.vty arg with
+            | C.Call (C.Id "snakehead::shaded", [ a ]) when !Syntax.Threads.on -> C.Call (C.Id "snakehead::stored_new", [ C.Id v.cname_; a ])
+            | a -> a in
           fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
         end
       end)
@@ -1562,6 +1564,7 @@ let var_decl (v : var) =
     match t with
     | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")

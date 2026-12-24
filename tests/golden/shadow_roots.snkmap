@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
-39 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-42 63 prefixed_lines: list[str] = []
-49 64 for line in text.splitlines(True):
-54 65 if (not line.isspace()) if predicate is None else predicate(line):
-56 66 prefixed_lines.append(prefix)
-60 67 prefixed_lines.append(line)
-65 68 return "".join(prefixed_lines)
+40 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+43 374 prefixed_lines: list[str] = []
+50 375 for line in text.splitlines(True):
+55 376 if (not line.isspace()) if predicate is None else predicate(line):
+57 377 prefixed_lines.append(prefix)
+61 378 prefixed_lines.append(line)
+66 379 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 28 39 class Resource:
 47 52 class Boom(Exception):

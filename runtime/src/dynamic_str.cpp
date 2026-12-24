@@ -15,9 +15,11 @@ namespace snakehead::dyn {
 
 namespace {
 
-[[noreturn]] void bad_type(const std::string& message)
+// (the message is taken over and let go of before the jump, which skips its destructor)
+[[noreturn]] void bad_type(std::string message)
 {
     raise_text<TypeError>(message.data(), message.size());
+    std::string().swap(message);
     raise_onward();
 }
 

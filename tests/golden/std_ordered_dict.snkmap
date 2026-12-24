@@ -339,10 +339,10 @@ l 683 686
 688 103 try:
 689 107 lru = LRU(3)
 693 108 for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
-700 109 lru.get(k2)
-705 110 print(lru.items)
-f 286 710 49 main
-713 3 from collections import OrderedDict
-718 113 main()
-f 714 721 1 <module>
-724 3 from collections import OrderedDict
+712 109 lru.get(k2)
+717 110 print(lru.items)
+f 286 722 49 main
+725 3 from collections import OrderedDict
+730 113 main()
+f 726 733 1 <module>
+736 3 from collections import OrderedDict

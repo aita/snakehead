@@ -170,7 +170,21 @@ void main()
     SNK_CHECK(20);
     snakehead::print(drain_1);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{9, 4, 7, 1, 8, 2, 6, 3, 5, 0};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            9,
+            4,
+            7,
+            1,
+            8,
+            2,
+            6,
+            3,
+            5,
+            0,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     snakehead::shadow::root<3>(snk_roots_, xs);
     ::snk::heapq::heapify<snakehead::Int>(xs);
     SNK_CHECK(22);
@@ -195,13 +209,35 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
-    snakehead::list<snakehead::Int> nsmallest_1 = ::snk::heapq::nsmallest<snakehead::Int>(3,
-                                                                                          snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
+    snakehead::list<snakehead::Int> nsmallest_1 = ::snk::heapq::nsmallest<snakehead::Int>(3, snakehead::iter_list([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            5,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }()));
     snakehead::shadow::root<5>(snk_roots_, nsmallest_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> nlargest_1 = ::snk::heapq::nlargest<snakehead::Int>(3,
-                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
+    snakehead::list<snakehead::Int> nlargest_1 = ::snk::heapq::nlargest<snakehead::Int>(3, snakehead::iter_list([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            5,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }()));
     snakehead::shadow::root<6>(snk_roots_, nlargest_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();

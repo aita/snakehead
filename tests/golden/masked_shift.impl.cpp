@@ -155,8 +155,23 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, 5, 13, 31, 32, 33, 62, 63,
-                                                                    64, 70, 200};
+                auto&& snk_held_2 = [] {
+                    static constexpr std::int32_t snk_rows_[] = {
+                        0,
+                        1,
+                        5,
+                        13,
+                        31,
+                        32,
+                        33,
+                        62,
+                        63,
+                        64,
+                        70,
+                        200,
+                    };
+                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+                }();
                 snakehead::shadow::root<4>(snk_roots_, snk_held_2);
                 for (snakehead::Int n : snk_held_2) {
                     snakehead::shadow::root<5>(snk_roots_, n);

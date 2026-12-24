@@ -41,7 +41,7 @@ snakehead::str _newname(snakehead::str target);
 
 export namespace snk::threading {
 
-// L88: class Lock:
+// L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
 struct Lock : snakehead::Object {
@@ -49,35 +49,35 @@ struct Lock : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int _state{};
 
-    // L93: def __init__(self) -> None:
+    // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L96: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Lock the lock.  Without argument, this blocks if the lock is already
     // locked (even by the same thread), waiting for another thread to release
     // the lock, and return True once the lock is acquired.
     SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
-    // L104: def release(self) -> None:
+    // L108: def release(self) -> None:
     // Release the lock, allowing another thread that is blocked waiting for
     // the lock to acquire the lock.  The lock must be in the locked state,
     // but it needn't be locked by the same thread that unlocks it.
     SNK_SMALL void release();
 
-    // L111: def locked(self) -> bool:
+    // L115: def locked(self) -> bool:
     // Return whether the lock is in the locked state.
     SNK_SMALL bool locked();
 
-    // L115: def __enter__(self) -> bool:
+    // L119: def __enter__(self) -> bool:
     SNK_SMALL bool enter_();
 
-    // L118: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L122: class RLock:
+// L126: class RLock:
 // This class implements reentrant lock objects.
 //
 // A reentrant lock must be released by the thread that acquired it. Once a
@@ -91,40 +91,40 @@ struct RLock : snakehead::Object {
     snakehead::Int _owner{};
     snakehead::Int _count{};
 
-    // L131: def __init__(self) -> None:
+    // L135: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L136: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // L140: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Acquire a lock, blocking or non-blocking.
     SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
-    // L149: def release(self) -> None:
+    // L153: def release(self) -> None:
     // Release a lock, decrementing the recursion level.
     void release();
 
-    // L158: def locked(self) -> bool:
+    // L162: def locked(self) -> bool:
     // Return whether this object is locked.
     SNK_SMALL bool locked();
 
-    // L162: def __enter__(self) -> bool:
+    // L166: def __enter__(self) -> bool:
     bool enter_();
 
-    // L165: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    // L169: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    // L170: def _acquire_restore(self, count: int, owner: int) -> None:
+    // L174: def _acquire_restore(self, count: int, owner: int) -> None:
     SNK_SMALL void _acquire_restore(snakehead::Int count, snakehead::Int owner);
 
-    // L175: def _release_save(self) -> int:
+    // L179: def _release_save(self) -> int:
     snakehead::Int _release_save();
 
-    // L184: def _is_owned(self) -> bool:
+    // L188: def _is_owned(self) -> bool:
     SNK_SMALL bool _is_owned();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L188: class Condition:
+// L192: class Condition:
 // Class that implements a condition variable.
 //
 // A condition variable allows one or more threads to wait until they are
@@ -140,32 +140,32 @@ struct Condition : snakehead::Object {
     snakehead::member<RLock> _rlock{};
     snakehead::list<Lock*> _waiters{};
 
-    // L199: def __init__(self, lock: Lock | RLock | None = None) -> None:
+    // L203: def __init__(self, lock: Lock | RLock | None = None) -> None:
     SNK_SMALL void init_(std::variant<Lock*, RLock*, std::monostate> lock = std::variant<Lock*,
                          RLock*, std::monostate>{std::in_place_index<2>});
 
-    // L211: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Acquire the underlying lock.
     bool acquire(bool blocking = true, double timeout = -1.0);
 
-    // L220: def release(self) -> None:
+    // L224: def release(self) -> None:
     // Release the underlying lock.
     SNK_SMALL void release();
 
-    // L230: def locked(self) -> bool:
+    // L234: def locked(self) -> bool:
     // Return whether the underlying lock is locked.
     SNK_SMALL bool locked();
 
-    // L239: def __enter__(self) -> bool:
+    // L243: def __enter__(self) -> bool:
     SNK_SMALL bool enter_();
 
-    // L242: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    // L246: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    // L245: def _is_owned(self) -> bool:
+    // L249: def _is_owned(self) -> bool:
     bool _is_owned();
 
-    // L257: def wait(self, timeout: float | None = None) -> bool:
+    // L261: def wait(self, timeout: float | None = None) -> bool:
     // Wait until notified or until a timeout occurs.
     //
     // If the calling thread has not acquired the lock when this method is
@@ -178,7 +178,7 @@ struct Condition : snakehead::Object {
     bool wait(std::variant<double, std::monostate> timeout = std::variant<double,
               std::monostate>{std::in_place_index<1>});
 
-    // L296: def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+    // L300: def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
     // Wait until a condition evaluates to True.
     //
     // predicate should be a callable which result will be interpreted as a
@@ -188,14 +188,14 @@ struct Condition : snakehead::Object {
                   std::monostate> timeout = std::variant<double,
                   std::monostate>{std::in_place_index<1>});
 
-    // L318: def notify(self, n: int = 1) -> None:
+    // L322: def notify(self, n: int = 1) -> None:
     // Wake up one or more threads waiting on this condition, if any.
     //
     // If the calling thread has not acquired the lock when this method is
     // called, a RuntimeError is raised.
     void notify(snakehead::Int n = 1);
 
-    // L332: def notify_all(self) -> None:
+    // L336: def notify_all(self) -> None:
     // Wake up all threads waiting on this condition.
     //
     // If the calling thread has not acquired the lock when this method
@@ -205,7 +205,7 @@ struct Condition : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L345: class Event:
+// L349: class Event:
 // Class implementing event objects.
 //
 // Events manage a flag that can be set to true with the set() method and reset
@@ -217,28 +217,28 @@ struct Event : snakehead::Object {
     snakehead::member<Condition> _cond{};
     bool _flag{};
 
-    // L353: def __init__(self) -> None:
+    // L357: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L357: def is_set(self) -> bool:
+    // L361: def is_set(self) -> bool:
     // Return true if and only if the internal flag is true.
     SNK_SMALL bool is_set();
 
-    // L361: def set(self) -> None:
+    // L365: def set(self) -> None:
     // Set the internal flag to true.
     //
     // All threads waiting for it to become true are awakened. Threads
     // that call wait() once the flag is true will not block at all.
     void set();
 
-    // L371: def clear(self) -> None:
+    // L375: def clear(self) -> None:
     // Reset the internal flag to false.
     //
     // Subsequently, threads calling wait() will block until set() is called to
     // set the internal flag to true again.
     void clear();
 
-    // L380: def wait(self, timeout: float | None = None) -> bool:
+    // L384: def wait(self, timeout: float | None = None) -> bool:
     // Block until the internal flag is true.
     //
     // If the internal flag is true on entry, return immediately. Otherwise,
@@ -252,7 +252,7 @@ struct Event : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L410: class Thread:
+// L414: class Thread:
 // A class that represents a thread of control.
 //
 // This class can be safely subclassed in a limited fashion. There are two ways
@@ -267,7 +267,7 @@ struct Thread : snakehead::Object {
     snakehead::Int _started{};
     snakehead::Int _done{};
 
-    // L418: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
+    // L422: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None, _target_name: str = "") -> None:
     // target is the callable object to be invoked by the run()
     // method. Defaults to None, meaning nothing is called.
     //
@@ -277,14 +277,14 @@ struct Thread : snakehead::Object {
                          std::monostate> name = std::variant<snakehead::str,
                          std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
 
-    // L433: def start(self) -> None:
+    // L437: def start(self) -> None:
     // Start the thread's activity.
     //
     // It must be called at most once per thread object. It arranges for the
     // object's run() method to be invoked in a separate thread of control.
     SNK_SMALL void start();
 
-    // L441: def run(self) -> None:
+    // L445: def run(self) -> None:
     // Method representing the thread's activity.
     //
     // You may override this method in a subclass. The standard run() method
@@ -292,7 +292,7 @@ struct Thread : snakehead::Object {
     // target argument.
     virtual void run();
 
-    // L452: def join(self, timeout: float | None = None) -> None:
+    // L456: def join(self, timeout: float | None = None) -> None:
     // Wait until the thread terminates.
     //
     // This blocks the calling thread until the thread whose join() method is
@@ -301,11 +301,11 @@ struct Thread : snakehead::Object {
     void join(std::variant<double, std::monostate> timeout = std::variant<double,
               std::monostate>{std::in_place_index<1>});
 
-    // L470: def ident(self) -> int | None:
+    // L474: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
     SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
 
-    // L475: def is_alive(self) -> bool:
+    // L479: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
@@ -346,23 +346,26 @@ SNK_SMALL bool _thread_join(Thread* thread, double timeout);
 // L70: def _thread_done(thread: Thread) -> bool:
 SNK_SMALL bool _thread_done(Thread* thread);
 
-// L73: def _check_range(timeout: float) -> None:
+// L74: def _isnan(x: float) -> bool:
+SNK_SMALL bool _isnan(double x);
+
+// L77: def _check_range(timeout: float) -> None:
 void _check_range(double timeout);
 
-// L80: def _check_timeout(blocking: bool, timeout: float) -> None:
+// L84: def _check_timeout(blocking: bool, timeout: float) -> None:
 void _check_timeout(bool blocking, double timeout);
 
-// L342: def _time() -> float:
+// L346: def _time() -> float:
 SNK_SMALL double _time();
 
-// L400: def _newname(target: str) -> str:
+// L404: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target);
 
 }  // namespace snk::threading
 
 export namespace snk::threading {
 
-// L485: def run() -> None:
+// L489: def run() -> None:
 template <class N>
 struct run_closure_0 {
     snakehead::fn<void()> function;
@@ -376,7 +379,7 @@ template <class N> void run_closure_0<N>::operator()()
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
     function();
-    SNK_CHECK(486);
+    SNK_CHECK(490);
     snakehead::shadow::safe_point();
 }
 
@@ -385,14 +388,14 @@ template <class N> void run_closure_0<N>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->function);
 }
 
-// L484: def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+// L488: def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
 template <class N> snakehead::fn<void()> _call0(snakehead::fn<void()> function, N _)
 {
     snakehead::fn<void()> run = run_closure_0<N>{function};
     return run;
 }
 
-// L491: def run() -> None:
+// L495: def run() -> None:
 template <class A>
 struct run_closure_1 {
     snakehead::fn<void(A)> function;
@@ -406,7 +409,7 @@ template <class A> void run_closure_1<A>::operator()()
 {
     SNK_LIB_FRAME(void);
     function(a);
-    SNK_CHECK(492);
+    SNK_CHECK(496);
 }
 
 template <class A> void run_closure_1<A>::trace_fields(snakehead::Tracer& t) const
@@ -415,7 +418,7 @@ template <class A> void run_closure_1<A>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->a);
 }
 
-// L490: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+// L494: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 template <class A> snakehead::fn<void()> _call1(snakehead::fn<void(A)> function, A a)
 {
     snakehead::fn<void()> run = run_closure_1<A>{function, a};

@@ -119,22 +119,22 @@ f 316 456 85 after
 476 106 print([kind(text, i) for i in range(len(text))])
 532 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
 543 108 for unit in [
-552 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
-561 119 s = (unit * n)[:n]
-566 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
-576 121 print("differs", len(unit), n)
-588 123 brackets("(é(" * 500 + ")" * 1000),
-596 122 print(
-597 123 brackets("(é(" * 500 + ")" * 1000),
-598 124 ("é" * 200)[199] == "é",
-599 125 ("a" * 127 + "é")[127] == "é",
-601 127 for bad in [200, -201]:
-608 128 try:
-610 129 print(("é" * 200)[bad] == "é")
-l 609 611
-613 131 print("IndexError", e)
-l 612 614
-615 128 try:
-619 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-637 134 print(after(400), after(10))
-f 460 646 104 main
+562 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
+588 119 s = (unit * n)[:n]
+593 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
+603 121 print("differs", len(unit), n)
+615 123 brackets("(é(" * 500 + ")" * 1000),
+623 122 print(
+624 123 brackets("(é(" * 500 + ")" * 1000),
+625 124 ("é" * 200)[199] == "é",
+626 125 ("a" * 127 + "é")[127] == "é",
+628 127 for bad in [200, -201]:
+635 128 try:
+637 129 print(("é" * 200)[bad] == "é")
+l 636 638
+640 131 print("IndexError", e)
+l 639 641
+642 128 try:
+646 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+664 134 print(after(400), after(10))
+f 460 673 104 main

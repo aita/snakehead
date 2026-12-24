@@ -3,6 +3,7 @@
 // object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
 // reports as a status. (The report of a fault is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
@@ -542,6 +543,7 @@ BaseException* make_of_kind(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return make<UnicodeDecodeError>();   // (args (message,): C2 makes CPython's five)
     case FaultKind::UnicodeEncodeError: return make<UnicodeEncodeError>();
     case FaultKind::LookupError: return make<LookupError>();
+    case FaultKind::BufferError: return make<BufferError>();
     case FaultKind::Uncaught: break;
     }
     return make<RuntimeError>();
@@ -625,6 +627,7 @@ const Descriptor* fault_class(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return &UnicodeDecodeError::descriptor;
     case FaultKind::UnicodeEncodeError: return &UnicodeEncodeError::descriptor;
     case FaultKind::LookupError: return &LookupError::descriptor;
+    case FaultKind::BufferError: return &BufferError::descriptor;
     case FaultKind::Uncaught: break;
     }
     return nullptr;
@@ -638,14 +641,18 @@ BaseException* fault_exception() { return ctx().fault_object; }
 
 // repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
 // program without dynamic code (the VM's image among them) does not link that code in
-static DynamicReprFn dyn_repr_hook = nullptr;
-DynamicReprFn set_dynamic_repr(DynamicReprFn f)
+std::string any_repr_text(const Any& a);
+static std::atomic<DynamicReprFn> dyn_repr_hook{nullptr};
+static thread_local bool without_dynamic_repr = false;
+void set_dynamic_repr(DynamicReprFn f) { dyn_repr_hook.store(f, std::memory_order_relaxed); }
+std::string any_repr_alone(const Any& a)
 {
-    const DynamicReprFn before = dyn_repr_hook;
-    dyn_repr_hook = f;
-    return before;
+    without_dynamic_repr = true;
+    std::string text = any_repr_text(a);
+    without_dynamic_repr = false;
+    return text;
 }
-bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out) = nullptr;
+std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -714,6 +721,10 @@ bool any_repr_into(std::string& out, const Any& a)
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
         out += repr(unbox_str(a)).view();
+    } else if (a.type() == &BytesObject::descriptor) {
+        out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
+    } else if (a.type() == &ByteArrayObject::descriptor) {
+        out += to_text(bytearray::of_object(static_cast<ByteArrayObject*>(a.object())));
     } else if (a.type() == &ListObject<Any>::descriptor || a.type() == &FieldList::descriptor) {   // (the VM's own: the hook's)
         repr_guard guard(list_identity(a));
         if (guard.running()) {
@@ -772,7 +783,7 @@ bool any_repr_into(std::string& out, const Any& a)
         out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         return held_text_into(out, static_cast<BaseException*>(a.object()), false);
-    } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
+    } else if (const DynamicReprFn hook = without_dynamic_repr ? nullptr : dyn_repr_hook.load(std::memory_order_relaxed); hook != nullptr && hook(out, a)) {
         // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else if (const int own = object_text_into(out, a, false); own != 0) {
         return own > 0;
@@ -1098,6 +1109,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::UnicodeDecodeError: return "UnicodeDecodeError";
     case FaultKind::UnicodeEncodeError: return "UnicodeEncodeError";
     case FaultKind::LookupError: return "LookupError";
+    case FaultKind::BufferError: return "BufferError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
@@ -1557,7 +1569,7 @@ void host_raise(BaseException* e)
 {
     Context& c = ctx();
     expect_no_host_fault(c);
-    c.host_raised = e != nullptr ? shaded(e) : nullptr;   // (a root; shaded, as a store into a root is)
+    c.host_raised = e != nullptr ? detail::only_shaded(e) : nullptr;   // (a root; shaded, as a store into a root is)
     c.host_fault_make = nullptr;   // (no object: a RuntimeError with no message)
     host_text.clear();
     c.host_fault = true;
