@@ -43,4 +43,4 @@ def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may ra
 def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes prefix, n
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-cpp-interface e2d0221222ab67bede2516e156818bb1
+cpp-interface f937cf2c3b39a405c56faf9afe168cb9

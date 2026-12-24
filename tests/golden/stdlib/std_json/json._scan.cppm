@@ -35,7 +35,7 @@ snakehead::Int _hex_digit(snakehead::Int c);
 
 export namespace snk::json::_scan {
 
-// L35: class ScanError(Exception):
+// L36: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : snakehead::Exception {
@@ -44,13 +44,13 @@ struct ScanError : snakehead::Exception {
     snakehead::str msg{};
     snakehead::Int pos{};
 
-    // L39: def __init__(self, msg: str, pos: int) -> None:
+    // L40: def __init__(self, msg: str, pos: int) -> None:
     SNK_SMALL void init_(snakehead::str msg, snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L55: class Scanner:
+// L56: class Scanner:
 struct Scanner : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -101,10 +101,10 @@ inline snakehead::Int DIGITS_{};
 
 namespace snk::json::_scan {
 
-// L32: def _part_of(s: str, a: i64, b: i64, /) -> str:
+// L33: def _part_of(s: str, a: i64, b: i64, /) -> str:
 SNK_SMALL snakehead::str _part_of(snakehead::str s, std::int64_t a, std::int64_t b);
 
-// L45: def _hex_digit(c: int) -> int:
+// L46: def _hex_digit(c: int) -> int:
 SNK_SMALL snakehead::Int _hex_digit(snakehead::Int c);
 
 }  // namespace snk::json::_scan

@@ -177,6 +177,14 @@ jobs:
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }
+      - name: The C libraries of standard modules
+        if: contains(matrix.tools, 'libs')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zlib1g-dev libsqlite3-dev libbz2-dev liblzma-dev libzstd-dev
+      - name: Sphinx
+        if: contains(matrix.tools, 'docs')
+        run: uv pip install -r docs/requirements.txt
       - name: valgrind
         if: contains(matrix.tools, 'valgrind')
         run: command -v valgrind || { sudo apt-get update; sudo apt-get install -y --no-install-recommends valgrind; }

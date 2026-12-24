@@ -92,53 +92,53 @@ file threads_cache.impl.cpp threads_cache.py
 f 28 33 19 __init__
 36 22 @cache
 41 24 return self.side * self.side * times
-f 37 42 22 area
-45 22 @cache
-f 46 59 22 area
-78 8 @lru_cache(maxsize=8)
-85 10 return "value " + str(n)
-f 79 90 8 small
-97 8 @lru_cache(maxsize=8)
-l 114 126
-l 127 129
-f 165 176 8 small
-202 13 @cache
-208 15 return n if n < 2 else every(n - 1) + n
-f 203 222 13 every
-229 13 @cache
-l 244 253
-l 254 256
-f 282 293 13 every
-315 22 @cache
-l 333 343
-l 344 346
-393 30 def work(seed: int, bad: list[str]) -> None:
-401 31 for i in range(1500):
-407 32 n = (i * seed) % 11
-411 33 if small(n) != "value " + str(n):
-416 34 bad.append("small")
-421 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
-426 36 bad.append("every")
-429 37 s = SHAPES[(i * seed) % 20]
-436 38 if s.area(n) != s.side * s.side * n:
-442 39 bad.append("area")
-f 394 447 30 work
-450 42 def main() -> None:
-455 43 bad: list[str] = []
-456 44 ts = [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
-485 45 for t in ts:
-490 46 t.start()
-493 47 for t in ts:
-498 48 t.join()
-503 49 info = small.cache_info()
-506 50 print(bad, info.currsize <= 8, info.hits + info.misses, every.cache_info().currsize)
-f 451 514 42 main
-517 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
-525 8 @lru_cache(maxsize=8)
-532 13 @cache
-539 22 @cache
-546 27 SHAPES: list[Shape] = [Shape(i) for i in range(20)]
-f 518 564 1 <module>
-567 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
-583 42 def main() -> None:
-588 54 main()
+f 37 43 22 area
+46 22 @cache
+f 47 60 22 area
+79 8 @lru_cache(maxsize=8)
+86 10 return "value " + str(n)
+f 80 91 8 small
+98 8 @lru_cache(maxsize=8)
+l 115 127
+l 128 130
+f 166 177 8 small
+203 13 @cache
+209 15 return n if n < 2 else every(n - 1) + n
+f 204 223 13 every
+230 13 @cache
+l 245 254
+l 255 257
+f 283 294 13 every
+316 22 @cache
+l 334 344
+l 345 347
+394 30 def work(seed: int, bad: list[str]) -> None:
+402 31 for i in range(1500):
+408 32 n = (i * seed) % 11
+412 33 if small(n) != "value " + str(n):
+417 34 bad.append("small")
+422 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
+427 36 bad.append("every")
+430 37 s = SHAPES[(i * seed) % 20]
+437 38 if s.area(n) != s.side * s.side * n:
+444 39 bad.append("area")
+f 395 449 30 work
+452 42 def main() -> None:
+457 43 bad: list[str] = []
+458 44 ts = [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
+487 45 for t in ts:
+492 46 t.start()
+495 47 for t in ts:
+500 48 t.join()
+505 49 info = small.cache_info()
+508 50 print(bad, info.currsize <= 8, info.hits + info.misses, every.cache_info().currsize)
+f 453 516 42 main
+519 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+527 8 @lru_cache(maxsize=8)
+534 13 @cache
+541 22 @cache
+548 27 SHAPES: list[Shape] = [Shape(i) for i in range(20)]
+f 520 566 1 <module>
+569 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+585 42 def main() -> None:
+590 54 main()

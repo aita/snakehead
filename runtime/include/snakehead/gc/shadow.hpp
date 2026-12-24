@@ -13,6 +13,19 @@
 // Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,
 // <tuple>, <type_traits>, <utility>, <variant>).
 
+SNAKEHEAD_EXPORT namespace snakehead {
+// (the type of a field, of a value that the compiler keeps of it: its pass Keep)
+template <class T>
+struct Kept {
+    using type = T;
+};
+template <class T>
+struct Kept<snakehead::gc::Ref<T>> {
+    using type = T*;
+};
+template <class T>
+using kept_t = typename Kept<std::remove_cvref_t<T>>::type;
+}  // namespace snakehead
 SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
 // A frame's head (struct Frame) is in errors.hpp, before the guards, whose frame of the
@@ -210,10 +223,38 @@ private:
 #endif
 };
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// A local goes into a slot with a value: a declaration that leaves a pointer unset (T x; with T a raw
+// pointer) would give the collector what the stack held. In the stress mode it holds a pattern
+// (detail::is_unset), and stops the program here, naming the function and the line of its C++.
+[[noreturn]] void unset_local(const char* function, int line) noexcept;   // core.cpp
+template <class T>
+void refuse_unset(const T& v, const char* function, int line) noexcept
+{
+    if constexpr (rooted<T> && !is_stack<T>::value) {
+        struct Where {
+            const char* function;
+            int line;
+        } where{function, line};
+        Tracer t(+[](const gc::Object* o, void* data) noexcept {
+            if (snakehead::detail::is_unset(o))
+                unset_local(static_cast<const Where*>(data)->function, static_cast<const Where*>(data)->line);
+        }, &where);
+        trace(t, v);
+    }
+}
+#endif
+
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
+#if defined(SNAKEHEAD_GC_STRESS)
+SNAKEHEAD_INLINE T&& root(F& f, T&& v, const char* function = __builtin_FUNCTION(), int line = __builtin_LINE()) noexcept
+{
+    refuse_unset<std::remove_cvref_t<T>>(v, function, line);
+#else
 SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
 {
+#endif
     std::get<K>(f.slots).set(v);
     return std::forward<T>(v);
 }
@@ -319,6 +360,28 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
+// A field's value that the compiler keeps from one use to the next (its pass Keep); and safe_point_big() of one that was
+// just stored, with the others that are kept: after a safe point each is read again from its field, given after it.
+#if defined(SNAKEHEAD_THREADS)
+SNAKEHEAD_INLINE void read_kept() noexcept {}
+template <class T, class F, class... More>
+SNAKEHEAD_INLINE void read_kept(T& kept, const F& field, More&&... more)
+{
+    kept = snakehead::load(field);
+    read_kept(std::forward<More>(more)...);
+}
+template <class F, class... More>
+SNAKEHEAD_INLINE void safe_point_kept(Int& made, const F& field, More&&... more)
+{
+#if !defined(SNAKEHEAD_GC_STRESS)
+    if (made.is_small()) [[likely]]
+        return;
+#endif
+    safe_point_big(made);
+    read_kept(made, field, std::forward<More>(more)...);
+}
+#endif
+
 // x += n (Sub: x -= n), then x compared with m, for a field counted down and tested at once (the compiler
 // joins `b.life -= 1` and the `if b.life <= 0` after it): as two statements the test asks again
 // whether the new value is a small one, which the C++ compiler cannot tell once the paths of the
@@ -360,6 +423,38 @@ SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m)
 #endif
     return update_slow<Sub, C, Poll>(x, n, m);
 }
+#if defined(SNAKEHEAD_THREADS)
+// The same of a field of `holder` in a program with threads (Keep), with the values that are kept: in place where no
+// other thread reaches the object.
+template <bool Sub, Cmp C, bool Poll, class H>
+SNAKEHEAD_NOINLINE bool update_slow_at(const H* holder, Int& x, std::int64_t n, std::int64_t m)
+{
+    const Int was = snakehead::load(x);
+    const Int now = Sub ? was - Int(n) : was + Int(n);
+    snakehead::store(holder, x, snakehead::stored<Int>(holder, now));
+    const bool is = holds<C>(now, m);   // (before the safe point: it is in no frame)
+    if constexpr (Poll)
+        safe_point_big(now);
+    return is;
+}
+template <bool Sub, Cmp C, bool Poll, class H, class... More>
+SNAKEHEAD_INLINE bool update_test_at(const H* holder, Int& x, std::int64_t n, std::int64_t m, More&&... more)
+{
+#if SNAKEHEAD_BIGINT != 0 && !defined(SNAKEHEAD_GC_STRESS)
+    // (a small int over a small one: whoever reaches the object, one whole word is all that it takes, snakehead::store)
+    auto word = snakehead::detail::word_ref(reinterpret_cast<std::int64_t&>(x));
+    std::int64_t r;
+    if (Sub ? detail::small_sub(word.load(std::memory_order_relaxed), bigint::from_small(n), r)
+            : detail::small_add(word.load(std::memory_order_relaxed), bigint::from_small(n), r)) [[likely]] {
+        word.store(r, std::memory_order_relaxed);
+        return holds<C>(r, bigint::from_small(m));
+    }
+#endif
+    const bool is = update_slow_at<Sub, C, Poll>(holder, x, n, m);
+    read_kept(std::forward<More>(more)...);
+    return is;
+}
+#endif
 
 }  // namespace snakehead::shadow
 

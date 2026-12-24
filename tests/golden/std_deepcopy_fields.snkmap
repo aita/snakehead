@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 229 99 def _reduced(x, how):
 237 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 243 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 747 153 elif isinstance(rv, str):
 749 154 y = x
 753 156 y = _reconstruct(x, memo, *rv)
+g 759
+760 156 y = _reconstruct(x, memo, *rv)
 801 159 if y is not x:
 805 160 memo[d] = y
 808 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -171,6 +175,8 @@ l 1330 1340
 file std_deepcopy_fields.cppm std_deepcopy_fields.py
 126 20 class P:
 144 24 class Tree:
+g 221
+222 24 class Tree:
 file std_deepcopy_fields.impl.cpp std_deepcopy_fields.py
 g 34
 g 40

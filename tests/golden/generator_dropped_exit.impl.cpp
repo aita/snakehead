@@ -40,8 +40,8 @@ SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 
 void Scope::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Scope::gc_type{sizeof(Scope), &snakehead::trace_object<Scope>, nullptr,
-                                       false, 0, &Scope::descriptor};
+const snakehead::GcType Scope::gc_type{sizeof(Scope), nullptr, nullptr, false, 0,
+                                       &Scope::descriptor};
 const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Scope"),
                                               snakehead::Kind::Class, 0,

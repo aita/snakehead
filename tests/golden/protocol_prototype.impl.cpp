@@ -69,8 +69,7 @@ SNK_SMALL snakehead::str Car::label()
 
 void Car::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Car::gc_type{sizeof(Car), &snakehead::trace_object<Car>, nullptr, false, 0,
-                                     &Car::descriptor};
+const snakehead::GcType Car::gc_type{sizeof(Car), nullptr, nullptr, false, 0, &Car::descriptor};
 const snakehead::Descriptor Car::descriptor{"Car", nullptr, &Car::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Car"),
                                             snakehead::Kind::Class, 0,

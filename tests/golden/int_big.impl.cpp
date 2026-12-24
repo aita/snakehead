@@ -24,8 +24,8 @@ namespace snk::int_big {
 
 void Limits::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Limits::gc_type{sizeof(Limits), &snakehead::trace_object<Limits>, nullptr,
-                                        false, 0, &Limits::descriptor};
+const snakehead::GcType Limits::gc_type{sizeof(Limits), nullptr, nullptr, false, 0,
+                                        &Limits::descriptor};
 const snakehead::Descriptor Limits::descriptor{"Limits", nullptr, &Limits::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Limits"),
                                                snakehead::Kind::Class, 0,

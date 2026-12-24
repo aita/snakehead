@@ -7,34 +7,34 @@ file override_default_dropped.impl.cpp override_default_dropped.py
 24 7 return x + k
 f 19 27 6 g
 30 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
-57 11 def g(self, x: float, *, k: int) -> float:
-63 12 return -x - k
-f 58 66 11 g
-69 11 def g(self, x: float, *, k: int) -> float:
-111 15 def main() -> None:
-121 16 a: A = A()
-125 17 print(a.g())
-130 18 d: A = D()
-134 19 print(d.g(3.0, k=1))
-138 20 try:
-142 21 print(d.g(k=1))
-l 139 146
-149 23 print("TypeError:", e)
-l 147 152
-153 20 try:
-154 24 try:
-158 25 print(d.g(2.0))
-l 155 162
-165 27 print("TypeError:", e)
-l 163 168
-169 24 try:
-170 28 try:
-174 29 print(d.g())
-l 171 178
-181 31 print("TypeError:", e)
-l 179 184
-185 28 try:
-186 32 d.g(4.0)
-f 112 188 15 main
-191 35 main()
-f 192 199 1 <module>
+56 11 def g(self, x: float, *, k: int) -> float:
+62 12 return -x - k
+f 57 65 11 g
+68 11 def g(self, x: float, *, k: int) -> float:
+110 15 def main() -> None:
+120 16 a: A = A()
+124 17 print(a.g())
+129 18 d: A = D()
+133 19 print(d.g(3.0, k=1))
+137 20 try:
+141 21 print(d.g(k=1))
+l 138 145
+148 23 print("TypeError:", e)
+l 146 151
+152 20 try:
+153 24 try:
+157 25 print(d.g(2.0))
+l 154 161
+164 27 print("TypeError:", e)
+l 162 167
+168 24 try:
+169 28 try:
+173 29 print(d.g())
+l 170 177
+180 31 print("TypeError:", e)
+l 178 183
+184 28 try:
+185 32 d.g(4.0)
+f 111 187 15 main
+190 35 main()
+f 191 198 1 <module>

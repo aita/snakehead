@@ -18,7 +18,7 @@ maps computed with shifts; dis() as a class.
 
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 from ._casefix import EXTRA_CASES
 from ._constants import *

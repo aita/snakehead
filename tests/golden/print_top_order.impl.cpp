@@ -19,8 +19,7 @@ namespace snk::print_top_order {
 
 void P::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
-                                   &P::descriptor};
+const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
                                           snakehead::Kind::Class, 0,
@@ -60,8 +59,7 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
 
 void Q::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullptr, false, 0,
-                                   &Q::descriptor};
+const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
                                           snakehead::Kind::Class, 0,

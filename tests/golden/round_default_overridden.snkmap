@@ -9,17 +9,17 @@ file round_default_overridden.impl.cpp round_default_overridden.py
 23 5 return ndigits
 f 19 24 4 __round__
 27 4 def __round__(self, ndigits: int = 1) -> int:
-51 9 def __round__(self, ndigits: int = 7) -> int:
-56 10 return ndigits * 10
-f 52 57 9 __round__
-60 9 def __round__(self, ndigits: int = 7) -> int:
-99 22 def __round__(self, ndigits: int = 2) -> int:
-105 23 return super().__round__(ndigits)
-f 100 108 22 __round__
-111 22 def __round__(self, ndigits: int = 2) -> int:
-139 13 xs: list[A] = [A(), B()]
-154 14 print([round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
-197 26 ys: list[B] = [B(), C(), D()]
-201 27 print([round(y) for y in ys], [round(y, 4) for y in ys])
-f 140 239 1 <module>
-242 13 xs: list[A] = [A(), B()]
+50 9 def __round__(self, ndigits: int = 7) -> int:
+55 10 return ndigits * 10
+f 51 56 9 __round__
+59 9 def __round__(self, ndigits: int = 7) -> int:
+98 22 def __round__(self, ndigits: int = 2) -> int:
+104 23 return super().__round__(ndigits)
+f 99 107 22 __round__
+110 22 def __round__(self, ndigits: int = 2) -> int:
+138 13 xs: list[A] = [A(), B()]
+153 14 print([round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
+196 26 ys: list[B] = [B(), C(), D()]
+200 27 print([round(y) for y in ys], [round(y, 4) for y in ys])
+f 139 238 1 <module>
+241 13 xs: list[A] = [A(), B()]

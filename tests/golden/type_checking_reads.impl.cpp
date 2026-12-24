@@ -42,8 +42,8 @@ void Holder::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->pi);
 }
 
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
+const snakehead::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0,
+                                        &Holder::descriptor};
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Holder"),
                                                snakehead::Kind::Class, 0,

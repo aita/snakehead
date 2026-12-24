@@ -1,0 +1,20 @@
+V.__init__: noraise; may allocate: line 26 allocates a str
+V.__eq__: noraise; noalloc
+V.__hash__: noraise; may allocate: line 32 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+V.__lt__: noraise; noalloc
+V.__le__: noraise; noalloc
+V.__gt__: noraise; noalloc
+V.__ge__: noraise; noalloc
+Strict.__hash__: may raise ValueError; noalloc
+unique: may raise ValueError; may allocate: line 59 allocates a set
+ranks: may raise ValueError; may allocate: line 69 allocates a dict
+top: may raise ValueError; may allocate: line 73 calls ranks, which allocates a dict (line 69)
+buckets: may raise MemoryError, IndexError, ZeroDivisionError, ValueError; may allocate: line 77 allocates a list
+same_hash: may raise ValueError; may allocate: line 84 calls V.__hash__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 32)
+names: may raise ValueError; may allocate: line 88 allocates a dict
+Memo.__init__: noraise; may allocate: line 94 allocates a dict
+Memo.put: may raise ValueError; may allocate: line 97 stores into a dict, which can allocate
+$init: may raise ValueError, RuntimeError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 102 allocates a list
+$start: may raise ValueError, RuntimeError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 101 calls $init, which allocates a list (line 102)
+lambda (line 69): noraise; noalloc
+lambda (line 73): noraise; noalloc

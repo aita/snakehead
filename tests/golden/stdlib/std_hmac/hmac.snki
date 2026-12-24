@@ -1,0 +1,22 @@
+snakehead-interface 1
+module hmac (../../stdlib/hmac.py)
+imports hashlib
+def _same(a: bytes, b: bytes) -> bool: noalloc
+def _padded(key: bytes, size: int, xor: int) -> bytes: may allocate
+def compare_digest(a: Any, b: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes a, b
+def _hash(digestmod: Any, data: bytes) -> _Hash: may raise TypeError, AttributeError, ValueError, Exception, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes digestmod, data
+class HMAC: heap
+  field _outer: _Hash
+  field _inner: _Hash
+  field digest_size: int
+  field block_size: int
+  def __init__(key: bytes, msg: bytes | None, digestmod: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digestmod
+  def name() -> str: may allocate
+  def update(msg: bytes) -> None: may raise Exception; noalloc
+  def copy() -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
+  def digest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
+  def hexdigest() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
+def new(key: bytes, msg: bytes | None, digestmod: Any) -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digestmod
+def digest(key: bytes, msg: bytes, digest: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digest
+def $init() -> None: may raise Exception; may allocate
+cpp-interface 37027194acf63ebd9849a4155e000f70

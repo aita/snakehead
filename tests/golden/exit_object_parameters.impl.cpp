@@ -53,8 +53,7 @@ bool Base::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException*
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -70,8 +69,8 @@ void Below::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Below::gc_type{sizeof(Below), &snakehead::trace_object<Below>,
-                                       Base::gc_type.finalize, false, 0, &Below::descriptor};
+const snakehead::GcType Below::gc_type{sizeof(Below), nullptr, Base::gc_type.finalize, false, 0,
+                                       &Below::descriptor};
 const snakehead::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Below"),
                                               snakehead::Kind::Class, 0,
@@ -120,8 +119,8 @@ bool First::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
 
 void First::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType First::gc_type{sizeof(First), &snakehead::trace_object<First>, nullptr,
-                                       false, 0, &First::descriptor};
+const snakehead::GcType First::gc_type{sizeof(First), nullptr, nullptr, false, 0,
+                                       &First::descriptor};
 const snakehead::Descriptor First::descriptor{"First", nullptr, &First::gc_type, "__main__",
                                               snakehead::type_id("__main__", "First"),
                                               snakehead::Kind::Class, 0,
@@ -181,8 +180,8 @@ bool Assigned::exit_(const snakehead::Descriptor* a_given, snakehead::BaseExcept
 
 void Assigned::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Assigned::gc_type{sizeof(Assigned), &snakehead::trace_object<Assigned>,
-                                          nullptr, false, 0, &Assigned::descriptor};
+const snakehead::GcType Assigned::gc_type{sizeof(Assigned), nullptr, nullptr, false, 0,
+                                          &Assigned::descriptor};
 const snakehead::Descriptor Assigned::descriptor{"Assigned", nullptr, &Assigned::gc_type,
                                                  "__main__",
                                                  snakehead::type_id("__main__", "Assigned"),

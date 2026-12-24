@@ -66,4 +66,4 @@ class defaultdict: heap
   def __eq__(other: defaultdict[K, V]) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
   def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes value
   def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes self, value
-cpp-interface 97b2f7a9d281b1941ef423ff1953c17b
+cpp-interface 0a6eadb8f8217a66f623c08c1b413676

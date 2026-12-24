@@ -1,0 +1,68 @@
+snakehead-interface 1
+module total_ordering (total_ordering.py)
+imports functools
+class ByLt: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: ByLt) -> bool: may raise RecursionError; noalloc
+  def __lt__(other: ByLt) -> bool: may raise RecursionError; noalloc
+  def __le__(other: ByLt) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: ByLt) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: ByLt) -> bool: may raise RecursionError; noalloc
+class ByLe: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: ByLe) -> bool: may raise RecursionError; noalloc
+  def __le__(other: ByLe) -> bool: may raise RecursionError; noalloc
+  def __lt__(other: ByLe) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: ByLe) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: ByLe) -> bool: may raise RecursionError; noalloc
+class ByGt: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: ByGt) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: ByGt) -> bool: may raise RecursionError; noalloc
+  def __lt__(other: ByGt) -> bool: may raise RecursionError; noalloc
+  def __le__(other: ByGt) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: ByGt) -> bool: may raise RecursionError; noalloc
+class ByGe: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: ByGe) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: ByGe) -> bool: may raise RecursionError; noalloc
+  def __lt__(other: ByGe) -> bool: may raise RecursionError; noalloc
+  def __le__(other: ByGe) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: ByGe) -> bool: may raise RecursionError; noalloc
+class Version: heap dataclass
+  field major: int
+  field minor: int
+  dataclass eq repr; init(major: int, minor: int)
+  def __lt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in total_ordering.Pre
+  def __le__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: Version) -> bool: may raise RecursionError; noalloc
+class Pre(Version): heap
+  def __lt__(other: Version) -> bool: may raise RecursionError; noalloc
+class Half: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __le__(other: Half) -> bool: may raise RecursionError; noalloc
+class Whole(Half): heap
+  def __lt__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: Half) -> bool: may raise RecursionError; noalloc
+class Inherits(Half): heap
+  def __lt__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Half) -> bool: may raise RecursionError; noalloc
+  def __ge__(other: Half) -> bool: may raise RecursionError; noalloc
+class Raises: heap
+  def __eq__(other: Raises) -> bool: may raise RecursionError, KeyboardInterrupt; noalloc
+  def __lt__(other: Raises) -> bool: may raise ValueError, RecursionError; noalloc
+  def __le__(other: Raises) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
+  def __gt__(other: Raises) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
+  def __ge__(other: Raises) -> bool: may raise ValueError, RecursionError; noalloc
+def largest[T](xs: list[T]) -> T: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes xs
+def $init() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
+cpp-interface 6c5573a3cab1f2e9188000bff027f552

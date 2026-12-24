@@ -71,7 +71,10 @@ from hir import (
     TFixed,
     TFloat,
     TFrozenSet,
+    TFunc,
+    TGen,
     TInt,
+    TIter,
     TList,
     TLiteral,
     TNone,
@@ -292,6 +295,45 @@ def big_why(r: Range) -> str:
         return f"may make an int outside the small range ({bounds}), a big int, which allocates"
     why = "no rule gives it one" if r.why == "" else r.why
     return f"makes an int that has no range ({why}), which may be a big int, which allocates"
+
+
+# The functions of the system that may wait, for a pipe's other end, a terminal, a disk or another thread (Ffi.waiting)
+SYSTEM_WAITS = [
+    f"ffi_fn_snakehead_system_{n}_"
+    for n in [
+        "sys_open",
+        "sys_open_as",
+        "sys_close",
+        "sys_read",
+        "sys_read_to",
+        "sys_write_fd",
+        "sys_fsync",
+        "sys_truncate",
+        "sys_listdir",
+        "sys_copy",
+        "sys_rmtree",
+        "file_write",
+        "file_put",
+        "file_flush",
+        "file_close",
+        "file_pending",
+        "random_fill",
+        "random_settle",
+        "random_seek",
+        "random_put",
+    ]
+]
+
+
+def boxed_anew(t: Ty) -> bool:
+    """What dynamic code makes an object of, to store as Any."""
+    match t:
+        case TTuple() | TList(TTuple()) | TFunc() | TGen() | TIter():
+            return True
+        case TUnion(ts):
+            return any(boxed_anew(u) for u in ts)
+        case _:
+            return False
 
 
 def printed_plainly(t: Ty) -> bool:
@@ -691,6 +733,8 @@ class Allocations:
             case CBuiltin(b):
                 if b.op == "print" and any(not printed_plainly(y.ty) for y in args):
                     return site(at, "makes the text it prints, which allocates")
+                if b.op == "any_box" and any(boxed_anew(y.ty) for y in args):
+                    return site(at, "makes an object of what it stores as Any, which allocates")
                 return None if b.allocates is None else site(at, b.allocates)
             case CFunc(f) | CGeneric(f, _):
                 if f.generator:
@@ -936,6 +980,8 @@ class Allocations:
 
     def func_stops(self, f: Func) -> bool:
         own = func_id(f) in self.sites if f.host or f.generator else self.func_steps(f)
+        if f.host and f.cpp in SYSTEM_WAITS:
+            return True
         return own or func_key(f) in self.stopping
 
     def meth_stops(self, m: Meth) -> bool:

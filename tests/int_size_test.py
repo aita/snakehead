@@ -103,7 +103,7 @@ def program(bits: int) -> tuple[str, list[str]]:
 # with 32 bits: conversions that do not fit, wider widths, hash() as CPython's on a 32-bit machine
 NARROW = '''import math
 
-from snakehead import i32, i64, u8, u16, u32, u64
+from snakehead.types import i32, i64, u8, u16, u32, u64
 
 
 class Point:
@@ -248,7 +248,7 @@ def main() -> None:
 
 main()
 '''
-WRAPPED_NORAISE = "from snakehead import noraise\n\n\n@noraise\ndef f(x: int) -> int:\n    return x % 2**64\n\n\nprint(f(5))\n"
+WRAPPED_NORAISE = "from snakehead.pragma import noraise\n\n\n@noraise\ndef f(x: int) -> int:\n    return x % 2**64\n\n\nprint(f(5))\n"
 
 # a host's std::optional<std::int64_t> that an int of 32 bits does not hold: an error, not its low bits
 HOST = {
@@ -262,7 +262,7 @@ inline std::optional<std::int64_t> twice(std::int64_t n) noexcept { return n < 0
     "snakehead.build": 'stubgen_files("wide.snkstub")\n',
     "wide.pyi": '''from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __cpp_header__: Final = "wide.hpp"
 

@@ -4,7 +4,7 @@ tests/cpython_lib_test.py)."""
 from typing import Any
 
 from graphlib import CycleError, TopologicalSorter
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def order(graph: dict[str, Any]) -> list[str]:

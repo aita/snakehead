@@ -6,7 +6,7 @@ from __future__ import annotations
 import time
 from threading import Thread
 
-from snakehead import collect_for, heap_info
+from snakehead.runtime import collect_for, heap_info
 
 
 class Node:

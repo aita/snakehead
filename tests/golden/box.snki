@@ -1,0 +1,19 @@
+snakehead-interface 1
+module box (box.py)
+imports 
+class Box: heap
+  field _level: str | None
+  field stores: int
+  field anything: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def level() -> str | None: virtual; may raise RecursionError; noalloc; overridden in box.Loud
+  def $set_level(value: str | None) -> None: virtual; may raise ValueError, RecursionError; may allocate; escapes value; overridden in box.Loud
+  def fixed() -> int: may raise RecursionError; noalloc
+class Loud(Box): heap
+  def level() -> str | None: may raise RecursionError; may allocate
+  def $set_level(value: str | None) -> None: may raise RecursionError; may allocate; escapes value
+def store(o: Any, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, value
+def by_name(o: Any, name: str, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, name, value
+def row(n: int) -> Any: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def other(n: int) -> Any: may raise RecursionError; may allocate; escapes n
+cpp-interface d302ff9e62e3105c1684e67c59264434

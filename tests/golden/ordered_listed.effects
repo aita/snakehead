@@ -1,0 +1,11 @@
+V.__init__: noraise; noalloc
+V.__lt__: noraise; noalloc
+V.__le__: noraise; noalloc
+V.__gt__: noraise; noalloc
+V.__ge__: noraise; noalloc
+middle: may raise IndexError, ValueError; may allocate: line 36 makes a function value, which allocates
+of_list: may raise IndexError, ValueError; may allocate: line 40 calls middle, which makes a function value, which allocates (line 36)
+of_bound: may raise IndexError, ValueError; may allocate: line 44 calls middle, which makes a function value, which allocates (line 36)
+$init: may raise IndexError, ValueError; may allocate: line 48 allocates a list
+$start: may raise IndexError, ValueError; may allocate: line 47 calls $init, which allocates a list (line 48)
+lambda (line 36): noraise; noalloc

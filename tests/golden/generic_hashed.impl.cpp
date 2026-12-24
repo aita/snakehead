@@ -75,8 +75,7 @@ const snakehead::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type,
 
 void P::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
-                                   &P::descriptor};
+const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
                                           snakehead::Kind::Class, 0,
@@ -84,8 +83,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 
 void Q::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullptr, false, 0,
-                                   &Q::descriptor};
+const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
                                           snakehead::Kind::Class, 0,
@@ -93,8 +91,7 @@ const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
 
 void R::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>, nullptr, false, 0,
-                                   &R::descriptor};
+const snakehead::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
 const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
                                           snakehead::type_id("__main__", "R"),
                                           snakehead::Kind::Class, 0,

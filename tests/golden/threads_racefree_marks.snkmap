@@ -1,0 +1,239 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+47 92 class Lock:
+86 414 class Thread:
+188 501 def run() -> None:
+201 502 function(a, b)
+213 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+216 501 def run() -> None:
+217 503 return run
+file threading.impl.cpp ../../stdlib/threading.py
+37 97 def __init__(self) -> None:
+39 98 self._state: int = 0
+46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+49 105 _check_timeout(blocking, timeout)
+52 106 return _lock_acquire(self, blocking, timeout)
+61 108 def release(self) -> None:
+64 113 _lock_release(self)
+70 115 def locked(self) -> bool:
+72 117 return _lock_locked(self)
+76 119 def __enter__(self) -> bool:
+80 120 return _lock_acquire(self, True, -1.0)
+86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+89 123 _lock_release(self)
+112 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 430 self._target = target
+118 432 self.name = _newname(_target_name) if name is None or name == "" else name
+136 433 self._ident: int = 0  # set before the thread runs
+137 434 self._started: int = 0
+138 435 self._done: int = 0
+146 437 def start(self) -> None:
+151 443 _thread_start(self, self.name, self.run)
+162 445 def run(self) -> None:
+166 452 target = self._target
+169 453 if target is not None:
+170 454 target()
+182 456 def join(self, timeout: float | None = None) -> None:
+187 463 if self._started == 0:
+189 464 raise RuntimeError("cannot join thread before it is started")
+192 465 if self._ident == get_ident():
+194 466 raise RuntimeError("cannot join current thread")
+197 467 if timeout is None:
+198 468 _thread_join(self, -1.0)
+201 470 _check_range(timeout)
+203 471 _thread_join(self, max(timeout, 0.0))
+211 474 def ident(self) -> int | None:
+213 476 ident = self._ident
+214 477 return ident if ident != 0 else None
+220 479 def is_alive(self) -> bool:
+222 481 return self._started != 0 and not _thread_done(self)
+245 34 def get_ident() -> int:
+255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+265 49 def _lock_release(lock: Lock) -> None: ...
+273 53 def _lock_locked(lock: Lock) -> bool: ...
+279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+297 70 def _thread_done(thread: Thread) -> bool: ...
+303 74 def _isnan(x: float) -> bool: ...
+309 77 def _check_range(timeout: float) -> None:
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+314 79 raise ValueError("Invalid value NaN (not a number)")
+317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+319 81 raise OverflowError("timestamp out of range for platform time_t")
+325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+328 85 _check_range(timeout)
+330 86 if not blocking and timeout != -1.0:
+332 87 raise ValueError("can't specify a timeout for a non-blocking call")
+335 88 if timeout < 0 and timeout != -1.0:
+337 89 raise ValueError("timeout value must be a non-negative number")
+343 404 def _newname(target: str) -> str:
+350 406 with _counter_lock:
+354 407 _counter += 1
+356 408 n = _counter
+l 353 358
+360 406 with _counter_lock:
+361 409 if target != "":
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
+382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_racefree_marks.cppm threads_racefree_marks.py
+28 12 class Node:
+44 28 class Key:
+66 53 self.call: Callable[[], int] = lambda: 0
+72 39 class Store:
+104 70 def step() -> int:
+file threads_racefree_marks.impl.cpp threads_racefree_marks.py
+25 13 def __init__(self, n: int) -> None:
+30 14 self.n = n
+31 15 self.next: Node | None = None
+f 26 32 13 __init__
+35 17 def whole(self) -> int:
+40 18 follow = self.next
+41 19 return self.n + (follow.n if follow is not None else 0)
+f 36 43 17 whole
+59 29 def __init__(self, n: int) -> None:
+64 30 self.n = n
+f 60 65 29 __init__
+68 32 def __eq__(self, other: object) -> bool:
+73 33 return isinstance(other, Key) and self.n == other.n
+f 69 74 32 __eq__
+77 35 def __hash__(self) -> int:
+82 36 return self.n * 7
+f 78 83 35 __hash__
+124 40 def __init__(self, k: int) -> None:
+129 41 self.lock = Lock()
+130 42 self.items: list[Node] = [pair(i) for i in range(120)]
+151 43 self.names: dict[str, Node] = {}
+154 44 self.keys: dict[Key, Node] = {}
+157 45 self.few: set[str] = set()
+160 46 self.wide: set[Key] = set()
+164 47 self.bytes = bytearray(16)
+169 48 self.pairs: list[tuple[int, Node]] = []
+173 49 self.last = pair(k)
+177 50 self.either: Node | str | None = None
+180 51 self.both: tuple[Node, str] = (pair(1), "one")
+184 52 self.count = BIG
+186 53 self.call: Callable[[], int] = lambda: 0
+f 125 188 40 __init__
+f 192 197 53 <lambda>
+200 22 def pair(n: int) -> Node:
+205 23 a = Node(n)
+208 24 a.next = Node(-n)
+211 25 return a
+f 201 212 22 pair
+215 59 def churn(n: int) -> int:
+220 60 total = 0
+223 61 for i in range(n):
+248 62 total += pair(i).whole()
+258 61 for i in range(n):
+263 62 total += pair(i).whole()
+272 63 return total
+f 216 273 59 churn
+275 70 def step() -> int:
+280 72 big += 1
+282 73 old = node
+286 74 node = pair(old.n + 1)
+293 75 return big - BIG + old.whole()
+f 276 298 70 step
+307 66 def counter(start: int) -> Callable[[], int]:
+314 67 big = BIG + start
+320 68 node = pair(start)
+326 70 def step() -> int:
+327 77 return step
+f 308 328 66 counter
+332 80 def change(s: Store, i: int, k: int) -> int:
+353 82 n = i * 3 + k
+355 83 out: list[Node] = []
+357 84 items = s.items
+360 85 out.append(items[n % len(items)])
+368 86 items[n % len(items)] = pair(n)
+377 87 items.append(pair(n + 1))
+382 88 out.append(items.pop())
+388 89 out.append(items.pop(n % 7))
+394 90 items.insert(n % 11, pair(n + 2))
+400 91 if i % 9 == 0:
+401 92 out += items[5:25]
+403 93 items[5:25] = [pair(j) for j in range(20)]
+423 94 items.reverse()
+426 95 if i % 23 == 0:
+427 96 out.extend(items)
+430 97 kept = items[:]
+434 98 items.clear()
+436 99 items.extend(kept)
+441 100 name = str(n % 40)
+444 101 old = s.names.get(name)
+448 102 if old is not None:
+449 103 out.append(old)
+452 104 s.names[name] = pair(n)
+456 105 if i % 3 == 0:
+457 106 gone = s.names.pop(str((n + 5) % 40), None)
+461 107 if gone is not None:
+462 108 out.append(gone)
+467 109 s.keys[Key(n % 30)] = pair(n)
+479 110 if Key((n + 3) % 30) in s.keys:
+489 111 out.append(s.keys.pop(Key((n + 3) % 30)))
+502 112 s.few.add("x" + name)
+504 113 s.few.discard("x" + str((n + 11) % 40))
+508 114 s.wide.add(Key(n % 50))
+518 115 s.wide.discard(Key((n + 9) % 50))
+527 116 s.bytes[n % 16] = n % 256
+531 117 s.pairs.append((n, pair(n)))
+539 118 if len(s.pairs) > 40:
+541 119 out += [p[1] for p in s.pairs[:30]]
+558 120 del s.pairs[:30]
+562 121 out.append(s.last)
+564 122 s.last = pair(n)
+568 123 was = s.either
+571 124 s.either = pair(n) if i % 2 == 0 else "text" + name
+585 125 if isinstance(was, Node):
+586 126 out.append(was)
+590 127 out.append(s.both[0])
+593 128 s.both = (pair(n), "both" + name)
+599 129 number = s.count
+601 130 s.count = number + (1 << 65)
+606 131 s.count -= 1 << 65
+608 132 if i % 17 == 0:
+610 133 s.call = counter(n)
+643 134 total = s.call()
+650 135 churn(6)
+652 136 for x in out:
+659 137 if x.whole() != 0:
+662 138 return -1
+665 139 return 0 if number == BIG and total >= 0 else -1
+f 333 667 80 change
+670 142 def work(k: int, bad: list[int]) -> None:
+679 143 for i in range(160):
+686 144 s = STORES[(i + k) % len(STORES)]
+696 145 with s.lock:
+702 146 r = change(s, i, k)
+l 699 707
+710 145 with s.lock:
+711 147 if r != 0:
+712 148 bad.append(i)
+714 149 churn(4)
+f 671 718 142 work
+721 152 def main() -> None:
+726 153 bads: list[list[int]] = [[] for _ in range(3)]
+746 154 ts = [Thread(target=work, args=(k, bads[k])) for k in range(3)]
+778 155 for t in ts:
+783 156 t.start()
+786 157 for t in ts:
+791 158 t.join()
+796 159 print(bads)
+801 160 for s in STORES:
+814 161 print(
+815 162 len(s.items),
+817 163 all([x.whole() == 0 for x in s.items]),
+845 164 all([x.whole() == 0 for x in s.names.values()]),
+872 161 print(
+873 165 s.count == BIG,
+f 722 877 152 main
+880 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+888 9 BIG: int = 1 << 70
+890 56 STORES = [Store(k) for k in range(3)]
+908 169 main()
+f 881 910 1 <module>
+913 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

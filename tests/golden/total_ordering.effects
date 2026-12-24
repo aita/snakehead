@@ -1,0 +1,53 @@
+[../../stdlib/functools.py]
+reduce: may raise TypeError, ValueError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise ValueError; may allocate: line 63 resumes a generator, which may do anything
+[total_ordering.py]
+ByLt.__init__: noraise; noalloc
+ByLt.__eq__: noraise; noalloc
+ByLt.__lt__: noraise; noalloc
+ByLt.__le__: noraise; noalloc
+ByLt.__gt__: noraise; noalloc
+ByLt.__ge__: noraise; noalloc
+ByLe.__init__: noraise; noalloc
+ByLe.__eq__: noraise; noalloc
+ByLe.__le__: noraise; noalloc
+ByLe.__lt__: noraise; noalloc
+ByLe.__gt__: noraise; noalloc
+ByLe.__ge__: noraise; noalloc
+ByGt.__init__: noraise; noalloc
+ByGt.__eq__: noraise; noalloc
+ByGt.__gt__: noraise; noalloc
+ByGt.__lt__: noraise; noalloc
+ByGt.__le__: noraise; noalloc
+ByGt.__ge__: noraise; noalloc
+ByGe.__init__: noraise; noalloc
+ByGe.__eq__: noraise; noalloc
+ByGe.__ge__: noraise; noalloc
+ByGe.__lt__: noraise; noalloc
+ByGe.__le__: noraise; noalloc
+ByGe.__gt__: noraise; noalloc
+Version.__lt__: noraise; noalloc
+Version.__le__: noraise; noalloc
+Version.__gt__: noraise; noalloc
+Version.__ge__: noraise; noalloc
+Pre.__lt__: noraise; noalloc
+Half.__init__: noraise; noalloc
+Half.__eq__: noraise; noalloc
+Half.__le__: noraise; noalloc
+Whole.__lt__: noraise; noalloc
+Whole.__gt__: noraise; noalloc
+Whole.__ge__: noraise; noalloc
+Inherits.__lt__: noraise; noalloc
+Inherits.__gt__: noraise; noalloc
+Inherits.__ge__: noraise; noalloc
+Raises.__eq__: noraise; noalloc
+Raises.__lt__: may raise ValueError; noalloc
+Raises.__le__: may raise ValueError; noalloc
+Raises.__gt__: may raise ValueError; noalloc
+Raises.__ge__: may raise ValueError; noalloc
+largest: may raise IndexError; may allocate: line 118 allocates a list
+$init: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 124 allocates a list
+$start: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 4 calls $init, which allocates a list (line 124)
+lambda (line 144): noraise; noalloc
+lambda (line 145): noraise; noalloc
+lambda (line 149): noraise; noalloc

@@ -427,7 +427,7 @@ end
 (* -- the function -------------------------------------------------------------------------- *)
 
 type kind = Index | Divisor | Count | Filled | Bound | Extra
-type said = { kind : kind; at : loc; text : string }
+type said = { kind : kind; at : loc; text : string; about : Range_bridge.bounded }
 
 (* The other way round, for a look at this file: each index the compiler proves nothing of is claimed too. One the walk
    proves is one the compiler's limits left out, or a mistake here *)
@@ -561,10 +561,11 @@ let call_meth ?(virt = true) st (m : meth) =
   let ms = m :: if virt then Touches.overrides m else [] in
   if List.exists (fun (m : meth) -> m.mhost <> None || is_default_text m) ms then havoc st else call_any st (List.map meth_key ms)
 
-let claim ?(text = "") st kind (x : expr) (cs : F.claim list) =
+let claim ?(text = "") ?about st kind (x : expr) (cs : F.claim list) =
+  let about = Option.value about ~default:(Range_bridge.Of_place x) in
   let n = st.nclaims in
   st.nclaims <- n + 1;
-  st.claims <- { kind; at = x.loc; text } :: st.claims;
+  st.claims <- { kind; at = x.loc; text; about } :: st.claims;
   (* (nothing is known of the value: it fails) *)
   let cs = if cs = [] then [ F.ClLe (const 1, const 0) ] else cs in
   List.iter (fun c -> emit st (F.TClaim (n, c))) cs
@@ -576,11 +577,11 @@ let length st = function
 
 let iop : A.binop -> F.iop option = Range_bridge.iop
 
-let bound_claims st (x : expr) (e : F.rexp) (lo, hi) =
+let bound_claims st about (x : expr) (e : F.rexp) (lo, hi) =
   let cs = at_ends (fun by -> match lo with Some n -> [ F.ClLe (const (n + by), e) ] | None -> [])
       (fun by -> match hi with Some n -> [ F.ClLe (e, const (n - by)) ] | None -> []) in
   let text = (match lo with Some n -> string_of_int n | None -> "") ^ " to " ^ (match hi with Some n -> string_of_int n | None -> "") in
-  if cs <> [] then claim ~text st Bound x cs
+  if cs <> [] then claim ~text ~about st Bound x cs
 
 (* an operation of the runtime that changes what [t] says *)
 let changes st (t : Touches.t) = if t.all || t.lens then havoc st
@@ -591,7 +592,7 @@ let shifts (op : A.binop) = match op with A.LShift | A.RShift -> true | _ -> fal
 let rec ev st (x : expr) : value =
   let v = ev_ st x in
   (match (v, Relations.Phys.find_opt Relations.expr_bounds x) with
-   | Num e, Some b when x.ty = TInt -> bound_claims st x e b
+   | Num e, Some b when x.ty = TInt -> bound_claims st (Range_bridge.Of_expr x) x e b
    | _ -> ());
   v
 
@@ -911,12 +912,12 @@ and assigns (s : stmt) =
 and augmented st (s : stmt) (t : ty) op (old : value) (x : expr) (vx : value) =
   operand st op x vx;
   let there = Hashtbl.find_opt Relations.aug_bounds s.id in
-  let at (e : F.rexp) b = bound_claims st x e b in
+  let at which (e : F.rexp) b = bound_claims st (Range_bridge.Of_aug (s.id, which)) x e b in
   match (old, vx) with
   | Num a, Num b when not (match t with TFixed _ -> divides op && x.ty <> t | _ -> false) ->
-    Option.iter (fun (b, _) -> at a b) there;
+    Option.iter (fun (b, _) -> at `Old a b) there;
     let r = arith st t op (Some a) (Some b) in
-    (match (r, there) with Num r, Some (_, b) -> at r b | _ -> ());
+    (match (r, there) with Num r, Some (_, b) -> at `New r b | _ -> ());
     r
   | _ -> any st t
 
@@ -1125,6 +1126,22 @@ let check (p : program) : (string * verdict) list * bool =
       match all.(i) with
       | _, _, [] -> None
       | _, _, cs -> Some (name, { claims = List.map (fun (n, c) -> (c, known <> None && not (Hashtbl.mem failed n))) cs })) bodies)), known <> None)
+
+(* The walk's answers, for the other checks of the program (Range_bridge.proven): of each place that rests on relations between
+   values, whether every claim about it is proven *)
+let prove (p : program) =
+  let exprs : bool Relations.Phys.t = Relations.Phys.create 64 and places : bool Relations.Phys.t = Relations.Phys.create 64 and augs = Hashtbl.create 16 in
+  let all find replace k ok = replace k (ok && Option.value (find k) ~default:true) in
+  if !Relations.alone then
+    List.iter (fun (_, v) -> List.iter (fun ((c : said), ok) ->
+        match c.about with
+        | Range_bridge.Of_place x -> all (Relations.Phys.find_opt places) (Relations.Phys.replace places) x ok
+        | Of_expr x -> all (Relations.Phys.find_opt exprs) (Relations.Phys.replace exprs) x ok
+        | Of_aug (id, which) -> all (Hashtbl.find_opt augs) (Hashtbl.replace augs) (id, which) ok) v.claims) (fst (check p));
+  Range_bridge.proven := (function
+    | Range_bridge.Of_place x -> Relations.Phys.find_opt places x = Some true
+    | Of_expr x -> Relations.Phys.find_opt exprs x = Some true
+    | Of_aug (id, which) -> Hashtbl.find_opt augs (id, which) = Some true)
 
 let one = function Index -> "index" | Divisor -> "divisor" | Count -> "shift count" | Filled -> "pop()" | Bound -> "bound" | Extra -> "index with a check"
 

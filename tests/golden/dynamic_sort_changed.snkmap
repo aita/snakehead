@@ -15,6 +15,8 @@ f 18 44 4 key
 52 3 def grow(xs):
 57 4 def key(x):
 63 8 return key
+g 65
+66 8 return key
 f 53 72 3 grow
 74 12 def key(x):
 81 13 xs.clear()
@@ -23,6 +25,8 @@ f 75 91 12 key
 99 11 def clear(xs):
 104 12 def key(x):
 110 15 return key
+g 112
+113 15 return key
 f 100 119 11 clear
 122 18 def bad(x):
 131 19 if x == 2:
@@ -31,6 +35,10 @@ f 100 119 11 clear
 f 123 141 18 bad
 144 24 def main():
 153 25 for make in [grow, clear]:
+g 170
+171 25 for make in [grow, clear]:
+g 176
+177 25 for make in [grow, clear]:
 188 26 xs = [3, 1, 2]
 190 27 try:
 194 28 xs.sort(key=make(xs))
@@ -42,12 +50,16 @@ l 205 210
 214 32 xs = [3, 1, 2]
 217 33 try:
 221 34 xs.sort(key=bad)
+g 223
+224 34 xs.sort(key=bad)
 l 218 231
 234 36 print(repr(e), xs)
 l 232 238
 239 33 try:
 240 37 xs.sort(reverse=True)
 244 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+g 262
+263 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
 f 145 286 24 main
 289 0 
 294 41 main()

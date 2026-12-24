@@ -1,7 +1,7 @@
 # error: 11:16: f is claimed @noraise (line 7), but this gives k of the host method Counter.plus an int that may be past 64 bits
 from shapes import Counter
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

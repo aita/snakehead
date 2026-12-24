@@ -3,6 +3,15 @@ file dynamic_exit_any.cppm dynamic_exit_any.py
 20 5 class V:
 35 14 class M:
 51 23 class T:
+g 98
+g 99
+100 23 class T:
+g 107
+g 108
+109 23 class T:
+g 116
+g 117
+118 23 class T:
 file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 20 6 def __enter__(self):
 25 7 return self

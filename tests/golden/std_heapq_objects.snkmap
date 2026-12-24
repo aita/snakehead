@@ -22,159 +22,159 @@ file heapq.cppm ../../stdlib/heapq.py
 115 67 return returnitem
 123 70 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
 129 76 if heap and heap[0] < item:
-131 77 returnitem = heap[0]
-135 78 heap[0] = item
-136 79 _siftup(heap, 0)
-138 80 return returnitem
-140 81 return item
-145 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-148 86 n = len(heap)
-151 87 for i in reversed(range(n // 2)):
-165 88 _siftup(heap, i)
-175 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-180 290 newitem = heap[pos]
-183 291 while pos > startpos:
-184 292 parentpos = (pos - 1) >> 1
-186 293 parent = heap[parentpos]
-189 294 if newitem < parent:
-190 295 heap[pos] = parent
-191 296 pos = parentpos
-192 297 continue
-194 298 break
-196 299 heap[pos] = newitem
-200 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-203 303 endpos = len(heap)
-204 304 startpos = pos
-206 305 newitem = heap[pos]
-209 306 childpos = 2 * pos + 1
-210 307 while childpos < endpos:
-211 308 rightpos = childpos + 1
-214 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-223 310 childpos = rightpos
-226 311 heap[pos] = heap[childpos]
-229 312 pos = childpos
-230 313 childpos = 2 * pos + 1
-232 314 heap[pos] = newitem
-233 315 _siftdown(heap, startpos, pos)
-242 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-246 397 heap.append(item)
-250 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
-256 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-262 402 if len(heap) == 0:
-264 403 raise IndexError("index out of range")  # CPython's _heapq message
-267 404 lastelt = heap.pop()
-269 405 if heap:
-270 406 returnitem = heap[0]
-272 407 heap[0] = lastelt
-273 408 _siftup_objects(heap, 0, less)
-275 409 return returnitem
-277 410 return lastelt
-281 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-289 414 if len(heap) == 0:
-291 415 raise IndexError("index out of range")  # CPython's _heapq message
-294 416 returnitem = heap[0]
-296 417 heap[0] = item
-298 418 _siftup_objects(heap, 0, less)
-300 419 return returnitem
-304 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-315 423 if heap and less(heap[0], item):
-327 424 if len(heap) == 0:
-329 425 raise IndexError("index out of range")  # emptied by the comparison
-332 426 returnitem = heap[0]
-334 427 heap[0] = item
-335 428 _siftup_objects(heap, 0, less)
-337 429 return returnitem
-339 430 return item
-343 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
-346 434 n = len(heap)
-349 435 for i in reversed(range(n // 2)):
-365 436 _siftup_objects(heap, i, less)
-371 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-375 444 size = len(heap)
-382 445 if pos >= size:
-384 446 raise IndexError("index out of range")
-387 447 while pos > startpos:
-388 448 parentpos = (pos - 1) >> 1
-391 449 before = less(heap[pos], heap[parentpos])
-396 450 if len(heap) != size:
-398 451 raise RuntimeError("list changed size during iteration")
-401 452 if not before:
-402 453 break
-404 454 parent = heap[parentpos]
-405 455 heap[parentpos] = heap[pos]
-406 456 heap[pos] = parent
-407 457 pos = parentpos
-412 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-416 461 endpos = len(heap)
-417 462 startpos = pos
-424 463 if pos >= endpos:
-426 464 raise IndexError("index out of range")
-429 465 while pos < endpos >> 1:
-430 466 childpos = 2 * pos + 1
-432 467 if childpos + 1 < endpos:
-435 468 if not less(heap[childpos], heap[childpos + 1]):
-443 469 childpos += 1
-445 470 if len(heap) != endpos:
-447 471 raise RuntimeError("list changed size during iteration")
-452 472 child = heap[childpos]
-455 473 heap[childpos] = heap[pos]
-456 474 heap[pos] = child
-457 475 pos = childpos
-459 476 _siftdown_objects(heap, startpos, pos, less)
+132 77 returnitem = heap[0]
+136 78 heap[0] = item
+137 79 _siftup(heap, 0)
+139 80 return returnitem
+143 81 return item
+148 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+151 86 n = len(heap)
+154 87 for i in reversed(range(n // 2)):
+168 88 _siftup(heap, i)
+178 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+183 290 newitem = heap[pos]
+186 291 while pos > startpos:
+187 292 parentpos = (pos - 1) >> 1
+189 293 parent = heap[parentpos]
+192 294 if newitem < parent:
+193 295 heap[pos] = parent
+194 296 pos = parentpos
+195 297 continue
+197 298 break
+199 299 heap[pos] = newitem
+203 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+206 303 endpos = len(heap)
+207 304 startpos = pos
+209 305 newitem = heap[pos]
+212 306 childpos = 2 * pos + 1
+220 307 while childpos < endpos:
+221 308 rightpos = childpos + 1
+225 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+234 310 childpos = rightpos
+237 311 heap[pos] = heap[childpos]
+240 312 pos = childpos
+241 313 childpos = 2 * pos + 1
+243 314 heap[pos] = newitem
+244 315 _siftdown(heap, startpos, pos)
+253 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+257 397 heap.append(item)
+261 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+267 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+273 402 if len(heap) == 0:
+275 403 raise IndexError("index out of range")  # CPython's _heapq message
+278 404 lastelt = heap.pop()
+280 405 if heap:
+281 406 returnitem = heap[0]
+283 407 heap[0] = lastelt
+284 408 _siftup_objects(heap, 0, less)
+286 409 return returnitem
+288 410 return lastelt
+292 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+300 414 if len(heap) == 0:
+302 415 raise IndexError("index out of range")  # CPython's _heapq message
+305 416 returnitem = heap[0]
+307 417 heap[0] = item
+309 418 _siftup_objects(heap, 0, less)
+311 419 return returnitem
+315 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+326 423 if heap and less(heap[0], item):
+338 424 if len(heap) == 0:
+340 425 raise IndexError("index out of range")  # emptied by the comparison
+343 426 returnitem = heap[0]
+345 427 heap[0] = item
+346 428 _siftup_objects(heap, 0, less)
+348 429 return returnitem
+350 430 return item
+354 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+357 434 n = len(heap)
+360 435 for i in reversed(range(n // 2)):
+376 436 _siftup_objects(heap, i, less)
+382 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+386 444 size = len(heap)
+393 445 if pos >= size:
+395 446 raise IndexError("index out of range")
+398 447 while pos > startpos:
+399 448 parentpos = (pos - 1) >> 1
+402 449 before = less(heap[pos], heap[parentpos])
+407 450 if len(heap) != size:
+409 451 raise RuntimeError("list changed size during iteration")
+412 452 if not before:
+413 453 break
+415 454 parent = heap[parentpos]
+416 455 heap[parentpos] = heap[pos]
+417 456 heap[pos] = parent
+418 457 pos = parentpos
+423 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+427 461 endpos = len(heap)
+428 462 startpos = pos
+435 463 if pos >= endpos:
+437 464 raise IndexError("index out of range")
+440 465 while pos < endpos >> 1:
+441 466 childpos = 2 * pos + 1
+443 467 if childpos + 1 < endpos:
+446 468 if not less(heap[childpos], heap[childpos + 1]):
+454 469 childpos += 1
+456 470 if len(heap) != endpos:
+458 471 raise RuntimeError("list changed size during iteration")
+463 472 child = heap[childpos]
+466 473 heap[childpos] = heap[pos]
+467 474 heap[pos] = child
+468 475 pos = childpos
+470 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file bisect.cppm ../../stdlib/bisect.py
 44 24 def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 56 38 if lo < 0:
 58 39 raise ValueError("lo must be non-negative")
 61 40 end = len(a) if hi is None or hi == -1 else hi
-65 41 while lo < end:
-66 42 mid = (lo + end) // 2
-71 43 if x < a[mid]:
-74 44 end = mid
-76 46 lo = mid + 1
-79 47 return lo
-95 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-107 64 if lo < 0:
-109 65 raise ValueError("lo must be non-negative")
-112 66 end = len(a) if hi is None or hi == -1 else hi
-116 67 while lo < end:
-117 68 mid = (lo + end) // 2
-122 69 if a[mid] < x:
-125 70 lo = mid + 1
-127 72 end = mid
-130 73 return lo
-144 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-154 88 a.insert(bisect_right(a, x, lo, hi), x)
-172 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-182 103 a.insert(bisect_left(a, x, lo, hi), x)
-202 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-209 120 return bisect_right(a, x, lo, hi)
-225 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-231 135 insort_right(a, x, lo, hi)
-236 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-250 139 if lo < 0:
-252 140 raise ValueError("lo must be non-negative")
-255 141 end = len(a) if hi is None or hi == -1 else hi
-260 142 while lo < end:
-261 143 mid = (lo + end) // 2
-267 144 if less(x, a[mid]):
-273 145 end = mid
-275 147 lo = mid + 1
-278 148 return lo
-282 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-295 152 if lo < 0:
-297 153 raise ValueError("lo must be non-negative")
-300 154 end = len(a) if hi is None or hi == -1 else hi
-305 155 while lo < end:
-306 156 mid = (lo + end) // 2
-312 157 if less(a[mid], x):
-318 158 lo = mid + 1
-320 160 end = mid
-323 161 return lo
-327 164 def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
-336 165 a.insert(_bisect_right_objects(a, x, lo, hi, less=less), x)
-345 168 def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
-354 169 a.insert(_bisect_left_objects(a, x, lo, hi, less=less), x)
+66 41 while lo < end:
+67 42 mid = (lo + end) // 2
+73 43 if x < a[mid]:
+79 44 end = mid
+83 46 lo = mid + 1
+87 47 return lo
+103 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+115 64 if lo < 0:
+117 65 raise ValueError("lo must be non-negative")
+120 66 end = len(a) if hi is None or hi == -1 else hi
+125 67 while lo < end:
+126 68 mid = (lo + end) // 2
+132 69 if a[mid] < x:
+138 70 lo = mid + 1
+142 72 end = mid
+146 73 return lo
+160 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+170 88 a.insert(bisect_right(a, x, lo, hi), x)
+188 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+198 103 a.insert(bisect_left(a, x, lo, hi), x)
+218 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+225 120 return bisect_right(a, x, lo, hi)
+241 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+247 135 insort_right(a, x, lo, hi)
+252 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+266 139 if lo < 0:
+268 140 raise ValueError("lo must be non-negative")
+271 141 end = len(a) if hi is None or hi == -1 else hi
+276 142 while lo < end:
+277 143 mid = (lo + end) // 2
+283 144 if less(x, a[mid]):
+289 145 end = mid
+291 147 lo = mid + 1
+294 148 return lo
+298 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+311 152 if lo < 0:
+313 153 raise ValueError("lo must be non-negative")
+316 154 end = len(a) if hi is None or hi == -1 else hi
+321 155 while lo < end:
+322 156 mid = (lo + end) // 2
+328 157 if less(a[mid], x):
+334 158 lo = mid + 1
+336 160 end = mid
+339 161 return lo
+343 164 def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
+352 165 a.insert(_bisect_right_objects(a, x, lo, hi, less=less), x)
+361 168 def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
+370 169 a.insert(_bisect_left_objects(a, x, lo, hi, less=less), x)
 file bisect.impl.cpp ../../stdlib/bisect.py
 file std_heapq_objects.cppm std_heapq_objects.py
 21 10 class Job:

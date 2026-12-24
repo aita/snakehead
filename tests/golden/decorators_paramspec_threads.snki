@@ -1,0 +1,12 @@
+snakehead-interface 1
+module decorators_paramspec_threads (decorators_paramspec_threads.py)
+imports threading time
+def _decorated_work(k: int) -> None: may raise RecursionError; may allocate; escapes k
+def work(k: int) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, RecursionError, AssertionError; may allocate; escapes k
+def _decorated_other(k: int, pair: int, total: str) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+def other(k: int, pair: int, total: str) -> str: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, MemoryError, OverflowError, RecursionError, AssertionError; may allocate
+def run() -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, RecursionError, AssertionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError, AssertionError, MemoryError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError, AssertionError, MemoryError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError, AssertionError, MemoryError; may allocate
+cpp-interface 6093094fa7d0d20e33a36417181b9d6e

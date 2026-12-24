@@ -950,7 +950,7 @@ What remains of point 8 is measuring on the RP2040 itself, which needs the board
   are not tagged, so the scan finds them. A float needs no allocation, unlike boxing it.
 - **Opcodes:** `BOX` (a typed int, float or bool into an `Any`; an object is already one),
   `ANYIS` (isinstance of an int, float, bool, str, list, dict or a class: `isinstance(True, int)`
-  holds, as in CPython) and `UNBOX` (the read after a test, or `snakehead.narrow()`): the runtime's
+  holds, as in CPython) and `UNBOX` (the read after a test, or `snakehead.types.narrow()`): the runtime's
   own `TypeError` texts, the field named for a field read again, and a bool read as an int
   refused as on the C++ path. `x is obj` compares the words.
 - **The runtime's `Any`:** `to_any` and `from_any` convert a word to the 16-byte
@@ -959,7 +959,7 @@ What remains of point 8 is measuring on the RP2040 itself, which needs the board
 
 **Checks.** `tests/vm/cases/any_values.py`: ints on both sides of 48 bits and of 64-bit ones,
 floats (inf, nan, -0.0), bools, None, strs, lists, dicts and objects in `list[Any]` and
-`dict[str, Any]`, a field of type `Any` and `snakehead.narrow()`'s `TypeError`, on shvm, a debug
+`dict[str, Any]`, a field of type `Any` and `snakehead.types.narrow()`'s `TypeError`, on shvm, a debug
 build with a 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus's
 `any_values.py` now compiles: 59 programs, all as CPython. Programs whose classes define
 `__eq__(self, other: object)` now reach the backend; `==` calling a user `__eq__` is not built,
@@ -1543,7 +1543,7 @@ put back before the exception goes on.
 Later in the same stretch: a value dataclass's operator calls its method; a closure's read of
 a local assigned after it was made tests the local's flag (CPython's `NameError`); an
 `__exit__`'s `exc_type.__name__` and `print(exc_type)` read the exception the VM passes as the
-type; `snakehead.narrow()` of a union or of an object to a subclass is `UNBOX`'s check;
+type; `snakehead.types.narrow()` of a union or of an object to a subclass is `UNBOX`'s check;
 `min()` and `max()` of lists or tuples compare them in order; `str.maketrans()` and
 `str.translate()` are natives over the VM's dicts of int keys; and `t[i]` of a tuple of one item
 type takes an index known when it runs.

@@ -2,7 +2,7 @@
 constant mask, a remainder by a power of two or a conversion to a fixed width, computed in 64 bits
 that wrap whatever the size of what they are made of; and the operations beside them that need the
 whole value. tests/int_fuzz_test.py tries random ones."""
-from snakehead import i32, u8, u32, u64
+from snakehead.types import i32, u8, u32, u64
 
 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
           2**63 - 1, 2**63, -(2**63), -(2**63) - 1, 2**64 - 1, 2**64, -(2**64), 2**90 + 12345, -(2**90) - 1]

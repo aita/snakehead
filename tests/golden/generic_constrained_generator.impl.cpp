@@ -22,8 +22,7 @@ namespace snk::generic_constrained_generator {
 
 void Seq::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Seq::gc_type{sizeof(Seq), &snakehead::trace_object<Seq>, nullptr, false, 0,
-                                     &Seq::descriptor};
+const snakehead::GcType Seq::gc_type{sizeof(Seq), nullptr, nullptr, false, 0, &Seq::descriptor};
 const snakehead::Descriptor Seq::descriptor{"Seq", nullptr, &Seq::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Seq"),
                                             snakehead::Kind::Class, 0,

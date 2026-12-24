@@ -15,7 +15,10 @@ _missing = object()
 
 def reduce(function, iterable, initial=_missing, /):
     """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-    it = iter(iterable)
+    try:
+        it = iter(iterable)
+    except TypeError:
+        raise TypeError("reduce() arg 2 must support iteration") from None
     if initial is _missing:
         value = next(it, _missing)
         if value is _missing:

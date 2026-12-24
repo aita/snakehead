@@ -14,36 +14,36 @@ f 48 52 15 __enter__
 60 19 print("out")
 61 20 return False
 f 56 62 18 __exit__
-74 23 def after() -> int:
-86 24 y = 1
-88 25 with Quiet():
-95 26 y = int("a")
-100 27 return 5
-l 92 102
-106 25 with Quiet():
-109 28 return y + 1
-f 75 110 23 after
-113 31 def narrowed() -> str:
-123 32 x: int | None = None
-125 33 with Quiet():
-132 34 print(int("b"))
-140 35 x = 1
-l 129 142
-144 33 with Quiet():
-146 36 return "none" if x is None else str(x + 1)
-f 114 159 31 narrowed
-162 39 def loud(text: str) -> int:
-174 40 with Loud():
-181 41 return int(text)
-l 178 187
-189 40 with Loud():
-f 163 191 39 loud
-194 44 print(after(), narrowed(), loud("3"))
-216 45 try:
-219 46 loud("c")
-l 217 221
-224 48 print(e)
-l 222 227
-228 45 try:
-f 195 229 1 <module>
-232 44 print(after(), narrowed(), loud("3"))
+73 23 def after() -> int:
+85 24 y = 1
+87 25 with Quiet():
+94 26 y = int("a")
+99 27 return 5
+l 91 101
+105 25 with Quiet():
+108 28 return y + 1
+f 74 109 23 after
+112 31 def narrowed() -> str:
+122 32 x: int | None = None
+124 33 with Quiet():
+131 34 print(int("b"))
+139 35 x = 1
+l 128 141
+143 33 with Quiet():
+145 36 return "none" if x is None else str(x + 1)
+f 113 158 31 narrowed
+161 39 def loud(text: str) -> int:
+173 40 with Loud():
+180 41 return int(text)
+l 177 186
+188 40 with Loud():
+f 162 190 39 loud
+193 44 print(after(), narrowed(), loud("3"))
+215 45 try:
+218 46 loud("c")
+l 216 220
+223 48 print(e)
+l 221 226
+227 45 try:
+f 194 228 1 <module>
+231 44 print(after(), narrowed(), loud("3"))

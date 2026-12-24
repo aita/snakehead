@@ -34,8 +34,8 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -305,8 +305,8 @@ SNK_SMALL bool Enters::exit_(snakehead::BaseException*)
 
 void Enters::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Enters::gc_type{sizeof(Enters), &snakehead::trace_object<Enters>, nullptr,
-                                        false, 0, &Enters::descriptor};
+const snakehead::GcType Enters::gc_type{sizeof(Enters), nullptr, nullptr, false, 0,
+                                        &Enters::descriptor};
 const snakehead::Descriptor Enters::descriptor{"Enters", nullptr, &Enters::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Enters"),
                                                snakehead::Kind::Class, 0,

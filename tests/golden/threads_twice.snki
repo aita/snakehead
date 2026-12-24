@@ -28,4 +28,4 @@ def take_out(xs: list[Key], n: int) -> None: may raise RecursionError, IndexErro
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, AssertionError, TypeError, Exception; may allocate
 def $init() -> None: may raise ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, MemoryError, KeyError, OverflowError, AssertionError, TypeError, Exception; may allocate
-cpp-interface cc79424aba7fb625b8e6482cdb98f29e
+cpp-interface d00d0b8de8231af7de960b661f5f24f0

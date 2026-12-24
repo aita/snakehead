@@ -552,6 +552,12 @@ Int hash_frozenset(const frozenset<T>& s)
 {
     return detail::hash_seen(detail::hash_of(s));
 }
+// hash(x) of a type parameter's value
+template <class T>
+Int hash_param(const T& x)
+{
+    return Int(detail::element_hash(x));
+}
 
 // a is b of two objects (either may be None): the same object. The checker passes classes one
 // of which derives from the other, so C++ converts the pointers to the base before comparing; or

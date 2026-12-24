@@ -41,8 +41,8 @@ SNK_SMALL bool Manager::exit_(snakehead::BaseException*)
 
 void Manager::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Manager::gc_type{sizeof(Manager), &snakehead::trace_object<Manager>,
-                                         nullptr, false, 0, &Manager::descriptor};
+const snakehead::GcType Manager::gc_type{sizeof(Manager), nullptr, nullptr, false, 0,
+                                         &Manager::descriptor};
 const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc_type, "__main__",
                                                 snakehead::type_id("__main__", "Manager"),
                                                 snakehead::Kind::Class, 0,

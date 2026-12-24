@@ -2,7 +2,7 @@
 import math
 from typing import Final
 
-from snakehead import f32
+from snakehead.types import f32
 
 HALF: Final = f32(math.pi / 2.0)
 

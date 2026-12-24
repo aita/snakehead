@@ -19,65 +19,65 @@ import snakehead;
 
 export namespace snk::relations_claims {
 
-// L75: class Ring:
+// L76: class Ring:
 struct Ring : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> items{};
     snakehead::Int at{};
 
-    // L76: def __init__(self, size: int) -> None:
+    // L77: def __init__(self, size: int) -> None:
     SNK_SMALL void init_(snakehead::Int size);
 
-    // L80: @noraise
-    // L81: def push(self, x: int) -> None:
+    // L81: @noraise
+    // L82: def push(self, x: int) -> None:
     SNK_SMALL void push(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L7: @noraise
-// L8: @noalloc
-// L9: def bisect(xs: list[int], x: int) -> int:
+// L8: @noraise
+// L9: @noalloc
+// L10: def bisect(xs: list[int], x: int) -> int:
 snakehead::Int bisect(snakehead::list<snakehead::Int> xs, snakehead::Int x);
 
-// L20: @noraise
-// L21: @noalloc
-// L22: def between(xs: list[int], lo: int, hi: int) -> int:
+// L21: @noraise
+// L22: @noalloc
+// L23: def between(xs: list[int], lo: int, hi: int) -> int:
 SNK_SMALL snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo,
                                  snakehead::Int hi);
 
-// L28: @noraise
-// L29: @noalloc
-// L30: def insertion_sort(xs: list[i32]) -> None:
+// L29: @noraise
+// L30: @noalloc
+// L31: def insertion_sort(xs: list[i32]) -> None:
 void insertion_sort(snakehead::list<std::int32_t> xs);
 
-// L40: @noraise
-// L41: @noalloc
-// L42: def count_positive(xs: list[int]) -> int:
+// L41: @noraise
+// L42: @noalloc
+// L43: def count_positive(xs: list[int]) -> int:
 snakehead::Int count_positive(snakehead::list<snakehead::Int> xs);
 
-// L52: @noraise
-// L53: def rotate(xs: list[int], k: int) -> list[int]:
+// L53: @noraise
+// L54: def rotate(xs: list[int], k: int) -> list[int]:
 snakehead::list<snakehead::Int> rotate(snakehead::list<snakehead::Int> xs, snakehead::Int k);
 
-// L60: @noraise
-// L61: def drain(xs: list[int]) -> int:
+// L61: @noraise
+// L62: def drain(xs: list[int]) -> int:
 snakehead::Int drain(snakehead::list<snakehead::Int> xs);
 
-// L68: @noraise
-// L69: def spread(total: int, parts: int) -> int:
+// L69: @noraise
+// L70: def spread(total: int, parts: int) -> int:
 SNK_SMALL snakehead::Int spread(snakehead::Int total, snakehead::Int parts);
 
-// L87: def caught(xs: list[int], i: int) -> int:
+// L88: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.
 snakehead::Int caught(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
-// L97: def changed(xs: list[int], ys: list[int]) -> int:
+// L98: def changed(xs: list[int], ys: list[int]) -> int:
 // ys may be xs: its length is not known after the pop().
 snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys);
 
-// L109: def main() -> None:
+// L110: def main() -> None:
 void main();
 
 }  // namespace snk::relations_claims

@@ -180,8 +180,7 @@ SNK_SMALL snakehead::Int Base::run()
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -204,8 +203,8 @@ void Kid::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Kid::gc_type{sizeof(Kid), &snakehead::trace_object<Kid>,
-                                     Base::gc_type.finalize, false, 0, &Kid::descriptor};
+const snakehead::GcType Kid::gc_type{sizeof(Kid), nullptr, Base::gc_type.finalize, false, 0,
+                                     &Kid::descriptor};
 const snakehead::Descriptor Kid::descriptor{"Kid", &Base::descriptor, &Kid::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Kid"),
                                             snakehead::Kind::Class, 0,
@@ -267,8 +266,8 @@ void Grand::trace_fields(snakehead::Tracer& t) const
     Kid::trace_fields(t);
 }
 
-const snakehead::GcType Grand::gc_type{sizeof(Grand), &snakehead::trace_object<Grand>,
-                                       Kid::gc_type.finalize, false, 0, &Grand::descriptor};
+const snakehead::GcType Grand::gc_type{sizeof(Grand), nullptr, Kid::gc_type.finalize, false, 0,
+                                       &Grand::descriptor};
 const snakehead::Descriptor Grand::descriptor{"Grand", &Kid::descriptor, &Grand::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Grand"),
                                               snakehead::Kind::Class, 0,

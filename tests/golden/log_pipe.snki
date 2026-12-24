@@ -1,0 +1,15 @@
+snakehead-interface 1
+module log_pipe (log_pipe.py)
+imports _snakehead_log
+class Out: heap
+  def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; noalloc
+def unchanged(r: Record) -> Record | None: may raise UnicodeEncodeError, RecursionError; may allocate; escapes r
+def no_heartbeat(r: Record) -> Record | None: may raise RecursionError; noalloc; escapes r
+def adds(r: Record) -> Record | None: may raise TypeError, RuntimeError, RecursionError; may allocate
+def no_peer(r: Record) -> Record | None: may raise RuntimeError, RecursionError; may allocate; escapes r
+def breaks(r: Record) -> Record | None: may raise ValueError, RecursionError; noalloc; escapes r
+def number(r: Record, key: str) -> int: may raise KeyError, TypeError, AttributeError, RecursionError; noalloc; escapes key
+def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError; may allocate
+cpp-interface 8a52419a376b86651b7f47b7697fd041

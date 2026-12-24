@@ -6,6 +6,27 @@ file bases.cppm bases.py
 104 60 class T:
 124 74 class U(T):
 168 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 187
+g 188
+189 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 201
+g 202
+g 203
+g 204
+g 205
+206 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 217
+g 218
+g 219
+g 220
+221 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 231
+g 232
+g 233
+g 234
+g 235
+g 236
+237 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 file bases.impl.cpp bases.py
 g 36
 42 10 def __init__(self, n: int) -> None:
@@ -32,73 +53,97 @@ f 118 123 30 maybe
 126 34 def size(self) -> int:
 131 35 return 1
 f 127 132 34 size
-144 61 def off(self) -> int | None:
-149 62 return None
-f 145 150 61 off
-153 64 def f(self, n: int) -> object:
-158 65 return n
-f 154 159 64 f
-162 67 def pair(self, n: int) -> tuple[int, str]:
-167 68 return n, "t"
-f 163 168 67 pair
-171 70 def names(self) -> list[str]:
-176 71 return ["t"]
-f 172 177 70 names
-g 188
-194 75 def off(self, k: int = 3) -> int:
-212 76 return k
-f 208 213 75 off
-216 78 def __eq__(self, o: object) -> bool:
-221 79 return isinstance(o, U)
-f 217 222 78 __eq__
-225 81 def __hash__(self) -> int:
-230 82 return 7
-f 226 231 81 __hash__
-234 84 def __repr__(self) -> str:
-239 85 return "U"
-f 235 240 84 __repr__
-243 87 def __lt__(self, o: "U") -> bool:
-249 88 return self.off() < o.off()
-f 244 254 87 __lt__
-257 90 def __add__(self, n: int) -> int:
-263 91 return self.off() + n
-f 258 266 90 __add__
-281 38 def run(b: Base) -> None:
-304 40 b.ident(Item(1)),
-311 39 print(
-312 40 b.ident(Item(1)),
-315 39 print(
-353 48 b.note("t")
-f 282 355 38 run
-358 51 def named(b: Base) -> str:
-367 52 try:
-371 53 return b.name(Item(4))
-l 368 378
-380 55 return f"TypeError {e}"
-l 379 383
-385 57 return f"ValueError {e}"
-l 384 388
-389 52 try:
-f 359 391 51 named
-394 94 def show(t: T) -> None:
-404 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
-f 395 429 94 show
-431 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-f 432 444 100 <lambda>
-449 98 def same(a: U, b: U) -> None:
-458 99 try:
-462 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-l 459 502
-505 102 print("Bad", e)
-l 503 508
-509 99 try:
-f 450 510 98 same
+143 61 def off(self) -> int | None:
+148 62 return None
+f 144 149 61 off
+152 64 def f(self, n: int) -> object:
+157 65 return n
+f 153 158 64 f
+161 67 def pair(self, n: int) -> tuple[int, str]:
+166 68 return n, "t"
+f 162 167 67 pair
+170 70 def names(self) -> list[str]:
+175 71 return ["t"]
+f 171 176 70 names
+g 186
+192 75 def off(self, k: int = 3) -> int:
+210 76 return k
+f 206 211 75 off
+214 78 def __eq__(self, o: object) -> bool:
+219 79 return isinstance(o, U)
+f 215 220 78 __eq__
+223 81 def __hash__(self) -> int:
+228 82 return 7
+f 224 229 81 __hash__
+232 84 def __repr__(self) -> str:
+237 85 return "U"
+f 233 238 84 __repr__
+241 87 def __lt__(self, o: "U") -> bool:
+247 88 return self.off() < o.off()
+f 242 252 87 __lt__
+255 90 def __add__(self, n: int) -> int:
+261 91 return self.off() + n
+f 256 264 90 __add__
+279 38 def run(b: Base) -> None:
+302 40 b.ident(Item(1)),
+309 39 print(
+310 40 b.ident(Item(1)),
+313 39 print(
+351 48 b.note("t")
+f 280 353 38 run
+356 51 def named(b: Base) -> str:
+365 52 try:
+369 53 return b.name(Item(4))
+l 366 376
+378 55 return f"TypeError {e}"
+l 377 381
+383 57 return f"ValueError {e}"
+l 382 386
+387 52 try:
+f 357 389 51 named
+392 94 def show(t: T) -> None:
+402 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
+f 393 427 94 show
+429 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+f 430 442 100 <lambda>
+447 98 def same(a: U, b: U) -> None:
+456 99 try:
+460 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+l 457 500
+503 102 print("Bad", e)
+l 501 506
+507 99 try:
+f 448 508 98 same
 file dynoverride.cppm dynoverride.py
 24 9 class A(bases.Base):
 70 31 class B(A):
 89 39 class C(bases.Base):
 109 70 class V(bases.U):
 154 95 class X(bases.T):
+g 216
+g 217
+g 218
+g 219
+g 220
+221 95 class X(bases.T):
+g 233
+g 234
+235 95 class X(bases.T):
+g 243
+g 244
+245 95 class X(bases.T):
+g 259
+g 260
+g 261
+g 262
+g 263
+g 264
+g 265
+266 95 class X(bases.T):
+g 274
+g 275
+g 276
+277 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 24 10 def ident(self, x):
 59 11 return bases.Item(x.n + 1)

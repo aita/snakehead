@@ -23,7 +23,7 @@ SNK_SMALL void Flag::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_recursion_leaf.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     snakehead::store(on, false);
 }
 
@@ -32,8 +32,7 @@ void Flag::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->on);
 }
 
-const snakehead::GcType Flag::gc_type{sizeof(Flag), &snakehead::trace_object<Flag>, nullptr, false,
-                                      0, &Flag::descriptor};
+const snakehead::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
 const snakehead::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Flag"),
                                              snakehead::Kind::Class, 0,
@@ -44,7 +43,7 @@ SNK_SMALL snakehead::Int leaf(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"leaf", "threads_recursion_leaf.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return n + 1;
 }
 

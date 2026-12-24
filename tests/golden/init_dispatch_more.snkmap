@@ -87,17 +87,17 @@ f 311 321 93 __init__
 324 97 def __eq__(self, other: object) -> bool:
 329 98 return isinstance(other, EqA)
 f 325 330 97 __eq__
-345 102 def __eq__(self, other: object) -> bool:
-350 103 return False
-f 346 351 102 __eq__
-367 14 f: Callable[[int], int] = lambda k: self.step() * k
-f 368 376 14 <lambda>
-379 106 def main() -> None:
-429 107 print(BigLam(2).out, Lam(2).out)
-447 108 print(Shown().r, Shown().f, Shown().s)
-475 109 print(Shown2().r, Shown2().f, Shown2().s)
-503 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-548 111 t = Tip("t")
-553 112 print(t.tag, t.k, Mid().tag, Root().tag)
-581 113 print(EqA().same, EqB().same)
-f 380 595 106 main
+344 102 def __eq__(self, other: object) -> bool:
+349 103 return False
+f 345 350 102 __eq__
+366 14 f: Callable[[int], int] = lambda k: self.step() * k
+f 367 375 14 <lambda>
+378 106 def main() -> None:
+428 107 print(BigLam(2).out, Lam(2).out)
+446 108 print(Shown().r, Shown().f, Shown().s)
+474 109 print(Shown2().r, Shown2().f, Shown2().s)
+502 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+547 111 t = Tip("t")
+552 112 print(t.tag, t.k, Mid().tag, Root().tag)
+580 113 print(EqA().same, EqB().same)
+f 379 594 106 main

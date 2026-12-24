@@ -1,0 +1,2 @@
+$init: may raise ValueError, TypeError; may allocate: line 11 allocates a list
+$start: may raise ValueError, TypeError; may allocate: line 11 calls $init, which allocates a list (line 11)

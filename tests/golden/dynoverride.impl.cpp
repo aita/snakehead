@@ -304,8 +304,8 @@ void A::trace_fields(snakehead::Tracer& t) const
     ::snk::bases::Base::trace_fields(t);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>,
-                                   ::snk::bases::Base::gc_type.finalize, false, 0, &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, ::snk::bases::Base::gc_type.finalize, false,
+                                   0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", &::snk::bases::Base::descriptor, &A::gc_type,
                                           "__main__", snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<A>,
@@ -369,8 +369,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -428,8 +428,8 @@ void C::trace_fields(snakehead::Tracer& t) const
     ::snk::bases::Base::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>,
-                                   ::snk::bases::Base::gc_type.finalize, false, 0, &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, ::snk::bases::Base::gc_type.finalize, false,
+                                   0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", &::snk::bases::Base::descriptor, &C::gc_type,
                                           "__main__", snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<C>,
@@ -779,8 +779,8 @@ void X::trace_fields(snakehead::Tracer& t) const
     ::snk::bases::T::trace_fields(t);
 }
 
-const snakehead::GcType X::gc_type{sizeof(X), &snakehead::trace_object<X>,
-                                   ::snk::bases::T::gc_type.finalize, false, 0, &X::descriptor};
+const snakehead::GcType X::gc_type{sizeof(X), nullptr, ::snk::bases::T::gc_type.finalize, false, 0,
+                                   &X::descriptor};
 const snakehead::Descriptor X::descriptor{"X", &::snk::bases::T::descriptor, &X::gc_type,
                                           "__main__", snakehead::type_id("__main__", "X"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<X>,

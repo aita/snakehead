@@ -320,7 +320,7 @@ struct _contextmanager_first final : snakehead::Generator<T, snakehead::NoneType
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<T> items;
-    T item_1;
+    T item_1{};
 
     explicit _contextmanager_first(snakehead::list<T> items);
 

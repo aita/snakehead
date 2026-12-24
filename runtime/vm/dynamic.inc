@@ -1690,7 +1690,13 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     if (c == nullptr)
         return false;
     const Func* f = find_method(c, name);
-    if (f == nullptr || (n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])))
+    // (a typed __eq__ is asked about an object of its class alone; about another value, the one the class has for any)
+    bool any_eq = false;
+    if (f != nullptr && n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])) {
+        f = find_method(c, "$eq_object");
+        any_eq = true;
+    }
+    if (f == nullptr)
         return false;
     Word args[4];
     args[0] = self;
@@ -1698,6 +1704,8 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
         args[1 + i] = rest[i];
     snakehead::Asking asking;
     *out = dyn_call(f, args, n + 1, 1);
+    if (any_eq && any_kind(*out) == A_NONE && !raised())
+        return false;
     return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
@@ -1724,6 +1732,8 @@ bool takes_any_eq(Word w)
 {
     const VClass* c = script_class(w);
     const Func* f = c != nullptr ? find_method(c, "__eq__") : nullptr;
+    if (f != nullptr && find_method(c, "$eq_object") != nullptr)
+        return true;
     return f != nullptr && f->ptypes.size() > 1 && f->ptypes[1] != 0 && f->image->types[f->ptypes[1] - 1].any_value();
 }
 
@@ -3090,8 +3100,16 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
-        if (is_property(c, name))
-            return snakehead::dyn::no_setter(to_any(v), name);
+        if (is_property(c, name)) {
+            // (its setter: a hidden method, Hir.setter_prefix)
+            const Func* f = find_method(c, "$set_" + std::string(name));
+            if (f == nullptr)
+                return snakehead::dyn::no_setter(to_any(v), name);
+            Word a[2] = {v, f->ptypes[1] == 0 ? x : dyn_convert(x, f->image, f->ptypes[1] - 1, nullptr)};
+            if (!snakehead::raised())
+                (void)call_function(f, a, 2);
+            return;
+        }
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;

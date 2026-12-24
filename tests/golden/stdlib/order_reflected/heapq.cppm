@@ -104,7 +104,13 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
         T item_2 = snakehead::unfilled<T>();
         SNK_REQUIRE(heap.item(parentpos, item_2), 293);
         T parent = item_2;
-        if (newitem < parent) {
+        // L294: if newitem < parent:
+        //           heap[pos] = parent
+        //           pos = parentpos
+        //           continue
+        bool order_1 = snakehead::param_lt<T>(newitem, parent);
+        SNK_CHECK(294);
+        if (order_1) {
             SNK_REQUIRE(heap.put(pos, parent), 295);
             pos = snakehead::small(parentpos);
             continue;
@@ -125,8 +131,16 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     SNK_REQUIRE(heap.item(pos, item_1), 305);
     T newitem = item_1;
     snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Int, T, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, startpos);
+    snakehead::shadow::root<3>(snk_roots_, newitem);
+    snakehead::shadow::root<4>(snk_roots_, childpos);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
+        snakehead::shadow::root<5>(snk_roots_, rightpos);
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
         bool and_1 = rightpos < snakehead::small(endpos);
@@ -135,17 +149,19 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
             T item_3 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
-            and_1 = !(item_2 < item_3);
+            bool order_1 = snakehead::param_lt<T>(item_2, item_3);
+            SNK_CHECK(309);
+            and_1 = !order_1;
         }
         if (and_1) {
-            childpos = rightpos;
+            snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
         }
         // L311: heap[pos] = heap[childpos]
         T item_4 = snakehead::unfilled<T>();
         SNK_REQUIRE(heap.item(childpos, item_4), 311);
         SNK_REQUIRE(heap.put(pos, item_4), 311);
-        pos = childpos;
-        childpos = snakehead::small(2 * pos.value() + 1);
+        snakehead::shadow::root<1>(snk_roots_, pos = childpos);
+        snakehead::shadow::root<4>(snk_roots_, childpos = snakehead::small(2 * pos.value() + 1));
     }
     SNK_REQUIRE(heap.put(pos, newitem), 314);
     ::snk::heapq::_siftdown<T>(heap, startpos, pos);

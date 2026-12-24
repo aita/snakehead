@@ -77,8 +77,7 @@ const snakehead::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "_
 
 void Many::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Many::gc_type{sizeof(Many), &snakehead::trace_object<Many>, nullptr, false,
-                                      0, &Many::descriptor};
+const snakehead::GcType Many::gc_type{sizeof(Many), nullptr, nullptr, false, 0, &Many::descriptor};
 const snakehead::Descriptor Many::descriptor{"Many", nullptr, &Many::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Many"),
                                              snakehead::Kind::Class, 0,
@@ -119,8 +118,7 @@ SNK_SMALL Plain* Adds::snk_u_ZuZuradd_Zu(Plain* o)
 
 void Adds::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Adds::gc_type{sizeof(Adds), &snakehead::trace_object<Adds>, nullptr, false,
-                                      0, &Adds::descriptor};
+const snakehead::GcType Adds::gc_type{sizeof(Adds), nullptr, nullptr, false, 0, &Adds::descriptor};
 const snakehead::Descriptor Adds::descriptor{"Adds", nullptr, &Adds::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Adds"),
                                              snakehead::Kind::Class, 0,

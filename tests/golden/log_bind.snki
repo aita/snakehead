@@ -1,0 +1,19 @@
+snakehead-interface 1
+module log_bind (log_bind.py)
+imports _snakehead_log
+class Out: heap
+  def write(s: str) -> int: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s
+class Server: heap
+  field log: Logger
+  def __init__(name: str) -> None: may raise RecursionError; may allocate
+  def serve(n: int) -> None: may raise RuntimeError, RecursionError; may allocate
+def order() -> None: may raise RuntimeError, UnicodeEncodeError, RecursionError; may allocate
+def calls(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
+def evaluated() -> None: may raise ValueError, RecursionError; may allocate
+def numbers(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+def places() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def tested() -> None: may raise RecursionError; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 6943411f798daa5c92decb4b477fd708

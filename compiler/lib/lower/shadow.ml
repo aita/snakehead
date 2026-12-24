@@ -71,6 +71,9 @@ let is_root_fn s = starts root_fn s || starts unroot_fn s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
 
+(* A C++ type that is one name: a type parameter, or a class of the module's own *)
+let bare_name t = t <> "" && String.for_all Syntax.Lexer.is_ident_char t && not (List.mem t [ "bool"; "double"; "float"; "int" ])
+
 (* An object in its function's frame (snakehead::stack<T>, SPEC.md 5.1): its storage is a slot
    from its declaration on, whatever the liveness of the locals that point to it. *)
 let is_stack t =
@@ -162,7 +165,7 @@ let kept_vars (vars : Hir.var list) =
    no collection runs in one. *)
 let is_access f =
   match f with
-  | "snakehead::load" | "snakehead::load_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
+  | "snakehead::load" | "snakehead::load_global" | "snakehead::load_own_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
   | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic_fields ()
   | _ -> false
 
@@ -181,7 +184,7 @@ type reach = Quiet | Steps | Bulk
 
 let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
-    [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+    [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
@@ -194,7 +197,7 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
    run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
 let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
-    [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+    [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
@@ -872,6 +875,12 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
          |> List.filter (fun v -> not (List.mem v gone)) |> List.map store)
         @ List.map clear gone in
       let pointer t = let t = String.trim t in String.length t > 0 && t.[String.length t - 1] = '*' in
+      (* A local of a type parameter's type with no value yet: a raw pointer for some arguments,
+         which its declaration would leave unset (what the stack held), and its slot takes the
+         local's value at the declaration *)
+      let valued (x : C.stmt) = match x.st with
+        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, C.Brace []) }
+        | _ -> x in
       (* A slot whose local is not used again holds an object the program no longer reaches (a
          large structure, for as long as the function runs: a tree that main() built, walked and
          left), so it is cleared after the statement that last uses the local, where a
@@ -946,6 +955,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
         let loop = blk ~later:true and blk = blk ~later in
+        let x = valued x in
         let init = function C.NoInit -> C.NoInit | C.Eq e -> C.Eq (ex e) | C.Brace es -> C.Brace (List.map ex es) in
         (* (of two copies of a body, a range loop's two, each binds the names to its own) *)
         binding x;
@@ -1013,7 +1023,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let held = List.filter_map (fun (x : C.stmt) -> match x.st with
             | C.Decl (_, name, _) when slotted name -> Some name
             | _ -> None) before in
-        before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
+        List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
       end
     end
   end

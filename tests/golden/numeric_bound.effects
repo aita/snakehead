@@ -1,0 +1,12 @@
+poly: noraise; may allocate: line 7 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+total: noraise; may allocate: line 13 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+dot: may raise ValueError; may allocate: line 18 allocates a list
+clamp: noraise; noalloc
+sign: noraise; may allocate: line 26 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+flip: noraise; may allocate: line 30 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+scaled: noraise; may allocate: line 35 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+largest: noraise; noalloc
+Sums.__init__: noraise; noalloc
+Sums.add: noraise; may allocate: line 47 makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates
+$init: may raise ValueError; may allocate: line 51 calls poly, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 7)
+$start: may raise ValueError; may allocate: line 51 calls $init, which calls poly, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 7)

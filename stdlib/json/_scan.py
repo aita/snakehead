@@ -19,7 +19,8 @@ from typing import Any, Final
 
 import sys
 
-from snakehead import cpp, i64
+from snakehead.pragma import cpp
+from snakehead.types import i64
 
 __all__ = ["ScanError", "Scanner"]
 

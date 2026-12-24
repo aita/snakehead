@@ -235,11 +235,11 @@ void snk_h_top()
         }
     }
     snakehead::store_global(::snk::threads_sorting_objects::ts,
-                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_25_5));
+                            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_25_5));
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::threading::Thread* t_value;
     {
-        auto snk_held_2 = snakehead::load_global(::snk::threads_sorting_objects::ts);
+        auto snk_held_2 = snakehead::load_own_global(::snk::threads_sorting_objects::ts);
         snakehead::shadow::root<3>(snk_roots_, snk_held_2);
         for (::snk::threading::Thread* t_value_item_1 : snk_held_2) {
             snakehead::shadow::root<4>(snk_roots_, t_value_item_1);
@@ -247,10 +247,10 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, t_value = t_value_item_1);
             SNK_SAFEPOINT(26);
             snakehead::store_global(::snk::threads_sorting_objects::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
             // L27: t.start()
-            ::snk::threading::Thread* t_1 = snakehead::load_global(::snk::threads_sorting_objects::t);
+            ::snk::threading::Thread* t_1 = snakehead::load_own_global(::snk::threads_sorting_objects::t);
             snakehead::shadow::root<5>(snk_roots_, t_1);
             t_1->start();
             snakehead::shadow::unroot<5>(snk_roots_);
@@ -258,7 +258,7 @@ void snk_h_top()
         }
     }
     {
-        auto snk_held_3 = snakehead::load_global(::snk::threads_sorting_objects::ts);
+        auto snk_held_3 = snakehead::load_own_global(::snk::threads_sorting_objects::ts);
         snakehead::shadow::root<6>(snk_roots_, snk_held_3);
         for (::snk::threading::Thread* t_value_item_2 : snk_held_3) {
             snakehead::shadow::root<7>(snk_roots_, t_value_item_2);
@@ -266,10 +266,10 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, t_value = t_value_item_2);
             SNK_SAFEPOINT(28);
             snakehead::store_global(::snk::threads_sorting_objects::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
             // L29: t.join()
-            ::snk::threading::Thread* t_2 = snakehead::load_global(::snk::threads_sorting_objects::t);
+            ::snk::threading::Thread* t_2 = snakehead::load_own_global(::snk::threads_sorting_objects::t);
             snakehead::shadow::root<8>(snk_roots_, t_2);
             t_2->join(std::variant<double, std::monostate>{std::in_place_index<1>});
             snakehead::shadow::unroot<8>(snk_roots_);
@@ -331,10 +331,10 @@ void snk_h_top()
         }
     }
     snakehead::store_global(::snk::threads_sorting_objects::ps,
-                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_45_5));
+                            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_45_5));
     snakehead::shadow::unroot<11>(snk_roots_);
     {
-        auto snk_held_4 = snakehead::load_global(::snk::threads_sorting_objects::ps);
+        auto snk_held_4 = snakehead::load_own_global(::snk::threads_sorting_objects::ps);
         snakehead::shadow::root<12>(snk_roots_, snk_held_4);
         for (::snk::threading::Thread* t_value_item_3 : snk_held_4) {
             snakehead::shadow::root<13>(snk_roots_, t_value_item_3);
@@ -342,10 +342,10 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, t_value = t_value_item_3);
             SNK_SAFEPOINT(46);
             snakehead::store_global(::snk::threads_sorting_objects::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
             // L47: t.start()
-            ::snk::threading::Thread* t_3 = snakehead::load_global(::snk::threads_sorting_objects::t);
+            ::snk::threading::Thread* t_3 = snakehead::load_own_global(::snk::threads_sorting_objects::t);
             snakehead::shadow::root<14>(snk_roots_, t_3);
             t_3->start();
             snakehead::shadow::unroot<14>(snk_roots_);
@@ -353,7 +353,7 @@ void snk_h_top()
         }
     }
     {
-        auto snk_held_5 = snakehead::load_global(::snk::threads_sorting_objects::ps);
+        auto snk_held_5 = snakehead::load_own_global(::snk::threads_sorting_objects::ps);
         snakehead::shadow::root<15>(snk_roots_, snk_held_5);
         for (::snk::threading::Thread* t_value_item_4 : snk_held_5) {
             snakehead::shadow::root<16>(snk_roots_, t_value_item_4);
@@ -361,10 +361,10 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, t_value = t_value_item_4);
             SNK_SAFEPOINT(48);
             snakehead::store_global(::snk::threads_sorting_objects::t,
-                                    snakehead::stored_global<::snk::threading::Thread*>(t_value));
+                                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
             // L49: t.join()
-            ::snk::threading::Thread* t_4 = snakehead::load_global(::snk::threads_sorting_objects::t);
+            ::snk::threading::Thread* t_4 = snakehead::load_own_global(::snk::threads_sorting_objects::t);
             snakehead::shadow::root<17>(snk_roots_, t_4);
             t_4->join(std::variant<double, std::monostate>{std::in_place_index<1>});
             snakehead::shadow::unroot<17>(snk_roots_);
@@ -403,6 +403,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

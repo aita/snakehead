@@ -15,66 +15,66 @@ f 53 60 25 bad
 63 29 def nums(self) -> list[int]:
 68 30 return [1, 2]
 f 64 69 29 nums
-87 34 def __init__(self, s: float) -> None:
-92 35 super().__init__(s, s)
-f 88 93 34 __init__
-96 38 def area(self) -> float:
-101 39 return 100.0
-f 97 102 38 area
-119 42 def show(o: Rect, n: str) -> None:
-128 43 try:
-131 44 v = getattr(o, n)
-137 45 if isinstance(v, float):
-140 46 print(n, "=", v)
-150 48 print(n, "is something")
-l 129 157
-160 50 print(n, "AttributeError", e)
-l 158 164
-167 52 print(n, "ValueError", e)
-l 165 171
-172 43 try:
-173 53 try:
-177 54 print("has", n, hasattr(o, n))
-l 174 186
-189 56 print("has", n, "ValueError", e)
-l 187 193
-194 53 try:
-195 57 d: Any = "dflt"
-198 58 try:
-201 59 w = getattr(o, n, d)
-208 60 print("or", n, isinstance(w, str))
-l 199 214
-217 62 print("or", n, "ValueError", e)
-l 215 221
-222 58 try:
-f 120 223 42 show
-226 71 def write(o: Rect, n: str) -> None:
-234 72 try:
-237 73 setattr(o, n, 3.0)
-l 235 242
-245 75 print(e)
-l 243 248
-249 72 try:
-f 227 250 71 write
-253 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
-281 66 for n in ["area", "broken", "bad", "w"]:
-291 67 show(o, n)
-299 68 r = Rect(1.0, 1.0)
-303 78 write(r, "area")
-305 79 try:
-308 80 reflect.set(r, "area", 3.0)
-l 306 311
-314 82 print(type(e).__name__, e)
-l 312 318
-319 79 try:
-320 83 try:
-323 84 reflect.get(r, "area", float)
-l 321 327
-330 86 print(type(e).__name__, e)
-l 328 334
-335 83 try:
-337 87 print([f.name for f in reflect.fields(r)])
-358 88 for k, v in vars(r).items():
-377 89 print(k)
-f 254 382 1 <module>
-385 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+86 34 def __init__(self, s: float) -> None:
+91 35 super().__init__(s, s)
+f 87 92 34 __init__
+95 38 def area(self) -> float:
+100 39 return 100.0
+f 96 101 38 area
+118 42 def show(o: Rect, n: str) -> None:
+127 43 try:
+130 44 v = getattr(o, n)
+136 45 if isinstance(v, float):
+139 46 print(n, "=", v)
+149 48 print(n, "is something")
+l 128 156
+159 50 print(n, "AttributeError", e)
+l 157 163
+166 52 print(n, "ValueError", e)
+l 164 170
+171 43 try:
+172 53 try:
+176 54 print("has", n, hasattr(o, n))
+l 173 185
+188 56 print("has", n, "ValueError", e)
+l 186 192
+193 53 try:
+194 57 d: Any = "dflt"
+197 58 try:
+200 59 w = getattr(o, n, d)
+207 60 print("or", n, isinstance(w, str))
+l 198 213
+216 62 print("or", n, "ValueError", e)
+l 214 220
+221 58 try:
+f 119 222 42 show
+225 71 def write(o: Rect, n: str) -> None:
+233 72 try:
+236 73 setattr(o, n, 3.0)
+l 234 241
+244 75 print(e)
+l 242 247
+248 72 try:
+f 226 249 71 write
+252 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+280 66 for n in ["area", "broken", "bad", "w"]:
+290 67 show(o, n)
+298 68 r = Rect(1.0, 1.0)
+302 78 write(r, "area")
+304 79 try:
+307 80 reflect.set(r, "area", 3.0)
+l 305 310
+313 82 print(type(e).__name__, e)
+l 311 317
+318 79 try:
+319 83 try:
+322 84 reflect.get(r, "area", float)
+l 320 326
+329 86 print(type(e).__name__, e)
+l 327 333
+334 83 try:
+336 87 print([f.name for f in reflect.fields(r)])
+357 88 for k, v in vars(r).items():
+376 89 print(k)
+f 253 381 1 <module>
+384 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

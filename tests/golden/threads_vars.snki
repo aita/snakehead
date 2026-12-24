@@ -1,0 +1,52 @@
+snakehead-interface 1
+module threads_vars (threads_vars.py)
+imports threading
+class Note: heap
+  field text: str
+  def __init__(text: str) -> None: may raise RecursionError; noalloc; escapes text
+def say(text: str) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes text
+def called() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+class Base: heap
+  def act() -> str: virtual; may raise RecursionError; noalloc; overridden in threads_vars.Below
+class Below(Base): heap
+  def act() -> str: may raise RecursionError, IndexError; may allocate
+class Key: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __hash__() -> int: may raise RecursionError; noalloc
+  def __eq__(other: Key) -> bool: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise IndexError, RecursionError; noalloc
+  def shown() -> str: may raise IndexError, RecursionError; noalloc
+  def __enter__() -> Key: may raise RecursionError; may allocate; escapes self
+  def __exit__(a: Any, b: Any, c: Any) -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+class Holder: heap
+  field act: Callable[[], str]
+  def __init__(act: Callable[[], str]) -> None: may raise RecursionError; noalloc; escapes act
+class Speaks: heap
+  def speak() -> str: virtual; may raise RecursionError; noalloc; overridden in threads_vars.Dog
+class Dog: heap
+  def speak() -> str: may raise IndexError, RecursionError; noalloc
+class Worker: heap
+  field n: int
+  def __init__() -> None: may raise RecursionError; noalloc
+  def go() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+class Runs(threading.Thread): heap
+  def __init__() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
+  def run() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def by_field() -> str: may raise IndexError, RecursionError; noalloc
+def by_argument() -> str: may raise IndexError, RecursionError; noalloc
+def by_list() -> str: may raise IndexError, RecursionError; noalloc
+def by_held() -> str: may raise IndexError, RecursionError; noalloc
+def held(h: Holder) -> None: may raise IndexError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
+def direct() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def objects(b: Base, d: dict[Key, int], k: Key) -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError; may allocate; escapes d, k
+def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None: may raise IndexError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
+def speaks[Speaks_s](s: Speaks) -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError; may allocate
+def counted() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def sorts() -> None: may raise RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError; may allocate
+def tick() -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def last() -> str: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+cpp-interface ce26998295ee0c84d1b03b932360ee8a

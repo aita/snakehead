@@ -1,5 +1,5 @@
 # error: 9:12: g is claimed @noalloc (line 7), but this calls the host method Vec.__add__
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 from vectors import Vec
 

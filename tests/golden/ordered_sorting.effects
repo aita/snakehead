@@ -1,0 +1,30 @@
+V.__init__: noraise; noalloc
+V.__lt__: noraise; noalloc
+V.__le__: noraise; noalloc
+V.__gt__: noraise; noalloc
+V.__ge__: noraise; noalloc
+Loud.__gt__: noraise; noalloc
+Bad.__lt__: may raise ValueError; noalloc
+middle: may raise IndexError, ValueError; may allocate: line 44 makes a function value, which allocates
+outer: may raise IndexError, ValueError; may allocate: line 48 calls middle, which makes a function value, which allocates (line 44)
+ends: may raise ValueError; may allocate: line 52 makes a function value, which allocates
+larger: may raise ValueError; may allocate: line 56 allocates a list
+least: may raise ValueError; may allocate: line 60 makes a function value, which allocates
+down: may raise ValueError; may allocate: line 64 makes a function value, which allocates
+only_ints: noraise; may allocate: line 68 allocates a list
+Bag.__init__: noraise; may allocate: line 73 allocates a list
+Bag.add: noraise; may allocate: line 76 appends to a list, which can allocate
+Bag.take: may raise ValueError; may allocate: line 79 makes a function value, which allocates
+Bag.top: may raise ValueError; may allocate: line 83 makes a function value, which allocates
+SubBag.low: may raise ValueError; may allocate: line 88 makes a function value, which allocates
+$init: may raise IndexError, ValueError, NameError; may allocate: line 91 allocates a V object (it escapes: stored in a literal at line 91)
+$start: may raise IndexError, ValueError, NameError; may allocate: line 91 calls $init, which allocates a V object (it escapes: stored in a literal at line 91) (line 91)
+lambda (line 44): may raise ValueError; noalloc
+lambda (line 52): may raise ValueError; noalloc
+lambda (line 52): may raise ValueError; noalloc
+lambda (line 56): may raise ValueError; noalloc
+lambda (line 60): may raise ValueError; noalloc
+lambda (line 64): may raise ValueError; noalloc
+lambda (line 79): may raise ValueError; noalloc
+lambda (line 83): may raise ValueError; noalloc
+lambda (line 88): may raise ValueError; noalloc

@@ -4,6 +4,14 @@ file dynamic_namedtuple_eq.cppm dynamic_namedtuple_eq.py
 51 21 class U(NamedTuple):
 79 43 show(lambda: r[2])
 87 44 show(lambda: mk())
+g 122
+g 123
+g 124
+g 125
+126 44 show(lambda: mk())
+g 145
+g 146
+147 44 show(lambda: mk())
 file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
 27 11 def __eq__(self, o):
 37 12 return isinstance(o, tuple) and self[0] == o[0]
@@ -42,7 +50,11 @@ f 275 286 44 <lambda>
 528 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
 609 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
 633 43 show(lambda: r[2])
+g 635
+636 43 show(lambda: r[2])
 642 44 show(lambda: mk())
+g 644
+645 44 show(lambda: mk())
 f 295 701 35 main
 704 0 
 713 7 class R(NamedTuple):

@@ -226,10 +226,11 @@ snakehead::Int picks(snakehead::list<Item*> items)
             // L62: WORLD.last = items[i]
             Item* item_1 = nullptr;
             SNK_REQUIRE(items.item_proven(items_own_1, i_big_1.value(), item_1), 62);
+            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = item_1;
             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                             item_1);
+                             snk_kept_1);
             snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<1>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n)));
+                                       t = snakehead::own::add<1>(t, snakehead::load(snk_kept_1->n)));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -242,10 +243,11 @@ snakehead::Int picks(snakehead::list<Item*> items)
                 // L62: WORLD.last = items[i]
                 Item* item_2 = nullptr;
                 SNK_REQUIRE(items.item_proven(items_own_1, i, item_2), 62);
+                snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = item_2;
                 snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                 item_2);
+                                 snk_kept_2);
                 snakehead::shadow::root<1>(snk_roots_,
-                                           t = snakehead::own::add<1>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n)));
+                                           t = snakehead::own::add<1>(t, snakehead::load(snk_kept_2->n)));
             }
         }
     }
@@ -707,10 +709,11 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                     // L128: WORLD.last = row[x]
                     Item* item_2 = nullptr;
                     SNK_REQUIRE(row.item_proven(row_own_2, x_big_2.value(), item_2), 128);
+                    snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = item_2;
                     snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                     item_2);
+                                     snk_kept_1);
                     snakehead::shadow::root<1>(snk_roots_,
-                                               t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * y_big_1));
+                                               t = snakehead::own::add<3>(t, snakehead::load(snk_kept_1->n) * y_big_1));
                 }
             }
             snakehead::shadow::unroot<6>(snk_roots_);
@@ -758,10 +761,11 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                         // L128: WORLD.last = row[x]
                         Item* item_4 = nullptr;
                         SNK_REQUIRE(row.item_proven(row_own_1, x_big_1.value(), item_4), 128);
+                        snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = item_4;
                         snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                         item_4);
+                                         snk_kept_2);
                         snakehead::shadow::root<1>(snk_roots_,
-                                                   t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * snakehead::small(y)));
+                                                   t = snakehead::own::add<3>(t, snakehead::load(snk_kept_2->n) * snakehead::small(y)));
                     }
                 } else {
                     for (std::int64_t x = x_a_1; x < x_b_1; ) {
@@ -773,10 +777,11 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                             // L128: WORLD.last = row[x]
                             Item* item_5 = nullptr;
                             SNK_REQUIRE(row.item_proven(row_own_1, x, item_5), 128);
+                            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_3 = item_5;
                             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                             item_5);
+                                             snk_kept_3);
                             snakehead::shadow::root<1>(snk_roots_,
-                                                       t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * snakehead::small(y)));
+                                                       t = snakehead::own::add<3>(t, snakehead::load(snk_kept_3->n) * snakehead::small(y)));
                         }
                     }
                 }

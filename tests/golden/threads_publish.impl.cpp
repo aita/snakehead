@@ -137,22 +137,23 @@ void main(snakehead::str number, snakehead::str text)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::reflect::setattr(snakehead::load_global(::snk::threads_publish::BOX), number,
+            snakehead::reflect::setattr(snakehead::load_own_global(::snk::threads_publish::BOX),
+                                        number,
                                         snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i)));
             snakehead::shadow::root<0>(snk_roots_, number);
             SNK_CHECK(29);
-            snakehead::reflect::setattr(snakehead::load_global(::snk::threads_publish::BOX), text,
-                                        snakehead::box(snakehead::format("text-", i)));
+            snakehead::reflect::setattr(snakehead::load_own_global(::snk::threads_publish::BOX),
+                                        text, snakehead::box(snakehead::format("text-", i)));
             snakehead::shadow::root<1>(snk_roots_, text);
             SNK_CHECK(30);
             // L31: total += churn(400)
             snakehead::Int churn_1 = ::snk::threads_publish::churn(400);
             SNK_CHECK(31);
             snakehead::shadow::root<2>(snk_roots_, total = snakehead::own::add<1>(total, churn_1));
-            if (snakehead::load(snakehead::load_global(::snk::threads_publish::BOX)->n) != ([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                              7,
-                                                                                                                                                              7,
-                                                                                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) || snakehead::load(snakehead::load_global(::snk::threads_publish::BOX)->s) != snakehead::format("text-", i)) {
+            if (snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->n) != ([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                                                  7,
+                                                                                                                                                                  7,
+                                                                                                                                                                  {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) || snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->s) != snakehead::format("text-", i)) {
                 bad += 1;
             }
         }
@@ -177,7 +178,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::threads_publish::BOX, snakehead::stored_global<Box*>(box_1));
+    snakehead::store_global(::snk::threads_publish::BOX, snakehead::stored_own_global<Box*>(box_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
     ::snk::threads_publish::main("n", "s");
@@ -194,7 +195,7 @@ void snk_h_init()
     static bool snk_h_rooted = false;
     if (!snk_h_rooted) {
         snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

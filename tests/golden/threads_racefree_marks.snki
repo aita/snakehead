@@ -1,0 +1,37 @@
+snakehead-interface 1
+module threads_racefree_marks (threads_racefree_marks.py)
+imports threading
+class Node: heap
+  field n: int
+  field next: Node | None
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def whole() -> int: may raise RecursionError; may allocate
+def pair(n: int) -> Node: may raise RecursionError; may allocate; escapes n
+class Key: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: Key) -> bool: may raise RecursionError; noalloc
+  def __hash__() -> int: may raise RecursionError; may allocate
+class Store: heap
+  field lock: Lock
+  field items: list[Node]
+  field names: dict[str, Node]
+  field keys: dict[Key, Node]
+  field few: set[str]
+  field wide: set[Key]
+  field bytes: bytearray
+  field pairs: list[tuple[int, Node]]
+  field last: Node
+  field either: Node | str | None
+  field both: tuple[Node, str]
+  field count: int
+  field call: Callable[[], int]
+  def __init__(k: int) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError; may allocate; escapes k
+def churn(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def counter(start: int) -> Callable[[], int]: may raise RecursionError; may allocate; escapes start
+def change(s: Store, i: int, k: int) -> int: may raise IndexError, ZeroDivisionError, RecursionError, KeyError, ValueError, KeyboardInterrupt; may allocate
+def work(k: int, bad: list[int]) -> None: may raise IndexError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, ValueError; may allocate
+def main() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError, ZeroDivisionError, KeyError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate
+cpp-interface 1dd3261ca376c9a8e72e066bf5a43a36

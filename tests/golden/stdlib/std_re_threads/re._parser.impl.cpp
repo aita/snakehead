@@ -213,10 +213,11 @@ void SubPattern::dump(snakehead::Int level)
                     snakehead::shadow::root<18>(snk_roots_, snk_u);
                     snakehead::str value_5;
                     snakehead::shadow::root<19>(snk_roots_, value_5);
-                    if (snakehead::load(item->hi) == ::snk::re::_constants::MAXREPEAT) {
+                    snakehead::kept_t<decltype(item->hi)> snk_kept_1 = snakehead::load(item->hi);
+                    if (snk_kept_1 == ::snk::re::_constants::MAXREPEAT) {
                         snakehead::shadow::root<19>(snk_roots_, value_5 = "MAXREPEAT");
                     } else {
-                        snakehead::str tmp_1 = snakehead::to_str(snakehead::load(item->hi));
+                        snakehead::str tmp_1 = snakehead::to_str(snk_kept_1);
                         SNK_CHECK(283);
                         snakehead::shadow::root<19>(snk_roots_, value_5 = tmp_1);
                     }
@@ -229,10 +230,11 @@ void SubPattern::dump(snakehead::Int level)
                     // L285: print("", "None" if item.arg == 0 else str(item.arg), item.lo, item.hi)
                     snakehead::str value_6;
                     snakehead::shadow::root<20>(snk_roots_, value_6);
-                    if (snakehead::load(item->arg) == 0) {
+                    snakehead::kept_t<decltype(item->arg)> snk_kept_2 = snakehead::load(item->arg);
+                    if (snk_kept_2 == 0) {
                         snakehead::shadow::root<20>(snk_roots_, value_6 = "None");
                     } else {
-                        snakehead::str tmp_2 = snakehead::to_str(snakehead::load(item->arg));
+                        snakehead::str tmp_2 = snakehead::to_str(snk_kept_2);
                         SNK_CHECK(285);
                         snakehead::shadow::root<20>(snk_roots_, value_6 = tmp_2);
                     }
@@ -829,7 +831,8 @@ bool Item::same(Item* o)
               snakehead::list<SubPattern*>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, o);
-    if (snakehead::load(op) == ::snk::re::_constants::BRANCH) {
+    snakehead::kept_t<decltype(op)> snk_kept_1 = snakehead::load(op);
+    if (snk_kept_1 == ::snk::re::_constants::BRANCH) {
         snakehead::list<SubPattern*> mine = get_branches();
         snakehead::shadow::root<1>(snk_roots_, mine);
         SNK_CHECK(149);
@@ -897,7 +900,7 @@ bool Item::same(Item* o)
         snakehead::shadow::unroot<2>(snk_roots_);
         return true;
     }
-    if (snakehead::load(op) == ::snk::re::_constants::IN_) {
+    if (snk_kept_1 == ::snk::re::_constants::IN_) {
         // L158: return same_items(self.get_items(), o.get_items())
         snakehead::list<Item*> get_items_1 = get_items();
         SNK_CHECK(158);
@@ -1882,7 +1885,8 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         SNK_REQUIRE(snakehead::load(p->data).item(0, item_4), 600);
         Item* item = item_4;
         snakehead::shadow::root<9>(snk_roots_, item);
-        if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
+        snakehead::kept_t<decltype(item->op)> snk_kept_1 = snakehead::load(item->op);
+        if (snk_kept_1 == ::snk::re::_constants::LITERAL) {
             snakehead::shadow::safe_point();
             charset.append(item);
         } else {
@@ -1890,7 +1894,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
             //           charset.extend(item.get_items())
             //       else:
             //           break
-            bool and_1 = snakehead::load(item->op) == ::snk::re::_constants::IN_;
+            bool and_1 = snk_kept_1 == ::snk::re::_constants::IN_;
             if (and_1) {
                 snakehead::list<Item*> get_items_1 = item->get_items();
                 SNK_CHECK(603);

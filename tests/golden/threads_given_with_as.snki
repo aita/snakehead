@@ -1,0 +1,14 @@
+snakehead-interface 1
+module threads_given_with_as (threads_given_with_as.py)
+imports threading
+def touch() -> None: may raise RecursionError; may allocate
+def other() -> None: may raise RecursionError; may allocate
+class Gives: heap
+  field f: Callable[[], None]
+  def __init__(f: Callable[[], None]) -> None: may raise RecursionError; noalloc; escapes f
+  def __enter__() -> Callable[[], None]: may raise RecursionError; noalloc
+  def __exit__(kind: Any, value: Any, trace: Any) -> None: may raise RecursionError; noalloc
+def enters(g: Gives) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+cpp-interface e329d5f46257c5cc92fba7194e29659a

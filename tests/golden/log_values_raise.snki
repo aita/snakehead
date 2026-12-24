@@ -1,0 +1,14 @@
+snakehead-interface 1
+module log_values_raise (log_values_raise.py)
+imports _snakehead_log
+class Leaves: heap
+  def __repr__() -> str: may raise SystemExit, RecursionError; noalloc
+class Fails: heap
+  def __repr__() -> str: may raise ValueError, RecursionError; noalloc
+def values(last: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes last
+def after() -> str: may raise RecursionError; noalloc
+def one(k: int, held: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, TypeError; may allocate; escapes held
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, KeyboardInterrupt; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, SystemExit, KeyboardInterrupt; may allocate
+cpp-interface e0bc0bdcbb62e1765cffa214cefa7fda

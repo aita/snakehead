@@ -122,7 +122,7 @@ from collections.abc import Iterator
 from enum import IntFlag
 from typing import Any, Callable, Final
 
-from snakehead import i64
+from snakehead.types import i64
 
 from ._compiler import dis, make_code
 from ._constants import PatternError, SRE_FLAG_DEBUG

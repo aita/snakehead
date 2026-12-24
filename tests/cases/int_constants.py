@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Final, NamedTuple
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 TOP: Final = 9223372036854775807
 LOW: Final = -9223372036854775808

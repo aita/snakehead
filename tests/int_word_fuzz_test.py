@@ -163,7 +163,7 @@ class Maker:
 
     def program(self, functions: int) -> str:
         kinds = [self.loop_sum, self.counter, self.masked, self.folded, self.divided, self.lengths, self.converted, self.stored, self.counted]
-        out = [f"from snakehead import {', '.join(WIDTHS)}", "", ""]
+        out = [f"from snakehead.types import {', '.join(WIDTHS)}", "", ""]
         for n in range(functions):
             out += [f"def f{n}(a: int, b: int, c: int) -> int:", *kinds[n % len(kinds)](), "", ""]
         out += ["def main() -> None:", "    cases: list[tuple[int, int, int]] = ["]

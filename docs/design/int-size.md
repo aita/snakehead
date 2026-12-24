@@ -45,7 +45,7 @@ the value raises.** Only N differs between the sizes.
 | `id()` | a number the runtime gives out in turn: `OverflowError` past 2\*\*31 |
 | `fractions.Fraction`, `float.as_integer_ratio()` | an operation whose products may pass an int: `OverflowError`, not what wraps |
 | `datetime.timedelta` with `64` | up to 2\*\*63 microseconds, 106 million days: `OverflowError` past that, and `timedelta.max` is less than CPython's |
-| `datetime`, `base64`, `binascii` | a compile-time error: they compute past 32 bits. `statistics` and `ipaddress` are with `64` too: they need ints of any size |
+| `datetime`, `base64`, `binascii`, `snakehead.log` | a compile-time error: they compute past 32 bits (a record's time is in nanoseconds). `statistics` and `ipaddress` are with `64` too: they need ints of any size |
 
 A set's order is CPython's by the hashes a program sees, so with `32` it is what those of a 32-bit
 machine give, and a set of strs may have another order than with 64. A `dict` is in order of insertion.

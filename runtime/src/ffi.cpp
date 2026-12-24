@@ -271,7 +271,8 @@ constinit const CType char_pointer_type{"char *", CKind::pointer, sizeof(void*),
 
 namespace {
 
-// C's heap does not pace the collector, so ffi.new does: once as much was asked for since the
+// C's heap does not pace the collector, so ffi.new does (and what a standard
+// module's C library takes: native.hpp): once as much was asked for since the
 // last collection as was live after it (4 MiB at least), a mark is due. Per thread, as heaps are
 // (a job's blocks may be freed by the heap that took them in: `live` is a hint, not an account).
 struct OutsideMemory {
@@ -282,7 +283,9 @@ struct OutsideMemory {
 };
 thread_local OutsideMemory outside;
 
-void count_outside(std::size_t bytes)
+}  // namespace
+
+void detail::outside_taken(std::size_t bytes)
 {
     outside.live += static_cast<std::int64_t>(bytes);
     outside.since += static_cast<std::int64_t>(bytes);
@@ -298,13 +301,13 @@ void count_outside(std::size_t bytes)
     snakehead::gc::request_mark();
 }
 
-}  // namespace
+void detail::outside_freed(std::size_t bytes) noexcept { outside.live -= static_cast<std::int64_t>(bytes); }
 
 void CMemory::finalize(Object* o) noexcept
 {
     CMemory* m = static_cast<CMemory*>(o);
     std::free(m->block);
-    outside.live -= static_cast<std::int64_t>(m->bytes);
+    detail::outside_freed(m->bytes);
 }
 
 // -- destructors (ffi.gc) --------------------------------------------------------------------
@@ -453,7 +456,7 @@ CData* Destructor::operator()(const CData* c, Int size) const
     }
     if (size.is_small() && size.value() > 0) {
         r->size = size.value();
-        count_outside(static_cast<std::size_t>(r->size));
+        detail::outside_taken(static_cast<std::size_t>(r->size));
     }
     g->record = r;
     return d;
@@ -566,7 +569,7 @@ CMemory* new_memory(std::size_t bytes)
     if (memory->block == nullptr)
         return raise_kind(FaultKind::MemoryError, ""), nullptr;
     memory->bytes = bytes;
-    count_outside(bytes);
+    detail::outside_taken(bytes);
     return memory;
 }
 

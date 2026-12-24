@@ -1,0 +1,19 @@
+snakehead-interface 1
+module type_as_function (type_as_function.py)
+imports collections
+class Name: heap dataclass
+  field text: str
+  dataclass eq repr; init(text: str)
+class Box: heap
+  field make: Callable[[str], T]
+  def __init__(make: Callable[[str], T]) -> None: may raise RecursionError; noalloc; escapes make
+  def of(text: str) -> T: may raise ValueError, RecursionError; may allocate; escapes text
+def read_all[T](parse: Callable[[str], T], text: str) -> list[T]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def best[T](text: str, parse: Callable[[str], T]) -> T: may raise KeyboardInterrupt, RecursionError, ValueError; may allocate
+def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]: may raise ValueError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
+def first[S, T](f: Callable[[S], T], xs: list[S]) -> T: may raise IndexError, ValueError, RecursionError, OverflowError; may allocate
+def make[T](f: Callable[[], T]) -> T: may raise RecursionError; may allocate
+def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None: may raise ValueError, RecursionError; may allocate; escapes text
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
+cpp-interface 9d694742b3ce77d9a1c8d76a7479b80e

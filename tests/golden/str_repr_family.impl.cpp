@@ -106,8 +106,8 @@ snakehead::str Named::str_()
 
 void Named::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
+const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0,
+                                       &Named::descriptor};
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Named"),
                                               snakehead::Kind::Class, 0,
@@ -127,8 +127,8 @@ void Tagged::trace_fields(snakehead::Tracer& t) const
     Named::trace_fields(t);
 }
 
-const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>,
-                                        Named::gc_type.finalize, false, 0, &Tagged::descriptor};
+const snakehead::GcType Tagged::gc_type{sizeof(Tagged), nullptr, Named::gc_type.finalize, false, 0,
+                                        &Tagged::descriptor};
 const snakehead::Descriptor Tagged::descriptor{"Tagged", &Named::descriptor, &Tagged::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Tagged"),
                                                snakehead::Kind::Class, 0,
@@ -149,9 +149,8 @@ void Labelled::trace_fields(snakehead::Tracer& t) const
     Tagged::trace_fields(t);
 }
 
-const snakehead::GcType Labelled::gc_type{sizeof(Labelled), &snakehead::trace_object<Labelled>,
-                                          Tagged::gc_type.finalize, false, 0,
-                                          &Labelled::descriptor};
+const snakehead::GcType Labelled::gc_type{sizeof(Labelled), nullptr, Tagged::gc_type.finalize,
+                                          false, 0, &Labelled::descriptor};
 const snakehead::Descriptor Labelled::descriptor{"Labelled", &Tagged::descriptor,
                                                  &Labelled::gc_type, "__main__",
                                                  snakehead::type_id("__main__", "Labelled"),
@@ -182,8 +181,7 @@ snakehead::str Root::repr_()
 
 void Root::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-                                      0, &Root::descriptor};
+const snakehead::GcType Root::gc_type{sizeof(Root), nullptr, nullptr, false, 0, &Root::descriptor};
 const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Root"),
                                              snakehead::Kind::Class, 0,
@@ -203,8 +201,8 @@ void Middle::trace_fields(snakehead::Tracer& t) const
     Root::trace_fields(t);
 }
 
-const snakehead::GcType Middle::gc_type{sizeof(Middle), &snakehead::trace_object<Middle>,
-                                        Root::gc_type.finalize, false, 0, &Middle::descriptor};
+const snakehead::GcType Middle::gc_type{sizeof(Middle), nullptr, Root::gc_type.finalize, false, 0,
+                                        &Middle::descriptor};
 const snakehead::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Middle::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Middle"),
                                                snakehead::Kind::Class, 0,
@@ -225,8 +223,8 @@ void Leaf::trace_fields(snakehead::Tracer& t) const
     Middle::trace_fields(t);
 }
 
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-                                      Middle::gc_type.finalize, false, 0, &Leaf::descriptor};
+const snakehead::GcType Leaf::gc_type{sizeof(Leaf), nullptr, Middle::gc_type.finalize, false, 0,
+                                      &Leaf::descriptor};
 const snakehead::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf::gc_type,
                                              "__main__", snakehead::type_id("__main__", "Leaf"),
                                              snakehead::Kind::Class, 0,

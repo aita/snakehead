@@ -49,8 +49,8 @@ void Pixel::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->alpha);
 }
 
-const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>, nullptr,
-                                       false, 0, &Pixel::descriptor};
+const snakehead::GcType Pixel::gc_type{sizeof(Pixel), nullptr, nullptr, false, 0,
+                                       &Pixel::descriptor};
 const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Pixel"),
                                               snakehead::Kind::Class, 0,
@@ -94,8 +94,7 @@ void Unit::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->mass);
 }
 
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
+const snakehead::GcType Unit::gc_type{sizeof(Unit), nullptr, nullptr, false, 0, &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Unit"),
                                              snakehead::Kind::Class, 0,

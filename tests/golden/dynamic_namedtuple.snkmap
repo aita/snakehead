@@ -13,6 +13,16 @@ file dynamic_namedtuple.cppm dynamic_namedtuple.py
 147 52 t(lambda: m < (1, 3))
 155 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
 163 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 208
+g 209
+g 210
+g 211
+212 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 231
+g 232
+g 233
+g 234
+235 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
 47 19 def total(self):
 55 20 return self.x + self.y
@@ -63,15 +73,35 @@ f 494 504 54 <lambda>
 509 43 def main():
 527 44 f, m, q = [F(3), M(1), Q(5)]
 574 45 t(lambda: f)
+g 576
+577 45 t(lambda: f)
 583 46 t(lambda: setattr(f, "a", 9))
+g 585
+586 46 t(lambda: setattr(f, "a", 9))
 592 47 t(lambda: f)
+g 594
+595 47 t(lambda: f)
 601 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+g 603
+604 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
 610 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+g 612
+613 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
 619 50 t(lambda: M(1, [2]) == (1, [2]))
+g 621
+622 50 t(lambda: M(1, [2]) == (1, [2]))
 628 51 t(lambda: hash([M(1, [2])][0]))
+g 630
+631 51 t(lambda: hash([M(1, [2])][0]))
 637 52 t(lambda: m < (1, 3))
+g 639
+640 52 t(lambda: m < (1, 3))
 646 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+g 648
+649 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
 655 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 657
+658 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 f 510 681 43 main
 684 0 
 693 15 class M(NamedTuple):

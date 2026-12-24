@@ -16,7 +16,7 @@ this repository). Changes: type annotations; no key=; lists only; hi of None or 
 
 from collections.abc import Callable
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = ["bisect", "bisect_left", "bisect_right", "insort", "insort_left", "insort_right"]
 

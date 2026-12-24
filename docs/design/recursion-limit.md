@@ -32,7 +32,10 @@ crash, and `sys.setrecursionlimit` is safe.
 - **A limit set while other threads run**: `sys.setrecursionlimit` writes the process's limit and then, in every other
   thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
   (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared. A
-  function that calls nothing looks for that mark too, in a program with threads.
+  program with threads that calls `sys.setrecursionlimit` anywhere has every function count
+  (`Effects.limit_moves`): one that calls nothing would not see that mark. Looking for it in each such function
+  took 3 instructions a call, 6% of `lcg`. A host that sets the limit from a second thread is seen at the next function that
+  counts.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
   `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay

@@ -8,104 +8,104 @@ f 22 27 16 __enter__
 30 19 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
 36 20 raise LookupError("from __exit__")
 f 31 39 19 __exit__
-51 7 def describe(e: BaseException) -> None:
-58 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
-f 52 66 7 describe
-69 11 def fail_inside() -> None:
-75 12 raise RuntimeError("from a call")
-f 70 77 11 fail_inside
-80 23 def main() -> None:
-87 24 try:
-90 25 try:
-94 26 raise KeyError("k")
-l 91 96
-100 28 raise ValueError("v") from k
-l 97 102
-103 25 try:
-l 88 104
-107 30 describe(v)
-110 31 print(v.__cause__ is v.__context__)
-l 105 113
-114 24 try:
-115 32 try:
-118 33 try:
-122 34 raise KeyError("k")
-l 119 124
-128 36 raise ValueError("v") from None
-l 125 130
-131 33 try:
-l 116 132
-135 38 describe(v)
-l 133 138
-139 32 try:
-140 39 try:
-144 40 raise ValueError("v") from KeyError
-l 141 151
-154 42 describe(v)
-l 152 157
-158 39 try:
-159 43 try:
-162 44 cause = OSError("disk")
-166 45 raise ValueError("v") from cause
-l 160 168
-171 47 describe(v)
-l 169 174
-175 43 try:
-176 48 try:
-179 49 try:
-183 50 raise KeyError("k")
-l 180 185
-189 52 raise ValueError("ctx")
-l 186 191
-192 49 try:
-l 177 193
-196 54 describe(v)
-l 194 199
-200 48 try:
-201 55 try:
-204 56 try:
-208 57 raise KeyError("k")
-l 205 210
-213 59 fail_inside()
-l 211 215
-216 56 try:
-l 202 217
-220 61 describe(r)
-l 218 223
-224 55 try:
-225 62 try:
-228 63 try:
-232 64 raise KeyError("in try")
-l 229 234
-238 66 raise ValueError("in finally")
-l 235 240
-241 63 try:
-l 226 242
-245 68 describe(v)
-l 243 248
-249 62 try:
-250 69 try:
-253 70 with Exit():
-259 71 raise KeyError("in with")
-l 256 261
-263 70 with Exit():
-l 251 264
-267 73 describe(e)
-l 265 270
-271 69 try:
-272 74 try:
-275 75 try:
-279 76 raise KeyError("k")
-l 276 281
-285 78 raise k from k
-l 282 286
-287 75 try:
-l 273 288
-291 80 print(again.__cause__ is again, again.__context__)
-l 289 295
-296 74 try:
-297 81 plain = ValueError("never raised")
-300 82 describe(plain)
-f 81 302 23 main
-305 85 main()
-f 306 313 1 <module>
+50 7 def describe(e: BaseException) -> None:
+57 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+f 51 65 7 describe
+68 11 def fail_inside() -> None:
+74 12 raise RuntimeError("from a call")
+f 69 76 11 fail_inside
+79 23 def main() -> None:
+86 24 try:
+89 25 try:
+93 26 raise KeyError("k")
+l 90 95
+99 28 raise ValueError("v") from k
+l 96 101
+102 25 try:
+l 87 103
+106 30 describe(v)
+109 31 print(v.__cause__ is v.__context__)
+l 104 112
+113 24 try:
+114 32 try:
+117 33 try:
+121 34 raise KeyError("k")
+l 118 123
+127 36 raise ValueError("v") from None
+l 124 129
+130 33 try:
+l 115 131
+134 38 describe(v)
+l 132 137
+138 32 try:
+139 39 try:
+143 40 raise ValueError("v") from KeyError
+l 140 150
+153 42 describe(v)
+l 151 156
+157 39 try:
+158 43 try:
+161 44 cause = OSError("disk")
+165 45 raise ValueError("v") from cause
+l 159 167
+170 47 describe(v)
+l 168 173
+174 43 try:
+175 48 try:
+178 49 try:
+182 50 raise KeyError("k")
+l 179 184
+188 52 raise ValueError("ctx")
+l 185 190
+191 49 try:
+l 176 192
+195 54 describe(v)
+l 193 198
+199 48 try:
+200 55 try:
+203 56 try:
+207 57 raise KeyError("k")
+l 204 209
+212 59 fail_inside()
+l 210 214
+215 56 try:
+l 201 216
+219 61 describe(r)
+l 217 222
+223 55 try:
+224 62 try:
+227 63 try:
+231 64 raise KeyError("in try")
+l 228 233
+237 66 raise ValueError("in finally")
+l 234 239
+240 63 try:
+l 225 241
+244 68 describe(v)
+l 242 247
+248 62 try:
+249 69 try:
+252 70 with Exit():
+258 71 raise KeyError("in with")
+l 255 260
+262 70 with Exit():
+l 250 263
+266 73 describe(e)
+l 264 269
+270 69 try:
+271 74 try:
+274 75 try:
+278 76 raise KeyError("k")
+l 275 280
+284 78 raise k from k
+l 281 285
+286 75 try:
+l 272 287
+290 80 print(again.__cause__ is again, again.__context__)
+l 288 294
+295 74 try:
+296 81 plain = ValueError("never raised")
+299 82 describe(plain)
+f 80 301 23 main
+304 85 main()
+f 305 312 1 <module>

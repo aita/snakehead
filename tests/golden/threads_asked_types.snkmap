@@ -121,171 +121,171 @@ f 144 169 45 __init__
 196 60 t = 0
 197 61 for i in range(len(items)):
 227 62 WORLD.last = items[i]
-231 63 t += WORLD.last.n
-238 61 for i in range(len(items)):
-243 62 WORLD.last = items[i]
-247 63 t += WORLD.last.n
-252 64 for item in items:
-257 65 WORLD.last = item
-258 66 t += len(items)
-261 67 return t
-f 192 262 58 picks
-265 70 def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
-270 71 good = 0
-279 72 for i in range(len(items)):
-305 73 if i == 0:
-306 74 WORLD.shape = bag
-308 75 WORLD.ready = turn
-311 76 try:
-315 77 good += 1 if items[i].n >= 0 else 0
-l 312 318
-320 79 good += 1
-l 319 321
-322 76 try:
-328 72 for i in range(len(items)):
-332 73 if i == 0:
-333 74 WORLD.shape = bag
-335 75 WORLD.ready = turn
-338 76 try:
-342 77 good += 1 if items[i].n >= 0 else 0
-l 339 345
-347 79 good += 1
-l 346 348
-349 76 try:
-353 80 return good
-f 266 354 70 by_subclass
-357 83 def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
-362 84 good = 0
-371 85 for i in range(len(items)):
-397 86 if i == 0:
-398 87 WORLD.small = bag
-400 88 WORLD.ready = turn
-403 89 try:
-407 90 good += 1 if items[i].n >= 0 else 0
-l 404 410
-412 92 good += 1
-l 411 413
-414 89 try:
-420 85 for i in range(len(items)):
-424 86 if i == 0:
-425 87 WORLD.small = bag
-427 88 WORLD.ready = turn
-430 89 try:
-434 90 good += 1 if items[i].n >= 0 else 0
-l 431 437
-439 92 good += 1
-l 438 440
-441 89 try:
-445 93 return good
-f 358 446 83 by_base
-449 96 def deeper(items: list[Item], link: Link, turn: int) -> int:
-454 97 good = 0
-463 98 for i in range(len(items)):
-489 99 if i == 0:
-490 100 WORLD.pairs.append((1, link))
-492 101 WORLD.ready = turn
-495 102 try:
-499 103 good += 1 if items[i].n >= 0 else 0
-l 496 502
-504 105 good += 1
-l 503 505
-506 102 try:
-512 98 for i in range(len(items)):
-516 99 if i == 0:
-517 100 WORLD.pairs.append((1, link))
-519 101 WORLD.ready = turn
-522 102 try:
-526 103 good += 1 if items[i].n >= 0 else 0
-l 523 529
-531 105 good += 1
-l 530 532
-533 102 try:
-537 106 return good
-f 450 538 96 deeper
-541 109 def by_object(items: list[Item], bag: Bag, turn: int) -> int:
-546 110 good = 0
-555 111 for i in range(len(items)):
-581 112 if i == 0:
-582 113 WORLD.any = bag
-585 114 WORLD.ready = turn
-588 115 try:
-592 116 good += 1 if items[i].n >= 0 else 0
-l 589 595
-597 118 good += 1
-l 596 598
-599 115 try:
-605 111 for i in range(len(items)):
-609 112 if i == 0:
-610 113 WORLD.any = bag
-613 114 WORLD.ready = turn
-616 115 try:
-620 116 good += 1 if items[i].n >= 0 else 0
-l 617 623
-625 118 good += 1
-l 624 626
-627 115 try:
-631 119 return good
-f 542 632 109 by_object
-636 122 def grid(rows: list[list[Item]]) -> int:
-641 124 t = 0
-642 125 for y in range(len(rows)):
-676 126 row = rows[y]
-680 127 for x in range(len(row)):
-708 128 WORLD.last = row[x]
-712 129 t += WORLD.last.n * y
-722 125 for y in range(len(rows)):
-727 126 row = rows[y]
-731 127 for x in range(len(row)):
-759 128 WORLD.last = row[x]
-763 129 t += WORLD.last.n * y
-769 127 for x in range(len(row)):
-774 128 WORLD.last = row[x]
-778 129 t += WORLD.last.n * y
-787 130 return t
-f 637 788 122 grid
-791 133 def found(which: int) -> list[Item]:
-799 134 if which == 0:
-800 135 shape = WORLD.shape
-802 136 return shape.items if isinstance(shape, Bag) else []
-804 137 if which == 1:
-805 138 small = WORLD.small
-807 139 return small.items if small is not None else []
-809 140 if which == 2:
-811 141 below = WORLD.pairs[-1][1].below
-820 142 bag = below.bag if below is not None else None
-823 143 return bag.items if bag is not None else []
-826 144 held = WORLD.any
-829 145 return held.items if isinstance(held, Bag) else []
-f 792 848 133 found
-851 148 def drain(which: int, turn: int) -> None:
-859 149 while WORLD.ready != turn:
-862 150 sleep(0)
-866 151 items = found(which)
-871 152 while len(items) > 0:
-875 153 items.pop()
-f 852 878 148 drain
-881 156 def main() -> None:
-886 157 items = [Item(i) for i in range(50)]
-909 158 print(picks(items), grid([items, items, []]))
-925 159 for round_ in range(3):
-931 160 for which in range(4):
-937 161 turn = round_ * 4 + which + 1
-938 162 t = Thread(target=drain, args=(which, turn))
-946 163 t.start()
-948 164 own = [Item(i) for i in range(2000)]
-968 165 bag = SmallBag(own)
-973 166 if which == 0:
-974 167 good = by_subclass(own, bag, turn)
-977 168 elif which == 1:
-978 169 good = by_base(own, bag, turn)
-981 170 elif which == 2:
-983 171 good = deeper(own, Link(None, Link(bag, None)), turn)
-993 173 good = by_object(own, bag, turn)
-998 174 t.join()
-1001 175 print(round_, which, good, len(own))
-f 882 1009 156 main
-1012 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
-1021 55 WORLD = World()
-1029 178 main()
-f 1013 1031 1 <module>
-1034 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+232 63 t += WORLD.last.n
+239 61 for i in range(len(items)):
+244 62 WORLD.last = items[i]
+249 63 t += WORLD.last.n
+254 64 for item in items:
+259 65 WORLD.last = item
+260 66 t += len(items)
+263 67 return t
+f 192 264 58 picks
+267 70 def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
+272 71 good = 0
+281 72 for i in range(len(items)):
+307 73 if i == 0:
+308 74 WORLD.shape = bag
+310 75 WORLD.ready = turn
+313 76 try:
+317 77 good += 1 if items[i].n >= 0 else 0
+l 314 320
+322 79 good += 1
+l 321 323
+324 76 try:
+330 72 for i in range(len(items)):
+334 73 if i == 0:
+335 74 WORLD.shape = bag
+337 75 WORLD.ready = turn
+340 76 try:
+344 77 good += 1 if items[i].n >= 0 else 0
+l 341 347
+349 79 good += 1
+l 348 350
+351 76 try:
+355 80 return good
+f 268 356 70 by_subclass
+359 83 def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
+364 84 good = 0
+373 85 for i in range(len(items)):
+399 86 if i == 0:
+400 87 WORLD.small = bag
+402 88 WORLD.ready = turn
+405 89 try:
+409 90 good += 1 if items[i].n >= 0 else 0
+l 406 412
+414 92 good += 1
+l 413 415
+416 89 try:
+422 85 for i in range(len(items)):
+426 86 if i == 0:
+427 87 WORLD.small = bag
+429 88 WORLD.ready = turn
+432 89 try:
+436 90 good += 1 if items[i].n >= 0 else 0
+l 433 439
+441 92 good += 1
+l 440 442
+443 89 try:
+447 93 return good
+f 360 448 83 by_base
+451 96 def deeper(items: list[Item], link: Link, turn: int) -> int:
+456 97 good = 0
+465 98 for i in range(len(items)):
+491 99 if i == 0:
+492 100 WORLD.pairs.append((1, link))
+494 101 WORLD.ready = turn
+497 102 try:
+501 103 good += 1 if items[i].n >= 0 else 0
+l 498 504
+506 105 good += 1
+l 505 507
+508 102 try:
+514 98 for i in range(len(items)):
+518 99 if i == 0:
+519 100 WORLD.pairs.append((1, link))
+521 101 WORLD.ready = turn
+524 102 try:
+528 103 good += 1 if items[i].n >= 0 else 0
+l 525 531
+533 105 good += 1
+l 532 534
+535 102 try:
+539 106 return good
+f 452 540 96 deeper
+543 109 def by_object(items: list[Item], bag: Bag, turn: int) -> int:
+548 110 good = 0
+557 111 for i in range(len(items)):
+583 112 if i == 0:
+584 113 WORLD.any = bag
+587 114 WORLD.ready = turn
+590 115 try:
+594 116 good += 1 if items[i].n >= 0 else 0
+l 591 597
+599 118 good += 1
+l 598 600
+601 115 try:
+607 111 for i in range(len(items)):
+611 112 if i == 0:
+612 113 WORLD.any = bag
+615 114 WORLD.ready = turn
+618 115 try:
+622 116 good += 1 if items[i].n >= 0 else 0
+l 619 625
+627 118 good += 1
+l 626 628
+629 115 try:
+633 119 return good
+f 544 634 109 by_object
+638 122 def grid(rows: list[list[Item]]) -> int:
+643 124 t = 0
+644 125 for y in range(len(rows)):
+678 126 row = rows[y]
+682 127 for x in range(len(row)):
+710 128 WORLD.last = row[x]
+715 129 t += WORLD.last.n * y
+725 125 for y in range(len(rows)):
+730 126 row = rows[y]
+734 127 for x in range(len(row)):
+762 128 WORLD.last = row[x]
+767 129 t += WORLD.last.n * y
+773 127 for x in range(len(row)):
+778 128 WORLD.last = row[x]
+783 129 t += WORLD.last.n * y
+792 130 return t
+f 639 793 122 grid
+796 133 def found(which: int) -> list[Item]:
+804 134 if which == 0:
+805 135 shape = WORLD.shape
+807 136 return shape.items if isinstance(shape, Bag) else []
+809 137 if which == 1:
+810 138 small = WORLD.small
+812 139 return small.items if small is not None else []
+814 140 if which == 2:
+816 141 below = WORLD.pairs[-1][1].below
+825 142 bag = below.bag if below is not None else None
+828 143 return bag.items if bag is not None else []
+831 144 held = WORLD.any
+834 145 return held.items if isinstance(held, Bag) else []
+f 797 853 133 found
+856 148 def drain(which: int, turn: int) -> None:
+864 149 while WORLD.ready != turn:
+867 150 sleep(0)
+871 151 items = found(which)
+876 152 while len(items) > 0:
+880 153 items.pop()
+f 857 883 148 drain
+886 156 def main() -> None:
+891 157 items = [Item(i) for i in range(50)]
+914 158 print(picks(items), grid([items, items, []]))
+930 159 for round_ in range(3):
+936 160 for which in range(4):
+942 161 turn = round_ * 4 + which + 1
+943 162 t = Thread(target=drain, args=(which, turn))
+951 163 t.start()
+953 164 own = [Item(i) for i in range(2000)]
+973 165 bag = SmallBag(own)
+978 166 if which == 0:
+979 167 good = by_subclass(own, bag, turn)
+982 168 elif which == 1:
+983 169 good = by_base(own, bag, turn)
+986 170 elif which == 2:
+988 171 good = deeper(own, Link(None, Link(bag, None)), turn)
+998 173 good = by_object(own, bag, turn)
+1003 174 t.join()
+1006 175 print(round_, which, good, len(own))
+f 887 1014 156 main
+1017 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+1026 55 WORLD = World()
+1034 178 main()
+f 1018 1036 1 <module>
+1039 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an

@@ -8,6 +8,9 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - interrupted.py: a Ctrl+C ends a read that waits, at once, with KeyboardInterrupt (POSIX: a console
   is needed to send one on Windows; compiled alone: a Ctrl+C ends the register VM);
 - interrupted_write.py: the same of a write that waits (POSIX);
+- interrupted_child.py: the same of a wait for a child process (POSIX);
+- many_children.py: a thousand children leave no descriptor behind (POSIX);
+- reaped_child.py: a child whose status the system has taken (POSIX);
 - interrupted_end.py: a Ctrl+C while the program's end waits for a thread: its temporary directory is gone (POSIX);
 - left_behind.py: temporary files nothing closed are gone when the program has ended;
 - broken_output.py: a standard output that cannot be written, and a pipe nobody reads: OSError where the
@@ -140,6 +143,11 @@ def unread(cmd: list[str]) -> tuple[bytes, int]:
     return line + err, p.wait(60)
 
 
+def reaped(cmd: list[str]) -> tuple[bytes, int]:
+    r = subprocess.run(["sh", "-c", 'trap "" CHLD; exec "$@"', "sh", *cmd], stdout=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=60)
+    return r.stdout, r.returncode
+
+
 def few_descriptors(cmd: list[str]) -> tuple[bytes, int]:
     r = subprocess.run(["sh", "-c", 'ulimit -n 100; exec "$@"', "sh", *cmd], stdout=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=120)
     return r.stdout, r.returncode
@@ -170,8 +178,9 @@ def main() -> int:
               ("left_behind", "left_behind.py", leftovers), ("long_path", "long_path.py", lambda cmd: with_input(cmd, False))]
     if os.name != "nt":
         checks += [("interrupted", "interrupted.py", interrupted), ("interrupted_write", "interrupted_write.py", interrupted_write),
-                   ("interrupted_end", "interrupted_end.py", interrupted_end), ("unread", "broken_output.py", unread),
-                   ("closed", "closed_output.py", closed), ("many_files", "many_files.py", few_descriptors)]
+                   ("interrupted_child", "interrupted_child.py", interrupted_write), ("interrupted_end", "interrupted_end.py", interrupted_end), ("unread", "broken_output.py", unread),
+                   ("closed", "closed_output.py", closed), ("many_files", "many_files.py", few_descriptors),
+                   ("reaped_child", "reaped_child.py", reaped), ("many_children", "many_children.py", few_descriptors)]
     if os.path.exists("/dev/full"):
         checks += [("full", "broken_output.py", full), ("full errors", "raises.py", full_errors)]
     failed = 0

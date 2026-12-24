@@ -1,0 +1,508 @@
+[../../stdlib/re/_casefix.py]
+$init: noraise; may allocate: line 16 allocates the tuple of *args
+[../../stdlib/re/_constants.py]
+PatternError.__init__: noraise; may allocate: line 46 allocates a str
+opnames: noraise; may allocate: line 157 allocates a list
+atnames: noraise; may allocate: line 169 allocates a list
+chnames: noraise; may allocate: line 175 allocates a list
+op_ignore: noraise; noalloc
+op_locale_ignore: noraise; noalloc
+op_unicode_ignore: noraise; noalloc
+at_multiline: noraise; noalloc
+at_locale: noraise; noalloc
+at_unicode: noraise; noalloc
+ch_locale: noraise; noalloc
+ch_unicode: noraise; may allocate: line 231 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+ch_negate: noraise; may allocate: line 236 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+[../../stdlib/re/_parser.py]
+_is_repeat: noraise; noalloc
+_escape_char: noraise; noalloc
+_category: noraise; may allocate: line 70 allocates a Item object (its field items is a list[Item] | None)
+_flag: noraise; noalloc
+Item.__init__: noraise; noalloc
+Item.same: may raise AssertionError, IndexError; noalloc
+Item.get_items: may raise AssertionError; noalloc
+Item.get_branches: may raise AssertionError; noalloc
+Item.get_sub: may raise AssertionError; noalloc
+Item.get_data: may raise AssertionError; noalloc
+same_items: may raise IndexError, AssertionError; noalloc
+State.__init__: noraise; may allocate: line 196 allocates a dict
+State.groups: noraise; noalloc
+State.opengroup: may raise PatternError; may allocate: line 208 appends to a list, which can allocate
+State.closegroup: may raise AssertionError, ZeroDivisionError, IndexError; may allocate: line 221 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+State.checkgroup: may raise IndexError; noalloc
+State.checklookbehindgroup: may raise IndexError, UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError; noalloc
+_times: may raise ZeroDivisionError; may allocate: line 241 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+SubPattern.__init__: noraise; noalloc
+SubPattern.dump: may raise MemoryError, OverflowError, IndexError, AssertionError; may allocate: line 254 calls opnames, which allocates a list (line 157)
+SubPattern.getwidth: may raise AssertionError, ZeroDivisionError, IndexError; may allocate: line 306 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+_shown: may raise IndexError; may allocate: line 355 allocates a str
+Tokenizer.__init__: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 371 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer._advance: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 378 allocates a str
+Tokenizer.match: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 390 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.next_in: noraise; noalloc
+Tokenizer.get: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 401 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.take: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError; may allocate: line 408 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.getwhile: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError; may allocate: line 416 calls Tokenizer.take, which calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.getuntil: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 423 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.tell: noraise; may allocate: line 437 makes an int that has no range (`self.index` is a field of plain int), which may be a big int, which allocates
+Tokenizer.seek: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 441 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.error: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 445 calls _ascii, which allocates a bytes (line 456)
+Tokenizer.checkgroupname: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError; noalloc
+_ascii: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 456 allocates a bytes
+_hex_escape: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 461 calls Tokenizer.getwhile, which calls Tokenizer.take, which calls Tokenizer._advance, which allocates a str (line 378)
+_octal_error: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 468 allocates a str
+_coded_escape: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 475 calls _hex_escape, which allocates a str (line 461)
+_class_escape: may raise IndexError, AssertionError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, TypeError; may allocate: line 497 allocates a str
+_escape: may raise IndexError, AssertionError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, TypeError; may allocate: line 521 allocates a str
+_uniq: noraise; may allocate: line 561 allocates a set
+_parse_sub: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 574 allocates a list
+_common_prefix: may raise IndexError, AssertionError; noalloc
+_parse_set: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError; may allocate: line 629 allocates a list
+_parse_repeat: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, ValueError, OverflowError, LookupError, UnicodeDecodeError; may allocate: line 682 calls Tokenizer.tell, which makes an int that has no range (`self.index` is a field of plain int), which may be a big int, which allocates (line 437)
+_repetition: may raise ValueError, OverflowError; may allocate: line 737 allocates a str
+_parse: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 746 allocates a list
+_parse_conditional: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 927 calls Tokenizer.getuntil, which calls Tokenizer._advance, which allocates a str (line 378)
+_group_number: may raise ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, PatternError; may allocate: line 953 allocates a str
+_parse_flags: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError, IndexError; may allocate: line 971 makes an int that has no range (`add_flags` has no range), which may be a big int, which allocates
+fix_flags: may raise ValueError; may allocate: line 1023 makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates
+parse: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError, RuntimeError, MemoryError; may allocate: line 1037 allocates a Tokenizer object (its field next is a str | None)
+parse_template: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate: line 1066 allocates a Tokenizer object (its field next is a str | None)
+[../../stdlib/re/_compiler.py]
+unicode_tolower: noraise; may allocate: line 34 makes an int that has no range (`def unicode_tolower(c: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+unicode_iscased: noraise; noalloc
+_tolower: noraise; may allocate: line 43 makes an int that has no range (`unicode_tolower(c)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_iscased: noraise; noalloc
+_case_mode: noraise; noalloc
+_is_charset_all: noraise; noalloc
+_combine_flags: noraise; may allocate: line 66 makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates
+_compile_literal: may raise KeyError; may allocate: line 72 appends to a list, which can allocate
+_compile_in: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError, AssertionError, PatternError; may allocate: line 104 calls _optimize_charset, which allocates a list (line 334)
+_compile: may raise KeyError, AssertionError, ValueError, MemoryError, IndexError, OverflowError, TypeError, PatternError, ZeroDivisionError; may allocate: line 130 calls _compile_literal, which appends to a list, which can allocate (line 72)
+_category_code: noraise; may allocate: line 259 calls ch_unicode, which makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates (line 231)
+_compile_charset: may raise AssertionError, IndexError, PatternError; may allocate: line 267 appends to a list, which can allocate
+_put: may raise IndexError, ValueError, KeyError; noalloc
+_put_range: may raise IndexError, ValueError, KeyError; may allocate: line 297 makes an int that has no range (`hi` is a parameter of plain int), which may be a big int, which allocates
+_range_iscased: noraise; may allocate: line 314 makes an int that has no range (`hi` is a parameter of plain int), which may be a big int, which allocates
+_in_map: may raise KeyError; noalloc
+_optimize_charset: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError; may allocate: line 334 allocates a list
+_mk_bitmap: may raise IndexError; may allocate: line 474 allocates a list
+_simple: may raise AssertionError; noalloc
+_generate_overlap_table: may raise MemoryError, IndexError; may allocate: line 504 allocates a list
+_Prefix.__init__: noraise; may allocate: line 522 allocates a list
+_get_literal_prefix: may raise AssertionError; may allocate: line 529 allocates a _Prefix object (it escapes: returned at line 553)
+_ignore_mode: noraise; noalloc
+_get_charset_prefix: may raise AssertionError; may allocate: line 570 calls _combine_flags, which makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates (line 66)
+_compile_info: may raise AssertionError, ZeroDivisionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, TypeError, PatternError; may allocate: line 611 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+make_code: may raise AssertionError, ZeroDivisionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, TypeError, PatternError; may allocate: line 662 makes an int that has no range (`p.state.flags` is a field of plain int), which may be a big int, which allocates
+_hex_code: noraise; may allocate: line 677 allocates a list
+_Dis.__init__: noraise; may allocate: line 685 allocates a set
+_Dis.line: may raise OverflowError, MemoryError; may allocate: line 691 adds to a set, which can allocate
+_Dis.more: may raise MemoryError, OverflowError; may allocate: line 697 makes an int that has no range (`self.level` is a field of plain int), which may be a big int, which allocates
+_Dis.dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 701 calls opnames, which allocates a list (line 157)
+_count: noraise; may allocate: line 820 allocates a str
+dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 824 calls _Dis.__init__, which allocates a set (line 685)
+$init: noraise; may allocate: line 23 calls $init, which allocates the tuple of *args (line 16)
+[../../stdlib/re/_engine.py]
+text_of_str: noraise; noalloc
+text_of_bytes: noraise; noalloc
+str_start: noraise; noalloc
+bytes_start: noraise; noalloc
+_load: noraise; noalloc
+_code_at: noraise; noalloc
+_after: noraise; noalloc
+_before: noraise; noalloc
+_flag: noraise; noalloc
+_span: noraise; noalloc
+_skip: noraise; noalloc
+_find_byte: noraise; noalloc
+_rfind_byte: noraise; noalloc
+_has_at: noraise; noalloc
+_find_part: noraise; noalloc
+_same_bytes: noraise; noalloc
+_in_category: noraise; noalloc
+_poll: may raise Exception; noalloc
+offset_of_index: noraise; noalloc
+index_of_offset: noraise; noalloc
+part_of: noraise; may allocate: line 115 allocates a str
+str_size: noraise; noalloc
+_lower_unicode: noraise; noalloc
+_upper_unicode: noraise; noalloc
+_Node.__init__: noraise; may allocate: line 189 allocates a list
+_lower_ascii: noraise; may allocate: line 194 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_upper_ascii: noraise; may allocate: line 200 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_charset: may raise IndexError; may allocate: line 226 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+_in_set: may raise IndexError; may allocate: line 262 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_high_of: may raise IndexError; may allocate: line 306 makes an int that has no range (`words[i]` is an element of plain int), which may be a big int, which allocates
+_utf8: may raise ValueError; may allocate: line 317 grows a bytearray, which can allocate
+_Linker.__init__: noraise; noalloc
+_Linker.set_node: may raise ValueError, MemoryError, IndexError; may allocate: line 342 allocates a _Node object (its __init__ keeps self)
+_Linker.one: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 369 allocates a list
+_Linker.block: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 413 allocates a bytearray
+_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 554 allocates a _Node object (its __init__ keeps self)
+_after_ends: noraise; may allocate: line 562 allocates a list
+_literal_node: may raise IndexError; may allocate: line 567 allocates a _Node object (its __init__ keeps self)
+_First.__init__: may raise ValueError, MemoryError; may allocate: line 581 allocates a bytearray
+_First.add: may raise IndexError, ValueError; may allocate: line 587 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 643 allocates a _Node object (its __init__ keeps self)
+_mark_alternatives: may raise ValueError, MemoryError, IndexError; may allocate: line 698 allocates a list
+_follows: noraise; may allocate: line 721 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_back_to: noraise; may allocate: line 730 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_run_of: may raise IndexError; may allocate: line 743 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_after_run: may raise IndexError; may allocate: line 758 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 962)
+_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 772 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_Repeat.__init__: noraise; noalloc
+_Frame.__init__: noraise; noalloc
+State.__init__: may raise MemoryError; may allocate: line 842 allocates a list
+State.again: noraise; noalloc
+State.reset: noraise; noalloc
+State.advance: noraise; may allocate: line 872 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.match: may raise Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate: line 878 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1110)
+State.search: may raise Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate: line 881 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1616)
+_save_marks: may raise IndexError; may allocate: line 885 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_restore_marks: may raise IndexError; may allocate: line 890 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_drop_marks: may raise IndexError, KeyError, ValueError; may allocate: line 897 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_word: noraise; may allocate: line 903 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_at: noraise; may allocate: line 910 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_one: may raise IndexError; may allocate: line 937 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_at: may raise IndexError; may allocate: line 953 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_count: may raise IndexError; may allocate: line 962 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_forward: noraise; may allocate: line 1005 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_backward: noraise; may allocate: line 1016 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_same_group: may raise IndexError; may allocate: line 1030 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_stands: may raise IndexError; may allocate: line 1066 calls _backward, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1016)
+_wait: noraise; may allocate: line 1077 allocates a _Frame object (its __init__ keeps self)
+_next_alternative: may raise IndexError; may allocate: line 1092 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_match: may raise Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate: line 1110 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_search: may raise Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate: line 1616 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+[../../stdlib/re/__init__.py]
+_flags_text: noraise; may allocate: line 192 allocates a list
+_Template.__init__: noraise; noalloc
+Match.__init__: may raise IndexError; may allocate: line 221 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match._index: may raise IndexError; noalloc
+Match._mark: may raise IndexError; may allocate: line 247 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match._from: may raise IndexError; may allocate: line 255 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._to: may raise IndexError; may allocate: line 262 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._part: may raise IndexError; may allocate: line 265 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match.group: may raise IndexError; may allocate: line 274 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match._whole: noraise; may allocate: line 278 calls _cut, which allocates a str (line 621)
+Match._several: may raise IndexError; may allocate: line 282 allocates a list
+Match.__getitem__: may raise IndexError; may allocate: line 289 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match.groups: may raise IndexError; may allocate: line 296 allocates a list
+Match.groupdict: may raise RuntimeError, IndexError; may allocate: line 307 allocates a dict
+Match.start: may raise IndexError; may allocate: line 315 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match.end: may raise IndexError; may allocate: line 320 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match.span: may raise IndexError; may allocate: line 325 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Match.expand: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 332 calls Pattern._template, which calls _decoded, which allocates a str (line 653)
+Match._expand: may raise IndexError; may allocate: line 335 allocates a list
+Match.regs: may raise IndexError; may allocate: line 345 allocates a list
+Match.lastgroup: noraise; noalloc
+Match.__repr__: may raise IndexError; may allocate: line 358 calls Match.span, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 372 allocates a Program object (it escapes: stored in a field at line 372)
+Pattern.groupindex: noraise; may allocate: line 380 allocates a dict
+Pattern._state: may raise MemoryError; may allocate: line 388 calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern._left: noraise; may allocate: line 396 appends to a list, which can allocate
+Pattern._found: may raise IndexError; may allocate: line 400 allocates a Match object (its field lastindex is a int | None)
+Pattern.match: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate: line 404 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.fullmatch: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate: line 411 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.search: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate: line 421 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.finditer: noraise; may allocate: line 426 creates a generator, which allocates its frame
+Pattern.findall: may raise RuntimeError, MemoryError, Exception, IndexError, KeyError, ValueError, TypeError; may allocate: line 441 allocates a list
+Pattern._counted: may raise RuntimeError; noalloc
+Pattern._findall_texts: may raise RuntimeError, MemoryError, Exception, IndexError, KeyError, ValueError, TypeError; may allocate: line 458 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern._findall_groups: may raise RuntimeError, MemoryError, Exception, IndexError, KeyError, ValueError, TypeError; may allocate: line 472 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.split: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate: line 485 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern._split_texts: may raise RuntimeError, MemoryError, Exception, IndexError, KeyError, ValueError, TypeError; may allocate: line 507 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.sub: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate: line 522 calls Pattern.subn, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 613) (line 613)
+Pattern.subn: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate: line 528 calls Pattern._template, which calls _decoded, which allocates a str (line 653)
+Pattern._template: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 560 calls Pattern.__hash__, which makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 576)
+Pattern.__eq__: noraise; noalloc
+Pattern.__hash__: noraise; may allocate: line 576 makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Pattern.__repr__: noraise; may allocate: line 582 makes an int that has no range (`flags` has no range), which may be a big int, which allocates
+_is_text: noraise; noalloc
+_state_of: may raise MemoryError; may allocate: line 613 allocates a State object (it escapes: returned at line 613)
+_cut: noraise; may allocate: line 621 allocates a str
+_marked: may raise IndexError; may allocate: line 628 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+_place: noraise; may allocate: line 635 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_joined: noraise; may allocate: line 646 allocates a str
+_decoded: noraise; may allocate: line 653 allocates a str
+_encoded: may raise UnicodeEncodeError; may allocate: line 660 allocates a bytes
+compile: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 745 calls _compile, which stores into a dict, which can allocate (line 797)
+_oldest: may raise KeyError; noalloc
+_compile: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 792 calls _make, which calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+_make: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 813 calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+RegexFlag_str_: noraise; may allocate: line 168 allocates a str
+RegexFlag_repr_: noraise; may allocate: line 165 calls _flags_text, which allocates a list (line 192)
+Pattern_finditer: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate: line 426 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 127 calls $init, which calls $init, which allocates the tuple of *args (line 16)
+[../../stdlib/math.py]
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+fabs: noraise; noalloc
+_frexp_mantissa: noraise; noalloc
+_frexp_exponent: noraise; noalloc
+frexp: noraise; noalloc
+_modf_fraction: noraise; noalloc
+_modf_integer: noraise; noalloc
+modf: noraise; noalloc
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/time.py]
+time: noraise; noalloc
+time_ns: noraise; noalloc
+[../../stdlib/datetime.py]
+_local_offset: may raise Exception; may allocate: line 73 makes an int that has no range (`def _local_offset(t: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_local_name: noraise; may allocate: line 77 allocates a str
+_is_leap: noraise; noalloc
+_days_before_year: noraise; may allocate: line 87 makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates
+_days_in_month: may raise IndexError; noalloc
+_days_before_month: may raise IndexError; may allocate: line 100 makes an int that has no range (`_DAYS_BEFORE_MONTH[month]` is an element of plain int), which may be a big int, which allocates
+_ymd2ord: may raise IndexError; may allocate: line 105 calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+_ord2ymd: may raise ZeroDivisionError, IndexError; may allocate: line 115 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+_isoweek1monday: may raise IndexError; may allocate: line 137 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+_isoweek_to_gregorian: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 153 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+_check_ordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 169 calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 115)
+_check_date_fields: may raise ValueError, IndexError; noalloc
+_check_time_fields: may raise ValueError; noalloc
+_divide_and_round: may raise ZeroDivisionError; may allocate: line 202 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+_ratio: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 218 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_check_span: may raise OverflowError; noalloc
+_scaled: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 237 calls _ratio, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_class_name: noraise; may allocate: line 270 allocates a str
+_pad: may raise MemoryError, OverflowError; may allocate: line 279 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+_number: may raise MemoryError, OverflowError; may allocate: line 289 allocates a str
+_text: may raise MemoryError, OverflowError; may allocate: line 299 calls _pad, which makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates (line 279)
+_wrap_strftime: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 308 allocates a list
+_iso_week: may raise IndexError; may allocate: line 343 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+_strftime: may raise IndexError, TypeError, MemoryError, OverflowError, Exception; may allocate: line 356 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+_format_time: may raise ValueError; may allocate: line 500 allocates a str
+_format_offset: may raise ZeroDivisionError; may allocate: line 515 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+_is_ascii_digit: noraise; noalloc
+_digits: may raise ValueError, IndexError, TypeError; may allocate: line 539 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_find_isoformat_datetime_separator: may raise IndexError, ValueError; may allocate: line 555 allocates a str
+_parse_isoformat_date: may raise ValueError, IndexError, TypeError, ZeroDivisionError; may allocate: line 588 calls _digits, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 539)
+_parse_hh_mm_ss_ff: may raise IndexError, ValueError, TypeError; may allocate: line 618 allocates a list
+_parse_isoformat_time: may raise ValueError, IndexError, TypeError, OverflowError, ZeroDivisionError; may allocate: line 662 allocates a str
+_check_finite: may raise ValueError, OverflowError; noalloc
+timedelta.__init__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 734 allocates a list
+timedelta.__repr__: noraise; may allocate: line 783 allocates a list
+timedelta.__str__: may raise ZeroDivisionError; may allocate: line 795 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+timedelta.__format__: may raise TypeError, ZeroDivisionError; may allocate: line 808 calls timedelta.__str__, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 795)
+timedelta.total_seconds: may raise OverflowError; may allocate: line 812 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.days: noraise; noalloc
+timedelta.seconds: noraise; noalloc
+timedelta.microseconds: noraise; noalloc
+timedelta.__add__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 834 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__sub__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 838 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__neg__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 842 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__pos__: noraise; noalloc
+timedelta.__abs__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 850 calls timedelta.__neg__, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 842)
+timedelta.__mul__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 855 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta._to_microseconds: noraise; may allocate: line 861 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__floordiv__: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 864 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__truediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 867 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__mod__: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 870 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__eq__: noraise; noalloc
+timedelta.__lt__: noraise; may allocate: line 881 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__le__: noraise; may allocate: line 884 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__gt__: noraise; may allocate: line 887 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__ge__: noraise; may allocate: line 890 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timedelta.__hash__: noraise; noalloc
+timedelta.__bool__: noraise; noalloc
+timedelta.$get0_max: noraise; noalloc
+timedelta.$get0_min: noraise; noalloc
+timedelta.$get0_resolution: noraise; noalloc
+IsoCalendarDate.__repr__: noraise; may allocate: line 907 allocates a str
+date.__init__: may raise ValueError, IndexError; noalloc
+date.year: noraise; noalloc
+date.month: noraise; noalloc
+date.day: noraise; noalloc
+date.toordinal: may raise IndexError; may allocate: line 944 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.weekday: may raise IndexError; may allocate: line 950 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.isoweekday: may raise IndexError; may allocate: line 956 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.isocalendar: may raise IndexError, ZeroDivisionError; may allocate: line 961 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.fromtimestamp: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate: line 979 calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+date.today: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate: line 988 calls date.fromtimestamp, which calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+date.fromordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 993 calls _check_ordinal, which calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 115)
+date.fromisoformat: may raise IndexError, TypeError, ZeroDivisionError, ValueError; may allocate: line 1002 calls _parse_isoformat_date, which calls _digits, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 539)
+date.fromisocalendar: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 1014 calls _isoweek_to_gregorian, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.__repr__: noraise; may allocate: line 1020 allocates a str
+date.ctime: may raise IndexError; may allocate: line 1024 calls date.isoweekday, which calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.strftime: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 1030 calls _wrap_strftime, which allocates a list (line 308)
+date.__format__: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 1034 calls date.strftime, which calls _wrap_strftime, which allocates a list (line 308)
+date.isoformat: noraise; may allocate: line 1039 allocates a str
+date.__str__: noraise; may allocate: line 1042 calls date.isoformat, which allocates a str (line 1039)
+date.replace: may raise ValueError, IndexError; may allocate: line 1047 allocates a date object (it escapes: returned at line 1047)
+date.__eq__: noraise; noalloc
+date.__le__: noraise; noalloc
+date.__lt__: noraise; noalloc
+date.__ge__: noraise; noalloc
+date.__gt__: noraise; noalloc
+date._cmp: noraise; noalloc
+date.__hash__: noraise; noalloc
+date.__add__: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate: line 1081 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.__sub__: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 1090 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+date.$get0_max: noraise; noalloc
+date.$get0_min: noraise; noalloc
+date.$get0_resolution: noraise; noalloc
+_floor_seconds: may raise ValueError, OverflowError; may allocate: line 1099 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_check_utc_offset: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 1108 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+tzinfo.__repr__: noraise; may allocate: line 1121 allocates a str
+tzinfo.tzname: may raise NotImplementedError; noalloc
+tzinfo.utcoffset: may raise NotImplementedError; noalloc
+tzinfo.dst: may raise NotImplementedError; noalloc
+tzinfo.fromutc: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError, OverflowError, IndexError; may allocate: line 1139 calls datetime.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timezone.__init__: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 1165 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+timezone.__eq__: noraise; noalloc
+timezone.__hash__: noraise; noalloc
+timezone.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1191 allocates a str
+timezone.__str__: may raise ZeroDivisionError; may allocate: line 1195 calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+timezone._tzname: may raise ZeroDivisionError; may allocate: line 1202 calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+timezone.utcoffset: noraise; noalloc
+timezone.tzname: may raise ZeroDivisionError; may allocate: line 1209 calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+timezone.dst: noraise; noalloc
+timezone.fromutc: may raise ValueError, IndexError, ZeroDivisionError, OverflowError; may allocate: line 1217 calls datetime.__add__, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+timezone.$get1_max: noraise; noalloc
+timezone.$get1_min: noraise; noalloc
+timezone.$get1_utc: noraise; noalloc
+time.__init__: may raise ValueError; noalloc
+time.hour: noraise; noalloc
+time.minute: noraise; noalloc
+time.second: noraise; noalloc
+time.microsecond: noraise; noalloc
+time.tzinfo: noraise; noalloc
+time.fold: noraise; noalloc
+time.fromisoformat: may raise IndexError, TypeError, OverflowError, ZeroDivisionError, ValueError, NotImplementedError; may allocate: line 1282 allocates a str
+time.__eq__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1295 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.__le__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1299 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.__lt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1302 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.__ge__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1305 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.__gt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1308 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time._cmp: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1317 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time._day_microseconds: noraise; may allocate: line 1333 makes an int that has no range (`self._hour` is a field of plain int), which may be a big int, which allocates
+time.__hash__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1338 calls time.replace, which allocates a time object (it escapes: returned at line 1421) (line 1421)
+time._tzstr: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1348 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1352 allocates a str
+time.isoformat: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate: line 1371 calls _format_time, which allocates a str (line 500)
+time.__str__: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate: line 1378 calls time.isoformat, which calls _format_time, which allocates a str (line 500)
+time.strftime: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1383 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time._zone: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1386 calls time.tzname, which calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+time.__format__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1391 calls time.strftime, which calls _wrap_strftime, which allocates a list (line 308)
+time.utcoffset: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1401 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.tzname: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1408 calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+time.dst: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1415 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+time.replace: may raise TypeError, ValueError; may allocate: line 1421 allocates a time object (it escapes: returned at line 1421)
+time.$get0_max: noraise; noalloc
+time.$get0_min: noraise; noalloc
+time.$get0_resolution: noraise; noalloc
+_replaced_tz: may raise TypeError; noalloc
+_same_offset: noraise; noalloc
+datetime.__init__: may raise ValueError, IndexError; noalloc
+datetime.year: noraise; noalloc
+datetime.month: noraise; noalloc
+datetime.day: noraise; noalloc
+datetime.toordinal: may raise IndexError; may allocate: line 1499 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.weekday: may raise IndexError; may allocate: line 1505 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.isoweekday: may raise IndexError; may allocate: line 1511 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.isocalendar: may raise IndexError, ZeroDivisionError; may allocate: line 1516 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.hour: noraise; noalloc
+datetime.minute: noraise; noalloc
+datetime.second: noraise; noalloc
+datetime.microsecond: noraise; noalloc
+datetime.tzinfo: noraise; noalloc
+datetime.fold: noraise; noalloc
+datetime.fromtimestamp: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError, NotImplementedError, TypeError; may allocate: line 1566 calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+datetime.now: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError; may allocate: line 1604 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+datetime.today: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError; may allocate: line 1613 calls datetime.now, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 1604)
+datetime.fromordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 1618 calls _check_ordinal, which calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 115)
+datetime.fromisocalendar: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 1625 calls _isoweek_to_gregorian, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.combine: may raise TypeError, ValueError, IndexError; may allocate: line 1631 allocates a datetime object (it escapes: returned at line 1631)
+datetime.fromisoformat: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, NotImplementedError; may allocate: line 1640 calls _find_isoformat_datetime_separator, which allocates a str (line 555)
+datetime.date: may raise ValueError, IndexError; may allocate: line 1675 allocates a date object (it escapes: returned at line 1675)
+datetime.time: may raise ValueError; may allocate: line 1679 allocates a time object (it escapes: returned at line 1679)
+datetime.timetz: may raise ValueError; may allocate: line 1683 allocates a time object (it escapes: returned at line 1683)
+datetime.replace: may raise TypeError, ValueError, IndexError; may allocate: line 1691 allocates a datetime object (it escapes: returned at line 1691)
+datetime._local_timezone: may raise IndexError, Exception, NotImplementedError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate: line 1703 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.astimezone: may raise NotImplementedError, ZeroDivisionError, ValueError, IndexError, OverflowError, TypeError, Exception; may allocate: line 1723 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.ctime: may raise IndexError; may allocate: line 1736 calls datetime.isoweekday, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.isoformat: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1747 allocates a str
+datetime.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1755 allocates a str
+datetime.__str__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1770 calls datetime.isoformat, which allocates a str (line 1747)
+datetime.strftime: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1774 calls datetime.tzname, which calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+datetime.__format__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1781 calls datetime.strftime, which calls _wrap_strftime, which allocates a list (line 308)
+datetime.timestamp: may raise OverflowError, IndexError, Exception, NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1787 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime._naive_seconds: may raise IndexError; may allocate: line 1796 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime._mktime: may raise IndexError, Exception; may allocate: line 1801 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.utcoffset: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1810 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+datetime.tzname: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1817 calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
+datetime.dst: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1824 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+datetime.__eq__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1830 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1856)
+datetime.__le__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1834 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1856)
+datetime.__lt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1837 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1856)
+datetime.__ge__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1840 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1856)
+datetime.__gt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1843 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1856)
+datetime._cmp: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1852 calls datetime.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
+datetime.__add__: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 1877 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.__sub__: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, TypeError; may allocate: line 1891 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
+datetime.__hash__: may raise TypeError, ValueError, IndexError, NotImplementedError, ZeroDivisionError; may allocate: line 1906 calls datetime.replace, which allocates a datetime object (it escapes: returned at line 1691) (line 1691)
+datetime.$get0_max: noraise; noalloc
+datetime.$get0_min: noraise; noalloc
+datetime.$get0_resolution: noraise; noalloc
+_from_seconds: may raise ZeroDivisionError, ValueError, IndexError; may allocate: line 1921 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+_mktime: may raise Exception; may allocate: line 1934 makes an int that has no range (`_local_offset(t)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate: line 60 allocates a list
+[../../stdlib/tomllib/_re.py]
+match_to_datetime: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 55 runs a dynamic operation, which may do anything
+cached_tz: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 93 runs a dynamic operation, which may do anything
+match_to_localtime: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 103 runs a dynamic operation, which may do anything
+match_to_number: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 109 calls Match.group, which calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 255)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate: line 8 calls $init, which allocates a list (line 60)
+[../../stdlib/tomllib/_parser.py]
+TOMLDecodeError.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 76 runs a dynamic operation, which may do anything
+load: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 97 runs a dynamic operation, which may do anything
+loads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 109 runs a dynamic operation, which may do anything
+Flags.__init__: noraise; may allocate: line 189 allocates a dict
+Flags.add_pending: noraise; may allocate: line 193 makes an object of what it stores as Any, which allocates
+Flags.finalize_pending: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 196 runs a dynamic operation, which may do anything
+Flags.unset_all: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 201 runs a dynamic operation, which may do anything
+Flags.set: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 209 runs a dynamic operation, which may do anything
+Flags.is_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 220 runs a dynamic operation, which may do anything
+NestedDict.__init__: noraise; may allocate: line 240 allocates a dict
+NestedDict.get_or_create_nest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 248 runs a dynamic operation, which may do anything
+NestedDict.append_nest_to_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 260 runs a dynamic operation, which may do anything
+Output.__init__: noraise; may allocate: line 273 allocates a NestedDict object (it escapes: stored in a field at line 273)
+skip_chars: may raise TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 279 runs a dynamic operation, which may do anything
+skip_until: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 294 runs a dynamic operation, which may do anything
+skip_comment: may raise TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, IndexError; may allocate: line 310 runs a dynamic operation, which may do anything
+skip_comments_and_array_ws: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 321 runs a dynamic operation, which may do anything
+create_dict_rule: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 330 runs a dynamic operation, which may do anything
+create_list_rule: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 350 runs a dynamic operation, which may do anything
+key_value_rule: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 375 runs a dynamic operation, which may do anything
+parse_key_value_pair: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 409 runs a dynamic operation, which may do anything
+parse_key: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 423 runs a dynamic operation, which may do anything
+parse_key_part: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 445 runs a dynamic operation, which may do anything
+parse_one_line_basic_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 461 runs a dynamic operation, which may do anything
+parse_array: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 466 runs a dynamic operation, which may do anything
+parse_inline_table: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 490 runs a dynamic operation, which may do anything
+parse_basic_str_escape: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 524 runs a dynamic operation, which may do anything
+parse_basic_str_escape_multiline: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 551 calls parse_basic_str_escape, which runs a dynamic operation, which may do anything (line 524)
+parse_hex_char: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 555 runs a dynamic operation, which may do anything
+parse_literal_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 568 runs a dynamic operation, which may do anything
+parse_multiline_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 577 runs a dynamic operation, which may do anything
+parse_basic_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 608 runs a dynamic operation, which may do anything
+parse_value: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, Exception, MemoryError; may allocate: line 642 runs a dynamic operation, which may do anything
+is_unicode_scalar_value: noraise; noalloc
+make_safe_parse_float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 720 runs a dynamic operation, which may do anything
+_genexpr_379_30_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, MemoryError, Exception; may allocate: line 379 is a generator, whose call allocates its frame
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate: line 8 calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+_genexpr_379_30 (line 379): noraise; may allocate: line 379 creates a generator, which allocates its frame
+lambda (line 379): noraise; noalloc
+safe_parse_float (line 723): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError; may allocate: line 724 runs a dynamic operation, which may do anything
+[../../stdlib/tomllib/__init__.py]
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate: line 8 calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+[std_tomllib.py]
+run: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, Exception, MemoryError, ValueError; may allocate: line 24 calls loads, which runs a dynamic operation, which may do anything (line 109)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, TOMLDecodeError, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)

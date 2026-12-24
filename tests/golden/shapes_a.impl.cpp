@@ -27,8 +27,8 @@ snakehead::Int Shape::area()
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape::gc_type,
                                               "shapes_a", snakehead::type_id("shapes_a", "Shape"),
                                               snakehead::Kind::Class, 0,

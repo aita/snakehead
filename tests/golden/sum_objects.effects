@@ -1,0 +1,11 @@
+V.__init__: noraise; noalloc
+V.__add__: noraise; may allocate: line 11 allocates a str
+V.__radd__: noraise; may allocate: line 15 allocates a str
+Num.__init__: noraise; noalloc
+Num.__add__: noraise; may allocate: line 25 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Num.__radd__: noraise; may allocate: line 29 calls Num.__add__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 25)
+P.__add__: noraise; noalloc
+Strict.__add__: may raise ValueError; noalloc
+over: noraise; may allocate: line 70 calls V.__add__, which allocates a str (line 11)
+$init: noraise; may allocate: line 46 allocates a V object (it escapes: stored in a literal at line 46)
+$start: noraise; may allocate: line 46 calls $init, which allocates a V object (it escapes: stored in a literal at line 46) (line 46)

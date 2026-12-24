@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 229 99 def _reduced(x, how):
 237 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 243 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 747 153 elif isinstance(rv, str):
 749 154 y = x
 753 156 y = _reconstruct(x, memo, *rv)
+g 759
+760 156 y = _reconstruct(x, memo, *rv)
 801 159 if y is not x:
 805 160 memo[d] = y
 808 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -178,6 +182,11 @@ file dynamic_bytes.cppm dynamic_bytes.py
 22 10 class Rec:
 39 17 class Free:
 53 23 class Ix:
+g 156
+157 23 class Ix:
+g 168
+g 169
+170 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 48 18 def __init__(self, data):
 53 19 self.data = data
@@ -249,23 +258,57 @@ f 370 391 93 make
 f 395 406 97 parts
 409 101 def run(b):
 448 102 tr(seti, bytearray(b), 0, 65)
+g 503
+504 102 tr(seti, bytearray(b), 0, 65)
 516 103 tr(seti, bytearray(b), Ix(1), Ix(66))
+g 518
+519 103 tr(seti, bytearray(b), Ix(1), Ix(66))
 544 104 tr(seti, bytearray(b), 9, 1)
+g 546
+547 104 tr(seti, bytearray(b), 9, 1)
 559 105 tr(seti, bytearray(b), 0, 256)
+g 561
+562 105 tr(seti, bytearray(b), 0, 256)
 574 106 tr(seti, bytearray(b), 0, "a")
+g 576
+577 106 tr(seti, bytearray(b), 0, "a")
 589 107 tr(seti, bytearray(b), "a", 1)
+g 591
+592 107 tr(seti, bytearray(b), "a", 1)
 604 108 tr(seti, b, 0, 1)
+g 606
+607 108 tr(seti, b, 0, 1)
 615 109 tr(deli, bytearray(b), -1)
+g 616
+617 109 tr(deli, bytearray(b), -1)
 629 110 tr(deli, bytearray(b), 9)
+g 630
+631 110 tr(deli, bytearray(b), 9)
 643 111 tr(deli, bytearray(b), "a")
+g 644
+645 111 tr(deli, bytearray(b), "a")
 657 112 tr(deli, b, 0)
+g 658
+659 112 tr(deli, b, 0)
 666 113 for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
 686 114 tr(sets, bytearray(b), x)
+g 687
+688 114 tr(sets, bytearray(b), x)
 696 115 tr(sets2, bytearray(b), x)
+g 697
+698 115 tr(sets2, bytearray(b), x)
 712 116 tr(sets, b, b"q")
+g 713
+714 116 tr(sets, b, b"q")
 722 117 tr(dels, bytearray(b))
+g 724
+725 117 tr(dels, bytearray(b))
 735 118 tr(dels2, bytearray(b))
+g 737
+738 118 tr(dels2, bytearray(b))
 748 119 tr(dels, b)
+g 750
+751 119 tr(dels, b)
 757 120 r = Rec(b, bytearray(b))
 775 121 r.buf.append(1)
 783 122 r.opt = b
@@ -303,6 +346,10 @@ f 395 406 97 parts
 1190 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
 1229 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
 1311 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 1335
+1336 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 1341
+1342 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
 1377 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
 1408 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
 f 410 1572 101 run

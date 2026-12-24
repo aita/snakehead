@@ -497,7 +497,7 @@ void walk(snakehead::list<snakehead::str> bad)
     //              if n.twice != 2 * n.v:
     //                  bad.append("items")
     snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = snakehead::load_global(::snk::threads_walks::ROUNDS);
+    snakehead::Int _to_1 = snakehead::load_own_global(::snk::threads_walks::ROUNDS);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -697,7 +697,7 @@ snakehead::Int compare()
     //               found += 1
     snakehead::Int _from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::Int _to_1 = snakehead::load_global(::snk::threads_walks::ROUNDS);
+    snakehead::Int _to_1 = snakehead::load_own_global(::snk::threads_walks::ROUNDS);
     snakehead::shadow::root<3>(snk_roots_, _to_1);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
@@ -864,7 +864,7 @@ void main()
     snakehead::Int compare_1 = ::snk::threads_walks::compare();
     snakehead::shadow::root<2>(snk_roots_, compare_1);
     SNK_CHECK(127);
-    snakehead::print(compare_1 == 3 * snakehead::load_global(::snk::threads_walks::ROUNDS));
+    snakehead::print(compare_1 == 3 * snakehead::load_own_global(::snk::threads_walks::ROUNDS));
     snakehead::shadow::safe_point();
 }
 
@@ -916,6 +916,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

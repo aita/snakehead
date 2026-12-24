@@ -244,8 +244,8 @@ void shade_overwritten(const Object *o, void *) noexcept
 
 namespace {
 
-/* before_change(), or, when `begun`, nothing unless the object's trace is partway. */
-void shade_whole(const void *p, bool begun) noexcept
+/* The cell p points into, where a cycle marks it: false when it is no shared object's. */
+bool shared_cell(const void *p, Cell *c, Bits **b) noexcept
 {
     std::uint16_t e = detail::entry_of(p);
     if ((e & cont_bit) != 0) {
@@ -257,16 +257,41 @@ void shade_whole(const void *p, bool begun) noexcept
         e = detail::side_entry(i).load(std::memory_order_relaxed);
     }
     if (e != shared_id && !heap_entry(e))
-        return;
-    const Cell c = cell_of(p);
-    Bits *b = bits_of(c.page);
-    if (b == nullptr || !test_bit(b->shared, c) || test_bit(b->traced, c) || (begun && !test_bit(b->begun, c)) ||
-        SNAKEHEAD_GC_MUT(52))
+        return false;
+    *c = cell_of(p);
+    *b = bits_of(c->page);
+    return *b != nullptr && test_bit((*b)->shared, *c);
+}
+Object *object_in(const Cell &c, const Bits *b) noexcept
+{
+    return reinterpret_cast<Object *>(const_cast<char *>(cell_start(c)) + (test_bit(b->offset, c) ? header_after_vtable : 0));
+}
+
+std::atomic<Partway *> &begun_chain(const Object *o) noexcept
+{
+    return shared().begun[(reinterpret_cast<std::uintptr_t>(o) / alignment * 0x9e3779b97f4a7c15u) >> 54];
+}
+static_assert(begun_chains == std::size_t{1} << (64 - 54));
+
+/* Where the array o is partway traced (its lock held, its bit of `begun` set). */
+Partway *partway_of(const Object *o) noexcept
+{
+    Partway *p = begun_chain(o).load(std::memory_order_acquire);
+    while (p != nullptr && p->object != o)
+        p = p->chained;
+    return p;
+}
+
+/* before_change(), or, when `begun`, nothing unless the object's trace is partway. */
+void shade_whole(const void *p, bool begun) noexcept
+{
+    Cell c;
+    Bits *b;
+    if (!shared_cell(p, &c, &b) || test_bit(b->traced, c) || (begun && !test_bit(b->begun, c)) || SNAKEHEAD_GC_MUT(52))
         return;
     Heap &h = *detail::current;
     records(h);
-    auto *o = reinterpret_cast<Object *>(const_cast<char *>(cell_start(c)) +
-                                         (test_bit(b->offset, c) ? header_after_vtable : 0));
+    Object *const o = object_in(c, b);
     detail::Stack grey;
     SharedTrace ctx{&grey, is_unscanned(o)};
     Tracer t(h, Tracer::Mode::shared, &ctx);
@@ -283,7 +308,33 @@ void shade_whole(const void *p, bool begun) noexcept
 }  // namespace
 
 void before_change(const void *p) noexcept { shade_whole(p, false); }
-void before_shift(const void *p) noexcept { shade_whole(p, true); }
+
+std::size_t shared_mark_reached(const void *p) noexcept
+{
+    Cell c;
+    Bits *b;
+    if (!shared_cell(p, &c, &b) || test_bit(b->traced, c) || SNAKEHEAD_GC_MUT(55))
+        return trace_done;
+    if (!test_bit(b->begun, c))
+        return 0;
+    const Partway *at = partway_of(object_in(c, b));
+    return at != nullptr ? at->from : 0;
+}
+
+void shared_mark_again(const void *p) noexcept
+{
+    Cell c;
+    Bits *b;
+    if (!shared_cell(p, &c, &b) || test_bit(b->traced, c) || !test_bit(b->begun, c) || SNAKEHEAD_GC_MUT(56))
+        return;
+    Partway *at = partway_of(object_in(c, b));
+    if (at == nullptr || at->anew >= anew_most) {
+        shade_whole(p, true);
+        return;
+    }
+    at->anew += 1;
+    at->from = 0;
+}
 
 void shared_mark_begin(Region *regions) noexcept
 {
@@ -298,15 +349,27 @@ namespace {
  * at a time is one). */
 constexpr std::size_t own_most = 2;
 
-void push_partway(Partway **list, Object *o, std::size_t from) noexcept
+void push_partway(Partway **list, Partway *p) noexcept
+{
+    p->next = *list;
+    *list = p;
+}
+
+/* The array o, whose trace was cut for the first time in this mark (its lock held). */
+Partway *begin_partway(Object *o) noexcept
 {
     auto *p = static_cast<Partway *>(std::malloc(sizeof(Partway)));
     if (p == nullptr)
         std::abort();
-    p->next = *list;
+    p->next = nullptr;
     p->object = o;
-    p->from = from;
-    *list = p;
+    p->from = 0;
+    p->anew = 0;
+    std::atomic<Partway *> &chain = begun_chain(o);
+    p->chained = chain.load(std::memory_order_relaxed);
+    while (!chain.compare_exchange_weak(p->chained, p, std::memory_order_release, std::memory_order_relaxed)) {
+    }
+    return p;
 }
 
 /* A tracer's list back to the pool (its lock held). */
@@ -359,13 +422,11 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
     unlock_pool(s);
     while (objects != 0 && t.marks() < marks) {
         Object *o;
-        std::size_t from = 0;
+        Partway *at = nullptr;   /* (its trace was begun) */
         if (partway != nullptr) {
-            Partway *p = partway;
-            partway = p->next;
-            o = p->object;
-            from = p->from;
-            std::free(p);
+            at = partway;
+            partway = at->next;
+            o = at->object;
         } else if (!grey.empty()) {
             o = grey.pop();
         } else {
@@ -381,10 +442,10 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
         Bits *b = bits_of(c.page);
         if (test_bit(b->traced, c))
             continue;
-        std::atomic<LockWord> &lock = b->locks[c.index];
+        std::atomic<LockWord> &lock = type->own_lock ? *detail::own_lock(o) : b->locks[c.index];
         if (!take_lock(lock)) {
-            if (from != 0)
-                push_partway(&stalled, o, from);
+            if (at != nullptr)
+                push_partway(&stalled, at);
             else
                 busy.push(o);
             continue;
@@ -394,14 +455,17 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
             ctx.parent_unscanned = is_unscanned(o);
             std::size_t next = trace_done;
             if (type->trace_range != nullptr)
-                next = type->trace_range(o, t, from, marks > t.marks() ? marks - t.marks() : 1);
+                next = type->trace_range(o, t, at != nullptr ? at->from : 0, marks > t.marks() ? marks - t.marks() : 1);
             else
                 type->trace(o, t);
             if (next == trace_done)
                 b->traced[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
             else {
+                if (at == nullptr)
+                    at = begin_partway(o);
+                at->from = next;
                 b->begun[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
-                push_partway(&partway, o, next);
+                push_partway(&partway, at);
             }
         }
         drop_lock(lock);
@@ -459,7 +523,6 @@ Status collect_stopped(Region *regions) noexcept
         Partway *p = s.partway;
         s.partway = p->next;
         s.grey.push(p->object);
-        std::free(p);
     }
     shared_boundary_begin(true);
     const Status st = each_region(regions, &mark_whole, nullptr);
@@ -533,6 +596,9 @@ std::atomic<LockWord> *detail::lock_byte_slow(const void *p, std::uint16_t e) no
     Bits *b = bits_of(c.page);
     if (b == nullptr || !test_bit(b->shared, c))
         return nullptr;
+    const auto *o = reinterpret_cast<const Object *>(cell_start(c));  /* (one with its own lock has no vtable pointer) */
+    if ((b->offset[c.word()].load(std::memory_order_acquire) & c.bit()) == 0 && o->type != nullptr && o->type->own_lock)
+        return detail::own_lock(o);
     return &b->locks[c.index];
 }
 

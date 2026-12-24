@@ -43,8 +43,7 @@ snakehead::str Bad::repr_()
 
 void Bad::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Bad::gc_type{sizeof(Bad), &snakehead::trace_object<Bad>, nullptr, false, 0,
-                                     &Bad::descriptor};
+const snakehead::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
 const snakehead::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Bad"),
                                             snakehead::Kind::Class, 0,

@@ -60,8 +60,8 @@ void Board::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->black);
 }
 
-const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr,
-                                       false, 0, &Board::descriptor};
+const snakehead::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0,
+                                       &Board::descriptor};
 const snakehead::Descriptor Board::descriptor{"Board", nullptr, &Board::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Board"),
                                               snakehead::Kind::Class,
@@ -92,8 +92,8 @@ void Drone::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->armour);
 }
 
-const snakehead::GcType Drone::gc_type{sizeof(Drone), &snakehead::trace_object<Drone>, nullptr,
-                                       false, 0, &Drone::descriptor};
+const snakehead::GcType Drone::gc_type{sizeof(Drone), nullptr, nullptr, false, 0,
+                                       &Drone::descriptor};
 const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Drone"),
                                               snakehead::Kind::Class,

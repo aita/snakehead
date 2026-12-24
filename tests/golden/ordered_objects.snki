@@ -1,0 +1,50 @@
+snakehead-interface 1
+module ordered_objects (ordered_objects.py)
+imports bisect operator_
+class Version: heap
+  field n: int
+  field name: str
+  def __init__(n: int, name: str) -> None: may raise RecursionError; noalloc; escapes n, name
+  def __lt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in ordered_objects.Beta
+  def __le__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in ordered_objects.Beta
+  def __ge__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __eq__(other: Version) -> bool: may raise RecursionError; noalloc
+class Beta(Version): heap
+  def __lt__(other: Version) -> bool: may raise RecursionError; noalloc
+  def __gt__(other: Version) -> bool: may raise RecursionError; noalloc
+class Strict: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def check(other: Strict) -> None: may raise ValueError, RecursionError; noalloc
+  def __lt__(other: Strict) -> bool: may raise ValueError, RecursionError; noalloc
+  def __le__(other: Strict) -> bool: may raise ValueError, RecursionError; noalloc
+  def __gt__(other: Strict) -> bool: may raise ValueError, RecursionError; noalloc
+  def __ge__(other: Strict) -> bool: may raise ValueError, RecursionError; noalloc
+class Card: heap dataclass
+  field rank: int
+  field suit: str
+  dataclass eq order repr; init(rank: int, suit: str)
+class Point: value dataclass frozen
+  field x: int
+  field y: int
+  dataclass eq repr; init(x: int, y: int)
+def largest[T](xs: list[T]) -> T: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt; noalloc
+def smallest[T](xs: list[T]) -> T: may raise IndexError, RecursionError, ValueError, KeyboardInterrupt; may allocate; escapes xs
+def largest_by[T](xs: list[T], before: Callable[[T, T], bool]) -> T: may raise IndexError, RecursionError, ValueError, KeyboardInterrupt; may allocate; escapes xs
+def clamp[T](x: T, lo: T, hi: T) -> T: may raise ValueError, RecursionError; noalloc; escapes x, lo, hi
+def same[T](a: T, b: T) -> tuple[bool, bool]: may raise RecursionError; noalloc
+class Sorted: heap
+  field items: list[T]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def add(x: T) -> None: may raise RecursionError, ValueError, IndexError, KeyboardInterrupt; may allocate; escapes x
+  def top() -> T: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt; noalloc
+class Range: heap
+  field lo: T
+  field hi: T
+  def __init__(lo: T, hi: T) -> None: may raise RecursionError; noalloc; escapes lo, hi
+  def has(x: T) -> bool: may raise ValueError, RecursionError; noalloc
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+cpp-interface eacb40b908ec4359adc64bf5e3200026

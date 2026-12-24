@@ -46,8 +46,8 @@ void C::trace_fields(snakehead::Tracer& t) const
     ::snk::methlib::C::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>,
-                                   ::snk::methlib::C::gc_type.finalize, false, 0, &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, ::snk::methlib::C::gc_type.finalize, false,
+                                   0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", &::snk::methlib::C::descriptor, &C::gc_type,
                                           "__main__", snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<C>,

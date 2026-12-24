@@ -1,0 +1,156 @@
+snakehead-interface 1
+module configparser (../../stdlib/configparser.py)
+imports io re
+class Error(Exception): heap
+  field message: str
+  def __init__(msg: str) -> None: may allocate; escapes msg
+  def __str__() -> str: noalloc
+  def __repr__() -> str: noalloc
+class NoSectionError(Error): heap
+  field section: str
+  def __init__(section: str) -> None: may allocate; escapes section
+class DuplicateSectionError(Error): heap
+  field section: str
+  field source: str | None
+  field lineno: int | None
+  def __init__(section: str, source: str | None, lineno: int | None) -> None: may raise ValueError; may allocate; escapes section, source, lineno
+class DuplicateOptionError(Error): heap
+  field section: str
+  field option: str
+  field source: str | None
+  field lineno: int | None
+  def __init__(section: str, option: str, source: str | None, lineno: int | None) -> None: may raise ValueError; may allocate; escapes section, option, source, lineno
+class NoOptionError(Error): heap
+  field option: str
+  field section: str
+  def __init__(option: str, section: str) -> None: may allocate; escapes option, section
+class InterpolationError(Error): heap
+  field option: str
+  field section: str
+  def __init__(option: str, section: str, msg: str) -> None: may allocate; escapes option, section, msg
+class InterpolationMissingOptionError(InterpolationError): heap
+  field reference: str
+  def __init__(option: str, section: str, rawval: str, reference: str) -> None: may allocate; escapes option, section, reference
+class InterpolationSyntaxError(InterpolationError): heap
+class InterpolationDepthError(InterpolationError): heap
+  def __init__(option: str, section: str, rawval: str) -> None: may raise ValueError; may allocate; escapes option, section
+class ParsingError(Error): heap
+  field source: str
+  field errors: list[tuple[int, str]]
+  def __init__(source: str, lineno: int | None, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes source, lineno, line
+  def append(lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes lineno, line
+  def combine(others: list[ParsingError]) -> ParsingError: may raise AttributeError, ValueError; may allocate; escapes self
+class MissingSectionHeaderError(ParsingError): heap
+  field lineno: int
+  field line: str
+  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes filename, lineno, line
+class MultilineContinuationError(ParsingError): heap
+  field lineno: int
+  field line: str
+  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes filename, lineno, line
+class InvalidWriteError(Error): heap
+class Interpolation: heap
+  def before_get(parser: RawConfigParser, section: str, option: str, value: str, defaults: list[dict[str, str | None]]) -> str: virtual; noalloc; escapes value; overridden in configparser.BasicInterpolation, configparser.ExtendedInterpolation
+  def before_set(parser: RawConfigParser, section: str, option: str, value: str) -> str: virtual; noalloc; escapes value; overridden in configparser.BasicInterpolation, configparser.ExtendedInterpolation
+  def before_read(parser: RawConfigParser, section: str, option: str, value: str) -> str: noalloc; escapes value
+  def before_write(parser: RawConfigParser, section: str, option: str, value: str) -> str: noalloc; escapes value
+class BasicInterpolation(Interpolation): heap
+  def before_get(parser: RawConfigParser, section: str, option: str, value: str, defaults: list[dict[str, str | None]]) -> str: may raise KeyError, configparser.NoSectionError, RuntimeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, TypeError, RecursionError, KeyboardInterrupt, configparser.InterpolationMissingOptionError; may allocate; escapes section, option, value
+  def before_set(parser: RawConfigParser, section: str, option: str, value: str) -> str: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes value
+  def _interpolate_some(parser: RawConfigParser, option: str, accum: list[str], rest: str, section: str, maps: list[dict[str, str | None]], depth: int) -> None: may raise KeyError, configparser.NoSectionError, RuntimeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, TypeError, RecursionError, KeyboardInterrupt, configparser.InterpolationMissingOptionError; may allocate; escapes option, rest, section
+class ExtendedInterpolation(Interpolation): heap
+  def before_get(parser: RawConfigParser, section: str, option: str, value: str, defaults: list[dict[str, str | None]]) -> str: may raise KeyError, configparser.NoSectionError, RuntimeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, AttributeError, RecursionError, KeyboardInterrupt, configparser.InterpolationMissingOptionError; may allocate; escapes section, option, value
+  def before_set(parser: RawConfigParser, section: str, option: str, value: str) -> str: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes value
+  def _interpolate_some(parser: RawConfigParser, option: str, accum: list[str], rest: str, section: str, maps: list[dict[str, str | None]], depth: int) -> None: may raise KeyError, configparser.NoSectionError, RuntimeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, AttributeError, RecursionError, KeyboardInterrupt, configparser.InterpolationMissingOptionError; may allocate; escapes option, rest, section
+class _Unset(Interpolation): heap
+def _option_pattern(delim: str, no_value: bool) -> str: may allocate
+class SectionProxy: heap
+  field _parser: RawConfigParser
+  field _name: str
+  def __init__(parser: RawConfigParser, name: str) -> None: noalloc; escapes parser, name
+  def __repr__() -> str: may allocate
+  def __getitem__(key: str) -> str: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes key
+  def __setitem__(key: str, value: str) -> None: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, RecursionError, configparser.NoSectionError; may allocate; escapes key, value
+  def __delitem__(key: str) -> None: may raise RecursionError, KeyError, configparser.NoSectionError, IndexError, ValueError; may allocate; escapes key
+  def __contains__(key: str) -> bool: may raise RecursionError, KeyError; may allocate; escapes key
+  def _options() -> list[str]: may raise configparser.NoSectionError, KeyError; may allocate
+  def __len__() -> int: may raise configparser.NoSectionError, KeyError; may allocate
+  def __iter__() -> Iterator[str]: may allocate; escapes self
+  def keys() -> Iterator[str]: may allocate; escapes self
+  def values() -> Iterator[str]: may allocate; escapes self
+  def items() -> Iterator[tuple[str, str]]: may allocate; escapes self
+  def parser() -> RawConfigParser: noalloc
+  def name() -> str: noalloc
+  def get(option: str, fallback: str | None, raw: bool, vars: dict[str, str] | None) -> str | None: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes option, fallback
+  def getint(option: str, fallback: int | None, raw: bool, vars: dict[str, str] | None) -> int | None: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes option, fallback
+  def getfloat(option: str, fallback: float | None, raw: bool, vars: dict[str, str] | None) -> float | None: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes option, fallback
+  def getboolean(option: str, fallback: bool | None, raw: bool, vars: dict[str, str] | None) -> bool | None: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes option, fallback
+class RawConfigParser: heap
+  field BOOLEAN_STATES: dict[str, bool]
+  field _sections: dict[str, dict[str, str | None]]
+  field _defaults: dict[str, str | None]
+  field _delimiters: list[str]
+  field _optcre: Pattern[str]
+  field SECTCRE: Pattern[str]
+  field _comments: Pattern[str]
+  field _strict: bool
+  field _allow_no_value: bool
+  field _empty_lines_in_values: bool
+  field default_section: str
+  field _proxies: dict[str, SectionProxy]
+  field _interpolation: Interpolation
+  def __init__(defaults: dict[str, str] | None, allow_no_value: bool, delimiters: tuple[str, ...], comment_prefixes: tuple[str, ...], inline_comment_prefixes: tuple[str, ...], strict: bool, empty_lines_in_values: bool, default_section: str, interpolation: Interpolation | None) -> None: may raise UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, BaseException, configparser.DuplicateOptionError, Exception, configparser.NoSectionError; may allocate; escapes self, defaults, allow_no_value, strict, empty_lines_in_values, default_section, interpolation
+  def optionxform(optionstr: str) -> str: virtual; may allocate; overridden in std_configparser.KeepCase
+  def _default_interpolation() -> Interpolation: virtual; may allocate; overridden in configparser.ConfigParser
+  def _chosen(given: Interpolation | None) -> Interpolation: may allocate; escapes given
+  def _read_defaults(defaults: dict[str, str]) -> None: virtual; may raise RuntimeError, RecursionError; may allocate; overridden in configparser.ConfigParser
+  def defaults() -> dict[str, str | None]: noalloc
+  def sections() -> list[str]: may allocate
+  def add_section(section: str) -> None: may raise ValueError, configparser.DuplicateSectionError; may allocate; escapes self, section
+  def has_section(section: str) -> bool: noalloc
+  def options(section: str) -> list[str]: may raise configparser.NoSectionError, KeyError; may allocate; escapes section
+  def read(filenames: list[str] | str, encoding: str | None) -> list[str]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, ZeroDivisionError, KeyError, configparser.NoSectionError, configparser.InterpolationDepthError, configparser.InterpolationSyntaxError, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError, re.PatternError, AssertionError, configparser.MultilineContinuationError, configparser.MissingSectionHeaderError, configparser.DuplicateSectionError, configparser.DuplicateOptionError, configparser.ParsingError; may allocate; escapes self, filenames, encoding
+  def read_file(f: TextIOBase | list[str], source: str | None) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError, configparser.NoSectionError, configparser.InterpolationDepthError, configparser.InterpolationSyntaxError, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError, re.PatternError, AssertionError, configparser.MultilineContinuationError, configparser.MissingSectionHeaderError, configparser.DuplicateSectionError, configparser.DuplicateOptionError, configparser.ParsingError; may allocate; escapes self, f, source
+  def read_string(string: str, source: str) -> None: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, AttributeError, configparser.MultilineContinuationError, configparser.MissingSectionHeaderError, configparser.DuplicateSectionError, RecursionError, configparser.DuplicateOptionError, configparser.ParsingError; may allocate; escapes self, source
+  def read_dict(dictionary: dict[str, dict[str, str]], source: str) -> None: may raise RuntimeError, BaseException, RecursionError, configparser.DuplicateOptionError, ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, KeyError, TypeError, configparser.NoSectionError; may allocate; escapes self, source
+  def _maps(section: str, vars: dict[str, str] | None) -> list[dict[str, str | None]]: may raise KeyError, configparser.NoSectionError, RuntimeError, RecursionError; may allocate; escapes section
+  def _merged(section: str) -> dict[str, str | None]: may raise KeyError; may allocate; escapes section
+  def _raw(section: str, option: str, fallback: str) -> str: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError; may allocate; escapes section, option, fallback
+  def get(section: str, option: str, raw: bool, vars: dict[str, str] | None, fallback: str | None) -> str | None: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes section, option, fallback
+  def getint(section: str, option: str, raw: bool, vars: dict[str, str] | None, fallback: int | None) -> int | None: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes section, option, fallback
+  def _missing(section: str, option: str, vars: dict[str, str] | None) -> bool: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError; may allocate; escapes section, option
+  def getfloat(section: str, option: str, raw: bool, vars: dict[str, str] | None, fallback: float | None) -> float: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes section, option, fallback
+  def getboolean(section: str, option: str, raw: bool, vars: dict[str, str] | None, fallback: bool | None) -> bool: may raise RecursionError, KeyError, configparser.NoSectionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes section, option, fallback
+  def items(section: str, raw: bool, vars: dict[str, str] | None) -> list[tuple[str, str]]: may raise configparser.NoSectionError, KeyError, RuntimeError, RecursionError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError; may allocate; escapes section
+  def popitem() -> tuple[str, SectionProxy]: may raise KeyError, ValueError, IndexError; may allocate
+  def has_option(section: str | None, option: str) -> bool: may raise RecursionError, KeyError; may allocate; escapes section, option
+  def set(section: str | None, option: str, value: str | None) -> None: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, RecursionError, configparser.NoSectionError; may allocate; escapes section, option, value
+  def write(fp: TextIOBase, space_around_delimiters: bool) -> None: may raise IndexError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
+  def _write_section(fp: TextIOBase, section_name: str, options: dict[str, str | None], delimiter: str) -> None: may raise io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
+  def remove_option(section: str, option: str) -> bool: may raise configparser.NoSectionError, KeyError, RecursionError, IndexError, ValueError; may allocate; escapes section, option
+  def remove_section(section: str) -> bool: may raise IndexError, KeyError, ValueError; noalloc; escapes section
+  def __getitem__(key: str) -> SectionProxy: may raise KeyError; noalloc; escapes key
+  def __setitem__(key: str, value: dict[str, str]) -> None: may raise KeyError, RuntimeError, BaseException, RecursionError, configparser.DuplicateOptionError, ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, TypeError, configparser.NoSectionError; may allocate; escapes self, key, value
+  def __delitem__(key: str) -> None: may raise ValueError, KeyError, IndexError; noalloc; escapes key
+  def __contains__(key: str) -> bool: noalloc
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[str]: may allocate; escapes self
+  def keys() -> Iterator[str]: may allocate; escapes self
+  def values() -> Iterator[SectionProxy]: may allocate; escapes self
+  def _read(lines: list[str], fpname: str) -> None: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, AttributeError, configparser.MultilineContinuationError, configparser.MissingSectionHeaderError, configparser.DuplicateSectionError, RecursionError, configparser.DuplicateOptionError, configparser.ParsingError; may allocate; escapes self, fpname
+  def _read_inner(lines: list[str], fpname: str, parsed: dict[str, dict[str, list[str]]]) -> list[ParsingError]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, AttributeError, configparser.MultilineContinuationError, configparser.MissingSectionHeaderError, configparser.DuplicateSectionError, RecursionError, configparser.DuplicateOptionError; may allocate; escapes self, fpname, parsed
+  def _join_multiline_values(parsed: dict[str, dict[str, list[str]]]) -> None: may raise RuntimeError, KeyError; may allocate
+  def _convert_to_boolean(value: str) -> bool: may raise ValueError, KeyError; may allocate
+  def _validate_key_contents(key: str) -> None: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, configparser.InvalidWriteError; may allocate; escapes key
+class ConfigParser(RawConfigParser): heap
+  def _default_interpolation() -> Interpolation: may allocate
+  def _read_defaults(defaults: dict[str, str]) -> None: may raise RuntimeError, BaseException, RecursionError, configparser.DuplicateOptionError, ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, KeyError, TypeError, configparser.NoSectionError; may allocate; escapes self, defaults
+def SectionProxy___iter__(self: SectionProxy) -> Iterator[str]: generator; may raise configparser.NoSectionError, KeyError; may allocate; escapes self
+def SectionProxy_keys(self: SectionProxy) -> Iterator[str]: generator; may raise configparser.NoSectionError, KeyError; may allocate; escapes self
+def SectionProxy_values(self: SectionProxy) -> Iterator[str]: generator; may raise configparser.NoSectionError, KeyError, RecursionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes self
+def SectionProxy_items(self: SectionProxy) -> Iterator[tuple[str, str]]: generator; may raise configparser.NoSectionError, KeyError, RecursionError, RuntimeError, TypeError, configparser.InterpolationDepthError, MemoryError, Exception, IndexError, ValueError, configparser.InterpolationSyntaxError, KeyboardInterrupt, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes self
+def RawConfigParser___iter__(self: RawConfigParser) -> Iterator[str]: generator; noalloc; escapes self
+def RawConfigParser_keys(self: RawConfigParser) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError, configparser.NoSectionError, configparser.InterpolationDepthError, configparser.InterpolationSyntaxError, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes self
+def RawConfigParser_values(self: RawConfigParser) -> Iterator[SectionProxy]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, KeyError, configparser.NoSectionError, configparser.InterpolationDepthError, configparser.InterpolationSyntaxError, configparser.InterpolationMissingOptionError, AttributeError, configparser.NoOptionError; may allocate; escapes self
+def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
+cpp-interface eed1575702699e45cacf9009b5de0a8d

@@ -217,7 +217,7 @@ is narrowed), and OSError's `[Errno n]` text.
   and then compiled as the assignment to a T. Rejected: from or to Any, int to float and bool to
   int (CPython keeps the value, which prints otherwise), and a cast to the type x has already
   (mypy --strict's `warn_redundant_casts` rejects it too).
-- *`snakehead.narrow(T, x)`* (`from snakehead import narrow`; the support package's function
+- *`snakehead.types.narrow(T, x)`* (`from snakehead.types import narrow`; the support package's function
   under CPython): `Builtin Narrow T`, lowered by x's type to `narrow_any_int` ... `narrow_any_object<T>`
   (an Any: int, float, bool, str, list, dict or a class), `narrow_object<T, U>` (an object or
   None, T a subclass or a base of its class: `D | None` to `Base` tests None only),

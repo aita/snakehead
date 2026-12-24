@@ -1,0 +1,33 @@
+snakehead-interface 1
+module types_closable (types_closable.py)
+imports io _snakehead_protocols
+class Door: heap
+  field name: str
+  field shut: bool
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def close() -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+class Tape: heap
+  field at: int
+  def __init__() -> None: may raise RecursionError; noalloc
+  def seek(pos: int, whence: int) -> int: may raise RecursionError; may allocate; escapes pos
+  def tell() -> int: may raise RecursionError; noalloc
+  def close() -> None: may raise ValueError, RecursionError; noalloc
+class Both: heap
+  def seek(pos: int, whence: int) -> int: virtual; may raise RecursionError; noalloc; overridden in types_closable.Tape
+  def tell() -> int: virtual; may raise RecursionError; noalloc; overridden in types_closable.Tape
+  def close() -> None: virtual; may raise RecursionError; noalloc; overridden in types_closable.Tape
+class Greeter: heap
+  def greet(name: str, times: int) -> str: virtual; may raise RecursionError; noalloc; overridden in types_closable.Loud
+class Loud: heap
+  def greet(name: str, times: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+class Owner: heap
+  field held: Closable
+  def __init__(held: Closable) -> None: may raise RecursionError; noalloc; escapes held
+def size[Seekable_f](f: Seekable) -> int: may raise ValueError, RecursionError, OSError; may allocate
+def rewound[T](f: T) -> T: may raise ValueError, OSError, RecursionError; may allocate; escapes f
+def close_all(xs: list[Closable]) -> None: may raise UnicodeEncodeError, RecursionError, ValueError, KeyboardInterrupt; may allocate
+def finish[Both_b](b: Both) -> None: may raise RecursionError, ValueError; may allocate
+def main() -> None: may raise ValueError, RecursionError, OSError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, OSError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, OSError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
+cpp-interface c6b81c1b68b140e2af5f96c9b3499db7

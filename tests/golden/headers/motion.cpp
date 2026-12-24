@@ -253,8 +253,8 @@ void Matrix::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->d);
 }
 
-const snakehead::GcType Matrix::gc_type{sizeof(Matrix), &snakehead::trace_object<Matrix>, nullptr,
-                                        false, 0, &Matrix::descriptor};
+const snakehead::GcType Matrix::gc_type{sizeof(Matrix), nullptr, nullptr, false, 0,
+                                        &Matrix::descriptor};
 const snakehead::Descriptor Matrix::descriptor{"Matrix", nullptr, &Matrix::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Matrix"),
                                                snakehead::Kind::Class, 0,

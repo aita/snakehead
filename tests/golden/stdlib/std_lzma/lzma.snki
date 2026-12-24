@@ -1,0 +1,69 @@
+snakehead-interface 1
+module lzma (../../stdlib/lzma.py)
+imports 
+const FORMAT_AUTO: int = 0
+const FORMAT_XZ: int = 1
+const FORMAT_ALONE: int = 2
+const FORMAT_RAW: int = 3
+const CHECK_NONE: int = 0
+const CHECK_CRC32: int = 1
+const CHECK_CRC64: int = 4
+const CHECK_SHA256: int = 10
+const CHECK_ID_MAX: int = 15
+const CHECK_UNKNOWN: int = 16
+const FILTER_LZMA1: int = 4611686018427387905
+const FILTER_LZMA2: int = 33
+const FILTER_DELTA: int = 3
+const FILTER_X86: int = 4
+const FILTER_POWERPC: int = 5
+const FILTER_IA64: int = 6
+const FILTER_ARM: int = 7
+const FILTER_ARMTHUMB: int = 8
+const FILTER_SPARC: int = 9
+const MF_HC3: int = 3
+const MF_HC4: int = 4
+const MF_BT2: int = 18
+const MF_BT3: int = 19
+const MF_BT4: int = 20
+const MODE_FAST: int = 1
+const MODE_NORMAL: int = 2
+const PRESET_DEFAULT: int = 6
+const PRESET_EXTREME: int = 2147483648
+class LZMAError(Exception): heap
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _ended(reply: Any) -> bool: may raise Exception; noalloc
+def _left(reply: Any) -> int: may raise Exception; may allocate
+def _made(reply: Any) -> Any: may raise Exception; noalloc; escapes reply
+def _open_compress(format: int, check: int, preset: int, filters: bytes, chain: bool) -> Any: may allocate
+def _open_decompress(format: int, memlimit: int, filters: bytes) -> Any: may allocate
+def _compress(stream: Any, data: bytes, finish: bool) -> Any: may raise Exception; may allocate; escapes stream
+def _decompress(stream: Any, data: bytes, max_length: int) -> Any: may raise Exception; may allocate; escapes stream
+def _check_of(stream: Any) -> int: may raise Exception; may allocate
+def _is_check_supported(check_id: int) -> bool: noalloc
+def _raise(reply: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate
+def _unsigned(value: Any, bits: int, ctype: str) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes value
+def _c_int(value: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes value
+def _options(filter_id: int) -> Any: may raise ValueError; noalloc
+def _packed(spec: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes spec
+def _packed_chain(filters: list[Any]) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate
+class LZMACompressor: heap
+  field _stream: Any
+  def __init__(format: int, check: int, preset: int | None, filters: list[Any] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate; escapes format, check, preset
+  def compress(data: bytes) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate
+  def flush() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate
+class LZMADecompressor: heap
+  field _stream: Any
+  field _input: bytes
+  field check: int
+  field eof: bool
+  field needs_input: bool
+  field unused_data: bytes
+  def __init__(format: int, memlimit: int | None, filters: list[Any] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate; escapes format, memlimit
+  def decompress(data: bytes, max_length: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, EOFError, Exception, MemoryError; may allocate; escapes data
+def compress(data: bytes, format: int, check: int, preset: int | None, filters: list[Any] | None) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError; may allocate; escapes data, format, check, preset
+def decompress(data: bytes, format: int, memlimit: int | None, filters: list[Any] | None) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError, Exception, MemoryError, BaseException; may allocate; escapes data, format, memlimit
+def is_check_supported(check_id: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes check_id
+def $init() -> None: may allocate
+cpp-interface c8be86398fc4b4e8bd0487a1a00904dc

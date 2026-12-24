@@ -54,8 +54,8 @@ let never_none = [ "Callable"; "Iterable"; "Iterator"; "Generator"; "Sequence"; 
 
 (* The body of an implementation for one overload: [heads] gives the names of the types a parameter it
    never assigns may have, so that isinstance() and `is None` of it are known, and the code they
-   rule out is left out. *)
-let for_overload ~(heads : string -> string list option) (body : A.stmt list) =
+   rule out is left out. [classes]: those of the names that are classes of the program, of which none is a builtin type nor one of [apart]. *)
+let for_overload ?(classes = []) ?(apart = []) ~(heads : string -> string list option) (body : A.stmt list) =
   let all p = function
     | Some (_ :: _ as hs) ->
       let answers = List.map p hs in
@@ -70,6 +70,7 @@ let for_overload ~(heads : string -> string list option) (body : A.stmt list) =
     | A.Name x when (h = "bool" && x = "int") -> Some true
     | A.Name x when (h = "int" && x = "bool") || (h = "float" && (x = "int" || x = "bool")) -> None
     | A.Name x when builtin h && builtin x -> Some false
+    | A.Name x when List.mem h classes && (List.mem x builtin_types || List.mem x apart) -> Some false
     | _ -> None in
   let rec test (e : A.expr) =
     match e.desc with
@@ -81,6 +82,7 @@ let for_overload ~(heads : string -> string list option) (body : A.stmt list) =
     | A.Compare ({ desc = A.Name p; _ }, [ (A.Is | A.IsNot) as op ], [ { desc = A.Constant A.None_; _ } ]) ->
       Option.map (fun yes -> yes = (op = A.Is))
         (all (fun h -> if h = "None" then Some true else if List.mem h builtin_types || List.mem h never_none then Some false else None) (heads p))
+    | A.Constant (A.Bool v) -> Some v   (* (an answer put in already) *)
     | A.UnaryOp (A.Not, x) -> Option.map not (test x)
     | A.BoolOp (A.And, xs) ->
       let ts = List.map test xs in

@@ -154,11 +154,16 @@ void main();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, GATE);
-    snakehead::trace(snk_h_tracer, AGAIN);
     snakehead::trace(snk_h_tracer, ROUNDS);
+    snakehead::trace(snk_h_tracer, SHARED);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, AGAIN);
     snakehead::trace(snk_h_tracer, BOX);
     snakehead::trace(snk_h_tracer, EMPTY);
-    snakehead::trace(snk_h_tracer, SHARED);
 }
 
 // threads_roots.py's top, which the initialisation runs.

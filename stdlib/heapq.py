@@ -21,7 +21,7 @@ nlargest(): min() or max() for n == 1, sorted() for n at least the length, else 
 
 from collections.abc import Callable, Iterable, Iterator
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = [
     "heappush", "heappop", "heapify", "heapreplace", "heappushpop", "nlargest", "nsmallest",

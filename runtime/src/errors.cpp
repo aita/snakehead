@@ -544,6 +544,7 @@ std::string any_repr_alone(const Any& a)
     return text;
 }
 std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
+std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -1344,9 +1345,19 @@ void raise(BaseException* e)
         store(e->was_raised, true);
 }
 
-void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out)
+void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out, BaseException** left)
 {
+    if (raised())   // (one is pending already: nothing of the program's runs)
+        return;
     make(from, out);
+    if (left != nullptr) {
+        BaseException* e = ctx().raised;
+        if (e == nullptr || !is_instance(e, &Exception::descriptor))
+            return;
+        *left = e;
+        ctx().raised = nullptr;
+        return;
+    }
     if (raised()) {
         ctx().raised = nullptr;
         out = failed_text;
@@ -1770,6 +1781,14 @@ std::string any_repr_text(const Any& a)
 {
     std::string out;
     any_repr_into(out, a);
+    return out;
+}
+
+std::string any_object_str(const Any& a)
+{
+    std::string out;
+    if (object_text_into(out, a, true) == 0)
+        any_repr_into(out, a);
     return out;
 }
 

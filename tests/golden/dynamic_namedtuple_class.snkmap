@@ -14,6 +14,8 @@ file dynamic_namedtuple_class.cppm dynamic_namedtuple_class.py
 128 49 t(lambda: mk._make([1]))
 136 50 t(lambda: mk._make([1, 2, 3]))
 144 51 t(lambda: Q._make((5, "z"))._replace(a=6))
+g 175
+176 51 t(lambda: Q._make((5, "z"))._replace(a=6))
 file dynamic_namedtuple_class.impl.cpp dynamic_namedtuple_class.py
 26 8 class Q(NamedTuple):
 f 27 59 8 _make
@@ -56,23 +58,47 @@ f 346 364 51 <lambda>
 435 27 q, f = mk(1), mf(2)
 451 28 t(q._replace, 1)
 461 29 t(lambda: q._replace(1, a=2))
+g 463
+464 29 t(lambda: q._replace(1, a=2))
 472 30 t(lambda: setattr(f, "nope", 1))
+g 474
+475 30 t(lambda: setattr(f, "nope", 1))
 483 31 t(lambda: setattr(q, "nope", 1))
+g 485
+486 31 t(lambda: setattr(q, "nope", 1))
 493 33 def d1():
 495 36 def d2():
 498 39 t(d1)
+g 500
+501 39 t(d1)
 509 40 t(d2)
+g 511
+512 40 t(d2)
 519 41 x, *rest = q
 533 42 print(x, rest)
 538 43 *rest, x = q
 552 44 print(x, rest)
 558 45 t(lambda: mk._fields)
+g 560
+561 45 t(lambda: mk._fields)
 569 46 t(lambda: Q._fields)
+g 571
+572 46 t(lambda: Q._fields)
 580 47 t(lambda: mk._make([1, "c"]))
+g 582
+583 47 t(lambda: mk._make([1, "c"]))
 591 48 t(lambda: Q._make([1, "c"]))
+g 593
+594 48 t(lambda: Q._make([1, "c"]))
 602 49 t(lambda: mk._make([1]))
+g 604
+605 49 t(lambda: mk._make([1]))
 613 50 t(lambda: mk._make([1, 2, 3]))
+g 615
+616 50 t(lambda: mk._make([1, 2, 3]))
 624 51 t(lambda: Q._make((5, "z"))._replace(a=6))
+g 626
+627 51 t(lambda: Q._make((5, "z"))._replace(a=6))
 f 370 666 25 main
 669 0 
 676 8 class Q(NamedTuple):

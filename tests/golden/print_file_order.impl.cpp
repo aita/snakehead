@@ -46,8 +46,7 @@ SNK_SMALL snakehead::Int W::write(snakehead::str s)
 
 void W::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType W::gc_type{sizeof(W), &snakehead::trace_object<W>, nullptr, false, 0,
-                                   &W::descriptor};
+const snakehead::GcType W::gc_type{sizeof(W), nullptr, nullptr, false, 0, &W::descriptor};
 const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
                                           snakehead::type_id("__main__", "W"),
                                           snakehead::Kind::Class, 0,

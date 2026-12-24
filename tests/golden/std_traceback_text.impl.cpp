@@ -47,8 +47,7 @@ void Temp::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->c);
 }
 
-const snakehead::GcType Temp::gc_type{sizeof(Temp), &snakehead::trace_object<Temp>, nullptr, false,
-                                      0, &Temp::descriptor};
+const snakehead::GcType Temp::gc_type{sizeof(Temp), nullptr, nullptr, false, 0, &Temp::descriptor};
 const snakehead::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Temp"),
                                              snakehead::Kind::Class, 0,

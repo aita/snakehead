@@ -27,6 +27,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).
 
+- `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
+  `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
+  TypeError at the call (stdlib.md, "The log library").
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -78,6 +82,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - After a large `read(n)` of a text file opened to read and write, or after a `for` loop over one, a `write()` needs a
   `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
+- `Popen.communicate()` gives an empty str or bytes for an output that is no pipe, where CPython gives None (typeshed's type
+  says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
+- `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
 - `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
@@ -115,6 +122,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
   object's class and address.
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
+- Of the types of `collections.abc` a parameter may have: a set for an `Iterable[T]` is refused, for its order (write `sorted(s)`, or take
+  a `set[T]`); a str, a dict, a range or a view for one that the function names more than once (write `list(x)`); a `str`, `bytes` or
+  `range` for a `Sequence[T]` (write `list(x)`); an `__init__` with such a parameter (take a `list[T]`, or make the object in a
+  function that takes the `Iterable[T]`); a `list[Derived]` for a `Sequence[Base]` (take a `T: Base` and a `Sequence[T]`).
+- `sum()` of objects over a generator expression makes the elements first, then adds them: an `__add__` or an element's
+  expression that prints does so in another order.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
@@ -191,6 +204,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
+  one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
+  `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
+  and store it. One with a key that is no str is a `TypeError` there.
 - What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
   copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
   `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
@@ -211,13 +228,18 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+- **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
+  lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
+  program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
+  and is tried again, so it goes through; another *process* waits until this one collects or closes the
+  connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
+  `--gc mini`, whose collector scans the stack, a leftover word there may keep one for longer.
 
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
   no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
-- `decimal` in dynamic code: `d == 0` is False, where CPython's is True for a zero; a context's
-  attributes and signals cannot be set (an error).
+- `decimal` in dynamic code: a context's attributes and signals cannot be set (an error).
 
 ### The REPL
 
@@ -353,6 +375,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
+- In dynamic code, compiled to C++, a call with keyword arguments that fails in the runtime
+  (`sorted(5, reverse=True)`) loses about 30 bytes each time: a loop that catches the error grows by them.
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
@@ -366,7 +390,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `total_ordering`,
+  `functools.partial` (ParamSpec), `total_ordering` of a class without an `__eq__` or not at the module's top
+  (a traceback through an order it makes has the decorator's line, not functools.py's),
   `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
@@ -417,6 +442,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
       (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
       that is not there takes the except clause, with a warning (CPython may have it installed);
       a module CPython has and Snakehead does not is an error there too, not a missing one;
+    - a module that some systems do not have yet: `subprocess`, on Windows and WebAssembly. A program that imports it
+      is checked and built on every system; there the import raises `ImportError` ("subprocess is not supported on
+      Windows yet") when it runs, at the module's top or in a function, as CPython's does for a module its platform
+      is without. `try: import subprocess` with an `except ImportError` takes the other way at run time, in a function too;
+      an import that no such clause is around is warned of when the program is built for such a system
+      (`Implicit_import.on_some_systems`, `tests/cases/some_systems.py`, `tests/warnings/some_systems.py`);
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any
@@ -475,15 +506,15 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
 - Decorators beyond the supported part (types.md, "Decorators"): on a method, one
-  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
-  that does more than wrap, or of another module; a class decorator that may give another class.
+  that does more than set variables and wrap, and on static and class methods and `__init__`; a `ParamSpec`
+  decorator that does more than that, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
+  them across members), `!=` on a union with a member whose class has an `__ne__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

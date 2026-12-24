@@ -1,0 +1,20 @@
+snakehead-interface 1
+module std_htmlparser (std_htmlparser.py)
+imports html html.parser
+class P(html.parser.HTMLParser): heap
+  def handle_starttag(tag: str, attrs: list[tuple[str, str | None]]) -> None: may raise ValueError, RecursionError; may allocate
+  def handle_endtag(tag: str) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+  def handle_data(data: str) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def handle_comment(data: str) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def handle_decl(decl: str) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def handle_pi(data: str) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def unknown_decl(data: str) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def handle_charref(name: str) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+  def handle_entityref(name: str) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+class Q(html.parser.HTMLParser): heap
+  def handle_startendtag(tag: str, attrs: list[tuple[str, str | None]]) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def run(doc: str, convert: bool, step: int) -> None: may raise ValueError, ZeroDivisionError, TypeError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, Exception, AttributeError; may allocate; escapes doc, convert
+def main() -> None: may raise ValueError, ZeroDivisionError, TypeError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, Exception, AttributeError; may allocate
+def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
+def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
+cpp-interface 3988603bdbc5971f27dce62c2f6c59d4

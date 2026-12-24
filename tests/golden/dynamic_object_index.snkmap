@@ -5,6 +5,9 @@ file dynamic_object_index.cppm dynamic_object_index.py
 48 34 attempt(lambda: xs[pick("a")])
 56 35 attempt(lambda: "abc"[pick(1.5)])
 63 36 attempt(lambda: [1, 2][pick(None)])
+g 87
+g 88
+89 36 attempt(lambda: [1, 2][pick(None)])
 file dynamic_object_index.impl.cpp dynamic_object_index.py
 18 6 def __init__(self, n):
 23 7 self.n = n
@@ -41,9 +44,17 @@ f 206 253 36 <lambda>
 390 31 xs[At(0)] += 5
 410 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
 477 33 attempt(lambda: xs[At(7)])
+g 479
+480 33 attempt(lambda: xs[At(7)])
 486 34 attempt(lambda: xs[pick("a")])
+g 488
+489 34 attempt(lambda: xs[pick("a")])
 495 35 attempt(lambda: "abc"[pick(1.5)])
+g 497
+498 35 attempt(lambda: "abc"[pick(1.5)])
 504 36 attempt(lambda: [1, 2][pick(None)])
+g 506
+507 36 attempt(lambda: [1, 2][pick(None)])
 f 259 536 25 main
 539 39 main()
 f 540 547 1 <module>

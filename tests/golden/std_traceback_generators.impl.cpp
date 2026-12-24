@@ -50,8 +50,8 @@ SNK_SMALL bool Guard::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 
 void Guard::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Guard::gc_type{sizeof(Guard), &snakehead::trace_object<Guard>, nullptr,
-                                       false, 0, &Guard::descriptor};
+const snakehead::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0,
+                                       &Guard::descriptor};
 const snakehead::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Guard"),
                                               snakehead::Kind::Class, 0,
@@ -80,8 +80,8 @@ SNK_SMALL bool BadEnter::exit_(snakehead::BaseException*)
 
 void BadEnter::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType BadEnter::gc_type{sizeof(BadEnter), &snakehead::trace_object<BadEnter>,
-                                          nullptr, false, 0, &BadEnter::descriptor};
+const snakehead::GcType BadEnter::gc_type{sizeof(BadEnter), nullptr, nullptr, false, 0,
+                                          &BadEnter::descriptor};
 const snakehead::Descriptor BadEnter::descriptor{"BadEnter", nullptr, &BadEnter::gc_type,
                                                  "__main__",
                                                  snakehead::type_id("__main__", "BadEnter"),

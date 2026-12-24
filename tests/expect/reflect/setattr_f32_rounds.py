@@ -4,7 +4,7 @@
 as it is, so compiled code raises TypeError; reflect.set() rounds, on both sides."""
 from typing import Any
 
-from snakehead import f32
+from snakehead.types import f32
 
 
 class Mixer:
