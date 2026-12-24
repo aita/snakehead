@@ -11,6 +11,8 @@ module;
 #include <mutex>
 #include <string>
 #include <string_view>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <sqlite3.h>
