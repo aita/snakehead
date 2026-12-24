@@ -365,6 +365,22 @@ SUITES: dict[str, Suite] = {
         "TestError.test_deprecated_tomldecodeerror": "assertWarns",
     }, changes=[
         (r"(?m)^from \. import tomllib$", "import tomllib"), (r"  # type: ignore\S*", "")]),
+    "mimetypes": Suite(["test_mimetypes.py"], not_run={
+        "MimeTypesTestCase.test_file_parsing": "the file's import of io",
+        "MimeTypesTestCase.test_filename_with_url_delimiters": "the file's import of os",
+        "MimeTypesTestCase.test_path_like_ob": "the file's import of os_helper",
+        "MimeTypesTestCase.test_read_mime_types": "the module as a value",
+        "MiscTestCase.test__all__": "the module as a value",
+        "MimeTypesTestCase.test_encoding": "support.findfile",
+        "MimeTypesTestCase.test_guess_known_extensions": "a from-import of a global the module assigns again",
+        "MimeTypesTestCase.test_init_stability": "a dict[str, str] stored as Any",
+        "MimeTypesTestCase.test_bytes_path": "bytes paths",
+        "MimeTypesTestCase.test_add_type_with_undotted_extension_deprecated": "assertWarns",
+        "MiscTestCase.test_lazy_import": "a method decorator",
+    }, changes=[
+        # the classes of the registry and of the command line are not taken: there is neither
+        (r"(?m)^import unittest\.mock$", ""), (r"(?ms)^@unittest\.skipUnless.*?(?=^class MiscTestCase)", ""),
+        (r"(?ms)^class CommandLineTest.*(?=^if __name__)", "")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",

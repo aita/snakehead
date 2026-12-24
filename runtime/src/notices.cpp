@@ -80,10 +80,11 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/functools.py: Lib/functools.py (reduce; Copyright (C) 2006 Python Software Foundation) and Modules/_functoolsmodule.c (reduce's docstring). Changes: type annotations; the first element taken with a helper; None for no initial value.
 - snakehead/stdlib/threading.py: Lib/threading.py (Thread's checks and messages, RLock, Condition and Event, with their docstrings) and Modules/_threadmodule.c (Lock's messages). Changes: type annotations; the target's arguments bound when the Thread is made; a Lock's state a field the runtime waits on; the condition's waiters a list; no weak references, daemons, hooks or names of the native thread.
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
-- snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
-- snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
+- snakehead/stdlib/mimetypes.py: Lib/mimetypes.py. Changes: type annotations; a list of the two maps where CPython has a tuple; no Windows registry and no command line.
 )notice",
-R"notice(- snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
+R"notice(- snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
+- snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
+- snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
@@ -147,13 +148,13 @@ National Research Initiatives (CNRI, see https://www.cnri.reston.va.us)
 in Reston, Virginia where he released several versions of the
 software.
 
-In May 2000, Guido and the Python core development team moved to
+)notice",
+R"notice(In May 2000, Guido and the Python core development team moved to
 BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
 year, the PythonLabs team moved to Digital Creations, which became
 Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
 https://www.python.org/psf/) was formed, a non-profit organization
-)notice",
-R"notice(created specifically to own Python-related Intellectual Property.
+created specifically to own Python-related Intellectual Property.
 Zope Corporation was a sponsoring member of the PSF.
 
 All Python releases are Open Source (see https://opensource.org for
@@ -388,15 +389,15 @@ provided that the above copyright notice appear in all copies and that
 both that copyright notice and this permission notice appear in
 supporting documentation, and that the name of Stichting Mathematisch
 Centrum or CWI not be used in advertising or publicity pertaining to
-distribution of the software without specific, written prior
+)notice",
+R"notice(distribution of the software without specific, written prior
 permission.
 
 STICHTING MATHEMATISCH CENTRUM DISCLAIMS ALL WARRANTIES WITH REGARD TO
 THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
 FITNESS, IN NO EVENT SHALL STICHTING MATHEMATISCH CENTRUM BE LIABLE
 FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-)notice",
-R"notice(WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
@@ -630,14 +631,14 @@ The original string type implementation is:
 
 By obtaining, using, and/or copying this software and/or its
 associated documentation, you agree that you have read, understood,
-and will comply with the following terms and conditions:
+)notice",
+R"notice(and will comply with the following terms and conditions:
 
 Permission to use, copy, modify, and distribute this software and its
 associated documentation for any purpose and without fee is hereby
 granted, provided that the above copyright notice appears in all
 copies, and that both that copyright notice and this permission notice
-)notice",
-R"notice(appear in supporting documentation, and that the name of Secret Labs
+appear in supporting documentation, and that the name of Secret Labs
 AB or the author not be used in advertising or publicity pertaining to
 distribution of the software without specific, written prior
 permission.

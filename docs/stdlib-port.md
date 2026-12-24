@@ -22,7 +22,7 @@ A module may have both, as `json` does: the typed part answers for the common ca
 
 | Module | Waits for |
 |---|---|
-| `argparse` | `re`; it also reads `os` and `gettext` |
+| `argparse` | two gaps of the compiler: `vars()` of dynamic code leaves out the attributes `setattr` made (an empty `Namespace`), and `vars()` with `re` does not build as C++. With the file's own class bodies, `super()` calls and imports rewritten it compiles and parses on the VM |
 
 ## Not ported, and why
 
