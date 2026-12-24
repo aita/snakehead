@@ -46,11 +46,9 @@ def opcode_lists() -> tuple[list[str], list[str]]:
 
 
 def native_lists() -> tuple[set[str], set[str]]:
-    """The natives of vm.cpp's native_table and of vmgen.ml's natives_known."""
+    """The natives of vm.cpp's native_table and of natives.def (without stdlib/'s own, system.py's)."""
     vm = set(re.findall(r'^    \{"([\w.]+)", NV', (ROOT / "runtime" / "vm" / "vm.cpp").read_text(), re.M))
-    src = (ROOT / "compiler" / "lib" / "vm" / "vmgen.ml").read_text()
-    body = re.search(r"let natives_known =\s*\[(.*?)\]", src, re.S)
-    gen = set(re.findall(r'"([\w.]+)"', body.group(1))) if body else set()
+    gen = set(re.findall(r"^([\w.]+)(?: = |$)", (ROOT / "compiler" / "lib" / "vm" / "natives.def").read_text(), re.M))
     return vm, gen
 
 
@@ -488,7 +486,7 @@ def main() -> int:
         failures += 1
     vm_natives, gen_natives = native_lists()
     if not vm_natives or vm_natives != gen_natives:
-        print(f"FAIL natives: only in vm.cpp {sorted(vm_natives - gen_natives)}, only in vmgen.ml {sorted(gen_natives - vm_natives)}")
+        print(f"FAIL natives: only in vm.cpp {sorted(vm_natives - gen_natives)}, only in natives.def {sorted(gen_natives - vm_natives)}")
         failures += 1
 
     shvm = args.shvm.resolve() if args.shvm else None
