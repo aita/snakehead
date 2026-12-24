@@ -1105,7 +1105,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
     reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
-    reports += [(f, f.with_suffix(f".wrap{n}.txt"), ["--int", n]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32")}.get(f.stem, ())]
+    reports += [(f, f.with_suffix(f".wrap{n}.txt"), ["--int", n]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32"), "wraps_constants": ("64", "32")}.get(f.stem, ())]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
