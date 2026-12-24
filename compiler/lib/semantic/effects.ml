@@ -2255,13 +2255,8 @@ let report (m : module_) =
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
    entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
-   and apart from them: a @noalloc function may stop. *)
-(* the runtime's functions that may wait *)
-let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep"
-  | "snakehead::collect_for" -> true
-  | _ -> false
-
+   and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
+   @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
@@ -2273,9 +2268,8 @@ let find_stops funcs meths =
         | Func f | Generic (f, _) -> func f
         | Method m | GenericMethod (m, _) | Super m -> meth m
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
-        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
-        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
-        | Builtin _ -> false)
+        | Builtin { bk = GenOp _; _ } -> true
+        | Builtin b -> b.info.bwaits)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

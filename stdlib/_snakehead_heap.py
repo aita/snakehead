@@ -48,7 +48,7 @@ def heap_info() -> HeapInfo:
     return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _last_pause(), _longest_pause())
 
 
-@cpp("snakehead::collect_for", allocates=None)
+@cpp("snakehead::collect_for", allocates=None, waits=True)
 def collect_for(us: int) -> bool:
     """Under a host that drives the program this does nothing and returns False: the host calls
     snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about

@@ -504,6 +504,10 @@ Aside::~Aside() { held_below = was_; }
 
 Blocked::Blocked() noexcept : r_(self)
 {
+#if defined(SNAKEHEAD_GC_STRESS)
+    if (r_ != nullptr && rooted_here())
+        shadow::NoStep::none_here();
+#endif
     if (r_ != nullptr)
         enter_blocked(*r_);
 }

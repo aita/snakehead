@@ -520,6 +520,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
   Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
   (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
+  A runtime function that may wait while other threads run says so too (`waits=True` of `@cpp`, `~waits` of `Builtin_facts.fact`),
+  as another thread may then collect what the caller holds; one that waits without having said so ends the program in the
+  stress mode (`shadow::NoStep::none_here`, asked wherever a thread blocks).
   The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
   between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
   ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what

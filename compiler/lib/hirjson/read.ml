@@ -464,7 +464,7 @@ and builtin_row r j =
       | k -> unknown "effect on the arguments" k) in
   obj j (fun o ->
       { bk = get o "op" (bkind r);
-        info = { bcall = get o "cpp" call; bfails = get o "fails" bool; balloc = get o "allocates" (opt str);
+        info = { bcall = get o "cpp" call; bfails = get o "fails" bool; balloc = get o "allocates" (opt str); bwaits = get o "waits" bool;
                  level = get o "effect" (named "effect" Format.level Format.levels);
                  writes_receiver = get o "writes_receiver" bool; args_escape = get o "args" args } })
 

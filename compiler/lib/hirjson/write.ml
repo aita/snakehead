@@ -428,7 +428,7 @@ and callee w : callee -> json = function
     node "constructor" [ ("class", cls w c); ("site", int site); ("exception_args", opt args (Hashtbl.find_opt exception_sites site)) ]
   | Builtin b -> node "builtin" [ ("builtin", builtin w b) ]
 
-and builtin w { bk; info = { bcall; bfails; balloc; level; writes_receiver; args_escape } } : json =
+and builtin w { bk; info = { bcall; bfails; balloc; bwaits; level; writes_receiver; args_escape } } : json =
   let call = match bcall with
     | CFunc n -> node "function" [ ("name", str n) ]
     | CMethod n -> node "method" [ ("name", str n) ]
@@ -438,7 +438,7 @@ and builtin w { bk; info = { bcall; bfails; balloc; level; writes_receiver; args
     | ArgsStored why -> node "stored" [ ("why", str why) ]
     | ArgsPassed -> node "passed" [] in
   intern w.builtins
-    (obj [ ("op", bkind w bk); ("cpp", call); ("fails", bool bfails); ("allocates", opt str balloc);
+    (obj [ ("op", bkind w bk); ("cpp", call); ("fails", bool bfails); ("allocates", opt str balloc); ("waits", bool bwaits);
               ("effect", name Format.level level); ("writes_receiver", bool writes_receiver); ("args", args) ])
 
 and bkind w : bkind -> json =

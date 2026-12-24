@@ -191,6 +191,13 @@ void shadow::not_quiet(const char* function, int line) noexcept
     fatal(Fatal::host_contract, text);
 }
 
+void shadow::NoStep::waited_under(const char* name) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "%s waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)", name);
+    fatal(Fatal::host_contract, text);
+}
+
 void shadow::NoStep::collected_under(const char* name) noexcept
 {
     static char text[256];

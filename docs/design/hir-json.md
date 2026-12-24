@@ -377,6 +377,7 @@ class of the program: `boxed`, its arguments are its `args`, or `leading` (`coun
 | `fails` | bool | it can fail |
 | `allocates` | str? | what it allocates, in words |
 | `effect` | str | `pure`, `ordered` (among themselves: output, the random stream) or `heap` (writes state other code sees, or runs such code) |
+| `waits` | bool | it may wait while other threads run: its callers keep what they hold in a frame |
 | `writes_receiver` | bool | it changes its first argument |
 | `args` | node | what becomes of the arguments: `read`, `stored` (`why`: str) in the first, or `passed` to unknown code |
 
