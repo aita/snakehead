@@ -1,0 +1,23 @@
+snakehead-interface 1
+module std_csv_sniffer (std_csv_sniffer.py)
+imports csv
+class Pipes(csv._core.Dialect): heap
+  classvar doublequote: bool = true
+  def $get0_delimiter() -> str: may raise RecursionError; noalloc
+  def $get0_doublequote() -> bool: may raise RecursionError; noalloc
+  def $get0_lineterminator() -> str: may raise RecursionError; noalloc
+  def $get0_quotechar() -> str | None: may raise RecursionError; noalloc
+  def $get0_quoting() -> int: may raise RecursionError; noalloc
+  def $get1_quotechar() -> str: may raise RecursionError; noalloc
+class Semi(csv._core.excel): heap
+  classvar skipinitialspace: bool = true
+  def $get0_delimiter() -> str: may raise RecursionError; noalloc
+  def $get0_skipinitialspace() -> bool: may raise RecursionError; noalloc
+class Out: heap
+  field text: str
+  def __init__() -> None: may raise RecursionError; noalloc
+  def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
+def main() -> None: may raise csv._core.Error, KeyError, AttributeError, RecursionError, TypeError, ValueError, KeyboardInterrupt, MemoryError, Exception, IndexError, RuntimeError, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, AssertionError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, re.PatternError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise csv._core.Error, KeyError, AttributeError, RecursionError, TypeError, ValueError, KeyboardInterrupt, MemoryError, Exception, IndexError, RuntimeError, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, AssertionError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, re.PatternError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise csv._core.Error, KeyError, AttributeError, RecursionError, TypeError, ValueError, KeyboardInterrupt, MemoryError, Exception, IndexError, RuntimeError, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, AssertionError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, re.PatternError, UnicodeEncodeError; may allocate
+cpp-interface f1979124b382138fe21e4f83eee879d5

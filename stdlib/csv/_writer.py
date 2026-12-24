@@ -56,7 +56,7 @@ class Writer:
             write(join_strs(row, dialect))
 
 
-def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
            escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None,
            lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
     """Return a writer object that writes rows of data to f."""
