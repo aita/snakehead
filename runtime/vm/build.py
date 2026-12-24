@@ -44,6 +44,18 @@ def newest_header() -> float:
     return max(f.stat().st_mtime for f in files)
 
 
+def alone(out: pathlib.Path) -> object:
+    """Holds DIR for this build until the file is closed: two test suites at once build one VM one after the other."""
+    out.mkdir(parents=True, exist_ok=True)
+    held = open(out / "shvm.lock", "w")
+    try:
+        import fcntl
+    except ImportError:  # Windows
+        return held
+    fcntl.flock(held, fcntl.LOCK_EX)
+    return held
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
@@ -71,6 +83,7 @@ def main() -> int:
     a = ap.parse_args()
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
+    held = alone(out)  # noqa: F841 (closed when this ends)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
@@ -195,9 +208,12 @@ def main() -> int:
                 return 1
         results.append((unit, ""))
     exe = out / ("shvm-one" if a.uses else "shvm")
-    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
+    # linked beside and renamed: the one there may be running
+    linked = exe.with_name(exe.name + ".new")
+    r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], "-lpthread", "-lm"])
     if r.returncode != 0:
         return 1
+    linked.replace(exe)
     # what it was built with: the compiler's driver runs this script only where that is something else,
     # or a source is newer (compiler/bin/vm_cmd.ml, built)
     (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")
