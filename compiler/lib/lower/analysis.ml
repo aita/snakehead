@@ -564,7 +564,7 @@ let asks_for (l : expr) = Phys.find_opt asks l
 let asked_method (b : builtin) (t : ty) =
   match (t, b.bk, b.info.bcall) with
   | TList _, Append, _ | TList _, _, CMethod "pop" -> true
-  | TDict _, (DictSet | Contains _), _ | TDict _, _, CMethod ("get" | "get_or_none") -> true
+  | TDict _, (DictSet | Contains _), _ | TDict _, _, CMethod ("get" | "get_or_none" | "add_or") -> true
   | _ -> false
 
 let find_asks (body : stmt list) =

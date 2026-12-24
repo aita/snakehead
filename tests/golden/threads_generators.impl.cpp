@@ -188,8 +188,8 @@ void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(box), decltype(back), decltype(h), decltype(made),
-              decltype(taken), decltype(out_), snakehead::Iterator<snakehead::Int>*,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
+              decltype(taken), decltype(out_), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, box);
     snakehead::shadow::root<1>(snk_roots_, back);
@@ -223,8 +223,8 @@ void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(35);
         // L36: out.append(sum(g))
-        snakehead::list<snakehead::Int> snk_h_comp_36_23;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_23);
+        snakehead::Int snk_h_sum_of_comp_36_23 = 0;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_36_23);
         snakehead::Int snk_h_elt_36_23;
         snakehead::shadow::root<8>(snk_roots_, snk_h_elt_36_23);
         // L36: g))
@@ -234,14 +234,12 @@ void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
             snakehead::shadow::root<8>(snk_roots_, snk_h_elt_36_23);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
-            snk_h_comp_36_23.append(snk_h_elt_36_23);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_36_23 += snk_h_elt_36_23);
         }
         snakehead::shadow::root<8>(snk_roots_, snk_h_elt_36_23);
         snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(36);
-        out_.append(snakehead::list_sum(snk_h_comp_36_23));
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_23);
-        snakehead::shadow::unroot<7>(snk_roots_);
+        out_.append(snk_h_sum_of_comp_36_23);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L37: out.append(next(h.held))

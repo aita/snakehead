@@ -161,9 +161,6 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     if (snakehead::load(n) == 5 || snakehead::load(other->n) == 5) {

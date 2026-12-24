@@ -424,6 +424,41 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
 
 }  // namespace
 
+str detail::join_parts(const TextPart* parts, std::size_t n)
+{
+    const auto text = [](const TextPart& p) {
+        if (p.size >= 0)
+            return std::string_view(static_cast<const char*>(p.at), static_cast<std::size_t>(p.size));
+        const auto* const o = static_cast<const StrObject*>(p.at);
+        return o != nullptr ? std::string_view(o->data(), o->size) : std::string_view();
+    };
+    std::size_t size = 0;
+    std::int64_t length = 0;
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::string_view t = text(parts[k]);
+        size += t.size();
+        if (parts[k].size >= 0)
+            length += code_points(t);
+        else if (parts[k].at != nullptr)
+            length += static_cast<const StrObject*>(parts[k].at)->length;
+    }
+    if (size <= 1) {   // (an object of static storage)
+        for (std::size_t k = 0; k < n; ++k)
+            if (const std::string_view t = text(parts[k]); !t.empty())
+                return str::of_object(new_str(t));
+        return str::of_object(new_str(std::string_view()));
+    }
+    StrObject* const o = blank(cell_bytes(size, length), size, length);
+    o->indexed = wants_index(size, length) ? 1 : 0;
+    char* at = o->data();
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::string_view t = text(parts[k]);
+        copy_text(at, t.data(), t.size());
+        at += t.size();
+    }
+    return str::of_object(o);
+}
+
 str own::append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n)
 {
     std::size_t more = 0;

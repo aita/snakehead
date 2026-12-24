@@ -80,7 +80,7 @@ snakehead::str Box::show()
     static constexpr snakehead::Function fn_{"show", "initorder.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return ::snk::initorder::name + "/" + name;
+    return snakehead::format(::snk::initorder::name, "/", name);
 }
 
 // L36: def count(self) -> int:
@@ -108,7 +108,7 @@ bool Point::eq_(Point* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
+    return v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
            snakehead::len(::snk::initorder::ORIGIN);
 }
 

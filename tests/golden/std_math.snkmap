@@ -385,30 +385,30 @@ f 650 797 69 integers
 822 82 ints = [1, 2, 3]
 824 83 flags = [True, False, True]
 827 84 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
-845 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
-863 86 p = (3.0, 4.0)
-866 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
-880 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
-901 90 big = 9223372036854775807
-903 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
-922 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-f 801 938 78 arguments
-941 95 def values() -> None:
-948 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-951 97 f = math.sqrt
-954 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 942 984 95 values
-987 101 def main() -> None:
-992 102 powers()
-995 103 trigonometry()
-997 104 special()
-999 105 parts()
-1001 106 sums()
-1003 107 integers()
-1005 108 arguments()
-1007 109 values()
-f 988 1009 101 main
-1012 5 import math
-f 1013 1019 1 <module>
-1036 101 def main() -> None:
-1041 113 main()
+843 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
+861 86 p = (3.0, 4.0)
+864 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
+878 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
+899 90 big = 9223372036854775807
+901 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
+920 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+f 801 936 78 arguments
+939 95 def values() -> None:
+946 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+949 97 f = math.sqrt
+952 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 940 982 95 values
+985 101 def main() -> None:
+990 102 powers()
+993 103 trigonometry()
+995 104 special()
+997 105 parts()
+999 106 sums()
+1001 107 integers()
+1003 108 arguments()
+1005 109 values()
+f 986 1007 101 main
+1010 5 import math
+f 1011 1017 1 <module>
+1034 101 def main() -> None:
+1039 113 main()

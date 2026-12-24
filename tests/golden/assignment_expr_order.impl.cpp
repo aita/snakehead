@@ -205,8 +205,7 @@ void local()
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_held_read16_10);
     snakehead::print(snakehead::own::add<1>(snk_h_held_read16_10 + x, x));
@@ -378,20 +377,17 @@ void local()
     snakehead::shadow::root<14>(snk_roots_, snk_h_held_read47_10);
     snakehead::shadow::root<12>(snk_roots_, s = s + "c");
     snakehead::shadow::safe_point();
-    snakehead::print(snk_h_held_read47_10 + s + s);
+    snakehead::print(snakehead::format(snk_h_held_read47_10, s, s));
+    snakehead::shadow::root<12>(snk_roots_, s);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_held_read47_10);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     // L48: s = s + "d" + (s := "e")
     snakehead::str snk_h_held_read48_8 = s;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_held_read48_8);
-    snakehead::str tmp_10 = snk_h_held_read48_8 + "d";
-    snakehead::shadow::root<16>(snk_roots_, tmp_10);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_, s = "e");
-    snakehead::shadow::root<12>(snk_roots_, s = tmp_10 + s);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, s = snakehead::format(snk_h_held_read48_8, "d", s));
+    snakehead::shadow::root<12>(snk_roots_, s);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_, s += "f");
     snakehead::print(s);

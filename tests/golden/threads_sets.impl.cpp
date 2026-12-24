@@ -44,9 +44,6 @@ SNK_SMALL bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     snakehead::list<snakehead::str> made{snakehead::load(word), snakehead::load(other->word)};
     return made[0] == made[1];
 }

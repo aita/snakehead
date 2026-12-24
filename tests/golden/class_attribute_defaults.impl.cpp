@@ -119,7 +119,7 @@ void Base::init_()
         SNK_CHECK(13);
     }
     snakehead::set_field(this, &Base::count, &Base::fields_set_,
-                         0) = snakehead::stored<snakehead::Int>(this, snakehead::Int(snk_h_attribute_value_0) + 1);
+                         0) = snakehead::stored<snakehead::Int>(this, snk_h_attribute_value_0 + 1);
     // L14: self.seen = self.label
     snakehead::str snk_h_attribute_value_1;
     if (snakehead::field_is_set(this, &Base::fields_set_, 1)) {

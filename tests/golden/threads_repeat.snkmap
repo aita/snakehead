@@ -275,8 +275,8 @@ f 47 64 13 repeat
 147 29 for t in ts:
 152 30 t.join()
 158 31 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-f 68 181 20 main
-184 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
-f 185 191 1 <module>
-205 20 def main() -> None:
-210 35 main()
+f 68 176 20 main
+179 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
+f 180 186 1 <module>
+200 20 def main() -> None:
+205 35 main()

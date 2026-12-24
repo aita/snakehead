@@ -273,27 +273,26 @@ f 23 28 7 __init__
 78 31 out.append(s)
 f 44 79 16 take
 82 34 def main() -> None:
-95 35 for i in range(3000):
-101 36 NUMBERS[i] = 2 * i
-103 37 NODES[f"k{i}"] = Node(i)
-111 38 start = Event()
-114 39 outs: list[list[int]] = [[] for _ in range(4)]
-125 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
-145 41 for t in ts:
-150 42 t.start()
-153 43 start.set()
-156 44 for t in ts:
-161 45 t.join()
-173 47 sum([out[0] for out in outs]),
-183 46 print(
-188 48 sum([out[1] for out in outs]),
-199 46 print(
-f 83 211 34 main
-214 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-221 11 NUMBERS: dict[int, int] = {}
-225 12 NODES: dict[str, Node] = {}
-229 13 MORE: dict[str, Node | None] = {"none": None}
-f 215 232 1 <module>
-235 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-251 34 def main() -> None:
-256 56 main()
+94 35 for i in range(3000):
+100 36 NUMBERS[i] = 2 * i
+102 37 NODES[f"k{i}"] = Node(i)
+110 38 start = Event()
+113 39 outs: list[list[int]] = [[] for _ in range(4)]
+124 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
+144 41 for t in ts:
+149 42 t.start()
+152 43 start.set()
+155 44 for t in ts:
+160 45 t.join()
+172 47 sum([out[0] for out in outs]),
+182 48 sum([out[1] for out in outs]),
+193 46 print(
+f 83 200 34 main
+203 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+210 11 NUMBERS: dict[int, int] = {}
+214 12 NODES: dict[str, Node] = {}
+218 13 MORE: dict[str, Node | None] = {"none": None}
+f 204 221 1 <module>
+224 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+240 34 def main() -> None:
+245 56 main()

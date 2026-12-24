@@ -260,8 +260,10 @@ void write(snakehead::Int rounds)
         snakehead::shadow::root<17>(snk_roots_, snk_h_v_n_77_12);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(77);
-        snk_h_comp_77_12.set(snk_h_v_n_77_12, snk_h_v_n_77_12 + ":" + snk_h_v_n_77_12,
+        snk_h_comp_77_12.set(snk_h_v_n_77_12,
+                             snakehead::format(snk_h_v_n_77_12, ":", snk_h_v_n_77_12),
                              snakehead::Asked{snk_h_comp_77_12_own_1});
+        snakehead::shadow::root<17>(snk_roots_, snk_h_v_n_77_12);
     }
     snakehead::dict<snakehead::str, snakehead::str> texts = snk_h_comp_77_12;
     snakehead::shadow::root<18>(snk_roots_, texts);
@@ -402,8 +404,9 @@ void write(snakehead::Int rounds)
                                                                                                           places,
                                                                                                           r);
             SNK_CHECK(90);
-            snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).set(1000,
-                                                                                                  snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).get(1000, 0) + 7);
+            snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).add_or(1000,
+                                                                                                     0,
+                                                                                                     7);
             if (k_big_1 % 50 == 0) {
                 snakehead::dict<snakehead::str, Node*> snk_h_comp_93_20;
                 snakehead::shadow::root<38>(snk_roots_, snk_h_comp_93_20);
@@ -480,8 +483,9 @@ void write(snakehead::Int rounds)
                                                                                                               places,
                                                                                                               r);
                 SNK_CHECK(90);
-                snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).set(1000,
-                                                                                                      snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).get(1000, 0) + 7);
+                snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).add_or(1000,
+                                                                                                         0,
+                                                                                                         7);
                 if (snakehead::Int(k) % 50 == 0) {
                     snakehead::dict<snakehead::str, Node*> snk_h_comp_93_20;
                     snakehead::shadow::root<38>(snk_roots_, snk_h_comp_93_20);
@@ -600,10 +604,12 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
         std::variant<snakehead::str, std::monostate> t = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->texts).get_or_none(name);
         snakehead::shadow::root<8>(snk_roots_, t);
         snakehead::shadow::root<6>(snk_roots_, name);
-        if (t.index() != 1 && *std::get_if<0>(&t) != name + ":" + name) {
+        if (t.index() != 1 && *std::get_if<0>(&t) != snakehead::format(name, ":", name)) {
+            snakehead::shadow::root<6>(snk_roots_, name);
             snakehead::shadow::root<8>(snk_roots_, t);
             bad.append("text");
         } else {
+            snakehead::shadow::root<6>(snk_roots_, name);
             snakehead::shadow::root<8>(snk_roots_, t);
         }
         snakehead::shadow::unroot<8>(snk_roots_);

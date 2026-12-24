@@ -158,7 +158,7 @@ snakehead::str lambda_closure_12::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 82};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return self_->label + " clicked " + snakehead::to_str(self_->clicks);
+    return snakehead::format(self_->label, " clicked ", self_->clicks);
 }
 
 // L94: def scaler(self) -> "Callable[[float], Vec]":
@@ -402,11 +402,9 @@ snakehead::str greet_closure_6::operator()(snakehead::str name, snakehead::str g
     static constexpr snakehead::Function fn_{"greet", "closure_cells.py", 67};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(greeting), decltype(times));
-    snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::shadow::root<1>(snk_roots_, greeting);
-    snakehead::shadow::root<2>(snk_roots_, times);
-    return (greeting + " " + name + "! ") * times;
+    SNK_ROOTS(depth_.context(), decltype(times));
+    snakehead::shadow::root<0>(snk_roots_, times);
+    return snakehead::format(greeting, " ", name, "! ") * times;
 }
 
 void greet_closure_6::trace_fields(snakehead::Tracer&) const {}

@@ -261,69 +261,70 @@ file threads_whole_reads.impl.cpp threads_whole_reads.py
 53 17 ONES.extend([1] * 64)
 54 18 WORDS.extend(new)
 56 19 BYTES.extend([b"x"] * 64)
-59 20 keys |= {i for i in range(k % 5 * 64, k % 5 * 64 + 64)}
-76 21 TABLE.update({i: 1 for i in range(k % 5 * 64, k % 5 * 64 + 64)})
-93 22 if k % 5 == 4:
-94 23 ONES.clear()
-95 24 WORDS.clear()
-96 25 BYTES.clear()
-97 26 KEYS.clear()
-98 27 TABLE.clear()
-104 28 done.set()
-f 26 108 13 change
-111 31 def count(*items: int) -> int:
-116 32 return len(items)
-f 112 117 31 count
-120 35 def look(done: Event, torn: list[str]) -> None:
-125 36 none: list[int] = []
-126 37 no_keys: set[int] = set()
-127 38 no_table: dict[int, int] = {}
-128 39 while not done.is_set():
-151 40 more: list[int] = []
-153 41 more.extend(ONES)
-154 42 more += ONES
-182 43 sizes = [
-191 47 ("spread", count(*ONES)),
-193 43 sizes = [
-194 47 ("spread", count(*ONES)),
-196 48 ("display", len([*ONES])),
-199 43 sizes = [
-225 56 ("bytes", len(bytes(ONES))),
-227 43 sizes = [
-228 56 ("bytes", len(bytes(ONES))),
-230 57 ("bytearray", len(bytearray(ONES))),
-232 43 sizes = [
-233 57 ("bytearray", len(bytearray(ONES))),
-235 43 sizes = [
-244 61 ("set", len(set(KEYS))),
-246 43 sizes = [
-247 61 ("set", len(set(KEYS))),
-249 62 ("frozenset", len(frozenset(KEYS))),
-251 43 sizes = [
-252 62 ("frozenset", len(frozenset(KEYS))),
-254 43 sizes = [
-290 69 for name, n in sizes:
-295 70 if name == "repr":
-296 71 n = n // 3
-299 72 if n % 64 != 0:
-300 73 torn.append(name)
-f 121 305 35 look
-308 76 def main() -> None:
-317 77 done = Event()
-320 78 torn: list[str] = []
-323 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-359 80 for t in ts:
-364 81 t.start()
-367 82 for t in ts:
-372 83 t.join()
-378 84 print(sorted(set(torn)))
-f 309 387 76 main
-390 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
-397 6 ONES: list[int] = []
-400 7 WORDS: list[str] = []
-403 8 BYTES: list[bytes] = []
-406 9 KEYS: set[int] = set()
-409 10 TABLE: dict[int, int] = {}
-413 87 main()
-f 391 415 1 <module>
-418 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+58 20 keys |= {i for i in range(k % 5 * 64, k % 5 * 64 + 64)}
+75 21 TABLE.update({i: 1 for i in range(k % 5 * 64, k % 5 * 64 + 64)})
+92 22 if k % 5 == 4:
+93 23 ONES.clear()
+94 24 WORDS.clear()
+95 25 BYTES.clear()
+96 26 KEYS.clear()
+97 27 TABLE.clear()
+103 28 done.set()
+f 26 107 13 change
+110 31 def count(*items: int) -> int:
+115 32 return len(items)
+f 111 116 31 count
+119 35 def look(done: Event, torn: list[str]) -> None:
+124 36 none: list[int] = []
+125 37 no_keys: set[int] = set()
+126 38 no_table: dict[int, int] = {}
+127 39 while not done.is_set():
+150 40 more: list[int] = []
+152 41 more.extend(ONES)
+153 42 more += ONES
+181 43 sizes = [
+190 47 ("spread", count(*ONES)),
+192 43 sizes = [
+193 47 ("spread", count(*ONES)),
+195 48 ("display", len([*ONES])),
+198 43 sizes = [
+224 56 ("bytes", len(bytes(ONES))),
+226 43 sizes = [
+227 56 ("bytes", len(bytes(ONES))),
+229 57 ("bytearray", len(bytearray(ONES))),
+231 43 sizes = [
+232 57 ("bytearray", len(bytearray(ONES))),
+234 43 sizes = [
+241 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
+243 61 ("set", len(set(KEYS))),
+245 43 sizes = [
+246 61 ("set", len(set(KEYS))),
+248 62 ("frozenset", len(frozenset(KEYS))),
+250 43 sizes = [
+251 62 ("frozenset", len(frozenset(KEYS))),
+253 43 sizes = [
+289 69 for name, n in sizes:
+294 70 if name == "repr":
+295 71 n = n // 3
+298 72 if n % 64 != 0:
+299 73 torn.append(name)
+f 120 304 35 look
+307 76 def main() -> None:
+316 77 done = Event()
+319 78 torn: list[str] = []
+322 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+358 80 for t in ts:
+363 81 t.start()
+366 82 for t in ts:
+371 83 t.join()
+377 84 print(sorted(set(torn)))
+f 308 386 76 main
+389 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+396 6 ONES: list[int] = []
+399 7 WORDS: list[str] = []
+402 8 BYTES: list[bytes] = []
+405 9 KEYS: set[int] = set()
+408 10 TABLE: dict[int, int] = {}
+412 87 main()
+f 390 414 1 <module>
+417 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment

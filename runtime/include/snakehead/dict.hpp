@@ -1519,6 +1519,38 @@ public:
         V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
     }
+    // d[key] = d.get(key, otherwise) + x in one lookup, for an int's, a float's or a str's + (as
+    // update()'s operators)
+    SNAKEHEAD_INLINE void add_or(const K& key, const V& otherwise, const V& x, [[maybe_unused]] Asked asked = {}) const
+        requires(detail::plain_key<K>)
+    {
+        check_key(key);
+        if constexpr (atomic_operations) {
+            const auto published = [&](V v) { return asked.unshared ? detail::only_shaded(v) : stored(o_, v); };
+            if (asked.unshared)
+                (void)detail::only_shaded(key);
+            else
+                (void)stored(o_, key);
+            o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t hash) {
+                if (at < 0) {
+                    o_->table.put(at, hash, key, published(V(otherwise + x)));
+                    return;
+                }
+                V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
+                detail::dropping(slot);
+                o_->table.put_value(slot, published(V(static_cast<const V&>(slot) + x)));
+            }, asked);
+            return;
+        }
+        auto& table = o_->table;
+        const std::uint64_t hash = hash_key(key);
+        const std::int64_t at = table.find(key, hash);
+        if (at >= 0) {
+            V& slot = table.entries.in_place(static_cast<std::size_t>(at)).value;
+            slot = stored(o_, V(static_cast<const V&>(slot) + x));
+        } else
+            table.append(key, V(otherwise + x), hash);
+    }
     SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
     {
         check_lookup(key);

@@ -367,69 +367,69 @@ f 382 398 78 spin
 451 89 if len(keep) > 50:
 452 90 keep.pop(0)
 459 91 return sum(a[0] for a in keep)
-f 402 471 85 churn
-473 97 def add(k: int) -> None:
-480 99 for _ in range(k):
-514 101 total = total * 1 + k
-f 474 516 97 add
-523 106 u = Thread(target=lambda: add(6))
-f 524 531 106 <lambda>
-539 94 def counted() -> None:
-545 95 total = 0
-546 97 def add(k: int) -> None:
-552 103 t = Thread(target=add, args=(5,))
-560 104 t.start()
-562 105 t.join()
-565 106 u = Thread(target=lambda: add(6))
-574 107 u.start()
-576 108 u.join()
-579 109 print("closure", total)
-f 540 582 94 counted
-585 112 def main() -> None:
-590 113 xs: list[int] = []
-591 114 table: dict[Key, int] = {}
-592 115 names: dict[str, list[int]] = {}
-593 116 ts = [Thread(target=push, args=(xs, table, names, w)) for w in range(4)]
-645 117 for t in ts:
-650 118 t.start()
-653 119 for t in ts:
-658 120 t.join()
-662 121 print(len(xs), sum(xs), len(table), sorted(table.values())[:5], sum(len(v) for v in names.values()))
-702 122 got: list[int] = []
-704 123 ts = [Thread(target=take, args=(xs, got)) for _ in range(4)]
-726 124 for t in ts:
-731 125 t.start()
-734 126 for t in ts:
-739 127 t.join()
-744 128 print(len(got), sorted(got) == [i for i in range(4 * ROUNDS)], xs)
-810 130 c = Cell(0, ("p0", 0), "text 0")
-816 131 stop = Event()
-819 132 bad: list[str] = []
-821 133 writers = [Thread(target=write, args=(c, w, stop)) for w in (1, 2)]
-845 134 readers = [Thread(target=read, args=(c, bad)) for _ in range(2)]
-869 135 for t in writers + readers:
-878 136 t.start()
-882 137 for t in readers:
-887 138 t.join()
-891 139 stop.set()
-894 140 for t in writers:
-899 141 t.join()
-903 142 print("torn", bad)
-907 144 flag = [False]
-909 145 out: list[int] = []
-911 146 spinning = [Thread(target=spin, args=(flag, out)) for _ in range(2)]
-934 147 for t in spinning:
-939 148 t.start()
-943 149 print(churn(3000))
-947 150 flag[0] = True
-949 151 for t in spinning:
-954 152 t.join()
-959 153 print(out)
-963 154 counted()
-f 586 965 112 main
-968 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
-975 7 ROUNDS = 400
-f 969 976 1 <module>
-979 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
-995 112 def main() -> None:
-1000 158 main()
+f 402 470 85 churn
+472 97 def add(k: int) -> None:
+479 99 for _ in range(k):
+513 101 total = total * 1 + k
+f 473 515 97 add
+522 106 u = Thread(target=lambda: add(6))
+f 523 530 106 <lambda>
+538 94 def counted() -> None:
+544 95 total = 0
+545 97 def add(k: int) -> None:
+551 103 t = Thread(target=add, args=(5,))
+559 104 t.start()
+561 105 t.join()
+564 106 u = Thread(target=lambda: add(6))
+573 107 u.start()
+575 108 u.join()
+578 109 print("closure", total)
+f 539 581 94 counted
+584 112 def main() -> None:
+589 113 xs: list[int] = []
+590 114 table: dict[Key, int] = {}
+591 115 names: dict[str, list[int]] = {}
+592 116 ts = [Thread(target=push, args=(xs, table, names, w)) for w in range(4)]
+644 117 for t in ts:
+649 118 t.start()
+652 119 for t in ts:
+657 120 t.join()
+661 121 print(len(xs), sum(xs), len(table), sorted(table.values())[:5], sum(len(v) for v in names.values()))
+698 122 got: list[int] = []
+700 123 ts = [Thread(target=take, args=(xs, got)) for _ in range(4)]
+722 124 for t in ts:
+727 125 t.start()
+730 126 for t in ts:
+735 127 t.join()
+740 128 print(len(got), sorted(got) == [i for i in range(4 * ROUNDS)], xs)
+806 130 c = Cell(0, ("p0", 0), "text 0")
+812 131 stop = Event()
+815 132 bad: list[str] = []
+817 133 writers = [Thread(target=write, args=(c, w, stop)) for w in (1, 2)]
+841 134 readers = [Thread(target=read, args=(c, bad)) for _ in range(2)]
+865 135 for t in writers + readers:
+874 136 t.start()
+878 137 for t in readers:
+883 138 t.join()
+887 139 stop.set()
+890 140 for t in writers:
+895 141 t.join()
+899 142 print("torn", bad)
+903 144 flag = [False]
+905 145 out: list[int] = []
+907 146 spinning = [Thread(target=spin, args=(flag, out)) for _ in range(2)]
+930 147 for t in spinning:
+935 148 t.start()
+939 149 print(churn(3000))
+943 150 flag[0] = True
+945 151 for t in spinning:
+950 152 t.join()
+955 153 print(out)
+959 154 counted()
+f 585 961 112 main
+964 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
+971 7 ROUNDS = 400
+f 965 972 1 <module>
+975 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
+991 112 def main() -> None:
+996 158 main()

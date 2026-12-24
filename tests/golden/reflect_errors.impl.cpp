@@ -186,7 +186,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(59);
         snakehead::shadow::safe_point();
-        return "bool " + snakehead::to_str(tmp_1);
+        return snakehead::format("bool ", tmp_1);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -199,7 +199,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(61);
         snakehead::shadow::safe_point();
-        return "int " + snakehead::to_str(tmp_2);
+        return snakehead::format("int ", tmp_2);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -211,7 +211,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(63);
         snakehead::shadow::safe_point();
-        return "float " + snakehead::to_str(tmp_3);
+        return snakehead::format("float ", tmp_3);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }

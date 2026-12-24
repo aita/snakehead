@@ -363,61 +363,61 @@ f 418 428 102 spin
 437 109 raise ValueError(f"no {n}")
 f 432 439 108 fail
 442 112 def main() -> None:
-469 114 a = Account("ada")
-473 115 ws = [Worker(a, i) for i in range(1, 5)]
-493 116 for w in ws:
-498 117 w.start()
-501 118 for w in ws:
-506 119 w.join()
-511 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
-552 121 spinner = Thread(target=spin)
-560 122 spinner.start()
-562 123 q = Queue(5)
-566 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
-589 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
-617 126 for t in ps + cs:
-626 127 t.start()
-630 128 time.sleep(0.01)
-633 129 go.set()
-635 130 for t in ps:
-640 131 t.join()
-643 132 q.close()
-646 133 for t in cs:
-651 134 t.join()
-654 135 spinning = False
-655 136 spinner.join()
-658 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
-663 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
-685 139 lock = Lock()
-689 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
-697 141 lock.release()
-699 142 try:
-702 143 lock.release()
-l 700 704
-706 145 print("RuntimeError:", e)
-l 705 708
-710 142 try:
-712 146 try:
-715 147 ws[0].start()
-l 713 717
-719 149 print("RuntimeError:", e)
-l 718 721
-723 146 try:
-725 150 print(go.wait(0.01), Event().wait(0.01))
-734 151 t = Thread(target=fail, args=(3,))
-738 152 t.start()
-740 153 t.join()
-743 154 last = a.last
-745 155 assert last is not None
-750 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-f 443 756 112 main
-759 1 import threading
-766 77 results: dict[str, int] = {}
-770 78 results_lock = RLock()
-773 79 go = Event()
-776 80 spinning: bool = True
-777 81 turns: int = 0
-f 760 778 1 <module>
-781 1 import threading
-797 112 def main() -> None:
-802 160 main()
+468 114 a = Account("ada")
+472 115 ws = [Worker(a, i) for i in range(1, 5)]
+492 116 for w in ws:
+497 117 w.start()
+500 118 for w in ws:
+505 119 w.join()
+510 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
+546 121 spinner = Thread(target=spin)
+554 122 spinner.start()
+556 123 q = Queue(5)
+560 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
+583 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
+611 126 for t in ps + cs:
+620 127 t.start()
+624 128 time.sleep(0.01)
+627 129 go.set()
+629 130 for t in ps:
+634 131 t.join()
+637 132 q.close()
+640 133 for t in cs:
+645 134 t.join()
+648 135 spinning = False
+649 136 spinner.join()
+652 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
+657 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
+679 139 lock = Lock()
+683 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
+691 141 lock.release()
+693 142 try:
+696 143 lock.release()
+l 694 698
+700 145 print("RuntimeError:", e)
+l 699 702
+704 142 try:
+706 146 try:
+709 147 ws[0].start()
+l 707 711
+713 149 print("RuntimeError:", e)
+l 712 715
+717 146 try:
+719 150 print(go.wait(0.01), Event().wait(0.01))
+728 151 t = Thread(target=fail, args=(3,))
+732 152 t.start()
+734 153 t.join()
+737 154 last = a.last
+739 155 assert last is not None
+744 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
+f 443 750 112 main
+753 1 import threading
+760 77 results: dict[str, int] = {}
+764 78 results_lock = RLock()
+767 79 go = Event()
+770 80 spinning: bool = True
+771 81 turns: int = 0
+f 754 772 1 <module>
+775 1 import threading
+791 112 def main() -> None:
+796 160 main()

@@ -64,7 +64,7 @@ tests another, and `is` between two lists.
 
 ## The comparison
 
-`tests/selfhost_test.py` has each program's document. `snakehead vm --from-hir X.json -o X.want` gives the image; the
+`tests/selfhost_test.py` has each program's document. `snakehead vm --no-opt --from-hir X.json -o X.want` gives the image; the
 port gives its own (as hex digits, below) or says what it does not take yet, or that the VM refuses it, as the OCaml does. Three counts:
 
 - **same**: byte for byte;

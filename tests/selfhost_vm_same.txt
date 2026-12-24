@@ -11,6 +11,7 @@ assign_reads_first
 assign_reads_itself
 assign_targets
 assignment_expr_comprehensions
+assignment_expr_constrained
 assignment_expr_effects
 assignment_expr_idioms
 assignment_expr_narrowing
@@ -36,6 +37,7 @@ bytearray_repr_quotes
 bytes_basics
 bytes_codec_handlers
 bytes_codec_names
+bytes_literals
 bytes_methods
 c_macro_names
 cachemain
@@ -472,6 +474,7 @@ launch
 layout_and_literals
 lazyimport
 libcnames
+lines_of_operations
 list_display_add
 list_display_compare
 list_of_containers
@@ -546,6 +549,12 @@ object_part_after_vtable
 objects
 operator_raises
 operators
+opt_concat
+opt_fuse
+opt_len_conversions
+opt_lines
+opt_probe
+opt_simplify
 optional_equals_none
 optional_scalar_repr
 optional_subclass

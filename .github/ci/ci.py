@@ -99,7 +99,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
     "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
-    "escapes_test", "checks_test", "ranges_test", "golden_test")]
+    "escapes_test", "checks_test", "ranges_test", "opts_test", "golden_test")]
 
 JOBS = [
     # the front end and the generated C++: no program is run
@@ -166,7 +166,11 @@ JOBS = [
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
+    # and the VM's below run it rewritten
+    corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
     Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
+    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),

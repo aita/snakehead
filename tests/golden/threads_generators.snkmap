@@ -281,33 +281,33 @@ f 123 179 18 churn
 219 33 churn(100000)
 221 35 for g in back:
 226 36 out.append(sum(g))
-248 37 out.append(next(h.held))
-f 186 260 27 make
-263 40 def main() -> None:
-277 41 box: list[Iterator[int]] = []
-279 42 back: list[Iterator[int]] = []
-281 43 h = Holder()
-284 44 h2 = Holder()
-288 45 out: list[int] = []
-290 46 made, taken = Event(), Event()
-295 47 t = Thread(target=make, args=(box, back, h, made, taken, out))
-308 48 t.start()
-310 49 made.wait()
-312 50 mine = [box.pop() for _ in range(4)]
-326 51 local = box.pop()
-330 52 churn(100000)
-332 53 for g in mine:
-336 54 back.append(g)
-338 55 h2.held = local
-340 56 mine.clear()
-343 57 box.clear()
-346 58 churn(100000)
-348 59 taken.set()
-350 60 churn(100000)
-352 61 t.join()
-355 62 print(out, len(back), h2.held is not None)
-f 264 361 40 main
-364 1 """Generators that other threads hold, pass on and store: each stays whole while something refers to
-f 365 371 1 <module>
-385 40 def main() -> None:
-390 66 main()
+246 37 out.append(next(h.held))
+f 186 258 27 make
+261 40 def main() -> None:
+275 41 box: list[Iterator[int]] = []
+277 42 back: list[Iterator[int]] = []
+279 43 h = Holder()
+282 44 h2 = Holder()
+286 45 out: list[int] = []
+288 46 made, taken = Event(), Event()
+293 47 t = Thread(target=make, args=(box, back, h, made, taken, out))
+306 48 t.start()
+308 49 made.wait()
+310 50 mine = [box.pop() for _ in range(4)]
+324 51 local = box.pop()
+328 52 churn(100000)
+330 53 for g in mine:
+334 54 back.append(g)
+336 55 h2.held = local
+338 56 mine.clear()
+341 57 box.clear()
+344 58 churn(100000)
+346 59 taken.set()
+348 60 churn(100000)
+350 61 t.join()
+353 62 print(out, len(back), h2.held is not None)
+f 262 359 40 main
+362 1 """Generators that other threads hold, pass on and store: each stays whole while something refers to
+f 363 369 1 <module>
+383 40 def main() -> None:
+388 66 main()

@@ -233,12 +233,11 @@ void items()
                      snakehead::bytes::of_view(a) == snakehead::array_tobytes(a));
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::safe_point();
-    snakehead::array<snakehead::Int> b = snakehead::array_of_bytes<snakehead::Int, 'H'>(snakehead::bytes(std::string_view("\001\000\002\000",
-                                                                                                                          4)));
+    snakehead::array<snakehead::Int> b = snakehead::array_of_bytes<snakehead::Int, 'H'>(snakehead::bytes_literal<"\001\000\002\000">());
     snakehead::shadow::root<10>(snk_roots_, b);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    snakehead::array_frombytes(b, snakehead::bytes(std::string_view("\377\377", 2)));
+    snakehead::array_frombytes(b, snakehead::bytes_literal<"\377\377">());
     snakehead::shadow::root<10>(snk_roots_, b);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -357,8 +356,7 @@ void items()
     snakehead::shadow::root<24>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::array<snakehead::Int> tmp_9 = snakehead::array_of_bytes<snakehead::Int, 'B'>(snakehead::bytes(std::string_view("ab",
-                                                                                                                              2)));
+    snakehead::array<snakehead::Int> tmp_9 = snakehead::array_of_bytes<snakehead::Int, 'B'>(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<26>(snk_roots_, tmp_9);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
@@ -938,7 +936,7 @@ void lambda_closure_15::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 145};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::array_frombytes(a, snakehead::bytes(std::string_view("abc", 3)));
+    snakehead::array_frombytes(a, snakehead::bytes_literal<"abc">());
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
 }

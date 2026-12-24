@@ -731,6 +731,9 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
+  `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
+  but those named ([usage.md](usage.md)).
+
   `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,
   argc, argv)`; the function comes from a host module the first module imports. `program` is

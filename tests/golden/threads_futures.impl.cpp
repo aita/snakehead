@@ -220,9 +220,8 @@ void submits(snakehead::Executor* pool, snakehead::Int k, ::snk::threading::Lock
     snakehead::list<snakehead::Future<snakehead::list<snakehead::str>>*> snk_h_comp_54_9;
     SNK_ROOTS(depth_.context(), decltype(pool), decltype(k), decltype(lock), decltype(out_),
               snakehead::list<snakehead::Future<snakehead::list<snakehead::str>>*>,
-              snakehead::list<snakehead::Future<snakehead::list<snakehead::str>>*>,
-              snakehead::list<snakehead::Int>, snakehead::Future<snakehead::list<snakehead::str>>*,
-              snakehead::Int);
+              snakehead::list<snakehead::Future<snakehead::list<snakehead::str>>*>, snakehead::Int,
+              snakehead::Future<snakehead::list<snakehead::str>>*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, pool);
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::root<2>(snk_roots_, lock);
@@ -244,27 +243,26 @@ void submits(snakehead::Executor* pool, snakehead::Int k, ::snk::threading::Lock
     snakehead::shadow::root<5>(snk_roots_, fs);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L55: total = sum(len(f.result()) for f in fs)
-    snakehead::list<snakehead::Int> snk_h_comp_55_15;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_55_15);
+    snakehead::Int snk_h_sum_of_comp_55_15 = 0;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_55_15);
     for (snakehead::Future<snakehead::list<snakehead::str>>* snk_h_v_f_55_15 : fs) {
         snakehead::shadow::root<7>(snk_roots_, snk_h_v_f_55_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
-        // L55: (len(f.result()) for f in fs)
+        // L55: len(f.result()) for f in fs)
         snakehead::list<snakehead::str> tmp_2 = snk_h_v_f_55_15->result();
         SNK_CHECK(55);
-        snk_h_comp_55_15.append(snakehead::len(tmp_2));
+        snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_55_15 += snakehead::len(tmp_2));
     }
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::Int total = snakehead::list_sum(snk_h_comp_55_15);
+    snakehead::Int total = snk_h_sum_of_comp_55_15;
     snakehead::shadow::root<8>(snk_roots_, total);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_55_15);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 56, lock, [&](bool) {
         out_.append(total);
     });
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_PASS
+    snakehead::shadow::safe_point();
 }
 
 // L60: def churn(out: list[int]) -> None:

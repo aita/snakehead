@@ -19,6 +19,7 @@ The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md; all but t
 makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
 whose images are the same: none may be lost), and refuses the programs the compiler refuses.
+The documents are the programs as written: both generate from them without the rewrites of the HIR (--no-opt).
 
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -281,7 +282,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
-        r = run([str(snakehead), "vm", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        r = run([str(snakehead), "vm", "--no-opt", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
         if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
             print(f"FAIL snakehead vm {doc.stem}: {r.stderr.strip()}")
         return r.returncode == 0

@@ -1017,13 +1017,58 @@ inline str to_str(std::uint64_t v) { return str(to_text(v)); }   // a u64: the w
 // f"{x:.3f}"
 std::string fixed(double v, int digits);
 
-// f"..." pieces joined.
+namespace detail {
+// A part of an f-string that is text already: a str's object (null: empty), or `size` bytes.
+struct TextPart {
+    const void* at;
+    std::int64_t size;   // -1: `at` is a StrObject
+};
+// The parts in one str: one allocation of its size.
+str join_parts(const TextPart* parts, std::size_t n);
+
+// Whether a part is text (a str, a literal, a text of the runtime's), or a number, whose text
+// the runtime makes without running any code of the program's: the parts before it may then be
+// read after it.
+template <class T>
+inline constexpr bool is_literal_part = std::is_array_v<T> && std::is_same_v<std::remove_cv_t<std::remove_extent_t<T>>, char>;
+template <class T>
+inline constexpr bool is_number_part = std::is_same_v<T, Int> || std::is_arithmetic_v<T>;
+template <class T>
+inline constexpr bool is_plain_part = std::is_same_v<T, str> || std::is_same_v<T, std::string> || is_literal_part<T> || is_number_part<T>;
+
+// A plain part; a number's text in `held`, the next free of the caller's.
+template <class T>
+SNAKEHEAD_INLINE TextPart plain_part(const T& v, [[maybe_unused]] std::string*& held)
+{
+    if constexpr (std::is_same_v<T, str>)
+        return {v.object(), -1};
+    else if constexpr (is_literal_part<T>)
+        return {v, static_cast<std::int64_t>(std::extent_v<T>) - 1};
+    else if constexpr (std::is_same_v<T, std::string>)
+        return {v.data(), static_cast<std::int64_t>(v.size())};
+    else {
+        *held = to_text(v);
+        const std::string& text = *held++;
+        return {text.data(), static_cast<std::int64_t>(text.size())};
+    }
+}
+}  // namespace detail
+
+// f"..." pieces joined. Strs and numbers are copied once, into the result.
 template <class... Parts>
 str format(const Parts&... parts)
 {
-    std::string out;
-    ((out += str_text(parts)), ...);
-    return str(std::move(out));
+    if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
+        constexpr std::size_t numbers = (std::size_t{0} + ... + (detail::is_number_part<Parts> ? 1 : 0));
+        std::string held[numbers + 1];
+        std::string* next = held;
+        const detail::TextPart all[] = {detail::plain_part(parts, next)...};
+        return detail::join_parts(all, sizeof...(Parts));
+    } else {
+        std::string out;
+        ((out += str_text(parts)), ...);
+        return str(std::move(out));
+    }
 }
 
 void write_line(std::FILE* stream, const std::string& line);

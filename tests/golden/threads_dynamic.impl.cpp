@@ -189,7 +189,7 @@ void read(Box* b, snakehead::list<snakehead::str> bad)
                 bad.append("table");
             }
             snakehead::str name = snakehead::load(b->name);
-            if (!(true && (name == "n0" || name == "n1" || name == "n2"))) {
+            if (!(name == "n0" || name == "n1" || name == "n2")) {
                 bad.append("name");
             }
         }

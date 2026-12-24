@@ -395,13 +395,13 @@ f 409 423 100 poll
 639 135 for t in ts:
 644 136 t.join()
 650 137 print(sum(len(s) for s in seen))
-f 427 666 106 main
-669 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-678 63 ACCOUNT = Account()
-686 64 COUNT = 0
-687 65 COUNT_LOCK = Lock()
-689 66 WORDS: set[str] = set()
-f 670 692 1 <module>
-695 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-711 106 def main() -> None:
-716 141 main()
+f 427 665 106 main
+668 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+677 63 ACCOUNT = Account()
+685 64 COUNT = 0
+686 65 COUNT_LOCK = Lock()
+688 66 WORDS: set[str] = set()
+f 669 691 1 <module>
+694 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+710 106 def main() -> None:
+715 141 main()
