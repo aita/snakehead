@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 A design note for Snakehead 0.3. **Built**: the four kinds, on Linux and Windows; for macOS written, not run.
-Packing (section 7) is decided, not built. Two choices, one beside the other:
+Packing (section 7) is built too, `.app` tested in its structure only; data files are decided, not built. Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
@@ -92,16 +92,16 @@ A C library linked in adds its licence. Whoever ships the "one file" ships the t
 ## 7. Packing
 
 `--pack=file|appimage|app`, `build(pack=...)`, `file` the default, lists as with `--kind`. Only `native` and `bundle` are packed, and
-only for the system their executable is for (read from its header); anything else is an error. `build/pack/` has the results.
+only for the system their executable is for (read from its header); anything else is an error. `build/pack/<kind>/` has the results.
 
 **The project file** says once what every packing needs:
 
 ```python
 application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])
+            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])   # (data: not yet)
 ```
 
-Name, version and identifier are asked for by `app`, the name alone by `appimage`. The icon is one PNG of 512 or 1024 pixels, which an
+Name, version and identifier are asked for by `app`; `appimage` asks for none. The icon is one PNG of 512 or 1024 pixels, which an
 `.icns` file and an AppDir take as it is.
 
 **Data files.** Today nothing: Snakehead has neither `__file__` nor `importlib.resources`, and the build copies only ffi's
@@ -129,13 +129,13 @@ The current directory plays no part: it is `/` for an `.app`. `importlib.resourc
 
 A file of a small runtime and, behind it, a squashfs of the AppDir: `AppRun` (a link to `usr/bin/app`), `NAME.desktop`
 (`Terminal=` from `terminal`), the icon, the data, and ffi's libraries in `usr/bin`, where the program looks for them. An ffi library's own
-dependencies are not found there today (no `$ORIGIN`, [hosts.md](../hosts.md)); this needs it.
+dependencies are not found there (no `$ORIGIN`, [hosts.md](../hosts.md)).
 
 - **The runtime** is AppImage's type2-runtime, 0.9 MB, static. Its release 20251108 is pinned with a SHA-256 for each processor and fetched once,
   as the C libraries' sources would be (proposed in native-libs.md). It is MIT, but has
-  musl, squashfuse, zstd, zlib and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, the LGPL's text and where the
+  musl, squashfuse, zstd, zlib, mimalloc and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, the LGPL's text and where the
   sources are (type2-runtime's release, libfuse's version). The runtime is unchanged, and the program a separate one behind it, not
-  linked with it. usage.md will say that whoever distributes the AppImage passes this on.
+  linked with it. usage.md says that whoever distributes the AppImage passes this on.
 - **The squashfs**: `mksquashfs`, an error that names the package `squashfs-tools` where it is missing. Not appimagetool, which is one more download
   for little; a writer of our own could come later, to pack on Windows and macOS.
 - **Without FUSE** (containers): `app.AppImage --appimage-extract-and-run`, or `APPIMAGE_EXTRACT_AND_RUN=1`. The runtime takes
@@ -146,9 +146,8 @@ dependencies are not found there today (no `$ORIGIN`, [hosts.md](../hosts.md)); 
 
 ### .app
 
-`Contents/Info.plist` (name, identifier, version, icon, `NSHighResolutionCapable`), `Contents/MacOS/app`, `Contents/Resources`, and
-shared libraries in `Contents/Frameworks` with `@rpath` install names (`install_name_tool`) and the executable's
-`@executable_path/../Frameworks`.
+`Contents/Info.plist` (name, identifier, version, icon, `NSHighResolutionCapable`), `Contents/MacOS/app`, `Contents/Resources`. ffi's
+libraries are in `Contents/MacOS` too: the program opens them by their path beside itself, so no `@rpath` or install name is needed.
 
 - **A terminal program** has no terminal when Finder starts an `.app`: `terminal=True` with `--pack=app` is an error that says to ship the file.
 - **Signing**: the driver signs ad hoc (`codesign -s -`), libraries first, then the bundle. Another Mac still warns about it. The Developer

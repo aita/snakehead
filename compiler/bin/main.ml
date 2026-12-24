@@ -52,7 +52,7 @@ options:
                      or one built once and kept in the cache
   --pack=PACK        build: what the executable of native or bundle is packed in: file (the default),
                      the executable as it is; appimage, an .AppImage for Linux, which needs
-                     mksquashfs. Several with commas; also build(pack=...) in snakehead.build, whose
+                     mksquashfs; app, an .app for macOS. Several with commas; also build(pack=...) in snakehead.build, whose
                      application(...) gives the name, the version and the icon
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);

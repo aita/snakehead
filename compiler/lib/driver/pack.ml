@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead build --pack (docs/design/build-kinds.md, section 7): the executable of a native build or a
    bundle packed as an .AppImage, for Linux: a small runtime that mounts what follows it, and a
-   squashfs of the AppDir: the program, its desktop entry and icon, the libraries of snakehead.ffi. *)
+   squashfs of the AppDir: the program, its desktop entry and icon, the libraries of snakehead.ffi.
+   Or as an .app, macOS' directory of the same; what is made has not been run on a Mac. *)
 
 let write path data = Out_channel.with_open_bin path (fun oc -> output_string oc data)
 let read path = In_channel.with_open_bin path In_channel.input_all
@@ -115,6 +116,20 @@ let check ~pack (project : Semantic.Project.t) =
     if Sys.win32 then failwith "--pack=appimage: an .AppImage is made on Linux";
     if Toolchain.find_on_path (Option.value (Sys.getenv_opt "PATH") ~default:"") "mksquashfs" = None then
       failwith "--pack=appimage needs mksquashfs, which was not found: install the package squashfs-tools (Debian, Ubuntu: apt install squashfs-tools)"
+  | "app" ->
+    let app = app_of project in
+    ignore (icon_of app);
+    let need what v = if v = None then failwith (Printf.sprintf "--pack=app needs application(%s=...) in snakehead.build" what) in
+    need "name" app.name;
+    need "identifier" app.identifier;
+    need "version" app.version;
+    (* (CFBundleShortVersionString is numbers: a store and the installer compare them) *)
+    let numbers v = let ps = String.split_on_char '.' v in
+      List.length ps <= 3 && List.for_all (fun p -> p <> "" && String.for_all (fun c -> c >= '0' && c <= '9') p) ps in
+    Option.iter (fun v -> if not (numbers v) then
+                    failwith (Printf.sprintf "--pack=app: macOS takes a version of one to three numbers with dots between, not %S" v)) app.version;
+    if app.terminal then
+      failwith "--pack=app: an .app has no terminal when it is started from the Finder: ship a terminal program as the executable itself (--pack=file)"
   | _ -> ()
 
 let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program ~libraries exe =
@@ -171,4 +186,83 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   (match List.fold_left (fun acc f -> max acc (glibc_of (read f))) (glibc_of data) libraries with
    | Some v -> prerr_endline (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
    | None -> ());
+  out
+
+(* -- .app ------------------------------------------------------------------------------------ *)
+
+let xml_text s =
+  let b = Buffer.create (String.length s) in
+  String.iter (function '&' -> Buffer.add_string b "&amp;" | '<' -> Buffer.add_string b "&lt;" | '>' -> Buffer.add_string b "&gt;" | c -> Buffer.add_char b c) s;
+  Buffer.contents b
+
+type plist = Text of string | Bool of bool
+
+let plist entries =
+  String.concat "\n"
+    ([ {|<?xml version="1.0" encoding="UTF-8"?>|};
+       {|<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">|};
+       {|<plist version="1.0">|}; "<dict>" ]
+     @ List.concat_map (fun (k, v) ->
+         [ Printf.sprintf "\t<key>%s</key>" k;
+           (match v with Text s -> Printf.sprintf "\t<string>%s</string>" (xml_text s) | Bool b -> if b then "\t<true/>" else "\t<false/>") ]) entries
+     @ [ "</dict>"; "</plist>"; "" ])
+
+(* An .icns file of one PNG: 512 pixels, or 1024, the same size at twice the resolution *)
+let icns (png, side) =
+  let b = Buffer.create (String.length png + 16) in
+  let word n = Buffer.add_int32_be b (Int32.of_int n) in
+  Buffer.add_string b "icns";
+  word (String.length png + 16);
+  Buffer.add_string b (if side = 1024 then "ic10" else "ic09");
+  word (String.length png + 8);
+  Buffer.add_string b png;
+  Buffer.contents b
+
+(* The oldest macOS a Mach-O executable is linked for (LC_BUILD_VERSION's) *)
+let minimum_macos s =
+  let rec go i at =
+    if i = 0 then None
+    else if Bundle.u32 s at = 0x32 then
+      let v = Bundle.u32 s (at + 12) in
+      Some (Printf.sprintf "%d.%d" (v lsr 16) (v lsr 8 land 255))
+    else go (i - 1) (at + Bundle.u32 s (at + 4)) in
+  go (Bundle.u32 s 16) 32
+
+(* DIR/NAME.app *)
+let app ~notices ~(project : Semantic.Project.t) ~dir ~program ~libraries exe =
+  let data = read exe in
+  let sys = Bundle.system_of ~name:exe data in
+  if sys.os <> "macos" then failwith (Printf.sprintf "--pack=app is for macOS, and %s is for %s" exe sys.os);
+  let a = app_of project in
+  let name = Option.get a.name in
+  Toolchain.mkdir_p dir;
+  let out = Filename.concat dir (String.map (fun c -> if c = '/' || c = ':' then '_' else c) name ^ ".app") in
+  remove out;
+  let p f = Filename.concat out (Filename.concat "Contents" f) in
+  List.iter (fun d -> Toolchain.mkdir_p (p d)) [ "MacOS"; "Resources" ];
+  let inside f = p (Filename.concat "MacOS" f) in
+  write (inside program) data;
+  Unix.chmod (inside program) 0o755;
+  (* (beside the executable, where the program looks for them) *)
+  let libraries = List.map (fun l -> let f = inside (Filename.basename l) in copy ~mode:0o755 l f; f) libraries in
+  let icon = icon_of a in
+  Option.iter (fun i -> write (p "Resources/icon.icns") (icns i)) icon;
+  let version = Option.get a.version in
+  write (p "Info.plist")
+    (plist ([ ("CFBundleDevelopmentRegion", Text "en"); ("CFBundleExecutable", Text program);
+              ("CFBundleIdentifier", Text (Option.get a.identifier)); ("CFBundleInfoDictionaryVersion", Text "6.0");
+              ("CFBundleName", Text name); ("CFBundleDisplayName", Text name); ("CFBundlePackageType", Text "APPL");
+              ("CFBundleShortVersionString", Text version); ("CFBundleVersion", Text version) ]
+            @ (if icon = None then [] else [ ("CFBundleIconFile", Text "icon") ])
+            @ (match minimum_macos data with Some v -> [ ("LSMinimumSystemVersion", Text v) ] | None -> [])
+            @ [ ("NSHighResolutionCapable", Bool true) ]));
+  write (p "PkgInfo") "APPL????";
+  write (p "Resources/THIRD-PARTY-NOTICES.txt") notices;
+  write (Filename.concat dir "THIRD-PARTY-NOTICES.txt") notices;
+  (* ad hoc, with no certificate: what an arm64 Mac needs to start it. What is inside, then the whole *)
+  let codesign = "/usr/bin/codesign" in
+  let sign f = Toolchain.run ~quiet:true codesign [ "--force"; "--sign"; "-"; f ] = 0 in
+  if not (Sys.file_exists codesign) then
+    prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --deep --sign - %s" out (Filename.quote out))
+  else if not (List.for_all sign (libraries @ [ out ])) then failwith (Printf.sprintf "codesign could not sign %s" out);
   out

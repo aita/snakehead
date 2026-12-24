@@ -68,8 +68,9 @@ let packed ?runtime ~(project : Semantic.Project.t) ~build_dir ~packs ~kind file
         let runtime = Driver.Build.find_runtime ?runtime () in
         let _, _, _, _, program, _ = Semantic.Front.root_of file in
         let libraries = if kind = "native" then Semantic.Ffi.files () else [] in
-        Driver.Pack.appimage ~runtime_dir:runtime ~notices:(Driver.Build.notices_text ~runtime ~project) ~project
-          ~dir:(Filename.concat (Filename.concat build_dir "pack") kind) ~program ~libraries exe) packs
+        let notices = Driver.Build.notices_text ~runtime ~project and dir = Filename.concat (Filename.concat build_dir "pack") kind in
+        if pack = "app" then Driver.Pack.app ~notices ~project ~dir ~program ~libraries exe
+        else Driver.Pack.appimage ~runtime_dir:runtime ~notices ~project ~dir ~program ~libraries exe) packs
 
 (* Where the program imports module [name]: the file and the place, in its own modules first. *)
 let import_of name =

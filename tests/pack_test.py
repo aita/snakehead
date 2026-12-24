@@ -10,6 +10,9 @@ program twice gives the same file; a program with a C library of snakehead.ffi. 
 --pack and of application(...). AppImage's runtime is fetched once into the user's cache, unless
 SNAKEHEAD_APPIMAGE_RUNTIME names it.
 
+.app (macOS): NOT RUN, here or in the CI, which have no Mac. Its structure is checked, of a bundle with the
+small Mach-O executable of build_kinds_test.py in shvm's place (skipped without clang and ld64.lld).
+
 shvm is built first (runtime/vm/build.py --ship, into build/vm-pack) unless --shvm names one.
 """
 from __future__ import annotations
@@ -18,6 +21,7 @@ import argparse
 import hashlib
 import os
 import platform
+import plistlib
 import shutil
 import struct
 import subprocess
@@ -26,6 +30,7 @@ import tempfile
 import zlib
 from pathlib import Path
 
+from build_kinds_test import MACHO, SYSTEM_LIBRARY
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,7 +76,7 @@ def png(side: int) -> bytes:
 
 class Test:
     def __init__(self, snakehead: Path, shvm: Path, tmp: Path) -> None:
-        self.snakehead, self.tmp = snakehead, tmp
+        self.snakehead, self.shvm, self.tmp = snakehead, shvm, tmp
         self.env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm), PYTHONUTF8="1")
         self.failures = 0
 
@@ -149,6 +154,41 @@ class Test:
         r = self.run([str(moved), "--appimage-extract-and-run"], self.tmp)
         self.check("a program with a C library", (r.returncode, r.stdout, r.stderr), (0, "42\n", ""))
 
+    def app(self) -> None:
+        linker = shutil.which("ld64.lld") or shutil.which("ld64.lld-18")
+        if linker is None or shutil.which("clang") is None:
+            print("skip .app (no clang or no ld64.lld)")
+            return
+        data = self.shvm.read_bytes()
+        (version,) = struct.unpack_from("<I", data, data.find(b"SHVM-SLOT-") + 20)
+        there = self.project("mac", {"vm.c": MACHO % version, "libSystem.tbd": SYSTEM_LIBRARY, "app.py": APP,
+                                     "snakehead.build": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")})
+        (there / "icon.png").write_bytes(png(1024))
+        subprocess.run(["clang", "--target=arm64-apple-macos11", "-c", "vm.c", "-o", "vm.o"], cwd=there, check=True)
+        subprocess.run([linker, "-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-adhoc_codesign", "vm.o", "libSystem.tbd", "-o", "vm"],
+                       cwd=there, check=True)
+        b = self.build(there / "app.py", "--kind=bundle", "--pack=app", "--shvm", str(there / "vm"))
+        made = "build/pack/bundle/Star & Chart.app"
+        self.check(".app: the build", (b.returncode, b.stdout.splitlines()), (0, [made]))
+        if b.returncode != 0:
+            print(b.stderr[-2000:])
+            return
+        if not Path("/usr/bin/codesign").exists():
+            self.check(".app: the note that it is not signed", f"note: {made} is not signed" in b.stderr, True)
+        inside = there / made / "Contents"
+        self.check(".app: its files", sorted(p.relative_to(inside).as_posix() for p in inside.rglob("*") if p.is_file()),
+                   ["Info.plist", "MacOS/app", "PkgInfo", "Resources/THIRD-PARTY-NOTICES.txt", "Resources/icon.icns"])
+        self.check(".app: Info.plist", plistlib.loads((inside / "Info.plist").read_bytes()), {
+            "CFBundleDevelopmentRegion": "en", "CFBundleExecutable": "app", "CFBundleIdentifier": "org.example.starchart",
+            "CFBundleInfoDictionaryVersion": "6.0", "CFBundleName": "Star & Chart", "CFBundleDisplayName": "Star & Chart",
+            "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.2.0", "CFBundleVersion": "1.2.0",
+            "CFBundleIconFile": "icon", "LSMinimumSystemVersion": "11.0", "NSHighResolutionCapable": True})
+        picture = png(1024)
+        self.check(".app: the icon", (inside / "Resources/icon.icns").read_bytes() ==
+                   b"icns" + struct.pack(">I", len(picture) + 16) + b"ic10" + struct.pack(">I", len(picture) + 8) + picture, True)
+        self.check(".app: the executable", ((inside / "MacOS/app").read_bytes() == (there / "build/bundle-macos-aarch64/app").read_bytes(),
+                                            os.access(inside / "MacOS/app", os.X_OK)), (True, True))
+
     def errors(self, packs: bool) -> None:
         there = self.project("errors", {"app.py": APP})
         app = there / "app.py"
@@ -163,12 +203,26 @@ class Test:
             self.check(what, (b.returncode, b.stderr.strip().endswith(error)), (1, True))
             (there / "snakehead.build").unlink()
 
-        refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, or several with commas, not "zip"', "--pack=zip")
+        refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, app, or several with commas, not "zip"', "--pack=zip")
         refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --kind=bytecode makes none", "--kind=bytecode", "--pack=appimage")
         project("an identifier", 'application(identifier="star chart")', "identifier must be names with dots between, of letters, digits and -, as org.example.app")
         project("an unknown argument", 'application(title="x")', "unknown application argument title")
-        project("an unknown pack=", 'build(pack="zip")', 'pack= takes "file" or "appimage", or a list of them, not "zip"')
+        project("an unknown pack=", 'build(pack="zip")', 'pack= takes "file" or "appimage" or "app", or a list of them, not "zip"')
+        def app_needs(what: str, text: str, error: str) -> None:
+            (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
+            refused(what, f"snakehead: error: {error}", "--kind=bundle", "--pack=app")
+            (there / "snakehead.build").unlink()
+
+        app_needs(".app without a name", "application()", "--pack=app needs application(name=...) in snakehead.build")
+        app_needs(".app without an identifier", 'application(name="A")', "--pack=app needs application(identifier=...) in snakehead.build")
+        whole = 'application(name="A", identifier="org.example.a", version="{}", terminal={})'
+        app_needs(".app of a version in words", whole.format("1.2-beta", False),
+                  '--pack=app: macOS takes a version of one to three numbers with dots between, not "1.2-beta"')
+        app_needs(".app of a terminal program", whole.format("1.2", True), "--pack=app: an .app has no terminal when it is started from "
+                  "the Finder: ship a terminal program as the executable itself (--pack=file)")
         if packs:
+            app_needs(".app of Linux's executable", whole.format("1.2", False),
+                      f"--pack=app is for macOS, and build/bundle-linux-{platform.machine()}/app is for linux")
             (there / "small.png").write_bytes(png(64))
             project("a small icon", 'application(icon="small.png")', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")
             project("an icon that is no PNG", 'application(icon="app.py")', "app.py is not a PNG file")
@@ -200,6 +254,7 @@ def main() -> int:
             t.appimage()
         else:
             print("skip .AppImage (it needs Linux and mksquashfs)")
+        t.app()
         t.errors(appimages)
     print("ALL OK" if t.failures == 0 else f"{t.failures} FAILED")
     return 1 if t.failures else 0

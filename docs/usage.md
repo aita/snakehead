@@ -121,8 +121,8 @@ built into; the command line replaces the project's. Why, and what is planned, i
 ### Packing a program
 
 `snakehead build --pack=PACK`, or `build(pack="PACK")`, packs the executable of `native` or `bundle`: `file` (the default) is
-the executable as it is, `appimage` an `.AppImage` in `build/pack/<kind>/`. Several with commas or in a list, as with `--kind`.
-What a program says of itself is in the project file, all of it optional:
+the executable as it is, `appimage` an `.AppImage` for Linux, `app` an `.app` for macOS, both in `build/pack/<kind>/`. Several with commas or in a list, as with `--kind`.
+What a program says of itself is in the project file (all of it optional for `appimage`):
 
 ```python
 application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
@@ -144,6 +144,24 @@ application(name="Star Chart", identifier="org.example.starchart", version="1.2.
 - **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
   (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
   LGPL 2.1: the notices have that licence's text and say where the sources of the runtime and of libfuse are.
+
+**`.app`** (macOS): the directory `Star Chart.app`. **No Mac has run one**: there is none where Snakehead is developed or in its CI, and
+the tests check only its files and its `Info.plist`. A native build on macOS is as untested.
+
+- It needs `name`, `identifier` and `version` (one to three numbers with dots) of `application(...)`; the icon becomes an `.icns` file.
+- `terminal=True` is an error: a program that the Finder starts has no terminal. Ship the executable itself.
+- The libraries of `snakehead.ffi` that are files are beside the executable, in `Contents/MacOS`. A `native` program's reports have no Python lines.
+- **Signing.** On a Mac the build signs it ad hoc, without a certificate, which an arm64 Mac needs to start it at all; another
+  Mac still warns of an unknown developer. On another system (a `bundle` with a macOS `shvm`) it is left unsigned, and the build prints
+  the command to run on a Mac. The build never asks for a certificate or a password. With a Developer ID of your own, sign the
+  libraries first in the same way, then:
+
+```bash
+codesign --force --options runtime --timestamp --sign "Developer ID Application: NAME (TEAM)" "Star Chart.app"
+ditto -c -k --keepParent "Star Chart.app" chart.zip
+xcrun notarytool submit chart.zip --keychain-profile PROFILE --wait
+xcrun stapler staple "Star Chart.app"
+```
 
 A program has no way yet to find data files packed with it: that comes with `__file__`
 ([design/build-kinds.md](design/build-kinds.md), section 7).

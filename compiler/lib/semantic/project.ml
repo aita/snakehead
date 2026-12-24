@@ -169,7 +169,7 @@ let ffi_library_path dir l =
 let kinds = [ "native"; "bytecode"; "bundle"; "wasm" ]
 
 (* The files an executable is packed in ([kinds] says what is in it) *)
-let packs = [ "file"; "appimage" ]
+let packs = [ "file"; "appimage"; "app" ]
 
 (* application(...): what a packed program says of itself to the system it is installed on *)
 type application = {
