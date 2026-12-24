@@ -479,11 +479,11 @@ void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, co
     if (is_bytes_like(x))
         raw = bytes(byte_view(x));
     else {
-        if (x.kind() == Kind::Str || whole(x))
+        if (x.kind() == Kind::Str || x.kind() == Kind::Float || whole(x))
             bad_type("can assign only bytes, buffers, or iterables of ints in range(0, 256)");
         list<Any> items;
         if (!host.items(x, items))
-            bad_type("can assign only bytes, buffers, or iterables of ints in range(0, 256)");
+            bad_type("cannot convert " + quote(x) + " object to bytearray");
         raw = ints_of(items, host, "byte");
     }
     array_of(a).set_slice(lo, hi, step, ByteView(raw));
