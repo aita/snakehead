@@ -18,6 +18,9 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
+#if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"
+#endif
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -649,6 +652,20 @@ void shadow::step()
         detail::run_cleanups(false);
 }
 
+namespace {
+// A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
+struct RootsKnown {
+#if defined(SNAKEHEAD_GC_MINI)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
+#else
+    RootsKnown() {}
+#endif
+    RootsKnown(const RootsKnown&) = delete;
+    RootsKnown& operator=(const RootsKnown&) = delete;
+};
+}  // namespace
+
 static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
@@ -692,6 +709,7 @@ static void collector_step()
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    const RootsKnown roots_known;
     whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
@@ -770,6 +788,7 @@ bool collect_for(Int us)
         const std::int64_t until = snakehead::gc::now_ns() + ns;
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
         snakehead::gc::set_unrooted_frames(depth);
 #if defined(SNAKEHEAD_THREADS)
@@ -807,6 +826,7 @@ void heap::collect()
         }
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }

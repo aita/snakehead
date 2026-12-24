@@ -87,7 +87,12 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
 
 ### Marking
 
-- **Conservative roots.** It scans:
+- **At a safe point, precise roots.** Most collections are asked for at a safe point of compiled code, where
+  every reference is in the shadow stack's frames, a root tracer or a `Root` (the precise collector's own
+  condition). Such a collection scans no word (`mini::set_roots_known`), so an int that looks like an address
+  keeps nothing, and the stack is not read.
+- **Conservative roots elsewhere.** A collection inside an allocation that finds no block, one that compacts, one in a host's
+  entry, the VM's, and every one under a port with other tasks scans:
   - data and bss;
   - the C heap, only as far as it is used;
   - every task's stack (on FreeRTOS they lie in its heap, inside bss);
@@ -101,7 +106,7 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
 - **The mark stack** is bounded. When it overflows, the collector rescans the arena for marked
   objects whose children are unmarked.
 - **Objects are still traced precisely.** An object's fields are traced through its `Type`
-  (`Tracer::slot` and `Tracer::other`). Only the roots are conservative.
+  (`Tracer::slot` and `Tracer::other`). Only the roots may be conservative.
 
 ### How it differs from the precise collector's contract
 

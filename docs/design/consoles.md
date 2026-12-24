@@ -191,16 +191,32 @@ new points a frame and more, 900 frames), with the program at `-O2`:
 
 | | arena | work, of a frame | collections | longest | frames late |
 |---|---|---|---|---|---|
-| shooter | 208 KiB | 9% | 2 | 5.7 ms | 0 |
-| shooter | 64 KiB | 9% | 7 | 4.1 ms | 0 |
-| shooter | 32 KiB | 9% | 14 | 3.7 ms | 0 |
-| spinner | 1 MiB | 43% | 6 | 6.4 ms | 0 |
-| spinner | 256 KiB | 44% | 26 | 3.5 ms | 0 |
-| spinner | 64 KiB | 45% | 106 | 3.0 ms | 0 |
+| shooter | 208 KiB | 9% | 2 | 4.4 ms | 0 |
+| shooter | 64 KiB | 9% | 7 | 3.0 ms | 0 |
+| shooter | 32 KiB | 9% | 14 | 2.7 ms | 0 |
+| spinner | 1 MiB | 43% | 6 | 6.5 ms | 0 |
+| spinner | 256 KiB | 43% | 26 | 3.5 ms | 0 |
+| spinner | 64 KiB | 44% | 106 | 2.8 ms | 0 |
 
 So both run at 60 frames a second and drop none. A program that keeps a thousand objects, or fills
 most of a frame, still drops one at a collection; one
 that knows its quiet moments can choose them (`console.collect()`).
+
+**Roots.** At a safe point of compiled code every reference is in the shadow stack, so a collection asked for there scans
+no RAM ([microcontroller.md](microcontroller.md), "Marking"). What the scan of the stack, data and bss kept beside the live objects, on the GBA:
+
+| | live bytes, precisely | more by the scan, on average (at most) | |
+|---|---|---|---|
+| the shooter, 100,000 frames, 16 KiB arena, 1,475 collections | 1,198 | 57 (608) | no growth |
+| trees made and dropped, with 8 module variables and 2 locals that hold ints in the arena's range of addresses | 3,404 | 97 (792) | no growth |
+| a linked queue, one in and one out, with two such ints in module variables or in locals | 656 | everything | out of memory |
+| three scenes in turn, a collection as each is left | 5,528 | 17,200 | the scene just left |
+
+The third is the known weak case of a scan: a word that points at one node keeps every node after it. With precise roots
+none of the four keeps a byte more, the collections of the first three are 1.5, 2.3 and 1.1 ms shorter, and the
+scenes' 3.2 ms instead of 20.5. (They are collected by `gc.collect()`, which the compiler knows; `console.collect()` is a call into C++, no
+safe point, so it still scans.) The roots are the frames that compiled code links for them anyway: without those a program's code is 0.5 to 2 KB
+smaller and the shooter's work 8% of a frame instead of 9%, which is what precise roots cost.
 
 ## 6. An int of 32 bits
 
