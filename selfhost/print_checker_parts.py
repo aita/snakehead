@@ -24,6 +24,7 @@ from hir import (
     Neg,
     Program,
     Stmt,
+    TArray,
     TClass,
     TCoro,
     TDict,
@@ -287,6 +288,8 @@ class TypeAnswers:
                 return f"{self.p.enums[i].module}.{self.p.enums[i].name}"
             case TList(u):
                 return f"list[{self.spelled(u)}]"
+            case TArray(u):
+                return f"array[{self.spelled(u)}]"
             case TSet(u):
                 return f"set[{self.spelled(u)}]"
             case TFrozenSet(u):

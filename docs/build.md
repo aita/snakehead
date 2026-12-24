@@ -203,6 +203,29 @@ nothing to bundle beside an executable. (On Linux, ELF's unique symbols would le
 copies be one, so a shared library there is possible later; it does not help the Windows build
 that was measured.)
 
+## A program without libstdc++.so (`--static-cxx`)
+
+A program built on Linux needs the C++ standard library's shared object, `libstdc++.so.6`, of at
+least the version it was linked with, and `libgcc_s.so.1`: a system without them, or with
+older ones, does not start it. `snakehead build app.py --static-cxx`, or `build(static_cxx=True)` in
+snakehead.build, links both into the program, which then needs the C library alone (`ldd` lists
+`libc.so.6` and `libm.so.6`). Output and faults are the same; only the link differs, so
+switching it links again and compiles nothing.
+
+| toolchain | what the option does |
+|---|---|
+| clang, GCC (Linux) | `-static-libstdc++ -static-libgcc` in the link. It needs `libstdc++.a`: Debian and Ubuntu install it with `g++` (`libstdc++-*-dev`), Fedora as `libstdc++-static` |
+| MSVC | `/MT` for every object. It is `cl`'s default, so a program is built so without the option too; the option says it whatever the `CL` environment variable asks |
+| clang (Windows) | nothing: it links the static C and C++ runtime by default |
+| GCC (Windows, MinGW) | as on Linux |
+| Emscripten | nothing: a WebAssembly program always holds its libraries |
+| macOS | an error: the system has no static C++ standard library to link, and none is needed, since libc++ is a part of every macOS |
+
+The C library stays shared: a program linked on a newer glibc does not run on an older one, with
+the option or without it. A C++ shared library the program uses (`libraries=`, or one that
+`snakehead.ffi` loads) still brings its own need of `libstdc++.so.6`. `tests/cli_test.py` builds a
+program both ways with clang and GCC, looks at what `ldd` lists and runs it.
+
 ## The build cache
 
 `snakehead build` compiles again only what an edit concerns (SPEC.md 7.2, 7.6). Beside each

@@ -693,6 +693,7 @@ and ty_in env (t : ty) : F.ty =
   | TTupleOf _ -> outside "a tuple[T, ...] type"
   | ( TBytes
     | TByteArray
+    | TArray _
     | TOptional _
     | TIter _
     | TGen _
@@ -949,7 +950,7 @@ let utf_8 (cps : int list) : string =
   Buffer.contents b
 
 (* What print and an f-string take here: their text is str()'s. *)
-let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFloat | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
+let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFloat | TBytes | TByteArray | TArray _ | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
 
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
@@ -1168,7 +1169,7 @@ and opaque env ls (x : expr) : F.expr option =
       let perm = order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in
       let hoisted = List.map (fun i -> let a = List.nth args i in (i, expr env ls a, part_ty env a)) perm in
       (* an argument of a type with no references cannot be an object of the frame: lent *)
-      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
+      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TArray _ | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
       let rs, bs = if env.opq = 1 || env.opq = 3 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
         else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match[@warning "-4"] c with Some (Builtin _) | None -> lent_by x (List.nth args i) | Some c -> not (Semantic.Escape.arg_escapes c i))) hoisted) in
       let bs = if bs = [ false ] && passes_on x then same else bs in
@@ -1433,6 +1434,7 @@ and expr_slice env ls (x : expr) : F.expr =
     | TStr
     | TBytes
     | TByteArray
+    | TArray _
     | TNone
     | TTuple _
     | TTupleOf _
@@ -1960,6 +1962,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     | TStr
     | TBytes
     | TByteArray
+    | TArray _
     | TNone
     | TTuple _
     | TTupleOf _

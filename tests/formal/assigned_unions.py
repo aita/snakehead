@@ -51,8 +51,27 @@ def until_none(s: str) -> int:
     return n
 
 
+def containers(ys: list[int] | None, t: tuple[int, int] | None, d: dict[str, int] | None) -> int:
+    ys = [7]
+    ys.append(1)
+    t = (1, 2)
+    d = {"a": 1}
+    if len(ys) > 4:
+        ys = None
+    return t[0] + d["a"] + (0 if ys is None else ys[1])
+
+
+def grown(ys: list[int] | None) -> int:
+    if ys is not None:
+        ys = ys + [7]
+        ys.append(2)
+        return len(ys)
+    return 0
+
+
 def main() -> None:
     print(assigned(1, True), assigned("x", False), never(None), filled(None), filled(2), made(4), until_none("abc"))
+    print(containers(None, None, None), grown([1]))
 
 
 main()

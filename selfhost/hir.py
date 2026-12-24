@@ -43,6 +43,11 @@ class TByteArray:
 
 
 @dataclass(frozen=True)
+class TArray:
+    item: "Ty"  # int or float
+
+
+@dataclass(frozen=True)
 class TNone:
     pass
 
@@ -173,6 +178,7 @@ Ty = (
     | TStr
     | TBytes
     | TByteArray
+    | TArray
     | TNone
     | TAny
     | TPlain
@@ -439,6 +445,7 @@ class Program:
     functions: list[Func]
     methods: list[Meth]
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
+    ffi: bool  # whether ffi.from_buffer may lend a bytearray, whose resizing raises BufferError meanwhile
     type_arguments: list[Cls]  # the classes given as type arguments
     enums: list[Enum]
     root: int  # the module that runs

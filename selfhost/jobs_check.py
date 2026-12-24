@@ -43,6 +43,7 @@ from hir import (
     Program,
     Stmt,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -251,6 +252,9 @@ class Job:
             case TPlain(name):
                 if name == "executor":
                     self.fail(path, at, "uses an InterpreterPoolExecutor (a job inside a job is not supported yet)")
+            case TArray():
+                what = "holds an array.array, which a job does not take or give yet (pass its tobytes() or tolist())"
+                self.fail(path, at, what)
             case TTuple(ts) | TUnion(ts):
                 for u in ts:
                     self.ty(path, at, u)

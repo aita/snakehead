@@ -84,7 +84,7 @@ inline snakehead::Int constant_int(const Constant<N>& k)
 }
 }  // namespace snakehead::bigint
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 // The std::int64_t constant V, past the small ints, where an int of any size goes: its Big, one in the program, which
 // reading it does not make
 template <std::int64_t V>
@@ -101,7 +101,7 @@ inline Int int_constant() noexcept
 }
 }  // namespace snakehead
 
-namespace snakehead::bigint {
+SNAKEHEAD_EXPORT namespace snakehead::bigint {
 #endif
 
 // -- making words -------------------------------------------------------------------------

@@ -6,6 +6,7 @@ from __future__ import annotations
 from hir import (
     Program,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -53,6 +54,8 @@ def ty_name(p: Program, t: Ty) -> str:
             return "bytes"
         case TByteArray():
             return "bytearray"
+        case TArray(item):
+            return f"array[{ty_name(p, item)}]"
         case TNone():
             return "None"
         case TAny():

@@ -125,7 +125,7 @@ let rec spelled (t : ty) =
     let g = generic_of c in
     g.cmod ^ "." ^ g.cname ^ (if c.cself then "#self" else if c.origin <> None then "[" ^ many c.targs ^ "]" else "")
   | TEnum e -> e.emod ^ "." ^ e.ename
-  | TList t -> "list[" ^ spelled t ^ "]" | TSet t -> "set[" ^ spelled t ^ "]" | TFrozenSet t -> "frozenset[" ^ spelled t ^ "]"
+  | TList t -> "list[" ^ spelled t ^ "]" | TArray t -> "array[" ^ spelled t ^ "]" | TSet t -> "set[" ^ spelled t ^ "]" | TFrozenSet t -> "frozenset[" ^ spelled t ^ "]"
   | TOptional t -> "opt[" ^ spelled t ^ "]" | TIter t -> "iter[" ^ spelled t ^ "]" | TTupleOf t -> "tupleof[" ^ spelled t ^ "]"
   | TCoro t -> "coro[" ^ spelled t ^ "]" | TJob t -> "job[" ^ spelled t ^ "]" | TType t -> "type[" ^ spelled t ^ "]"
   | TTuple ts -> "tuple[" ^ many ts ^ "]" | TUnion ts -> "union[" ^ many ts ^ "]" | TDict (k, v) -> "dict[" ^ many [ k; v ] ^ "]"

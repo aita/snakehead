@@ -18,6 +18,7 @@ from hir import (
     Meth,
     Program,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -322,6 +323,8 @@ class Types:
                 return TClass(self.instantiate(c.origin, [f(u) for u in c.targs]).index)
             case TList(u):
                 return TList(f(u))
+            case TArray(u):
+                return TArray(f(u))
             case TTupleOf(u):
                 return TTupleOf(f(u))
             case TSet(u):

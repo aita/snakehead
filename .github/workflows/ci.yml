@@ -30,7 +30,7 @@ concurrency:
 env:
   EMSDK_VERSION: "7.0.5"
   UV_VERSION: "0.14.0"
-  CPYTHON_VERSION: "3.14.6"   # (Linux)
+  CPYTHON_VERSION: "3.14.6"   # (the same on every system: its library changes in patch releases)
   # (the proofs' only: exact, as another Rocq may refuse a proof or extract other OCaml)
   ROCQ_VERSION: "9.2.1"
   ROCQ_STDLIB_VERSION: "9.2.0"
@@ -101,6 +101,8 @@ jobs:
           path: |
             _build/default/compiler/formal/main.exe
             _build/default/compiler/tests/cpp_tree/replay.exe
+            _build/default/compiler/tests/tokens/tokens.exe
+            _build/default/compiler/tests/syntax_passes/passes.exe
             _build/default/compiler/tests/checker_parts/parts.exe
           if-no-files-found: error
           retention-days: 1
@@ -148,7 +150,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: ${{ env.CPYTHON_VERSION }}
       - name: The tests' Python packages
         if: contains(matrix.tools, 'pip')
         run: |
