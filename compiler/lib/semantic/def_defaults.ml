@@ -14,8 +14,7 @@
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
-let prefix = Names.hidden "default_"
-let is_hidden n = String.starts_with ~prefix n
+let is_hidden n = String.starts_with ~prefix:Syntax.Made.default n
 
 (* The defaults of names and operators found to read a variable: file, line, column. Lifetime: one
    program. *)
@@ -33,17 +32,24 @@ let turn_out_computed () = match !checking with
     raise Class_consts.Load_again
   | _ -> ()
 
+(* A default a function value keeps as it is (the VM's image: Vmgen.default_word); dynamic code's others
+   are held in variables, a tuple of constants too *)
+let literal (d : A.expr) = match d.desc with
+  | A.Constant (A.Int s) -> Int64.of_string_opt s <> None
+  | A.Constant (A.Str _ | A.Float _ | A.Bool _ | A.None_) -> true
+  | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) -> Int64.of_string_opt s <> None
+  | A.UnaryOp (A.USub, { desc = A.Constant (A.Float _); _ }) -> true
+  | _ -> false
+
 let module_ ~const_shape ~dynamic (m : A.module_) : A.module_ =
   let taken = Hashtbl.create 8 in
-  (* a function value of dynamic code keeps a literal default, or the variable (the VM's image) *)
-  let rec literal (d : A.expr) = match d.desc with A.Constant _ -> true | A.UnaryOp (_, x) -> literal x | _ -> false in
   let args owner generic out (f : A.funcdef) =
     let known (d : A.expr) =
       d.desc = A.Constant A.Ellipsis || (if dynamic then literal d else const_shape d && not (Hashtbl.mem computed (place d.loc))) in
     let moved (x : A.arg) (d : A.expr) = match x.annotation with
       | Some t when (not (known d)) && not (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name n -> List.mem n generic | _ -> false) t) ->
         let rec fresh k =
-          let n = prefix ^ owner ^ f.fname ^ "_" ^ x.name ^ (if k = 0 then "" else "_" ^ string_of_int k) in
+          let n = Syntax.Made.name Syntax.Made.default (owner @ [ f.fname; x.name ] @ (if k = 0 then [] else [ string_of_int k ])) in
           if Hashtbl.mem taken n then fresh (k + 1) else (Hashtbl.replace taken n (); n) in
         let n = fresh 0 in
         out := { A.s = A.AnnAssign (A.mk (A.Name n) d.loc, t, Some d, true); sloc = d.loc } :: !out;
@@ -62,7 +68,7 @@ let module_ ~const_shape ~dynamic (m : A.module_) : A.module_ =
         let out = ref [] in
         match s.s with
         | A.FunctionDef f when plain f ->
-          let f = args "" (names f.type_params) out f in
+          let f = args [] (names f.type_params) out f in
           List.rev ({ s with s = A.FunctionDef f } :: !out)
         | A.ClassDef c ->
           let own = Hashtbl.create 8 in
@@ -72,7 +78,7 @@ let module_ ~const_shape ~dynamic (m : A.module_) : A.module_ =
           let cbody = List.map (fun (t : A.stmt) -> match t.s with
               (* (a default that reads the class body's own names is refused: Decl) *)
               | A.FunctionDef f when plain f && not (List.exists reads_own (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) ->
-                { t with s = A.FunctionDef (args (c.cname ^ "_") (names c.ctype_params @ names f.type_params) out f) }
+                { t with s = A.FunctionDef (args [ c.cname ] (names c.ctype_params @ names f.type_params) out f) }
               | _ -> t) c.cbody in
           List.rev ({ s with s = A.ClassDef { c with cbody } } :: !out)
         | _ -> [ s ]) m.body }

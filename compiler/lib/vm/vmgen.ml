@@ -3727,7 +3727,7 @@ let rec default_word b (d : expr option) =
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
-  | Some { e = Call (Builtin { bk = Dyn "builtin:notimplemented"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
+  | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
   | Some { e = Local ({ vglobal = Some _; _ } as v); loc; _ } ->   (* computed where the def ran (Def_defaults) *)
     Buffer.add_uint8 b 9; u32 b (global_index loc v); u32 b (type_index loc v.vty)
   | Some _ -> Buffer.add_uint8 b 7

@@ -1501,7 +1501,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 4: out[i] = box_int(p->i()); break;
         case 5: out[i] = box_float(p->f()); break;
         case 6: out[i] = of_str(str(p->s())); break;
-        case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::not_implemented)); break;   // (one computed when the def ran)
+        case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::omitted)); break;   // (one computed when the def ran)
         case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
             throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
@@ -2387,13 +2387,13 @@ std::string_view const_name(const Image* im, std::uint32_t name)
 }
 
 // a class attribute of dynamic code (class C: x = 1), of c or a base: the module global
-// mod._dyncls_C__x the compiler made of it
+// mod._dyncls_C$_x the compiler made of it
 Word* class_attr(const VClass* c, std::string_view name)
 {
     while (c != nullptr) {
         const std::size_t dot = c->link.rfind('.');
         if (dot != std::string::npos) {
-            const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "__" + std::string(name);
+            const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "$_" + std::string(name);
             if (Word* slot = find_named(linker.globals, g))
                 return slot;
         }
@@ -2591,7 +2591,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
                 if (!name.empty() && name[0] != '$')
                     add(name, kind == 1);
             const std::size_t dot = c->link.rfind('.');
-            const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "__";
+            const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "$_";
             for (const auto& [name, slot] : linker.globals)
                 if (name.starts_with(prefix))
                     add(std::string_view(name).substr(prefix.size()), false);
@@ -2699,7 +2699,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool any = false)
         if (c->frozen && !any)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
         if (!any && c->named_tuple)
-            throw_text<AttributeError>("can't set attribute");
+            snakehead::dyn::namedtuple_set_error(c->name, name, field_of(c, name) >= 0, has_method(v, name));
         const int i = field_of(c, name);
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
@@ -2907,7 +2907,7 @@ Word default_word(const Func::Param& p, const Image* im)
     case 4: return box_int(p.i());
     case 5: return box_float(p.f());
     case 6: return of_str(str(p.s()));
-    case 8: return from_any(snakehead::Any::of_type(&snakehead::dyn::not_implemented));   // (the function reads its variable)
+    case 8: return from_any(snakehead::Any::of_type(&snakehead::dyn::omitted));   // (the function reads its variable)
     case 9: return box_dynamic(*im->globals[p.u(0)], im, p.u(1));
     default: return wp(nullptr);
     }
@@ -4631,6 +4631,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
                         || (c != nullptr && find_method(c, "__call__") != nullptr));
     }
     // a local of dynamic code before its first assignment: a word no Any is (Dynamic.local_declaration)
+    if (name == "omitted")
+        return box_type(&snakehead::dyn::omitted);
     if (name == "notimplemented")
         return box_type(&snakehead::dyn::not_implemented);
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool

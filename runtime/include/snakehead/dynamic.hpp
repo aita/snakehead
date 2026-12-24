@@ -480,7 +480,7 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 // -- the classes of dynamic code on the C++ path ---------------------------------------------
 //
 // The compiler writes one ClassTable for each class of a dynamic module: its own fields, methods
-// and class attributes (class C: x = 1, the module variable _dyncls_C__x) by name, each reached
+// and class attributes (class C: x = 1, the module variable _dyncls_C$_x) by name, each reached
 // through a function it writes, and, on the root of a chain of plain classes, where an object
 // keeps the attributes set after __init__ (`p.y = 5`: CPython's instance dict). register_class
 // files it when the program starts; getattr, setattr, a method call and the operators' dunder
@@ -722,6 +722,11 @@ const Descriptor* type_of_value(const Any& a);
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined`, which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
+// What stands in a function's defaults for one its def computed (Semantic.Dynamic.defaults): the function
+// reads the variable that holds it. No program can name it.
+extern const Descriptor omitted;
+// Setting an attribute of a named tuple: its field, a method of its class, or a new one
+[[noreturn]] void namedtuple_set_error(std::string_view cls, std::string_view name, bool field, bool method);
 extern thread_local bool declined;
 // Whether a dunder method's result says that it does not take these operands
 inline bool said_no(const Any& result)

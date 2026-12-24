@@ -53,7 +53,7 @@ SNK_SMALL void clear(A* a)
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_references.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::global_narrowed_references::snk_h_class_A_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
+    ::snk::global_narrowed_references::snk_h_class_AZd_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
     a->g = snakehead::stored<snakehead::fn<snakehead::Int()>>(a, nullptr);
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
 }
@@ -66,14 +66,14 @@ SNK_SMALL snakehead::Int t1(A* a)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
-    if (::snk::global_narrowed_references::snk_h_class_A_f != nullptr) {
+    if (::snk::global_narrowed_references::snk_h_class_AZd_f != nullptr) {
         ::snk::global_narrowed_references::clear(a);
         SNK_CHECK(31);
         // L32: return A.f()
-        SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_A_f, nullptr, "function"),
+        SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_AZd_f, nullptr, "function"),
                     32);
         snakehead::shadow::safe_point();
-        snakehead::Int result_1 = snakehead::not_none(::snk::global_narrowed_references::snk_h_class_A_f)();
+        snakehead::Int result_1 = snakehead::not_none(::snk::global_narrowed_references::snk_h_class_AZd_f)();
         snakehead::shadow::root<1>(snk_roots_, result_1);
         SNK_CHECK(32);
         snakehead::shadow::safe_point();
@@ -143,7 +143,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "global_narrowed_references.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::global_narrowed_references::snk_h_class_A_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
+    ::snk::global_narrowed_references::snk_h_class_AZd_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int(A*)>);
     {

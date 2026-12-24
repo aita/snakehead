@@ -356,7 +356,7 @@ class Locals:
 
 def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
     """A parameter's default, for a call of a function value from dynamic code: 0 none (required), 1 None,
-    2 False, 3 True, 4 an int, 5 a float, 6 a str, 8 NotImplemented (dynamic code's of a default made when the
+    2 False, 3 True, 4 an int, 5 a float, 6 a str, 8 omitted (dynamic code's of a default made when the
     def ran), 9 a global that holds it and its type, 7 another expression."""
     if d is None:
         u8(b, 0)
@@ -364,7 +364,7 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
     match d.e:
         case Call(CBuiltin(built), [x]) if built.op == "any_box":
             default_word(g, b, x)
-        case Call(CBuiltin(built), []) if built.op == "dynamic" and built.name == "builtin:notimplemented":
+        case Call(CBuiltin(built), []) if built.op == "dynamic" and built.name == "builtin:omitted":
             u8(b, 8)
         case Test("to_union" | "widen_union", x):
             default_word(g, b, x)

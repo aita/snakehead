@@ -4472,13 +4472,13 @@ void snk_h_top()
     ::snk::calendar::day_abbr = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::calendar::month_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::calendar::month_abbr = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::calendar::error = snakehead::stored_global<snakehead::Any>(snakehead::box(&snakehead::ValueError::descriptor));
@@ -4522,25 +4522,25 @@ void snk_h_top()
                                                                                                           snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("January")), snakehead::box(snakehead::str("February")), snakehead::box(snakehead::str("March")), snakehead::box(snakehead::str("April")), snakehead::box(snakehead::str("May")), snakehead::box(snakehead::str("June")), snakehead::box(snakehead::str("July")), snakehead::box(snakehead::str("August")), snakehead::box(snakehead::str("September")), snakehead::box(snakehead::str("October")), snakehead::box(snakehead::str("November")), snakehead::box(snakehead::str("December"))}))));
     ::snk::calendar::month_abbr = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::init(snakehead::make<Names_>(),
                                                                                                           snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("Jan")), snakehead::box(snakehead::str("Feb")), snakehead::box(snakehead::str("Mar")), snakehead::box(snakehead::str("Apr")), snakehead::box(snakehead::str("May")), snakehead::box(snakehead::str("Jun")), snakehead::box(snakehead::str("Jul")), snakehead::box(snakehead::str("Aug")), snakehead::box(snakehead::str("Sep")), snakehead::box(snakehead::str("Oct")), snakehead::box(snakehead::str("Nov")), snakehead::box(snakehead::str("Dec"))}))));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("mon")),
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("mon")),
                                                                                                                                                         snakehead::box(snakehead::str("tue")),
                                                                                                                                                         snakehead::box(snakehead::str("wed")),
                                                                                                                                                         snakehead::box(snakehead::str("thu")),
                                                                                                                                                         snakehead::box(snakehead::str("fri")),
                                                                                                                                                         snakehead::box(snakehead::str("sat")),
                                                                                                                                                         snakehead::box(snakehead::str("sun"))}));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclasses);
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_noday = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("noday")));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month_head = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_month = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year_head = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head = snakehead::stored_global<snakehead::Any>(::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("noday")));
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
+    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
     ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::init(snakehead::make<TextCalendar>(),
                                                                                                  0)));
-    ::snk::calendar::snk_h_default_format_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
-    ::snk::calendar::snk_h_default_format_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
-    ::snk::calendar::snk_h_default_formatstring_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
-    ::snk::calendar::snk_h_default_formatstring_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
+    ::snk::calendar::snk_h_default_formatZd_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_formatZd_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
+    ::snk::calendar::snk_h_default_formatstringZd_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_formatstringZd_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
     ::snk::calendar::EPOCH = 1970;
     ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(719163)));
 }

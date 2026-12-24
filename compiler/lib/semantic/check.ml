@@ -1428,6 +1428,7 @@ and check_name fs loc n =
       | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc   (* its type object (step 2) *)
       | None -> (
         match n with
+        | n when n = Dynamic.omitted -> dyn "builtin:omitted" TAny loc []
         | "NotImplemented" when dynamic_now () ->
           (* the operators' dispatch goes on to the other operand's method *)
           if fs.ret = TBool then dyn "builtin:declined" TBool loc [] else dyn "builtin:notimplemented" TAny loc []
@@ -8749,7 +8750,7 @@ and enum_member_set fs loc (t : A.expr) (value : A.expr) =
   match t.desc with
   | A.Attribute (b, f) when dynamic_now () -> (
     match Option.bind (W.dotted_name b) (fun n -> if lookup_local fs n = None then global_of fs n else None) with
-    | Some (GClass c) when List.mem f (Option.value (Dynamic.enum_members c) ~default:[]) ->
+    | Some (GClass c) when List.mem_assoc f (Option.value (Dynamic.enum_members c) ~default:[]) ->
       let st s = { A.s; sloc = loc } in
       let text = A.mk (A.Constant (A.Str (Printf.sprintf "cannot reassign member '%s'" f))) loc in
       Some (List.concat_map (check_stmt fs) ((if a_runs_nothing value then [] else [ st (A.Expr value) ])
@@ -8897,7 +8898,7 @@ and narrowed_container fs (target : A.expr) =
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
-  match enum_member_set fs loc target (A.mk (A.BinOp (target, op, value)) loc) with
+  match enum_member_set fs loc target (inplace_call loc op target value) with
   | Some raised -> raised
   | None ->
   match dyn_class_target fs target with
@@ -9886,12 +9887,12 @@ and covering_match fs (subject : A.expr) (cases : A.match_case list) =
   | None -> cases
   | Some (c, members) ->
     let rec covered (p : A.pattern) = match p.p with
-      | A.MatchValue { desc = A.Attribute (b, x); _ } when (match Option.bind (W.dotted_name b) (global_of fs) with Some (GClass k) -> k == c | _ -> false) -> [ x ]
+      | A.MatchValue { desc = A.Attribute (b, x); _ } when (match Option.bind (W.dotted_name b) (global_of fs) with Some (GClass k) -> k == c | _ -> false) -> Option.to_list (List.assoc_opt x members)
       | A.MatchOr qs -> List.concat_map covered qs
       | A.MatchAs (Some q, _) -> covered q
       | _ -> [] in
     let seen = List.concat_map (fun (k : A.match_case) -> if k.guard = None then covered k.pattern else []) cases in
-    if List.exists (fun (k : A.match_case) -> k.guard = None && irrefutable k.pattern) cases || not (List.for_all (fun m -> List.mem m seen) members) then cases
+    if List.exists (fun (k : A.match_case) -> k.guard = None && irrefutable k.pattern) cases || not (List.for_all (fun (_, m) -> List.mem m seen) members) then cases
     else
       let l = (List.nth cases (List.length cases - 1)).pattern.ploc in
       cases @ [ { A.pattern = { A.p = A.MatchAs (None, None); ploc = l }; guard = None;
@@ -10591,7 +10592,7 @@ and nested_def fs loc (f : A.funcdef) =
     let rec constant (e : A.expr) = match e.desc with
       | A.Constant _ -> true
       | A.UnaryOp (A.USub, x) -> constant x
-      | A.Name "NotImplemented" -> dynamic_now ()   (* (Dynamic.defaults) *)
+      | A.Name n when n = Dynamic.omitted -> true   (* (Dynamic.defaults) *)
       | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
       | A.Attribute ({ desc = A.Name n; _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
       | _ -> false in

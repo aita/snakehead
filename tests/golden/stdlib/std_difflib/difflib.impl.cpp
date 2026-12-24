@@ -5742,7 +5742,7 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
         }
         i = tmp_9;
         // L1532: IS_CHARACTER_JUNK):
-        tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "notimplemented", {});
+        tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "omitted", {});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -5754,7 +5754,7 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
             return snakehead::raised_out(this);
         }
         if (tmp_11) {
-            charjunk = ::snk::difflib::snk_u_Zudyndef_ZumdiffZdcharjunk;
+            charjunk = ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
         }
         diff_lines_iterator = snakehead::dyn::from_iterator(::snk::difflib::ndiff(fromlines,
                                                                                   tolines, linejunk,
@@ -12159,17 +12159,17 @@ void HtmlDiff::_make_prefix()
     snakehead::shadow::root<2>(snk_roots_, toprefix);
     SNK_CHECK(1918);
     snakehead::shadow::root<1>(snk_roots_,
-                               fromprefix = snakehead::dyn::eval(snakehead::dyn::Op(6), "", {snakehead::box(snakehead::str("from%d_")), ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix}));
+                               fromprefix = snakehead::dyn::eval(snakehead::dyn::Op(6), "", {snakehead::box(snakehead::str("from%d_")), ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix}));
     SNK_CHECK(1922);
     snakehead::shadow::root<2>(snk_roots_,
-                               toprefix = snakehead::dyn::eval(snakehead::dyn::Op(6), "", {snakehead::box(snakehead::str("to%d_")), ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix}));
+                               toprefix = snakehead::dyn::eval(snakehead::dyn::Op(6), "", {snakehead::box(snakehead::str("to%d_")), ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix}));
     SNK_CHECK(1923);
     // L1924: HtmlDiff._default_prefix += 1
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
-                                                {::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix, snakehead::box(snakehead::Int(1))});
+                                                {::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(1924);
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(tmp_1);
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(1924);
     snakehead::dyn::eval(snakehead::dyn::Op(35), "_prefix",
                          {snakehead::box(this), snakehead::box(snakehead::list<snakehead::Any>{fromprefix, toprefix})});
@@ -14131,29 +14131,29 @@ namespace snk::difflib {
 void snk_h_top()
 {
     ::snk::difflib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyndef_ZumdiffZdcharjunk = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::difflib::_file_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::difflib::_styles = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::difflib::_table_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::difflib::_legend = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_h_default_ndiff_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                                                            snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
-    ::snk::difflib::snk_u_Zudyndef_ZumdiffZdcharjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-                                                                                                snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_h_default_ndiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
+                                                                                              snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+    ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
+                                                                                                 snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
     ::snk::difflib::_file_template = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"\n          \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n\n<html>\n\n<head>\n    <meta http-equiv=\"Content-Type\"\n          content=\"text/html; charset=%(charset)s\" />\n    <title></title>\n    <style type=\"text/css\">%(styles)s\n    </style>\n</head>\n\n<body>\n    %(table)s%(legend)s\n</body>\n\n</html>")));
     ::snk::difflib::_styles = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n        :root {color-scheme: light dark}\n        table.diff {font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border:medium}\n        .diff_header {background-color:#e0e0e0}\n        td.diff_header {text-align:right}\n        .diff_next {background-color:#c0c0c0}\n        .diff_add {background-color:palegreen}\n        .diff_chg {background-color:#ffff77}\n        .diff_sub {background-color:#ffaaaa}\n\n        @media (prefers-color-scheme: dark) {\n            .diff_header {background-color:#666}\n            .diff_next {background-color:#393939}\n            .diff_add {background-color:darkgreen}\n            .diff_chg {background-color:#847415}\n            .diff_sub {background-color:darkred}\n        }")));
     ::snk::difflib::_table_template = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n    <table class=\"diff\" id=\"difflib_chg_%(prefix)s_top\"\n           cellspacing=\"0\" cellpadding=\"0\" rules=\"groups\" >\n        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>\n        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>\n        %(header_row)s\n        <tbody>\n%(data_rows)s        </tbody>\n    </table>")));
     ::snk::difflib::_legend = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("\n    <table class=\"diff\" summary=\"Legends\">\n        <tr> <th colspan=\"2\"> Legends </th> </tr>\n        <tr> <td> <table border=\"\" summary=\"Colors\">\n                      <tr><th> Colors </th> </tr>\n                      <tr><td class=\"diff_add\">&nbsp;Added&nbsp;</td></tr>\n                      <tr><td class=\"diff_chg\">Changed</td> </tr>\n                      <tr><td class=\"diff_sub\">Deleted</td> </tr>\n                  </table></td>\n             <td> <table border=\"\" summary=\"Links\">\n                      <tr><th colspan=\"2\"> Links </th> </tr>\n                      <tr><td>(f)irst change</td> </tr>\n                      <tr><td>(n)ext change</td> </tr>\n                      <tr><td>(t)op</td> </tr>\n                  </table></td> </tr>\n    </table>")));
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZufile_template = snakehead::stored_global<snakehead::Any>(::snk::difflib::_file_template);
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZustyles = snakehead::stored_global<snakehead::Any>(::snk::difflib::_styles);
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZutable_template = snakehead::stored_global<snakehead::Any>(::snk::difflib::_table_template);
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZulegend = snakehead::stored_global<snakehead::Any>(::snk::difflib::_legend);
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiff_ZuZudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(::snk::difflib::_file_template);
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(::snk::difflib::_styles);
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(::snk::difflib::_table_template);
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(::snk::difflib::_legend);
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
 }
 
 // The module's initialisation (../../stdlib/difflib.py's top): it runs once, at the first import of the module (again after one that raised).

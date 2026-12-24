@@ -66,8 +66,8 @@ struct C : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-inline N* snk_h_class_C_cur{};
-inline std::variant<snakehead::Int, std::monostate> snk_h_class_C_lim = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline N* snk_h_class_CZd_cur{};
+inline std::variant<snakehead::Int, std::monostate> snk_h_class_CZd_lim = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
 
 // L14: def show() -> None:
 SNK_SMALL void show();
@@ -81,8 +81,8 @@ SNK_SMALL void b();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_C_cur);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_lim);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_cur);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_lim);
 }
 
 // class_attribute_reset.py's top, which the initialisation runs.

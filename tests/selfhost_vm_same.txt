@@ -794,6 +794,7 @@ vm_dynamic_assignment_expr
 vm_dynamic_augmented
 vm_dynamic_basics
 vm_dynamic_bigint
+vm_dynamic_builtin_default
 vm_dynamic_builtins
 vm_dynamic_cache_keys
 vm_dynamic_calls
@@ -842,6 +843,7 @@ vm_dynamic_keyerror
 vm_dynamic_library
 vm_dynamic_live
 vm_dynamic_long_displays
+vm_dynamic_made_names
 vm_dynamic_map_stop
 vm_dynamic_methods
 vm_dynamic_named_tuples
