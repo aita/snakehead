@@ -16,6 +16,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/reflect.hpp"
 #endif
 
 namespace snakehead {
@@ -1947,12 +1948,32 @@ void install_extras(Object* o, Any* slot)
         *slot = made;
 }
 
-// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
-bool object_setattr(const Any& v, std::string_view name, const Any& x)
+// v.name = x of a field: the AttributeError where v's class is a frozen dataclass or a NamedTuple
+void check_settable(const Any& v, std::string_view name)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
+        const ClassTable* t = table_of(d);
+        if (t == nullptr || (t->generated & (data_namedtuple | data_frozen)) == 0)
+            continue;
+        if ((t->generated & data_namedtuple) != 0)
+            raise_text<AttributeError>("can't set attribute", 19);
+        else {
+            const std::string text = "cannot assign to field '" + std::string(name) + "'";
+            raise_text<FrozenInstanceError>(text.data(), text.size());
+        }
+        raise_onward();
+    }
+}
+
+// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
+// put: of an object being made, as object.__setattr__ (a frozen one's too)
+bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
     if (!has_table(v))
         return false;
     if (const Field* f = find_field(v, name)) {
+        if (!put)
+            check_settable(v, name);
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
         f->set(v.object(), x);
@@ -4460,12 +4481,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             });
         attribute_error(x[0], attr);
     }
-    if (name == "setattr") {
+    if (name == "setattr" || name == "__put__") {
         only({});
         arity(3, 3);
         if (x[1].kind() != Kind::Str)
             type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
-        if (object_setattr(x[0], str_of(x[1]).view(), x[2]))
+        if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
         if (!has_table(x[0]))
             not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'");
