@@ -98,6 +98,11 @@ let is_str_registration t =
   String.starts_with ~prefix:"static const bool " t && List.exists (contains t) [ "_str_registered_ = snakehead::register_exception_str"; "_repr_registered_ = snakehead::register_exception_repr";
                                "_str_registered_ = snakehead::register_object_str"; "_repr_registered_ = snakehead::register_object_repr" ]
 
+(* A module's record for a host (Lowering.Register_cpp), which starts with this comment: a function, declared
+   in the header, whose definition goes to the source or the implementation unit. *)
+let record_mark = "// The module's public functions and classes by name, for a host (snakehead/program.hpp)."
+let is_record_definition t = String.starts_with ~prefix:record_mark t
+
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest
   | d :: rest -> d :: collapse_blanks rest
@@ -242,7 +247,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
      [ DBlank; DFunc { f with params = List.map strip_default f.params } ])
   | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
   | DText t when is_descriptor_definition t -> ([], [ d ])
-  | DText t when is_str_registration t -> ([], [ d ])
+  | DText t when (is_str_registration t || is_record_definition t) -> ([], [ d ])
   | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when is_ffi_declaration t -> ([ d ], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])

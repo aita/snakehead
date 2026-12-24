@@ -1,5 +1,5 @@
 # error: 12:16: total is claimed @noraise (line 9), but this calls lookup, which may raise KeyError (line 6)
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 def lookup(d: dict[str, int], k: str) -> int:

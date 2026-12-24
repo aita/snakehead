@@ -836,7 +836,13 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc ("snakehead::set_constant" as f), SetLit ->
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
-  | CFunc n, _ -> C.Call (C.Id n, cargs)
+  (* a log call's test of its level: of the logger's name and the level as template arguments, whose byte it reads *)
+  | CFunc ("snakehead::log::on" as f), _ ->
+    (match args with
+     | [ { e = Str name; _ }; { e = Int level; _ } ] -> C.Call (C.Id (Printf.sprintf "%s<%s, %Ld>" f (c_string name) level), [])
+     | _ -> assert false)
+  | CFunc n, _ when String.starts_with ~prefix:"std::get<" n -> need_parts first_ty; C.Call (C.Id n, cargs)
+  | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
     C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
@@ -1526,6 +1532,16 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else compare ca cb in
     if Semantic.Effects.compare_raises op a <> [] then begin
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
+      (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
+    end else (pre, r, KNone)
+  | Compare (((Eq | NotEq | Lt | LtE | Gt | GtE) as op), ({ ty = TVar _; _ } as a), b) when Semantic.Types.ordered_classes () <> [] ->
+    (* two of a type parameter that a class of the program may stand for: the class's method (core.hpp) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let f = match op with Lt -> "param_lt" | LtE -> "param_le" | Gt -> "param_gt" | GtE -> "param_ge" | Eq -> "param_eq" | _ -> "param_ne" in
+    let r = C.Call (C.Id (Printf.sprintf "snakehead::%s<%s>" f (cty a.ty)), [ ca; cb ]) in
+    if Semantic.Effects.compare_raises op a <> [] then begin
+      let t = fresh_temp fx "order" in
       (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
     end else (pre, r, KNone)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _; _ } as a), b) ->

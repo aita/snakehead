@@ -3,7 +3,7 @@ changed through borrowed parameters, virtual calls on them, recursion, a
 @noalloc function that makes one, and a fault while some are alive."""
 from dataclasses import dataclass
 
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @dataclass

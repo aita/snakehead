@@ -3,7 +3,9 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/message.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/dynamic.hpp"
+#include "snakehead/program.hpp"
 
 #include <deque>
 #include <mutex>
@@ -2114,8 +2116,14 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         f->set(v.object(), x);
         return true;
     }
-    if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
-        no_setter(v, name);
+    if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set) {
+        if (c.attr->put == nullptr)
+            no_setter(v, name);
+        c.attr->put(v.object(), x);
+        if (raised())
+            raise_onward();
+        return true;
+    }
     Any* slot = extras_of(v);
     if (slot == nullptr) {
         if (put)
@@ -5592,7 +5600,7 @@ struct EnumTwin {
     std::string name;
     Object* members = nullptr;   // a list[Any]
 };
-std::mutex enum_lock;
+snakehead::os::mutex enum_lock;
 std::deque<EnumTwin> enum_table;
 void trace_enums(Tracer& t, void*) noexcept
 {
@@ -5605,7 +5613,7 @@ void trace_enums(Tracer& t, void*) noexcept
 
 int enum_twin(const char* name)
 {
-    const std::lock_guard<std::mutex> hold(enum_lock);
+    const std::lock_guard<snakehead::os::mutex> hold(enum_lock);
     for (std::size_t i = 0; i < enum_table.size(); i++)
         if (enum_table[i].name == name)
             return static_cast<int>(i);
@@ -5665,7 +5673,18 @@ Any struct_number(const Any& x, std::int64_t kind)
     snakehead::detail::catching_faults(run, nullptr);
     return raised() ? Any() : out;
 }
+#if defined(SNAKEHEAD_MCU)
+// (set by dynamic code's first operation, or a class of its: a static initializer's would link the
+// whole of this file, 77 KB, into every program)
+static void hook_dynamic()
+{
+    set_dynamic_repr(repr_dynamic);
+    snakehead::structs::number_of_object = &struct_number;
+}
+#else
 [[maybe_unused]] const bool struct_numbers = (snakehead::structs::number_of_object = &struct_number) != nullptr;
+static void hook_dynamic() { set_dynamic_repr(repr_dynamic); }
+#endif
 
 bool register_class(const ClassTable* t)
 {
@@ -5683,7 +5702,7 @@ bool register_class(const ClassTable* t)
     }
     class_table_slot(t->type) = t;
     nclass_tables++;
-    set_dynamic_repr(repr_dynamic);   // print() of a list holding its objects
+    hook_dynamic();   // print() of a list holding its objects
     return true;
 }
 
@@ -5737,12 +5756,35 @@ bool str_dict(const Any& a, dict<str, Any>& out)
 }
 }  // namespace
 
+// dyn_pairs_hook: with no `pair`, only what the value is
+static char pairs_of(const Any& a, DynPair pair, void* data)
+{
+    if (is_set(a))
+        return 's';
+    if (!is_adict(a))
+        return 0;
+    if (pair != nullptr) {
+        const ADict held = adict_of(a).stable();   // (a value's __repr__ may change the dict)
+        for (auto [k, v] : held.items()) {
+            if (k.a.kind() != Kind::Str) {
+                const Any key = k.a;
+                fault_built(FaultKind::TypeError, [&] { return std::string("log: a dict's keys must be strs, not ") + type_name(key); });
+            }
+            pair(data, k.a, v);
+        }
+    }
+    return 'd';
+}
+
 Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
-    set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
-    dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
+    hook_dynamic();   // an exception's args may hold the values made here
+    if (dyn_dict_hook.load(std::memory_order_relaxed) == nullptr) [[unlikely]] {
+        dyn_pairs_hook.store(pairs_of, std::memory_order_relaxed);
+        dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
+    }
     Any r;
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:
@@ -6163,3 +6205,252 @@ namespace snakehead::detail {
 bool exit_suppresses(BaseException* e, const Any& result) { return e != nullptr && dyn::as_bool(result); }
 
 }  // namespace snakehead::detail
+
+// -- a program's functions and classes by name (program.hpp) ----------------------------------
+
+namespace snakehead::registry {
+
+namespace {
+
+// The arguments in one array, those given by name last, as dynamic code's calls have them
+struct Given {
+    Any values[dyn::max_params];
+    std::string_view names[dyn::max_params];
+    std::size_t npos = 0, nnamed = 0;
+    Given(Args args, NamedArgs named)
+    {
+        if (args.size() + named.size() > dyn::max_params)
+            dyn::type_error("a host's call gives at most 16 arguments");
+        for (const Any& a : args)
+            values[npos++] = a;
+        for (const Named& n : named) {
+            names[nnamed] = n.name;
+            values[npos + nnamed++] = n.value;
+        }
+    }
+};
+
+// Whether a start() has run: before it the modules' variables hold nothing yet
+std::atomic<bool> started = false;
+void check_started()
+{
+    if (!started.load(std::memory_order_relaxed)) [[unlikely]]
+        fault(FaultKind::RuntimeError, "a host starts a program (snakehead::registry::start) before it calls it by name");
+}
+
+[[noreturn]] void refuse(const std::string& what, const char* why)
+{
+    dyn::type_error(what + " cannot be reached by name: " + (why != nullptr ? why : "it has none"));
+}
+
+// The registered class of o's or the nearest above it with a member `name`, and which it is
+struct Found {
+    const Class* c = nullptr;
+    int method = -1, field = -1, property = -1;
+};
+Found find(const Program& p, const Any& v, std::string_view name)
+{
+    for (const Descriptor* d = v.object() != nullptr ? v.type() : nullptr; d != nullptr; d = d->base) {
+        const Class* c = p.class_of(d);
+        if (c == nullptr || c->table == nullptr)
+            continue;
+        const dyn::ClassTable& t = *c->table;
+        for (int i = 0; i < t.nmethods; i++)
+            if (name == t.methods[i].name)
+                return {c, i, -1, -1};
+        for (int i = 0; i < t.nfields; i++)
+            if (name == t.fields[i].name)
+                return {c, -1, i, -1};
+        for (int i = 0; i < t.nattrs; i++)
+            if (name == t.attrs[i].name)
+                return {c, -1, -1, i};
+    }
+    return {};
+}
+[[noreturn]] void no_attribute(const Any& v, std::string_view name)
+{
+    fault_built(FaultKind::AttributeError, [&] {
+        return std::string("'") + type_attr_name(v.type()).text() + "' object has no attribute '" + std::string(name) + "'";
+    });
+}
+std::string member_name(const Found& f, std::string_view name) { return std::string(f.c->name) + "." + std::string(name); }
+
+// The class whose name is the part of `name` after its module's
+template <class T>
+const T* find_in(const T* of, std::uint16_t n, std::string_view name)
+{
+    for (std::uint16_t i = 0; i < n; i++)
+        if (name == of[i].name)
+            return &of[i];
+    return nullptr;
+}
+// "a.b.C" as the module "a.b" and "C"
+struct Dotted {
+    std::string_view module, name;
+    explicit Dotted(std::string_view s)
+    {
+        const std::size_t k = s.rfind('.');
+        if (k != std::string_view::npos)
+            module = s.substr(0, k), name = s.substr(k + 1);
+    }
+};
+
+}  // namespace
+
+std::string Program::misfit() const
+{
+    if (version != registry::version)
+        return "the program's record is of version " + std::to_string(version) + ", this host's of version " + std::to_string(registry::version);
+    static constexpr const char* names[] = {"Program", "Module", "Class", "Function", "ClassTable", "Method", "Field", "Param", "Any"};
+    for (std::size_t i = 0; i < std::size(names); i++)
+        if (sizes[i] != record_sizes[i])
+            return std::string("the program's ") + names[i] + " record has " + std::to_string(sizes[i]) + " bytes, this host's " + std::to_string(record_sizes[i]);
+    return {};
+}
+
+const Module* Program::find_module(std::string_view name) const
+{
+    for (std::uint16_t i = 0; i < nmodules; i++)
+        if (name == modules[i]->name)
+            return modules[i];
+    return nullptr;
+}
+const Class* Program::find_class(std::string_view name) const
+{
+    const Dotted d(name);
+    const Module* m = find_module(d.module);
+    return m == nullptr ? nullptr : find_in(m->classes, m->nclasses, d.name);
+}
+const Function* Program::find_function(std::string_view name) const
+{
+    const Dotted d(name);
+    const Module* m = find_module(d.module);
+    return m == nullptr ? nullptr : find_in(m->functions, m->nfunctions, d.name);
+}
+const Class* Program::class_of(const Descriptor* d) const
+{
+    for (std::uint16_t i = 0; i < nmodules; i++)
+        for (std::uint16_t k = 0; k < modules[i]->nclasses; k++)
+            if (modules[i]->classes[k].type == d && d != nullptr)
+                return &modules[i]->classes[k];
+    return nullptr;
+}
+const Class* Program::class_of(const Object* o) const { return class_of(descriptor_of(o)); }
+
+Outcome start(const Program& p)
+{
+    return enter([&] {
+        started.store(true, std::memory_order_relaxed);
+        for (std::uint16_t i = 0; i < p.nmodules; i++) {
+            if (p.modules[i]->start != nullptr)
+                p.modules[i]->start();
+            if (raised())
+                return;
+        }
+    });
+}
+
+Result call(const Function& f, Args args, NamedArgs named)
+{
+    Result r;
+    r.outcome = enter([&] {
+        if (f.call == nullptr)
+            refuse(std::string(f.name) + "()", f.refused);
+        const Given g(args, named);
+        check_started();
+        const recursion_guard depth;   // (a call from inside a script's call of the host counts as one)
+        Any bound[dyn::max_params];
+        dyn::bind_args(f.name, f.params, f.nparams, 0, g.values, g.npos, g.names, g.nnamed, bound);
+        const Any v = f.call(bound);
+        if (!raised())
+            r.value = v;
+    });
+    return r;
+}
+
+Result make(const Class& c, Args args, NamedArgs named)
+{
+    Result r;
+    r.outcome = enter([&] {
+        if (c.refused != nullptr && std::string_view(c.refused).starts_with("Can't instantiate"))   // (CPython's text)
+            dyn::type_error(c.refused);
+        if (c.table == nullptr || c.table->make == nullptr)
+            refuse(std::string("making a ") + c.name, c.refused);
+        const Given g(args, named);
+        check_started();
+        const recursion_guard depth;   // (a call from inside a script's call of the host counts as one)
+        const dyn::ClassTable& t = *c.table;
+        const std::string shown = t.init_name;
+        if (g.npos + g.nnamed != 0 && t.ninit == 0 && !shown.ends_with("__"))
+            dyn::type_error(shown + "() takes no arguments");
+        Any bound[dyn::max_params];
+        dyn::bind_args(shown, t.init_params, t.ninit, 1, g.values, g.npos, g.names, g.nnamed, bound);
+        const Any v = t.make(bound);
+        if (!raised())
+            r.value = v;
+    });
+    return r;
+}
+
+Result call_method(const Program& p, const Self& self, std::string_view name, Args args, NamedArgs named)
+{
+    Result r;
+    r.outcome = enter([&] {
+        const Found f = find(p, self.value, name);
+        if (f.c == nullptr)
+            no_attribute(self.value, name);
+        if (f.method < 0)
+            dyn::type_error(member_name(f, name) + " is no method");
+        const dyn::Method& m = f.c->table->methods[f.method];
+        if (m.call == nullptr)
+            refuse(member_name(f, name) + "()", f.c->method_refused[f.method]);
+        const Given g(args, named);
+        check_started();
+        const recursion_guard depth;   // (a call from inside a script's call of the host counts as one)
+        Any bound[dyn::max_params];
+        dyn::bind_args(member_name(f, name), m.params, m.nparams, 1, g.values, g.npos, g.names, g.nnamed, bound);
+        const Any v = m.call(self.value.object(), bound);
+        if (!raised())
+            r.value = v;
+    });
+    return r;
+}
+
+Result get(const Program& p, const Self& self, std::string_view name)
+{
+    Result r;
+    r.outcome = enter([&] {
+        const Found f = find(p, self.value, name);
+        if (f.c == nullptr)
+            no_attribute(self.value, name);
+        if (f.method >= 0)
+            dyn::type_error(member_name(f, name) + " is a method: a host calls it (call_method)");
+        const dyn::Field& a = f.field >= 0 ? f.c->table->fields[f.field] : f.c->table->attrs[f.property];
+        const recursion_guard depth;
+        if (const char* why = f.field >= 0 ? f.c->field_refused[f.field] : f.c->property_refused[f.property]; why != nullptr)
+            refuse(member_name(f, name), why);
+        if (a.has != nullptr && !a.has(self.value.object()))
+            no_attribute(self.value, name);
+        const Any v = a.get(self.value.object());
+        if (!raised())
+            r.value = v;
+    });
+    return r;
+}
+
+Outcome set(const Program& p, const Self& self, std::string_view name, const Any& value)
+{
+    return enter([&] {
+        const Found f = find(p, self.value, name);
+        if (f.c == nullptr)
+            no_attribute(self.value, name);
+        if (f.field < 0)
+            dyn::type_error(member_name(f, name) + " is no field: it cannot be set by name");
+        const dyn::Field& a = f.c->table->fields[f.field];
+        if (a.set == nullptr)
+            refuse(member_name(f, name), f.c->field_refused[f.field] != nullptr ? f.c->field_refused[f.field] : "its type is only read by name yet");
+        a.set(self.value.object(), value);
+    });
+}
+
+}  // namespace snakehead::registry

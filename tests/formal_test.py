@@ -19,7 +19,11 @@ In none of them may
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
 - an int local or expression have a value outside the range the compiler gives it, with big integers
-  and with --int 64 and --int 32, where an int wraps;
+  and with --int 64 and --int 32, where an int wraps (the raise sets and the ranges are those of a build, with what relations
+  between values prove: where the verified walk proves it too, the verdict is verified, else given the compiler's);
+- a place where the compiler leaves a check out by relations between values (docs/design/relations.md) be left
+  unproven by the verified walk (snakehead-formal relations) that is not in tests/formal/relations_left.txt, which
+  has what it cannot prove, program by program and without line numbers;
 - the verified interpreter print what CPython does not, or end otherwise. A tests/expect program where
   Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
   to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -38,6 +42,9 @@ The checks' own controls: `snakehead-formal mutate` makes each claim of the comp
 of tests/formal wrong, one at a time (a class left out of its raise set, another type for its result or
 for a parameter, a parameter said to be lent). How many of these check refuses is
 tests/formal/mutations.txt, exactly.
+
+tests/formal/relations.claims.txt is, for tests/formal/relations.py, each claim of the relations made narrower
+by one that the walk still proves (the program says why it holds), and nothing else may be.
 
 Then `snakehead-formal types` on each program of tests/infer, what it says against
 tests/formal/verified_infer.txt; none may fail.
@@ -68,6 +75,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # gap of the interpreter's or of the verified inference's (INTERP_GAPS, UNTYPED, DISPLAYS, NARROWER) is told and
 # does not. --corpus --update lists it, with the sums (its first lines, of no program and not compared).
 FIGURES = ROOT / "tests" / "formal" / "corpus.txt"
+RELATIONS = ROOT / "tests" / "formal" / "relations_left.txt"
+README = ROOT / "formal" / "README.md"
+MODES = {"": [], "--int 64": ["--int", "64"], "--int 32": ["--int", "32"]}
+KINDS = {"indexes": "an index inside its container", "divisors": "a divisor not 0", "shift counts": "a shift's count not negative",
+         "pop()s": "a `pop()` of a list not empty", "bounds": "an int between two bounds"}
 PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts",
           "outside": "outside the slice", "opaque_rejected": "of them rejected for what the checker cannot see",
           "verified": "raise sets verified", "trusted_r": "raise sets given the compiler's", "raises_not": "raise sets not verified",
@@ -77,7 +89,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
+          "ranged": "functions with their int ranges verified", "ranged_given": "of them given bounds by relations between values that are not proven", "bounds_given": "such bounds", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -112,10 +124,6 @@ def compared(was: str, now: str) -> tuple[str, str]:
     weaker = [f"{k} {'%d/%d' % a[k]} then, {'%d/%d' % b.get(k, (0, 0))} now" for k, _, _ in PAIRS if k in a and b.get(k, (0, 0))[0] < a[k][0] and b.get(k, (0, 0))[1] > a[k][1]]
     return "", "; ".join(weaker + (["no longer run by the interpreter"] if was.endswith("run") and not now.endswith("run") else []))
 
-
-# Programs whose claims (@noraise, @noalloc) hold only by relations between values, which the checks are run
-# without (docs/design/relations.md, section 8): the compiler rejects them too with --no-relations
-BY_RELATIONS = {"relations_claims.py"}
 
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
@@ -190,7 +198,10 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
-            ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
+            ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
+            ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
+            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_object_index.py", "main"),
+            ("dynamic_special_results.py", "lambda (value)")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -316,6 +327,141 @@ def differs(r: subprocess.CompletedProcess, python: str, f: Path, snakehead: Pat
     return oracle(r, python, f, snakehead)[1]
 
 
+def relations(snakehead: Path, exe: Path, f: Path) -> tuple[Counter[tuple[str, str, str]], Counter[str], str]:
+    """The places where the compiler leaves a check out by relations between values: how many of each kind are
+    claimed and proven, with ints of each size; those not proven, without where they are in the file (of a fixed
+    size, those there are more of than with ints of any size); and what to print, where it fails."""
+    n: Counter[tuple[str, str, str]] = Counter()
+    left: Counter[str] = Counter()
+    for mode, options in MODES.items():
+        r = formal(exe, "relations", f, None, *options)
+        if died(r) or r.returncode not in (0, 1) or (r.returncode == 1 and ": error: " not in r.stderr):
+            return n, left, f"FAIL {f.relative_to(ROOT)}: relations {mode} (exit {r.returncode})\n{r.stderr}{r.stdout}"
+        if r.returncode == 1:   # (not a program: with ints of any size it must be one the compiler rejects too)
+            if not mode and subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True).returncode != 1:
+                return n, left, f"FAIL {f.relative_to(ROOT)}: relations stops on what the compiler takes\n{r.stderr}"
+            continue
+        for kind, proven, claimed in re.findall(r"^relations: (.*): (\d+) of (\d+) proven$", r.stdout, re.M):
+            n[mode, kind, "proven"] += int(proven)
+            n[mode, kind, "claimed"] += int(claimed)
+        n[mode, "", "programs"] += 1
+        here = Counter(re.sub(r":\d+:\d+: not proven: ", ": ", x) for x in re.findall(r"^.*:\d+:\d+: not proven: .*$", r.stdout, re.M))
+        if "relations: a program with threads is not checked" in r.stdout:
+            n[mode, "", "threads"] += 1
+            here["a program with threads, not checked"] += 1
+        if mode:
+            here -= Counter({x: k for x, k in left.items() if not x.startswith("--int")})
+        for x, k in here.items():
+            left[f"{mode} {x}".strip()] += k
+    return n, left, ""
+
+
+def relations_listed() -> dict[str, Counter[str]]:
+    """What RELATIONS has, by program."""
+    out: dict[str, Counter[str]] = {}
+    at: Counter[str] = Counter()
+    for line in RELATIONS.read_text(encoding="utf-8").splitlines() if RELATIONS.exists() else []:
+        if line.startswith("#"):
+            continue
+        if not line.startswith("  "):
+            at = out[line.removesuffix(":")] = Counter()
+        elif m := re.fullmatch(r"  (.*?)(?: \(x(\d+)\))?", line):
+            at[m.group(1)] = int(m.group(2) or 1)
+    return out
+
+
+def relations_table(head: list[str]) -> str:
+    """README's table of what RELATIONS says at its head."""
+    rows = [re.fullmatch(r"# (.*?): (.*)", h) for h in head]
+    return "".join(["| | proven, ints of any size | `--int 64` | `--int 32` |\n|---|---|---|---|\n",
+                    *(f"| {KINDS.get(m.group(1), m.group(1))} | {' | '.join(m.group(2).split('; '))} |\n" for m in rows if m)])
+
+
+def relations_head(n: Counter[tuple[str, str, str]]) -> list[str]:
+    said = [f"# {kind}: " + "; ".join(f"{n[mode, kind, 'proven']} of {n[mode, kind, 'claimed']}" if n[mode, kind, "claimed"] else "none claimed" for mode in MODES) for kind in KINDS]
+    return said + ["# programs with threads, not checked: " + "; ".join(f"{n[mode, '', 'threads']} of {n[mode, '', 'programs']}" for mode in MODES)]
+
+
+def relations_readme(update: bool) -> int:
+    """README's table is what RELATIONS says: the two files, no program."""
+    table = relations_table([x for x in RELATIONS.read_text(encoding="utf-8").splitlines() if x.startswith("# ")])
+    text = README.read_text(encoding="utf-8")
+    now, found = re.subn(r"(<!-- relations: written by tests/formal_test\.py --corpus --update -->\n).*?(<!-- /relations -->)",
+                         lambda m: m.group(1) + table + m.group(2), text, flags=re.S)
+    if found != 1:
+        print("FAIL formal/README.md has no table of the relations")
+        return 1
+    if update:
+        README.write_text(now, encoding="utf-8", newline="\n")
+    elif now != text:
+        print(f"FAIL formal/README.md: its table of the relations is not what {RELATIONS.relative_to(ROOT).as_posix()} says (--corpus --update writes both)\n{table}")
+        return 1
+    return 0
+
+
+def relations_corpus(snakehead: Path, exe: Path, corpus: list[Path], jobs: int, update: bool) -> int:
+    failed = 0
+    known = {} if update else relations_listed()
+    n: Counter[tuple[str, str, str]] = Counter()
+    lines: list[str] = []
+    new = 0
+    with ThreadPoolExecutor(jobs) as pool:
+        for f, (c, left, out) in zip(corpus, pool.map(lambda f: relations(snakehead, exe, f), corpus)):
+            at = f.relative_to(ROOT).as_posix()
+            n += c
+            if out:
+                print(out, end="")
+                failed += 1
+                continue
+            lines += [f"{at}:", *(f"  {x}" + (f" (x{k})" if k > 1 else "") for x, k in sorted(left.items()))]
+            if update:
+                continue
+            if at not in known:
+                new += 1
+                print("".join(f"NEW  {at}: not proven: {x}\n" for x in sorted(left.elements())), end="")
+                continue
+            if lost := left - known[at]:
+                print(f"FAIL {at}: relations not proven any more, or new and not proven (--corpus --update, where that is meant): " + ", ".join(sorted(lost.elements())))
+                failed += 1
+            if found := known[at] - left:
+                print(f"NOTE {at}: relations no more unproven: " + ", ".join(sorted(found.elements())))
+    head = relations_head(n)
+    if update and not failed:
+        RELATIONS.write_text("".join(f"{x}\n" for x in head + lines), encoding="utf-8", newline="\n")
+    if new:
+        print(f"{new} programs not in {RELATIONS.relative_to(ROOT).as_posix()} yet (--corpus --update lists them)")
+    print(f"relations between values, proven of those the compiler leaves a check out by, with ints of any size; {'; '.join(list(MODES)[1:])}:\n" + "\n".join(x.replace("# ", "  ") for x in head))
+    return failed + relations_readme(update)
+
+
+def relations_control(exe: Path, update: bool) -> int:
+    """Every claim of tests/formal/relations.py made narrower by one, at the low end and at the high one: those the walk
+    proves all the same are the ones that hold so. With every function said to change no length, it proves nothing."""
+    f = ROOT / "tests" / "formal" / "relations.py"
+    got = ""
+    for options in ([], ["--narrower", "low"], ["--narrower", "high"], ["--extras"], ["--keep-all"]):
+        for mode in MODES.values():
+            r = formal(exe, "relations", f, None, *options, *mode)
+            if r.returncode != 0:
+                print(f"FAIL {f.name}: relations {' '.join(options + mode)}\n{r.stderr}{r.stdout}")
+                return 1
+            got += f"== {' '.join(options + mode)}".rstrip() + "\n" + "".join(line + "\n" for line in r.stdout.splitlines())
+    # check says verified only where the walk proves it
+    claims = ROOT / "tests" / "cases" / "relations_claims.py"
+    for options, said in ([], "raise sets: 5 verified, 6 given"), (["--keep-all"], "raise sets: 0 verified, 11 given"):
+        r = formal(exe, "check", claims, None, *options)
+        if r.returncode != 0 or said not in r.stdout:
+            print(f"FAIL {claims.name}: check {' '.join(options)} does not say {said}\n{r.stderr}{r.stdout}")
+            return 1
+    expected = f.with_suffix(".claims.txt")
+    if update:
+        expected.write_text(got, encoding="utf-8", newline="\n")
+    elif got != expected.read_text(encoding="utf-8"):
+        print(f"FAIL the relations' claims made narrower by one: not as {expected.relative_to(ROOT).as_posix()}\n{got}")
+        return 1
+    return 0
+
+
 def verified_infer(exe: Path, update: bool) -> int:
     """`snakehead-formal types` on the programs of tests/infer (written without hints): what it says
     against tests/formal/verified_infer.txt; none may stop."""
@@ -390,7 +536,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update)
+    failed += mutations(exe, update) + relations_control(exe, update)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -402,7 +548,7 @@ def controls(exe: Path, update: bool) -> int:
             print(f"FAIL {program.name}: check {' '.join(options)} passes (exit {r.returncode})\n{r.stdout}{r.stderr}")
             failed += 1
     if not failed:
-        print("the controls are refused: ranges narrower by one, a raise left out, parameters said to be lent, a yield of another type")
+        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type")
     return failed
 
 
@@ -495,6 +641,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # the ranges the compiler gives the ints
     if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
         n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
+    if m := re.search(r"^int ranges: (\d+) of them given (\d+) bounds? by relations", r.stdout, re.M):
+        n["ranged_given"], n["bounds_given"] = map(int, m.groups())
     if m := re.search(r"^int ranges: (\d+) functions? with an assignment expression not checked$", r.stdout, re.M):
         n["ranged_not"] = int(m.group(1))
     n["trusted_f"] = r.stdout.count("frame placement " + given)
@@ -516,7 +664,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", *(["--no-relations"] if f.name in BY_RELATIONS else []), str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
@@ -727,9 +875,10 @@ def main() -> int:
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_given']} given {n['bounds_given']} bounds by relations that are not proven; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
+        failed += relations_corpus(args.snakehead, args.formal, corpus, args.jobs, args.update)
         if n["rewritten_not_run"] > REWRITTEN_NOT_RUN:
             print(f"FAIL {n['rewritten_not_run']} programs are no longer run by the verified interpreter once rewritten, {REWRITTEN_NOT_RUN} are expected (REWRITTEN_NOT_RUN)")
             failed += 1

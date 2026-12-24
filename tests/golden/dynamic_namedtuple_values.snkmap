@@ -10,6 +10,14 @@ file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 111 64 tryit(lambda: mq(1, []) < mk(1))
 120 65 tryit(lambda: hash(q))
 128 71 tryit(lambda: isinstance(mk(1), tuple))
+g 160
+g 161
+162 71 tryit(lambda: isinstance(mk(1), tuple))
+g 183
+g 184
+g 185
+g 186
+187 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
 f 28 60 8 _make
@@ -72,18 +80,34 @@ f 432 450 71 <lambda>
 951 57 tryit(MK, 1, a=2)
 957 58 tryit(MK, 1, c=2)
 964 59 tryit(lambda: mk(1)[2])
+g 966
+967 59 tryit(lambda: mk(1)[2])
 974 60 tryit(lambda: mk(1).c)
+g 976
+977 60 tryit(lambda: mk(1).c)
 984 61 tryit(lambda: mk(1) + [1])
+g 986
+987 61 tryit(lambda: mk(1) + [1])
 994 62 tryit(lambda: mk(1) < 3)
+g 996
+997 62 tryit(lambda: mk(1) < 3)
 1004 63 tryit(lambda: q["a"])
+g 1006
+1007 63 tryit(lambda: q["a"])
 1014 64 tryit(lambda: mq(1, []) < mk(1))
+g 1016
+1017 64 tryit(lambda: mq(1, []) < mk(1))
 1024 65 tryit(lambda: hash(q))
+g 1026
+1027 65 tryit(lambda: hash(q))
 1034 66 tryit(mk(1)._replace, a=9, b=8)
 1049 67 tryit(mk(1)._replace, z=9)
 1064 68 tryit(mk(1, 2)._asdict)
 1078 69 tryit(mk(1, 2).index, 2)
 1093 70 tryit(mk(1, 2).index, 7)
 1108 71 tryit(lambda: isinstance(mk(1), tuple))
+g 1110
+1111 71 tryit(lambda: isinstance(mk(1), tuple))
 1118 72 print(list(zip(mk(1, 2), mk(3, 4))), [*mk(1, 2)], {**mk(1, 2)._asdict()}, dict([mk(6, "v")]), set(mk(1, 1)), tuple(mk(1, 2)), type(tuple(mk(1, 2))).__name__)
 1210 73 r = mk(1, 2)._replace
 1220 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))

@@ -82,10 +82,11 @@ let info_of (bk : bkind) (ret : ty) : info =
       | TFloat -> true
       | TTuple ts -> List.exists has_float ts
       | TFrozenSet t -> has_float t
+      | TVar _ -> true   (* (or an object's __hash__, which may raise) *)
       | _ -> false in
     let name = match t with
       | TInt -> "snakehead::hash_int" | TFloat -> "snakehead::hash_float" | TBool -> "snakehead::hash_bool"
-      | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | _ -> "snakehead::hash_tuple" in
+      | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | TVar _ -> "snakehead::hash_param" | _ -> "snakehead::hash_tuple" in
     fact ~allocates:nothing ~fails:(has_float t) (CFunc name)
   | IterOp "borrow" -> fact ~allocates:nothing (CFunc "snakehead::borrow")
   | IterOp op ->
@@ -118,6 +119,12 @@ let info_of (bk : bkind) (ret : ty) : info =
   | ExecutorNew -> fact ~fails:true ~allocates:(Some "makes an executor, which allocates") ~level:Heap ~escape:ArgsPrinted CForm
   | JobOp op -> fact ~fails:true ~allocates:(Some "waits for a job and takes in its heap") ~waits:(op = "result") ~level:Heap ~escape:ArgsPrinted CForm
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
+
+(* A record's values given to the runtime (Check.log_call): what their __repr__ raises stays in the record *)
+let logs (b : builtin) = match b.info.bcall with CFunc n -> String.starts_with ~prefix:"snakehead::log::" n | _ -> false
+
+(* Whether a built-in makes the text of its arguments, by their __str__ or __repr__ *)
+let shows (b : builtin) = match b.bk with Print _ | StrOf | ReprOf -> true | _ -> logs b
 
 (* A runtime function or method: the facts its maker knows. *)
 let runtime = fact

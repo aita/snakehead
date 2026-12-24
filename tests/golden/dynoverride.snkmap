@@ -6,6 +6,27 @@ file bases.cppm bases.py
 104 60 class T:
 124 74 class U(T):
 168 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 187
+g 188
+189 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 201
+g 202
+g 203
+g 204
+g 205
+206 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 217
+g 218
+g 219
+g 220
+221 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 231
+g 232
+g 233
+g 234
+g 235
+g 236
+237 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 file bases.impl.cpp bases.py
 g 36
 42 10 def __init__(self, n: int) -> None:
@@ -99,6 +120,30 @@ file dynoverride.cppm dynoverride.py
 89 39 class C(bases.Base):
 109 70 class V(bases.U):
 154 95 class X(bases.T):
+g 216
+g 217
+g 218
+g 219
+g 220
+221 95 class X(bases.T):
+g 233
+g 234
+235 95 class X(bases.T):
+g 243
+g 244
+245 95 class X(bases.T):
+g 259
+g 260
+g 261
+g 262
+g 263
+g 264
+g 265
+266 95 class X(bases.T):
+g 274
+g 275
+g 276
+277 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 24 10 def ident(self, x):
 59 11 return bases.Item(x.n + 1)

@@ -119,6 +119,13 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
+- **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
+  release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
+  MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
+  texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
+  the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
+  so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -153,6 +160,14 @@ the optimised build, the one to ship and to time:
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
+- `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
+  library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
+  default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`, `liblzma-dev`, `libzstd-dev`) where a small test program links with it, else
+  sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
+  compiles and keeps in the cache; `system` takes only the system's; `static` the system's static one,
+  else the sources; `source` always the sources. `SNAKEHEAD_NATIVE_SOURCES=DIR` names a directory that
+  has the archives: nothing is fetched then. With `--cc wasm` zlib is Emscripten's port, SQLite the pinned sources. `snakehead vm --run` takes
+  the option too. [design/native-libs.md](design/native-libs.md).
 - `--threads=racy` builds a program that imports `threading` without the lock and the atomic
   reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use
   itself. A data race in it may corrupt memory. The collector's stops are as short as the default's. `--threads=atomic` is the default (T7). Other
@@ -243,7 +258,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
   editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
-  `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
+  `build/vm/shvm` (for a program that imports `zlib` or `sqlite3` with the C library, into `build/vm-native-zlib`; a
+  shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
   [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:

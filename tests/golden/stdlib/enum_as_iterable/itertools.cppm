@@ -97,7 +97,7 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    T object = T();
+    T object{};
     std::variant<snakehead::Int, std::monostate> times;
     snakehead::Int _;
     snakehead::Int _from_1;
@@ -226,7 +226,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
     snakehead::Iterator<T>* it = nullptr;
-    T element = T();
+    T element{};
     snakehead::list<snakehead::Iterator<T>*> it_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> it_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -546,7 +546,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<T> pool;
     snakehead::list<snakehead::list<T>> grown;
     snakehead::list<T> x;
-    T y = T();
+    T y{};
     snakehead::list<T> prod;
     snakehead::Int _from_1;
     snakehead::Int _to_1;

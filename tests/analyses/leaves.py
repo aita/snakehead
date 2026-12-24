@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Literal
 
-from snakehead import i8
+from snakehead.types import i8
 
 
 class Point:

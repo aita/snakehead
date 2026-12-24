@@ -2,7 +2,7 @@
 from collections.abc import Callable
 from typing import Final
 
-from snakehead import allocates, cpp, reenters, virtual
+from snakehead.pragma import allocates, cpp, reenters, virtual
 
 __cpp_header__: Final = "hop.hpp"
 

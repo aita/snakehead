@@ -2,7 +2,7 @@
 a cdata is an Any, as its C type is a string mypy does not read. FFI is a class of static methods,
 for which a generated module's `ffi` is another name: mypy takes no `ffi.CData` in a hint from a variable."""
 from collections.abc import Callable
-from typing import Any, TypeAlias, TypeVar
+from typing import Any, TypeAlias, TypeVar, overload
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
@@ -32,7 +32,11 @@ class FFI:
     @staticmethod
     def memmove(dest: Any, src: Any, n: int) -> None: ...
     @staticmethod
-    def gc(cdata: Any, destructor: Callable[[Any], Any]) -> Any: ...
+    @overload
+    def gc(cdata: Any, destructor: Callable[[Any], Any], size: int = 0) -> Any: ...
+    @staticmethod
+    @overload
+    def gc(cdata: Any, destructor: None, size: int = 0) -> None: ...
     @staticmethod
     def from_buffer(cdecl: Any, python_buffer: Any = ..., require_writable: bool = ...) -> Any: ...
     @staticmethod

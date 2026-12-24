@@ -360,6 +360,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
 extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
+// What snakehead.log looks into of dynamic code's: a dict of any keys, each pair given to [pair] ('d'; a key
+// that is no str is a TypeError), a set ('s'), or
+// another value (0). Set with the hook above.
+using DynPair = void (*)(void* data, const Any& key, const Any& value);
+extern std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
@@ -477,6 +482,34 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
 }
 }  // namespace detail
 
+// The text of an exception's args of any kind (a float, an int of any size, a list, an exception, an
+// object by its own __str__) is 20 KB of code, and most programs raise with a str or nothing. So on a
+// microcontroller exception_str and the report know those two by themselves, and what gives an
+// exception other args calls link_argument_texts(), which brings in the rest: the linker finds which
+// program needs it. link_key_text: a KeyError's str, shown as its repr.
+#if defined(SNAKEHEAD_MCU)
+void link_argument_texts();
+void link_key_text();
+namespace detail {
+template <class E, class... A>
+SNAKEHEAD_INLINE void link_texts_of()
+{
+    if constexpr (sizeof...(A) == 1 && (std::is_same_v<A, str> && ...)) {
+        if constexpr (std::is_base_of_v<KeyError, E>)
+            link_key_text();
+    } else if constexpr (sizeof...(A) > 0) {
+        link_argument_texts();
+    }
+}
+}  // namespace detail
+#else
+inline void link_argument_texts() {}
+namespace detail {
+template <class E, class... A>
+SNAKEHEAD_INLINE void link_texts_of() {}
+}  // namespace detail
+#endif
+
 // OSError(errno, strerror[, filename[, winerror[, filename2]]]), CPython's OSError.__new__:
 // os_error_for makes the object that OSError itself gives for these arguments, of the subclass its
 // errno has (FileNotFoundError for ENOENT...); os_error_of_args sets the args and the attributes of
@@ -489,6 +522,7 @@ void os_error_of_args(BaseException* e, const tuple_of<Any>& args);
 template <class E, class... A>
 E* exception_with(const A&... a)
 {
+    detail::link_texts_of<E, A...>();
     if constexpr (std::is_same_v<E, OSError> && sizeof...(A) >= 2 && sizeof...(A) <= 5) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
@@ -518,9 +552,10 @@ inline SystemExit* system_exit(const Any& status)
 
 // BaseException.__init__(self, *args) (super().__init__(a, b) in a script's exception class):
 // args become the arguments, boxed by the compiler; none, ().
-template <class... A>
-void set_exception_args(BaseException* e, const A&... a)
+template <class E, class... A>
+void set_exception_args(E* e, const A&... a)
 {
+    detail::link_texts_of<E, A...>();
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
@@ -564,6 +599,7 @@ Object* return_args(const R& r)
     if constexpr (requires { box(r); }) {
         if (is_none_value(r))
             return nullptr;
+        link_texts_of<StopIteration, R>();
         tuple_of<Any> args;
         args.append(box(r));
         return args.object();
@@ -628,6 +664,7 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 using DynamicReprFn = bool (*)(std::string& out, const Any& a);
 void set_dynamic_repr(DynamicReprFn f);
 std::string any_repr_alone(const Any& a);   // any_repr_text() without it
+std::string any_object_str(const Any& a);   // str() of an object of a class the compiler registered, else its repr()
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);

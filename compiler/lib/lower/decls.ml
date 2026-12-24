@@ -571,12 +571,11 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
   in
   (* the collector traces a generator from when it is made, and its cell is not cleared:
-     a pointer field holds null until the body assigns it, and one of a type parameter's type, which may be a
-     pointer, its type's empty value *)
-  let params = List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) f.fast.type_params in
+     a pointer field holds null until the body assigns it, and one of a type parameter's type,
+     which may be a pointer, a value *)
   let null_init = List.map (function
-      | C.MField (t, n, C.NoInit) when List.mem t params -> C.MField (t, n, C.Eq (C.Call (C.Id t, [])))
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
+      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, C.Brace [])
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
@@ -1702,7 +1701,7 @@ let guard_call_line (m : module_) =
 
 (* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
    without it, the module's `main`; with build(main=...) no main is generated. *)
-let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
+let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) ?(registered = false) (m : module_) : output =
   (* B6: with --timings, record the whole-program facts the lowering reads, so that a
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
@@ -1904,7 +1903,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = if last_class = None then var_pieces @ pieces else pieces in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
-  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
+  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach, and a host's record of the
+     module (Register_cpp) *)
   let pieces =
     let default_of = function
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1912,6 +1912,12 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)
+    let pieces =
+      if not registered then pieces
+      else begin
+        let init = if List.exists (function IFunc f -> f.name = init_name | _ -> false) m.items then Some (Semantic.Names.cpp init_name) else None in
+        pieces @ [ (true, C.DBlank :: Register_cpp.module_record ~cpp_name:method_cpp_name ~default_of ~init mod_vars m) ]
+      end in
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with
@@ -2007,8 +2013,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
 (* The source map (specification 7.5): `file <C++ file> <Python file>`, then
    `<C++ line> <Python line> <Python source>` records, and the frame records of E3: `f`
    for a function of the program (its C++ lines, def line and name), `c` for a generator's machine
-   function (part of the generator's frame), `l` for a guard's lambda (part of its function's). *)
-let source_map (m : module_) ~cpp_name (records : (int * int) list) =
+   function (part of the generator's frame), `l` for a guard's lambda (part of its function's).
+   [thunks]: the lines of function values' thunks (Dyn_conv.thunk_lines), no lines of the program
+   (`g`), where a traceback would show the place that names the function in
+   place of the one that calls it. *)
+let source_map (m : module_) ~cpp_name ~thunks (records : (int * int) list) =
   let src = source_of m in
   let b = Buffer.create 4096 in
   Buffer.add_string b "snakehead-sourcemap 1\n";
@@ -2019,7 +2028,17 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
    | Some l when m.main <> None -> Buffer.add_string b (Printf.sprintf "0 %d %s\n" l (String.trim (src_line src l)))
    | _ -> ());
   let last = ref (-1) in
+  let thunks = ref thunks in
+  let rec pass_thunks before = match !thunks with
+    | n :: rest when n < before ->
+      thunks := rest;
+      Buffer.add_string b (Printf.sprintf "g %d\n" n);
+      if !last > 0 && before > n + 1 && (match rest with r :: _ -> r <> n + 1 | [] -> true) then
+        Buffer.add_string b (Printf.sprintf "%d %d %s\n" (n + 1) !last (String.trim (src_line src !last)));
+      pass_thunks before
+    | _ -> () in
   List.iter (fun (cpp_line, id) ->
+      pass_thunks cpp_line;
       if id < 0 then begin
         (* a frame record (Cppgen.Emit.frame_record): `f <first> <last> <def line> <name>`, `l <first> <last>` *)
         match Cppgen.Emit.frame_of id with
@@ -2041,4 +2060,5 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
         last := loc.line;
         Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))
       | _ -> ()) records;
+  pass_thunks max_int;
   Buffer.contents b

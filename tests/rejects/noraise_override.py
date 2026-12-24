@@ -1,5 +1,5 @@
 # error: 13:16: Strict.get overrides Base.get, which is claimed @noraise (line 6), but this may raise IndexError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class Base:

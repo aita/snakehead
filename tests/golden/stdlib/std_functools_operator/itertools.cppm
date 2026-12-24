@@ -64,12 +64,12 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::fn<T(T, T)> func;
     std::variant<T, std::monostate> initial;
     snakehead::Iterator<T>* it = nullptr;
-    T total = T();
+    T total{};
     snakehead::list<T> first;
-    T element = T();
+    T element{};
     snakehead::list<T> _take_1;
-    T value_1 = T();
-    T result_1 = T();
+    T value_1{};
+    T result_1{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

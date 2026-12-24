@@ -620,8 +620,8 @@ struct _values_of final : snakehead::Generator<V, snakehead::NoneType, snakehead
     using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     snakehead::Iterator<K>* keys = nullptr;
-    K key = K();
-    V _getitem_1 = V();
+    K key{};
+    V _getitem_1{};
     snakehead::Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -781,8 +781,8 @@ struct _items_of final : snakehead::Generator<std::pair<K, V>, snakehead::NoneTy
     using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     snakehead::Iterator<K>* keys = nullptr;
-    K key = K();
-    V _getitem_1 = V();
+    K key{};
+    V _getitem_1{};
     snakehead::Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

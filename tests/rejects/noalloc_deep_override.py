@@ -1,5 +1,5 @@
 # error: 24:5: f is claimed @noalloc (line 22), but this calls C.m, which appends to a list, which can allocate (line 19)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 log: list[int] = []
 

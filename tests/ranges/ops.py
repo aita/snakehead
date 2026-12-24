@@ -4,7 +4,7 @@
 from enum import IntEnum
 from typing import Literal
 
-from snakehead import i8, u8, u64
+from snakehead.types import i8, u8, u64
 
 
 class Level(IntEnum):

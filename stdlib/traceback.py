@@ -36,7 +36,7 @@ TracebackException objects; no colours, exception groups or SyntaxError details.
 import sys
 from types import TracebackType
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __all__ = ["FrameSummary", "extract_tb", "format_exc", "format_exception", "format_exception_only",
            "format_list", "format_tb", "print_exc", "print_exception", "print_list", "print_tb"]

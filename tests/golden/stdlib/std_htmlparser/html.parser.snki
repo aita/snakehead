@@ -1,0 +1,47 @@
+snakehead-interface 1
+module html.parser (../../stdlib/html/parser.py)
+imports re html html.entities
+def _replace_attr_charref(match: Match[str]) -> str: may raise IndexError, KeyError, ValueError; may allocate
+def _unescape_attrvalue(s: str) -> str: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes s
+class HTMLParser: heap
+  field convert_charrefs: bool
+  field scripting: bool
+  field rawdata: str
+  field lasttag: str
+  field interesting: Pattern[str]
+  field cdata_elem: str | None
+  field _support_cdata: bool
+  field _escapable: bool
+  field _starttag_text: str | None
+  field lineno: int
+  field offset: int
+  def __init__(convert_charrefs: bool, scripting: bool) -> None: noalloc; escapes convert_charrefs, scripting
+  def reset() -> None: noalloc
+  def getpos() -> tuple[int, int]: noalloc
+  def updatepos(i: int, j: int) -> int: may raise ValueError; may allocate; escapes i, j
+  def feed(data: str) -> None: may raise TypeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
+  def close() -> None: may raise TypeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
+  def get_starttag_text() -> str | None: noalloc
+  def set_cdata_mode(elem: str, escapable: bool) -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes escapable
+  def clear_cdata_mode() -> None: noalloc
+  def _set_support_cdata(flag: bool) -> None: noalloc; escapes flag
+  def goahead(end: bool) -> None: may raise TypeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
+  def parse_html_declaration(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError; may allocate; escapes i
+  def parse_comment(i: int, report: bool) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError; may allocate; escapes i
+  def parse_bogus_comment(i: int, report: bool) -> int: may raise AssertionError, RecursionError; may allocate; escapes i
+  def parse_pi(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError; may allocate; escapes i
+  def parse_starttag(i: int) -> int: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError, AttributeError, re.PatternError, UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, LookupError, UnicodeDecodeError, OverflowError, ZeroDivisionError; may allocate; escapes i
+  def check_for_whole_start_tag(i: int) -> int: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError; may allocate
+  def parse_endtag(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, RecursionError, AttributeError; may allocate; escapes i
+  def handle_startendtag(tag: str, attrs: list[tuple[str, str | None]]) -> None: virtual; may raise RecursionError; may allocate; overridden in std_htmlparser.Q
+  def handle_starttag(tag: str, attrs: list[tuple[str, str | None]]) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_endtag(tag: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_charref(name: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_entityref(name: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_data(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_comment(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_decl(decl: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def handle_pi(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+  def unknown_decl(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
+def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
+cpp-interface 933624b3aa606d566ff0a17b06c87ad3

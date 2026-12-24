@@ -77,6 +77,16 @@ let extern_of (f : Hir.func) = Hashtbl.find_opt externs (Hir.func_key f)
 (* Whether [d] is a decorator `cpp(...)`. *)
 let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp"; _ }, _, _) -> true | _ -> false
 
+(* The standard modules over a C library (docs/design/native-libs.md): the C++ namespace of the functions of
+   each, snakehead::NAME, which are in a program that imports it alone (runtime/native/NAME.cpp). *)
+let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd" ]
+
+(* "snakehead::zlib::crc32": ("zlib", "crc32") *)
+let native_function f =
+  match String.split_on_char ':' f with
+  | [ "snakehead"; ""; m; ""; name ] when List.mem m native_modules -> Some (m, name)
+  | _ -> None
+
 (* The facts a `@cpp(...)` decorator of a standard module's function gives. *)
 let cpp_info (d : A.expr) : Hir.builtin_info =
   match d.desc with
@@ -176,7 +186,6 @@ let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Futur
 
 let unsupported = [
    
-  ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
   ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
@@ -188,7 +197,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess" ]
 let files_allowed = ref true
 
 (* What a build without files finds first: posixpath with the functions that read the string alone. *)
@@ -219,6 +228,23 @@ let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
        | A.ClassDef c -> unsupported_imports c.cbody
        | _ -> [])
       @ List.concat_map unsupported_imports (W.blocks s)) body
+
+(* Where the program imports one of the standard modules [names]: the first import of one in a
+   module that is not a standard one. *)
+let import_place names =
+  let rec find (body : A.stmt list) =
+    List.find_map (fun (s : A.stmt) ->
+        match s.s with
+        | A.Import aliases -> List.find_map (fun (a : A.alias) -> if List.mem a.aname names then Some a.alias_loc else None) aliases
+        | A.ImportFrom (Some m, _, 0) when List.mem m names -> Some s.sloc
+        | A.FunctionDef f -> find f.body
+        | A.ClassDef c -> find c.cbody
+        | _ -> List.find_map find (W.blocks s)) body in
+  let files = List.sort compare (Hashtbl.fold (fun _ f acc -> if in_dir f then acc else f :: acc) Hir.mod_files []) in
+  List.find_map (fun f ->
+      match Syntax.Parse.module_ (Syntax.Parse.read_file f) with
+      | exception _ -> None
+      | m -> Option.map (fun loc -> (f, loc)) (find m.body)) files
 
 (* The standard modules that compute on ints of any size, with an int of a fixed size: an error where one is
    imported. *)

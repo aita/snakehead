@@ -1,0 +1,76 @@
+snakehead-interface 1
+module threading (../../stdlib/threading.py)
+imports 
+def get_ident() -> int: may allocate
+def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
+def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
+def _lock_locked(lock: Lock) -> bool: noalloc
+def _lock_restore(lock: Lock) -> None: noalloc
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, sqlite3.ProgrammingError, Exception, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, BaseException, MemoryError; may allocate; escapes thread, name, run
+def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
+def _thread_done(thread: Thread) -> bool: noalloc
+def _isnan(x: float) -> bool: noalloc
+def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
+def _check_timeout(blocking: bool, timeout: float) -> None: may raise ValueError, OverflowError; noalloc
+class Lock: heap
+  field _state: int
+  def __init__() -> None: noalloc
+  def acquire(blocking: bool, timeout: float) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt; noalloc
+  def release() -> None: may raise RuntimeError; noalloc
+  def locked() -> bool: noalloc
+  def __enter__() -> bool: may raise KeyboardInterrupt; noalloc
+  def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; noalloc
+class RLock: heap
+  field _block: Lock
+  field _owner: int
+  field _count: int
+  def __init__() -> None: may allocate
+  def acquire(blocking: bool, timeout: float) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt; may allocate
+  def release() -> None: may raise RuntimeError; may allocate
+  def locked() -> bool: noalloc
+  def __enter__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt; may allocate
+  def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; may allocate
+  def _acquire_restore(count: int, owner: int) -> None: noalloc; escapes count, owner
+  def _release_save() -> int: may raise RuntimeError; noalloc
+  def _is_owned() -> bool: may allocate
+class Condition: heap
+  field _lock: Lock | None
+  field _rlock: RLock | None
+  field _waiters: list[Lock]
+  def __init__(lock: Lock | RLock | None) -> None: may allocate; escapes lock
+  def acquire(blocking: bool, timeout: float) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError; may allocate
+  def release() -> None: may raise RuntimeError, AssertionError; may allocate
+  def locked() -> bool: may raise AssertionError; noalloc
+  def __enter__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError; may allocate
+  def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError, AssertionError; may allocate
+  def _is_owned() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError; may allocate
+  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
+  def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
+  def notify(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
+  def notify_all() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
+def _time() -> float: noalloc
+class Event: heap
+  field _cond: Condition
+  field _flag: bool
+  def __init__() -> None: may allocate
+  def is_set() -> bool: noalloc
+  def set() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate
+  def clear() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError; may allocate
+  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
+def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
+class Thread: heap
+  field _target: Callable[[], None] | None
+  field name: str
+  field _ident: int
+  field _started: int
+  field _done: int
+  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
+  def start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, sqlite3.ProgrammingError, Exception, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, BaseException, MemoryError; may allocate; escapes self
+  def run() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, sqlite3.ProgrammingError, Exception, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, BaseException, MemoryError; may allocate
+  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
+  def ident() -> int | None: noalloc
+  def is_alive() -> bool: noalloc
+def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
+def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
+def $init() -> None: may allocate
+cpp-interface b145cfe0fc58d1a963de3c10ae9309ac

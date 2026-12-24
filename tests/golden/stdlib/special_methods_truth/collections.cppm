@@ -644,7 +644,7 @@ struct _deque_items final : snakehead::Generator<T, snakehead::NoneType, snakehe
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1 = T();
+    T _getitem_1{};
 
     _deque_items(deque<T>* d, snakehead::Int state_);
 
@@ -763,7 +763,7 @@ struct _deque_items_reversed final : snakehead::Generator<T, snakehead::NoneType
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1 = T();
+    T _getitem_1{};
 
     _deque_items_reversed(deque<T>* d, snakehead::Int state_);
 
@@ -888,7 +888,7 @@ struct Counter_elements final : snakehead::Generator<K, snakehead::NoneType, sna
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
     Counter<K>* self = nullptr;
     std::pair<K, snakehead::Int> snk_h_item816_12;
-    K elem = K();
+    K elem{};
     snakehead::Int count;
     snakehead::Int _;
     typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item> snk_h_item816_12_seq_1;

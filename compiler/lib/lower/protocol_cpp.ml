@@ -103,6 +103,7 @@ let lower_protocol src (p : cls) : C.decl list =
       Printf.sprintf "x->%s(%s);" (Semantic.Names.cpp me.mname) (String.concat ", " args)) p.methods
     @ List.map (fun f -> Printf.sprintf "x->%s;" (fname f)) p.fields in
   let concept =
-    C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = requires(%s) { %s };"
-               p.cname (concept_name p) (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses)) in
+    C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = %s;"
+               p.cname (concept_name p)
+               (if uses = [] then "true" else Printf.sprintf "requires(%s) { %s }" (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses))) in
   [ iface; C.DBlank ] @ attr_fns @ [ wrap; gc_type; desc; C.DBlank; concept ]

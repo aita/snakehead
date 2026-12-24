@@ -10,10 +10,12 @@ from dataclasses import replace
 
 from allocations import Allocations, all_overrides, describe, is_int_result, meth_name, place, site, via
 from callgraph import NFunc, NMeth, Node, NSet, NVirtual, func_id, func_key, key_of, meth_id, meth_key
-from effects import FIRST_VALUE, FOLDING, RESUMED_BY_CALL, RESUMED_BY_LOOP, Effects, generated_by, holds_none
+from effects import FIRST_VALUE, FOLDING, RESUMED_BY_CALL, RESUMED_BY_LOOP, Effects, fits_host, generated_by, holds_none
 from hir import (
     Arith,
     Assign,
+    AugField,
+    AugIndex,
     AugLocal,
     Await,
     BaseInit,
@@ -47,6 +49,7 @@ from hir import (
     Local,
     Meth,
     Operator,
+    Param,
     Raise,
     Stmt,
     StrLit,
@@ -298,6 +301,7 @@ class Claims:
 
     def __init__(self, allocations: Allocations) -> None:
         self.allocations = allocations
+        self.module = ""  # the function's that is searched, for a place's text
         self.effects: Effects = allocations.effects
         self.p = self.effects.program
         self.types = Types(self.p)
@@ -310,6 +314,7 @@ class Claims:
 
     def enter(self, module: str) -> None:
         self.file = self.files.get(module, "")
+        self.module = module
 
     # -- @noalloc --
 
@@ -420,6 +425,12 @@ class Claims:
                 if u is not None:
                     return u
             return None
+        missing = ""
+        match s.s:
+            case AugLocal(_, op, x) | AugField(_, _, op, x) | AugIndex(_, _, op, x):
+                missing = self.not_proven(op, x, cs)
+            case _:
+                pass
         match s.s:
             case Raise():
                 what = "raises"
@@ -427,7 +438,18 @@ class Claims:
                 what = "resumes a generator, which may raise"
             case _:
                 what = "may raise"
-        return site((s.line, s.col), f"{what} {names(cs)}")
+        return site((s.line, s.col), f"{what} {names(cs)}{missing}")
+
+    def not_proven(self, op: str, b: Expr, cs: list[Cls]) -> str:
+        """What relations would have to prove for the operation not to raise one of cs (Relations): that a divisor is
+        not 0, a count not negative. An index is said nothing of: without a prover it was not looked at."""
+        e = self.effects
+        text = self.allocations.text(self.module, b.line, b.col)
+        if (op == "div" or op == "floordiv" or op == "mod") and len(among(cs, e.err("ZeroDivisionError"))) > 0:
+            return f": `{text} != 0` is not proven"
+        if (op == "lshift" or op == "rshift") and len(among(cs, e.err("ValueError"))) > 0:
+            return f": `{text} >= 0` is not proven"
+        return ""
 
     def expr(self, want: list[Cls], x: Expr) -> Unsafe | None:
         match x.e:
@@ -443,13 +465,24 @@ class Claims:
         own = self.effects.op_raises(x)
         cs = among(own + [c for c in self.effects.runtime_calls_raise(x) if not any(c is d for d in own)], want)
         if len(cs) > 0:
-            return site(at, f"may raise {names(cs)}")
+            missing = ""
+            match x.e:
+                case Arith(op, _, b):
+                    missing = self.not_proven(op, b, among(own, want))
+                case _:
+                    pass
+            return site(at, f"may raise {names(cs)}{missing}")
         match x.e:
             case Call(CBuiltin(Builtin("generator_op", "throw")) as throw, [_, Expr(ty=TClass() as t)]):
                 rs = self.effects.callee_raises(throw)
                 thrown = self.effects.cls(t)
                 cs = among(rs if any(c is thrown for c in rs) else rs + [thrown], want)
                 return None if len(cs) == 0 else site(at, f"may raise {names(cs)}")
+            case Call(CMethod(m) | CSuper(m), xs) if m.host and self.effects.claimed_overflow(m):
+                return self.given(want, at, m, xs[1:])
+            case Call(CCtor(Cls() as k), xs) if self.claimed_init(k) is not None:
+                made = self.claimed_init(k)
+                return None if made is None else self.given(want, at, made, xs)
             case Call(c, xs):
                 return None if self.effects.cannot_raise(c, xs) else self.callee(want, at, c)
             case Operator(m):
@@ -460,8 +493,42 @@ class Claims:
             case _:
                 return None
 
-    def body(self, want: list[Cls], at: tuple[int, int], name: str, key: str, rs: list[Cls], body: list[Stmt]) -> Unsafe | None:
-        """A call of the name, whose raise set and body these are."""
+    def claimed_init(self, k: Cls) -> Meth | None:
+        """The host's __init__ claimed @noraise that a call of k runs, where it converts an int."""
+        m = ctor_meth(k)
+        return m if m is not None and m.host and self.effects.claimed_overflow(m) else None
+
+    def given(self, want: list[Cls], at: tuple[int, int], m: Meth, xs: list[Expr]) -> Unsafe | None:
+        """A call of m, a host's method claimed @noraise that converts an int: the argument that may not fit, asked of
+        the ranges of this function's ints too."""
+        cs = among(self.effects.own_raises(m), want)
+        if len(cs) > 0:
+            for q, x in zip(m.params, xs):
+                if not fits_host(x, self.effects.fits_word):
+                    what = f"gives {q.name} of the host method {meth_name(m)} an int that may be past 64 bits"
+                    return site(at, f"{what}, which raises {names(cs)}")
+        return None
+
+    def within(self, want: list[Cls], id: str, params: list[Param], body: list[Stmt]) -> Unsafe | None:
+        """`block` of a function's whole body, with the ranges of its ints."""
+        e = self.effects
+        looked, before, around, by_form = e.looked, e.params, e.body, e.by_form
+        e.look(id, params, body)
+        e.by_form = not FOLDING.ints.big
+        u = self.block(want, body)
+        e.look(looked, before, around)
+        e.by_form = by_form
+        return u
+
+    def only_converted(self, cs: list[Cls]) -> bool:
+        return all(c is self.effects.converted for c in cs)
+
+    def body(self, want: list[Cls], at: tuple[int, int], name: str, n: Func | Meth) -> Unsafe | None:
+        """A call of the name, which is n's. Of an int given to a host's method alone (Effects.converted), None where the
+        ranges of n's ints show that each fits."""
+        rs, body, params = n.raises, n.body, n.params
+        key = func_key(n) if isinstance(n, Func) else meth_key(n)
+        id = func_id(n) if isinstance(n, Func) else meth_id(n)
         cs = among(rs, want)
         if len(cs) == 0:
             return None
@@ -472,16 +539,23 @@ class Claims:
             inner = None
         else:
             self.busy[k] = True
-            inner = self.block(cs, body)
+            module = self.module
+            self.module = n.module if isinstance(n, Func) else n.cls.module
+            inner = self.within(cs, id, params, body)
+            self.module = module
             del self.busy[k]
-            self.found[k] = inner
+            # (None inside a cycle may be another's still being searched)
+            if inner is not None or len(self.busy) == 0:
+                self.found[k] = inner
+        if inner is None and self.only_converted(cs):
+            return None
         return site(at, f"calls {name}, which may raise {names(cs)}") if inner is None else via(at, name, inner)
 
     def meth(self, want: list[Cls], at: tuple[int, int], m: Meth) -> Unsafe | None:
         if m.host:
             cs = among(self.effects.own_raises(m), want)
             return None if len(cs) == 0 else site(at, f"calls the host method {meth_name(m)}, which may raise {names(cs)}")
-        return self.body(want, at, meth_name(m), meth_key(m), m.raises, m.body)
+        return self.body(want, at, meth_name(m), m)
 
     def method(self, want: list[Cls], at: tuple[int, int], m: Meth) -> Unsafe | None:
         """A virtual call: the method, its overrides, and what a default __format__ or __str__ runs."""
@@ -502,7 +576,7 @@ class Claims:
                 cs = among(self.effects.callee_raises(c), want)
                 return None if len(cs) == 0 else site(at, f"calls the host function {f.name}, which may raise {names(cs)}")
             case CFunc(f) | CGeneric(f, _) if not f.generator:
-                return self.body(want, at, f.name, func_key(f), f.raises, f.body)
+                return self.body(want, at, f.name, f)
             case CMethod(m):
                 return self.method(want, at, m)
             case CGenericMethod(m) | CSuper(m):
@@ -516,28 +590,35 @@ class Claims:
 
     # -- @noraise --
 
-    def check(self, what: str, line: int, at: tuple[int, int], rs: list[Cls], body: list[Stmt]) -> None:
-        cs = self.claimed(rs)
-        if len(cs) > 0:
-            u = self.block(cs, body)
-            if u is None:
-                u = site(at, f"may raise {names(cs)}")
+    def broken(self, at: tuple[int, int], n: Func | Meth) -> Unsafe | None:
+        """What breaks a claim @noraise of n, if anything does."""
+        every = self.claimed(n.raises)
+        cs = [c for c in every if c is not self.effects.converted]
+        if len(cs) == 0:
+            id = func_id(n) if isinstance(n, Func) else meth_id(n)
+            return None if len(every) == 0 else self.within(every, id, n.params, n.body)
+        u = self.block(cs, n.body)
+        return site(at, f"may raise {names(cs)}") if u is None else u
+
+    def check(self, what: str, line: int, at: tuple[int, int], n: Func | Meth) -> None:
+        u = self.broken(at, n)
+        if u is not None:
             raise error(u.at, f"{what} (line {line}), but this {describe(u)}")
 
     def noraise(self, funcs: list[Func], meths: list[Meth]) -> None:
         for f in funcs:
             self.enter(f.module)
             if f.noraise is not None:
-                self.check(f"{f.name} is claimed @noraise", f.noraise[0], (f.line, f.col), f.raises, f.body)
+                self.check(f"{f.name} is claimed @noraise", f.noraise[0], (f.line, f.col), f)
         for m in meths:
             self.enter(m.cls.module)
             if m.noraise_at is not None:
                 line = m.noraise_at[0]
-                self.check(f"{meth_name(m)} is claimed @noraise", line, m.loc, m.raises, m.body)
+                self.check(f"{meth_name(m)} is claimed @noraise", line, m.loc, m)
                 for o in all_overrides(m):
                     self.enter(o.cls.module)
                     what = f"{meth_name(o)} overrides {meth_name(m)}, which is claimed @noraise"
-                    self.check(what, line, o.loc, o.raises, o.body)
+                    self.check(what, line, o.loc, o)
 
     # -- @noraise, and the texts of ints --
 
@@ -715,11 +796,8 @@ class Claims:
         for m in meths:
             self.enter(m.cls.module)
             host = self.host_claim(m)
-            cs = self.claimed(m.raises)
-            if host is not None and host.noraise_at is not None and len(cs) > 0:
-                u = self.block(cs, m.body)
-                if u is None:
-                    u = site(m.loc, f"may raise {names(cs)}")
+            u = None if host is None else self.broken(m.loc, m)
+            if host is not None and host.noraise_at is not None and u is not None:
                 stub = "its stub" if host.cls.host_module is None else f"{host.cls.host_module}.pyi"
                 claim = f"which its stub claims @noraise ({stub}, line {host.noraise_at[0]})"
                 raise error(u.at, f"{meth_name(m)} overrides the host's {meth_name(host)}, {claim}, but this {describe(u)}")
@@ -743,6 +821,7 @@ class Claims:
         self.noraise_texts(funcs, meths)
         self.host_overrides(meths)
         self.generators(funcs)
+        self.effects.settle()
 
 
 class StopEscape:

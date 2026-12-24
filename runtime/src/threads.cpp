@@ -472,6 +472,7 @@ void thread_main(Record* r)
         r->run = nullptr;
         // the generators its frames let go of, suspended where a cleanup waits (5.2 A8)
         snakehead::detail::close_unreached_generators();
+        snakehead::detail::finish_cleanups();
         if (stopped() != Fatal::none) [[unlikely]]
             fatal_exit(stopped());
         ctx().raised = nullptr;
@@ -485,6 +486,7 @@ void thread_main(Record* r)
         r->ending = true;
     }
     snakehead::gc::hand_over(r->own);
+    snakehead::detail::hand_over_cleanups();
     {
         std::lock_guard<std::mutex> hold(w.lock);
         r->done->store(int_word(1), std::memory_order_release);

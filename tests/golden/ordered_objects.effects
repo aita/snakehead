@@ -1,0 +1,40 @@
+[../../stdlib/bisect.py]
+bisect_right: may raise ValueError, IndexError; may allocate: line 42 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect: may raise ValueError, IndexError; may allocate: line 120 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+_bisect_right_objects: may raise ValueError, IndexError; may allocate: line 143 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+_bisect_left_objects: may raise ValueError, IndexError; may allocate: line 156 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+[../../stdlib/operator.py]
+lt: may raise ValueError; noalloc
+ge: may raise ValueError; noalloc
+[ordered_objects.py]
+Version.__init__: noraise; noalloc
+Version.__lt__: noraise; noalloc
+Version.__le__: noraise; noalloc
+Version.__gt__: noraise; noalloc
+Version.__ge__: noraise; noalloc
+Version.__eq__: noraise; noalloc
+Beta.__lt__: noraise; noalloc
+Beta.__gt__: noraise; noalloc
+Strict.__init__: noraise; noalloc
+Strict.check: may raise ValueError; noalloc
+Strict.__lt__: may raise ValueError; noalloc
+Strict.__le__: may raise ValueError; noalloc
+Strict.__gt__: may raise ValueError; noalloc
+Strict.__ge__: may raise ValueError; noalloc
+largest: may raise IndexError, ValueError; noalloc
+smallest: may raise IndexError, ValueError; may allocate: line 89 makes a function value, which allocates
+largest_by: may raise IndexError, ValueError; may allocate: line 94 allocates a list
+clamp: may raise ValueError; noalloc
+same: noraise; noalloc
+Sorted.__init__: noraise; may allocate: line 112 allocates a list
+Sorted.add: may raise ValueError, IndexError; may allocate: line 118 grows a list, which can allocate
+Sorted.top: may raise IndexError, ValueError; noalloc
+Range.__init__: noraise; noalloc
+Range.has: may raise ValueError; noalloc
+main: may raise IndexError, ValueError; may allocate: line 134 allocates a list
+$init: may raise IndexError, ValueError; may allocate: line 156 calls main, which allocates a list (line 134)
+$start: may raise IndexError, ValueError; may allocate: line 4 calls $init, which calls main, which allocates a list (line 134)
+lambda (line 89): may raise ValueError; noalloc
+lambda (line 148): noraise; noalloc
+lambda (line 148): noraise; noalloc

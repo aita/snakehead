@@ -672,9 +672,9 @@ and element (t : ty) = match[@warning "-4"] t with
 
 (* Whether the slice has the type itself, not an abstract one *)
 (* Whether a test at run time tells the members of a union apart: not one of a type the slice has
-   no rules for, which may be anything there *)
+   no rules for, nor of a Protocol, which may be anything there *)
 and told_apart env (t : ty) = match[@warning "-4"] sub_ty t with
-  | TUnion ts -> List.for_all (has_ty env) ts
+  | TUnion ts -> List.for_all (fun m -> has_ty env m && (match m with TClass c -> protocol_class c = None | _ -> true)) ts
   | _ -> true
 
 and has_ty env t = not (whole_union (sub_ty t)) && match ty_in env (as_held (sub_ty t)) with _ -> true | exception Outside _ -> false
@@ -967,6 +967,26 @@ let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFl
 
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
+
+(* For the check of the raise sets: the operations that relations between values keep from raising (Semantic.Relations), by the operand
+   the compiler's answer is about, which are then an opaque part that raises nothing. None: every operation may raise.
+   Lifetime: a translation (safely) *)
+let safe : (expr -> bool) option ref = ref None
+
+let safely f k = Fun.protect ~finally:(fun () -> safe := None) (fun () -> safe := Some f; k ())
+
+let is_safe answered (x : expr) = match !safe with Some f -> answered x && f x | None -> false
+
+let safe_index = is_safe (fun l -> match Semantic.Relations.index l with Inside | Safe -> true | Kept _ -> false)
+
+let safe_arith (op : Syntax.Ast.binop) = match[@warning "-4"] op with
+  | FloorDiv | Mod -> is_safe Semantic.Relations.nonzero
+  | LShift | RShift -> is_safe Semantic.Relations.nonnegative
+  | _ -> fun _ -> false
+
+(* an int operation, of the second operand [b] *)
+let int_arith op (b : expr) x y =
+  if safe_arith op b then F.X (F.XOpaque (F.TInt, [ F.TInt; F.TInt ], [], [ true; true ]), [ x; y ]) else F.Arith (binop op, x, y)
 
 (* The compiler's raise set of a construct the slice takes as opaque: BaseException where it has
    a class the slice does not model (RecursionError and KeyboardInterrupt the slice never
@@ -1415,7 +1435,7 @@ and expr_slice env ls (x : expr) : F.expr =
   (* a constant, as the compiler folds it (`2**32`) *)
   | Arith _ when x.ty = TInt && env.opq > 0 && !Syntax.Int_mode.bigint && Semantic.Types.const_big x <> None ->
     F.Int (Z.of_string (Syntax.Bigint.to_string (Option.get (Semantic.Types.const_big x))))
-  | Arith (op, a, b) when x.ty = TInt -> F.Arith (binop op, expr env ls a, expr env ls b)
+  | Arith (op, a, b) when x.ty = TInt -> int_arith op b (expr env ls a) (expr env ls b)
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)
   (* `a == b` of a class with its own __eq__ (no subclass, so no reflected __eq__ comes first):
@@ -1484,6 +1504,8 @@ and expr_slice env ls (x : expr) : F.expr =
     | TAny
     | TType _
     | TLiteral _ | TMaybe _ -> outside "a list literal of no list type")
+  | Index (({ ty = TList t; _ } as l), i) when i.ty = TInt && safe_index l ->
+    F.X (F.XOpaque (ty env t, [ ty env l.ty; F.TInt ], [], [ false; true ]), [ expr env ls l; expr env ls i ])
   | Index (({ ty = TList _; _ } as l), i) when i.ty = TInt -> F.Index (expr env ls l, expr env ls i)
   (* an item of a tuple at a constant index: in range, as the compiler checks *)
   | Index (({ ty = TTuple ts; _ } as a), { e = Int k; _ }) ->
@@ -1712,10 +1734,10 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | Assign (v, x) -> F.Assign (local env ls v, expr env ls x)
   | AugLocal (v, op, x) when sub_ty v.vty = TInt && v.vglobal <> None ->
     let g = global env v in
-    F.SetGlobal (g, F.Arith (binop op, F.Global g, expr env ls x))
+    F.SetGlobal (g, int_arith op x (F.Global g) (expr env ls x))
   | AugLocal (v, op, x) when sub_ty v.vty = TInt ->
     let i = local env ls v in
-    F.Assign (i, F.Arith (binop op, F.Local i, expr env ls x))
+    F.Assign (i, int_arith op x (F.Local i) (expr env ls x))
   (* `v op= x` of a float or a str: `v = v op x` (an immutable value: no in-place operator) *)
   | AugLocal (v, op, x) when v.vglobal = None && (sub_ty v.vty = TFloat || sub_ty v.vty = TStr) ->
     let t = sub_ty v.vty in
@@ -1725,7 +1747,7 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | AugField (o, c, f, op, x) when f.fty = TInt ->
     let c = recv_cls o c in
     let o' = target env ls o and ci = cls_index env c and fi = field_index env c f in
-    F.SetField (o', ci, fi, F.Arith (binop op, F.Field (o', ci, fi), expr env ls x))
+    F.SetField (o', ci, fi, int_arith op x (F.Field (o', ci, fi)) (expr env ls x))
   (* a print of other values: for the checker, an opaque part over its arguments (the
      interpreter's text of them is Prims', not the typed slice's) *)
   | ExprStmt ({ e = Call (Builtin { bk = Print (false, false); _ }, args, _); _ } as x)
@@ -1805,6 +1827,8 @@ let rec stmt env ls (s : stmt) : F.stmt =
     in
     F.Try (block env ls b, List.map handler hs, block env ls o, block env ls f)
   | ForIter _ -> outside "a for over a generator"
+  | SetIndex (({ ty = TList t; _ } as l), i, x) when i.ty = TInt && safe_index l ->
+    F.ExprStmt (F.X (F.XOpaque (F.TNone, [ ty env l.ty; F.TInt; ty env t ], [], [ false; true; false ]), [ expr env ls l; expr env ls i; expr env ls x ]))
   | SetIndex (({ ty = TList _; _ } as l), i, x) when i.ty = TInt ->
     F.SetIndex (expr env ls l, expr env ls i, expr env ls x)
   | SetIndex _ -> outside "an index store into something other than a list"
@@ -2148,7 +2172,9 @@ let rec sub_expr (x : expr) : expr =
     | Call (Generic (f, tys), xs, o) -> Call (Generic (f, List.map sub_ty tys), xs, o)
     | Call (GenericMethod (m, tys), xs, o) -> Call (GenericMethod (m, List.map sub_ty tys), xs, o)
     | e -> e in
-  { x' with e; ty = sub_ty x.ty }
+  let copy = { x' with e; ty = sub_ty x.ty } in
+  Range_bridge.copied ~from:x copy;
+  copy
 
 and sub_stmt (st : stmt) : stmt =
   let b = List.map sub_stmt in
@@ -2822,15 +2848,18 @@ let unseen ~again classes sg (fn : F.func) =
   else None
 
 (* The program's functions the verified checker accepts, with those it rejects: a function it
-   rejects for its opaque parts is left out, and a call of it an opaque part, until all that is
-   left passes; one it rejects for its own statements stays, and is reported *)
+   rejects for its opaque parts, or for what it cannot see, is left out, and a call of it an opaque part,
+   until all that is left passes; one it rejects for its own statements stays, and is reported *)
 let checked_slice (p : program) : sliced * (unit_ * string option) list =
   let rec go without =
     let sl = slice ~opq:1 ~without:(List.map fst without) p in
     let sg = F.sigs sl.fp in
     let bad = List.concat (List.map2 (fun u (fn : F.func) ->
-        if F.check_func sl.fp.classes sg fn || opaques_of fn = 0 then []
-        else [ (u, unseen ~again:(fun () -> mutated_func (number_in sl.all u) (unit_fn sl.env u)) sl.fp.classes sg fn) ]) sl.inside sl.fp.funcs) in
+        if F.check_func sl.fp.classes sg fn then []
+        else
+          match unseen ~again:(fun () -> mutated_func (number_in sl.all u) (unit_fn sl.env u)) sl.fp.classes sg fn with
+          | None when opaques_of fn = 0 -> []
+          | why -> [ (u, why) ]) sl.inside sl.fp.funcs) in
     if bad = [] then (sl, without) else go (bad @ without) in
   go []
 
@@ -2922,8 +2951,16 @@ let check (p : program) : (unit_ * verdict * effects) list =
       | UInit (_, s) when s <> heap_site -> [ (i, s) ]
       | UInit _ | UFunc _ | UMeth _ | UVal _ -> []) inside) in
   let mk = List.map fst makers in
-  let raises_worst, claims_worst = settle_raises claims fp.funcs in
-  let raises_given, claims_given = settle_raises claims trusted.fp.funcs in
+  (* the raise sets, of the program where what relations between values keep from raising does not: what the verified walk
+     proves of that, and with the compiler's word for the rest *)
+  let related opq (sl : sliced) f =
+    let r = safely f (fun () -> slice ~opq ~without:(List.map fst without) p) in
+    if List.compare_lengths r.inside inside = 0 && List.for_all2 same_unit r.inside inside then r else sl in
+  let raising_worst, raising_given =
+    if not (Range_bridge.any_place ()) then (worst, trusted)
+    else (related 1 worst Range_bridge.place_proven, if same then related 2 trusted (fun _ -> true) else trusted) in
+  let raises_worst, claims_worst = settle_raises claims raising_worst.fp.funcs in
+  let raises_given, claims_given = settle_raises claims raising_given.fp.funcs in
   let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map same_values sl.fp.funcs } } in
   let worst_flow = flowing worst and trusted_flow = flowing trusted in
   let frames_worst, _, lent_worst = settle_frames frame borrowed makers worst_flow.fp.funcs in
@@ -2931,7 +2968,7 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let how worst given i = if worst.(i) then Worst else if given.(i) then Trusted else Unverified in
   (* what the function does itself: with the compiler's own raise sets for the opaque parts *)
   let raises i =
-    let fn = List.nth trusted.fp.funcs i in
+    let fn = List.nth raising_given.fp.funcs i in
     if F.func_raises_ok claims i fn then Raises (how raises_worst raises_given i)
     else
       let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in

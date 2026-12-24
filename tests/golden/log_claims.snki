@@ -1,0 +1,15 @@
+snakehead-interface 1
+module log_claims (log_claims.py)
+imports _snakehead_log
+class Node: heap
+  field name: str
+  field shown: int
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __repr__() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
+def quiet(n: int) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def job(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def walk() -> Iterator[int]: generator; may raise RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt, RuntimeError; may allocate
+cpp-interface a9c1636af1f9ec11ad78c621904db26c

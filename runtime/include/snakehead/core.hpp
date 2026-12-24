@@ -314,6 +314,39 @@ constexpr Descriptor runtime_descriptor(const char* name, Kind kind = Kind::Clas
     return Descriptor{name, nullptr, &T::gc_type, nullptr, 0, kind, 0, object_offset_of<T>};
 }
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// The stress mode's programs are compiled with -ftrivial-auto-var-init=pattern, which fills a local
+// declared without a value with one byte (clang 0xAA, GCC 0xFE), and an object's storage is filled with
+// it here: a reference made of it was never given a value, which the collector must not follow. (An
+// object's part may lie a few words into the object, hence the range.)
+#if defined(__clang__)
+inline constexpr unsigned char unset_byte = 0xAA;
+#else
+inline constexpr unsigned char unset_byte = 0xFE;
+#endif
+inline bool is_unset(const void* p) noexcept
+{
+    return reinterpret_cast<std::uintptr_t>(p) - ~std::uintptr_t{0} / 0xFF * unset_byte < 4096;
+}
+inline void fill_unset(void* p, std::size_t bytes) noexcept
+{
+    std::memset(p, unset_byte, bytes);
+    asm volatile("" : : "r"(p) : "memory");   // (GCC drops it otherwise: stack<T>::make)
+}
+[[noreturn]] void unset_member(const char* type) noexcept;   // core.cpp
+// The fields of an object just constructed: a member that is a reference must have a value by now.
+inline void refuse_unset_members(const Object* o, const snakehead::gc::Type& type, const char* name) noexcept
+{
+    if (type.trace == nullptr)
+        return;
+    Tracer t(+[](const gc::Object* x, void* data) noexcept {
+        if (is_unset(x))
+            unset_member(static_cast<const char*>(data));
+    }, const_cast<char*>(name));
+    type.trace(const_cast<Object*>(o), t);
+}
+#endif
+
 // A zeroed cell for a T with its type written in, before any constructor runs (5.2 A1): the
 // Object part T's construction will make.
 template <class T>
@@ -333,7 +366,7 @@ SNAKEHEAD_INLINE T* construct_typed(snakehead::gc::Heap& heap, void* p, Args&&..
 {
     const snakehead::gc::Type* outer = snakehead::gc::constructing(heap);
     snakehead::gc::set_constructing(heap, &T::gc_type);
-#if defined(SNAKEHEAD_POISON_FRAMES)
+#if defined(SNAKEHEAD_POISON_FRAMES) || defined(SNAKEHEAD_GC_STRESS)
     // (tests only, see stack<T>::make) default-initialised, not value-initialised, which would
     // zero what the frame's ones are there to show: GCC (-flifetime-dse) keeps no zeroing past
     // the constructor of a base class
@@ -392,6 +425,18 @@ struct unbuilt {
 template <class... Ts>
 struct type_args {};
 
+#if defined(SNAKEHEAD_MCU)
+namespace detail {
+// An exception class with no field of its own differs from BaseException by its type alone: all of
+// them are made by one function (errors.cpp), where a make<T>() of each is 150 bytes of code. (The
+// conditional makes BaseException, which is not complete here, wait for T.)
+template <class T>
+concept plain_exception = std::is_base_of_v<BaseException, T> && !has_init<T>
+                          && sizeof(T) == sizeof(std::conditional_t<(sizeof(T) > 0), BaseException, T>);
+SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
+}  // namespace detail
+#endif
+
 // `T(args...)` on the script heap; for a class with an __init__ (detail::has_init), the object
 // before it runs, which snakehead::init(snakehead::make<T>(), args...) then initialises.
 //
@@ -410,11 +455,21 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                   "a class with an __init__ is made in two phases: snakehead::init(snakehead::make<T>(), args...)");
+#if defined(SNAKEHEAD_MCU)
+    if constexpr (sizeof...(Args) == 0 && !std::is_same_v<T, BaseException> && detail::plain_exception<T>)
+        return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
+#endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     void* p = allocate(heap, sizeof(T));
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::fill_unset(p, sizeof(T));
+#endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
     T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
+#endif
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     if constexpr (detail::has_init<T>)
@@ -1302,6 +1357,28 @@ void request_collection() noexcept;
 // call it; a host that runs the collector itself (snakehead::gc::collect_until) calls it when it
 // chooses. After a fatal error none is closed (4.4).
 std::size_t close_dropped_generators();
+
+// Work a finalizer leaves for after the collection: a destructor of ffi.gc's (ffi.cpp), which may wait
+// and, where C calls the program back, allocate and run script code. A finalizer puts it on its
+// thread's list, and the list is run, the last one put there first, outside the collector: what runs
+// no script code after the step of compiled code's safe point that found it; what may, where script code
+// may run: with the dropped generators above, and before a call of a C function in a program that has
+// functions C calls. A thread that ends runs what it has.
+struct Cleanup {
+    Cleanup* next = nullptr;
+    void (*run)(Cleanup* c) = nullptr;   // does the work, and frees c
+    bool calls_script = false;
+};
+namespace detail {
+void defer_cleanup(Cleanup* c) noexcept;       // from a finalizer: no allocation, no lock
+void note_cleanup() noexcept;                  // this thread makes an object that will leave one
+bool cleanups_wait(bool script) noexcept;
+void run_cleanups(bool script);                // those that run no script code, or those that may
+void run_all_cleanups();                       // both, at script depth 0
+void finish_cleanups();                        // a thread's or a job's end: what a collection finds, too
+void hand_over_cleanups() noexcept;            // what is left when a thread is gone: any thread's
+extern void (*end_cleanups)();                 // the program's end: those of objects still reached
+}  // namespace detail
 
 // The close of a generator of another kind than the runtime's (the register VM's, whose
 // objects are no IteratorBase): for objects of `type`, close_dropped_generators and
@@ -2350,6 +2427,62 @@ bool asked(const A& a, const B& b, F op)
     if (!asking.no())
         return second;
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
+}
+
+// a < b and the others of two values of a type parameter T, which a class of the program may stand for
+// (snakehead.types.Ordered): an object's by its class's method, the right one's mirrored first where its class
+// derives from the left's, as CPython asks them; any other type's as C++ compares it.
+#define SNK_PARAM_ORDER(NAME, OP, OWN, USER, MIRRORED_USER)                       \
+    template <class T>                                                                      \
+    bool NAME(const T& a, const T& b)                                                       \
+    {                                                                                       \
+        if constexpr (std::is_pointer_v<T>) {                                               \
+            if constexpr (requires { a->USER(b); })   /* a method the program wrote */      \
+                return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
+            else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
+                return a->OWN(b);                                                           \
+        } else if constexpr (requires { a.OWN(b); })                                        \
+            return a.OWN(b);                                                                \
+        else                                                                                \
+            return a OP b;                                                                  \
+    }
+SNK_PARAM_ORDER(param_lt, <, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
+SNK_PARAM_ORDER(param_gt, >, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
+SNK_PARAM_ORDER(param_le, <=, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
+SNK_PARAM_ORDER(param_ge, >=, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
+#undef SNK_PARAM_ORDER
+// == and != of them: by __eq__ (and __ne__, where the class has one), which one object beside itself is asked too
+template <class T>
+bool param_eq(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        using C = std::remove_pointer_t<T>;
+        const auto eq = [](auto* x, auto* y) { return x->eq_(y); };
+        if constexpr (!requires { a->eq_(b); })
+            return a == b;
+        else if constexpr (requires { C::snk_eq_declines_; })
+            return asked<false>(a, b, eq);
+        else if constexpr (requires { C::snk_reflects_eq_; })
+            return reflected(a, b, eq);
+        else
+            return a->eq_(b);
+    } else if constexpr (requires { a.eq_(b); })
+        return a.eq_(b);
+    else
+        return a == b;
+}
+template <class T>
+bool param_ne(const T& a, const T& b)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (requires { a->ne_(b); })
+            return reflected(a, b, [](auto* x, auto* y) { return x->ne_(y); });
+        else
+            return !param_eq<T>(a, b);
+    } else if constexpr (requires { a.eq_(b); })
+        return !a.eq_(b);
+    else
+        return a != b;
 }
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---

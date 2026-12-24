@@ -104,7 +104,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::Int n;
     bool strict;
     snakehead::list<T> batch;
-    T element = T();
+    T element{};
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -940,10 +940,10 @@ struct starmap final : snakehead::Generator<R, snakehead::NoneType, snakehead::N
     snakehead::fn<R(A, B)> function;
     snakehead::Iterator<std::pair<A, B>>* iterable = nullptr;
     std::pair<A, B> snk_h_item580_8;
-    A a = A();
-    B b = B();
+    A a{};
+    B b{};
     std::pair<A, B> values_1;
-    R result_1 = R();
+    R result_1{};
     snakehead::Iterator<std::pair<A, B>>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

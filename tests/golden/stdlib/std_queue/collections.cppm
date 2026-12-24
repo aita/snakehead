@@ -179,7 +179,7 @@ struct _deque_items final : snakehead::Generator<T, snakehead::NoneType, snakehe
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1 = T();
+    T _getitem_1{};
 
     _deque_items(deque<T>* d, snakehead::Int state_);
 
@@ -301,7 +301,7 @@ struct _deque_items_reversed final : snakehead::Generator<T, snakehead::NoneType
     deque<T>* d = nullptr;
     snakehead::Int state_;
     snakehead::Int i;
-    T _getitem_1 = T();
+    T _getitem_1{};
 
     _deque_items_reversed(deque<T>* d, snakehead::Int state_);
 

@@ -1,0 +1,2 @@
+"""A list that names a standard module."""
+build(main="host.cpp", register=["bisect"])

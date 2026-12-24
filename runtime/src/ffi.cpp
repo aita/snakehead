@@ -3,6 +3,7 @@
 // translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does; and
 // cdata's memory, texts and errors.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -11,6 +12,8 @@
 #include <cstring>
 #include <limits>
 #include <mutex>
+#include <new>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #if defined(_WIN32)
@@ -268,7 +271,8 @@ constinit const CType char_pointer_type{"char *", CKind::pointer, sizeof(void*),
 
 namespace {
 
-// C's heap does not pace the collector, so ffi.new does: once as much was asked for since the
+// C's heap does not pace the collector, so ffi.new does (and what a standard
+// module's C library takes: native.hpp): once as much was asked for since the
 // last collection as was live after it (4 MiB at least), a mark is due. Per thread, as heaps are
 // (a job's blocks may be freed by the heap that took them in: `live` is a hint, not an account).
 struct OutsideMemory {
@@ -279,7 +283,9 @@ struct OutsideMemory {
 };
 thread_local OutsideMemory outside;
 
-void count_outside(std::size_t bytes)
+}  // namespace
+
+void detail::outside_taken(std::size_t bytes)
 {
     outside.live += static_cast<std::int64_t>(bytes);
     outside.since += static_cast<std::int64_t>(bytes);
@@ -295,30 +301,174 @@ void count_outside(std::size_t bytes)
     snakehead::gc::request_mark();
 }
 
-}  // namespace
+void detail::outside_freed(std::size_t bytes) noexcept { outside.live -= static_cast<std::int64_t>(bytes); }
 
 void CMemory::finalize(Object* o) noexcept
 {
     CMemory* m = static_cast<CMemory*>(o);
     std::free(m->block);
-    outside.live -= static_cast<std::int64_t>(m->bytes);
+    detail::outside_freed(m->bytes);
 }
+
+// -- destructors (ffi.gc) --------------------------------------------------------------------
+//
+// What the destructor needs is in C's memory, apart from the cdata: a finalizer hands it over
+// (snakehead::Cleanup), and the destructor runs after the collection, when the cdata is gone. What the
+// pointer was made from is a root as long as the destructor may run: without it, ffi.new's memory
+// would be freed by the collection that finds both. (So a cdata that what it was made from
+// reaches, a handle's object that holds it, is not collected: its destructor runs at the program's end.)
+struct Guarded : Cleanup {
+    Destructor destroy;
+    void* data = nullptr;
+    const CType* type = nullptr;
+    std::int64_t size = 0;                              // ffi.gc's size
+    std::optional<snakehead::Handle<Object*>> owner;    // (none: C's own memory)
+    std::atomic<bool> taken{false};                     // the destructor ran, or was taken away
+    Guarded* newer = nullptr;                           // the program's, for its end
+    Guarded* older = nullptr;
+};
+
+namespace {
+
+struct AllGuarded {
+    snakehead::os::mutex lock;
+    Guarded* newest = nullptr;
+};
+AllGuarded& all_guarded()
+{
+    static AllGuarded* const all = new AllGuarded;   // (never destroyed, as handles() below)
+    return *all;
+}
+
+// Whoever calls the destructor, or drops it, takes it first: true for one of them, once.
+bool take(Guarded* g)
+{
+    if (g->taken.exchange(true, std::memory_order_acq_rel))
+        return false;
+    if (g->destroy.runs != Destructor::Runs::system) {
+        AllGuarded& all = all_guarded();
+        const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+        (g->newer != nullptr ? g->newer->older : all.newest) = g->older;
+        if (g->older != nullptr)
+            g->older->newer = g->newer;
+    }
+    outside.live -= g->size;
+    return true;
+}
+
+// The call itself. An error of the wrapper's (a function no library has) is reported, as cffi does.
+void destroy(Guarded* g)
+{
+    Context& c = ctx();
+    ++c.host_calls;
+    g->destroy.call(g->destroy.function, g->data);
+    --c.host_calls;
+    if (c.host_fault) [[unlikely]] {
+        char text[64];
+        snakehead::detail::message(text, "0x", snakehead::detail::Hex{reinterpret_cast<std::uintptr_t>(g->data)});
+        const std::string heading = std::string("Exception ignored from callback for ffi.gc <cdata '") + g->type->name + "' " + text + ">:\n";
+        snakehead::detail::report_unraisable(heading.c_str(), snakehead::detail::take_host_exception());
+    }
+    g->owner.reset();
+}
+
+void run_guarded(Cleanup* c)
+{
+    Guarded* g = static_cast<Guarded*>(c);
+    if (take(g))
+        destroy(g);
+    delete g;
+}
+
+// The program's end: the destructors of the cdata still reached, the last made first, so that what was
+// made with the help of another object goes before it. (The memory of each stays the cdata's.) Bounded: a
+// destructor's callback may make another.
+void destroy_the_rest()
+{
+    AllGuarded& all = all_guarded();
+    std::size_t budget = 0;
+    {
+        const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+        for (const Guarded* g = all.newest; g != nullptr; g = g->older)
+            budget += 2;
+    }
+    for (; budget > 0 && stopped() == Fatal::none; --budget) {
+        Guarded* g;
+        {
+            const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+            g = all.newest;
+        }
+        if (g == nullptr)
+            break;
+        auto work = [g] {
+            if (take(g))
+                destroy(g);
+        };
+        (void)enter(work);
+    }
+}
+
+}  // namespace
 
 void CGuard::finalize(Object* o) noexcept
 {
-    CGuard* g = static_cast<CGuard*>(o);
-    if (g->destroy.call != nullptr)
-        g->destroy.call(g->destroy.function, g->data);
+    Guarded* g = static_cast<CGuard*>(o)->record;
+    if (g == nullptr)
+        return;
+    if (g->taken.load(std::memory_order_acquire))
+        delete g;
+    else
+        snakehead::detail::defer_cleanup(g);
 }
 
-CData* Destructor::operator()(const CData* c) const
+const Object* made_from(const Object* owner)
+{
+    while (owner != nullptr && owner->type == &CGuard::gc_type)
+        owner = static_cast<const CGuard*>(owner)->owner;
+    return owner;
+}
+
+CData* Destructor::operator()(const CData* c, Int size) const
 {
     CGuard* g = make<CGuard>();
     g->owner = snakehead::stored_new(g, c->owner);
     CData* d = make_cdata(*c->type, c->data, c->length, g);
-    g->data = c->data;
-    g->destroy = *this;   // (last: nothing after it can fail and run it twice)
+    d->guard = true;
+    Guarded* r = new (std::nothrow) Guarded;
+    if (r == nullptr) [[unlikely]]
+        gc_failed(snakehead::gc::Status::out_of_memory);   // (as for the cdata itself)
+    r->run = &run_guarded;
+    r->calls_script = runs == Runs::program;
+    r->destroy = *this;
+    r->data = c->data;
+    r->type = c->type;
+    if (c->owner != nullptr)
+        r->owner.emplace(c->owner);
+    snakehead::detail::note_cleanup();
+    if (runs != Runs::system) {
+        AllGuarded& all = all_guarded();
+        const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+        snakehead::detail::end_cleanups = &destroy_the_rest;
+        r->older = all.newest;
+        if (all.newest != nullptr)
+            all.newest->newer = r;
+        all.newest = r;
+    }
+    if (size.is_small() && size.value() > 0) {
+        r->size = size.value();
+        detail::outside_taken(static_cast<std::size_t>(r->size));
+    }
+    g->record = r;
     return d;
+}
+
+void no_destructor(CData* c)
+{
+    if (!c->guard)
+        return raise_kind(FaultKind::TypeError, "Can remove destructor only on a object previously returned by ffi.gc()");
+    Guarded* g = static_cast<CGuard*>(c->owner)->record;
+    if (g != nullptr && take(g))
+        g->owner.reset();
 }
 
 void Lent::finalize(Object* o) noexcept
@@ -382,7 +532,10 @@ CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* ow
     c->data = static_cast<unsigned char*>(data);
     c->length = length;
     c->owner = snakehead::stored_new(c, owner);
-    c->lent = owner != nullptr && owner->type == &Lent::gc_type;
+    if (owner != nullptr) {
+        const Object* const from = made_from(owner);
+        c->lent = from != nullptr && from->type == &Lent::gc_type;
+    }
     return c;
 }
 
@@ -416,7 +569,7 @@ CMemory* new_memory(std::size_t bytes)
     if (memory->block == nullptr)
         return raise_kind(FaultKind::MemoryError, ""), nullptr;
     memory->bytes = bytes;
-    count_outside(bytes);
+    detail::outside_taken(bytes);
     return memory;
 }
 
@@ -600,9 +753,36 @@ bytes unpack_bytes(const CData* c, Int n)
     return bytes(std::string_view(reinterpret_cast<const char*>(c->data), static_cast<std::size_t>(n.value())));
 }
 
+namespace {
+// what ffi.release() takes, besides a buffer lent and a cdata of ffi.gc's (ffi.new's memory: freed with
+// the last cdata that uses it)
+bool may_release(const CData* c)
+{
+    return c->guard || is_lent(c) || (!c->sliced && (c->owns || (c->type->kind == CKind::array && c->owner != nullptr)));
+}
+void refuse_release()
+{
+    raise_kind(FaultKind::ValueError, "only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()");
+}
+}  // namespace
+
+CData* entered(CData* c)
+{
+    if (!may_release(c))
+        return refuse_release(), nullptr;
+    return c;
+}
+
 void release(CData* c)
 {
-    if (is_lent(c)) {
+    if (c->guard) {
+        Guarded* g = static_cast<CGuard*>(c->owner)->record;
+        if (g != nullptr && take(g)) {
+            destroy(g);
+            called_back();
+        }
+    }
+    else if (is_lent(c)) {
         Lent* l = static_cast<Lent*>(c->owner);
         {
             const LockedWrite hold(l);
@@ -615,8 +795,8 @@ void release(CData* c)
         if (c->length > 0)
             c->length = 0;
     }
-    else if (c->sliced || (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr)))   // (ffi.new's memory: freed with the last cdata that uses it)
-        raise_kind(FaultKind::ValueError, "only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()");
+    else if (!may_release(c))
+        refuse_release();
 }
 
 str CData::repr_() const
@@ -628,8 +808,8 @@ str CData::repr_() const
                         : l->array->type == &ByteArrayObject::gc_type                   ? "from 'bytearray' object>"
                                                                                         : "from 'array.array' object>")));
     }
-    if (owner != nullptr && owner->type == &Handle::gc_type && type == &void_pointer_type)
-        return str(std::string("<cdata 'void *' handle to ") + snakehead::any_repr_text(static_cast<const Handle*>(owner)->value) + ">");
+    if (const Object* const from = made_from(owner); from != nullptr && from->type == &Handle::gc_type && type == &void_pointer_type)
+        return str(std::string("<cdata 'void *' handle to ") + snakehead::any_repr_text(static_cast<const Handle*>(from)->value) + ">");
     if (sliced)
         return str(std::string("<cdata '") + type->name + "' sliced length " + std::to_string(length) + ">");
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
