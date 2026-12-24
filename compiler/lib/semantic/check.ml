@@ -4201,13 +4201,14 @@ and snakehead_narrow fs loc args kws =
       | _ -> false in
     if same then x else always ty
 
-(* assert_never(x) where x has no value left (every value of its Literal or Enum was tested
+(* assert_never(x) where x has no value left (every value of its Literal or Enum, or every type it may be of, was tested
    before): a statement that cannot run, an AssertionError if it did. *)
 and assert_never fs loc args kws =
   if kws <> [] then error loc "assert_never() takes no keyword arguments";
   let x = match args with [ a ] -> check_expr fs a | _ -> error loc "assert_never() takes one argument" in
   (match (unwiden x).ty with
    | TLiteral (_, []) -> ()
+   | _ when is_exhausted fs x -> ()
    | t -> error x.loc "assert_never() of a value that may still be %s (it must have no value left: test each one before)" (ty_name t));
   call_builtin AssertFail TNone loc [ mk (Str "Expected code to be unreachable") TStr loc ]
 
@@ -5752,7 +5753,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
        error a.loc "isinstance() of a TypedDict is not supported: it is a dict at run time, of a type known when compiling"
      | _ -> ());
     (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
-    if same_class && plain_read x then mk (Bool true) TBool loc
+    if same_class && plain_read x then always (mk (Bool true) TBool loc) x
     else if same_class then (
       match x.ty with
       | TClass { value = false; _ } -> mk (IsNone (x, false)) TBool loc   (* evaluated, and never None *)
@@ -5798,9 +5799,9 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | TUnion ts -> ts
       (* a value already of that type (a union narrowed to it: a match statement's literal
          pattern after `case int():`): true, as mypy reads it *)
-      | ty when matches ty && plain_read x && (match ty with TInt | TFloat | TBool | TStr | TBytes | TByteArray -> true | _ -> false) -> []
+      | ty when matches ty && plain_read x -> []
       | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
-    if ts = [] then mk (Bool true) TBool loc else
+    if ts = [] then always (mk (Bool true) TBool loc) x else
     (match List.filter_map (fun (i, m) -> if matches m then Some i else None) (List.mapi (fun i m -> (i, m)) ts) with
      | [ k ] ->
        (match List.nth ts k with TClass c -> may_be_hidden t.A.loc ts c | _ -> ());
@@ -12080,11 +12081,11 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     | Some id, (TUnion ms) ->
       let left = List.filter (fun m -> not (List.mem (ty_name m) covered)) ms in
       (match left with
-       | [] -> None
+       | [] -> Some [ nothing_left id ]
        | [ m ] when m <> TNone -> Some [ (id, m) ]
        | _ when List.length left < List.length ms -> Some [ (id, TUnion left) ]
        | _ -> None)
-    | Some id, TOptional t when List.mem "None" covered && not (List.mem (ty_name t) covered) -> Some [ (id, t) ]
+    | Some id, TOptional t when List.mem "None" covered -> Some [ (if List.mem (ty_name t) covered then nothing_left id else (id, t)) ]
     | _ -> None in
   let flag_read = ref false in
   let rec build ?(set_flag = true) earlier = function

@@ -1128,7 +1128,11 @@ A local of a Literal type, or of an Enum type (an Enum is the Literal of its mem
 reads it), narrows by `x == v`, `x is Member`, `x in (a, b)` (a tuple of constants, which
 compiles as `x == a or x == b`) and, where it does not hold, `x not in (a, b)`. `assert_never(x)`
 accepts a value with nothing left and is an AssertionError fault if it ever runs; the
-definite-return check takes it as the end of the path. `match` is not in the subset yet.
+definite-return check takes it as the end of the path. So has a union, a `T | None` or an object
+nothing left once `isinstance()`, `is None` or the cases of a `match` have tested each type it may be of
+(`Narrow.nothing_left`); a case counts where its pattern takes every object of the class: `case Rect(w, h):`, `case
+Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: a bool
+tested against True and False, and the names of `match a, b:`.
 
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
 and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
