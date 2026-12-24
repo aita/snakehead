@@ -538,6 +538,8 @@ def write(fd: int, data: bytes, /) -> int:
         n = lib.sys_write_fd(fd, data, len(data))
     if n < 0:
         raise os_error(n)
+    if n < len(data):
+        check_signals()   # (interrupted after some of them)
     return n
 
 

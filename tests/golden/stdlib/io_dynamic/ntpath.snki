@@ -5,4 +5,4 @@ def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes 
 def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface f05c323590dcecbb40f050ca82895da7
+cpp-interface a8e9f5b1f0737b702cd23f540e28b6ef

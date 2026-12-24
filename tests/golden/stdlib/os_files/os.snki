@@ -40,7 +40,7 @@ class _Place: heap
   field path: str
   field listed: tuple[str, list[str], list[str]] | None
   def __init__(path: str, listed: tuple[str, list[str], list[str]] | None) -> None: noalloc; escapes path, listed
-def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise IndexError, KeyboardInterrupt, RecursionError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError, io.UnsupportedOperation, OSError, RuntimeError, MemoryError, ZeroDivisionError; may allocate; escapes top, topdown, onerror, followlinks
+def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise IndexError, KeyboardInterrupt, RecursionError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError, io.UnsupportedOperation, OSError, RuntimeError, MemoryError, ZeroDivisionError, BaseException; may allocate; escapes top, topdown, onerror, followlinks
 def unlink(path: PathLike | str) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def rename(src: PathLike | str, dst: PathLike | str) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
@@ -68,4 +68,4 @@ def cpu_count() -> int | None: may raise Exception; may allocate
 def strerror(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 878539c53459341638b97bf359a5d6bf
+cpp-interface 917c8b18837e15403581d29595403450

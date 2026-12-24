@@ -228,9 +228,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const s
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept;
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
@@ -310,8 +310,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
@@ -434,7 +435,7 @@ struct Place_ : snakehead::Object {
 
 export namespace snk::os {
 
-// L652: class terminal_size:
+// L654: class terminal_size:
 // A tuple of (columns, lines) for holding terminal window size
 struct terminal_size : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -445,10 +446,10 @@ struct terminal_size : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    // L655: def __init__(self, size: tuple[int, int]) -> None:
+    // L657: def __init__(self, size: tuple[int, int]) -> None:
     SNK_SMALL void init_(std::pair<snakehead::Int, snakehead::Int> size);
 
-    // L658: def __repr__(self) -> str:
+    // L660: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -717,7 +718,7 @@ SNK_SMALL snakehead::Int _nanoseconds(double seconds);
 
 export namespace snk::os {
 
-// L662: def get_terminal_size(fd: int = 1, /) -> terminal_size:
+// L664: def get_terminal_size(fd: int = 1, /) -> terminal_size:
 // Return the size of the terminal window as (columns, lines).
 terminal_size* get_terminal_size(snakehead::Int fd = 1);
 

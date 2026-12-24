@@ -224,7 +224,7 @@ class _Doomed:
     """A record whose finalizer, or the program's end, removes the file (1) or the tree (2) at path."""
 
     def __init__(self, path: str, kind: int) -> None:
-        self._record = ffi.gc(lib.file_new(-1, 0), lib.file_free)
+        self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
         lib.file_doom(self._record, encode_path(path), kind)
 
     def spare(self) -> None:

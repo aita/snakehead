@@ -76,7 +76,7 @@ ffibuilder.cdef("""
     int64_t sys_disk(const char *path, int64_t which);
     int64_t sys_exit_now(int64_t status);
 
-    sys_file *file_new(int64_t fd, int64_t closefd);
+    sys_file *file_new(int64_t fd, int64_t closefd, int64_t waits);
     void file_free(sys_file *f);
     int64_t file_crowded(void);
     int64_t file_buffer(sys_file *f, int64_t size);
@@ -96,7 +96,7 @@ ffibuilder.cdef("""
     int64_t random_put(sys_file *f, const char *data, int64_t start, int64_t n);
     int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t n);
     int64_t file_flush(sys_file *f);
-    int64_t file_close(sys_file *f);
+    int64_t file_close(sys_file *f, int64_t drain);
     int64_t file_doom(sys_file *f, const char *path, int64_t kind);
 """)
 ffibuilder.set_source("snakehead_system", r"""
@@ -488,6 +488,35 @@ static int64_t sys_write(int64_t fd, const char *p, int64_t n)
     r = (int64_t)write((int)fd, p, (size_t)n);
 #endif
     return r < 0 ? sys_error() : r;
+}
+
+/* The same of what is no file on a disk, whose reader may be slow: a Ctrl+C ends the wait. poll() promises
+   room for PIPE_BUF bytes alone, so no more than that at a time; but all of them, as one write() of a
+   descriptor that waits. An interrupt or an error after some of them: how many those were. */
+static int64_t sys_write_waiting(int64_t fd, const char *p, int64_t n)
+{
+#if defined(_WIN32)
+    return sys_write(fd, p, n);
+#else
+    int64_t done = 0;
+    int flags = fcntl((int)fd, F_GETFL);
+    if (flags < 0 || (flags & O_NONBLOCK) != 0)
+        return sys_write(fd, p, n);
+    do {
+        struct pollfd w;
+        int64_t r;
+        w.fd = (int)fd;
+        w.events = POLLOUT;
+        w.revents = 0;
+        if (poll(&w, 1, -1) < 0 && errno == EINTR)
+            return done > 0 ? done : -sys_code(EINTR);
+        r = sys_write(fd, p + done, n - done < PIPE_BUF ? n - done : PIPE_BUF);
+        if (r < 0)
+            return done > 0 ? done : r;
+        done += r;
+    } while (done < n);
+    return done;
+#endif
 }
 
 static int64_t sys_truncate(int64_t fd, int64_t size)
@@ -1224,7 +1253,10 @@ static int64_t sys_terminal(int64_t fd)
 #endif
 
 /* n bytes of data to a descriptor, past any file: how many it took */
-static int64_t sys_write_fd(int64_t fd, const char *data, int64_t n) { return sys_write(fd, data, n); }
+static int64_t sys_write_fd(int64_t fd, const char *data, int64_t n)
+{
+    return sys_check(fd) > 0 ? sys_write_waiting(fd, data, n) : sys_write(fd, data, n);
+}
 
 /* Some bytes of one descriptor to another, a megabyte or by the system all at once: how many, 0 at
    the end */
@@ -1518,7 +1550,7 @@ static int64_t sys_disk(const char *path, int64_t which)
 typedef struct sys_file sys_file;
 struct sys_file {
     int64_t fd;          /* -1 once closed */
-    int closefd;
+    int closefd, waits;  /* (waits: sys_check's) */
     char *out;           /* the bytes not written yet: out[from .. used) */
     int64_t from, used, size;
     /* a BufferedRandom's, whose buffer is for both (random_buffer): out[0 .. have) is the file's bytes, those of
@@ -1595,6 +1627,11 @@ static int64_t file_pending(sys_file *f)
     return n;
 }
 
+static int64_t file_write_some(sys_file *f, const char *p, int64_t n)
+{
+    return f->waits ? sys_write_waiting(f->fd, p, n) : sys_write(f->fd, p, n);
+}
+
 /* The system's position moved, for a BufferedRandom: where it is then, or an error */
 static int64_t random_move(sys_file *f, int64_t offset, int64_t whence)
 {
@@ -1614,13 +1651,15 @@ static int64_t file_drain(sys_file *f)
         f->raw = f->from;
     }
     while (f->from < f->used) {
-        int64_t r = sys_write(f->fd, f->out + f->from, f->used - f->from);
+        int64_t r = file_write_some(f, f->out + f->from, f->used - f->from);
         if (r < 0)
             return r;
         f->from += r;
         f->raw = f->from;
         if (f->at >= 0)
             f->at += r;
+        if (f->waits && f->from < f->used)   /* interrupted after some of them: the program is asked first */
+            return -sys_code(EINTR);
     }
     f->from = f->used = 0;
     f->wrote = 0;
@@ -1703,6 +1742,24 @@ static void sys_at_exit(void)
     sys_leave();
 }
 
+#if defined(SNAKEHEAD_THREADS)
+/* The same under threads that run yet: a file that one of them is writing to is left to it */
+static void sys_cut_short(void)
+{
+    sys_file *f;
+    sys_enter();
+    for (f = sys_files; f != NULL; f = f->next)
+        if (file_enter_now(f)) {
+            if (f->fd >= 0)
+                while (file_drain(f) == -sys_code(EINTR)) {}
+            file_leave(f);
+        }
+    for (f = sys_files; f != NULL; f = f->next)
+        (void)file_remove(f);
+    sys_leave();
+}
+#endif
+
 static void file_link(sys_file *f)   /* (under the lock) */
 {
     f->prev = NULL;
@@ -1712,7 +1769,13 @@ static void file_link(sys_file *f)   /* (under the lock) */
     sys_files = f;
 }
 
-static sys_file *file_new(int64_t fd, int64_t closefd)
+#if defined(SNAKEHEAD_THREADS)
+/* The runtime's (threads.cpp): what runs where a Ctrl+C cuts the wait for the other threads at the
+   program's end short, and exit() with its atexit functions cannot be called under them */
+extern void snakehead_when_cut_short(void (*run)(void));
+#endif
+
+static sys_file *file_new(int64_t fd, int64_t closefd, int64_t waits)
 {
     static int registered = 0;
     sys_file *f = (sys_file *)calloc(1, sizeof *f);
@@ -1720,6 +1783,7 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
         return NULL;
     f->fd = fd;
     f->closefd = closefd != 0;
+    f->waits = waits != 0;
 #if !defined(SNAKEHEAD_THREADS)
 #elif defined(_WIN32)
     InitializeSRWLock(&f->lock);
@@ -1730,6 +1794,9 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
     if (!registered) {
         registered = 1;
         atexit(sys_at_exit);
+#if defined(SNAKEHEAD_THREADS)
+        snakehead_when_cut_short(sys_cut_short);
+#endif
     }
     file_link(f);
     if (fd >= 0)   /* (a temporary directory's has none) */
@@ -1738,21 +1805,36 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
     return f;
 }
 
-/* Its descriptor closed, if it is the file's to close; the unwritten bytes are the caller's to flush */
-static int64_t file_close(sys_file *f)
+/* Its descriptor closed, if it is the file's to close. [drain]: the unwritten bytes written first, those of
+   another thread's last write too, under one lock with the close; interrupted there (EINTR), it is
+   open still. Without it they are lost: an error of theirs was told already. */
+static int64_t file_close(sys_file *f, int64_t drain)
 {
-    int64_t fd;
+    int64_t fd, r = 0;
     file_enter(f);
+    if (drain && f->fd >= 0) {
+        r = file_drain(f);
+        if (r == -sys_code(EINTR)) {
+            file_leave(f);
+            return r;
+        }
+    }
     fd = f->fd;
     f->fd = -1;
-    f->from = f->used = 0;
+    f->from = f->used = f->pos = f->raw = f->have = 0;
+    f->wrote = 0;
     file_leave(f);
     if (fd >= 0) {
         sys_enter();
         sys_count_closed();
         sys_leave();
     }
-    return fd >= 0 && f->closefd ? sys_close(fd) : 0;
+    if (fd >= 0 && f->closefd) {
+        int64_t closed = sys_close(fd);
+        if (r == 0)
+            r = closed;
+    }
+    return r;
 }
 
 /* The finalizer of a file the program let go of */
@@ -1767,7 +1849,7 @@ static void file_free(sys_file *f)
         f->next->prev = f->prev;
     sys_leave();
     file_flush_all(f);
-    file_close(f);
+    file_close(f, 0);
     free(f->out);
     f->out = NULL;
     if (file_remove(f)) {
@@ -1799,7 +1881,7 @@ static int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t 
 {
     int64_t r;
     file_enter(f);
-    r = sys_write(f->fd, data + start, n);
+    r = file_write_some(f, data + start, n);
     file_leave(f);
     return r;
 }
@@ -1810,7 +1892,7 @@ static int64_t file_put_now(sys_file *f, const char *data, int64_t n)
     int64_t done;
     if (!file_enter_now(f))
         return 0;
-    done = n <= f->size - f->used && n < f->size;
+    done = f->fd >= 0 && n <= f->size - f->used && n < f->size;
     if (done) {
         memcpy(f->out + f->used, data, (size_t)n);
         f->used += n;
@@ -1824,10 +1906,12 @@ static int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n)
 {
     int64_t r = 0;
     file_enter(f);
-    if (n > f->size - f->used || n >= f->size)
+    if (f->fd < 0)   /* closed by another thread since the caller asked */
+        r = -sys_code(EBADF);
+    else if (n > f->size - f->used || n >= f->size)
         r = file_drain(f);
     if (r == 0 && n >= f->size) {   /* (CPython's: as much as the buffer has room for goes past it) */
-        r = sys_write(f->fd, data + start, n);
+        r = file_write_some(f, data + start, n);
     } else if (r == 0) {
         memcpy(f->out + f->used, data + start, (size_t)n);
         f->used += n;
@@ -1933,7 +2017,7 @@ static int64_t random_tell(sys_file *f)
 
 static int64_t random_put_now(sys_file *f, const char *data, int64_t n)
 {
-    if (n > f->size - f->pos || n >= f->size)
+    if (f->fd < 0 || n > f->size - f->pos || n >= f->size)
         return 0;
     memcpy(f->out + f->pos, data, (size_t)n);
     if (!f->wrote) {   /* (after a write of nothing too, as CPython: a file opened to append shows it) */
@@ -1960,7 +2044,7 @@ static int64_t random_put(sys_file *f, const char *data, int64_t start, int64_t 
         return r;
     if (random_put_now(f, data + start, n))
         return n;
-    r = sys_write(f->fd, data + start, n);
+    r = file_write_some(f, data + start, n);
     if (r > 0 && f->at >= 0)
         f->at += r;
     return r;

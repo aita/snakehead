@@ -33,6 +33,9 @@ void open_main();
 // Its end: waits for every thread to end, as CPython's threading._shutdown does. False: Ctrl+C cut
 // the wait short, and threads are running yet.
 bool wait_all();
+// Then, before the program ends under those threads: what C code asked for (snakehead_when_cut_short:
+// the open files' unwritten bytes, stdlib/snakehead_system_build.py)
+void cut_short() noexcept;
 
 // -- the stop --
 

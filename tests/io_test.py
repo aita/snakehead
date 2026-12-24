@@ -7,6 +7,8 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - standard_input.py: input(), sys.stdin's lines and the end of the input, from a pipe and a file;
 - interrupted.py: a Ctrl+C ends a read that waits, at once, with KeyboardInterrupt (POSIX: a console
   is needed to send one on Windows; compiled alone: a Ctrl+C ends the register VM);
+- interrupted_write.py: the same of a write that waits (POSIX);
+- interrupted_end.py: a Ctrl+C while the program's end waits for a thread: its temporary directory is gone (POSIX);
 - left_behind.py: temporary files nothing closed are gone when the program has ended;
 - broken_output.py: a standard output that cannot be written, and a pipe nobody reads: OSError where the
   program flushes or goes on, status 120 at its end (POSIX);
@@ -23,6 +25,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from oracle import require_oracle
@@ -65,6 +68,33 @@ def interrupted(cmd: list[str]) -> tuple[bytes, int]:
         p.kill()
         rest, _ = p.communicate()
     return out + rest, p.returncode
+
+
+def interrupted_write(cmd: list[str]) -> tuple[bytes, int]:
+    """The same of a program that writes: SIGINT half a second after each line that says what waits next."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, cwd=BUILD, env=ENV)
+    assert p.stdout is not None
+    out = []
+    for line in p.stdout:
+        out.append(line)
+        if line.startswith(b"a "):
+            time.sleep(0.5)
+            p.send_signal(signal.SIGINT)
+    return b"".join(out), p.wait(60)
+
+
+def interrupted_end(cmd: list[str]) -> tuple[bytes, int]:
+    """The same of one whose end waits, and what is left in the directory of temporary files."""
+    place = BUILD / "temporary"
+    shutil.rmtree(place, ignore_errors=True)
+    place.mkdir()
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=BUILD, env={**ENV, "TMPDIR": str(place)})
+    assert p.stdout is not None
+    line = p.stdout.readline()
+    time.sleep(0.5)
+    p.send_signal(signal.SIGINT)
+    status = p.wait(60)
+    return line + repr(len(list(place.iterdir()))).encode(), status
 
 
 def leftovers(cmd: list[str]) -> tuple[bytes, int]:
@@ -139,7 +169,8 @@ def main() -> int:
               ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
               ("left_behind", "left_behind.py", leftovers), ("long_path", "long_path.py", lambda cmd: with_input(cmd, False))]
     if os.name != "nt":
-        checks += [("interrupted", "interrupted.py", interrupted), ("unread", "broken_output.py", unread),
+        checks += [("interrupted", "interrupted.py", interrupted), ("interrupted_write", "interrupted_write.py", interrupted_write),
+                   ("interrupted_end", "interrupted_end.py", interrupted_end), ("unread", "broken_output.py", unread),
                    ("closed", "closed_output.py", closed), ("many_files", "many_files.py", few_descriptors)]
     if os.path.exists("/dev/full"):
         checks += [("full", "broken_output.py", full), ("full errors", "raises.py", full_errors)]
@@ -147,7 +178,7 @@ def main() -> int:
     for way, command in ways:
         built: dict[str, list[str] | None] = {}
         for title, program, run in checks:
-            if way == "vm" and program == "interrupted.py":
+            if way == "vm" and program.startswith("interrupted"):
                 continue
             source = PROGRAMS / program
             if program not in built:

@@ -226,9 +226,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const s
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept;
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
@@ -308,8 +308,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
@@ -400,7 +401,7 @@ void close(snakehead::Int fd);
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L597: def getenv(key: str, default: str | None = None) -> str | None:
+// L599: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -409,7 +410,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key
                                                               std::monostate> default_ = std::variant<snakehead::str,
                                                               std::monostate>{std::in_place_index<1>});
 
-// L629: def urandom(size: int, /) -> bytes:
+// L631: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 

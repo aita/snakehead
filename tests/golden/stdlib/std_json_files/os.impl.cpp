@@ -113,7 +113,8 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_disk)(const char *,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_exit_now)(std::int64_t);
-extern "C" void *(*const snakehead_ffi_snakehead_system_file_new)(std::int64_t, std::int64_t);
+extern "C" void *(*const snakehead_ffi_snakehead_system_file_new)(std::int64_t, std::int64_t,
+                                                                  std::int64_t);
 extern "C" void (*const snakehead_ffi_snakehead_system_file_free)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_crowded)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_buffer)(void *, std::int64_t);
@@ -143,7 +144,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_write)(void 
                                                                            std::int64_t,
                                                                            std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_flush)(void *);
-extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_close)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_close)(void *, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_doom)(void *, const char *,
                                                                           std::int64_t);
 
@@ -647,9 +648,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(sna
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(static_cast<std::int64_t>(a0.low_bits())));
 }
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept
 {
     if (!snakehead::ffi::fits<std::int64_t>(a0)) {
         return {};
@@ -657,8 +658,12 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
     return snakehead::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(snakehead_ffi_snakehead_system_file_new(static_cast<std::int64_t>(a0.low_bits()),
-                                                                                                                              static_cast<std::int64_t>(a1.low_bits())));
+                                                                                                                              static_cast<std::int64_t>(a1.low_bits()),
+                                                                                                                              static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
@@ -865,10 +870,15 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_flush(reinterpret_cast<void *>(a0->data)));
 }
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_close(reinterpret_cast<void *>(a0->data)));
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_close(reinterpret_cast<void *>(a0->data),
+                                                                            static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
@@ -1862,7 +1872,7 @@ void close(snakehead::Int fd)
     }
 }
 
-// L670: def fsencode(filename: StrPath) -> bytes:
+// L672: def fsencode(filename: StrPath) -> bytes:
 // Encode filename (an os.PathLike, bytes, or str) to the filesystem
 // encoding with 'surrogateescape' error handler, return bytes unchanged.
 // On Windows, use 'strict' error handler if the file system encoding is
@@ -1872,7 +1882,7 @@ SNK_SMALL snakehead::bytes fsencode(std::variant<::snk::snakehead_files::PathLik
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::str p = ::snk::snakehead_files::fspath(filename);
-    // L677: return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
+    // L679: return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
     snakehead::bytes value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(filename), snakehead::str, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, filename);
@@ -1881,12 +1891,12 @@ SNK_SMALL snakehead::bytes fsencode(std::variant<::snk::snakehead_files::PathLik
     if (::snk::snakehead_osbase::on_windows) {
         snakehead::bytes tmp_1 = snakehead::encode_named(p, "utf-8", "surrogatepass");
         snakehead::shadow::root<1>(snk_roots_, p);
-        SNK_CHECK(677);
+        SNK_CHECK(679);
         snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_1);
     } else {
         snakehead::bytes tmp_2 = snakehead::encode_named(p, "utf-8", "surrogateescape");
         snakehead::shadow::root<1>(snk_roots_, p);
-        SNK_CHECK(677);
+        SNK_CHECK(679);
         snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_2);
     }
     return value_1;

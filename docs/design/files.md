@@ -143,6 +143,15 @@ try first, so that a wait (a `Blocked` region) is announced only where another t
   one thread, whole. CPython locks the slow part of its buffered layer alone, and may cut a line there or give it twice;
   its text layer has the GIL.
 
+`close()` takes both: what a `write()` of another thread took is written with it, under one lock, and an operation
+that comes after it is a `ValueError` (`tests/expect/threads/files_closed.py`). An unbuffered `FileIO` has no lock of
+its own, as CPython's.
+
+A Ctrl+C ends a read or a write that waits for a pipe or a terminal: `poll()` first, which no handler restarts, then what
+it promises room for, `PIPE_BUF` bytes at a time (Windows' writes wait it out). One that cuts the program's wait for its
+threads at the end short leaves files written and temporary ones removed (`snakehead_when_cut_short`), but for a
+file a thread is writing to at that moment.
+
 A line or a piece that is there already is taken by a few statements that raise nothing (`_claim_now`), without
 a `try`: about a tenth of a line's time. A build without threads has neither lock. An operation that a signal's
 handler begins inside another of the same file and thread is a `RuntimeError`, as CPython's.

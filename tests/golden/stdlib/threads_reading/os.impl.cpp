@@ -111,7 +111,8 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_disk)(const char *,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_exit_now)(std::int64_t);
-extern "C" void *(*const snakehead_ffi_snakehead_system_file_new)(std::int64_t, std::int64_t);
+extern "C" void *(*const snakehead_ffi_snakehead_system_file_new)(std::int64_t, std::int64_t,
+                                                                  std::int64_t);
 extern "C" void (*const snakehead_ffi_snakehead_system_file_free)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_crowded)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_buffer)(void *, std::int64_t);
@@ -141,7 +142,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_write)(void 
                                                                            std::int64_t,
                                                                            std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_flush)(void *);
-extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_close)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_close)(void *, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_doom)(void *, const char *,
                                                                           std::int64_t);
 
@@ -651,9 +652,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(sna
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(static_cast<std::int64_t>(a0.low_bits())));
 }
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept
 {
     if (!snakehead::ffi::fits<std::int64_t>(a0)) {
         return {};
@@ -661,8 +662,12 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
     return snakehead::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(snakehead_ffi_snakehead_system_file_new(static_cast<std::int64_t>(a0.low_bits()),
-                                                                                                                              static_cast<std::int64_t>(a1.low_bits())));
+                                                                                                                              static_cast<std::int64_t>(a1.low_bits()),
+                                                                                                                              static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
@@ -880,11 +885,16 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
     return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_file_flush(reinterpret_cast<void *>(a0->data)); }());
 }
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
     const snakehead::shadow::Kept<snakehead::ffi::CData*> kept0(const_cast<snakehead::ffi::CData*>(a0));
-    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_file_close(reinterpret_cast<void *>(a0->data)); }());
+    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_file_close(reinterpret_cast<void *>(a0->data),
+                                                                                                                                      static_cast<std::int64_t>(a1.low_bits())); }());
 }
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
@@ -1104,7 +1114,6 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data)
         snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(538);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     if (n < 0) {
         // L540: raise os_error(n)
@@ -1112,10 +1121,14 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data)
         SNK_CHECK(540);
         SNK_RAISE(os_error_1, 540);
     }
+    if (n < snakehead::len(data)) {
+        snakehead::check_signals();
+        SNK_CHECK(542);
+    }
     return n;
 }
 
-// L582: def pipe() -> tuple[int, int]:
+// L584: def pipe() -> tuple[int, int]:
 // Create a pipe.
 //
 // Returns a tuple of two file descriptors:
@@ -1126,18 +1139,18 @@ std::pair<snakehead::Int, snakehead::Int> pipe()
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_pipe_));
     snakehead::shadow::root<0>(snk_roots_, r);
-    SNK_CHECK(588);
+    SNK_CHECK(590);
     if (r < 0) {
-        // L590: raise os_error(r)
+        // L592: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(590);
-        SNK_RAISE(os_error_1, 590);
+        SNK_CHECK(592);
+        SNK_RAISE(os_error_1, 592);
     }
     return {snakehead::rshift(r, snakehead::Int(32)),
             static_cast<std::int64_t>(r.low_bits() & 4294967295ULL)};
 }
 
-// L597: def getenv(key: str, default: str | None = None) -> str | None:
+// L599: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -1148,7 +1161,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key
     return snakehead::load_global(::snk::snakehead_osbase::environ_)->get(key, default_);
 }
 
-// L629: def urandom(size: int, /) -> bytes:
+// L631: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size)
 {
@@ -1156,25 +1169,25 @@ snakehead::bytes urandom(snakehead::Int size)
     SNK_ROOTS(snakehead::ctx(), decltype(size), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, size);
     if (size < 0) {
-        // L632: raise ValueError("negative argument not allowed")
+        // L634: raise ValueError("negative argument not allowed")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative argument not allowed"))),
-                  632);
+                  634);
     }
     snakehead::Int n = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_random_,
                                                                        size));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<0>(snk_roots_, size);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(633);
+    SNK_CHECK(635);
     if (n < 0) {
-        // L635: raise os_error(n)
+        // L637: raise os_error(n)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(n);
-        SNK_CHECK(635);
-        SNK_RAISE(os_error_1, 635);
+        SNK_CHECK(637);
+        SNK_RAISE(os_error_1, 637);
     }
-    // L636: return taken(n)
+    // L638: return taken(n)
     snakehead::bytes taken_1 = ::snk::snakehead_files::taken(n);
-    SNK_CHECK(636);
+    SNK_CHECK(638);
     return taken_1;
 }
 

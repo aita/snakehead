@@ -465,7 +465,7 @@ class FileIO(RawIOBase):
         fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
         # a pipe or a terminal: a read of it waits, and a Ctrl+C ends the wait
         self._waits = lib.sys_check(fd)
-        self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0), lib.file_free)
+        self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0, self._waits), lib.file_free)
         if lib.file_crowded():
             # many are open: those the program let go of are closed by a collection, before the
             # system has no descriptor left (CPython closed them at their last reference)
@@ -708,6 +708,8 @@ class FileIO(RawIOBase):
             r = lib.file_write(self._file, data, 0, len(data))
         if r < 0:
             raise os_error(r)
+        if r < len(data):
+            check_signals()   # (interrupted after some of them)
         return r
 
     def close(self) -> None:
@@ -716,9 +718,20 @@ class FileIO(RawIOBase):
         A closed file cannot be used for further I/O operations.  close() may be
         called more than once without error.
         """
+        self._end(False)
+
+    def _end(self, drain: bool) -> None:
+        """Closed; drain: what waits written first, by whichever thread it came."""
         if not self._closed:
             self._closed = True
-            r = lib.file_close(self._file)
+            r = lib.file_close(self._file, 1 if drain else 0)
+            while r == EINTR and drain:
+                try:
+                    check_signals()
+                except BaseException:
+                    lib.file_close(self._file, 0)
+                    raise
+                r = lib.file_close(self._file, 1)
             if r < 0:
                 raise os_error(r)
 
@@ -741,8 +754,12 @@ class FileIO(RawIOBase):
             r = lib.file_put(self._file, data, at, n - at)
             if r >= 0:
                 at += r
+                if at < n:
+                    check_signals()   # (interrupted after some of them)
             elif r == EINTR:
                 check_signals()
+            elif self._closed:
+                raise ValueError("write to closed file")   # (by another thread)
             else:
                 raise os_error(r)
 
@@ -813,10 +830,32 @@ class BufferedFile(BufferedIOBase):
 
     def close(self) -> None:
         if not self.raw._closed:
+            flushed = False
             try:
                 self.flush()
+                flushed = True
             finally:
-                self.raw.close()
+                self._shut(flushed)
+
+    def _shut(self, flushed: bool) -> None:
+        """The raw file closed, no operation of another thread's under way: what came since the flush is written."""
+        self._enter()
+        try:
+            self.raw._end(flushed)
+        finally:
+            self._drop()
+            _leave(self)
+
+    def _drop(self) -> None:
+        self._data = b""
+        self._pos = 0
+
+    def _enter_open(self, what: str) -> None:
+        """_enter() of a file that is open: another thread may have closed it meanwhile."""
+        self._enter()
+        if self.raw._closed:
+            _leave(self)
+            raise ValueError(f"{what} {'to' if what == 'write' else 'of'} closed file")
 
     def readinto(self, buffer: bytearray, /) -> int:
         data = self.read(len(buffer))
@@ -862,13 +901,6 @@ class BufferedReader(BufferedFile):
                     return
             yield line
 
-    def close(self) -> None:
-        if not self.raw._closed:
-            self._enter()
-            self._drop()
-            _leave(self)
-            super().close()
-
     # (the methods below that _enter() is not in run under it)
 
     def _took(self, n: int) -> None:
@@ -891,10 +923,6 @@ class BufferedReader(BufferedFile):
         out = self._data[self._pos : self._pos + n]
         self._pos += len(out)
         return out
-
-    def _drop(self) -> None:
-        self._data = b""
-        self._pos = 0
 
     def _some(self, n: int) -> bytes:
         """The next n bytes, or what there is before the end; all of them where n is less than 0."""
@@ -952,7 +980,7 @@ class BufferedReader(BufferedFile):
                 _leave_now(self)
                 return out
             _leave_now(self)
-        self._enter()
+        self._enter_open("read")
         try:
             return self._some(n)
         finally:
@@ -962,7 +990,7 @@ class BufferedReader(BufferedFile):
         if self.raw._closed:
             raise ValueError("readinto of closed file")
         n = len(buffer)
-        self._enter()
+        self._enter_open("readinto")
         try:
             got = 0
             if n >= 16384 and self._pos == len(self._data):
@@ -984,7 +1012,7 @@ class BufferedReader(BufferedFile):
         n = self._size if size is None or size < 0 else size
         if n == 0:
             return b""
-        self._enter()
+        self._enter_open("read")
         try:
             if self._pos >= len(self._data):
                 more = self.raw._take(n)
@@ -997,7 +1025,7 @@ class BufferedReader(BufferedFile):
     def _piece(self, n: int) -> bytes:
         if self.raw._closed:
             raise ValueError("read of closed file")
-        self._enter()
+        self._enter_open("read")
         try:
             if self._pos >= len(self._data):
                 self._fill()
@@ -1009,7 +1037,7 @@ class BufferedReader(BufferedFile):
         """Return bytes from the stream without advancing the position."""
         if self.raw._closed:
             raise ValueError("peek of closed file")
-        self._enter()
+        self._enter_open("peek")
         try:
             if self._pos >= len(self._data):
                 self._fill()
@@ -1029,7 +1057,7 @@ class BufferedReader(BufferedFile):
                 _leave_now(self)
                 return line
             _leave_now(self)
-        self._enter()
+        self._enter_open("readline")
         try:
             return self._long_line(limit)
         finally:
@@ -1058,7 +1086,7 @@ class BufferedReader(BufferedFile):
             raise ValueError(f"whence value {whence} unsupported")
         if not self.raw.seekable():
             raise UnsupportedOperation("File or stream is not seekable.")
-        self._enter()
+        self._enter_open("seek")
         try:
             ahead = len(self._data) - self._pos
             if ahead > 0 and whence != 2:
@@ -1190,7 +1218,7 @@ class BufferedRandom(BufferedFile):
     def flush(self) -> None:
         if self.raw._closed:
             raise ValueError("flush of closed file")
-        self._enter()
+        self._enter_open("flush")
         try:
             self._rest(0)
         finally:
@@ -1261,7 +1289,7 @@ class BufferedRandom(BufferedFile):
                 _leave_now(self)
                 return out
             _leave_now(self)
-        self._enter()
+        self._enter_open("read")
         try:
             return self._some(n, self._size)
         finally:
@@ -1270,7 +1298,7 @@ class BufferedRandom(BufferedFile):
     def readinto(self, buffer: bytearray, /) -> int:
         if self.raw._closed:
             raise ValueError("readinto of closed file")
-        self._enter()
+        self._enter_open("readinto")
         try:
             if lib.random_ahead(self.raw._file) == 0:
                 self._rest(0)   # (for a buffer of no length too)
@@ -1287,7 +1315,7 @@ class BufferedRandom(BufferedFile):
         n = self._size if size is None or size < 0 else size
         if n == 0:
             return b""
-        self._enter()
+        self._enter_open("read")
         try:
             ahead = lib.random_ahead(self.raw._file)
             if ahead == 0:
@@ -1301,7 +1329,7 @@ class BufferedRandom(BufferedFile):
         """Return bytes from the stream without advancing the position."""
         if self.raw._closed:
             raise ValueError("peek of closed file")
-        self._enter()
+        self._enter_open("peek")
         try:
             self._rest(0)   # (as CPython: what is ahead is read again)
             self._fill()
@@ -1323,7 +1351,7 @@ class BufferedRandom(BufferedFile):
                 _leave_now(self)
                 return line
             _leave_now(self)
-        self._enter()
+        self._enter_open("readline")
         try:
             end = lib.random_line(self.raw._file)
             parts: list[bytes] = []
@@ -1350,13 +1378,15 @@ class BufferedRandom(BufferedFile):
             _leave_now(self)
             if done:
                 return n
-        self._enter()
+        self._enter_open("write")
         try:
             at = 0
             while at < n:
                 r = lib.random_put(self.raw._file, data, at, n - at)
                 if r >= 0:
                     at += r
+                    if at < n:
+                        check_signals()
                 elif r == EINTR:
                     check_signals()
                 else:
@@ -1375,7 +1405,7 @@ class BufferedRandom(BufferedFile):
             _leave_now(self)
             if r >= 0:
                 return r
-        self._enter()
+        self._enter_open("seek")
         try:
             r = lib.random_near(self.raw._file, offset, whence)
             if r >= 0:
@@ -1404,7 +1434,7 @@ class BufferedRandom(BufferedFile):
     def truncate(self, size: int | None = None, /) -> int:
         if self.raw._closed:
             raise ValueError("truncate of closed file")
-        self._enter()
+        self._enter_open("truncate")
         try:
             self._rest(1)
             return self.raw.truncate(size)

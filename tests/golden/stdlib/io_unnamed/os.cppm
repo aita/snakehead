@@ -227,9 +227,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const s
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept;
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
@@ -309,8 +309,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
@@ -588,11 +589,11 @@ snakehead::Int open(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 // Close a file descriptor.
 void close(snakehead::Int fd);
 
-// L574: def dup(fd: int, /) -> int:
+// L576: def dup(fd: int, /) -> int:
 // Return a duplicate of a file descriptor.
 snakehead::Int dup(snakehead::Int fd);
 
-// L670: def fsencode(filename: StrPath) -> bytes:
+// L672: def fsencode(filename: StrPath) -> bytes:
 // Encode filename (an os.PathLike, bytes, or str) to the filesystem
 // encoding with 'surrogateescape' error handler, return bytes unchanged.
 // On Windows, use 'strict' error handler if the file system encoding is

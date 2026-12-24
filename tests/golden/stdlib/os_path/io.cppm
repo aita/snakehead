@@ -234,9 +234,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const s
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept;
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
@@ -316,8 +316,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
@@ -717,29 +718,33 @@ struct FileIO : RawIOBase {
     // The number of bytes actually written is returned.
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L713: def close(self) -> None:
+    // L715: def close(self) -> None:
     // Close the file.
     //
     // A closed file cannot be used for further I/O operations.  close() may be
     // called more than once without error.
-    void close() override;
+    SNK_SMALL void close() override;
 
-    // L727: def _start_buffer(self, size: int) -> None:
+    // L723: def _end(self, drain: bool) -> None:
+    // Closed; drain: what waits written first, by whichever thread it came.
+    void _end(bool drain);
+
+    // L740: def _start_buffer(self, size: int) -> None:
     void _start_buffer(snakehead::Int size);
 
-    // L732: def _pending(self) -> int:
+    // L745: def _pending(self) -> int:
     SNK_SMALL snakehead::Int _pending();
 
-    // L735: def _put(self, data: bytes) -> None:
+    // L748: def _put(self, data: bytes) -> None:
     void _put(snakehead::bytes data);
 
-    // L749: def _flush_pending(self) -> None:
+    // L766: def _flush_pending(self) -> None:
     void _flush_pending();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L761: class BufferedFile(BufferedIOBase):
+// L778: class BufferedFile(BufferedIOBase):
 // BufferedReader, BufferedWriter and BufferedRandom. The bytes written wait in the raw file's record, where
 // a finalizer finds them. A reader's _data[_pos:] is what was read ahead of the file's position, and _at that
 // position, -1 where it is not known. A BufferedRandom has both in the record's one buffer.
@@ -752,53 +757,64 @@ struct BufferedFile : BufferedIOBase {
     snakehead::Int _pos{};
     snakehead::Int _at{};
 
-    // L766: def __init__(self, raw: FileIO, buffer_size: int) -> None:
+    // L783: def __init__(self, raw: FileIO, buffer_size: int) -> None:
     void init_(FileIO* raw, snakehead::Int buffer_size);
 
-    // L777: def closed(self) -> bool:
+    // L794: def closed(self) -> bool:
     SNK_SMALL bool closed() override;
 
-    // L781: def name(self) -> str:
+    // L798: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L785: def mode(self) -> str:
+    // L802: def mode(self) -> str:
     SNK_SMALL snakehead::str mode();
 
-    // L788: def _shown(self, kind: str) -> str:
+    // L805: def _shown(self, kind: str) -> str:
     SNK_SMALL snakehead::str _shown(snakehead::str kind);
 
-    // L791: def fileno(self) -> int:
+    // L808: def fileno(self) -> int:
     SNK_SMALL snakehead::Int fileno() override;
 
-    // L794: def isatty(self) -> bool:
+    // L811: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L797: def readable(self) -> bool:
+    // L814: def readable(self) -> bool:
     SNK_SMALL bool readable() override;
 
-    // L800: def writable(self) -> bool:
+    // L817: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L803: def seekable(self) -> bool:
+    // L820: def seekable(self) -> bool:
     SNK_SMALL bool seekable() override;
 
-    // L806: def flush(self) -> None:
+    // L823: def flush(self) -> None:
     void flush() override;
 
-    // L811: def _settle(self) -> None:
+    // L828: def _settle(self) -> None:
     // What waits to be written to the system.
     SNK_SMALL void _settle();
 
-    // L814: def close(self) -> None:
+    // L831: def close(self) -> None:
     void close() override;
 
-    // L821: def readinto(self, buffer: bytearray, /) -> int:
+    // L840: def _shut(self, flushed: bool) -> None:
+    // The raw file closed, no operation of another thread's under way: what came since the flush is written.
+    void _shut(bool flushed);
+
+    // L849: def _drop(self) -> None:
+    SNK_SMALL void _drop();
+
+    // L853: def _enter_open(self, what: str) -> None:
+    // _enter() of a file that is open: another thread may have closed it meanwhile.
+    void _enter_open(snakehead::str what);
+
+    // L860: def readinto(self, buffer: bytearray, /) -> int:
     SNK_SMALL snakehead::Int readinto(snakehead::bytearray buffer) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1575: class TextIOBase(IOBase):
+// L1605: class TextIOBase(IOBase):
 // Base class for text I/O.
 //
 // This class provides a character and line based interface to stream
@@ -855,7 +871,7 @@ struct TextIOBase : IOBase {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1752: class TextIOWrapper(TextIOBase):
+// L1782: class TextIOWrapper(TextIOBase):
 // Character and line based layer over a BufferedIOBase object, buffer.
 //
 // encoding gives the name of the encoding that the stream will be
@@ -1005,32 +1021,32 @@ struct TextIOWrapper : TextIOBase {
 
 namespace snk::io {
 
-// L2403: class _Standard(BufferedIOBase):
+// L2433: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _which{};
 
-    // L2406: def __init__(self, which: int) -> None:
+    // L2436: def __init__(self, which: int) -> None:
     SNK_SMALL void init_(snakehead::Int which);
 
-    // L2411: def name(self) -> str:
+    // L2441: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L2414: def fileno(self) -> int:
+    // L2444: def fileno(self) -> int:
     SNK_SMALL snakehead::Int fileno() override;
 
-    // L2417: def isatty(self) -> bool:
+    // L2447: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L2420: def writable(self) -> bool:
+    // L2450: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L2423: def write(self, data: bytes, /) -> int:
+    // L2453: def write(self, data: bytes, /) -> int:
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L2430: def flush(self) -> None:
+    // L2460: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1158,7 +1174,7 @@ struct BinaryBase_ZuZusnk_iterate final : snakehead::Generator<snakehead::bytes,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1647: def __iter__(self) -> Iterator[str]:
+// L1677: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1183,7 +1199,7 @@ struct TextIOBase_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1663: def _snk_then_close_first(self) -> Iterator[str]:
+// L1693: def _snk_then_close_first(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_then_close_first final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1207,7 +1223,7 @@ struct TextIOBase_Zusnk_then_close_first final : snakehead::Generator<snakehead:
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1677: def _snk_then_close_iterate(self) -> Iterator[str]:
+// L1707: def _snk_then_close_iterate(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_then_close_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1226,10 +1242,10 @@ struct TextIOBase_Zusnk_then_close_iterate final : snakehead::Generator<snakehea
 
     explicit TextIOBase_Zusnk_then_close_iterate(TextIOBase* self);
 
-    // L1678: try (finally): the body, to its next yield (false when it ends)
+    // L1708: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L1678: finally: (when an error that stays a fault unwinds the try)
+    // L1708: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1247,7 +1263,7 @@ struct TextIOBase_Zusnk_then_close_iterate final : snakehead::Generator<snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1655: def __next__(self) -> str:
+// L1685: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1272,7 +1288,7 @@ struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2047: def __iter__(self) -> Iterator[str]:
+// L2077: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1299,7 +1315,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2067: def __next__(self) -> str:
+// L2097: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1356,25 +1372,25 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> _name_of(std::variant<::s
                                                                 snakehead::Int,
                                                                 snakehead::str> file);
 
-// L1566: def _codec_kind(encoding: str) -> int:
+// L1596: def _codec_kind(encoding: str) -> int:
 // How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
 // (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of.
 SNK_SMALL snakehead::Int _codec_kind(snakehead::str encoding);
 
-// L1724: def _line_ends(text: str) -> int:
+// L1754: def _line_ends(text: str) -> int:
 snakehead::Int _line_ends(snakehead::str text);
 
-// L1737: def _shown_line_ends(seen: int) -> str | None:
+// L1767: def _shown_line_ends(seen: int) -> str | None:
 std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
 
-// L1747: def _check_newline(newline: str | None) -> None:
+// L1777: def _check_newline(newline: str | None) -> None:
 void _check_newline(std::variant<snakehead::str, std::monostate> newline);
 
-// L2394: def _write_output(which: int, data: bytes, /) -> int:
+// L2424: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data);
 
-// L2400: def _flush_output(which: int, /) -> int:
+// L2430: def _flush_output(which: int, /) -> int:
 SNK_SMALL snakehead::Int _flush_output(snakehead::Int which);
 
 }  // namespace snk::io

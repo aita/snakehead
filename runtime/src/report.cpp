@@ -2032,6 +2032,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
         std::fflush(stdout);
         std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
         std::fflush(stderr);
+        threading::cut_short();
         if (interrupted)
             status = detail::interrupted_exit();
         std::_Exit(status);

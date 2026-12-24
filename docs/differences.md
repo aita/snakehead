@@ -64,6 +64,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   that share a file need none: each line goes to one of them, whole. CPython does not promise that, and may cut a line or give it twice.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
+- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.

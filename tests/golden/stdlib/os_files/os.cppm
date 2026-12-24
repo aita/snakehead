@@ -228,9 +228,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const s
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
-// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0,
-                                                         snakehead::Int a1) noexcept;
+// snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
+snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
+                                                         snakehead::Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
@@ -310,8 +310,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
@@ -730,37 +731,37 @@ snakehead::bytes read(snakehead::Int fd, snakehead::Int length);
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L544: def lseek(fd: int, position: int, whence: int, /) -> int:
+// L546: def lseek(fd: int, position: int, whence: int, /) -> int:
 // Set the position of a file descriptor.  Return the new position.
 //
 // The return value is the number of bytes relative to the beginning of the
 // file.
 snakehead::Int lseek(snakehead::Int fd, snakehead::Int position, snakehead::Int whence);
 
-// L555: def fsync(fd: int) -> None:
+// L557: def fsync(fd: int) -> None:
 // Force write of fd to disk.
 void fsync(snakehead::Int fd);
 
-// L562: def ftruncate(fd: int, length: int, /) -> None:
+// L564: def ftruncate(fd: int, length: int, /) -> None:
 // Truncate a file, specified by file descriptor, to a specific length.
 void ftruncate(snakehead::Int fd, snakehead::Int length);
 
-// L569: def isatty(fd: int, /) -> bool:
+// L571: def isatty(fd: int, /) -> bool:
 // Return True if the fd is connected to a terminal.
 SNK_SMALL bool isatty(snakehead::Int fd);
 
-// L574: def dup(fd: int, /) -> int:
+// L576: def dup(fd: int, /) -> int:
 // Return a duplicate of a file descriptor.
 snakehead::Int dup(snakehead::Int fd);
 
-// L582: def pipe() -> tuple[int, int]:
+// L584: def pipe() -> tuple[int, int]:
 // Create a pipe.
 //
 // Returns a tuple of two file descriptors:
 // (read_fd, write_fd)
 std::pair<snakehead::Int, snakehead::Int> pipe();
 
-// L597: def getenv(key: str, default: str | None = None) -> str | None:
+// L599: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -769,25 +770,25 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key
                                                               std::monostate> default_ = std::variant<snakehead::str,
                                                               std::monostate>{std::in_place_index<1>});
 
-// L614: def getpid() -> int:
+// L616: def getpid() -> int:
 // Return the current process id.
 SNK_SMALL snakehead::Int getpid();
 
-// L619: def getppid() -> int:
+// L621: def getppid() -> int:
 // Return the parent's process id.
 SNK_SMALL snakehead::Int getppid();
 
-// L629: def urandom(size: int, /) -> bytes:
+// L631: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 
-// L639: def cpu_count() -> int | None:
+// L641: def cpu_count() -> int | None:
 // Return the number of logical CPUs in the system.
 //
 // Return None if indeterminable.
 SNK_SMALL std::variant<snakehead::Int, std::monostate> cpu_count();
 
-// L647: def strerror(code: int, /) -> str:
+// L649: def strerror(code: int, /) -> str:
 // Translate an error code to a message string.
 SNK_SMALL snakehead::str strerror(snakehead::Int code);
 
