@@ -52,6 +52,9 @@ options:
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
+  --size=small       build, run: a release build for size before speed (-Oz; gcc -Os, MSVC /O1); the same
+                     program, some 20% smaller and slower where it computes; also build(size="small")
+                     in snakehead.build, which --size=normal overrides. The dev profile is as it is
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
@@ -135,6 +138,7 @@ type opts = {
   mutable debug : bool;
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
+  mutable small : bool option;  (** --size=small, --size=normal *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
   mutable ast_compare : bool;
@@ -183,7 +187,7 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; small = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
             vm_run = false; vm_uses = None; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -212,6 +216,9 @@ let parse_opts args =
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
+    | ("--size=small" | "--size=normal" as s) :: rest -> o.small <- Some (s = "--size=small"); go rest
+    | "--size" :: ("small" | "normal" as s) :: rest -> o.small <- Some (s = "small"); go rest
+    | "--size" :: s :: _ -> prerr_endline ("--size takes small or normal, not " ^ s); exit 2
     | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
     | "--gc" :: "mini" :: rest ->
@@ -251,7 +258,8 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) ?(static_cxx = false) o ~build_dir =
+let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) o ~build_dir =
+  (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
@@ -514,10 +522,14 @@ let () =
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      (* (for a build of the C++ by other means, runtime/mcu/build.py: what the project file asks for) *)
+      if Option.value o.small ~default:project.small then
+        Option.iter (fun f -> Out_channel.with_open_gen [ Open_append; Open_binary ] 0o644 f (fun oc ->
+            output_string oc "\n// size: small\n")) main_cpp;
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
-      let t = toolchain ~release:project.release ~static_cxx:project.static_cxx o ~build_dir in
+      let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in
       let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe

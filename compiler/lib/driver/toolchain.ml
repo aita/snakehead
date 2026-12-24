@@ -50,8 +50,9 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
 (* [lld]: the lld that clang or GCC links with through -fuse-ld=lld (ld.lld, or lld-link with
    clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
    Emscripten (whose wasm-ld is lld already).
-   [static_cxx]: the C++ standard library is linked into the program (--static-cxx). *)
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool }
+   [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
+   [small]: a release build is optimised for size before speed (--size=small). *)
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -60,8 +61,8 @@ let checks_of ~checks ~debug profile = checks || (debug && profile = Dev)
 let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else []
 
 (* The build directory of this toolchain and profile (under -o): the two profiles keep separate
-   caches, so switching between them throws neither away. *)
-let dir_name t = t.name ^ "-" ^ profile_name t.profile
+   caches, so switching between them throws neither away; so does a release build for size. *)
+let dir_name t = t.name ^ "-" ^ profile_name t.profile ^ (if t.small && t.profile = Release then "-small" else "")
 
 (* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
    platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
@@ -77,6 +78,10 @@ let wants_lld t =
   | Gcc _ -> true
   | Msvc _ | Emscripten _ -> false
 
+(* A release build's optimisation, compiling and linking (GCC's -Oz is new in 12 and no smaller here) *)
+let optimise t =
+  if not t.small then "-O2" else match t.kind with Gcc _ -> "-Os" | Clang _ | Emscripten _ | Msvc _ -> "-Oz"
+
 let opt_flags t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
   (match t.kind with Msvc _ when t.static_cxx -> [ "/MT" ] | _ -> [])
@@ -84,9 +89,9 @@ let opt_flags t =
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
-  | Msvc _, Release -> [ "/O2"; "/GL" ]
+  | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ]
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _ | Emscripten _), Release -> "-O2" :: (if lto t then [ "-flto=thin" ] else [])
+  | (Clang _ | Gcc _ | Emscripten _), Release -> optimise t :: (if lto t then [ "-flto=thin" ] else [])
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -264,7 +269,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -280,7 +285,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -293,7 +298,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -338,7 +343,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -597,6 +602,9 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
+(* [t] with a release build for size (--size=small, build(size="small")). *)
+let with_small t = { t with small = true }
+
 (* [t] with the C++ standard library in the program (--static-cxx, build(static_cxx=True)). *)
 let with_static_cxx t =
   (match t.kind with
@@ -669,7 +677,7 @@ let link_command ?(note = false) ?(as_needed = []) t ~libraries ~undefined objs 
        then named a function twice, or the first line of a frame's region (rep_tb_reread,
        rep_close_at_exit). With debug information the link stops at -O1, which leaves the
        compiler's code (-O2) and its DWARF as they are *)
-    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ "-O2" ] in
+    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ optimise t ] in
     (e, None, true, emscripten_link @ debug @ opt @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)

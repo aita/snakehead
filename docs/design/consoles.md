@@ -77,16 +77,20 @@ What differs:
 
 ## 4. Size and speed
 
-| | GBA | PlayStation |
-|---|---|---|
-| `print("hi")`, code and constants | 43 KB | 66 KB |
-| a game's loop: sprites, lists, ints, no `print` | 64 KB | |
-| the measurements' program (`bench/ops.py`) | 78 KB | 127 KB |
-| the same on the VM: firmware for this image | 226 KB | 362 KB |
-| the same on the whole VM (`--whole-vm`) | 716 KB | |
-| data and bss beside the arena | 1.8 KB | 7 KB, 4 of them the output's ring |
-| stack used by `bench/ops.py` | 1.8 KB | 1.3 KB |
-| C heap used by `bench/ops.py` | 0.3 KB | 0.3 KB |
+| | GBA | `--size=small` | and `--int 32` | PlayStation | `--size=small` |
+|---|---|---|---|---|---|
+| `print("hi")`, code and constants, KB | 43 | 43 | 42 | 66 | 66 |
+| a game's loop: sprites, lists, ints, no `print` | 66 | 64 | 53 | | |
+| the measurements' program (`bench/ops.py`) | 82 | 78 | 59 | 135 | 127 |
+| the same on the VM: firmware for this image | 226 | | | 362 | |
+| the same on the whole VM (`--whole-vm`) | 716 | | | | |
+| data and bss beside the arena | 1.8 | 1.8 | 1.8 | 7, 4 of them the output's ring | 7 |
+| stack used by `bench/ops.py` | 1.9 | 1.8 | 1.3 | | 1.3 |
+| C heap used by `bench/ops.py` | 0.3 | 0.3 | 0.3 | | 0.3 |
+
+The runtime is compiled for size (`-Os`) and the program for speed (`-O2`); `--size=small`, or
+`build(size="small")` in the project file, compiles the program for size as well. On the GBA that saves 2 to 4 KB,
+and the shooter works 11% of a frame instead of 9.
 
 `runtime/mcu/sizes.py` says where it goes, from the linker map of a build with `--no-lto`: link-time
 optimisation leaves no map by file.
@@ -202,7 +206,7 @@ measurements' program with each size, in microseconds as in section 4:
 
 | | GBA: `big` | `64` | `32` | PlayStation: `big` | `64` | `32` |
 |---|---|---|---|---|---|---|
-| code and constants, KB | 78 | 60 | 59 | 127 | 98 | 95 |
+| code and constants (`--size=small`), KB | 78 | 60 | 59 | 127 | 98 | 95 |
 | an iteration with an int `^` | 9.7 | 4.7 | 4.0 | 2.3 | 0.9 | 0.8 |
 | two list reads and an int `*` | 12.4 | 11.3 | 4.1 | 1.0 | 2.8 | 1.6 |
 | list read and `// 7` | 69.4 | 63.1 | 21.7 | 6.6 | 11.8 | 2.4 |
@@ -214,7 +218,7 @@ measurements' program with each size, in microseconds as in section 4:
 | `dict[str, int]` read | 142 | 101 | 101 | 33.0 | 23.5 | 22.2 |
 
 **In a game,** `shooter.py` with an arena of 64 KiB works 7% of a frame
-instead of 11, and its code is 58 KB instead of 79. The loop's own cost is taken off every row but its
+instead of 11, and its code is 58 KB instead of 79 (`--size=small`). The loop's own cost is taken off every row but its
 own, so what the loop gains comes on top; the PlayStation's rows of a few microseconds also move with where the code falls in its 4 KiB cache.
 
 **What it costs** is what wraps: a 16.16 product, a linear congruential random number. Those are

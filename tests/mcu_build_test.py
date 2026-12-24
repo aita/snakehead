@@ -56,7 +56,7 @@ if __name__ == "__main__":
 BUILDS: list[tuple[str, str, list[str]]] = [
     ("gba", "arm-none-eabi-g++", []),
     ("gba", "arm-none-eabi-g++", ["--int", "64"]),
-    ("gba", "arm-none-eabi-g++", ["--int", "native"]),
+    ("gba", "arm-none-eabi-g++", ["--int", "native", "--size", "small"]),
     ("gba", "arm-none-eabi-g++", ["--vm"]),
     ("ps1", "mipsel-none-elf-g++", []),
     ("ps1", "mipsel-none-elf-g++", ["--int", "native"]),

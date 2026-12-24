@@ -226,6 +226,9 @@ def main() -> int:
     ap.add_argument("--int", choices=["big", "native", "64", "32"], default=None,
                     help="the size of int (SPEC.md 3.3): of any size (big), or so many bits that wrap, without the big "
                     "integers' code; native: the board's, 32 bits (64 on posix); default: the project file's, else big")
+    ap.add_argument("--size", choices=["small", "normal"], default=None,
+                    help="small: the program optimised for size too, as the runtime is (-Os), and not for speed (-O2); "
+                    "default: the project file's build(size=...), else normal")
     ap.add_argument("--no-bigint", action="store_true", help="--int native")
     ap.add_argument("--libstdcxx", action=argparse.BooleanOptionalAction, default=None,
                     help="a board without FreeRTOS: link libstdc++. Without it, the default there, bare/libstdcxx.cpp gives "
@@ -332,9 +335,12 @@ def main() -> int:
             jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
         for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
             jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
+    # the program's C++ for speed, unless size comes first (the runtime is for size always)
+    small = a.size == "small" or (a.size is None and not a.vm and any("\n// size: small" in f.read_text(encoding="utf-8") for f in gen.glob("*_main.cpp")))
+    program_flags = [] if small or a.board == "posix" else ["-O2"]
     for src in sorted(gen.glob("*.cpp")) if not a.vm else []:
         # (in every source: the program's own main() is declared in a header that _main.cpp includes)
-        jobs.append((cxx + ["-Dmain=snakehead_program_main"], src, objdir / (src.stem + ".gen.o")))
+        jobs.append((cxx + program_flags + ["-Dmain=snakehead_program_main"], src, objdir / (src.stem + ".gen.o")))
     # (each object named by its command too: other flags, such as another profile, rebuild it)
     jobs = [(cmd, src, obj.with_name(f"{obj.stem}-{hashlib.sha1(' '.join(cmd).encode()).hexdigest()[:8]}{obj.suffix}"))
             for cmd, src, obj in jobs]
