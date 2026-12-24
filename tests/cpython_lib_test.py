@@ -267,7 +267,7 @@ SUITES: dict[str, Suite] = {
         (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
         (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
         (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
-        "OutputTestCase.test_yeardatescalendar": "needs datetime", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        "OutputTestCase.test_yeardatescalendar": "stores a list of lists of lists where an Any is taken", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
         **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
         "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
         "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
