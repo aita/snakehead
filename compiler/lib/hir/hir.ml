@@ -424,6 +424,14 @@ and callee =
    every later pass reads. *)
 and builtin = { bk : bkind; info : builtin_info }
 
+(* What becomes of a list of dynamic code when typed code is given a new list made of it (Semantic.Given) *)
+and lent =
+  | LKeep  (** typed code holds the new one: a change of the old one is a TypeError from then on *)
+  | LRead  (** it only reads it: nothing *)
+  | LHold  (** it reads it, and dynamic code may run meanwhile: as LKeep, until give_back *)
+  | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
+  | LRefuse  (** it changes it, and more: a TypeError where it is given *)
+
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
   | Len
@@ -484,9 +492,10 @@ and bkind =
           "lt", "truth", "getattr:NAME", "callmethod:NAME", "call", "getitem", "str", ... Its
           arguments are Anys; its result an Any, or a bool, int or str where the name says so.
           Only the register VM runs it. *)
-  | DynTo of ty
+  | DynTo of ty * lent
       (** an Any of dynamic code where a T is expected: read as a T, or TypeError("expected T,
-          got U"); a float takes an int, an Optional None *)
+          got U"); a float takes an int, an Optional None. A list becomes a new one: what happens to
+          the list it was made of is [lent]'s *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty

@@ -1259,7 +1259,7 @@ let dyn_to loc ~target (e : expr) =
       let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | TEnum en -> TClass (Option.get (twin_class en)) | t -> t)) (TType t) loc in
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
-  if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  if dyn_reads_as target then Builtin_facts.call (DynTo (target, LKeep)) target loc [ e ]
   else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
     error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)

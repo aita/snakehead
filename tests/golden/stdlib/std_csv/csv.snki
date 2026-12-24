@@ -31,4 +31,4 @@ class DictWriter: heap
   def writerow(rowdict: dict[str, V]) -> int: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
   def writerows(rowdicts: list[dict[str, V]]) -> None: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
 def $init() -> None: may allocate
-cpp-interface 7f03fca43c2a780f7652ffe24950d0e9
+cpp-interface 699fff9ff36cf2fb60e984987c00ebab

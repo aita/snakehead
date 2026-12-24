@@ -75,7 +75,7 @@ void snk_h_start();
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<T*>(o)->xs = snakehead::stored<snakehead::list<snakehead::Int>>(o, snakehead::dyn::to_list_int(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    {"xs", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<T*>(o)->xs = snakehead::stored<snakehead::list<snakehead::Int>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> { return snakehead::dyn::to_list_int(v); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
 };
 inline const snakehead::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<T*>(o)->init_(); return snakehead::Any(); }},

@@ -115,13 +115,22 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+(* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
+let lent_text (l : lent) (t : ty) (v : string) =
+  if l = LRead || not (has_typed_list t) then to_text t v
+  else
+    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" in
+    Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
+      (to_text t "v")
+
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,
    [name] as CPython's errors name it, [params] its parameters where they are known (a module
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
    converts the bound arguments and calls it; it is null where a parameter or the result is of a
    type dynamic code does not pass yet, or a default it cannot compute here. [tag]: a module
-   function's, a C++ type of its own, by which it is one object wherever it is read. *)
-let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
+   function's, a C++ type of its own, by which it is one object wherever it is read. [lents]: what becomes of
+   the lists it is given (Semantic.Given), where the function is known. *)
+let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
   let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
   let fn_ty = cty fty in
   let info_params = match params with
@@ -136,7 +145,7 @@ let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option
   let args = List.mapi (fun i t ->
       let a = Printf.sprintf "a[%d]" i in
       let p = match params with Some ps -> List.nth_opt ps i | None -> None in
-        match to_text t a with
+        match lent_text (match Option.bind lents (fun ls -> List.nth_opt ls i) with Some l -> l | None -> LRefuse) t a with
         | None -> None
         | Some x ->
           match p with

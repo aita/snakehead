@@ -74,6 +74,15 @@ namespace detail {
 struct Adopt {};
 }  // namespace detail
 
+namespace dyn {
+void check_change(const Object* list);
+}
+namespace detail {
+// The items of dynamic code's lists, which may be lent to typed code
+template <class T>
+inline constexpr bool Lendable = std::is_same_v<T, Any>;
+}
+
 template <class T>
 struct ListObject : Object {
     static const GcType gc_type;
@@ -312,6 +321,7 @@ public:
     }
     SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, Asked asked = {}) const
     {
+        changing();
         std::int64_t n;
         {
             (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
@@ -379,9 +389,10 @@ public:
     // (an index proven in range: of a list no other thread can reach, in a program with threads)
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
-    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
+    void set_unchecked(std::int64_t i, T value) const { changing(), Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
     void append(T value, Asked asked = {}) const
     {
+        changing();
         const Locked hold(o_, asked);
         o_->items.push_back(detail::only_shaded(value));   // (published by the HeapVec)
     }
@@ -392,6 +403,7 @@ public:
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
     SNAKEHEAD_INLINE T pop(Asked asked = {}) const
     {
+        changing();
         {
             const Locked hold(o_, asked);
             if (!o_->items.empty()) [[likely]] {
@@ -405,6 +417,7 @@ public:
     }
     SNAKEHEAD_INLINE T pop(Int index, Asked asked = {}) const
     {
+        changing();
         const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
         bool empty;
         {
@@ -425,6 +438,7 @@ public:
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
+        changing();
         const std::int64_t given = index.index();
         {
             const Locked hold(o_);
@@ -442,6 +456,7 @@ public:
     // The element now at i taken out, if there is one (list.remove(), whose comparison may have changed the list)
     void erase_at(std::int64_t i) const
     {
+        changing();
         const Locked hold(o_);
         if (static_cast<std::uint64_t>(i) >= o_->items.size())
             return;
@@ -453,6 +468,7 @@ public:
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
+        changing();
         std::int64_t i = index.value();
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
@@ -465,6 +481,7 @@ public:
     // xs.extend(ys), safe when ys is xs
     void extend(const list& other) const
     {
+        changing();
         const LockedPair hold(o_, other.o_);
         shaded_items(other);   // its elements come into this list
         o_->items.insert(o_->items.end(), other.o_->items.begin(), other.o_->items.end());
@@ -473,6 +490,7 @@ public:
     // xs.remove(x) and xs.index(x): ValueError when x is not there
     void remove(const T& value) const
     {
+        changing();
         {
             const Locked hold(o_);
             const std::int64_t i = find_held(value);
@@ -505,11 +523,13 @@ public:
 
     void clear() const
     {
+        changing();
         const LockedWrite hold(o_);
         o_->items.clear();
     }
     void reverse() const
     {
+        changing();
         const Locked hold(o_);
         moving();
         rearranged([](typename Slot::type* first, std::ptrdiff_t n) { std::reverse(first, first + n); });
@@ -526,6 +546,7 @@ public:
     // ==): whether there was one. (py_remove, which compared the elements with no lock.)
     bool erase_same(std::int64_t i, const T& x) const
     {
+        changing();
         const LockedWrite hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const auto same = [&](std::int64_t k) {
@@ -547,6 +568,7 @@ public:
     // compare by value (row 8).
     void sort(bool descending = false) const
     {
+        changing();
         // (a comparison of its elements runs no user code: under the lock)
         const LockedWrite hold(o_);
         moving();
@@ -609,6 +631,7 @@ public:
     bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,
                        std::int64_t* wanted = nullptr) const
     {
+        changing();
         const LockedPairWrite hold(o_, values.o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const SliceRange r = slice_range(start, stop, step, n);
@@ -652,6 +675,7 @@ public:
     }
     void erase_stepped(Bound start, Bound stop, Int step) const
     {
+        changing();
         const LockedWrite hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         if (r.count == 0)
@@ -677,6 +701,7 @@ public:
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
+        changing();
         // (the elements and their keys, set aside in a heap object: sort_keyed_'s frame)
         const Unrooted held(!detail::key_kept<F>);
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
@@ -692,6 +717,7 @@ public:
     template <class F>
     void sort_less(F less, bool descending = false) const
     {
+        changing();
         const Unrooted held;
         if (const char* error = sort_less_(less, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
@@ -749,6 +775,7 @@ public:
     // the elements of `from` put into it, whether something came into it meanwhile.
     list set_aside() const
     {
+        changing();
         const list out;
         const LockedPairWrite hold(o_, out.o_);
         snakehead::gc::before_move(o_);
@@ -913,6 +940,7 @@ public:
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {
+        a.changing();
         const LockedWrite hold(a.o_);
         if constexpr (atomic_operations)   // (as many as it holds now)
             count = a.o_->items.size() * static_cast<std::uint64_t>(n > 0 ? n : 0);
@@ -1102,6 +1130,13 @@ private:
         return Read::not_now;
     }
 #endif
+    // Before each change: a list of dynamic code that typed code has a copy of is not changed (dynamic.hpp, lend)
+    SNAKEHEAD_INLINE void changing() const
+    {
+        if constexpr (detail::Lendable<T>)
+            if (o_->type != &ListObject<T>::gc_type) [[unlikely]]
+                dyn::check_change(o_);
+    }
     // Before elements move down or around without the barrier: a long list may be partway
     // traced (ListObject::trace_from), and an element moved from its part not traced yet into
     // the part traced already would be missed, so the collector finishes its trace first.

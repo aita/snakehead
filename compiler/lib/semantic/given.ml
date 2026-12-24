@@ -17,8 +17,9 @@ let nothing = { kept = false; changed = false }
 let both a b = { kept = a.kept || b.kept; changed = a.changed || b.changed }
 
 (* A function's parameters (a method's self first), and whether it may run code that sees what the caller
-   holds: dynamic code, a host's, a function value; another thread *)
-type summary = { uses : use array; seen : bool }
+   holds: dynamic code, a host's, a function value; another thread. [anys]: whether it handles a list[Any]
+   or an Any, which may be the list it was given a copy of *)
+type summary = { uses : use array; seen : bool; anys : bool }
 
 (* Lifetime: one program, from [run] (Passes.analyse) on *)
 let by_key : (Callgraph.key, summary) Hashtbl.t = Hashtbl.create 32
@@ -30,6 +31,14 @@ let rec holds_list (t : ty) =
   | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> holds_list t
   | TDict (k, v) | TDictView (_, k, v) -> holds_list k || holds_list v
   | TGen (y, s, r) -> holds_list y || holds_list s || holds_list r
+  | _ -> false
+
+let rec holds_any (t : ty) =
+  match t with
+  | TAny -> true
+  | TTuple ts | TUnion ts -> List.exists holds_any ts
+  | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> holds_any t
+  | TDict (k, v) | TDictView (_, k, v) -> holds_any k || holds_any v
   | _ -> false
 
 let rec has_objects (t : ty) =
@@ -48,12 +57,35 @@ let of_lists (t : ty) = match t with
   | TTuple _ | TUnion _ | TAny | TVar _ -> true
   | _ -> false
 
-(* The locals whose list (or one in it) the value of [e] may be *)
-let rec roots (e : expr) : int list =
+(* An operation of dynamic code that only reads its operands, and gives a new value: of a list whose items are no
+   lists, one without a list in it *)
+let only_reads spec =
+  let op, name = match String.index_opt spec ':' with
+    | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
+    | None -> (spec, "") in
+  match op with
+  | "add" | "mul" | "eq" | "ne" | "lt" | "le" | "gt" | "ge" | "contains" | "notcontains" | "is" | "isnot" | "truth" | "len" | "str" | "repr"
+  | "format" | "getitem" | "getslice" | "aslist" | "boxlist" | "unpack" -> true
+  | "builtin" -> List.mem name [ "sum"; "min"; "max"; "sorted"; "list"; "tuple"; "set"; "frozenset"; "any"; "all"; "str"; "repr"; "len"; "bool"; "join"; "id"; "type"; "isinstance" ]
+  | "callmethod" -> List.mem name [ "index"; "count"; "copy"; "join" ]
+  | _ -> false
+
+let rec flat (x : expr) = match (x.e, x.ty) with
+  | Call (Builtin { bk = Dyn ("reflist" | "boxlist") | AnyBox; _ }, [ y ], _), _ -> flat y
+  | _, (TList t | TOptional (TList t)) -> not (holds_list t)
+  | _ -> false
+
+(* What a list may come from: a local, by its id; the conversion of an Any of dynamic code *)
+type source = Var of int | Made of expr
+
+(* The sources of the list (or of one in it) that the value of [e] may be *)
+let rec roots (e : expr) : source list =
   if not (holds_list e.ty || lazy_view e.ty) then []
   else match e.e with
-    | Local v | Comp (_, v) -> [ v.vid ]
+    | Local v | Comp (_, v) -> [ Var v.vid ]
+    | Call (Builtin { bk = DynTo _; _ }, _, _) -> [ Made e ]
     | Index (x, _) -> roots x
+    | Call (Builtin { bk = Dyn spec; _ }, xs, _) when only_reads spec -> List.concat_map (fun x -> if flat x then [] else roots x) xs
     (* (a slice, sorted(): a new list, of the same lists; an iterator reads the list itself) *)
     | Call (Builtin _, xs, _) -> if lazy_view e.ty || of_lists e.ty then List.concat_map roots xs else []
     | ListLit xs | TupleLit xs -> List.concat_map roots xs
@@ -72,13 +104,21 @@ let callee_nodes = function
 
 let summary n = Hashtbl.find_opt by_key (Callgraph.key_of n)
 
-(* The uses of the locals in a body, by their ids, and whether it is seen *)
+(* The uses of the locals and of the conversions in a body, and whether it is seen *)
+type body_uses = { of_var : var -> use; of_made : expr -> use; other_code : bool; any_lists : bool }
 let of_body (body : stmt list) =
-  let uses : (int, use) Hashtbl.t = Hashtbl.create 16 and edges = ref [] and seen = ref false in
-  let use u e = List.iter (fun v ->
-      Hashtbl.replace uses v (both u (Option.value (Hashtbl.find_opt uses v) ~default:nothing))) (roots e) in
+  let uses = Hashtbl.create 16 and made : (expr * use) list ref = ref [] and edges = ref [] and seen = ref false and anys = ref false in
+  let used = function
+    | Var v -> Option.value (Hashtbl.find_opt uses v) ~default:nothing
+    | Made x -> Option.value (List.assq_opt x !made) ~default:nothing in
+  let set s u = match s with
+    | Var v -> Hashtbl.replace uses v u
+    | Made x -> made := (x, u) :: List.filter (fun (y, _) -> y != x) !made in
+  let use u e = List.iter (fun s -> set s (both u (used s))) (roots e) in
   let kept = { kept = true; changed = false } and changed = { kept = false; changed = true } and all = { kept = true; changed = true } in
   let edge e (v : var) = if holds_list v.vty then List.iter (fun r -> edges := (r, v.vid) :: !edges) (roots e) in
+  (* a conversion that a local or a loop holds while other statements run *)
+  let held e = List.iter (function Made _ as s -> set s (both kept (used s)) | Var _ -> ()) (roots e) in
   let nodes callee args =
     match callee_nodes callee with
     | Some (ns, first) ->
@@ -86,16 +126,19 @@ let of_body (body : stmt list) =
           | None -> seen := true; List.iter (use all) args
           | Some s ->
             if s.seen then seen := true;
+            if s.anys then anys := true;
             List.iteri (fun i a -> use (if i + first < Array.length s.uses then s.uses.(i + first) else all) a) args) ns
     | None -> (
       match callee with
       | Ctor (c, _) when c.chost = None -> List.iter (use kept) args   (* (a dataclass's, an exception's: in its fields) *)
       | _ -> seen := true; List.iter (use all) args) in
   let rec ex (e : expr) =
+    if holds_any e.ty then anys := true;
     (match e.e with
      | Call (Builtin { info; bk; _ }, args, _) ->
        (match bk with Dyn _ | Reflect _ -> seen := true | _ -> ());
-       if info.writes_receiver then (match args with x :: _ -> use changed x | [] -> ());
+       let reads = match bk with Dyn spec -> spec = "reflist" || only_reads spec | _ -> false in
+       if info.writes_receiver && not reads then (match args with x :: _ -> use changed x | [] -> ());
        (match info.args_escape with
         | ArgsPrinted -> ()
         | ArgsStored _ ->
@@ -108,7 +151,7 @@ let of_body (body : stmt list) =
           let runs = List.exists (fun (a : expr) -> match a.ty with TFunc _ -> true | t -> has_objects t) args in
           if runs then seen := true;
           List.iteri (fun i (a : expr) ->
-              if not (info.level = Pure || lazy_view a.ty || i = 0 && info.writes_receiver) then use all a) args);
+              if not (info.level = Pure || reads || lazy_view a.ty || i = 0 && info.writes_receiver) then use all a) args);
        if lazy_view e.ty then List.iter (use nothing) args
      | Call (callee, args, _) -> nodes callee args
      | CallValue (_, args, _) -> seen := true; List.iter (use all) args
@@ -122,7 +165,7 @@ let of_body (body : stmt list) =
   and st (s : stmt) =
     (match s.s with
      | Assign (v, x) when v.boxed || v.vglobal <> None -> use all x
-     | Assign (v, x) -> edge x v
+     | Assign (v, x) -> held x; edge x v
      | SetIndex (d, k, x) -> use changed d; use kept k; use kept x
      | AugIndex (d, _, _, x) -> use changed d; use kept x
      | AugLocal (v, _, x) ->
@@ -130,13 +173,13 @@ let of_body (body : stmt list) =
        use kept x
      | AugField (_, _, _, _, x) | SetField (_, _, _, x) | Return (Some x) | Raise (Some x, _) -> use kept x
      | Yield (x, _) | YieldFrom (x, _) | Await (x, _) -> seen := true; use all x
-     | Unpack (vs, x) -> List.iter (edge x) vs
-     | ForList (v, x, _) | ForIter (v, x, _) -> edge x v
+     | Unpack (vs, x) -> held x; List.iter (edge x) vs
+     | ForList (v, x, _) | ForIter (v, x, _) -> held x; edge x v
      | With (m, _, enter, exit_, _) -> nodes (Method enter) [ m ]; nodes (Method exit_) [ m ]
      | BaseInit (m, xs, _) ->
        if is_dinit m then List.iter (use kept) xs
        else (match summary (M m) with
-           | Some s -> if s.seen then seen := true; List.iteri (fun i a -> use (if i + 1 < Array.length s.uses then s.uses.(i + 1) else all) a) xs
+           | Some s -> if s.seen then seen := true; if s.anys then anys := true; List.iteri (fun i a -> use (if i + 1 < Array.length s.uses then s.uses.(i + 1) else all) a) xs
            | None -> seen := true; List.iter (use all) xs)
      | ExprStmt _ | If _ | While _ | ForRange _ | Try _ | Return None | Raise (None, _) | Break | Continue | Pass | SuperInit -> ());
     List.iter ex (stmt_exprs s);
@@ -149,25 +192,60 @@ let of_body (body : stmt list) =
     List.iter (fun (src, dst) ->
         match Hashtbl.find_opt uses dst with
         | Some u ->
-          let old = Option.value (Hashtbl.find_opt uses src) ~default:nothing in
+          let old = used src in
           let now = both old u in
-          if now <> old then (Hashtbl.replace uses src now; again := true)
+          if now <> old then (set src now; again := true)
         | None -> ()) !edges
   done;
-  ((fun (v : var) -> Option.value (Hashtbl.find_opt uses v.vid) ~default:nothing), !seen)
+  { of_var = (fun v -> used (Var v.vid)); of_made = (fun x -> used (Made x)); other_code = !seen; any_lists = !anys }
+
+(* A function's body as a generator runs it: what it is given is held between its steps *)
+let of_func (f : func) =
+  let u = of_body f.body in
+  if f.generator = None then u else { u with of_var = (fun v -> { (u.of_var v) with kept = true }) }
+
+(* What becomes of a list that a call converts: [seen] whether dynamic code may run meanwhile *)
+let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then LKeep else LRead
+
+(* ... for each parameter, where the call does not know the function (a method's without its self) *)
+let func_lents (f : func) =
+  if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params
+  else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
+let meth_lents (m : meth) =
+  if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
+  else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
+(* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
+let rec typed_list (t : ty) = match t with
+  | TList TAny -> false
+  | TList _ -> true
+  | TTuple ts | TUnion ts -> List.exists typed_list ts
+  | TTupleOf t | TOptional t -> typed_list t
+  | _ -> false
+(* what a document says of a parameter, by its variable (Hirjson.Read), until the program is analysed *)
+let read : (int, lent) Hashtbl.t = Hashtbl.create 8
+let written (lents : unit -> lent list) (ps : param list) =
+  if Hashtbl.length read > 0 then List.map (fun (p : param) -> Option.value (Hashtbl.find_opt read p.pvar.vid) ~default:LKeep) ps
+  else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty) ps) then List.map (fun _ -> LKeep) ps
+  else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty then l else LKeep) (lents ()) ps
+
+let ctor_lents (c : cls) (params : param list) =
+  match init_source c with
+  | `Own m when not (is_dinit m) && List.length m.msig.params = List.length params -> meth_lents m
+  | _ -> List.map (fun _ -> LKeep) params   (* (a dataclass's, an exception's: in its fields) *)
 
 let run (p : program) =
   Hashtbl.reset by_key;
-  let of_params (ps : param list) use = List.map (fun (q : param) -> use q.pvar) ps in
-  let everything n = { uses = Array.make n { kept = true; changed = true }; seen = true } in
+  Hashtbl.reset read;
+  let of_params (ps : param list) u = List.map (fun (q : param) -> u.of_var q.pvar) ps in
+  let everything n = { uses = Array.make n { kept = true; changed = true }; seen = true; anys = true } in
   let eval = function
-    | Callgraph.F f when f.generator <> None || f.extern <> None -> everything (List.length f.fsig.params)
-    | F f -> let use, seen = of_body f.body in { uses = Array.of_list (of_params f.fsig.params use); seen }
-    | M me -> let use, seen = of_body me.mbody in { uses = Array.of_list (nothing :: of_params me.msig.params use); seen }
+    | Callgraph.F f when f.extern <> None -> everything (List.length f.fsig.params)
+    | F f -> let u = of_func f in { uses = Array.of_list (of_params f.fsig.params u); seen = u.other_code; anys = u.any_lists }
+    | M me -> let u = of_body me.mbody in { uses = Array.of_list (nothing :: of_params me.msig.params u); seen = u.other_code; anys = u.any_lists }
     | V _ | S _ -> everything 0 in
   let all = List.map (fun f -> Callgraph.F f) (program_funcs p) @ List.map (fun m -> Callgraph.M m) (program_meths p) in
   let size = function Callgraph.F f -> List.length f.fsig.params | M me -> 1 + List.length me.msig.params | V _ | S _ -> 0 in
-  List.iter (fun n -> Hashtbl.replace by_key (Callgraph.key_of n) { uses = Array.make (size n) nothing; seen = false }) all;
+  List.iter (fun n -> Hashtbl.replace by_key (Callgraph.key_of n) { uses = Array.make (size n) nothing; seen = false; anys = false }) all;
   let again = ref true in
   while !again do
     again := false;

@@ -650,15 +650,17 @@ SNK_SMALL snakehead::list<snakehead::str> X::names()
     SNK_ENTER();
     // L99: def names(self):
     //          return ["x", "y"]
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any snk_h_own_5_names_X_1 = snk_h_own_5_names_X();
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_names_X_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_names_X_1);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> tmp_1 = snakehead::dyn::to_list_str(snk_h_own_5_names_X_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_names_X_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::list<snakehead::str> tmp_1 = snakehead::dyn::given<snakehead::dyn::Given::Keep>(snk_h_own_5_names_X_1,
+                                                                                               [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); });
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_names_X_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     return tmp_1;

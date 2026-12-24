@@ -190,9 +190,24 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
   `TypeError`.
-  Still copied, so that a change of the one does not reach the other, and no error says so: a list of
-  dynamic code given where a hint says `list[int]` (an argument, a field, an item of a `list[list[int]]`), which
-  cannot become one of ints in place.
+- A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
+  `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
+  - it only reads it: no difference;
+  - a function changes it and does not keep it (`sort_it(xs)`): its changes are in the caller's list when the call
+    ends, also by an exception;
+  - it keeps it (`Stack(xs)`, a generator's argument): a later change of `xs` by dynamic code is a `TypeError`, where
+    CPython changes both. Reading `xs` stays allowed;
+  - it changes it, and the list could be seen meanwhile or is not what it was: a `TypeError` where it is given. So where
+    the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
+    list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
+
+  Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
+  These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
+  Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
+  `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
+  the list too.
+- A dict made by dynamic code and given where a hint says `dict[str, Any]` is copied, and no error says so: a change of
+  the one does not reach the other.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.

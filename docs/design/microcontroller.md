@@ -994,7 +994,9 @@ a typed module instead). Other modules keep today's checks.
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` is copied into a `list[Any]` where it was made there
   (`s.split()`), and held by reference where something else holds it too. (`BOX`'s third form, C = 2; image
-  version 30).
+  version 30). What becomes of the list that a `list[T]` is copied from is `DYNTO`'s C, and the high four bits of a parameter's
+  kind for a call that dynamic code makes: 0 no change of it from then on, 1 nothing, 2 none until the call ends, 3 its items
+  given back then, 4 a `TypeError` (docs/design/dynamic-speed.md, 4; image version 31).
   A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
   it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
   `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is

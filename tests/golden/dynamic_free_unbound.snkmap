@@ -56,35 +56,35 @@ l 225 229
 l 233 249
 251 44 print(type(x).__name__, x)
 l 250 254
-256 41 try:
-f 160 258 24 g
-260 51 def rd():
-266 52 return e
-f 261 269 51 rd
-277 48 def h():
-284 49 e = 5
-293 51 def rd():
-296 54 print(rd())
-304 55 try:
-308 56 raise ValueError("x")
-l 305 310
-313 57 except ValueError as e:
-317 58 print(e)
-l 314 319
-324 57 except ValueError as e:
-l 320 328
-l 311 330
-332 55 try:
-333 59 try:
-337 60 print(rd())
-l 334 345
-347 62 print("NameError", x)
-l 346 349
-350 59 try:
-f 278 351 48 h
-354 20 f(1)
-362 21 f(0)
-364 47 g()
-366 65 h()
-f 355 368 1 <module>
-371 20 f(1)
+255 41 try:
+f 160 256 24 g
+258 51 def rd():
+264 52 return e
+f 259 267 51 rd
+275 48 def h():
+282 49 e = 5
+291 51 def rd():
+294 54 print(rd())
+302 55 try:
+306 56 raise ValueError("x")
+l 303 308
+311 57 except ValueError as e:
+315 58 print(e)
+l 312 317
+322 57 except ValueError as e:
+l 318 326
+l 309 328
+330 55 try:
+331 59 try:
+335 60 print(rd())
+l 332 343
+345 62 print("NameError", x)
+l 344 347
+348 59 try:
+f 276 349 48 h
+352 20 f(1)
+360 21 f(0)
+362 47 g()
+364 65 h()
+f 353 366 1 <module>
+369 20 f(1)

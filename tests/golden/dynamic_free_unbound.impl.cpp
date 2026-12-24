@@ -252,9 +252,7 @@ void g()
                              snakehead::exception_str(x));
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 snakehead::Any rd_closure_3::operator()()

@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 15**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 16**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -66,6 +66,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 13: `int` may be `"wrap32"`.
 - Version 14: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
 - Version 15: the document has `host_threads`.
+- Version 16: `dynamic_to` and a parameter have `lent`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -77,7 +78,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `15` |
+| `version` | `16` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
@@ -238,7 +239,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var, lent}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body; `lent`: what becomes of a list that dynamic code passes for a typed one, as `dynamic_to`'s, `keep` where that is not asked. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |
@@ -422,7 +423,7 @@ The operations, with their arguments in order where they are not Python's:
 | `any_box` | — | a value as an Any |
 | `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
-| `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
+| `dynamic_to` | `of`: type; `lent`: str | an Any of dynamic code where this type is expected, or TypeError. A list becomes a new one; `lent` says what becomes of the old one, by what the code does with the new: `keep` (dynamic code may not change it from then on), `read` (nothing), `hold` (as `keep`, until the `give_back` after the call), `back` (as `hold`, and `give_back` puts the new one's items into it), `refuse` (a TypeError) |
 | `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |
 | `executor_new`, `job_submit` | — | the executor, the function (`func_ref`), its arguments |
 | `job_op` | `name`: `result`, `done`, `shutdown` | |

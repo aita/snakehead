@@ -2527,6 +2527,10 @@ let search_dirs ~(project : Project.t) source =
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
+(* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
+   sets it) *)
+let lend : (program -> unit) ref = ref ignore
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -2567,7 +2571,11 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       go false in
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
   match go false with
-  | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
+  | p ->
+    notes ();
+    Syntax.Diag.flush_warnings ~default:source;
+    if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
+    p
   | exception e -> notes (); raise e
 
 (* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)

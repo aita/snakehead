@@ -71,11 +71,7 @@ let registers (params : param list) (body : stmt list) =
       (Semantic.Cpp_shape.collect_vars [] body) params in
   List.length vars + block body
 
-(* [vm]: for the register VM, whose instructions weigh otherwise: a rewrite may leave what is
-   cheaper there as it is *)
-let run ?(vm = false) (p : program) : report =
-  Fuse.for_vm := vm;
-  let active = List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites in
+let run_all ~vm active (p : program) : report =
   if active = [] then []
   else Syntax.Timing.phase "opt" @@ fun () ->
     let any = ref false in
@@ -128,6 +124,15 @@ let run ?(vm = false) (p : program) : report =
         (* (an instance of a constrained generic function meets what the others do: once) *)
         let once = List.fold_left (fun acc v -> if List.mem v acc then acc else v :: acc) [] !met in
         (md, List.stable_sort (fun a b -> compare (place a) (place b)) (List.rev once))) modules
+
+(* [vm]: for the register VM, whose instructions weigh otherwise: a rewrite may leave what is
+   cheaper there as it is *)
+let run ?(vm = false) (p : program) : report =
+  Fuse.for_vm := vm;
+  run_all ~vm (List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites) p
+
+(* What a program with dynamic code is, checked, whatever the switches say (Lend) *)
+let () = Semantic.Front.lend := fun p -> ignore (run_all ~vm:false [ Lend.rewrite ] p)
 
 (* snakehead check --opts: a line for each candidate *)
 let lines (vs : Rewrite.verdict list) =

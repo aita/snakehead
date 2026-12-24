@@ -164,7 +164,15 @@ by copying. A copy that anything else can see is a wrong program. So:
    A slice, an insertion or a removal touches its own items only. `buf = self.buf`, the only thing `buf` is, counts as
    written too.
    About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
-4. The same for dicts and sets, whose keys keep the hash they have.
+4. **A list of dynamic code given where a hint says `list[int]`** is converted to a new one. What typed code does with that one
+   is known before (`Semantic.Given`, over the calls: a parameter is read, changed or kept, and whether dynamic code may run
+   meanwhile), and says what becomes of the old one (`Hir.lent`, written into each conversion by `Opt.Lend`): nothing; no
+   change by dynamic code from then on; its items put back when the call ends (a `try` around the call, whose `finally` is
+   `give_back`); or a TypeError at once. What the analysis does not understand counts as kept and changed.
+   A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
+   no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
+   4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
+5. The same for dicts and sets, whose keys keep the hash they have.
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 

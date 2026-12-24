@@ -223,10 +223,10 @@ g 145
 333 68 print(f, g, f == copy.copy(f))
 348 69 numbers = [3, 1, 2]
 351 70 more = copy.copy(numbers)
-387 71 more.sort()
-390 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 168 414 46 main
-417 4 import copy
-f 418 423 1 <module>
-440 46 def main() -> None:
-445 76 main()
+391 71 more.sort()
+394 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 168 418 46 main
+421 4 import copy
+f 422 427 1 <module>
+444 46 def main() -> None:
+449 76 main()

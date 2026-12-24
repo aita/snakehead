@@ -667,13 +667,19 @@ public:
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
+    void replace(const Type *t) noexcept   /* (of an object that no other thread has) */
+    {
+        word_ = t;
+    }
     void set_shared() noexcept { word_ = reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) | 1); }
 
 private:
     const Type *word_;
 };
+inline void replace_type(TypeWord &word, const Type *t) noexcept { word.replace(t); }
 #else
 using TypeWord = const Type *;
+inline void replace_type(TypeWord &word, const Type *t) noexcept { word = t; }
 #endif
 
 /* The header every heap object starts with (after a vtable pointer, for a type

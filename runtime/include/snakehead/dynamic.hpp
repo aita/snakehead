@@ -501,11 +501,23 @@ bool item_as(const Any& x, T& out)
 }
 template <class T>
 concept ItemOfAny = std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); };
+// A list of dynamic code where a list[T] is expected becomes a new list. What typed code does with it (Semantic.Given)
+// says what becomes of the one it was made of (docs/design/dynamic-speed.md, 4)
+enum class Given : std::uint8_t {
+    Keep,     // it holds the new one: a change of the old one is a TypeError from now on
+    Read,     // it only reads it: nothing
+    Hold,     // it reads it, and dynamic code may run meanwhile: as Keep, until give_back
+    Back,     // it changes it and does not keep it: as Hold, and give_back puts the items into the old one
+    Refuse,   // it changes it, and more: a TypeError here
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how);
 template <bool OrNone, class T>
 T given_item(const Any& x)
 {
     T v{};
     (void)item_as<OrNone>(x, v);
+    lend_all(x, v, Given::Keep);
     return v;
 }
 template <bool OrNone, class T>
@@ -642,6 +654,95 @@ bool item_from(const Any& x, list<T>& out)
             return false;
         }
     }
+}
+// `same`: whether each item is what it was in the old list (an int given for a float is not)
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
+bool is_lent(const Object* list);
+// The end of the call that `typed` (a list by reference) was made for of the list a: as `lend` said
+void give_back(const Any& a, const Any& typed);
+template <class T>
+struct Lending {
+    static void of(const Any&, const T&, Given) {}
+};
+template <class T>
+void lend_all(const Any& a, const T& typed, Given how) { Lending<T>::of(a, typed, how); }
+list<Any> items_given(const Any& a);   // (a list's or a tuple's)
+template <class T>
+bool same_item(const Any& a, const T&)
+{
+    if constexpr (std::is_same_v<T, double>)
+        return a.type() == &float_type;
+    else if constexpr (std::is_same_v<T, Int>)
+        return a.type() == &int_type;
+    else
+        return true;
+}
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<list<T>> {
+    static void of(const Any& a, const list<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !any_is_list(a) || typed_list<T>(a) == typed.object())   // (None; the list itself)
+            return;
+        static const std::string text = HeldText<list<T>>::of();
+        const list<Any> items = items_given(a);
+        const std::int64_t n = std::min(items.size().value(), typed.size().value());
+        bool same = true;
+        if (how == Given::Back)
+            for (std::int64_t i = 0; i < n; i++)
+                same = same && same_item(items[Int(i)], typed[Int(i)]);
+        lend(a, typed.object(), how, text.c_str(), same);
+        for (std::int64_t i = 0; i < n; i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Lending<tuple_of<T>> {
+    static void of(const Any& a, const tuple_of<T>& typed, Given how)
+    {
+        if (typed.object() == nullptr || !is_any_tuple(a))
+            return;
+        const list<Any> items = items_given(a);
+        for (std::int64_t i = 0; i < items.size().value(); i++)
+            lend_all(items[Int(i)], T(typed[Int(i)]), how);
+    }
+};
+template <class... Ts>
+struct Lending<std::tuple<Ts...>> {
+    static void of(const Any& a, const std::tuple<Ts...>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        std::int64_t i = 0;
+        std::apply([&](const auto&... xs) { (lend_all(items[Int(i++)], xs, how), ...); }, typed);
+    }
+};
+template <class A, class B>
+struct Lending<std::pair<A, B>> {
+    static void of(const Any& a, const std::pair<A, B>& typed, Given how)
+    {
+        const list<Any> items = items_given(a);
+        lend_all(items[Int(0)], typed.first, how);
+        lend_all(items[Int(1)], typed.second, how);
+    }
+};
+template <class... Ts>
+struct Lending<std::variant<Ts...>> {
+    static void of(const Any& a, const std::variant<Ts...>& typed, Given how)
+    {
+        std::visit([&](const auto& x) { lend_all(a, x, how); }, typed);
+    }
+};
+// a converted by f, and lent
+template <Given How, class F>
+auto given(const Any& a, F&& f)
+{
+    const auto typed = f(a);
+    lend_all(a, typed, How);
+    return typed;
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -1266,11 +1367,16 @@ inline double number_of(Any a) { return a.type() == &float_type ? a.float_value(
 
 // The place in a list of an index at or after its start: null where it is not a list, or not such an
 // index, or where another thread may change the list (its reads and stores are the list's own, SPEC.md 5.3 T7)
+// (null too for a store into a list that is lent to typed code)
+template <bool Store = false>
 inline Any* item_of(const Any& a, const Any& key)
 {
     if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)) [[likely]] {
         if (snakehead::detail::shared_now(a.object_unchecked())) [[unlikely]]
             return nullptr;
+        if constexpr (Store)
+            if (a.object_unchecked()->type != &ListObject<Any>::gc_type) [[unlikely]]
+                return nullptr;
         auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
         const std::int64_t i = key.int_value().value();
         if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
@@ -1289,7 +1395,7 @@ void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
 {
     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
-        if (Any* const p = item_of(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+        if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
             *p = v;
             return;
         }

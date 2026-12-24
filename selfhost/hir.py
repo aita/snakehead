@@ -249,6 +249,7 @@ class Param:
     kind: str  # "positional", "positional_only", "keyword_only" or "var_args"
     default: "Expr | None"
     var: Var
+    lent: str = "keep"  # what becomes of a list that dynamic code passes for a typed one
 
 
 @dataclass(eq=False)

@@ -83,7 +83,7 @@ def dyn_to(t: Ty, line: int, x: Expr) -> Expr:
 
 
 def converted(of: Ty, ty: Ty, line: int, x: Expr) -> Expr:
-    return Expr(Call(CBuiltin(Builtin("dynamic_to", "", of, "form", "", True, False)), [x], [0]), ty, line)
+    return Expr(Call(CBuiltin(Builtin("dynamic_to", "read", of, "form", "", True, False)), [x], [0]), ty, line)
 
 
 def cmp_op(op: str) -> str:

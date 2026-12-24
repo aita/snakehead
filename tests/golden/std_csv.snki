@@ -10,4 +10,4 @@ def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeEr
 def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, StopIteration, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 def $start() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
-cpp-interface 68d8df7811216838574f5c795f792796
+cpp-interface 3dcd514b97f1f8b5c1b6890f60955a15
