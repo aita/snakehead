@@ -80,7 +80,7 @@ What differs:
 | | GBA | `--size=small` | and `--int 32` | PlayStation | `--size=small` |
 |---|---|---|---|---|---|
 | `print("hi")`, code and constants, KB | 43 | 43 | 42 | 66 | 66 |
-| a game's loop: sprites, lists, ints, no `print` | 66 | 64 | 53 | | |
+| a game's loop: sprites, lists, ints, no `print` | 67 | 65 | 54 | | |
 | the measurements' program (`bench/ops.py`) | 82 | 78 | 59 | 135 | 127 |
 | the same on the VM: firmware for this image | 226 | | | 362 | |
 | the same on the whole VM (`--whole-vm`) | 716 | | | | |
@@ -90,7 +90,7 @@ What differs:
 
 The runtime is compiled for size (`-Os`) and the program for speed (`-O2`); `--size=small`, or
 `build(size="small")` in the project file, compiles the program for size as well. On the GBA that saves 2 to 4 KB,
-and the shooter works 11% of a frame instead of 9.
+and the shooter works 10% of a frame instead of 9.
 
 `runtime/mcu/sizes.py` says where it goes, from the linker map of a build with `--no-lto`: link-time
 optimisation leaves no map by file.
@@ -111,7 +111,8 @@ optimisation leaves no map by file.
 - **A firmware for one program's image** has the instructions and natives that image uses
   (`snakehead vm --uses` lists them) and refuses another's: 226 KB where the whole VM is 716.
 - **RAM:** two arenas are described and not sixteen (2 KB), and the first runtime error takes no 16 KB of
-  C heap for a walk of the stack that a board cannot do.
+  C heap for a walk of the stack that a board cannot do. `-fconserve-stack` keeps a frame from taking in the
+  buffers of what is inlined into it: a method's recursion went 28 levels deep without it, 164 with it.
 
 **What was left out.** Before, the same program took 266 KB:
 

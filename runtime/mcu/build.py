@@ -82,7 +82,9 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         defines.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     return {
         "cc": prefix + "gcc", "cxx": prefix + "g++", "prefix": prefix,
-        "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections"] + inc + defines,
+        # (-fconserve-stack: no function takes in others whose frames make its own much larger. Without it a
+        # message's buffer of 200 bytes, on a path never taken, was in each frame of a recursion.)
+        "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections", "-fconserve-stack"] + inc + defines,
         "cxxflags": ["-DSNAKEHEAD_MCU", "-Dthread_local=", "-fno-threadsafe-statics"],
         "c_sources": sources + [bare / "syscalls.c", bare / "atomic.c"] + ([] if libstdcxx else [bare / "stdio.c"]),
         # the GBA's collector in the fast RAM (32 bits wide, no wait states), as ARM code: link.ld
@@ -352,7 +354,7 @@ def main() -> int:
     exe = out / "program.elf"
     objs = [str(o) for _, _, o in jobs]
     # (the C compiler's driver links no C++ library, so a function that bare/libstdcxx.cpp lacks is an error here)
-    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + (["-Os", "-flto=auto"] if lto else []) + [f"-Wl,-Map={out / 'program.map'}"] + objs
+    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + (["-Os", "-flto=auto", "-fconserve-stack"] if lto else []) + [f"-Wl,-Map={out / 'program.map'}"] + objs
                        + (["-lstdc++"] if libstdcxx and a.board == "ps1" else []) + b["libs"] + ["-o", str(exe)],
                        capture_output=True, text=True)
     if r.returncode != 0:
