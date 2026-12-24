@@ -29,8 +29,8 @@ file generic_base_operators.impl.cpp generic_base_operators.py
 38 38 def total(self) -> int:
 44 39 more = self.default if self.default is not None else 0
 86 40 return sum([x for x in self]) + more
-l 99 108
-l 109 113
+l 99 109
+l 110 114
 f 39 117 38 total
 120 9 made = 0
 126 36 default: int | None = None

@@ -84,8 +84,11 @@ note and the sections above disagree about what is built, the sections above are
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
+| Threads: an owner for shared objects (proposed) | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
+| Self-hosting: porting the checker | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
+| Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` (proposal) | [docs/design/int-size.md](docs/design/int-size.md) |
@@ -95,11 +98,15 @@ note and the sections above disagree about what is built, the sections above are
 | The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
+| The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes, the texts of numbers, hash()), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
+| The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
+| The tables of dict and set in the core (proposed) | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
+| Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits (a proposal) | [docs/design/types-module.md](docs/design/types-module.md) |
 | Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |

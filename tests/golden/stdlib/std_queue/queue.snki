@@ -1,0 +1,64 @@
+snakehead-interface 1
+module queue (../../stdlib/queue.py)
+imports threading time collections
+class Empty(Exception): heap
+class Full(Exception): heap
+class ShutDown(Exception): heap
+class Queue: heap
+  field maxsize: int
+  field queue: deque[T]
+  field mutex: Lock
+  field not_empty: Condition
+  field not_full: Condition
+  field all_tasks_done: Condition
+  field unfinished_tasks: int
+  field is_shutdown: bool
+  def __init__(maxsize: int) -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxsize
+  def _qsize() -> int: noalloc
+  def _put(item: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes item
+  def _get() -> T: may raise IndexError, ValueError, KeyError; may allocate
+  def task_done() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate
+  def join() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
+  def qsize() -> int: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def empty() -> bool: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def full() -> bool: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def put(item: T, block: bool, timeout: float | None) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError; may allocate; escapes item
+  def get(block: bool, timeout: float | None) -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
+  def put_nowait(item: T) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError; may allocate; escapes item
+  def get_nowait() -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
+  def shutdown(immediate: bool) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, KeyError, OverflowError, AssertionError; may allocate
+class LifoQueue: heap
+  field maxsize: int
+  field queue: list[T]
+  field mutex: Lock
+  field not_empty: Condition
+  field not_full: Condition
+  field all_tasks_done: Condition
+  field unfinished_tasks: int
+  field is_shutdown: bool
+  def __init__(maxsize: int) -> None: may allocate; escapes maxsize
+  def _qsize() -> int: noalloc
+  def _put(item: T) -> None: may allocate; escapes item
+  def _get() -> T: may raise IndexError, KeyError, ValueError; noalloc
+  def task_done() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate
+  def join() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
+  def qsize() -> int: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def empty() -> bool: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def full() -> bool: may raise KeyboardInterrupt, RuntimeError; noalloc
+  def put(item: T, block: bool, timeout: float | None) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError; may allocate; escapes item
+  def get(block: bool, timeout: float | None) -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
+  def put_nowait(item: T) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError; may allocate; escapes item
+  def get_nowait() -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
+  def shutdown(immediate: bool) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError; may allocate
+class SimpleQueue: heap
+  field _queue: deque[T]
+  field _ready: Condition
+  def __init__() -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
+  def put(item: T, block: bool, timeout: float | None) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate; escapes item
+  def get(block: bool, timeout: float | None) -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, queue.Empty, IndexError; may allocate
+  def put_nowait(item: T) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate; escapes item
+  def get_nowait() -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, queue.Empty, IndexError; may allocate
+  def empty() -> bool: noalloc
+  def qsize() -> int: noalloc
+def $init() -> None: may allocate
+cpp-interface 74a5110fecf8ce02f5a7303551065d5a

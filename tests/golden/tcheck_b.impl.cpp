@@ -39,7 +39,7 @@ SNK_SMALL snakehead::str B::text()
     snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    return describe_1 + " " + snakehead::to_str(n);
+    return snakehead::format(describe_1, " ", n);
 }
 
 void B::trace_fields(snakehead::Tracer& t) const

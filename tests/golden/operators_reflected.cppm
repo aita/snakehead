@@ -70,7 +70,7 @@ struct Delta : snakehead::Object {
     SNK_SMALL Delta* snk_u_ZuZurmul_Zu(snakehead::Int k);
 
     // L24: def __radd__(self, other: int) -> "Delta":
-    Delta* snk_u_ZuZuradd_Zu(snakehead::Int other);
+    SNK_SMALL Delta* snk_u_ZuZuradd_Zu(snakehead::Int other);
 
     // L29: def __rsub__(self, other: "int | str") -> str:
     SNK_SMALL snakehead::str snk_u_ZuZursub_Zu(std::variant<snakehead::Int, snakehead::str> other);
@@ -101,7 +101,7 @@ struct Date : snakehead::Object {
     SNK_SMALL snakehead::str repr_();
 
     // L52: def __add__(self, other: Delta) -> "Date":
-    Date* operator+(Delta* other);
+    SNK_SMALL Date* operator+(Delta* other);
 
     // L58: def __radd__(self, other: Delta) -> "Date":
     SNK_SMALL Date* snk_u_ZuZuradd_Zu(Delta* other);

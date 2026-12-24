@@ -77,7 +77,7 @@ def parts(data: bytes) -> Iterator[tuple[str, object]]:
     yield "the header", r.raw(8)
     for i in range(r.u32()):
         kind = r.u8()
-        yield f"constant {i}", (kind, r.text() if kind == 2 else r.raw(8))
+        yield f"constant {i}", (kind, r.text() if kind in (2, 3) else r.raw(8))
     for i in range(r.u32()):
         yield f"type {i}", descriptor(r)
     for _ in range(r.u32()):

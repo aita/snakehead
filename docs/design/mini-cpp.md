@@ -105,6 +105,12 @@ functions that do not either. One that does is marked `SNK_COLLECTS` in its decl
 reference live across the call must be a root, as in a program. A container's `append` that may grow
 is marked; its element access is not.
 
+"May collect" means a collection that reads roots only. An allocation of today's collectors is not one:
+the incremental collector never collects in an allocation, and the mini collector, which may, also
+reads the stacks and the registers conservatively and moves nothing they point into. A function that
+only allocates therefore has no mark, and holds what it made in plain locals ([c-core.md](c-core.md),
+"Collection", names the places that would need roots if this changed).
+
 The barrier is the same: a system function that stores a reference into a heap object uses
 `store_ref(owner, p, i, v)`, which has the barrier; a plain `store` of a reference is for memory that
 is not visible to the collector yet, and for the collector itself (`SNK_UNBARRIERED`).

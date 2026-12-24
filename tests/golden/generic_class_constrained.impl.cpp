@@ -83,7 +83,7 @@ template <> snakehead::str Box<snakehead::Int>::show()
     // L21: return "twice=" + str(self.twice())
     snakehead::Int twice_1 = twice();
     SNK_CHECK(21);
-    return "twice=" + snakehead::to_str(twice_1);
+    return snakehead::format("twice=", twice_1);
 }
 
 // L20: def show(self) -> str:
@@ -95,7 +95,7 @@ template <> snakehead::str Box<double>::show()
     // L21: return "twice=" + str(self.twice())
     double twice_1 = twice();
     SNK_CHECK(21);
-    return "twice=" + snakehead::to_str(twice_1);
+    return snakehead::format("twice=", twice_1);
 }
 
 // L34: def sum2(self) -> T:
@@ -230,7 +230,7 @@ template <> void Show<snakehead::Int>::init_(snakehead::Int x)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, x);
-    tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
+    tag = snakehead::stored<snakehead::str>(this, snakehead::format("v=", x));
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -245,7 +245,7 @@ template <> void Show<double>::init_(double x)
     this->x = snakehead::stored<double>(this, snakehead::abs(x));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
+    tag = snakehead::stored<snakehead::str>(this, snakehead::format("v=", x));
     snakehead::shadow::safe_point();
 }
 

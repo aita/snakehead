@@ -72,7 +72,7 @@ SNK_SMALL bool Version::eq_(Version* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 void Version::trace_fields(snakehead::Tracer& t) const

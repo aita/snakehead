@@ -221,6 +221,7 @@ class FieldRec:
     in_hash: bool | None = None  # None: as in_compare
     tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
     metadata: list["Entry"] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(eq=False)
@@ -324,6 +325,9 @@ class Cls:
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
+    printed: bool = False  # printed or formatted somewhere
+    two_phase: bool = False  # made by a constructor and its __init__
+    init_skipped: bool = False  # a subclass's __init__ may not call its own
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -364,7 +368,8 @@ class Func:
     tparams: list[str]
     generator: bool = False
     host: bool = False
-    reenters: bool = False
+    reenters: bool = False  # what it runs may call the program
+    must_be_statement: bool = False  # the stub says it reenters: a call of it is a statement of its own
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
@@ -400,6 +405,8 @@ class Meth:
     cpp: str = ""  # a host method's C++ name
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
+    class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
+    static: bool = False  # @staticmethod
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
@@ -433,6 +440,8 @@ class Module:
     closures: list[Func]
     closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
+    method_closure_classes: list[Cls]  # the class whose method each is in
+    items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
 
 
 @dataclass(eq=False)
@@ -467,6 +476,9 @@ class Builtin:
     flag: bool = False  # print to stderr; a negated contains
     sep_end: bool = False  # print's sep= and end= come first
     ref: int = -1  # the enum or the class an operation is of
+    level: int = 0  # its side effects: levels.PURE, ORDERED or HEAP
+    args: str = "read"  # what it does with its arguments: "read", "stored" (in the first) or "passed" to code unknown
+    stored: str = ""  # "stored in a list"
 
 
 @dataclass(eq=False)
@@ -500,6 +512,7 @@ class CSuper:
 class CCtor:
     cls: Cls
     leading: int  # of a program's exception class: how many arguments are its args too (0: none)
+    site: int = -1  # the allocation, numbered in the program
 
 
 @dataclass(eq=False)
@@ -894,6 +907,8 @@ class Handler:
     var: Var | None
     body: list["Stmt"]
     unbind: Var | None = None  # the `as` name its end deletes
+    line: int = 0
+    col: int = 0
 
 
 @dataclass(eq=False)
@@ -1070,6 +1085,16 @@ def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     return out
 
 
+def own_exprs(body: list[Stmt]) -> list[Expr]:
+    """The expressions of a block's own statements, not those of the comprehensions' in them."""
+    out: list[Expr] = []
+    for s in body:
+        out += stmt_exprs(s)
+        for b in stmt_blocks(s):
+            out += own_exprs(b)
+    return out
+
+
 # -- classes ----------------------------------------------------------------------------------
 
 
@@ -1103,6 +1128,33 @@ def find_method(c: Cls, name: str) -> Meth | None:
                 return m
         k = None if k.base is None else generic_of(k.base)
     return None
+
+
+ORDER_METHODS = ["__lt__", "__le__", "__gt__", "__ge__"]
+
+
+def ordered_class(p: Program, c: Cls) -> bool:
+    """Whether snakehead.types.Ordered admits the class's objects: one with the four order methods, each of an object
+    of its own class or of one above it, or the order of @dataclass(order=True) or of a NamedTuple."""
+    if c.builtin or c.host or c.kind in ("protocol", "typed_dict") or len(c.targs) > 0 or len(c.tparams) > 0:
+        return False
+    return c.kind == "named_tuple" or c.dorder or all(orders(p, c, n) for n in ORDER_METHODS)
+
+
+def orders(p: Program, c: Cls, name: str) -> bool:
+    m = find_method(c, name)
+    if m is None or m.host or m.result != TBool() or len(m.params) != 1:
+        return False
+    match m.params[0].ty:
+        case TClass(i):
+            return subclass(c, p.classes[i])
+        case _:
+            return False
+
+
+def ordered_classes(p: Program) -> list[Cls]:
+    """Those the program gives a type parameter."""
+    return [c for c in p.type_arguments if ordered_class(p, c)]
 
 
 def shown_own(name: str) -> str:

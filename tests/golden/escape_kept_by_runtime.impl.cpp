@@ -100,7 +100,7 @@ bool K::eq_(K* o)
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_by_runtime::KEPT.append(this);
-    return true && o->n == n;
+    return o->n == n;
 }
 
 // L23: def __init__(self, n: int) -> None:

@@ -39,7 +39,7 @@ let written (v : var) = not (String.starts_with ~prefix:(Names.hidden "") v.vnam
 (* a Comp's variable that is the program's name, or a temporary an assignment expression made
    (here, or Check.check_walrus's), not a comprehension's *)
 let reads_as_local (v : var) =
-  written v || List.exists (fun what -> String.starts_with ~prefix:(Names.hidden what) v.vname) [ "held"; "bound_value"; "walrus" ]
+  written v || Names.holds_operand v.vname
 
 module S = Set.Make (Int)
 
@@ -243,6 +243,14 @@ let once (b : stmt list) =
 
 let body b = once b; block b
 
+(* The body of a constrained generic function: its instances' bodies one after the other, each after its
+   parameters' assignments (Check.monomorphise), with their very statements: the analyses mark by them what the
+   lowering of an instance asks. A pass that changes an instance makes it again of [gs], the instances'
+   parameters and bodies. *)
+let of_instances ~at (params : param list) (gs : (param list * stmt list) list) =
+  List.concat_map (fun (ps, b) ->
+      List.map2 (fun (p : param) (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty at)) at) params ps @ b) gs
+
 (* The mark of a __eq__'s NotImplemented (Dunders.decline) is read by the comparison that called the method:
    an answer of super().__eq__ that may be one is returned at once or dropped, never a value; a
    finally clause that runs after it has the mark put aside, whatever it calls or raises; and a with
@@ -301,10 +309,23 @@ let program (p : program) =
   if holds || declines then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
-        let func (f : func) = if not (List.memq f !seen) then (seen := f :: !seen; f.body <- body f.body) in
+        let func (f : func) = if not (List.memq f !seen) then begin
+          seen := f :: !seen;
+          if f.mono = [] then f.body <- body f.body
+          else begin
+            List.iter (fun (_, (g : func)) -> g.body <- body g.body) f.mono;
+            f.body <- of_instances ~at:f.floc_ f.fsig.params (List.map (fun (_, (g : func)) -> (g.fsig.params, g.body)) f.mono)
+          end
+        end in
+        let meth (me : meth) =
+          if me.mmono = [] then me.mbody <- body ~me me.mbody
+          else begin
+            List.iter (fun (_, (g : meth)) -> g.mbody <- body ~me:g g.mbody) me.mmono;
+            me.mbody <- of_instances ~at:me.mloc me.msig.params (List.map (fun (_, (g : meth)) -> (g.msig.params, g.mbody)) me.mmono)
+          end in
         List.iter (function
             | IFunc f -> func f
-            | IClass c -> List.iter (fun (me : meth) -> me.mbody <- body ~me me.mbody) c.methods
+            | IClass c -> List.iter meth c.methods
             | IConst _ -> ()
             | IEnum en ->
               List.iter (fun (_, f) -> func f) en.emethods;

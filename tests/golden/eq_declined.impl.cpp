@@ -35,9 +35,6 @@ bool Animal::eq_(Animal* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return name == other->name;
 }
 
@@ -145,7 +142,7 @@ SNK_SMALL bool Draft::eq_(Draft* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", ::snk::eq_declined::union_text_(n));
     snakehead::shadow::safe_point();
-    if (!true || n.index() == 1) {
+    if (n.index() == 1) {
         return snakehead::decline();
     }
     // L46: return self.n == other.n
@@ -182,7 +179,7 @@ SNK_SMALL bool Odd::eq_(Odd* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L56: def __ne__(self, other: object) -> bool:

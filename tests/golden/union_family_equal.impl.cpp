@@ -34,9 +34,6 @@ bool Address::eq_(Address* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return n == other->n;
 }
 

@@ -50,16 +50,10 @@ snakehead::str Shape::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L21: return self.name + " " + str(self.area())
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::str tmp_1 = name + " ";
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = name;
     double area_1 = area();
     SNK_CHECK(21);
-    snakehead::str tmp_2 = snakehead::to_str(area_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L23: def __str__(self) -> str:
@@ -72,7 +66,7 @@ SNK_SMALL snakehead::str Shape::str_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Shape(" + name + ")";
+    return snakehead::format("Shape(", name, ")");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -155,9 +149,6 @@ SNK_SMALL bool Counter::eq_(Counter* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return n == other->n;
 }
 
@@ -181,7 +172,7 @@ SNK_SMALL snakehead::str Counter::repr_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Counter(" + snakehead::to_str(n) + ")";
+    return snakehead::format("Counter(", n, ")");
 }
 
 // L54: def __format__(self, spec: str) -> str:
@@ -721,7 +712,7 @@ void main()
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(c)),
                      snakehead::type_of(c) == &Circle::descriptor, true, true);
     snakehead::shadow::safe_point();
-    snakehead::print(true || true, true, false);
+    snakehead::print(true, true, false);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::type_attr_name(&snakehead::int_type),
                      snakehead::type_attr_name(&snakehead::StrObject::descriptor),

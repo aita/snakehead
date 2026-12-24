@@ -360,7 +360,6 @@ snakehead::Any B::snk_h_own_4_name_B(snakehead::Any x)
     // L36: raise ValueError("no name")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no name"))),
               36);
-    return snakehead::Any();
 }
 
 void B::trace_fields(snakehead::Tracer& t) const

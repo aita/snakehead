@@ -3234,7 +3234,10 @@ module Eager = Lowering.Eager
    the parallel assignments; the locals with a room, the reads that leave it and the statements
    that set it to 0. What the statements do is read from the HIR here: a read lends the object
    where it is an operand of an int operation or of a str's + or *, a comparison, a truth test, an
-   index, a slice, or an argument of a built-in of plain values, and keeps it anywhere else. *)
+   index, a slice, or an argument of a built-in of plain values, and keeps it anywhere else.
+   A known limit (formal/README.md): each operand's loan ends here once the operand is evaluated, not
+   where the operation reads them all. What a later operand does to an earlier one's object (only a `:=`
+   can, `f"{s}{(s := s + t)}"`) is not checked: the compiler lets no such str grow. *)
 let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int list * int list =
   let ids = Hashtbl.create 16 and count = ref 0 in
   let hidden () = incr count; !count - 1 in
@@ -3272,6 +3275,9 @@ let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int
       (List.concat_map lent xs @ [ F.OFail ], F.Far)
     | Call (Builtin _, xs, _) when x.ty = TInt && List.exists (fun (y : expr) -> y.ty = TStr) xs && List.for_all (fun (y : expr) -> operand y.ty) xs ->
       (List.concat_map (fun (y : expr) -> if y.ty = TStr then lent y else kept y) xs @ [ F.OFail ], F.Far)
+    (* an f-string of strs and numbers: its pieces' text is copied into one new str *)
+    | Format _ when List.for_all (fun (y : expr) -> operand y.ty) (children x) ->
+      (List.concat_map (fun (y : expr) -> if y.ty = TStr then lent y else kept y) (children x) @ [ F.OFail ], F.Far)
     | Arith (_, a, b) when a.ty = TInt && b.ty = TInt -> if x.ty = TInt then op a (Some b) else test a (Some b)
     | Neg a when a.ty = TInt -> op a None
     | Compare (_, a, b) when operand a.ty && operand b.ty -> test a (Some b)

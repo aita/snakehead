@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -62,7 +62,8 @@ with the mini collector or on WebAssembly, which have no threads.
 
 With --all-threads every program is built as one that imports threading (`snakehead build --threads=always`),
 so its module variables' objects are shared, and a store into one that does not publish what it stores is a
-fatal error in the next shared cycle: with --stress, at the next safe point.
+fatal error in the next shared cycle: with --stress, at the next safe point. Its operations take their locks as after
+a first start(); with --one-thread as well they take none, as before it.
 
 With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
@@ -161,7 +162,7 @@ PROGRAMS = [
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
     ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
-    # debug information poisons freed cells (tests/hosts/poison:)
+    # the runtime's debug checks poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
     # each exception's traceback entries, read by the driver and compared with CPython's
     # traceback module (tests/hosts/tracebacks)
@@ -286,6 +287,8 @@ PROGRAMS += [
     ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
     ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    # a typed module's frozen dataclass, whose fields dynamic code cannot set
+    ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
@@ -492,6 +495,25 @@ def linked_with_lto(exe: str) -> bool:
 # given here (its number, or its source text under CPython's number) instead of CPython's; any
 # other line, or a difference in another frame, is still a difference.
 WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_continuation_arg": 16}
+# The same where the program prints the line itself, last on each line of its output: the operand's line, and
+# its statement's, which CodeView may give for it
+WINDOWS_STATEMENT_OUTPUT: dict[str, dict[int, int]] = {"lines_of_operations": {9: 8, 13: 12, 17: 16, 20: 19, 23: 22, 26: 25, 30: 29, 33: 32, 37: 36, 40: 39}}
+
+
+def statement_output_known(program: str, out: str, py_out: str) -> bool:
+    """Whether the output is CPython's but for statements' lines CodeView gives."""
+    first = WINDOWS_STATEMENT_OUTPUT.get(program)
+    if first is None or sys.platform != "win32":
+        return False
+
+    def same(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        (a_text, _, a_line), (b_text, _, b_line) = a.rpartition(" "), b.rpartition(" ")
+        return a_text == b_text and b_line.isdigit() and str(first.get(int(b_line))) == a_line
+
+    lines, py_lines = out.split("\n"), py_out.split("\n")
+    return len(lines) == len(py_lines) and all(same(a, b) for a, b in zip(lines, py_lines))
 
 
 def innermost_source(report: str) -> str | None:
@@ -657,6 +679,12 @@ MINI_ARENA = 256 << 10
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+}
+
+# Programs that are not run on Windows, and why
+WINDOWS_NOT_RUN = {
+    "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
 }
 
 # Programs that --all-threads does not run, and why
@@ -668,8 +696,12 @@ ALL_THREADS_NOT_RUN = {
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
+    "threads_first_start": "one of its module variables is an int past 64 bits",
     "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
+# The programs whose output is that of the runtime's debug checks: a release build of them is asked to
+# keep those (--debug-checks)
+DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -721,6 +753,8 @@ def main() -> int:
     ap.add_argument("--store-entry", action="store_true",
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--debug-checks", action="store_true",
+                    help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--sanitize", choices=["thread", "address"],
@@ -729,6 +763,11 @@ def main() -> int:
     ap.add_argument("--all-threads", action="store_true",
                     help="build every program as one that imports threading (--threads=always): its module variables' objects are shared, "
                          "so each store into one that does not publish what it stores is found (with --stress at once, in a cycle of the shared heap)")
+    ap.add_argument("--one-thread", action="store_true",
+                    help="with --all-threads: as such a program runs before its first start(), when no operation takes a lock (otherwise as after it)")
+    ap.add_argument("--share-at-call", action="store_true",
+                    help="with --all-threads: the data is shared in the middle, at a construction or a call of a function value that differs "
+                         "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -742,6 +781,8 @@ def main() -> int:
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+    ap.add_argument("--no-opt", action="store_true",
+                    help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
@@ -754,11 +795,14 @@ def main() -> int:
         programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
-    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
+    if args.no_opt:
+        os.environ["SNAKEHEAD_NO_OPT"] = "1"
+    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
             + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
+               + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
     if args.stress:
@@ -801,6 +845,9 @@ def main() -> int:
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
             continue
+        if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
+            rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -814,6 +861,8 @@ def main() -> int:
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         extra_env = program_env(py_file)
         py_env.update(extra_env)
+        if args.share_at_call and "SNAKEHEAD_SHARE_AT" not in os.environ:
+            extra_env = {**extra_env, "SNAKEHEAD_SHARE_AT": str(sum(program.encode()) % 40 + 1)}
         run_env = {**os.environ, **extra_env} if extra_env else None
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
         # the report programs (tests/reports) also in the release profile: an optimiser inlines
@@ -824,15 +873,17 @@ def main() -> int:
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
             if release and not args.release:
                 label += " release"
+            checks = release and program in DEBUG_CHECK_PROGRAMS and not args.debug_checks
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
+                         + ("-checks" if checks or args.debug_checks else "")
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
-                   *(["--release"] if release and not args.release else [])]
+                   *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
@@ -889,6 +940,7 @@ def main() -> int:
             # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
             known_stdout = KNOWN_STDOUT.get(program)
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
@@ -928,7 +980,7 @@ def main() -> int:
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
-        rows.insert(0, "Built in the release profile (--release).\n")
+        rows.insert(0, "Built in the release profile (--release" + (" --debug-checks" if args.debug_checks else "") + ").\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
     if args.store_entry:
@@ -941,6 +993,8 @@ def main() -> int:
         rows.insert(0, f"Built with -fsanitize={args.sanitize} (--sanitize).\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
+    if args.no_opt:
+        rows.insert(0, "Built without the rewrites of the HIR (--no-opt).\n")
     if args.assert_ranges:
         rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
     if args.shard.n > 1:

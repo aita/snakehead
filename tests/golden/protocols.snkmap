@@ -8,24 +8,24 @@ file protocols.cppm protocols.py
 192 56 class Fragile:
 210 67 class Scene:
 226 76 def describe(s: Shape) -> str:
-234 77 return s.name + " " + str(s.area())
-f 227 244 76 describe
-247 80 def label(n: Named) -> str:
-254 81 return "<" + n.name + ">"
-f 248 255 80 label
-258 84 def grow(s: Shape) -> Shape:
-263 85 s.scale(2.0)
-267 86 s.name = s.name.upper()
-269 87 return s
-f 259 270 84 grow
-276 97 def safe_area(s: Shape) -> float:
-282 98 try:
-286 99 return s.area()
-l 283 289
-291 101 return -1.0
-l 290 292
-293 98 try:
-f 277 295 97 safe_area
+232 77 return s.name + " " + str(s.area())
+f 227 236 76 describe
+239 80 def label(n: Named) -> str:
+246 81 return "<" + n.name + ">"
+f 240 247 80 label
+250 84 def grow(s: Shape) -> Shape:
+255 85 s.scale(2.0)
+259 86 s.name = s.name.upper()
+261 87 return s
+f 251 262 84 grow
+268 97 def safe_area(s: Shape) -> float:
+274 98 try:
+278 99 return s.area()
+l 275 281
+283 101 return -1.0
+l 282 284
+285 98 try:
+f 269 287 97 safe_area
 file protocols.impl.cpp protocols.py
 0 122 main()
 30 24 def __init__(self, side: float) -> None:

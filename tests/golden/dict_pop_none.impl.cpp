@@ -72,7 +72,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && other->n == n;
+    return other->n == n;
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const

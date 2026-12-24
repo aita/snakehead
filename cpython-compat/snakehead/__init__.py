@@ -19,6 +19,8 @@ import Name`), not from this package.
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from snakehead.pragma import (
     allocates as allocates,
     cpp as cpp,
@@ -28,7 +30,6 @@ from snakehead.pragma import (
     reenters as reenters,
     virtual as virtual,
 )
-from snakehead.runtime import third_party_notices as third_party_notices
 from snakehead.types import (
     Ordered as Ordered,
     f32 as f32,
@@ -45,7 +46,23 @@ from snakehead.types import (
 )
 from snakehead.types import _wrap
 
+if TYPE_CHECKING:
+    from snakehead.runtime import (
+        HeapInfo as HeapInfo,
+        collect_for as collect_for,
+        heap_info as heap_info,
+        third_party_notices as third_party_notices,
+    )
+
 __all__: list[str] = []
+
+
+def __getattr__(name: str) -> object:
+    """The runtime's names, whose module is loaded where a program first asks for one."""
+    if name in ("HeapInfo", "collect_for", "heap_info", "third_party_notices"):
+        from snakehead import runtime
+        return getattr(runtime, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 # -- wrap-around ----------------------------------------------------------------------------

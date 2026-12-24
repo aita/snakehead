@@ -6,9 +6,9 @@ file assert_nul_message.impl.cpp assert_nul_message.py
 20 5 def main() -> None:
 25 6 try:
 28 7 assert False, "a\x00b"
-l 26 34
-36 9 print(repr(str(e)))
-38 10 print(len(str(e)))
-l 35 40
-41 6 try:
-f 21 43 5 main
+l 26 32
+34 9 print(repr(str(e)))
+36 10 print(len(str(e)))
+l 33 38
+39 6 try:
+f 21 41 5 main

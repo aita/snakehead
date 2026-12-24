@@ -163,7 +163,7 @@ let bkinds = all "bkind"
      @ List.concat_map (fun f -> [ StoreFixed f; WrapFixed f ]) fixed)
 
 let builtins =
-  let info = { bcall = CForm; bfails = false; balloc = None; level = Pure; writes_receiver = false; args_escape = ArgsPrinted } in
+  let info = { bcall = CForm; bfails = false; balloc = None; bwaits = false; level = Pure; writes_receiver = false; args_escape = ArgsPrinted } in
   List.map (fun bk -> { bk; info }) bkinds
   @ List.map (fun bcall -> { bk = Runtime; info = { info with bcall; bfails = true; balloc = Some "allocates"; writes_receiver = true } })
       (all "bcpp" [ CFunc "snakehead::f"; CMethod "f"; CForm ])

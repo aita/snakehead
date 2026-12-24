@@ -62,7 +62,6 @@ struct deque : snakehead::Object {
     snakehead::Int _limit{};
     snakehead::Int _state{};
     bool _in_repr{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -1361,9 +1360,6 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return snakehead::decline();
-    }
     // L349: return self._items() == other._items()
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, other);

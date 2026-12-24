@@ -12,69 +12,67 @@ file eq_declined.impl.cpp eq_declined.py
 28 9 self.name = name
 f 24 29 8 __init__
 32 11 def __eq__(self, other: object) -> bool:
-38 12 if not isinstance(other, Animal):
-39 13 return NotImplemented
-41 14 return self.name == other.name
-f 33 42 11 __eq__
-45 16 def __hash__(self) -> int:
-51 17 return hash(self.name)
-f 46 52 16 __hash__
-67 21 def __init__(self, name: str, breed: str) -> None:
-72 22 super().__init__(name)
-74 23 self.breed = breed
-f 68 75 21 __init__
-78 25 def __eq__(self, other: object) -> bool:
-84 26 if not isinstance(other, Dog):
-85 27 return NotImplemented
-87 28 return self.name == other.name and self.breed == other.breed
-f 79 88 25 __eq__
-91 30 def __hash__(self) -> int:
-97 31 return hash(self.name)
-f 92 98 30 __hash__
-128 39 def __init__(self, n: int | None) -> None:
-133 40 self.n = n
-f 129 134 39 __init__
-137 42 def __eq__(self, other: object) -> bool:
-146 43 print("eq", self.n, end="; ")
-148 44 if not isinstance(other, Draft) or self.n is None:
-149 45 return NotImplemented
-152 46 return self.n == other.n
-f 138 155 42 __eq__
-170 50 def __init__(self, n: int) -> None:
-175 51 self.n = n
-f 171 176 50 __init__
-179 53 def __eq__(self, other: object) -> bool:
-185 54 return isinstance(other, Odd) and self.n == other.n
-f 180 186 53 __eq__
-189 56 def __ne__(self, other: object) -> bool:
-194 57 if not isinstance(other, Odd) or self.n == 0:
-195 58 return NotImplemented
-197 59 return True
-f 190 198 56 __ne__
-g 220
-240 69 def __eq__(self, other: object) -> bool:
-247 70 return super().__eq__(other)
-f 241 250 69 __eq__
-253 72 def __hash__(self) -> int:
-259 73 return 1
-f 254 260 72 __hash__
-276 76 def main() -> None:
-300 77 rex, dog, pug, cat = Animal("rex"), Dog("rex", "lab"), Dog("rex", "pug"), Cat("rex")
-316 78 all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
-321 79 for a in all_:
-326 80 print([a == b for b in all_], [a != b for b in all_])
-361 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
-383 82 dogs: list[Animal] = [dog]
-386 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
-408 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
-421 85 owners: dict[Animal, int] = {dog: 1}
-425 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
-438 87 none, other, one = Draft(None), Draft(None), Draft(1)
-454 88 print(none == none, none == other, none != none, none != other)
-473 89 print(none == one, one == none, one == Draft(1), one != none)
-497 90 print(none in [none], none in [other], [none].index(none))
-509 91 o, z = Odd(1), Odd(0)
-519 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
-f 277 562 76 main
-565 95 main()
-f 566 573 1 <module>
+38 14 return self.name == other.name
+f 33 39 11 __eq__
+42 16 def __hash__(self) -> int:
+48 17 return hash(self.name)
+f 43 49 16 __hash__
+64 21 def __init__(self, name: str, breed: str) -> None:
+69 22 super().__init__(name)
+71 23 self.breed = breed
+f 65 72 21 __init__
+75 25 def __eq__(self, other: object) -> bool:
+81 26 if not isinstance(other, Dog):
+82 27 return NotImplemented
+84 28 return self.name == other.name and self.breed == other.breed
+f 76 85 25 __eq__
+88 30 def __hash__(self) -> int:
+94 31 return hash(self.name)
+f 89 95 30 __hash__
+125 39 def __init__(self, n: int | None) -> None:
+130 40 self.n = n
+f 126 131 39 __init__
+134 42 def __eq__(self, other: object) -> bool:
+143 43 print("eq", self.n, end="; ")
+145 44 if not isinstance(other, Draft) or self.n is None:
+146 45 return NotImplemented
+149 46 return self.n == other.n
+f 135 152 42 __eq__
+167 50 def __init__(self, n: int) -> None:
+172 51 self.n = n
+f 168 173 50 __init__
+176 53 def __eq__(self, other: object) -> bool:
+182 54 return isinstance(other, Odd) and self.n == other.n
+f 177 183 53 __eq__
+186 56 def __ne__(self, other: object) -> bool:
+191 57 if not isinstance(other, Odd) or self.n == 0:
+192 58 return NotImplemented
+194 59 return True
+f 187 195 56 __ne__
+g 217
+237 69 def __eq__(self, other: object) -> bool:
+244 70 return super().__eq__(other)
+f 238 247 69 __eq__
+250 72 def __hash__(self) -> int:
+256 73 return 1
+f 251 257 72 __hash__
+273 76 def main() -> None:
+297 77 rex, dog, pug, cat = Animal("rex"), Dog("rex", "lab"), Dog("rex", "pug"), Cat("rex")
+313 78 all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
+318 79 for a in all_:
+323 80 print([a == b for b in all_], [a != b for b in all_])
+358 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
+380 82 dogs: list[Animal] = [dog]
+383 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
+405 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
+418 85 owners: dict[Animal, int] = {dog: 1}
+422 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
+435 87 none, other, one = Draft(None), Draft(None), Draft(1)
+451 88 print(none == none, none == other, none != none, none != other)
+470 89 print(none == one, one == none, one == Draft(1), one != none)
+494 90 print(none in [none], none in [other], [none].index(none))
+506 91 o, z = Odd(1), Odd(0)
+516 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
+f 274 559 76 main
+562 95 main()
+f 563 570 1 <module>

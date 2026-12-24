@@ -188,6 +188,10 @@ def on_cycle(succ: list[list[int]]) -> list[bool]:
     return cycle
 
 
+def nothing() -> None:
+    """For a Worklist whose rounds begin with nothing."""
+
+
 class Worklist:
     """A fixed point in rounds, each in increasing order, evaluating the nodes marked dirty: one
     after the node being evaluated in this round, one at or before it in the next."""

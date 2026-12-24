@@ -210,20 +210,77 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 
 | Piece | What |
 |---|---|
-| `selfhost/pyast.py`, `ast_walk.py` | the tree's types (`ast.ml`), and the walkers the passes use |
+| `selfhost/pyast.py`, `ast_walk.py`, `ast_names.py` | the tree's types (`ast.ml`), the walkers the passes use, and which names a body binds |
 | `selfhost/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
 | `selfhost/suspend.py` | a `yield` or `await` inside a larger expression into statements |
 | `selfhost/mangle.py` | private names |
 | `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
-| not yet | `Decorate` with `Memo`, `Dynamic.module_` |
+| `selfhost/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
+| `selfhost/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
-place: 12,403 programs with `--stdlib --damaged 20000`, 918 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
-suspension into 38 statements, since few programs have one.
+place: 13,247 programs with `--stdlib --damaged 20000`, 1,299 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+suspension into 38 statements, since few programs have one, and go through what makes a decorator one that only wraps, or not (`tests/decorator_cases.py`),
+and what the rewrite of dynamic code looks at (`tests/dynamic_cases.py`). That rewrite is run on every program, as if it said it is dynamic code.
+
+**Speed**, all the passes over those programs: 1.6 s in OCaml, 3.0 s compiled (release), 17 s under CPython.
 
 One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
 takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
 a `@contextmanager` function's annotation is a string.
+
+## The checker's leaves
+
+The parts of the checker that depend on nothing else of it, before the checker itself.
+
+| Piece | What |
+|---|---|
+| `selfhost/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
+| `selfhost/ranges.py`, `range_walk.py` | `ranges.ml`: the bounds and operations (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)); the facts, the walk over a function and the ranges of its locals (2.2, 2.4 to 2.6) |
+| `selfhost/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
+| `selfhost/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
+| `selfhost/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
+| `selfhost/type_ops.py` | operations on types (`types.ml`): instances of generic classes, unions, comparing and hashing, what fits where, Protocols, what an Any holds, matching to infer. What the OCaml reads from the checker's state (the bounds in scope, the class being read) is given |
+| not yet | `type_args.ml` is tables the checker fills as it runs, and the rest of `types.ml` reads annotations or makes expressions: they come with it |
+
+The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
+
+**The same result.** `tests/checker_parts_test.py` asks both sides 222,000 questions (every operation on the edges of a word and
+of the 128 tracked bits, format strings, and random ones of each), what the constant expressions of 792 programs fold to, what keeps
+each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs, with ints of any size and with ints that
+wrap: 961,954 lines and 961,100, the same.
+
+The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the compiler with an exception and
+`3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
+`"%*.99999999999999999999f" % (3, 1.0)` stopped it too; and a message about a conversion character of several bytes held the first alone.
+
+## The analyses over the HIR
+
+The passes over the whole program after the checker, beside the effects pass above. They read the HIR document and find again what
+the compiler found.
+
+| Piece | What |
+|---|---|
+| `selfhost/instances.py` | generic functions whose instances have no end (`instances.ml`) |
+| `selfhost/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
+| `selfhost/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
+| `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
+| `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
+| `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
+| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes (`cpp_shape.ml`) |
+| `selfhost/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` and `restrictions.ml` compare C++ names for, with `names.ml` and its table of C's macros; the rest of `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+
+**The same result.** `tests/analyses_test.py` compares 247,535 lines of 802 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 6,200 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the
+error and its place are the same.
+
+What the lowering cannot write is asked of each definition: of those programs, of the 126 of `tests/rejects` that the analyses reject (as
+they were then), and of 1,742 documents with statements and expressions moved: 35,783 answers, 68 of them errors, the same.
+
+The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
+compile (`tests/cases/bound_method_of_field.py`).
 
 ## The gaps
 

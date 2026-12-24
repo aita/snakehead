@@ -54,7 +54,7 @@ SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x)
     static constexpr snakehead::Function fn_{"fixed", "int_text_noraise.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(n, " ", b, " ", x) + snakehead::to_str(snakehead::Int(5));
+    return snakehead::format(n, " ", b, " ", x, 5);
 }
 
 // L17: @noraise
@@ -110,27 +110,25 @@ snakehead::Int counted(std::int64_t k)
     static constexpr snakehead::Function fn_{"counted", "int_text_noraise.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<D>, snakehead::Int, D*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<D>, D*);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<0>(snk_roots_, d_obj);
-    snakehead::Int t = 0;
-    snakehead::shadow::root<1>(snk_roots_, t);
+    std::int64_t t = 0;
     for (std::int64_t i = 0; i < 10; i++) {
         snakehead::shadow::safe_point();
         snakehead::print_with(" ", " ", i);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   t = snakehead::own::add<1>(t, snakehead::len(snakehead::to_str(snakehead::Int(i)))));
+        t += snakehead::len(snakehead::to_str(snakehead::Int(i))).value();
     }
     // L38: print(D(k, "a"), [k])
     D* snk_h_print_arg0_38_4 = snakehead::init_rooted(d_obj.make(), k, "a");
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_38_4);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_38_4);
     snakehead::shadow::safe_point();
     snakehead::list<std::int64_t> snk_h_print_arg1_38_4{k};
     snakehead::str snk_h_print_text0_38_4 = snk_h_print_arg0_38_4->str_();
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
     snakehead::shadow::safe_point();
-    return t;
+    return snakehead::small(t);
 }
 
 // L52: @noraise
@@ -162,7 +160,7 @@ void bounded(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::st
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         auto& [i, x] = snk_held_1;
         snk_h_count55_16 += 1;
-        snakehead::print(i, i + 1, x == n);
+        snakehead::print(i, i.value() + 1, x == n);
     }
 }
 

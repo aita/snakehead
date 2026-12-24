@@ -416,8 +416,15 @@ local, not 0 only where the object is the local's alone. In the model the room i
 does not say that the text fits: the room's size, and that the runtime keeps to it, are not
 modelled. A read lends the object or is a share, which sets the room to 0; which of the two is the
 compiler's decision, and the check refuses a read taken for a loan that may keep the object. That a
-built-in function of plain values keeps none of its arguments is taken as given. Bringing the check
-to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
+built-in function of plain values keeps none of its arguments is taken as given.
+
+A known limit of this check, for the integers and the strs: a loan ends in the command once its operand is
+evaluated, not where the operation reads all its operands (an f-string its pieces, a built-in its arguments). So
+what a later operand does to an earlier one's object is not checked. Only a `:=` can do it,
+`f"{s}{(s := s + t)}"`, and `eager.ml` takes no local that a `:=` binds (its `Comp (_, v)` case);
+a change of that decision needs the loans held to the end in `ownership` first.
+
+Bringing the check to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
 The ranges the compiler gives ints (`compiler/lib/semantic/ranges.ml`) decide what is computed in a
@@ -471,6 +478,11 @@ and that the compiler does not test, an integer may be given back while somethin
 an int's range does not hold by the rules. It exits 0 where a claim is only not verified, or a function
 left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
 not list yet is checked the same and only told of.
+
+A build rewrites the HIR before its back end (`compiler/lib/opt`). `snakehead-formal check --opt` and `interp --opt` read
+the program after that, and `tests/formal_test.py --corpus` does both for each program a rewrite changes: the same checks
+must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
+each rewrite against the verified semantics, not a proof of the rewrite.
 
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
 fail: each range narrower by one (`snakehead-formal narrow`), a class left out of the raise sets, every
@@ -572,12 +584,12 @@ reference counting).
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
 module as plain Python), as `tests/corpus_test.py` does. The corpus (1037
-programs) gives: 752 identical to CPython, 31 stopping as their
+programs) gives: 764 identical to CPython, 32 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 23 different, named with why in the test
+compiler's checker (programs the compiler refuses, exit 1), 24 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 6 that take more than its 60 s, and 205 not run: they
+`__eq__` that changes the list being searched), 7 that take more than its 60 s, and 190 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
