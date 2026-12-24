@@ -136,6 +136,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/heapq_raising.py::Job.__init__": INIT_CALLED_LATER,
     "tests/cases/overload_shadowed.py::count.told": NARROWED_UNIONS,
     "tests/cases/eq_declined.py::Draft.__init__": PARTIAL_TYPES,
+    "tests/cases/union_family_equal.py::make": UNION_RESULTS,
+    "tests/cases/union_family_equal.py::maybe": UNION_RESULTS,
     "tests/cases/int_from_bytes.py::order": BY_DESIGN_LITERAL,
     "tests/cases/eq_declined_dropped.py::Asking.ask": OBJECT_PARAMETER,
     "tests/cases/eq_declined_dropped.py::Draft.__init__": PARTIAL_TYPES,

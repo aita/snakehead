@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file union_family_equal.cppm union_family_equal.py
+50 6 class Address:
+71 19 class V4(Address):
+79 23 class V6(Address):
+95 34 class Named(Address):
+file union_family_equal.impl.cpp union_family_equal.py
+22 7 def __init__(self, n: int) -> None:
+27 8 self.n = n
+f 23 28 7 __init__
+31 10 def __eq__(self, other: object) -> bool:
+37 11 if not isinstance(other, Address):
+38 12 return NotImplemented
+40 13 return self.n == other.n
+f 32 41 10 __eq__
+44 15 def __hash__(self) -> int:
+50 16 return hash(self.n)
+f 45 51 15 __hash__
+79 24 def __eq__(self, other: object) -> bool:
+85 25 if not isinstance(other, V6):
+86 26 return False
+88 27 print("V6 asked", end=" ")
+89 28 return self.n == other.n
+f 80 90 24 __eq__
+93 30 def __hash__(self) -> int:
+99 31 return hash(self.n)
+f 94 100 30 __hash__
+129 38 def make(kind: int, n: int) -> V4 | V6 | Named:
+134 39 if kind == 4:
+136 40 return V4(n)
+141 41 return V6(n) if kind == 6 else Named(n)
+f 130 152 38 make
+155 44 def maybe(kind: int, n: int) -> V4 | Named | None:
+160 45 if kind == 0:
+161 46 return None
+164 47 return V4(n) if kind == 4 else Named(n)
+f 156 175 44 maybe
+178 50 def main() -> None:
+212 51 for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
+237 52 print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
+348 53 x = make(4, 3)
+353 54 print(x == V4(3), Named(3) == x, x == x, x == Address(3))
+428 55 for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
+451 56 print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
+564 57 print()
+567 58 seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
+573 59 seen[make(5, 1)] = "same"
+577 60 seen[make(5, 2)] = "other"
+581 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
+604 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
+620 63 xs = [make(4, 1), make(5, 2)]
+629 64 ys = [make(5, 1), make(4, 2)]
+637 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
+f 179 663 50 main
+666 68 main()
+f 667 674 1 <module>

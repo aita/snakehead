@@ -330,6 +330,15 @@ let rec eq_below (c : cls) =
    types the generated code compares as CPython does (lists, dicts and tuples element by
    element, an object by its __eq__ or else its identity). *)
 let eq_comparable t =
+  (* an __eq__ of the program's in a union: the members' own (Types.union_family), or it answers False
+     for every other member *)
+  let own_eq_apart ts =
+    union_family ts <> None
+    || List.for_all (function
+        | TClass c as t when find_method c "__eq__" <> None && not c.cbuiltin ->
+          List.for_all (fun u -> u == t || u = TNone || Dunders.eq_other_type t u = None
+                                 || (match u with TClass d -> union_family [ t; TClass d ] <> None | _ -> false)) ts
+        | _ -> true) ts in
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
      one met again is taken as comparable. Each class is looked at once, on whatever way it is
      met: a union of dataclasses that hold it has as many ways as orders of its members *)
@@ -356,7 +365,7 @@ let eq_comparable t =
     | TDict (_, v) -> ok v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
     | TTuple ts -> List.for_all ok ts
-    | TUnion ts -> union_eq_ok ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
+    | TUnion ts -> union_eq_ok ts && own_eq_apart ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
   ok t

@@ -291,6 +291,27 @@ let union_eq_ok ts =
    as it is. *)
 let plain_union ts = List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
 
+(* The class at the top of [c]'s bases with an __eq__ of its own, which takes an object of that class:
+   what two objects of classes below it are compared as, whichever each is of. *)
+let rec eq_family (c : cls) =
+  let g = generic_of c in
+  if g.cbuiltin || g.value || g.chost <> None || g.ckind <> CKPlain || g.tparams <> [] then None
+  else match Option.bind g.base eq_family with
+    | Some k -> Some k
+    | None ->
+      List.find_map (fun (m : meth) -> match m.msig.params with
+          | [ { pty = TClass k; _ } ] when m.mname = "__eq__" && k == g -> Some g
+          | _ -> None) g.methods
+
+(* That class of a union's members, where they are all classes of one such family (and None, [none]) *)
+let union_family ?(none = false) ts =
+  match List.filter (fun t -> not (none && t = TNone)) ts with
+  | TClass c :: rest ->
+    (match eq_family c with
+     | Some k when List.for_all (function TClass d -> (match eq_family d with Some k' -> k' == k | None -> false) | _ -> false) rest -> Some k
+     | _ -> None)
+  | _ -> None
+
 (* An object hashed and compared by its fields, as @dataclass generates both. *)
 let hashed_by_fields (c : cls) =
   (generic_of c).dhash && find_method c "__hash__" = None && find_method c "__eq__" = None && not (is_namedtuple c)
@@ -332,13 +353,16 @@ let rec hashable = function
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
-  | TUnion ts -> List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
+  | TUnion ts ->
+    List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
+    (* or of classes of one family, by the __eq__ and __hash__ of it *)
+    || (union_family ts <> None && List.for_all (function TClass c -> find_method c "__hash__" <> None | _ -> false) ts)
   | TOptional (TClass c) -> hashed_by_fields c
   | _ -> false
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)

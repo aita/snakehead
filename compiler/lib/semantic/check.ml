@@ -2729,6 +2729,40 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     | [ (A.Eq | A.NotEq) ], [ x; y ] when y.ty = TNone && assigned_read fs x <> None -> [ whole x; y ]
     | [ (A.Eq | A.NotEq) ], [ x; y ] when x.ty = TNone && assigned_read fs y <> None -> [ x; whole y ]
     | _ -> xs in
+  compare_checked fs loc ops xs
+
+(* The family (Types.eq_family) both sides of an == are compared as objects of, where one is a union of
+   several of its classes, with None or not *)
+and family_of_union (a : ty) (b : ty) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let several = function TUnion ts -> List.length (List.filter (fun t -> t <> TNone) ts) > 1 | _ -> false in
+  if (several a || several b) && not (dynamic_now ()) then
+    match union_family ~none:true (List.filter (fun t -> t <> TNone) (members a @ members b)) with
+    | Some k when List.for_all (function TClass _ | TNone -> true | _ -> false) (members a @ members b) -> Some k
+    | _ -> None
+  else None
+
+(* [x], a union of classes below [k] (or one of them), as a [k], or as a [k] | None *)
+and as_family fs loc (k : cls) (x : expr) =
+  match x.ty with
+  | TUnion ts ->
+    let target = if List.mem TNone ts then TOptional (TClass k) else TClass k in
+    bind_first fs "operand" loc x (fun x ->
+        let member i = expect_ty loc ~target (mk (UnionGet (x, i)) (List.nth ts i) loc) in
+        let rec chain = function
+          | [] -> assert false
+          | [ (i, t) ] -> if t = TNone then expect_ty loc ~target (mk None_ TNone loc) else member i
+          | (i, t) :: rest ->
+            let test = mk (match t with TNone -> IsNone (x, true) | _ -> IsInstance (x, i)) TBool loc in
+            mk (IfExp (test, (if t = TNone then expect_ty loc ~target (mk None_ TNone loc) else member i), chain rest)) target loc in
+        chain (List.mapi (fun i t -> (i, t)) ts))
+  | TOptional (TClass _) -> { x with ty = TOptional (TClass k) }
+  | TClass _ -> { x with ty = TClass k }
+  | _ -> x
+
+(* The same of operands already checked *)
+and compare_checked fs loc ops xs =
+  let one s = [ mk_stmt s loc ] in
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
     Cdata_check.compare loc op x y
@@ -2779,6 +2813,11 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
     error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when optional_eq x.ty y.ty -> compare_optional fs loc op x y
+  (* objects of classes that share a base's __eq__, on a side one of several of them: as that base's *)
+  | [ (A.Eq | A.NotEq) ], [ x; y ] when family_of_union x.ty y.ty <> None ->
+    let k = Option.get (family_of_union x.ty y.ty) in
+    bind_first ~always:true fs "left" loc (as_family fs loc k x) (fun x ->
+        bind_first ~always:true fs "right" loc (as_family fs loc k y) (fun y -> compare_checked fs loc ops [ x; y ]))
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
     let u = union_operands loc ~ne:(op = A.NotEq) x.ty y.ty in
     let x = as_union fs loc u x in

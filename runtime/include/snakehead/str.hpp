@@ -630,15 +630,54 @@ inline constexpr bool key_runs_code<std::tuple<Ts...>> = (key_runs_code<Ts> || .
 // a union key: its member's (None's for std::monostate); members of different types differ
 inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
 inline bool key_equal(std::monostate, std::monostate) { return true; }
+namespace detail {
+// The class whose objects the __eq__ of a union's member takes: members with one of the same are compared
+// as that (Types.eq_family), whichever each is; void where there is none
+template <class C, class R>
+R* eq_operand(bool (C::*)(R*));
+template <class T>
+struct EqFamily {
+    using type = void;
+};
+template <class T>
+    requires requires { eq_operand(&T::eq_); }
+struct EqFamily<T*> {
+    using type = std::remove_pointer_t<decltype(eq_operand(&T::eq_))>;
+};
+template <class T>
+using eq_family_t = typename EqFamily<T>::type;
+template <class A, class B>
+inline constexpr bool one_family = !std::is_same_v<A, B> && !std::is_void_v<eq_family_t<A>> && std::is_same_v<eq_family_t<A>, eq_family_t<B>>;
+// f(x, y) of two members of one family; false for others
+template <class F, class... Ts>
+bool of_family(const std::variant<Ts...>& a, const std::variant<Ts...>& b, F f)
+{
+    return std::visit([&](const auto& x, const auto& y) -> bool {
+        using X = std::decay_t<decltype(x)>;
+        using Y = std::decay_t<decltype(y)>;
+        if constexpr (one_family<X, Y>)
+            return f(static_cast<eq_family_t<X>*>(x), static_cast<eq_family_t<X>*>(y));
+        else
+            return false;
+    }, a, b);
+}
+}  // namespace detail
 template <class... Ts>
 std::uint64_t hash_key(const std::variant<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> std::uint64_t { return hash_key(x); }, v) ^ v.index();
+    return std::visit([&](const auto& x) -> std::uint64_t {
+        if constexpr (std::is_void_v<detail::eq_family_t<std::decay_t<decltype(x)>>>)
+            return hash_key(x) ^ v.index();
+        else
+            return hash_key(x);   // (an equal key may be of another member)
+    }, v);
 }
 template <class... Ts>
 bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 {
-    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+    if (a.index() != b.index())
+        return detail::of_family(a, b, [](auto* x, auto* y) { return key_equal(x, y); });
+    return std::visit([&](const auto& x) -> bool {
         return key_equal(x, *std::get_if<std::decay_t<decltype(x)>>(&b));
     }, a);
 }
