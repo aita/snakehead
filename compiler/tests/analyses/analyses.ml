@@ -8,6 +8,8 @@
      analyses --rejected LIST   lines "SOURCE DOCUMENT": the HIR of the programs that the analyses reject
      analyses --restrictions LIST  what the lowering cannot write of each definition, and the C++ names of a generator's locals;
                                 the warnings of differences from CPython; what hashing each dataclass asks
+     analyses --claims LIST     what may allocate, where a collection or a thread's stop may be, and what each function's
+                                claims @noalloc and @noraise would say
      analyses --names LIST      lines "NAMES OUTPUT": the C++ names of the names in a file *)
 
 open Hir
@@ -199,6 +201,44 @@ let restrictions (p : program) =
   hashed out p;
   Buffer.contents out
 
+(* Of a big program not every function is claimed *)
+let claimed = 60
+
+let claims (p : program) =
+  (* (the port's document has no ends of the places: no text of the source is quoted) *)
+  let p = { p with modules = List.map (fun (m : module_) -> { m with source = "" }) p.modules } in
+  let out = Buffer.create 4096 in
+  let line fmt = Printf.bprintf out fmt in
+  let funcs = program_funcs p and meths = program_meths p in
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) funcs;
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) meths;
+  let module F = Semantic.Effects in
+  U.classes p;
+  F.raises_and_fails p;
+  E.run p ~is_recursive:(function `F f -> F.is_recursive_func f | `M m -> F.is_recursive_meth m) ~may_raise:(fun e -> F.expr_raises e <> []);
+  line "claims: %s\n" (said "fine" F.claims_and_rules p);
+  let unsafe = function None -> "-" | Some (u : unsafe) -> Printf.sprintf "%d:%d %s" u.at.line u.at.col (F.describe u) in
+  let steps = Hashtbl.copy F.step_keys in
+  F.find_stops funcs meths;
+  let say key why = line "allocates %s: step %s stop %s %s\n" key (flag (Hashtbl.mem steps key)) (flag (Hashtbl.mem F.stopping key)) (unsafe why) in
+  List.iter (fun (f : func) -> say (func_key f) f.unsafe) funcs;
+  List.iter (fun (m : meth) -> say (meth_key m) m.munsafe) meths;
+  let claim : loc option = Some { line = 7; col = 1; end_line = 7; end_col = 9 } in
+  let some xs = let k = 1 + (List.length xs / claimed) in List.filteri (fun i _ -> i mod k = 0) xs in
+  let bare_f = List.map (fun (f : func) -> { f with noraise = None }) funcs and bare_m = List.map (fun (m : meth) -> { m with mnoraise = None }) meths in
+  let ask what key f = line "%s %s: %s\n" what key (said "fine" f ()) in
+  List.iter (fun (f : func) ->
+      let k = func_key f in
+      ask "noalloc" k (fun () -> F.check_noalloc [ { f with noalloc = claim } ] []);
+      ask "noraise" k (fun () -> F.check_noraise [ { f with noraise = claim } ] []);
+      ask "text" k (fun () -> F.check_noraise_texts (List.map2 (fun g bare -> if g == f then { f with noraise = claim } else bare) funcs bare_f) bare_m)) (some funcs);
+  List.iter (fun (m : meth) ->
+      let k = meth_key m in
+      ask "noalloc" k (fun () -> F.check_noalloc [] [ { m with mnoalloc = claim } ]);
+      ask "noraise" k (fun () -> F.check_noraise [] [ { m with mnoraise = claim } ]);
+      ask "text" k (fun () -> F.check_noraise_texts bare_f (List.map2 (fun n bare -> if n == m then { m with mnoraise = claim } else bare) meths bare_m))) (some meths);
+  Buffer.contents out
+
 (* How each name is written in C++, alone and joined to the one after it, and what it says of itself *)
 let names (ns : string list) =
   let module N = Semantic.Names in
@@ -217,6 +257,7 @@ let () =
       | _ -> failwith job) (lines (read list)) in
   match List.tl (Array.to_list Sys.argv) with
   | [ "--instances"; list ] -> each instances list
+  | [ "--claims"; list ] -> each (fun p -> try claims p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
   | [ "--restrictions"; list ] ->
     (* (an analysis before them may reject the program) *)
     each (fun p -> try restrictions p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
@@ -234,4 +275,4 @@ let () =
       Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
       Hirjson.Read.analyse p;
       analyses p) list
-  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions | --names] LIST"; exit 2
+  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions | --claims | --names] LIST"; exit 2

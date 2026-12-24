@@ -2,7 +2,8 @@
 """The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
-and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names) against the compiler's (compiler/lib/semantic/), on the HIR of
+and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
+allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/lib/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
 (compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
@@ -194,7 +195,7 @@ def main() -> int:
         renamed = [q for p in written for q in named(p, 1)]
         names = out / "names"
         names.write_text("".join(f"{n}\n" for n in some_names()), encoding="utf-8")
-        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled + renamed), (["--names"], [names])):
+        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled + renamed), (["--claims"], written + rejected + shuffled[::2]), (["--names"], [names])):
             for side, cmd in sides.items():
                 def part(k: int, cmd: list[str] = [*cmd, *what], docs: list[Path] = docs, side: str = side) -> str:
                     jobs = out / f"list.{k}"
@@ -214,6 +215,8 @@ def main() -> int:
                     if what == ["--names"]:
                         kinds = Counter({"names": len(wants[0]), "C++ names": len({line.split()[0] for line in wants[0]})})
                         ok &= kinds["names"] == kinds["C++ names"]  # (one to one)
+                    elif what == ["--claims"]:
+                        kinds = Counter(f"{line.split()[0]} {'fine' if line.endswith((': fine', ' -')) else 'broken'}" for want in wants for line in want if line.startswith(("no", "text")))
                     elif what == ["--restrictions"]:
                         kinds = Counter("fine" if line.endswith(": fine") else "rejected" for want in wants for line in want)
                     elif what:

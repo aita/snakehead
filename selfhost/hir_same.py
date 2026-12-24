@@ -104,7 +104,7 @@ class Same:
             case hir.CallValue(_, _, order1), hir.CallValue(_, _, order2):
                 return self.said(order1 == order2, "the order of the arguments")
             case (hir.Arith(op1), hir.Arith(op2)) | (hir.Compare(op1), hir.Compare(op2)):
-                return self.said(op1 == op2, "an operator")  # (whether it overflows is found by the ranges, later)
+                return self.said(op1 == op2, "an operator")
             case hir.Chain(_, ops1), hir.Chain(_, ops2):
                 return self.said(ops1 == ops2, "a chain's operators")
             case hir.BoolOp(_, and1), hir.BoolOp(_, and2):
