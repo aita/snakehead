@@ -314,17 +314,94 @@ Any box_copy(const list<T>& given)
         out.append(box(x));
     return box(out);
 }
-// ... a typed list that a field holds
+// x as an item of a list[T]; false where it is of another type
+bool item_from(const Any& x, Int& out);
+bool item_from(const Any& x, double& out);
+bool item_from(const Any& x, bool& out);
+bool item_from(const Any& x, str& out);
+bool item_from(const Any& x, bytes& out);
+bool item_from(const Any& x, bytearray& out);
+template <bool OrNone, class T>
+bool item_as(const Any& x, T& out)
+{
+    if constexpr (std::is_pointer_v<T>) {
+        if (OrNone && x.is_none()) {
+            out = nullptr;
+            return true;
+        }
+        if (!any_is_object<std::remove_pointer_t<T>>(x))
+            return false;
+        out = static_cast<T>(x.object());
+        return true;
+    } else {
+        return item_from(x, out);
+    }
+}
 template <class T>
-Any box_field_list(const list<T>& xs)
+concept ItemOfAny = std::is_pointer_v<T> || requires(const Any& x, T& out) { item_from(x, out); };
+template <bool OrNone, class T>
+T given_item(const Any& x)
+{
+    T v{};
+    (void)item_as<OrNone>(x, v);
+    return v;
+}
+template <bool OrNone, class T>
+struct ListOf {
+    static list<T> at(Object* of) { return list<T>::of_object(static_cast<ListObject<T>*>(of)); }
+    static std::size_t size(Object* of) { return static_cast<std::size_t>(at(of).size().value()); }
+    static bool read(Object* of, std::size_t i, Any& out)
+    {
+        const std::optional<T> v = at(of).at_now(i);
+        if (v)
+            out = box(*v);
+        return v.has_value();
+    }
+    static bool fits(const Any& x)
+    {
+        T v{};
+        return item_as<OrNone>(x, v);
+    }
+    static void set(Object* of, std::size_t i, const Any& x) { at(of).set(Int(static_cast<std::int64_t>(i)), given_item<OrNone, T>(x)); }
+    static void append(Object* of, const Any& x) { at(of).append(given_item<OrNone, T>(x)); }
+    static void assign(Object* of, const list<Any>& xs)
+    {
+        list<T> now;
+        for (const Any& x : xs)
+            now.append(given_item<OrNone, T>(x));
+        at(of).set_slice(nullptr, nullptr, Int(1), now);
+    }
+};
+template <bool OrNone, class T>
+constexpr ListKind kind_of_list()
+{
+    using L = ListOf<OrNone, T>;
+    if constexpr (ItemOfAny<T>)
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::fits, &L::set, &L::append, &L::assign};
+    else
+        return {&ListObject<T>::descriptor, &L::size, &L::read, nullptr, nullptr, nullptr, nullptr};
+}
+template <bool OrNone, class T>
+inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
+// ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
+// type as it is written
+template <bool OrNone = false, class T>
+Any box_list(const list<T>& xs, const char* text)
 {
     FieldList* out = make<FieldList>();
     out->of = stored_new(out, xs.object());
-    list<Any> items = list<Any>::of_object(out);
-    const list<T> now = xs.stable();
-    for (const T& x : now)
-        items.append(box(x));
+    out->kind = &list_kind<OrNone, T>;
+    out->text = text;
     return Any::of_object(&FieldList::descriptor, out);
+}
+// ... and that list again where a list[T] is expected, or null
+template <class T>
+Object* typed_list(const Any& a)
+{
+    if (a.type() != &FieldList::descriptor)
+        return nullptr;
+    const auto* f = static_cast<FieldList*>(a.object());
+    return f->kind->type == &ListObject<T>::descriptor ? f->of : nullptr;
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -468,8 +545,10 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
 {
     if (!any_is_list(a))
         expected(a, type);
+    if (Object* const same = typed_list<T>(a); same != nullptr)
+        return list<T>::of_object(static_cast<ListObject<T>*>(same));
     list<T> out;
-    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+    for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
         out.append(convert(x));
     return out;
 }

@@ -341,10 +341,8 @@ void main()
     snakehead::list<snakehead::Int> numbers{3, 1, 2};
     snakehead::shadow::root<28>(snk_roots_, numbers);
     // L70: more = copy.copy(numbers)
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(numbers)});
+    snakehead::Any tmp_4 = snakehead::dyn::box_list(numbers, "list[int]");
     snakehead::shadow::root<29>(snk_roots_, tmp_4);
-    snakehead::shadow::root<28>(snk_roots_, numbers);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);

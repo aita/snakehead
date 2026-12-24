@@ -1975,8 +1975,7 @@ and field_access fs loc (b : expr) attr =
     | "name" -> call_builtin EnumName TStr loc [ b ]
     | "value" -> call_builtin EnumValue (enum_value_ty en) loc [ b ]
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
-  (* a built-in value's method, or no attribute: known when it runs (not of a typed list, which
-     is boxed as a copy) *)
+  (* a built-in value's method, or no attribute: known when it runs (not of a typed list) *)
   | (TFunc _ | TStr | TInt | TFloat | TBool | TList TAny | TTupleOf TAny | TTuple _ | TDict (TStr, TAny)) when dyn_boxable [ b ] ->
     dyn ("getattr:" ^ attr) TAny loc [ b ]
   | TUnion ts -> union_field fs loc given b ts attr

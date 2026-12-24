@@ -388,13 +388,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   typeshed's types where Snakehead can write them, so a typed caller stays typed; where typeshed
   has a type parameter the signature says `Any`, which the caller narrows (`snakehead.narrow`).
   An `Any` parameter of such a module takes from a typed caller what dynamic code boxes: a tuple,
-  a function or a lambda, and a typed list (a copy), besides what every `Any` takes.
-  A typed list in a field of an object given to dynamic code reads as a copy too, which knows the
-  list it is of: changing it (`o.xs.append(v)`, `o.xs += [v]`, `o.xs[0] = v`, `o.xs.sort()`) is a
-  TypeError, where CPython changes the field's list; assign the field (`o.xs = o.xs + [v]`) or
-  change it in typed code. A list read before typed code changes it does not follow the change, and
-  a list that a typed function or method returns is a copy whose changes stay its own. In dynamic
-  code a slice of an object with `__getitem__` is an error.
+  a function or a lambda, and a typed list, besides what every `Any` takes.
+  A typed list, an argument or one in a field of an object, is held by reference: a change made
+  there is one of the list itself, and a value that its hint does not take is a TypeError
+  (docs/differences.md). In dynamic code a slice of an object with `__getitem__` is an error.
   `tests/mypy_test.py` leaves these modules out, as it does every module of dynamic code.
 - **CPython's own tests** of the modules ported run with
   `python tests/cpython_lib_test.py [MODULE...] [--cpp]`. It fetches the test files of the CPython

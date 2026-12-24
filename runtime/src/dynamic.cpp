@@ -26,8 +26,10 @@ const Descriptor FieldList::descriptor = detail::runtime_descriptor<FieldList>("
 
 list<Any> field_list_items(const Any& a)
 {
+    const auto* f = static_cast<FieldList*>(a.object());
     list<Any> out;
-    for (const Any& x : list<Any>::of_object(static_cast<FieldList*>(a.object())))
+    Any x;
+    for (std::size_t i = 0; f->kind->read(f->of, i, x); i++)
         out.append(x);
     return out;
 }
@@ -1270,6 +1272,15 @@ struct SeqIter final : DynIterator {
         if (!source.is_none())
             check_size();
         const std::int64_t i = load(index);
+        if (from.type() == &FieldList::descriptor) {
+            const auto* f = static_cast<const FieldList*>(from.object());
+            if (i < 0 || !f->kind->read(f->of, static_cast<std::size_t>(i), out)) {
+                store(items, Any());
+                return false;
+            }
+            store(index, i + (back ? -1 : 1));
+            return true;
+        }
         if (is_bytes_like(from)) {   // (read as it is now)
             const std::string_view b = byte_view(from);
             if (i < 0 || i >= static_cast<std::int64_t>(b.size())) {
@@ -1443,8 +1454,41 @@ int view_kind(const Any& a)
 {
     return a.type() == &ViewObj<0>::descriptor ? 0 : a.type() == &ViewObj<1>::descriptor ? 1 : a.type() == &ViewObj<2>::descriptor ? 2 : -1;
 }
-// a list's or a tuple's items (a tuple's object is a list of Anys)
-list<Any> list_of(const Any& a) { return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())); }
+FieldList* field_list(const Any& a) { return static_cast<FieldList*>(a.object()); }
+// a list's or a tuple's items (a tuple's object is a list of Anys); of a typed list, those it has now
+list<Any> list_of(const Any& a)
+{
+    const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    if (is_field_list(a)) [[unlikely]]
+        l.set_slice(nullptr, nullptr, Int(1), field_list_items(a));
+    return l;
+}
+// x as an item of the typed list a, or the TypeError
+const Any& item_for(const Any& a, const Any& x)
+{
+    const FieldList* const f = field_list(a);
+    if (f->kind->fits == nullptr)
+        refuse_field_list("a change");
+    if (!f->kind->fits(x))
+        type_error(std::string("a ") + f->text + " takes no " + type_name(x) + " (typed code holds the list, whose hint gives its items' type)");
+    return x;
+}
+// A change of a typed list, by f of a list of Anys with its items, which go back into it
+template <class F>
+Any change_typed(const Any& a, F&& f)
+{
+    const FieldList* const typed = field_list(a);
+    if (typed->kind->fits == nullptr)
+        refuse_field_list("a change");
+    const list<Any> items = field_list_items(a);
+    const Any r = f(box(items));
+    if (raised())
+        return r;
+    for (const Any& x : items)
+        (void)item_for(a, x);
+    typed->kind->assign(typed->of, items);
+    return r;
+}
 dict<str, Any> sdict_of(const Any& a) { return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object())); }
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
@@ -2978,7 +3022,7 @@ Any make_iter(const Any& v, bool stepped = true)
     if (is_iter(v))
         return v;
     if (is_seq(v))
-        return seq_iter(Any::of_object(list_desc(), v.object()));
+        return seq_iter(is_field_list(v) ? v : Any::of_object(list_desc(), v.object()));
     if (is_bytes_like(v))
         return seq_iter(v);
     if (is_range(v)) {
@@ -3395,6 +3439,8 @@ bool contains_any(const Any& c, const Any& x)
 
 std::int64_t length(const Any& a)
 {
+    if (is_field_list(a))
+        return static_cast<std::int64_t>(field_list(a)->kind->size(field_list(a)->of));
     if (is_seq(a))
         return list_of(a).size().value();
     if (is_dict(a))
@@ -3801,8 +3847,14 @@ Any index_of_value(const Any& self, const Any* args, std::size_t n)
 
 Any list_method(const Any& self, std::string_view name, const Any* args, std::size_t n)
 {
-    if (is_field_list(self) && changes_list(name))
-        refuse_field_list(std::string(name) + "()");
+    if (is_field_list(self) && changes_list(name)) {
+        if (name == "append" && n == 1) {
+            const FieldList* const f = field_list(self);
+            f->kind->append(f->of, item_for(self, args[0]));
+            return Any();
+        }
+        return change_typed(self, [&](const Any& l) { return list_method(l, name, args, n); });
+    }
     list<Any> l = list_of(self);
     if (name == "append" && n == 1) {
         l.append(args[0]);
@@ -4271,10 +4323,9 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
                 else
                     type_error("sort() got an unexpected keyword argument '" + std::string(s.kw[i]) + "'");
             }
-            if (is_field_list(self))
-                refuse_field_list("sort()");
-            sort_in_place(list_of(self), truth_value(reverse), key);
-            return Any();
+            const bool down = truth_value(reverse);
+            const auto sort = [&](const Any& l) { return sort_in_place(list_of(l), down, key), Any(); };
+            return is_field_list(self) ? change_typed(self, sort) : sort(self);
         }
         not_yet(std::string(type_name(self)) + "." + std::string(name) + "() with keyword arguments");
     }
@@ -4396,8 +4447,8 @@ Any inplace(Op o, const Any& a, const Any& b)
         (void)list_method(a, "extend", &b, 1);
         return a;
     }
-    if (is_field_list(a))
-        refuse_field_list("an operator that assigns");
+    if (is_field_list(a) && o == Op::Mul)
+        return (void)change_typed(a, [&](const Any& l) { return inplace(o, l, b); }), a;
     if (bytes_inplace(o, a, b))
         return a;
     if (is_list(a) && o == Op::Mul && (is_intlike(b) || has_method(b, "__index__"))) {
@@ -4902,7 +4953,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         }
         if (is_seq(x[0]) || is_bytes_like(x[0])) {
             SeqIter* it = make<SeqIter>();
-            it->items = stored_new(it, is_seq(x[0]) ? Any::of_object(list_desc(), x[0].object()) : x[0]);
+            it->items = stored_new(it, is_seq(x[0]) && !is_field_list(x[0]) ? Any::of_object(list_desc(), x[0].object()) : x[0]);
             it->index = length(x[0]) - 1;
             it->back = true;
             return iter_any(it);
@@ -5276,9 +5327,15 @@ bool register_class(const ClassTable* t)
 
 void refuse_field_list(std::string_view what)
 {
-    type_error(std::string(what) + " here would change a copy: dynamic code reads the typed list of an object's field as a copy "
-                                   "(change it in typed code, or assign the field a new list)");
+    type_error(std::string(what) + " of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type "
+                                   "that dynamic code does not make (change it in typed code, or assign a new list)");
 }
+bool item_from(const Any& x, Int& out) { return is_intlike(x) && (out = int_val(x), true); }
+bool item_from(const Any& x, double& out) { return is_num(x) && (out = float_of(x), true); }
+bool item_from(const Any& x, bool& out) { return x.kind() == Kind::Bool && (out = x.bool_value(), true); }
+bool item_from(const Any& x, str& out) { return x.kind() == Kind::Str && (out = str_of(x), true); }
+bool item_from(const Any& x, bytes& out) { return is_bytes(x) && (out = to_bytes(x), true); }
+bool item_from(const Any& x, bytearray& out) { return is_bytearray(x) && (out = to_bytearray(x), true); }
 bool changes_list(std::string_view name)
 {
     for (const std::string_view m : {"append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse"})
@@ -5440,8 +5497,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             if (is_field_list(x[0]))
-                refuse_field_list("an item's assignment");
-            l.set(Int(i), x[2]);
+                field_list(x[0])->kind->set(field_list(x[0])->of, static_cast<std::size_t>(i), item_for(x[0], x[2]));
+            else
+                l.set(Int(i), x[2]);
             return Any();
         }
         if (is_dict(x[0])) {
@@ -5484,7 +5542,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             type_error(quoted(x[0]) + " object does not support slice assignment");
         }
         if (is_field_list(x[0]))
-            refuse_field_list("a slice's assignment");
+            return change_typed(x[0], [&](const Any& l) { return eval(op, name, {l, x[1], x[2], x[3], x[4]}); });
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
         list_of(x[0]).set_slice(lo, hi, step, is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]));   // (a list is read where it is)
@@ -5499,7 +5557,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (!is_list(x[0]))
             type_error(quoted(x[0]) + " object does not support item deletion");
         if (is_field_list(x[0]))
-            refuse_field_list("del");
+            return change_typed(x[0], [&](const Any& l) { return eval(op, name, {l, x[1], x[2], x[3]}); });
         const Int step = slice_step(x[3]);
         list_of(x[0]).erase_slice(slice_bound(x[1]), slice_bound(x[2]), step);
         return Any();
@@ -5515,7 +5573,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             if (is_field_list(x[0]))
-                refuse_field_list("del");
+                return change_typed(x[0], [&](const Any& t) { return list_of(t).erase(Int(i)), Any(); });
             l.erase(Int(i));
             return Any();
         }
@@ -5952,6 +6010,11 @@ Any getitem_other(Any a, Any key)
             i += n;
         if (i >= 0 && i < n) [[likely]]
             return items[static_cast<std::size_t>(i)];
+    } else if (is_index(key) && is_field_list(a)) {
+        const FieldList* const f = field_list(a);
+        const std::int64_t i = key.int_value().value(), n = i < 0 ? static_cast<std::int64_t>(f->kind->size(f->of)) : 0;
+        if (Any x; i + n >= 0 && f->kind->read(f->of, static_cast<std::size_t>(i + n), x)) [[likely]]
+            return x;
     } else if (is_dict(a) && key.type() == &StrObject::descriptor) {   // (a key whose hash runs no code of the program's)
         const Any v = is_adict(a) ? adict_of(a).get(AnyKey{key}, unbound()) : sdict_of(a).get(str_of(key), unbound());
         if (v.type() != &unbound_desc) [[likely]]
@@ -6074,7 +6137,7 @@ list<Any> to_list(const Any& a)
 {
     if (!is_list(a))
         expected(a, "list[Any]");
-    return is_field_list(a) ? field_list_items(a) : list_of(a);
+    return is_field_list(a) ? field_list_items(a) : list_of(a);   // (a list[T] is no list[Any]: a copy)
 }
 tuple_of<Any> to_tuple(const Any& a)
 {
@@ -6088,6 +6151,8 @@ list<T> list_copy(const Any& a, const char* type, F convert)
 {
     if (!is_list(a))
         expected(a, type);
+    if (Object* const same = typed_list<T>(a); same != nullptr)
+        return list<T>::of_object(static_cast<ListObject<T>*>(same));
     list<T> out;
     for (const Any& x : list_of(a)) {
         bool ok = false;

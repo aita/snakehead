@@ -937,9 +937,13 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let operands = List.map2 (fun (x : expr) ((c, _) as ck) ->
         match x.ty with
         | TAny -> c
-        | TList t when t <> TAny -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        (* (a boxlist's was made here, whatever name it has by now) *)
+        | TList t when t <> TAny && op = "boxlist" -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        | TList t when t <> TAny -> C.Id (Dyn_conv.list_text t (Cppgen.Emit.expr c))
         | _ -> box_value x ck) args kargs in
-    let call, given = dyn_operation ~site ~line:e.loc.line spec operands in
+    let call, given = match (op, args, operands) with
+      | ("boxlist" | "reflist"), [ { ty = TList t; _ } ], [ c ] when t <> TAny -> (c, TAny)
+      | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
      | t when t = given -> call

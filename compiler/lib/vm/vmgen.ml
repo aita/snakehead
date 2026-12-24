@@ -2310,6 +2310,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abc fc "UNBOX" d r c; word fc w; word fc where
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
+  (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 29) *)
+  | Dyn "reflist" ->
+    let r = expr fc (arg 0) in
+    abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)
   | Dyn op ->
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
     let name, rest = match String.index_opt op ':' with

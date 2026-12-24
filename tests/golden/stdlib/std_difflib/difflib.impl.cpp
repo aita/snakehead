@@ -10571,8 +10571,7 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     snakehead::shadow::root<39>(snk_roots_, snk_h_item528_51_528_31);
     SNK_CHECK(528);
     // L528: self.matching_blocks = [Match(i, j, k) for i, j, k in non_adjacent]
-    snakehead::Any tmp_30 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(snk_h_comp_528_31)});
+    snakehead::Any tmp_30 = snakehead::dyn::box_copy(snk_h_comp_528_31);
     snakehead::shadow::root<43>(snk_roots_, tmp_30);
     snakehead::shadow::root<38>(snk_roots_, snk_h_comp_528_31);
     SNK_CHECK(528);

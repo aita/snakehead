@@ -23,4 +23,4 @@ class PlainEncoder: heap
   def array(items: list[Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
   def object(items: dict[str, Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, KeyError, KeyboardInterrupt, RuntimeError, TypeError, IndexError, AttributeError, ValueError, RecursionError; may allocate
 def $init() -> None: noalloc
-cpp-interface 50fc56cc32ea1f2b26fc6e73cc2fc0a1
+cpp-interface 8f3f0a8ad7a49c0b356f53ee382a36ad

@@ -267,47 +267,43 @@ snakehead::Any Keep::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     // L136: self.seen.append((t.__name__ if t else None, v))
     snakehead::Any snk_u = seen;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(t), decltype(v), decltype(tb),
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, t);
-    snakehead::shadow::root<2>(snk_roots_, v);
-    snakehead::shadow::root<3>(snk_roots_, tb);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), decltype(t), decltype(v), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     bool tmp_1 = snakehead::dyn::truth(t);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     snakehead::Any value_1;
-    snakehead::shadow::root<5>(snk_roots_, value_1);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     if (tmp_1) {
         snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, t);
         SNK_CHECK(136);
-        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_2);
     } else {
-        snakehead::shadow::root<5>(snk_roots_, value_1 = snakehead::Any());
+        snakehead::shadow::root<3>(snk_roots_, value_1 = snakehead::Any());
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{value_1, v});
-    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dyn::callmethod(site_append_1, snk_u, {snk_u_1});
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(136);
     if (v.is_none()) {
         // L138: raise RuntimeError("from exit")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("from exit"))),
                   138);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L139: return [0] * 3
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
-                                               {snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{0} * 3)});
-    snakehead::shadow::root<7>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::Any tmp_3 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{0} * 3);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
     return tmp_3;

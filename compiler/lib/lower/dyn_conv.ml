@@ -9,6 +9,10 @@ open Cnames
 (* [x], or the default [d] where dynamic code left the argument [arg] out *)
 let or_default ~arg t d x = Printf.sprintf "(snakehead::dyn::missing(%s) ? static_cast<%s>(%s) : %s)" arg (cty t) d x
 
+(* a list[e] as an Any that holds it by reference *)
+let list_text e c =
+  Printf.sprintf "snakehead::dyn::box_list%s(%s, %s)" (match e with TOptional _ -> "<true>" | _ -> "") c (c_string (ty_name (TList e)))
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -19,9 +23,9 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
-  (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
-    Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
+  (* a typed list: the list itself, by reference *)
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ -> box_text e "" <> None | _ -> false) ->
+    Some (list_text e c)
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)

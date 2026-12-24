@@ -41,7 +41,7 @@ from vm_code import BIAS, Code, HandlerRange
 from vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, into, native, runtime_call, window
 from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm_natives import DYN2_OPS, NATIVES_KNOWN, OP_CODES
-from vm_ops import CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
+from vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
 from vm_types import (
     ANY,
     BOOL,
@@ -105,6 +105,12 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
         return
     if name == "builtin:set_of" and len(args) > MAX_DISPLAY:
         long_set(g, code, line, x.ty, args, d)
+        return
+    if name == "reflist":
+        # a typed list that something holds, as an Any: by reference (BOX's third form)
+        r = expr(g, code, args[0])
+        code.abc(BOX, d, r, 2)
+        code.word(type_index(g, args[0].ty, line))
         return
     op, sep, rest = name.partition(":")
     if op not in OP_CODES:

@@ -204,6 +204,7 @@ dynamic_inplace
 dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
+dynamic_lists_by_reference
 dynamic_map_function_stops
 dynamic_object_identity
 dynamic_properties
@@ -855,6 +856,7 @@ vm_dynamic_typed_reads
 vm_dynamic_unbound_any
 vm_dynamic_uncaught
 vm_dynamic_uncaught_cycle
+vm_dynamic_union_lists
 vm_dynamic_values
 walrus
 while_true_assigns

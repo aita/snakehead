@@ -1123,7 +1123,7 @@ void walks()
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::shadow::root<8>(snk_roots_,
-                               words = snakehead::dyn::run(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(snakehead::str("to be or not").split())}));
+                               words = snakehead::dyn::box_copy(snakehead::str("to be or not").split()));
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])

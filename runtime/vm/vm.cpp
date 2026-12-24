@@ -244,6 +244,13 @@ Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
 Word box_dynamic(Word v, const Image* im, std::uint32_t t);
 Word box_field(Word v, const Image* im, std::uint32_t t);
+// A typed list held by an Any, by reference (dynamic.inc's box_field): the VM's snakehead::FieldList. Its
+// items are read one at a time from the list it is of; what takes a whole list (visit_list) reads them as a
+// list of Anys, written anew for it.
+bool is_typed_ref(const Object* o);
+void read_typed_ref(Object* o);
+Object* typed_ref_of(Object* o);
+Word typed_ref_item(Object* o, std::int64_t i);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
@@ -341,6 +348,8 @@ decltype(auto) visit_list(Object* o, F&& f)
     if (t == &ListObject<float>::gc_type)
         return f(list_at<float>(o));
 #endif
+    if (is_typed_ref(o)) [[unlikely]]
+        read_typed_ref(o);
     return f(list_at<Word>(o));
 }
 
@@ -411,11 +420,12 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(x);
     o->items.trace_buffer(t);
 }
-// A typed object's typed list as dynamic code reads it: snakehead::FieldList over Words
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
+    const Image* im = nullptr;   // ... whose type t the list is of
+    std::uint32_t t = 0;
     void trace_fields(Tracer& t) const
     {
         ListObject<Word>::trace_fields(t);
@@ -443,10 +453,14 @@ inline void hold_raw(list<Word>& l)
 
 inline std::int64_t list_size(Object* o)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        o = typed_ref_of(o);
     return visit_list(o, [](auto l) { return l.size().value(); });
 }
 inline Word list_get(Object* o, std::int64_t i)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        return typed_ref_item(o, i);
     return visit_list(o, [&](auto l) { return to_w(l[Int(i)]); });
 }
 inline void list_append(Object* o, Word w)
@@ -3629,6 +3643,8 @@ std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
 // a list's element i as an Any
 Word any_of_element(Object* o, std::int64_t i)
 {
+    if (is_typed_ref(o)) [[unlikely]]
+        return typed_ref_item(o, i);
     return visit_list(o, [&](auto l) -> Word {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         const auto x = l[Int(i)];
@@ -6640,7 +6656,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
             const std::uint32_t t = *ip++;
-            R[a] = box_as(R[opB(ins)], im, t, opC(ins) != 0);
+            R[a] = opC(ins) == 2 ? box_field(R[opB(ins)], im, t) : box_as(R[opB(ins)], im, t, opC(ins) != 0);   // (2: a list, by reference)
             break;
         }
         case ANYIS: L_ANYIS: {

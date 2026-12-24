@@ -166,13 +166,27 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
-// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
-// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
-// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+// How a typed list held by an Any is read and changed (dynamic.hpp's list_kind)
+struct ListKind {
+    const Descriptor* type;   // ListObject<T>'s
+    std::size_t (*size)(Object* of);
+    bool (*read)(Object* of, std::size_t i, Any& out);   // item i as it is now; false past the end
+    // null where dynamic code cannot change it yet (a list of tuples)
+    bool (*fits)(const Any& x);
+    void (*set)(Object* of, std::size_t i, const Any& x);
+    void (*append)(Object* of, const Any& x);
+    void (*assign)(Object* of, const list<Any>& xs);   // xs, which all fit, in place of its items
+};
+// A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
+// reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
+// copy.deepcopy tell it by `of`. The items of this one are the others' as Anys, for the operations that
+// take a whole list, written anew by each (dynamic.cpp's list_of).
 struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
+    const ListKind* kind = nullptr;
+    const char* text = nullptr;   // "list[int]"
     inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);

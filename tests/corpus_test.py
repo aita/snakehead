@@ -514,9 +514,45 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
-    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
-    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
-                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
+    # a typed list that dynamic code changes takes no value of another type (docs/differences.md)
+    "dyntyped_refusals": (
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)]\n"
+        "a list[int] takes no NoneType (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)]\n"
+        "a list[int] takes no float (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)]\n"
+        "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)]\n"
+        "a change of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type that dynamic code does not make (change it in typed code, or assign a new list)\n"
+        "[3, 2] [(0, 0)]\n"
+        "6\n",
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "0\n",
+    ),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"

@@ -1,8 +1,8 @@
 # Dynamic code: types where the program gives them
 
 State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
-known type, on the C++ path). Of section 4, the copies are gone (a list that would be copied makes its name an
-`Any`); a written `list[int]` is still copied. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
+known type, on the C++ path). Of section 4, lists are built: one that would be copied makes its name an
+`Any`, and a written `list[int]` is held by reference. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -58,7 +58,7 @@ therefore takes programs with hints; hint-free ones are compared with CPython.
 
 | with every name an `Any` | now |
 |---|---|
-| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints; a list whose element type is written is to go by reference (section 4), and storing a value of another type in it is a TypeError |
+| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints; a list whose element type is written goes by reference (section 4), and storing a value of another type in it is a TypeError |
 | a type `Any` cannot hold (a set, a bytes, an Enum, a value class, a generic class) is refused | gone where the name has that type |
 | `for`, `range()` past 64 bits, `to_bytes(length=...)`, a generator's `close()`: not in dynamic code | gone where the operand's type is known |
 | a bool that reaches an int, an int that reaches a float | a conflict, so an `Any`: CPython's value |
@@ -151,8 +151,9 @@ by copying. A copy that anything else can see is a wrong program. So:
    a name that is a `list[Any]`, is a conflict of its element type, which becomes `Any`. The
    checker's own errors carry that back, name by name, to the display that made the list.
 2. **A fresh list** (`s.split()`, a display, a slice) that nothing else holds is still converted when it is made.
-3. **A list whose element type is written** cannot change. It is boxed by reference: the `Any`'s tag is
-   `ListObject<T>`'s descriptor, and the runtime reads an item by boxing it and writes one by converting it.
+3. **A list whose element type is written** cannot change. It is boxed by reference: the `Any` holds
+   the list and how to read and write its items (`snakehead::FieldList`), and the runtime reads an item by boxing it
+   and writes one by converting it.
    A value of another type is a TypeError that says so (CPython has none: a documented difference, and a loud one).
    About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
 4. The same for dicts and sets, whose keys keep the hash they have.
@@ -185,7 +186,7 @@ instructions), dict access (626) and writing an attribute (254) are the slowest 
 
 1. The exceptions, for locals and results; `marker_test.py`; then parameters, fields, module variables: built.
 2. The None test, and places.
-3. Element types, with lists by reference: of inferred lists, built.
+3. Element types, with lists by reference: built.
 4. Tested entries.
 5. The VM's slowest operations.
 

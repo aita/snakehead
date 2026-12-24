@@ -1851,8 +1851,7 @@ snakehead::list<snakehead::Any> Calendar::yeardays2calendar(snakehead::Int year,
         SNK_CHECK(298);
         snk_h_comp_298_17.append(monthdays2calendar_1);
     }
-    snakehead::shadow::root<3>(snk_roots_,
-                               months = snakehead::dyn::run(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(snk_h_comp_298_17)}));
+    snakehead::shadow::root<3>(snk_roots_, months = snakehead::dyn::box_copy(snk_h_comp_298_17));
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_298_17);
     SNK_CHECK(298);
     snakehead::list<snakehead::Any> snk_h_comp_299_15;
@@ -1923,8 +1922,7 @@ snakehead::list<snakehead::Any> Calendar::yeardayscalendar(snakehead::Int year,
         SNK_CHECK(307);
         snk_h_comp_307_17.append(monthdayscalendar_1);
     }
-    snakehead::shadow::root<3>(snk_roots_,
-                               months = snakehead::dyn::run(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(snk_h_comp_307_17)}));
+    snakehead::shadow::root<3>(snk_roots_, months = snakehead::dyn::box_copy(snk_h_comp_307_17));
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_307_17);
     SNK_CHECK(307);
     snakehead::list<snakehead::Any> snk_h_comp_308_15;
