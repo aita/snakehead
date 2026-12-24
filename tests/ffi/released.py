@@ -5,7 +5,7 @@ a struct bound to a name makes no cdata, so @noalloc code may do it."""
 from collections.abc import Callable
 from typing import Annotated
 
-from _tiny_structs import ffi
+from _tiny_structs import ffi, lib
 from snakehead import noalloc
 
 
@@ -75,8 +75,22 @@ def slices() -> None:
     print(raw[:6], len(junk), list(fresh))
 
 
+def arguments() -> None:
+    """Given to a C function."""
+    points, colours = bytearray(3 * ffi.sizeof("tiny_point")), bytearray(6)
+    p, c = ffi.from_buffer("tiny_point *", points), ffi.from_buffer("tiny_rgb[]", colours)
+    q, one = p + 1, c[1]
+    print(lib.tiny_point_chain(q), lib.helper_mix(one, one, 0.5).r)
+    ffi.release(p)
+    ffi.release(c)
+    attempt("p to C", lambda: print(lib.tiny_point_chain(p)))
+    attempt("p + 1 to C", lambda: print(lib.tiny_point_chain(q)))
+    attempt("c[1] to C", lambda: print(lib.helper_mix(one, one, 0.5)))
+
+
 def main() -> None:
     slices()
+    arguments()
     raw = bytearray(9)
     ps = ffi.from_buffer("tiny_rgb[]", raw)
     paint(ps, 3)

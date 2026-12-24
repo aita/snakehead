@@ -71,7 +71,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
     else Printf.sprintf "%s(%s)" (F.by_value_c m f) (String.concat ", " (target :: (if result_record then [ "result->data" ] else []) @ args)) in
   (* each int argument that does not fit its C type: cffi's OverflowError; a char that is not
-     one byte: its TypeError *)
+     one byte: its TypeError; a cdata of a buffer given back: a RuntimeError *)
   let checks = List.concat (List.mapi (fun i (t : D.ctype) ->
       match t.d with
       | D.Scalar (n, cpp, D.KInt) ->
@@ -79,7 +79,9 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
         let name = if D.is_enum t then ", " ^ Cnames.c_string n else "" in
         [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d%s)" cpp i name), [ fail ], [])) ]
       | D.Scalar (_, _, D.KChar) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::one_byte(a%d)" i), [ fail ], [])) ]
-      | _ -> []) f.args) in
+      | D.Scalar _ | D.Void -> []
+      (* an address into a buffer given back (ffi.release) *)
+      | _ -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::in_use(a%d)" i), [ fail ], [])) ]) f.args) in
   let missing =
     if not looked_up then []
     else [ C.s (C.Decl ("auto const", "fn", C.Eq (id (Printf.sprintf "%s != nullptr ? reinterpret_cast<%s>(%s) : %s"

@@ -455,6 +455,9 @@ def main() -> int:
                 # what a slice and a buffer made before the release are asked: every line but the first and the last two
                 asked = [l for l in str(got["stdout"]).splitlines()[1:18]]
                 good = good and len(asked) == 17 and all(l.endswith(f" RuntimeError {gone}") for l in asked)
+                # and its cdata given to a C function
+                given = [l for l in str(got["stdout"]).splitlines() if " to C " in l]
+                good = good and given == [f"{what} to C RuntimeError {gone}" for what in ("p", "p + 1", "c[1]")]
                 row(program, cc, good, "refused, what was made from the buffer too" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             elif program == "stale":
                 got = outcome(run_exe(exe, src), program)

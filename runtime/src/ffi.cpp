@@ -774,6 +774,12 @@ bool one_byte(const bytes& b)
     return false;
 }
 
+void refuse_released()
+{
+    static const char text[] = "cdata used after ffi.release() of the buffer it is in";
+    snakehead_host_fault("RuntimeError", text, sizeof text - 1);
+}
+
 Int distance(const CData* a, const CData* b)
 {
     const auto size = static_cast<std::int64_t>(a->type->item->kind == CKind::void_ ? 1 : a->type->item->size());

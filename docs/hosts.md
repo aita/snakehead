@@ -1033,7 +1033,7 @@ print(lib.tiny_add(1, 2))
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
     calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
     (`p[i]`, `p + n`, `p[a:b]`, an `ffi.buffer`) RuntimeError wherever the program reads or writes through it
-    (cffi reads the memory still). A C function is given the address as it is.
+    (cffi reads the memory still), or gives it to a C function.
     A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *Handles*. `ffi.new_handle(x)` takes what an `Any` holds (an object of a script class, a list[Any],
     a str...) and gives a `void *` that keeps it alive; `ffi.from_handle(p)` gives it back as an `Any`,
