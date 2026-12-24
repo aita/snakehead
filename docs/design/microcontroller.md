@@ -573,7 +573,9 @@ natives. A construct outside it is refused at compile time with "not supported b
 added: `Any` and dynamic code (sections 9.7, 9.8), `with`, typed sets and the fixed-width
 types (section 9.9). Not yet: coroutines, modules other than the one being compiled
 (`sys.argv` included), `u64`, frozensets, value classes (frozen dataclasses, named tuples), and
-fields that may be read before they are set.
+fields that may be read before they are set. `runtime/vm/build.py --sanitize address` builds a
+shvm under AddressSanitizer that these suites run on (`--shvm`): a read or a write of a freed
+block, of the C heap or of the collector's arenas, or past the end of a C heap block is reported.
 
 **Where the prototype differs from sections 3 to 7.**
 
