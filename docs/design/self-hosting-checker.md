@@ -1,7 +1,7 @@
 # Porting the checker
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A plan, December 2026; nothing of it is
-ported but the leaves that [self-hosting.md](self-hosting.md) lists. Sizes are lines of code without comments and blanks.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A plan, December 2026. Ported of it: the leaves that
+[self-hosting.md](self-hosting.md) lists, the contract below, and `match`. Sizes are lines of code without comments and blanks.
 
 What is to port: from the syntax tree after its passes to the HIR, `compiler/lib/semantic` without the table of C's macros. About
 28,000 lines in 48 modules, of which some 3,300 have a port (the ranges, the effects' raise sets, `Dynamic`, `Defassign`, `Format_parse`,
@@ -41,6 +41,30 @@ By one author, before the parts; small, and everything depends on it.
 4. The count, as for the VM's generator: per body *same*, *not ported* (never a guess) and *differs*, which is always a
    failure; the programs that are the same are listed, and the list only grows. Variables, statements and sites are
    numbered by their first use before the comparison.
+
+### What came of it
+
+The contract is there, and the replay holds: B, C and D can be ported apart.
+
+| Piece | What |
+|---|---|
+| `selfhost/check_state.py` | `ProgramState`, `ModuleState`, `BodyState`, `Report`, `Options`, and what a module's name is bound to. Objects given as arguments, no module's variable: two bodies can be checked beside each other |
+| `selfhost/check_knot.py` | `Knot`: the questions the parts ask one another. A part's functions take it first |
+| `selfhost/check_replay.py`, `hir_same.py`, `run_replay.py` | the knot that answers as the compiler did; two pieces of HIR but for their numbering; the count of *same*, *not ported* and *differs* |
+| `compiler/lib/semantic/crossing.ml` | where `check.ml` asks: seven of its functions pass through it. Nothing listens in the compiler |
+| `compiler/tests/crossings` | the test's program that listens and writes the files ([checker-replay.md](checker-replay.md)) |
+| `selfhost/check_match.py` | the trial: `check_match`, 566 lines of OCaml |
+
+- **On `match`:** `tests/checker_replay_test.py`, 2,852 questions of 188 programs, 57 of them errors with their text and place; 30,242 questions of the part to
+  the others. All the same, under CPython and compiled.
+- **The state need not be replayed kind by kind.** The whole state is written before and after each question; the port's must be equal before it, and is
+  set to the one after. Of the 731 programs of `tests/cases` in which each of the three parts is written in turn, 95% of 159,000 questions leave the state as it was. The rest change
+  the two counters of code that may have run (4%), the variables (2.5%), the captures of a closure, and eight more fields rarely.
+- **Size and time:** each of B, C and D writes 70 to 120 MB for all of `tests/cases` (a program 2.8 MB at most), beside 98 MB of HIR documents, in 20 seconds.
+- **What it does not see:** what an answer changes outside the body: the closures and generators it adds to the module, a class noted as printed, compared or hashed, a
+  generic class's new instance, a test put off until every class is known, the numbers of generic calls, warnings. In 92 programs at most 3% of the expressions did. The part whose code writes one of them
+  adds it to the state, and to the snapshot in `crossings.ml`, with its first function that does.
+- **Texts of errors:** each is written once, in the function of the rule. A part that needs a rule of another asks the knot or calls the leaf (`type_ops`), and so has no wording of it.
 
 ## The parts
 
@@ -84,9 +108,8 @@ Not or hardly touched by any of it, so good to begin with: `cdef`, `class_consts
 
 ## What may go wrong
 
-- **The replay is the risk.** If what a call changes of the body's state cannot be written down in a few kinds, B cannot be tested alone.
-  The contract tries it first on `match`, which asks `cond`, `expr` and `block`, before any part starts. If it fails: B, C and D are
-  one part, done arm by arm and counted by whole bodies.
+- **The replay was the risk**; it holds on `match` ("What came of it"). `match` asks only `expr`, `stmt`, `block` and `fields` and writes little of the state itself: assignment and
+  the loops of B write much more, so they come first there.
 - **The order of evaluation**: which of two errors comes first, and the numbers of variables, follow OCaml's order (arguments
   from the last to the first). It is read out of each arm, as in the ports so far.
 - **Physical equality**: classes and variables are compared by identity (`==`) in the OCaml; by their index in the document in the port.
