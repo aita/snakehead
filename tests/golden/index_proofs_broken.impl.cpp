@@ -716,7 +716,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(156);
             const std::int64_t i_i_7_end_1 = snakehead::range_block_end(i_i_7, m, 2);
-            for (; i_i_7 < i_i_7_end_1; i_i_7 = snakehead::range_step(i_i_7, 2, i_i_7_end_1)) {
+            for (; i_i_7 < i_i_7_end_1; i_i_7 += 2) {
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<11>(snk_roots_, i = i_i_7);
                 snakehead::shadow::root<4>(snk_roots_, t += xs[i] + xs[i.value() + 1]);

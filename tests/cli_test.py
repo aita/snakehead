@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform
 import shutil
 import signal
 import subprocess
@@ -37,6 +38,8 @@ CASES = [
      "snakehead: error: unknown toolchain no_such_toolchain"),
     # the release for size is one of two (--size=small, --size=normal)
     (["build", "tests/corpus/aobench.py", "--size", "tiny"], "--size takes small or normal, not tiny"),
+    (["build", "tests/corpus/aobench.py", "--release", "--cpu", "a b"],
+     "snakehead: error: --cpu takes a processor's name (x86-64-v3, native, baseline), not \"a b\""),
     # a WebAssembly report needs the program's .wasm beside its .js
     (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),
     # an error of a whole file: a program built with a generated main needs an entry point
@@ -69,6 +72,23 @@ def small(snakehead: Path) -> int:
             r = subprocess.run([str(snakehead), "run", str(src), "--release", "-o", f"{tmp}/build"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if r.stdout != "hi\n" or not list(Path(tmp, "build").glob("*-release-small/hi.exe")):
                 print(f"FAIL size: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                return 1
+    return 0
+
+
+def cpu(snakehead: Path) -> int:
+    """build(cpu="...") and --cpu: such a release has a directory of its own; --cpu=baseline overrides the project file."""
+    if not shutil.which("clang++") or platform.machine() not in ("x86_64", "AMD64"):
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "hi.py"
+        src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
+        # (a level that every machine of the last ten years has)
+        (Path(tmp) / "snakehead.build").write_text('build(cpu="x86-64-v2")\n')
+        for options, directory in (([], "*-release-x86-64-v2"), (["--cpu=baseline"], "*-release"), (["--cpu", "native"], "*-release-native")):
+            r = subprocess.run([str(snakehead), "run", str(src), "--release", "-o", f"{tmp}/build", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if r.stdout != "hi\n" or not list(Path(tmp, "build").glob(directory + "/hi.exe")):
+                print(f"FAIL cpu {options}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
                 return 1
     return 0
 
@@ -377,6 +397,7 @@ def main() -> int:
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
     failed += small(args.snakehead)
+    failed += cpu(args.snakehead)
     return 1 if failed else 0
 
 

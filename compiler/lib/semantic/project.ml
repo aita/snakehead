@@ -189,6 +189,7 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
+  cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
@@ -217,7 +218,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
 
 (* Whether the build's program has files: as build(files=) says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -257,6 +258,7 @@ let read path : t =
                   | "small" -> true
                   | "normal" -> false
                   | s -> error loc "size= takes \"small\" or \"normal\", not %S" s) }
+            | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }

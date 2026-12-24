@@ -1325,13 +1325,14 @@ SNAKEHEAD_INLINE std::int64_t range_next(std::int64_t i, std::int64_t step)
 // The next value of a range() loop's counter i < stop (> stop for a negative step) whose step
 // is not 1 or -1: stop itself where i + step would reach or pass it, so that a counter near
 // the 64-bit limit ends the loop instead of wrapping (CPython's range stops there).
-SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, Int stop)
+SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, std::int64_t stop)
 {
-    const auto u = static_cast<std::uint64_t>(i), t = static_cast<std::uint64_t>(stop.value());
+    const auto u = static_cast<std::uint64_t>(i), t = static_cast<std::uint64_t>(stop);
     const auto s = static_cast<std::uint64_t>(step);
     if (step > 0)
-        return t - u <= s ? stop.value() : static_cast<std::int64_t>(u + s);
-    return u - t <= std::uint64_t(0) - s ? stop.value() : static_cast<std::int64_t>(u + s);
+        return t - u <= s ? stop : static_cast<std::int64_t>(u + s);
+    return u - t <= std::uint64_t(0) - s ? stop : static_cast<std::int64_t>(u + s);
 }
+SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, Int stop) { return range_step(i, step, stop.value()); }
 
 }  // namespace snakehead

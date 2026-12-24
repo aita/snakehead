@@ -706,7 +706,7 @@ void wide()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(179);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n, 7);
-        for (; i < i_end_1; i = snakehead::range_step(i, 7, i_end_1)) {
+        for (; i < i_end_1; i += 7) {
             snakehead::shadow::safe_point();
             // L180: total += ord(t[i]) + ord(t[n - 1 - i])
             snakehead::Int tmp_1 = snakehead::ord(t.unchecked(i));

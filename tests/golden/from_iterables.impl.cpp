@@ -877,9 +877,7 @@ void main()
         SNK_SAFEPOINT(70);
         const std::int64_t snk_h_elt_70_19_end_1 = snakehead::range_block_end(snk_h_elt_70_19, n,
                                                                               4);
-        for (; snk_h_elt_70_19 < snk_h_elt_70_19_end_1; snk_h_elt_70_19 = snakehead::range_step(snk_h_elt_70_19,
-                                                                                                4,
-                                                                                                snk_h_elt_70_19_end_1)) {
+        for (; snk_h_elt_70_19 < snk_h_elt_70_19_end_1; snk_h_elt_70_19 += 4) {
             snakehead::shadow::safe_point();
             snk_h_comp_70_19.append(snakehead::small(snk_h_elt_70_19));
         }

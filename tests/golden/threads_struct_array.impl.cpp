@@ -27,10 +27,9 @@ void work(snakehead::Int k)
     SNK_ENTER();
     snakehead::Int word = 16843009 * k;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::array<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::array<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::array<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::array<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::array<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, word);
     for (std::int64_t _ = 0; _ < 3000; ) {
@@ -47,66 +46,83 @@ void work(snakehead::Int k)
             snakehead::shadow::root<3>(snk_roots_, snk_h_part_struct_value1_14_8);
             snakehead::Int snk_h_part_struct_value2_14_8 = word;
             snakehead::shadow::root<4>(snk_roots_, snk_h_part_struct_value2_14_8);
-            snakehead::Int snk_h_part_struct_at_14_8 = ::snk::struct_::_into_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_14_8),
-                                                                                   snakehead::small(snk_h_part_struct_offset_14_8),
-                                                                                   8);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_at_14_8);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
-            SNK_CHECK(14);
-            snakehead::structs::write_bytes(snk_h_part_struct_buffer_14_8,
-                                            snk_h_part_struct_at_14_8, 8,
-                                            snakehead::bytes_literal<"">());
-            snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_at_14_8);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
-            // L14: struct.pack_into("<II", SHARED, 8, word, word)
-            snakehead::Int _int_1 = ::snk::struct_::_int(snk_h_part_struct_value1_14_8, "I", 4,
-                                                         false);
-            SNK_CHECK(14);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_14_8, snk_h_part_struct_at_14_8,
-                                          4, true, _int_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_at_14_8);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
-            // L14: struct.pack_into("<II", SHARED, 8, word, word)
-            snakehead::Int _int_2 = ::snk::struct_::_int(snk_h_part_struct_value2_14_8, "I", 4,
-                                                         false);
-            SNK_CHECK(14);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
-                                          snk_h_part_struct_at_14_8 + 4, 4, true, _int_2);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
+            std::int64_t snk_h_part_struct_at_14_8;
+            if (0 <= snk_h_part_struct_offset_14_8 && 0 <= snakehead::own::sub<1>(snakehead::structs::byte_length(snk_h_part_struct_buffer_14_8) - 8,
+                                                                                  snakehead::small(snk_h_part_struct_offset_14_8))) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
+                snk_h_part_struct_at_14_8 = snk_h_part_struct_offset_14_8;
+            } else {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
+                // L14: struct.pack_into("<II", SHARED, 8, word, word)
+                snakehead::Int _into_start_1 = ::snk::struct_::_into_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_14_8),
+                                                                           snakehead::small(snk_h_part_struct_offset_14_8),
+                                                                           8);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
+                SNK_CHECK(14);
+                snk_h_part_struct_at_14_8 = static_cast<std::int64_t>(_into_start_1.low_bits() & 281474976710655ULL);
+            }
+            if (0 <= snk_h_part_struct_value1_14_8 && snk_h_part_struct_value1_14_8 <= std::int64_t{4294967295} && (0 <= snk_h_part_struct_value2_14_8 && snk_h_part_struct_value2_14_8 <= std::int64_t{4294967295})) {
+                snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
+                                              snk_h_part_struct_at_14_8, 4, true,
+                                              snk_h_part_struct_value1_14_8);
+                snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
+                                              snk_h_part_struct_at_14_8 + 4, 4, true,
+                                              snk_h_part_struct_value2_14_8);
+            } else {
+                snakehead::structs::write_bytes(snk_h_part_struct_buffer_14_8,
+                                                snk_h_part_struct_at_14_8, 8,
+                                                snakehead::bytes_literal<"">());
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_struct_buffer_14_8);
+                // L14: struct.pack_into("<II", SHARED, 8, word, word)
+                snakehead::Int _int_1 = ::snk::struct_::_int(snk_h_part_struct_value1_14_8, "I", 4,
+                                                             false);
+                SNK_CHECK(14);
+                snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
+                                              snk_h_part_struct_at_14_8, 4, true, _int_1);
+                // L14: struct.pack_into("<II", SHARED, 8, word, word)
+                snakehead::Int _int_2 = ::snk::struct_::_int(snk_h_part_struct_value2_14_8, "I", 4,
+                                                             false);
+                SNK_CHECK(14);
+                snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
+                                              snk_h_part_struct_at_14_8 + 4, 4, true, _int_2);
+            }
             snakehead::shadow::unroot<2>(snk_roots_);
             bool snk_h_part_struct_struct_14_8 = true;
             // L15: a, b = struct.unpack_from("<II", SHARED, 8)
             snakehead::array<snakehead::Int> snk_h_part_struct_buffer_15_15 = snakehead::structs::snapshot(snakehead::load_global(::snk::threads_struct_array::SHARED));
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_struct_buffer_15_15);
-            std::int64_t snk_h_part_struct_offset_15_15 = 8;
-            snakehead::Int snk_h_part_struct_at_15_15 = ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_15_15),
-                                                                               snakehead::small(snk_h_part_struct_offset_15_15),
-                                                                               8);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_part_struct_at_15_15);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_struct_buffer_15_15);
-            SNK_CHECK(15);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_buffer_15_15);
+            std::int64_t snk_h_part_struct_at_15_15;
+            if (0 <= 8 && 0 <= snakehead::own::sub<1>(snakehead::structs::byte_length(snk_h_part_struct_buffer_15_15) - 8,
+                                                      snakehead::Int(8))) {
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_buffer_15_15);
+                snk_h_part_struct_at_15_15 = 8;
+            } else {
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_buffer_15_15);
+                // L15: struct.unpack_from("<II", SHARED, 8)
+                snakehead::Int _start_1 = ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_15_15),
+                                                                 8, 8);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_struct_buffer_15_15);
+                SNK_CHECK(15);
+                snk_h_part_struct_at_15_15 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
+            }
             // L15: struct.unpack_from("<II", SHARED, 8)
             snakehead::Int tmp_1 = snakehead::structs::read_uint(snk_h_part_struct_buffer_15_15,
                                                                  snk_h_part_struct_at_15_15, 4,
                                                                  true);
-            snakehead::shadow::root<8>(snk_roots_, tmp_1);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_struct_buffer_15_15);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_part_struct_at_15_15);
             snakehead::Int tmp_2 = snakehead::structs::read_uint(snk_h_part_struct_buffer_15_15,
                                                                  snk_h_part_struct_at_15_15 + 4, 4,
                                                                  true);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_struct_buffer_15_15);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             std::pair<snakehead::Int, snakehead::Int> snk_h_part_struct_struct_15_15 = std::pair<snakehead::Int, snakehead::Int>{tmp_1,
                                                                                                                                  tmp_2};
             auto snk_held_8 = snk_h_part_struct_struct_15_15;
-            snakehead::shadow::root<9>(snk_roots_, snk_held_8);
+            snakehead::shadow::root<6>(snk_roots_, snk_held_8);
             auto& [a, b] = snk_held_8;
             {
                 auto snk_held_9 = snakehead::list<snakehead::Int>{a, b};
-                snakehead::shadow::root<10>(snk_roots_, snk_held_9);
+                snakehead::shadow::root<7>(snk_roots_, snk_held_9);
                 for (snakehead::Int x : snk_held_9) {
-                    snakehead::shadow::root<11>(snk_roots_, x);
+                    snakehead::shadow::root<8>(snk_roots_, x);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(16);
                     if (x % 16843009 != 0) {
@@ -116,31 +132,47 @@ void work(snakehead::Int k)
             }
             // L19: struct.pack_into("<I", SHARED, 4 * k, k)
             snakehead::array<snakehead::Int> snk_h_part_struct_buffer_19_8 = snakehead::load_global(::snk::threads_struct_array::SHARED);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_19_8);
+            snakehead::shadow::root<9>(snk_roots_, snk_h_part_struct_buffer_19_8);
             snakehead::Int snk_h_part_struct_offset_19_8 = 4 * k;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_offset_19_8);
+            snakehead::shadow::root<10>(snk_roots_, snk_h_part_struct_offset_19_8);
             snakehead::Int snk_h_part_struct_value1_19_8 = k;
-            snakehead::shadow::root<14>(snk_roots_, snk_h_part_struct_value1_19_8);
-            snakehead::Int snk_h_part_struct_at_19_8 = ::snk::struct_::_into_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_19_8),
-                                                                                   snk_h_part_struct_offset_19_8,
-                                                                                   4);
-            snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_at_19_8);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_19_8);
-            SNK_CHECK(19);
-            snakehead::structs::write_bytes(snk_h_part_struct_buffer_19_8,
-                                            snk_h_part_struct_at_19_8, 4,
-                                            snakehead::bytes_literal<"">());
-            snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_at_19_8);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_19_8);
-            // L19: struct.pack_into("<I", SHARED, 4 * k, k)
-            snakehead::Int _int_3 = ::snk::struct_::_int(snk_h_part_struct_value1_19_8, "I", 4,
-                                                         false);
-            SNK_CHECK(19);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_19_8, snk_h_part_struct_at_19_8,
-                                          4, true, _int_3);
-            snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_at_19_8);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_19_8);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_part_struct_value1_19_8);
+            snakehead::Int snk_h_part_struct_at_19_8;
+            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_at_19_8);
+            if (0 <= snk_h_part_struct_offset_19_8 && 0 <= snakehead::own::sub<1>(snakehead::structs::byte_length(snk_h_part_struct_buffer_19_8) - 4,
+                                                                                  snk_h_part_struct_offset_19_8)) {
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_struct_buffer_19_8);
+                snakehead::shadow::root<12>(snk_roots_,
+                                            snk_h_part_struct_at_19_8 = snk_h_part_struct_offset_19_8);
+            } else {
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_struct_buffer_19_8);
+                // L19: struct.pack_into("<I", SHARED, 4 * k, k)
+                snakehead::Int _into_start_2 = ::snk::struct_::_into_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_19_8),
+                                                                           snk_h_part_struct_offset_19_8,
+                                                                           4);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_struct_buffer_19_8);
+                SNK_CHECK(19);
+                snakehead::shadow::root<12>(snk_roots_,
+                                            snk_h_part_struct_at_19_8 = snakehead::small(static_cast<std::int64_t>(_into_start_2.low_bits() & 281474976710655ULL)));
+            }
+            if (0 <= snk_h_part_struct_value1_19_8 && snk_h_part_struct_value1_19_8 <= std::int64_t{4294967295}) {
+                snakehead::structs::write_int(snk_h_part_struct_buffer_19_8,
+                                              snk_h_part_struct_at_19_8, 4, true,
+                                              snk_h_part_struct_value1_19_8);
+            } else {
+                snakehead::structs::write_bytes(snk_h_part_struct_buffer_19_8,
+                                                snk_h_part_struct_at_19_8, 4,
+                                                snakehead::bytes_literal<"">());
+                snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_at_19_8);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_struct_buffer_19_8);
+                // L19: struct.pack_into("<I", SHARED, 4 * k, k)
+                snakehead::Int _int_3 = ::snk::struct_::_int(snk_h_part_struct_value1_19_8, "I", 4,
+                                                             false);
+                SNK_CHECK(19);
+                snakehead::structs::write_int(snk_h_part_struct_buffer_19_8,
+                                              snk_h_part_struct_at_19_8, 4, true, _int_3);
+            }
+            snakehead::shadow::unroot<9>(snk_roots_);
             bool snk_h_part_struct_struct_19_8 = true;
         }
     }

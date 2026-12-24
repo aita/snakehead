@@ -1140,7 +1140,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
       let k = Int64.to_int k in
       let k = if k < 0 then k + n else k in
       if k < 0 || k >= n then error i.loc "tuple index out of range";
-      tuple_item loc v k
+      let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
+      (match Struct_expand.item hold loc v k with Some x -> x | None -> tuple_item loc v k)
     | None -> (
       (* an index known only when it runs: the items must be of one type *)
       match ts with
@@ -6633,7 +6634,8 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
     Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
-    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) loc
+    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a)
+      (fun what x -> let v, s = hold_hidden fs loc ("bytes_" ^ what) loc x in (mk (Local v) v.vty loc, s)) loc
       (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)
       (List.map (fun (k : A.keyword) -> if k.arg = Some "bytes" then { k with value = ints_source fs k.value } else k) kws)
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws

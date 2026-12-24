@@ -356,7 +356,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
 - **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
   CPython's errors (`snakehead::int_to_bytes`). `int.from_bytes(b, byteorder="big", *, signed=False)` of a
-  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`).
+  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`). Of a slice
+  `b[i : i + n]` of a bytes, `n` 1 to 8 and the order a constant, it is one read of the word where the bytes are all there
+  (`Bytes_check.word`; a test that goes where it is proven: design/hir-opt.md), and the call as written elsewhere.
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the

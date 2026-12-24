@@ -261,7 +261,7 @@ snakehead::bytes b2a_base64(snakehead::bytes data, bool newline)
     std::int64_t whole = n - snakehead::mod64(n, 3);
     snakehead::Int v;
     snakehead::shadow::root<2>(snk_roots_, v);
-    for (std::int64_t i = 0; i < whole; i = snakehead::range_step(i, 3, whole)) {
+    for (std::int64_t i = 0; i < whole; i += 3) {
         snakehead::shadow::root<2>(snk_roots_,
                                    v = snakehead::small(snakehead::lshift64(data.unchecked(i).value(), 16) | snakehead::lshift64(data[i + 1].value(), 8) | data[i + 2].value()));
         out_.append(::snk::binascii::BASE64_[snakehead::rshift64(v.value(), 18)]);

@@ -919,7 +919,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
     | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || (Int64.compare step (Int64.shift_left 1L 62) < 0 && not (Syntax.Int_mode.narrow ()))
-    | _ -> false
+    (* `len(b) - 3`: by its range *)
+    | _ -> Semantic.Cpp_shape.stop_far fx.place.ranges stop step
   in
   let incr ?(stop = cb) n =
     let lit v = C.Id (int_literal v) in

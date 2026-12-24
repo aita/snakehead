@@ -126,6 +126,14 @@ the optimised build, the one to ship and to time:
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
+- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
+  build that may use every instruction of the processor NAME, in a directory of its own
+  (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
+  `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
+  `-v4`. Without it a build runs on every machine of its target, and loops are vectorised for that
+  one's instructions (SSE2 on x86-64). The results are the same, floats included (no `a * b + c` becomes one operation).
+  On a processor without those instructions the program is stopped by the system: `--cpu native` is for a
+  program that stays where it was built. The dev profile does not change.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations

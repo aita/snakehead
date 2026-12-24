@@ -144,6 +144,10 @@ the first that fails.
   one hidden local to another. 22 set a value that changes in a loop, so they are no copies to
   remove; the others cost a register move the C++ compiler takes away.
 
+It also drops the test that bytes are there, which the checker writes before a word is read or written
+(`struct` with a constant format, `int.from_bytes(b[i : i + 4], "little")`; Semantic.Struct_expand), where the ranges of
+both sides, cut by relations, answer it. Only that test: a comparison of the program's own stays.
+
 ### fuse (built)
 
 `C` is `sum`, `min`, `max`, `len` or `sorted`, and its argument a comprehension's list `v`.

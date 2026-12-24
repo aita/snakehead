@@ -867,24 +867,20 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                         } else if (code == "?") {
                             out_.append(snakehead::box(snakehead::structs::read_bool(buffer,
                                                                                      at + k_big_1)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else if (snakehead::text_has("efd", code)) {
                             out_.append(snakehead::box(snakehead::structs::read_float(buffer,
                                                                                       snakehead::own::add<2>(at, k_big_1 * size),
                                                                                       size,
                                                                                       little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else if (snakehead::text_has("bhilqn", code)) {
                             out_.append(snakehead::box(snakehead::structs::read_int(buffer,
                                                                                     snakehead::own::add<2>(at, k_big_1 * size),
                                                                                     size, little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else {
                             out_.append(snakehead::box(snakehead::structs::read_uint(buffer,
                                                                                      snakehead::own::add<2>(at, k_big_1 * size),
                                                                                      size,
                                                                                      little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         }
                     }
                 } else {
@@ -896,24 +892,20 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                         } else if (code == "?") {
                             out_.append(snakehead::box(snakehead::structs::read_bool(buffer,
                                                                                      at + k)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else if (snakehead::text_has("efd", code)) {
                             out_.append(snakehead::box(snakehead::structs::read_float(buffer,
                                                                                       snakehead::own::add<2>(at, snakehead::Int(k) * size),
                                                                                       size,
                                                                                       little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else if (snakehead::text_has("bhilqn", code)) {
                             out_.append(snakehead::box(snakehead::structs::read_int(buffer,
                                                                                     snakehead::own::add<2>(at, snakehead::Int(k) * size),
                                                                                     size, little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         } else {
                             out_.append(snakehead::box(snakehead::structs::read_uint(buffer,
                                                                                      snakehead::own::add<2>(at, snakehead::Int(k) * size),
                                                                                      size,
                                                                                      little)));
-                            snakehead::shadow::root<1>(snk_roots_, buffer);
                         }
                     }
                 }
@@ -1213,8 +1205,7 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
               std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::Int>>, snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any, snakehead::Int,
-              snakehead::bytes);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, format);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::root<2>(snk_roots_, start);
@@ -1335,7 +1326,6 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                             ::snk::struct_::_unchanged(out_, snakehead::small(length));
                             SNK_CHECK(402);
                             snakehead::structs::write_int(out_, at + k_big_1, 1, little, bit);
-                            snakehead::shadow::root<1>(snk_roots_, out_);
                         } else if (snakehead::text_has("efd", code)) {
                             double real = ::snk::struct_::_as_float(value);
                             SNK_CHECK(405);
@@ -1352,15 +1342,12 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                             SNK_CHECK(409);
                             snakehead::Int whole = ::snk::struct_::_int(_as_int_1, code, size,
                                                                         snakehead::text_has("bhilqn", code));
-                            snakehead::shadow::root<13>(snk_roots_, whole);
                             SNK_CHECK(409);
                             ::snk::struct_::_unchanged(out_, snakehead::small(length));
                             SNK_CHECK(410);
                             snakehead::structs::write_int(out_,
                                                           snakehead::own::add<2>(at, k_big_1 * size),
                                                           size, little, whole);
-                            snakehead::shadow::root<1>(snk_roots_, out_);
-                            snakehead::shadow::root<13>(snk_roots_, whole);
                         }
                         snakehead::shadow::unroot<12>(snk_roots_);
                     }
@@ -1374,13 +1361,13 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                             snakehead::bytes _as_bytes_4 = ::snk::struct_::_as_bytes(value, code);
                             SNK_CHECK(399);
                             snakehead::bytes _char_2 = ::snk::struct_::_char(_as_bytes_4);
-                            snakehead::shadow::root<14>(snk_roots_, _char_2);
+                            snakehead::shadow::root<13>(snk_roots_, _char_2);
                             SNK_CHECK(399);
                             snakehead::structs::write_bytes(out_, at + snakehead::small(k), 1,
                                                             _char_2);
-                            snakehead::shadow::root<14>(snk_roots_, _char_2);
+                            snakehead::shadow::root<13>(snk_roots_, _char_2);
                             snakehead::shadow::root<1>(snk_roots_, out_);
-                            snakehead::shadow::unroot<14>(snk_roots_);
+                            snakehead::shadow::unroot<13>(snk_roots_);
                         } else if (code == "?") {
                             // L401: bit = 1 if _truth(value) else 0
                             bool _truth_2 = ::snk::struct_::_truth(value);
@@ -1390,7 +1377,6 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                             SNK_CHECK(402);
                             snakehead::structs::write_int(out_, at + snakehead::small(k), 1, little,
                                                           bit);
-                            snakehead::shadow::root<1>(snk_roots_, out_);
                         } else if (snakehead::text_has("efd", code)) {
                             double real = ::snk::struct_::_as_float(value);
                             SNK_CHECK(405);
@@ -1407,15 +1393,12 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                             SNK_CHECK(409);
                             snakehead::Int whole = ::snk::struct_::_int(_as_int_2, code, size,
                                                                         snakehead::text_has("bhilqn", code));
-                            snakehead::shadow::root<13>(snk_roots_, whole);
                             SNK_CHECK(409);
                             ::snk::struct_::_unchanged(out_, snakehead::small(length));
                             SNK_CHECK(410);
                             snakehead::structs::write_int(out_,
                                                           snakehead::own::add<2>(at, snakehead::small(k) * size),
                                                           size, little, whole);
-                            snakehead::shadow::root<1>(snk_roots_, out_);
-                            snakehead::shadow::root<13>(snk_roots_, whole);
                         }
                         snakehead::shadow::unroot<12>(snk_roots_);
                     }

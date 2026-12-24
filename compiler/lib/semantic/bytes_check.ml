@@ -215,9 +215,44 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
 
+(* int.from_bytes(b[i : i + 4], "little"): those bytes of [b] read as a word where they are all there, else [whole],
+   the call as written. For a bytes (which no thread changes) in a local, a width of 1 to 8 (as many as an int
+   that wraps holds) and a constant order. *)
+let word hold (source : expr) (byteorder : expr) (is_signed : expr) (whole : expr) : expr =
+  let loc = whole.loc in
+  let plain, again = Struct_expand.(plain, again) in
+  let widest signed = if !Syntax.Int_mode.bigint then 8L else Int64.of_int ((Syntax.Int_mode.word_bits () / 8) - if signed then 0 else 1) in
+  let split (x : expr) = match x.e with
+    | Int n -> (None, n)
+    | Arith (Syntax.Ast.Add, a, { e = Int n; _ }) -> (Some a, n)
+    | _ -> (Some x, 0L) in
+  let rec same (a : expr) (b : expr) = match a.e, b.e with
+    | Local v, Local w -> v == w
+    | Int m, Int n -> m = n
+    | Arith (o, a, b), Arith (o', a', b') -> o = o' && same a a' && same b b'
+    | _ -> false in
+  match source.e, byteorder.e, is_signed.e with
+  | Call (Builtin { info = { bcall = CMethod "slice"; _ }; _ }, [ ({ ty = TBytes; _ } as b); lo; hi ], _), Str (("little" | "big") as order), Bool signed
+    when plain b && plain lo && plain hi ->
+    let (at, m), (upto, n) = (split lo, split hi) in
+    let k = Int64.sub n m in
+    let same_base = match at, upto with None, None -> true | Some a, Some b -> same a b | _ -> false in
+    if same_base && k >= 1L && k <= widest signed then
+      let k = Int64.to_int k in
+      let read = call_rt (runtime ~allocates:nothing (CFunc (if signed then "snakehead::structs::read_int" else "snakehead::structs::read_uint"))) TInt loc
+          [ again b; again lo; Struct_expand.int loc k; Struct_expand.flag loc (order = "little") ] in
+      (* (a slice has no more bytes than that, which the mask says to the range rules) *)
+      let whole = if signed || k > 6 then whole
+        else mk (Arith (Syntax.Ast.BitAnd, whole, mk (Int (Int64.sub (Int64.shift_left 1L (8 * k)) 1L)) TInt loc)) TInt loc in
+      match Struct_expand.choose hold "word" loc (Struct_expand.inside loc lo (Struct_expand.len loc (again b)) k) read whole with
+      | { e = Local v; _ }, set -> mk (Comp (set, v)) TInt loc
+      | _ -> assert false
+    else whole
+  | _ -> whole
+
 (* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
    made a bytes first as CPython does; the arguments are evaluated as written *)
-let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
+let int_from_bytes (chk : chk) hold loc (args : A.expr list) (kws : A.keyword list) =
   let what = "int.from_bytes()" in
   if List.length args > 2 then error loc "%s takes at most 2 positional arguments" what;
   let slots = bind loc what [ "bytes"; "byteorder"; "signed" ] args kws in
@@ -240,6 +275,7 @@ let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
         | None -> error a.loc "%s of a %s is not supported (bytes, bytearray or a list of ints is)" what (ty_name x.ty)) in
   let byteorder = typed 1 TStr (Str "big") in
   let signed = typed 2 TBool (Bool false) in
+  word hold source byteorder signed @@
   call_rt_ (runtime ~fails:true ~allocates:(Some "may allocate a big int") (CFunc "snakehead::int_from_bytes")) TInt loc
     [ source; byteorder; signed ] (order @ List.filter (fun i -> not (List.mem i order)) [ 0; 1; 2 ])
 
