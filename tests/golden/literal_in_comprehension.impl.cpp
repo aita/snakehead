@@ -261,7 +261,7 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
         snakehead::shadow::root<24>(snk_roots_, by);
         snakehead::shadow::unroot<19>(snk_roots_);
         by.set("c", "a");
-        return both[0] + both[-1] + snakehead::to_str(snakehead::len(some)) + by["b"] + by["c"];
+        return snakehead::format(both[0], both[-1], snakehead::len(some), by["b"], by["c"]);
     }
     return c;
 }
@@ -278,8 +278,7 @@ void main()
               snakehead::list<Color>, Color, snakehead::list<Color>, Color, snakehead::list<Color>,
               Color, snakehead::set<Color>, Color, snakehead::set<Color>, snakehead::dict<Color,
               Color>, Color, snakehead::list<std::pair<Color, snakehead::Int>>, Color,
-              snakehead::list<snakehead::list<Color>>, Color, snakehead::list<Color>, Color,
-              snakehead::str, snakehead::str);
+              snakehead::list<snakehead::list<Color>>, Color, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, cs);
     snakehead::list<Color> reds_1 = ::snk::literal_in_comprehension::reds(cs);
     snakehead::shadow::root<1>(snk_roots_, reds_1);
@@ -391,34 +390,30 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: print(len(list(c for c in cs if c is Color.RED)))
-    snakehead::list<Color> snk_h_comp_41_18;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_41_18);
+    std::int64_t snk_h_len_of_comp_41_18 = 0;
     for (Color snk_h_v_c_41_18 : cs) {
-        snakehead::shadow::root<18>(snk_roots_, snk_h_v_c_41_18);
         SNK_SAFEPOINT(41);
         if (snk_h_v_c_41_18 == Color::RED) {
-            snakehead::shadow::safe_point();
-            snk_h_comp_41_18.append(snk_h_v_c_41_18);
+            snk_h_len_of_comp_41_18 += 1;
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(snakehead::len(snk_h_comp_41_18));
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::print(snk_h_len_of_comp_41_18);
     snakehead::shadow::safe_point();
     // L42: print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
     snakehead::str repeated_1 = ::snk::literal_in_comprehension::repeated("a", 3);
-    snakehead::shadow::root<19>(snk_roots_, repeated_1);
+    snakehead::shadow::root<17>(snk_roots_, repeated_1);
     SNK_CHECK(42);
     snakehead::str repeated_2 = ::snk::literal_in_comprehension::repeated("b", 2);
-    snakehead::shadow::root<20>(snk_roots_, repeated_2);
+    snakehead::shadow::root<18>(snk_roots_, repeated_2);
     SNK_CHECK(42);
     snakehead::str repeated_3 = ::snk::literal_in_comprehension::repeated("c", 1);
     SNK_CHECK(42);
     snakehead::print(repeated_1, repeated_2, repeated_3);
-    snakehead::shadow::root<19>(snk_roots_, repeated_1);
-    snakehead::shadow::root<20>(snk_roots_, repeated_2);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, repeated_1);
+    snakehead::shadow::root<18>(snk_roots_, repeated_2);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

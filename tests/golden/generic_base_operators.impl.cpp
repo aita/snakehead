@@ -53,7 +53,7 @@ snakehead::Int Ints::total()
     snakehead::Int value_1;
     SNK_ROOTS(depth_.context(), decltype(this), std::variant<snakehead::Int, std::monostate>,
               snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Int, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_attribute_value_0);
@@ -83,8 +83,8 @@ snakehead::Int Ints::total()
     snakehead::Int more = value_1;
     snakehead::shadow::root<4>(snk_roots_, more);
     // L40: return sum([x for x in self]) + more
-    snakehead::list<snakehead::Int> snk_h_comp_40_19;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_40_19);
+    snakehead::Int snk_h_sum_of_comp_40_19 = 0;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_40_19);
     snakehead::Int snk_h_v_x_40_19;
     snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_40_19);
     // L40: [x for x in self]) + more
@@ -102,7 +102,8 @@ snakehead::Int Ints::total()
                 snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_40_19);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(40);
-                snk_h_comp_40_19.append(snk_h_v_x_40_19);
+                snakehead::shadow::root<5>(snk_roots_,
+                                           snk_h_sum_of_comp_40_19 = snakehead::own::add<1>(snk_h_sum_of_comp_40_19, snk_h_v_x_40_19));
             }
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_40_19);
         },
@@ -111,9 +112,8 @@ snakehead::Int Ints::total()
             snakehead::shadow::root<8>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(40);
-    return snakehead::list_sum(snk_h_comp_40_19) + more;
+    return snk_h_sum_of_comp_40_19 + more;
 }
 
 // generic_base_operators.py's top, which the initialisation runs.

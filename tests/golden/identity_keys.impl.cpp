@@ -38,7 +38,7 @@ SNK_SMALL snakehead::str Repo::_cached_identity_keys_4_Repo_load(snakehead::Int 
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     loads += 1;
-    return name + snakehead::to_str(k);
+    return snakehead::format(name, k);
 }
 
 // L12: cache def load(self, k: int) -> str:

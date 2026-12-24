@@ -72,6 +72,7 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
 let compile_file ?program ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
+  ignore (Opt.run ~vm:true p);
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None

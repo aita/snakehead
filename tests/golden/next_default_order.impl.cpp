@@ -140,8 +140,8 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
     static constexpr snakehead::Function fn_{"mx", "next_default_order.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(fs), decltype(ss),
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(fs), decltype(ss), snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, fs);
     snakehead::shadow::root<2>(snk_roots_, ss);
@@ -189,41 +189,60 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
                         snakehead::print(tmp_6);
                     } else if (k == 5) {
                         // L32: print(max([x for x in xs if x > 100]))
-                        snakehead::list<snakehead::Int> snk_h_comp_32_35;
-                        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_32_35);
+                        snakehead::Int snk_h_max_of_comp_32_35 = 0;
+                        snakehead::shadow::root<3>(snk_roots_, snk_h_max_of_comp_32_35);
+                        bool snk_h_seen_of_comp_32_35 = false;
                         for (snakehead::Int snk_h_v_x_32_35 : xs) {
-                            snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_32_35);
                             SNK_SAFEPOINT(32);
                             if (snk_h_v_x_32_35 > 100) {
-                                snakehead::shadow::safe_point();
-                                snk_h_comp_32_35.append(snk_h_v_x_32_35);
+                                if (!snk_h_seen_of_comp_32_35) {
+                                    snakehead::shadow::root<3>(snk_roots_,
+                                                               snk_h_max_of_comp_32_35 = snk_h_v_x_32_35);
+                                    snk_h_seen_of_comp_32_35 = true;
+                                } else if (snk_h_max_of_comp_32_35 < snk_h_v_x_32_35) {
+                                    snakehead::shadow::root<3>(snk_roots_,
+                                                               snk_h_max_of_comp_32_35 = snk_h_v_x_32_35);
+                                }
                             }
                         }
-                        snakehead::Int tmp_7 = snakehead::list_max(snk_h_comp_32_35);
-                        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_32_35);
-                        snakehead::shadow::unroot<3>(snk_roots_);
-                        SNK_CHECK(32);
-                        snakehead::print(tmp_7);
+                        if (!snk_h_seen_of_comp_32_35) {
+                            // L32: max([x for x in xs if x > 100]))
+                            snakehead::Int tmp_7 = snakehead::list_max(snakehead::list<snakehead::Int>());
+                            SNK_CHECK(32);
+                            snakehead::shadow::root<3>(snk_roots_, snk_h_max_of_comp_32_35 = tmp_7);
+                        }
+                        snakehead::print(snk_h_max_of_comp_32_35);
+                        snakehead::shadow::root<3>(snk_roots_, snk_h_max_of_comp_32_35);
                     } else if (k == 6) {
                         snakehead::print(snakehead::list_max_or(xs, 7));
                         snakehead::shadow::root<0>(snk_roots_, xs);
                     } else {
                         // L34: print(max(max(xs) for _ in range(1)))
-                        snakehead::list<snakehead::Int> snk_h_comp_34_27;
-                        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_34_27);
+                        snakehead::Int snk_h_max_of_comp_34_27 = 0;
+                        snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_34_27);
+                        bool snk_h_seen_of_comp_34_27 = false;
                         for (std::int64_t snk_h_v_ZuZu34_27 = 0; snk_h_v_ZuZu34_27 < 1; snk_h_v_ZuZu34_27++) {
                             snakehead::shadow::safe_point();
-                            // L34: (max(xs) for _ in range(1)))
-                            snakehead::Int tmp_8 = snakehead::list_max(xs);
+                            snakehead::Int snk_h_item_of_comp_34_27 = snakehead::list_max(xs);
                             snakehead::shadow::root<0>(snk_roots_, xs);
                             SNK_CHECK(34);
-                            snk_h_comp_34_27.append(tmp_8);
+                            if (!snk_h_seen_of_comp_34_27) {
+                                snakehead::shadow::root<4>(snk_roots_,
+                                                           snk_h_max_of_comp_34_27 = snk_h_item_of_comp_34_27);
+                                snk_h_seen_of_comp_34_27 = true;
+                            } else if (snk_h_max_of_comp_34_27 < snk_h_item_of_comp_34_27) {
+                                snakehead::shadow::root<4>(snk_roots_,
+                                                           snk_h_max_of_comp_34_27 = snk_h_item_of_comp_34_27);
+                            }
                         }
-                        snakehead::Int tmp_9 = snakehead::list_max(snk_h_comp_34_27);
-                        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_34_27);
-                        snakehead::shadow::unroot<5>(snk_roots_);
-                        SNK_CHECK(34);
-                        snakehead::print(tmp_9);
+                        if (!snk_h_seen_of_comp_34_27) {
+                            // L34: max(max(xs) for _ in range(1)))
+                            snakehead::Int tmp_8 = snakehead::list_max(snakehead::list<snakehead::Int>());
+                            SNK_CHECK(34);
+                            snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_34_27 = tmp_8);
+                        }
+                        snakehead::print(snk_h_max_of_comp_34_27);
+                        snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_34_27);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::IndexError>([&](snakehead::Exception* e) {

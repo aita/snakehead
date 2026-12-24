@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+import type_names
 from defassign import unbound_reads
 from hir import (
     Cls,
@@ -947,110 +948,11 @@ def classref(g: Gen, c: Cls) -> int:
 
 
 def ty_name(g: Gen, t: Ty) -> str:
-    """A type as the compiler's messages write it (Hir.ty_name)."""
-    match t:
-        case TInt():
-            return "int"
-        case TFloat():
-            return "float"
-        case TBool():
-            return "bool"
-        case TStr():
-            return "str"
-        case TBytes():
-            return "bytes"
-        case TByteArray():
-            return "bytearray"
-        case TArray(item):
-            return f"array[{ty_name(g, item)}]"
-        case TNone():
-            return "None"
-        case TAny():
-            return "Any"
-        case TPlain(name):
-            return {"executor": "InterpreterPoolExecutor", "exception_type": "type[BaseException]"}.get(name, "TracebackType")
-        case TList(e):
-            return f"list[{ty_name(g, e)}]"
-        case TSet(e):
-            return f"set[{ty_name(g, e)}]"
-        case TFrozenSet(e):
-            return f"frozenset[{ty_name(g, e)}]"
-        case TOptional(e):
-            return f"{ty_name(g, e)} | None"
-        case TIter(e):
-            return f"Iterator[{ty_name(g, e)}]"
-        case TTupleOf(e):
-            return f"tuple[{ty_name(g, e)}, ...]"
-        case TTuple(ts):
-            return f"tuple[{ty_names(g, ts)}]"
-        case TUnion(ts):
-            return " | ".join([ty_name(g, u) for u in ts])
-        case TDict(key, value):
-            return f"dict[{ty_name(g, key)}, {ty_name(g, value)}]"
-        case TDictView(view, key, value):
-            return f"dict_{view}[{ty_name(g, key)}, {ty_name(g, value)}]"
-        case TClass(i):
-            c = g.program.classes[i]
-            d = c.origin
-            if c.is_self:
-                return "Self"
-            if d is not None:
-                return f"{d.name}[{ty_names(g, tuple(c.targs))}]"
-            return c.name if len(c.tparams) == 0 else f"{c.name}[{', '.join(c.tparams)}]"
-        case TEnum(i):
-            return g.program.enums[i].name
-        case TFixed(name):
-            return name
-        case TFunc(ps, r):
-            return f"Callable[[{ty_names(g, ps)}], {ty_name(g, r)}]"
-        case TGen(y, s, r):
-            return f"Generator[{ty_name(g, y)}, {ty_name(g, s)}, {ty_name(g, r)}]"
-        case TCoro(r):
-            return f"Coroutine[None, None, {ty_name(g, r)}]"
-        case TJob(r):
-            return f"Future[{ty_name(g, r)}]"
-        case TVar(name):
-            proto = g.program.protocols.get(name)
-            return name.split("'")[0] if proto is None else proto.name
-        case TType(e):
-            return f"type[{ty_name(g, e)}]"
-        case TLiteral(_, ()):
-            return "Never"
-        case TLiteral(b, values):
-            return f"Literal[{', '.join([literal_name(g, b, v) for v in values])}]"
+    return type_names.ty_name(g.program, t)
 
 
 def ty_names(g: Gen, ts: tuple[Ty, ...]) -> str:
-    return ", ".join([ty_name(g, t) for t in ts])
-
-
-def literal_name(g: Gen, b: Ty, value: str) -> str:
-    kind, _, text = value.partition(" ")
-    if kind == "str":
-        return "'" + "".join([escaped(ch) for ch in text]) + "'"
-    match b:
-        case TEnum(i) if kind == "enum":
-            e = g.program.enums[i]
-            return f"{e.name}.{e.members[int(text)][0]}"
-        case _:
-            return text
-
-
-def escaped(ch: str) -> str:
-    """As OCaml's String.escaped writes it, a byte at a time."""
-    if ch in '\\"':
-        return "\\" + ch
-    if ch == "\n":
-        return "\\n"
-    if ch == "\t":
-        return "\\t"
-    if ch == "\r":
-        return "\\r"
-    if ch == "\b":
-        return "\\b"
-    if " " <= ch <= "~":
-        return ch
-    return "".join([f"\\{x:03d}" for x in ch.encode("utf-8")])
+    return type_names.ty_names(g.program, ts)
 
 
 KINDS = [

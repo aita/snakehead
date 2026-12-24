@@ -132,7 +132,7 @@ struct Shape : snakehead::Object {
     SNK_SMALL Shape* build();
 
     // L78: def about(self) -> str:
-    snakehead::str about();
+    SNK_SMALL snakehead::str about();
 
     // L75: def build(cls) -> "Shape":
     virtual Shape* snk_h_new_0_Shape_0();

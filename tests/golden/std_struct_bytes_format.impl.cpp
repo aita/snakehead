@@ -36,7 +36,7 @@ void main()
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::structs::write_bytes(snk_h_part_struct_out_10_11, 0, 4,
-                                    snakehead::bytes(std::string_view("abcd", 4)));
+                                    snakehead::bytes_literal<"abcd">());
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_struct_out_10_11);
     snakehead::shadow::safe_point();
     // L10: H.pack(b"abcd", 7)
@@ -89,7 +89,7 @@ void main()
     snakehead::str snk_h_print_arg4_12_4 = ::snk::std_struct_bytes_format::H->format;
     snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg4_12_4);
     snakehead::Int snk_h_print_arg5_12_4 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
-                                                                    snakehead::str>{std::in_place_index<0>, snakehead::bytes(std::string_view("<iq", 3))});
+                                                                    snakehead::str>{std::in_place_index<0>, snakehead::bytes_literal<"<iq">()});
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg5_12_4);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -108,8 +108,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3), [struct.Struct("=i2H")])
-    snakehead::bytes snk_h_part_struct_buffer_13_10 = snakehead::bytes(std::string_view("\001\002",
-                                                                                        2));
+    snakehead::bytes snk_h_part_struct_buffer_13_10 = snakehead::bytes_literal<"\001\002">();
     snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_buffer_13_10);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_13_10 = ::snk::struct_::_exact(snakehead::len(snk_h_part_struct_buffer_13_10),
@@ -188,15 +187,14 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), ::snk::struct_::Struct*);
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
                                                               std::variant<snakehead::bytes,
-                                                              snakehead::str>{std::in_place_index<0>, snakehead::bytes(std::string_view("<4sI", 4))});
+                                                              snakehead::str>{std::in_place_index<0>, snakehead::bytes_literal<"<4sI">()});
     snakehead::shadow::root<0>(snk_roots_, struct_1);
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
     ::snk::std_struct_bytes_format::H = snakehead::stored_global<::snk::struct_::Struct*>(struct_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(5);
-    ::snk::std_struct_bytes_format::F = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view(">h",
-                                                                                                                     2)));
+    ::snk::std_struct_bytes_format::F = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<">h">());
     snakehead::shadow::safe_point();
     ::snk::std_struct_bytes_format::main();
     SNK_CHECK(21);

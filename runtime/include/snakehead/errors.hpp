@@ -1474,6 +1474,41 @@ BaseException* take_host_exception();
 SNAKEHEAD_COLD bool host_left_();
 SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : false; }
 
+#if defined(SNAKEHEAD_THREADS)
+// Whether the program's data is shared yet (SPEC.md 5.3 T7). Until a second thread is there nothing is: a module
+// variable's objects are its one thread's own, as in a program without threads, and no store publishes any. The
+// first start() publishes all that the module variables reach (begin_sharing), before the thread runs. For the
+// thread that is there already it changes in a call it makes, between two operations and never in one.
+// Never cleared.
+#if defined(SNAKEHEAD_THREADS_MET)   // (a test's: shared from the beginning)
+inline std::atomic<bool> threads_met{true};
+#else
+inline std::atomic<bool> threads_met{false};
+#endif
+SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::memory_order_relaxed); }
+// On the thread that is there: every module variable's objects published. Called by the first start(), by
+// Handle::share(), and by a host before a thread of its own enters script code (snakehead::begin_sharing).
+// A fatal error from another thread, in a job, and in an interrupt poll's callback, which runs inside a loop that
+// may have asked already.
+void begin_sharing();
+inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+// A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the
+// program's or call of a function value: places where a start() may be, as no loop that asked once has one.
+void share_sometimes();
+#else
+SNAKEHEAD_INLINE void share_sometimes() noexcept {}
+#endif
+// (another thread's entry before that: the fatal error. core.cpp)
+SNAKEHEAD_COLD void other_thread_entered(const Context* c);
+inline std::atomic<const Context*> first_entered{nullptr};
+SNAKEHEAD_INLINE void note_entry(const Context* c)
+{
+    if (first_entered.load(std::memory_order_relaxed) != c) [[unlikely]]
+        other_thread_entered(c);
+}
+#endif
+
 // A host entry's record (role entry, or main for run_main's): f() under it, at one more script
 // depth. A fault in f lands here and its object is the outcome; a fatal error lands here too
 // (setjmp gives 2) unless the record is run_main's. Entered while a fault is unwinding (from a
@@ -1491,6 +1526,9 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
 #endif
     if (ctx().stopped != Fatal::none) [[unlikely]]
         return Outcome{nullptr, ctx().stopped, true};
+#if defined(SNAKEHEAD_THREADS)
+    note_entry(&ctx());
+#endif
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();

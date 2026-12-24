@@ -235,12 +235,7 @@ snakehead::str Shape::info()
     snakehead::str tmp_1 = snk_h_get0_names_1[-1];
     snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
     SNK_CHECK(49);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::str tmp_2 = snakehead::to_str(snk_h_get0_sides_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2 + "sh";
+    return snakehead::format(tmp_1, snk_h_get0_sides_1, "sh");
 }
 
 // L52: def static() -> int:

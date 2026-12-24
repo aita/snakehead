@@ -1,0 +1,7 @@
+snakehead-interface 1
+module lines_of_operations (lines_of_operations.py)
+imports traceback
+def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, RecursionError; may allocate; escapes big
+def $init() -> None: may raise RecursionError, IndexError, ValueError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, IndexError, ValueError, KeyboardInterrupt; may allocate
+cpp-interface 955b60f90a05a44a928a67c4616ffde5

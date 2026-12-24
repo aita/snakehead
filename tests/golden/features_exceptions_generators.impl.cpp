@@ -146,7 +146,7 @@ void _contextmanager_tag::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tag",
                                                               "features_exceptions_generators.py",
                                                               37};
-    snakehead::print("</" + name + ">");
+    snakehead::print(snakehead::format("</", name, ">"));
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
@@ -164,7 +164,7 @@ bool _contextmanager_tag::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        snakehead::print("<" + name + ">");
+        snakehead::print(snakehead::format("<", name, ">"));
         snakehead::shadow::safe_point();
         // L40: try:
     case 1:;
@@ -291,14 +291,14 @@ bool counter::snk_h_step(snakehead::Int& out)
             }
             if (got == -1) {
                 // L94: return "done " + str(total)
-                returned = "done " + snakehead::to_str(total);
+                returned = snakehead::format("done ", total);
                 state = -1;
                 return false;
             }
             total += got;
             if (total >= n) {
                 // L97: return "limit " + str(total)
-                returned = "limit " + snakehead::to_str(total);
+                returned = snakehead::format("limit ", total);
                 state = -1;
                 return false;
             }
@@ -862,7 +862,7 @@ snakehead::str catch_(snakehead::Int n)
         },
         snakehead::except<NotFound>([&](NotFound* e) {
             snakehead::shadow::root<1>(snk_roots_,
-                                       result = "notfound " + e->key + " " + snakehead::exception_str(e));
+                                       result = snakehead::format("notfound ", e->key, " ", snakehead::exception_str(e)));
             snakehead::shadow::safe_point();
             returning = true;
         }),
@@ -876,7 +876,7 @@ snakehead::str catch_(snakehead::Int n)
             returning = true;
         })),
         snakehead::otherwise([&] {
-            snakehead::shadow::root<1>(snk_roots_, result = "ok " + snakehead::to_str(r));
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::format("ok ", r));
             snakehead::shadow::root<2>(snk_roots_, r);
             snakehead::shadow::safe_point();
             returning = true;
@@ -1232,11 +1232,9 @@ void main()
         SNK_CHECK(168);
         snakehead::shadow::safe_point();
     }
-    if (!false) {
-        snakehead::raise_assertion(snakehead::str("tail assert"));
-        SNK_CHECK(169);
-        snakehead::shadow::safe_point();
-    }
+    snakehead::raise_assertion(snakehead::str("tail assert"));
+    SNK_CHECK(169);
+    snakehead::shadow::safe_point();
 }
 
 // features_exceptions_generators.py's top, which the initialisation runs.

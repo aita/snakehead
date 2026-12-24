@@ -59,8 +59,8 @@ Tally* tally(snakehead::str name, snakehead::Int n)
     static constexpr snakehead::Function fn_{"tally", "jobs_snakehead_futures.py", 20};
     SNK_FRAME(Tally*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(n), snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, Tally*);
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(n), snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, n);
     if (n < 0) {
@@ -68,8 +68,8 @@ Tally* tally(snakehead::str name, snakehead::Int n)
         SNK_RAISE(snakehead::exception_with<Refused>(snakehead::box(name)), 22);
     }
     // L23: return Tally(name, sum(range(n)))
-    snakehead::list<snakehead::Int> snk_h_comp_23_27;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_23_27);
+    snakehead::Int snk_h_sum_of_comp_23_27 = 0;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27);
     // L23: range(n)))
     snakehead::Int snk_h_elt_23_27_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, snk_h_elt_23_27_from_1);
@@ -98,7 +98,8 @@ Tally* tally(snakehead::str name, snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, snk_h_elt_23_27_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(23);
-            snk_h_comp_23_27.append(snk_h_elt_23_27_big_1);
+            snakehead::shadow::root<2>(snk_roots_,
+                                       snk_h_sum_of_comp_23_27 += snk_h_elt_23_27_big_1);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -109,19 +110,14 @@ Tally* tally(snakehead::str name, snakehead::Int n)
                                                                                   snk_h_elt_23_27_b_1,
                                                                                   1);
             for (; snk_h_elt_23_27 < snk_h_elt_23_27_end_1; snk_h_elt_23_27++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_23_27.append(snk_h_elt_23_27);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27 += snk_h_elt_23_27);
+                snakehead::shadow::safe_point_big(snk_h_sum_of_comp_23_27);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27);
             }
         }
     }
-    Tally* tally_1 = snakehead::init(snakehead::make<Tally>(), name,
-                                     snakehead::list_sum(snk_h_comp_23_27));
-    snakehead::shadow::root<7>(snk_roots_, tally_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_23_27);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    Tally* tally_1 = snakehead::init(snakehead::make<Tally>(), name, snk_h_sum_of_comp_23_27);
     SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     return tally_1;
 }
 

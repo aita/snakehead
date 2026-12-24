@@ -265,8 +265,7 @@ snakehead::Int local()
     snakehead::list<snakehead::Int> lru_cache{1, 2, 3};
     snakehead::list<snakehead::Int> snk_h_comp_27_12;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, lru_cache);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_27_12);
     for (snakehead::Int snk_h_v_cache_27_12 : lru_cache) {
@@ -279,22 +278,16 @@ snakehead::Int local()
     snakehead::shadow::root<3>(snk_roots_, wraps);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L28: return sum(cache * 2 for cache in wraps) + lru_cache[0]
-    snakehead::list<snakehead::Int> snk_h_comp_28_14;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_28_14);
+    snakehead::Int snk_h_sum_of_comp_28_14 = 0;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_sum_of_comp_28_14);
     for (snakehead::Int snk_h_v_cache_28_14 : wraps) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_cache_28_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(28);
-        snk_h_comp_28_14.append(snk_h_v_cache_28_14 * 2);
+        snakehead::shadow::root<4>(snk_roots_,
+                                   snk_h_sum_of_comp_28_14 = snakehead::own::add<3>(snk_h_sum_of_comp_28_14, snk_h_v_cache_28_14 * 2));
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int tmp_1 = snakehead::list_sum(snk_h_comp_28_14);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_28_14);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_2 = lru_cache[0];
-    return tmp_1 + tmp_2;
+    return snk_h_sum_of_comp_28_14 + lru_cache[0];
 }
 
 // functools_cache_names.py's top, which the initialisation runs.

@@ -109,14 +109,16 @@ void strs(snakehead::str z, snakehead::Int one, snakehead::Int zero)
     snakehead::shadow::root<3>(snk_roots_, s = snakehead::own::append(s, s_room, "b"));
     snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    snakehead::str k = snakehead::format(snakehead::own::share(s, s_room));
+    snakehead::str k = snakehead::format(s);
     snakehead::shadow::root<15>(snk_roots_, k);
+    snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, s = snakehead::own::append(s, s_room, "c"));
     snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    snakehead::str l = snakehead::format(snakehead::own::share(s, s_room));
+    snakehead::str l = snakehead::format(s);
     snakehead::shadow::root<16>(snk_roots_, l);
+    snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, s = snakehead::own::append(s, s_room, "d"));
     snakehead::shadow::root<3>(snk_roots_, s);
@@ -472,7 +474,7 @@ snakehead::str raising(snakehead::list<snakehead::str> xs, snakehead::str z)
         snakehead::onward_if_raised();
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return keep + "|" + s;
+    return snakehead::format(keep, "|", s);
 }
 
 // L121: def ints(a: int, n1: int, n0: int) -> None:

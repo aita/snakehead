@@ -4,6 +4,7 @@
   syntax
   hir
   semantic
+  opt
   cppgen
   lowering
   formatter

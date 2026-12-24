@@ -1,0 +1,8 @@
+Sized.size: noraise; noalloc
+Box.size: noraise; noalloc
+make: noraise; may allocate: line 25 allocates a list
+count: noraise; may allocate: line 29 allocates a list
+twice: noraise; may allocate: line 33 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError; may allocate: line 37 calls make, which allocates a list (line 25)
+$init: may raise IndexError; may allocate: line 64 calls main, which calls make, which allocates a list (line 25)
+$start: may raise IndexError; may allocate: line 64 calls $init, which calls main, which calls make, which allocates a list (line 25)

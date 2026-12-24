@@ -860,14 +860,15 @@ bool greeter::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             // L68: a = yield a.name + " says " + a.sound()
-            tmp_1 = a->name + " says ";
+            tmp_1 = a->name;
             sound_1 = a->sound();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 68);
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::root<1>(snk_roots_, out = tmp_1 + sound_1);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       out = snakehead::format(tmp_1, " says ", sound_1));
             state = 2;
             return true;
         case 2:;

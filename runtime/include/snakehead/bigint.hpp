@@ -18,7 +18,10 @@
 // CPython keeps them, and immortal nowhere (every one is the collector's; eager freeing waits for
 // its own design, section 7, so there is no `own` argument).
 //
-// The algorithms are adapted from CPython 3.14's Objects/longobject.c (bigint.cpp says which):
+// The operations are the core's (snakehead/core/bigint.hpp, runtime/src/core_bigint.cpp): int.hpp
+// calls it where nothing can raise, bigint.cpp where a status becomes an exception.
+//
+// The algorithms are adapted from CPython 3.14's Objects/longobject.c (core_bigint.cpp says which):
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
 //

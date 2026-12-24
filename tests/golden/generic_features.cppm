@@ -84,7 +84,7 @@ struct Labeler : snakehead::Object {
         count += 1;
         SNK_ROOTS(depth_.context(), decltype(x));
         snakehead::shadow::root<0>(snk_roots_, x);
-        return {prefix + snakehead::to_str(count), x};
+        return {snakehead::format(prefix, count), x};
     }
 
     // L104: def pick[T](self, xs: list[T], i: int = 0) -> T:
@@ -138,18 +138,10 @@ template <class S> snakehead::str describe(S s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: return s.name + " " + str(s.area())
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::str tmp_1 = s->name + " ";
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = s->name;
     double area_1 = s->area();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(43);
-    snakehead::str tmp_2 = snakehead::to_str(area_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L46: def total[N: int](xs: list[N]) -> int:

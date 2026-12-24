@@ -16,6 +16,15 @@ release before counted ("release"), both with clang 18 on Linux x86-64; a load o
 than TOLERANCE fails, one under it by as much is worth an --update. The table says how each stands
 against the release: what a change to the figures is judged by.
 
+Each load is counted again in three forms with threads (`lcg+threads`), made from its text here, for what
+threads cost a program's single-threaded work. They differ by what a second thread could reach:
+
+    +threads   it imports threading; its data is reached from no module variable
+    +global    a module variable holds the World as well, so all of it is published; no thread is started
+    +started   as +global, and a second thread was started and has ended before the first frame
+
+The table's last column gives them against the plain load.
+
 Needs the compiler (dune build), clang++ and lld 18, valgrind, CPython 3.14.
 """
 from __future__ import annotations
@@ -24,6 +33,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -33,7 +43,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 FIGURES = HERE / "figures.json"
-LOADS = ("lcg", "entities", "tiles", "churn", "pool")
+PLAIN = ("lcg", "entities", "tiles", "churn", "pool")
+FORMS = ("threads", "global", "started")
+LOADS = (*PLAIN, *(f"{load}+{form}" for form in FORMS for load in PLAIN))
+SETUP = "def setup() -> World:\n    return "
 FRAMES = (20, 60)
 TOLERANCE = 0.03
 
@@ -45,9 +58,42 @@ def must(cmd: list[str], cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
     return r
 
 
+def sources(load: str) -> tuple[str, Path]:
+    """The load's module and the directory of its files: this one, or one made for its form with threads."""
+    name, _, form = load.partition("+")
+    if not form:
+        return name, HERE
+    out = ROOT / "build" / "host_frames" / f"{form}-sources" / name
+    out.mkdir(parents=True, exist_ok=True)
+    for f in (f"{name}.build", f"{name}_run.cpp", "drive.inc", "rng.py", "run.py"):
+        shutil.copyfile(HERE / f, out / f)
+    # (the modules' own statements, which a plain load has none of)
+    drive = (out / "drive.inc").read_text(encoding="utf-8")
+    entered = "    snakehead::Handle<LOAD::World*> world;\n"
+    assert entered in drive
+    (out / "drive.inc").write_text(drive.replace(entered, f"    if (snakehead::guarded_call([] {{ LOAD::snk_h_start(); }}))\n        std::exit(3);\n{entered}"),
+                                   encoding="utf-8")
+    text = (HERE / f"{name}.py").read_text(encoding="utf-8")
+    head, setup, made = text.partition(SETUP)
+    head = head.replace("from __future__ import annotations\n", "from __future__ import annotations\n\nimport threading\n", 1)
+    if not setup or "import threading" not in head:
+        raise SystemExit(f"{name}.py: no setup() to change")
+    made, _, rest = made.partition("\n")
+    if form == "threads":
+        head += "UNUSED = threading.Lock()\n\n\n"
+        body = f"    return {made}\n"
+    else:
+        head += "KEPT: World | None = None\n\n\ndef idle() -> None:\n    pass\n\n\n"
+        start = "    t = threading.Thread(target=idle)\n    t.start()\n    t.join()\n" if form == "started" else ""
+        body = f"    global KEPT\n{start}    w = {made}\n    KEPT = w\n    return w\n"
+    (out / f"{name}.py").write_text(f"{head}def setup() -> World:\n{body}{rest}", encoding="utf-8")
+    return name, out
+
+
 def build(load: str, tree: Path, label: str) -> Path:
     out = ROOT / "build" / "host_frames" / f"{load}-{label}"
-    must([str(tree / "_build/default/compiler/bin/main.exe"), "build", str(HERE / f"{load}.py"), "--project", str(HERE / f"{load}.build"),
+    load, here = sources(load)
+    must([str(tree / "_build/default/compiler/bin/main.exe"), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
           "--cc", "clang", "--release", "--modules", "--no-debug", "-o", str(out)], cwd=tree)
     return sorted(out.glob(f"*-release/{load}.exe"))[0]
 
@@ -63,7 +109,8 @@ def measure(load: str, tree: Path, label: str) -> tuple[Path, int]:
     """The load's program and its instructions a frame."""
     exe = build(load, tree, label)
     (few, _), (many, output) = count(exe, FRAMES[0]), count(exe, FRAMES[1])
-    want = must([sys.executable, "run.py", load, str(FRAMES[1])], cwd=HERE).stdout
+    name, here = sources(load)
+    want = must([sys.executable, "run.py", name, str(FRAMES[1])], cwd=here).stdout
     if output != want:
         raise SystemExit(f"{load}: the output is not CPython's: {output!r}, not {want!r}")
     return exe, (many - few) // (FRAMES[1] - FRAMES[0])
@@ -89,19 +136,20 @@ def main() -> int:
     args = ap.parse_args()
     if unknown := set(args.loads) - set(LOADS):
         ap.error(f"no load is named {', '.join(sorted(unknown))}")
-    loads = args.loads or list(LOADS)
+    loads = args.loads or list(PLAIN if args.release_tree else LOADS)
     tree, label, key = (args.release_tree.resolve(), "release", "release") if args.release_tree else (ROOT, "now", "now")
     with ThreadPoolExecutor(args.j) as pool:
         counted = dict(zip(loads, pool.map(lambda load: measure(load, tree, label), loads)))
     figures: dict[str, dict[str, int]] = json.loads(FIGURES.read_text(encoding="utf-8")) if FIGURES.exists() else {"now": {}, "release": {}}
-    print("| load | instructions a frame | figure | change | against the release |" + (" frame, us |" if args.time else ""))
-    print("|---|---|---|---|---|" + ("---|" if args.time else ""))
+    print("| load | instructions a frame | figure | change | against the release | against no threads |" + (" frame, us |" if args.time else ""))
+    print("|---|---|---|---|---|---|" + ("---|" if args.time else ""))
     slower, faster = [], []
     for load, (exe, n) in counted.items():
         old, release = figures[key].get(load), figures["release"].get(load)
         change = n / old - 1 if old else 0.0
         (slower if change > TOLERANCE else faster if change < -TOLERANCE else []).append(load)
-        print(f"| {load} | {n:,} | {f'{old:,}' if old else '-'} | {change:+.1%} | {f'{n / release:.2f}x' if release else '-'} |"
+        print(f"| {load} | {n:,} | {f'{old:,}' if old else '-'} | {change:+.1%} | {f'{n / release:.2f}x' if release else '-'} | "
+              + (f"{n / plain:.2f}x |" if "+" in load and (plain := counted.get(load.partition("+")[0], (exe, figures[key].get(load.partition("+")[0], 0)))[1]) else "- |")
               + (f" {frame_time(exe)} |" if args.time else ""))
     if args.update or args.release_tree:
         figures[key].update({load: n for load, (_, n) in counted.items()})

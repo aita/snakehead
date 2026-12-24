@@ -24,18 +24,18 @@ SNK_SMALL void Node::init_(snakehead::Any v)
     static constexpr snakehead::Function fn_{"__init__", "threads_dynamic_fields.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Any>(this, v));
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Any>(this, v));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(name,
+    snakehead::store(this, name,
                      snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("n"))));
     snakehead::shadow::safe_point();
-    snakehead::store(next, snakehead::stored<snakehead::Any>(this, snakehead::Any()));
+    snakehead::store(this, next, snakehead::stored<snakehead::Any>(this, snakehead::Any()));
     snakehead::shadow::safe_point();
-    snakehead::store(n, 0);
+    snakehead::store(this, n, 0);
     snakehead::store(f, 0.0);
-    snakehead::store(s, snakehead::stored<snakehead::str>(this, ""));
-    snakehead::store(xs,
+    snakehead::store(this, s, snakehead::stored<snakehead::str>(this, ""));
+    snakehead::store(this, xs,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
     snakehead::shadow::safe_point();
 }

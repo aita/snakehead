@@ -114,7 +114,8 @@ const snakehead::Descriptor* deco_closure_0::operator()(const snakehead::Descrip
     static constexpr snakehead::Function fn_{"deco", "decorators_classes.py", 25};
     SNK_FRAME(const snakehead::Descriptor*);
     SNK_ENTER();
-    ::snk::decorators_classes::order.append(tag + " " + snakehead::type_attr_name(cls));
+    ::snk::decorators_classes::order.append(snakehead::format(tag, " ",
+                                                              snakehead::type_attr_name(cls)));
     snakehead::shadow::safe_point();
     return cls;
 }

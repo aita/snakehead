@@ -53,7 +53,7 @@ bool V::eq_(V* other)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("unlucky"))),
                   17);
     }
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L20: def __hash__(self) -> int:
@@ -140,7 +140,7 @@ bool K::eq_(K* other)
     ::snk::dict_dunder_calls::LOG.set(0,
                                       snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(::snk::dict_dunder_calls::LOG[0] * 31, x), snakehead::Int(1)), snakehead::Int(1000003)));
     ::snk::dict_dunder_calls::LOG.set(1, ::snk::dict_dunder_calls::LOG[1] + 1);
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L127: def __hash__(self) -> int:
@@ -202,7 +202,7 @@ bool M::eq_(M* other)
         SNK_CHECK(181);
         snakehead::shadow::safe_point();
     }
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L184: def __hash__(self) -> int:
@@ -650,7 +650,7 @@ void changed()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::dict<M*, snakehead::Int>, M*,
               std::variant<snakehead::Int, std::monostate>, snakehead::Int,
-              snakehead::list<snakehead::Int>, M*, snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, M*);
     for (std::int64_t act = 0; act < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(192);
@@ -697,15 +697,11 @@ void changed()
                 SNK_SAFEPOINT(202);
                 snk_h_comp_202_21.append(snk_h_v_k_202_21->x);
             }
-            snakehead::list<snakehead::Int> snk_u_2 = snakehead::sorted(snk_h_comp_202_21, false);
-            snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+            snk_h_comp_202_21.sort(false);
+            snakehead::print(snk_h_comp_202_21, d.values_view().list()[-1]);
             snakehead::shadow::root<4>(snk_roots_, snk_h_comp_202_21);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::Int snk_u_3 = d.values_view().list()[-1];
             snakehead::shadow::unroot<0>(snk_roots_);
-            snakehead::print(snk_u_2, snk_u_3);
-            snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
 }

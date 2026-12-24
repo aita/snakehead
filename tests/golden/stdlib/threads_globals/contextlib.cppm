@@ -71,7 +71,7 @@ template <class T> void GeneratorContextManager_<T>::init_(snakehead::Generator<
                                                            snakehead::NoneType,
                                                            snakehead::NoneType>* gen)
 {
-    snakehead::store(this->gen, snakehead::stored<snakehead::Generator<T, snakehead::NoneType,
+    snakehead::store(this, this->gen, snakehead::stored<snakehead::Generator<T, snakehead::NoneType,
                      snakehead::NoneType>*>(this, gen));
 }
 
