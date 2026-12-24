@@ -73,7 +73,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/pads/players.py",) * 2, ("tests/hosts/vectors/motion.py",) * 2,
                  ("tests/hosts/controls/presses.py",) * 2,
                  ("tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py"),
-                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
+                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2, ("tests/hosts/attrs/nullable.py",) * 2,
                  ("tests/hosts/attrs/attrs.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
                  ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
