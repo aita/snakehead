@@ -165,7 +165,7 @@ PROGRAMS = [
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
     ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
-    # debug information poisons freed cells (tests/hosts/poison:)
+    # the runtime's debug checks poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
     # each exception's traceback entries, read by the driver and compared with CPython's
     # traceback module (tests/hosts/tracebacks)
@@ -284,6 +284,8 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
+    ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -456,6 +458,21 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     # (bytes that are not UTF-8, which a program that reads freed memory may print, show as
     # replacement characters in the comparison instead of stopping the test)
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
+
+
+LIMIT = 600   # seconds for one run of a program: past it, it hangs
+
+
+def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env=env)
+    try:
+        out, err = p.communicate(timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        print(f"HANGS: {' '.join(cmd)}: stopped after {LIMIT} s, having printed:\n{out[-2000:]}\n{err[-2000:]}", flush=True)
+        err += f"\nstopped after {LIMIT} s\n"
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
 def linked_with_lto(exe: str) -> bool:
@@ -639,19 +656,29 @@ MINI_ARENA = 256 << 10
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+}
+
+# Programs that are not run on Windows, and why
+WINDOWS_NOT_RUN = {
+    "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
 }
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
-} | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
+} | {"relations_claims": "its @noraise functions read lists another thread may change (an error with threads)",
+     "identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
     "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
+# The programs whose output is that of the runtime's debug checks: a release build of them is asked to
+# keep those (--debug-checks)
+DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -742,6 +769,8 @@ def main() -> int:
     ap.add_argument("--store-entry", action="store_true",
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--debug-checks", action="store_true",
+                    help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--sanitize", choices=["thread", "address"],
@@ -780,7 +809,7 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     if args.assert_wrapping:
         return wrapping(args.snakehead, toolchains, args.shard)
-    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
+    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
             + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
@@ -827,6 +856,9 @@ def main() -> int:
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
             continue
+        if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
+            rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -850,15 +882,17 @@ def main() -> int:
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
             if release and not args.release:
                 label += " release"
+            checks = release and program in DEBUG_CHECK_PROGRAMS and not args.debug_checks
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
+                         + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
-                   *(["--release"] if release and not args.release else [])]
+                   *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
@@ -888,7 +922,7 @@ def main() -> int:
                 sys.stderr.write(b.stderr)
                 continue
             if exe.endswith(".js"):   # WebAssembly: node runs it
-                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
+                r = run_program([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
                     # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
                     # run` turns its wasm offset into the Python line
@@ -896,7 +930,7 @@ def main() -> int:
                 if program in KNOWN_WASM_STDERR:
                     r.stderr = r.stderr.replace(*KNOWN_WASM_STDERR[program])
             else:
-                r = run([exe, *pargs], env=run_env)
+                r = run_program([exe, *pargs], env=run_env)
             # the report: only where both run the same file
             compared = py_file == snakehead_file and (has_report(py.stderr) or has_report(r.stderr))
             py_report = normalize(py.stderr, program_dir, cpython=True) if compared else ""
@@ -954,7 +988,7 @@ def main() -> int:
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
-        rows.insert(0, "Built in the release profile (--release).\n")
+        rows.insert(0, "Built in the release profile (--release" + (" --debug-checks" if args.debug_checks else "") + ").\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
     if args.store_entry:

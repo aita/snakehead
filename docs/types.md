@@ -262,6 +262,12 @@ results, locals, fields and list elements may hold one, and calling it calls the
   that leaves the argument out passes that local (a closure making the call captures it). A
   call by its name takes keywords in any order; the arguments are evaluated as written, then
   passed by parameter.
+- A function of a module's top, or a method, may have any default value too, evaluated once where
+  the `def` or the `class` statement runs and shared by the calls (`def f(w: int = W)`,
+  `def f(xs: list[int] = [])`): one that is no constant goes into a module variable of a hidden
+  name, assigned just before the statement (`Semantic.Def_defaults`). Not yet: one of a parameter
+  without a hint, or whose type names a type parameter, and a method's that reads a name of its
+  own class body.
 - A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
   result.
 - Closures in `__init__` (the class's struct then follows the closure's) and in methods of frozen

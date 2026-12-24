@@ -298,8 +298,10 @@ let type_range (t : ty) : range option =
 
 let is_int_ty (t : ty) = match t with TInt -> true | TLiteral (TInt, _) -> true | _ -> false
 
-(* 2**60: the bound of len() (point 5) and of a loop over a container (2.6) *)
-let len_bound = B.pow2 60
+(* 2**48: the bound of len() (point 5) and of a loop over a container (2.6). An element takes a byte of the heap at
+   least, and a heap reserves less than that many (space_bytes, checked where the runtime is compiled: core.hpp), so
+   that an index times what a step takes (i * 8, i * width) is still a small int. *)
+let len_bound = B.pow2 Relations.len_bits
 
 (* -- 2.7 held as a machine integer ------------------------------------------------------ *)
 
@@ -811,7 +813,7 @@ and walk_stmt_ st facts (s : stmt) : fact list =
       | TTuple (t :: ts) when List.for_all (equal_ty t) ts -> (Some t, true)
       | TDict (k, _) -> (Some k, true)
       | TDictView (w, k, vt) -> (Some (dview_elt w k vt), true)
-      | TStr | TBytes | TByteArray | TTuple _ -> (None, true)
+      | TStr | TBytes | TByteArray | TArray _ | TTuple _ -> (None, true)
       | _ -> (None, false)
     in
     (match Option.bind elt type_range with

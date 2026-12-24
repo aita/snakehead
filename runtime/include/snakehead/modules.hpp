@@ -314,7 +314,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int floor(double x) { return detail::whole(std
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int ceil(double x) { return detail::whole(std::ceil(x)); }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int trunc(double x) { return detail::whole(std::trunc(x)); }
 
-inline bool isnan(double x) { return std::isnan(x); }
+// (of its bits: MSVC's optimiser, inlining this before a range check of the same x, was seen to answer false for a nan,
+// with std::isnan as with x != x)
+inline bool isnan(double x) { return (std::bit_cast<std::uint64_t>(x) << 1) > (std::uint64_t{0x7ff0000000000000} << 1); }
 inline bool isinf(double x) { return std::isinf(x); }
 inline bool isfinite(double x) { return std::isfinite(x); }
 

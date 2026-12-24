@@ -16,6 +16,9 @@ type ty =
   | TBytes  (** bytes: immutable, a snakehead::bytes (a heap object laid out as a str's) *)
   | TByteArray  (** bytearray: a growable buffer of bytes held by reference, a snakehead::bytearray *)
   | TNone
+  | TArray of ty
+      (** array.array[int] or array.array[float]: elements side by side, of the C type its typecode
+          names, held by reference; a snakehead::array<Int> or snakehead::array<double> *)
   | TList of ty
   | TTuple of ty list
   | TTupleOf of ty  (** tuple[T, ...]: a *args parameter's value, of any length; a snakehead::tuple_of *)
@@ -500,6 +503,8 @@ and builtin_info = {
   bcall : bcpp;  (** how C++ calls it *)
   bfails : bool;  (** its own operation can fail (Effects.builtin_raises: the classes) *)
   balloc : string option;  (** what it allocates, as @noalloc reports it ("allocates a list") *)
+  bwaits : bool;  (** it may wait, in a program with threads: another thread may collect meanwhile what the calling one
+                      holds, whose callers keep it in a frame (Effects.find_stops) *)
   level : level;  (** its side effects, for the evaluation order *)
   writes_receiver : bool;  (** writes its first argument (a container) *)
   args_escape : args_escape;  (** what it does with its arguments (the escape analysis) *)
@@ -873,6 +878,7 @@ let rec ty_name = function
   | TStr -> "str"
   | TBytes -> "bytes"
   | TByteArray -> "bytearray"
+  | TArray t -> "array[" ^ ty_name t ^ "]"
   | TNone -> "None"
   | TList t -> "list[" ^ ty_name t ^ "]"
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
@@ -935,7 +941,7 @@ let widened = function F32 | F64 -> TFloat | _ -> TInt
 
 let rec equal_ty a b =
   match (a, b) with
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y | TJob x, TJob y -> equal_ty x y
+  | TList x, TList y | TArray x, TArray y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y | TJob x, TJob y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
@@ -1070,7 +1076,7 @@ let static_member (m : meth) =
 let rec ty_match a b =
   match (a, b) with
   | TVar _, _ | _, TVar _ -> true
-  | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
+  | TList x, TList y | TArray x, TArray y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
   | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
   | TDictView (w, a, b), TDictView (w', c, d) -> w = w' && ty_match a c && ty_match b d
   | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys

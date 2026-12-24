@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 12): what the passes ported
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 13): what the passes ported
 need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -83,6 +83,7 @@ from hir import (
     StrLit,
     StrTag,
     TAny,
+    TArray,
     Tag,
     TBool,
     TByteArray,
@@ -288,6 +289,8 @@ class Reader:
                 return TBytes()
             case "bytearray":
                 return TByteArray()
+            case "array":
+                return TArray(self.ty(o, "item"))
             case "none":
                 return TNone()
             case "any":
@@ -798,8 +801,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 12:
-            raise ValueError("not a version 12 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 13:
+            raise ValueError("not a version 13 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):
@@ -828,6 +831,7 @@ class Reader:
             self.functions,
             self.methods,
             called,
+            doc.flag("ffi"),
             given,
             self.enums,
             doc.integer("root"),

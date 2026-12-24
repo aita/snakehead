@@ -31,7 +31,7 @@ let is_none t = not (t.all || t.lens || t.elems || t.globals) && Names.is_empty 
 (* values whose printing, formatting, comparing, hashing or truth runs no code of the program *)
 let rec plain (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TFixed _ -> true
   | TEnum en -> en.estr = None && en.erepr = None && en.emethods = []
   | TLiteral (t, _) | TList t | TSet t | TFrozenSet t | TTupleOf t -> plain t
   | TTuple ts | TUnion ts -> List.for_all plain ts
@@ -49,7 +49,7 @@ let rec runs_when_used (t : ty) =
 (* a container whose length can change, or a value that may be one *)
 let rec resizable (t : ty) =
   match t with
-  | TList _ | TByteArray | TDict _ | TSet _ | TDictView _ | TAny | TVar _ -> true
+  | TList _ | TByteArray | TArray _ | TDict _ | TSet _ | TDictView _ | TAny | TVar _ -> true
   | TOptional t -> resizable t
   | TUnion ts -> List.exists resizable ts
   | _ -> false
@@ -74,7 +74,7 @@ let builtin (b : builtin) (args : expr list) : t =
   match b.bk with
   | Len -> (
     match args with
-    | [ { ty = TList _ | TStr | TBytes | TByteArray | TTuple _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _; _ } ] -> none
+    | [ { ty = TList _ | TStr | TBytes | TByteArray | TArray _ | TTuple _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _; _ } ] -> none
     | _ -> all)
   | GenOp _ | Dyn _ | DynTo _ | Reflect _ | JobOp _ | JobSubmit | ExecutorNew -> all
   (* boxes and tests of a type; an iterator made runs nothing until it is resumed *)
@@ -174,7 +174,7 @@ let block ~(known : string -> t) ~own (body : stmt list) : t =
          (match f.fty with TClass _ | TVar _ | TAny | TUnion _ | TOptional _ -> add all | t -> if resizable t then add resized)
        | SetIndex (l, _, _) -> (
          match l.ty with
-         | TList _ | TByteArray -> add { none with elems = true }
+         | TList _ | TByteArray | TArray _ -> add { none with elems = true }
          | TDict (k, _) when plain k -> add resized
          | _ -> add all)
        | AugIndex (l, _, _, _) -> (
@@ -183,7 +183,7 @@ let block ~(known : string -> t) ~own (body : stmt list) : t =
            (match t with
             | TClass _ | TVar _ | TAny | TUnion _ | TOptional _ -> add all
             | t -> add (if resizable t then resized else { none with elems = true }))
-         | TByteArray -> add { none with elems = true }
+         | TByteArray | TArray _ -> add { none with elems = true }
          | _ -> add all)
        | ForIter (_, g, _) -> resumed g
        | YieldFrom (g, _) -> if own then add all else resumed g

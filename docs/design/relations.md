@@ -50,7 +50,7 @@ same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as
 
 | Source | Facts |
 |---|---|
-| a type | `u8`: `0 <= x <= 255`, and so on; a length is `0 <= n <= 2**60` |
+| a type | `u8`: `0 <= x <= 255`, and so on; a length is `0 <= n <= 2**48` |
 | a built-in's result | a byte read from a `bytes` or a `bytearray` (`b[i]`, `for c in b`, `ba.pop()`): `0 <= c <= 255`; `ord()`: `0` to `0x10FFFF`; `find`, `rfind`: at least -1; `index`, `rindex`, `count`, `bit_length()`: at least 0 |
 | a condition, on the branch taken | `a < b`, `<=`, `>`, `>=`, `==`, chains; `and` where it holds, `or` where it does not, `not`; the truth of a container (`while stack:`: its length is at least 1); `!=` where one side is already known to be at most the other |
 | `assert c` | `c` after it |
@@ -159,7 +159,7 @@ machine. Past a limit the answer is "not proven".
 | statements walked, a function | 4000 | `max_walked` | each loop is walked once, with no candidates |
 | additions, a function | 400,000 | `max_spent` | nothing more is proven by additions |
 | additions, a module | 1,000,000 | `max_module` | the same, for the functions after it in the module |
-| the length of a container | `2**60` | `len_max` | (no list is longer) |
+| the length of a container | `2**48` | `len_max` | (no list is longer) |
 
 The hypotheses are those connected to the goal through shared atoms, nearest first (a fact is taken
 only for an atom it has with the sign that cancels; of one atom's, those with fewer atoms first).
@@ -248,7 +248,7 @@ statement may end.
   runs before `Effects.raises_and_fails`.
 - **Ranges**, and with them `@noalloc` and machine integers: an `int` operation, or an operand of
   one, whose atoms have constant bounds by the facts has that range. `lo`, `hi` and `mid` above get
-  `[0, 2**60]`, where rule 4 of SPEC.md 3.3 gave them none. The bound is intersected with the range
+  `[0, 2**48]`, where rule 4 of SPEC.md 3.3 gave them none. The bound is intersected with the range
   the rules give (`Ranges.related`), so a range is never lost.
 - **Messages**: `--checks` says which inequality is not proven and what last changed the length;
   so does the error of a broken `@noraise`.

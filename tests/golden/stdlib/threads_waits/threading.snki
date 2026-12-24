@@ -6,7 +6,7 @@ def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
 def _lock_restore(lock: Lock) -> None: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate; escapes thread, name, run
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
 def _isnan(x: float) -> bool: noalloc
@@ -65,11 +65,12 @@ class Thread: heap
   field _started: int
   field _done: int
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
-  def start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate; escapes self
-  def run() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate
+  def start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate; escapes self
+  def run() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError, IndexError; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
+def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
 def $init() -> None: may allocate
-cpp-interface 2803c965c233b5a324d55271fc6ec2dc
+cpp-interface 6569e70e135804c5fe24dad8a0533032

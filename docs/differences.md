@@ -208,7 +208,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
   (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
-  "backslashreplace" and "surrogatepass" are applied). By `Passes.cpython_diffs`
+  "backslashreplace" and "surrogatepass" are applied); a `while` with `collect_for()` in its condition (False each time
+  under a host). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
@@ -284,12 +285,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   - Waiting on later steps:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time (PR 4c), cycles compile as one C++ unit (4b), and `snakehead check` accepts them (4a);
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`);
     - another module's private names;
-    - an import inside a compound statement or a class body;
+    - an import inside a compound statement or a class body, but `try: import m` with an
+      `except ImportError` at a module's top: whether m is there is decided when compiling
+      (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
+      that is not there takes the except clause, with a warning (CPython may have it installed);
+      a module CPython has and Snakehead does not is an error there too, not a missing one;
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any

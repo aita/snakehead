@@ -1,6 +1,6 @@
 countdown: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 Grid.__init__: noraise; may allocate: line 17 allocates a list
-Grid.total: noraise; may allocate: line 23 may make an int outside the small range ([0, 2**120 + 2**60]), a big int, which allocates
+Grid.total: noraise; may allocate: line 23 may make an int outside the small range ([0, 2**96 + 2**48]), a big int, which allocates
 guarded: noraise; may allocate: line 27 is a generator, whose call allocates its frame
 plus: noraise; may allocate: line 36 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 closing: may raise ValueError; may allocate: line 41 creates a generator, which allocates its frame

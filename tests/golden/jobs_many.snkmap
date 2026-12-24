@@ -28,35 +28,35 @@ f 145 160 27 even
 171 35 xs.clear()
 f 164 174 33 tick
 177 38 def main() -> None:
-198 39 ex = InterpreterPoolExecutor()   # never shut down: the program waits for its jobs at exit
-202 40 total = 0
-205 41 for i in range(17000):
-212 42 total += len(ex.submit(label, i).result())
-224 43 print("labels", total)
-227 45 for i in range(17000):
-233 46 ex.submit(tick, i)   # not kept: its heap goes when it ends
-240 47 print("ticks submitted")
-242 49 waiting = [ex.submit(pair, i, "p") for i in range(500)]
-259 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-289 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
-303 53 kept = [j.result() for j in grids]
-317 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
-341 56 odd = 0
-342 57 seen = 0
-344 58 for i in range(300):
-346 59 j = ex.submit(even, i)
-352 60 try:
-356 61 seen += j.result()
-l 353 359
-362 63 odd += 1
-363 64 try:
-366 65 j.result()
-l 364 368
-372 67 if again.n == e.n == i:
-375 68 seen += 1
-l 369 377
-378 64 try:
-l 360 379
-381 60 try:
-396 69 print("odds", odd, seen)
-f 178 399 38 main
+197 39 ex = InterpreterPoolExecutor()   # never shut down: the program waits for its jobs at exit
+201 40 total = 0
+203 41 for i in range(17000):
+210 42 total += len(ex.submit(label, i).result())
+222 43 print("labels", total)
+224 45 for i in range(17000):
+230 46 ex.submit(tick, i)   # not kept: its heap goes when it ends
+237 47 print("ticks submitted")
+239 49 waiting = [ex.submit(pair, i, "p") for i in range(500)]
+256 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+286 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
+300 53 kept = [j.result() for j in grids]
+314 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
+338 56 odd = 0
+339 57 seen = 0
+341 58 for i in range(300):
+343 59 j = ex.submit(even, i)
+349 60 try:
+353 61 seen += j.result()
+l 350 356
+359 63 odd += 1
+360 64 try:
+363 65 j.result()
+l 361 365
+369 67 if again.n == e.n == i:
+372 68 seen += 1
+l 366 374
+375 64 try:
+l 357 376
+378 60 try:
+393 69 print("odds", odd, seen)
+f 178 396 38 main

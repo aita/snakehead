@@ -4,7 +4,7 @@ from_one: noraise; may allocate: line 45 makes an int that has no range (`xs[i -
 backwards: noraise; may allocate: line 52 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 reversed_ranges: noraise; may allocate: line 60 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 doubled_then_summed: noraise; may allocate: line 71 allocates a list
-prefix_pairs: noraise; may allocate: line 83 may make an int outside the small range ([1, 2**120 - 2**60]), a big int, which allocates
+prefix_pairs: noraise; may allocate: line 83 may make an int outside the small range ([1, 2**96 - 2**48]), a big int, which allocates
 smooth: noraise; may allocate: line 90 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
 rounds: noraise; may allocate: line 101 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 Bag.__init__: noraise; noalloc
@@ -14,7 +14,7 @@ Bag.aliased: noraise; may allocate: line 132 makes an int that has no range (`to
 Bag.backwards: noraise; may allocate: line 139 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 field_of_local: noraise; may allocate: line 147 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 offsets: noraise; may allocate: line 158 makes an int that has no range (`xs[i + 1]` is an element of plain int), which may be a big int, which allocates
-may_reach_end: noraise; may allocate: line 166 may make an int outside the small range ([1, 2**120]), a big int, which allocates
+may_reach_end: noraise; may allocate: line 166 may make an int outside the small range ([1, 2**96]), a big int, which allocates
 scaled: noraise; may allocate: line 174 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
 wide_counter: noraise; may allocate: line 182 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 negative_start: may raise IndexError; may allocate: line 195 makes an int that has no range (`total` has no range), which may be a big int, which allocates

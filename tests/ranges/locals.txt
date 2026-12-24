@@ -3,16 +3,16 @@ line 11, in hulls: local b: [9, 100]; 64 bits
 line 11, in hulls: a * a: [9, 100]; 64 bits
 line 12, in hulls: local c: [-1, 97]; 64 bits
 line 12, in hulls: b - a: [-1, 97]; 64 bits
-line 17, in counted: local up: [0, 2**60 + 90]; 64 bits (rule 3)
+line 17, in counted: local up: [0, 2**48 + 90]; 64 bits (rule 3)
 line 18, in counted: local down: [-80, 100]; 64 bits (rule 3)
 line 19, in counted: local i: [0, 9]; 64 bits
-line 20, in counted: up += i: [0, 2**60 + 90]; 64 bits
+line 20, in counted: up += i: [0, 2**48 + 90]; 64 bits
 line 22, in counted: down -= 2 * i: [-80, 88]; 64 bits
 line 22, in counted: 2 * i: [12, 18]; 64 bits
 line 22, in counted: i: [6, 9]; 64 bits (by a fact)
 line 23, in counted: local x: none; `for x in xs` on line 23 has none: `x` is an element of plain int
-line 24, in counted: up += 1: [1, 2**60 + 90]; 64 bits
-line 25, in counted: up + down: [-80, 2**60 + 190]; 64 bits
+line 24, in counted: up += 1: [1, 2**48 + 90]; 64 bits
+line 25, in counted: up + down: [-80, 2**48 + 190]; 64 bits
 line 29, in reset_in_loop: local best: none (at least 0); `best = max(best, run)` on line 34 depends on itself through `=`
 line 30, in reset_in_loop: local i: [0, 999]; 64 bits
 line 31, in reset_in_loop: local run: [0, 50]; 64 bits (rule 3)
@@ -50,8 +50,8 @@ line 67, in held: n & 0xFFFF: [0, 65535]; 64 bits
 line 69, in held: local sel: none (at least 0); `sel = max(small, n)` on line 69 has none: `n` is a parameter of plain int
 line 69, in held: max(small, n): none (at least 0); `n` is a parameter of plain int
 line 70, in held: big: converted to a plain int, which may allocate: [0, 2**78 - 2**70] is not inside the small range
-line 74, in shrinking: local h: [1000, 1284482530419038891279336]; 128 bits (rule 3)
-line 76, in shrinking: h += ord(c): [1000, 1284482530419038891279336]; 128 bits
+line 74, in shrinking: local h: [1000, 313594367778085667816]; 128 bits (rule 3)
+line 76, in shrinking: h += ord(c): [1000, 313594367778085667816]; 128 bits
 line 76, in shrinking: ord(c): [0, 1114111]; 64 bits
 line 77, in shrinking: local k: [0, 10900]; 64 bits (rule 3)
 line 78, in shrinking: local i: [0, 99]; 64 bits
@@ -64,10 +64,10 @@ line 83, in shrinking: local m: [-50, 50]; 64 bits
 line 84, in shrinking: m //= n: [-50, 50]; 64 bits
 line 85, in shrinking: local j: [7, 14]; 64 bits
 line 86, in shrinking: j <<= 1: [14, 14]; 64 bits
-line 87, in shrinking: h + k + m + j: [957, 1284482530419038891290300]; 128 bits
-line 87, in shrinking: h + k + m: [950, 1284482530419038891290286]; 128 bits
-line 87, in shrinking: h + k: [1000, 1284482530419038891290236]; 128 bits
-line 87, in shrinking: h + k + m + j: converted to a plain int, which may allocate: [957, 1284482530419038891290300] is not inside the small range
+line 87, in shrinking: h + k + m + j: [957, 313594367778085678780]; 128 bits
+line 87, in shrinking: h + k + m: [950, 313594367778085678766]; 128 bits
+line 87, in shrinking: h + k: [1000, 313594367778085678716]; 128 bits
+line 87, in shrinking: h + k + m + j: converted to a plain int, which may allocate: [957, 313594367778085678780] is not inside the small range
 line 91, in main: hulls(1): none; `hulls(1)` is a call's result of plain int
 line 91, in main: counted([1, 2]): none; `counted([1, 2])` is a call's result of plain int
 line 91, in main: reset_in_loop(): none; `reset_in_loop()` is a call's result of plain int

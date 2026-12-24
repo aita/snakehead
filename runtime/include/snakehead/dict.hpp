@@ -156,6 +156,7 @@ struct Table {
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
+    std::int64_t size = 0;             // the slots CPython's index has now: when the entries move depends on them
     std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
     std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
@@ -218,8 +219,8 @@ struct Table {
             put_value(slot, std::move(value));
             return at;
         }
-        if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
-            rebuild(used + 1);
+        if (filled >= usable(size))
+            resize(used * 3);
         entries.push_back(Entry{key, std::move(value), true});
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
         place(position, hash);
@@ -273,18 +274,51 @@ struct Table {
         entries.clear();
         index.clear();
         set_used(0);
+        size = 0;
         filled = 0;
         front = 0;
     }
 
-    // The entries of another table, as they are (no key is hashed or compared): this one is new.
-    void copy_from(const Table& from)
+    // dict_new_presized: the index of an empty dict that is about to take n entries
+    void presize(std::int64_t n)
     {
-        entries.assign(from.entries.begin(), from.entries.end());
-        index.assign(from.index.begin(), from.index.end());
-        set_used(from.used);
-        filled = from.filled;
-        front = from.front;
+        if (n > 5)
+            resize(std::min((n * 3 + 1) / 2, std::int64_t{1} << 17));
+    }
+
+    // The entries of another table, slot for slot: this one is new.
+    void copy_from(const Table& other)
+    {
+        if (other.used != 0)
+            clone(other);
+    }
+
+    // d.copy() into this table, empty: other's entry for entry, unless many are dead
+    void copy(const Table& other)
+    {
+        if (other.used == 0)
+            return;
+        if (other.used >= static_cast<std::int64_t>(other.entries.size()) * 2 / 3)
+            clone(other);
+        else
+            merge(other);
+    }
+
+    // dict_dict_merge: other's entries inserted (in a program with threads under the locks of both)
+    void merge(const Table& other)
+    {
+        if (&other == this || other.used == 0)
+            return;
+        if (used == 0 && other.used == static_cast<std::int64_t>(other.entries.size())
+            && (other.size == 8 || usable(other.size / 2) < other.used))
+            return clone(other);
+        if (usable(size) < other.used)
+            resize(((used + other.used) * 3 + 1) / 2);
+        for (std::size_t i = 0; i < other.entries.size(); ++i)
+            if (other.entries[i].live) {
+                const K key = other.entries[i].key;   // (held: an insertion may collect)
+                insert(key, other.entries[i].value);
+            }
     }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -343,6 +377,26 @@ struct Table {
 
 private:
     SNAKEHEAD_INLINE void set_used(std::int64_t n) { write_whole(used, n); }
+    static std::int64_t usable(std::int64_t slots) { return slots * 2 / 3; }
+
+    void clone(const Table& other)
+    {
+        entries.clear();
+        for (const Entry& e : other.entries) {
+            if (e.live) {
+                (void)stored(this, e.key);
+                (void)stored(this, e.value);
+            }
+            entries.push_back(e);
+        }
+        index.assign(other.index.size(), -1);
+        for (std::size_t i = 0; i < other.index.size(); ++i)
+            index.write_item(&index[i], other.index[i]);
+        set_used(other.used);
+        size = other.size;
+        filled = other.filled;
+        front = other.front;
+    }
 
     void place(std::int64_t position, std::uint64_t hash)
     {
@@ -354,17 +408,22 @@ private:
         filled += 1;
     }
 
-    // Drop the dead entries and size the index for `need` keys at most a third full.
-    void rebuild(std::int64_t need)
+    // CPython's dictresize: the smallest size of at least `need` slots, without the dead entries.
+    // The index itself has twice the slots from the first growth on, so that it is made anew at
+    // every other one: a dict only added to needs no more of it.
+    void resize(std::int64_t need)
     {
+        const bool first = size == 0;
+        size = 8;
+        while (size < need)
+            size *= 2;
+        if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && index.size() >= static_cast<std::size_t>(size))
+            return;   // (nothing dead: no entry moves)
         shifting(this);
         snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
-        std::size_t size = 8;
-        while (size < static_cast<std::size_t>(need) * 3)
-            size *= 2;
-        index.assign(size, -1);
+        index.assign(static_cast<std::size_t>(first || size == 8 ? size : size * 2), -1);
         filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i), hash_key(entries[i].key));
@@ -1339,9 +1398,8 @@ public:
     void display(std::int64_t n, const Key& key, const Value& value) const
     {
         const auto fill = [&](const dict& d, std::int64_t from, std::int64_t to) {
-            if constexpr (!detail::plain_key<K>)
-                if (to - from <= 15)
-                    d.o_->table.presize(to - from);
+            if (to - from <= 15)
+                d.o_->table.presize(to - from);
             for (std::int64_t i = from; i < to; ++i) {
                 d.set(key(i), value(i));
                 if constexpr (!detail::plain_key<K>)
@@ -1349,13 +1407,11 @@ public:
                         return;
             }
         };
-        if constexpr (detail::plain_key<K>)
-            return fill(*this, 0, n);
         fill(*this, 0, std::min<std::int64_t>(n, 17));
-        for (std::int64_t i = 17; i < n && !raised(); i += 17) {
+        for (std::int64_t i = 17; i < n && !failed(); i += 17) {
             const dict part;
             fill(part, i, std::min(n, i + 17));
-            if (!raised())
+            if (!failed())
                 update(part);
         }
     }
@@ -1528,24 +1584,23 @@ public:
     // d.copy(): a new dict with the same entries
     SNAKEHEAD_INLINE dict copy() const
     {
-        if constexpr (atomic_operations) {
+        if constexpr (atomic_operations && !detail::plain_key<K>) {
             const dict now = as_it_is();
-            if constexpr (!detail::plain_key<K>)
-                if (now.o_->table.sparse()) [[unlikely]] {
-                    // (inserted one by one, as CPython does, which asks __eq__: of the copy, no lock held)
-                    const shadow::Kept<dict> kept(now);
-                    const dict out;
-                    const shadow::Kept<dict> kept_out(out);
-                    out.o_->table.merge(now.o_->table);
-                    return out;
-                }
+            if (now.o_->table.sparse()) [[unlikely]] {
+                // (inserted one by one, as CPython does, which asks __eq__: of the copy, no lock held)
+                const shadow::Kept<dict> kept(now);
+                const dict out;
+                const shadow::Kept<dict> kept_out(out);
+                out.o_->table.merge(now.o_->table);
+                return out;
+            }
             return now;
         }
         dict out;
-        if constexpr (detail::plain_key<K>) {
-            for (auto [key, value] : items())
-                out.set(key, value);
-        } else if constexpr (!atomic_operations) {
+        if constexpr (atomic_operations) {
+            const LockedRead hold(o_);
+            out.o_->table.copy(o_->table);
+        } else {
             out.o_->table.copy(o_->table);
         }
         return out;
@@ -1596,9 +1651,7 @@ public:
                 return;
             if constexpr (detail::plain_key<K>) {   // one operation on the two
                 const LockedPairWrite hold(o_, other.o_);
-                for (const auto& e : other.o_->table.entries)
-                    if (e.live)
-                        o_->table.insert(e.key, e.value);
+                o_->table.merge(other.o_->table);
                 return;
             }
             const dict from = other.stable();
@@ -1622,11 +1675,7 @@ public:
             }
             return;
         }
-        if constexpr (detail::plain_key<K>)
-            for (auto [key, value] : other.items())
-                set(key, std::move(value));
-        else
-            o_->table.merge(other.o_->table);
+        o_->table.merge(other.o_->table);
     }
 
     // a | b: a copy of a with b's entries updated in; a |= b: a itself updated (an alias sees it)

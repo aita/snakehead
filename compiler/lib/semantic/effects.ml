@@ -270,7 +270,14 @@ let value_raises (t : ty) =
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
-let runtime_raises (call : bcpp) =
+let rec runtime_raises (call : bcpp) =
+  match call with
+  | CMethod ("append" | "extend" | "insert" | "pop" | "remove" | "clear" | "erase" | "erase_slice" | "set_slice" as n) when Ffi.in_use () ->
+    (* (a bytearray's while ffi.from_buffer lends it) *)
+    Exceptions.find "BufferError" :: runtime_raises (CFunc n)
+  | _ -> runtime_raises_ call
+
+and runtime_raises_ (call : bcpp) =
   let open Exceptions in
   let name = match call with CFunc n -> n | CMethod n -> n | CForm -> "" in
   let prefix p = String.length name >= String.length p && String.sub name 0 (String.length p) = p in
@@ -282,7 +289,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -307,6 +314,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "clear" -> []
   | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
@@ -317,6 +325,10 @@ let runtime_raises (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* an array's (Array_check): an index, a value its typecode cannot hold or that is not there, bytes
+     or an array of another item; a change of length while ffi.from_buffer lends it *)
+  | _ when prefix "snakehead::array_" ->
+    [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
@@ -562,7 +574,10 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
   | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
-  | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
+  | Syntax.Ast.Mult, (TByteArray | TArray _) when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Add, TArray _ -> type_error :: if Ffi.in_use () then [ find "BufferError" ] else []   (* of another typecode *)
+  | Syntax.Ast.Add, TByteArray when Ffi.in_use () -> [ find "BufferError" ]   (* (+= while ffi.from_buffer lends it) *)
+  | Syntax.Ast.Mult, (TByteArray | TArray _ | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
@@ -593,7 +608,7 @@ let small_repeat (a : expr) (b : expr) =
   let small (x : expr) = match Types.const_value x with Some c -> Int64.compare c 0x100000L <= 0 | None -> false in
   (match lit a with Some k -> k <= 0x10000 && small b | None -> false) || match lit b with Some k -> k <= 0x10000 && small a | None -> false
 
-let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
+let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TArray _ | TList _ -> true | _ -> false
 
 (* An arithmetic operation the lowering writes as a function whose own result says whether it
    failed, tested where it is (SNK_REQUIRE, in a temporary): / // % ** << >> that may raise
@@ -652,7 +667,7 @@ let op_raises (e : expr) =
   | Index (a, _) -> (
     match a.ty with
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
-    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
+    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
@@ -797,7 +812,7 @@ let stmt_op_raises (s : stmt) =
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
@@ -805,6 +820,7 @@ let stmt_op_raises (s : stmt) =
     | TList _ when index_ok l -> []
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
+    | TArray _ -> [ index_error; overflow ]
     | _ -> [ index_error; key_error ])
   | Unpack (_, { ty = TList _; _ }) -> [ value_error ]   (* not as many items as names *)
   | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
@@ -1018,6 +1034,7 @@ let rec operator_makes (ty : ty) =
   | TStr -> Some "allocates a str"
   | TBytes -> Some "allocates a bytes"
   | TByteArray -> Some "allocates a bytearray"
+  | TArray _ -> Some "allocates an array"
   | TList _ -> Some "allocates a list"
   | TTupleOf _ -> Some "allocates a tuple"
   | TDict _ -> Some "allocates a dict"
@@ -1033,6 +1050,7 @@ let aug_unsafe loc ty =
   Option.map (site loc) (match ty with
       | TList _ -> Some "grows a list, which can allocate"
       | TByteArray -> Some "grows a bytearray, which can allocate"
+      | TArray _ -> Some "grows an array, which can allocate"
       | TDict _ -> Some "grows a dict, which can allocate"
       | _ -> operator_makes ty)
 
@@ -1068,7 +1086,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]
@@ -2084,6 +2102,8 @@ and callee_steps (c : callee) =
   (* these run a key function under a frame of slots, not an unrooted one *)
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
+  (* the collector's work itself *)
+  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -2291,12 +2311,8 @@ let report (m : module_) =
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
    entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
-   and apart from them: a @noalloc function may stop. *)
-(* the runtime's functions that may wait *)
-let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
-  | _ -> false
-
+   and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
+   @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
@@ -2308,9 +2324,8 @@ let find_stops funcs meths =
         | Func f | Generic (f, _) -> func f
         | Method m | GenericMethod (m, _) | Super m -> meth m
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
-        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
-        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
-        | Builtin _ -> false)
+        | Builtin { bk = GenOp _; _ } -> true
+        | Builtin b -> b.info.bwaits)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

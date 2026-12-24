@@ -216,7 +216,12 @@ let has_len (t : ty) =
 (* the containers whose items a proven index reads *)
 let indexable (t : ty) = match t with TList _ | TStr | TBytes | TByteArray | TTupleOf _ -> true | _ -> false
 
-let len_max = 1 lsl 60
+(* no container has more items (Ranges.len_bound, which says why) *)
+let len_bits = 48
+let len_max = 1 lsl len_bits
+
+(* the largest constant of the program that becomes a term's: sums of a few still fit *)
+let const_max = 1 lsl 60
 
 (* the bounds a type gives every value of it (one past what a term's constant holds is left out) *)
 let type_bounds (t : ty) : int option * int option =
@@ -305,7 +310,7 @@ let hypotheses ?(most = max_hyps) fn (st : state) ~wide (from : L.term list) : L
       end in
     if above then
       (match i.hi with
-       | Some b when wide || b < len_max -> take (L.plus (L.neg (L.atom a)) b)
+       | Some b when wide || (b < const_max && b <> len_max) -> take (L.plus (L.neg (L.atom a)) b)
        | _ -> ())
     else Option.iter (fun b -> take (L.plus (L.atom a) (-b))) i.lo;
     List.iter see i.defs;
@@ -703,7 +708,7 @@ let result ?(name = "a result") ?(smaller = false) fn (t : ty) (m : unit -> L.te
       let within ?wide lo hi = holds ?wide fn fn.cur (fun () -> L.plus m (-lo)) && holds ?wide fn fn.cur (fun () -> L.sub (L.const hi) m) in
       (* (the bounds of 64 bits are near what a constant holds, where the least sum passes it: less
          is asked first, twice which still fits, then the bounds are compared, not proven) *)
-      let far = hi > len_max in
+      let far = hi > const_max in
       let inside () =
         match bounds_at fn fn.cur m with
         | Some l, Some h -> l >= lo && h <= hi
@@ -991,8 +996,8 @@ let rec ev fn (x : expr) : value =
   match x.e with
   | _ when is_num x.ty && Types.const_exact x && Types.const_value x <> None ->
     let c = Option.get (Types.const_value x) in
-    if Int64.compare (Int64.abs c) (Int64.of_int len_max) <= 0 && c <> Int64.min_int then Num (L.const (Int64.to_int c)) else any ()
-  | Int n -> if Int64.compare (Int64.abs n) (Int64.of_int len_max) <= 0 && n <> Int64.min_int then Num (L.const (Int64.to_int n)) else any ()
+    if Int64.compare (Int64.abs c) (Int64.of_int const_max) <= 0 && c <> Int64.min_int then Num (L.const (Int64.to_int c)) else any ()
+  | Int n -> if Int64.compare (Int64.abs n) (Int64.of_int const_max) <= 0 && n <> Int64.min_int then Num (L.const (Int64.to_int n)) else any ()
   | Bool b -> Num (L.const (if b then 1 else 0))
   | Local v -> read fn x v any
   | Self -> Obj 0
@@ -1607,7 +1612,8 @@ and stmt fn (s : stmt) =
         exit)
   | ForList (v, xs, body) ->
     let vx = ev fn xs in
-    let t = L.atom (new_atom ~lo:0 ~hi:len_max fn ("the pass of line " ^ string_of_int s.sloc.line)) in
+    let sized = has_len xs.ty || match xs.ty with TTuple _ | TDictView _ -> true | _ -> false in
+    let t = L.atom (new_atom ~lo:0 ~hi:(if sized then len_max else const_max) fn ("the pass of line " ^ string_of_int s.sloc.line)) in
     let counted = match (vx, xs.ty) with Obj o, (TList _ | TStr | TBytes | TByteArray | TTupleOf _) when has_len (obj fn o).oty -> Some o | _ -> None in
     Option.iter (fun o -> ignore (len_of fn o)) counted;
     loop fn s ~target:(Some v) ~pass:(Some t)

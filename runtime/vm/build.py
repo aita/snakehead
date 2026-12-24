@@ -38,6 +38,7 @@ import profiles  # noqa: E402 (runtime/vm/profiles.py)
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
     files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
 
