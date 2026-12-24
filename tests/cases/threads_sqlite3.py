@@ -1,5 +1,6 @@
 # sqlite3 under threads: a connection for each beside threads that allocate, which may stop the world
-# during a call; one connection that several share (check_same_thread=False); and one that may not be.
+# during a call; one connection that several share (check_same_thread=False); one that may not be; and a
+# query without an end that another thread interrupts.
 import sqlite3
 import threading
 
@@ -58,10 +59,26 @@ def refused() -> None:
         said.append(str(e).split(".")[0])
 
 
+endless = sqlite3.connect(":memory:", check_same_thread=False)
+stopped = threading.Event()
+
+
+def stop() -> None:
+    while not stopped.wait(0.01):
+        endless.interrupt()
+
+
 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+threads.append(threading.Thread(target=stop))
 for t in threads:
     t.start()
+try:
+    endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+    print("it ended")
+except sqlite3.OperationalError as e:
+    print(e, e.sqlite_errorname)
+stopped.set()
 for t in threads:
     t.join()
 print(sorted(sums), said)

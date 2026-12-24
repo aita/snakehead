@@ -578,70 +578,64 @@ l 950 954
 l 955 958
 959 179 try:
 960 183 try:
-963 184 sqlite3.connect(":memory:", isolation_level="SOON")
-l 961 967
-969 186 print(e)
-l 968 971
-972 183 try:
-973 187 try:
-976 188 sqlite3.connect("/no/such/directory/file.db")
-l 974 979
-982 190 print(e, e.sqlite_errorname)
-l 980 993
-994 187 try:
-f 756 995 144 transactions
-998 193 def shared() -> None:
-1004 195 a = sqlite3.connect("file:shared_db?mode=memory&cache=shared", uri=True, timeout=0)
-1011 196 b = sqlite3.connect("file:shared_db?mode=memory&cache=shared", uri=True, timeout=0)
-1017 197 a.execute("create table s (v int)")
-1021 198 a.commit()
-1023 199 a.execute("insert into s values (1)")
-1027 200 try:
-1030 201 b.execute("insert into s values (2)")
-1034 202 print("no error")
-l 1028 1036
-1038 204 print(type(e).__name__, "locked" in str(e))
-l 1037 1041
-1042 200 try:
-1043 205 a.commit()
-1045 206 b.execute("insert into s values (2)")
-1049 207 b.commit()
-1052 208 print(rows(a.execute("select v from s order by v")))
-1059 209 a.close()
-1062 210 b.close()
-f 999 1064 193 shared
-1067 213 def many() -> None:
-1076 215 con = sqlite3.connect(":memory:", cached_statements=5)
-1083 216 total = 0
-1085 217 for i in range(400):
-1091 218 cur = con.execute(f"select {i % 40} union all select 1000")
-1095 219 row = cur.fetchone()
-1099 220 if row is not None:
-1100 221 v = row[0]
-1103 222 if isinstance(v, int):
-1106 223 total += v
-1118 224 for _ in range(150):
-1124 225 other = sqlite3.connect(":memory:")
-1130 226 other.execute("create table z (a)")
-1134 227 total += 1
-1137 228 con.execute("create table big (id integer primary key, s text)")
-1142 229 con.executemany("insert into big (s) values (?)", [("text " + str(i),) for i in range(3000)])
-1153 230 print(total, rows(con.execute("select count(*), sum(length(s)), max(id) from big")))
-f 1068 1166 213 many
-1169 233 def main() -> None:
-1175 234 con = sqlite3.connect(":memory:")
-1182 235 values(con)
-1184 236 parameters(con)
-1186 237 cursors(con)
-1188 238 errors(con)
-1190 239 con.close()
-1193 240 transactions()
-1195 241 shared()
-1197 242 many()
-1200 243 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
-1204 244 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
-f 1170 1207 233 main
+963 184 sqlite3.connect("/no/such/directory/file.db")
+l 961 966
+969 186 print(e, e.sqlite_errorname)
+l 967 980
+981 183 try:
+f 756 982 144 transactions
+985 189 def shared() -> None:
+991 191 a = sqlite3.connect("file:shared_db?mode=memory&cache=shared", uri=True, timeout=0)
+998 192 b = sqlite3.connect("file:shared_db?mode=memory&cache=shared", uri=True, timeout=0)
+1004 193 a.execute("create table s (v int)")
+1008 194 a.commit()
+1010 195 a.execute("insert into s values (1)")
+1014 196 try:
+1017 197 b.execute("insert into s values (2)")
+1021 198 print("no error")
+l 1015 1023
+1025 200 print(type(e).__name__, "locked" in str(e))
+l 1024 1028
+1029 196 try:
+1030 201 a.commit()
+1032 202 b.execute("insert into s values (2)")
+1036 203 b.commit()
+1039 204 print(rows(a.execute("select v from s order by v")))
+1046 205 a.close()
+1049 206 b.close()
+f 986 1051 189 shared
+1054 209 def many() -> None:
+1063 211 con = sqlite3.connect(":memory:", cached_statements=5)
+1070 212 total = 0
+1072 213 for i in range(400):
+1078 214 cur = con.execute(f"select {i % 40} union all select 1000")
+1082 215 row = cur.fetchone()
+1086 216 if row is not None:
+1087 217 v = row[0]
+1090 218 if isinstance(v, int):
+1093 219 total += v
+1105 220 for _ in range(150):
+1111 221 other = sqlite3.connect(":memory:")
+1117 222 other.execute("create table z (a)")
+1121 223 total += 1
+1124 224 con.execute("create table big (id integer primary key, s text)")
+1129 225 con.executemany("insert into big (s) values (?)", [("text " + str(i),) for i in range(3000)])
+1140 226 print(total, rows(con.execute("select count(*), sum(length(s)), max(id) from big")))
+f 1055 1153 209 many
+1156 229 def main() -> None:
+1162 230 con = sqlite3.connect(":memory:")
+1169 231 values(con)
+1171 232 parameters(con)
+1173 233 cursors(con)
+1175 234 errors(con)
+1177 235 con.close()
+1180 236 transactions()
+1182 237 shared()
+1184 238 many()
+1187 239 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
+1191 240 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
+f 1157 1194 229 main
+1197 3 import sqlite3
+1205 243 main()
+f 1198 1207 1 <module>
 1210 3 import sqlite3
-1218 247 main()
-f 1211 1220 1 <module>
-1223 3 import sqlite3

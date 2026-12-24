@@ -498,9 +498,9 @@ void Connection::_give_back(Statement_* statement)
         snakehead::load(_cache).pop(snakehead::load(statement->sql), snakehead::Any());
         if (snakehead::len(snakehead::load(_cache)) >= snakehead::load(_cache_size)) {
             {
-                auto snk_held_4 = snakehead::load(_cache);
-                snakehead::shadow::root<3>(snk_roots_, snk_held_4);
-                for (snakehead::str _dyn_oldest_693_16 : snk_held_4) {
+                auto snk_held_7 = snakehead::load(_cache);
+                snakehead::shadow::root<3>(snk_roots_, snk_held_7);
+                for (snakehead::str _dyn_oldest_693_16 : snk_held_7) {
                     snakehead::shadow::root<4>(snk_roots_, _dyn_oldest_693_16);
                     snakehead::shadow::root<2>(snk_roots_,
                                                oldest = snakehead::box(_dyn_oldest_693_16));
@@ -1136,9 +1136,9 @@ void Cursor::_bind_all(Statement_* statement, snakehead::Any parameters)
         snakehead::shadow::root<2>(snk_roots_, parameters);
         snakehead::shadow::root<4>(snk_roots_, i = snakehead::box(snakehead::Int(0)));
         {
-            auto snk_held_3 = snakehead::load(statement->names);
-            snakehead::shadow::root<8>(snk_roots_, snk_held_3);
-            for (snakehead::str _dyn_name_464_12 : snk_held_3) {
+            auto snk_held_6 = snakehead::load(statement->names);
+            snakehead::shadow::root<8>(snk_roots_, snk_held_6);
+            for (snakehead::str _dyn_name_464_12 : snk_held_6) {
                 snakehead::shadow::root<9>(snk_roots_, _dyn_name_464_12);
                 snakehead::shadow::root<5>(snk_roots_, name = snakehead::box(_dyn_name_464_12));
                 snakehead::shadow::root<9>(snk_roots_, _dyn_name_464_12);

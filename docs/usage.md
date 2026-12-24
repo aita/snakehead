@@ -143,7 +143,7 @@ the optimised build, the one to ship and to time:
   sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
   compiles and keeps in the cache; `system` takes only the system's; `static` the system's static one,
   else the sources; `source` always the sources. `SNAKEHEAD_NATIVE_SOURCES=DIR` names a directory that
-  has the archives: nothing is fetched then. Emscripten's port is used with `--cc wasm`. `snakehead vm --run` takes
+  has the archives: nothing is fetched then. With `--cc wasm` zlib is Emscripten's port, SQLite the pinned sources. `snakehead vm --run` takes
   the option too. [design/native-libs.md](design/native-libs.md).
 - `--threads=racy` builds a program that imports `threading` without the lock and the atomic
   reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use

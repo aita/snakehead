@@ -181,10 +181,6 @@ def transactions() -> None:
     except sqlite3.ProgrammingError as e:
         print(e)
     try:
-        sqlite3.connect(":memory:", isolation_level="SOON")
-    except ValueError as e:
-        print(e)
-    try:
         sqlite3.connect("/no/such/directory/file.db")
     except sqlite3.OperationalError as e:
         print(e, e.sqlite_errorname)

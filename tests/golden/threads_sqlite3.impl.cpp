@@ -19,10 +19,10 @@ import threading;
 
 namespace snk::threads_sqlite3 {
 
-// L11: def own(seed: int) -> None:
+// L12: def own(seed: int) -> None:
 void own(snakehead::Int seed)
 {
-    static constexpr snakehead::Function fn_{"own", "threads_sqlite3.py", 11};
+    static constexpr snakehead::Function fn_{"own", "threads_sqlite3.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(seed), ::snk::sqlite3::Connection*,
@@ -35,60 +35,60 @@ void own(snakehead::Int seed)
                                                               std::monostate>{std::in_place_index<0>, ""},
                                                               true, 128, false);
     snakehead::shadow::root<1>(snk_roots_, con);
-    SNK_CHECK(12);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     con->execute("create table t (id integer primary key, v int, s text)",
                  snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
-    SNK_CHECK(13);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    // L14: con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_14_58;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_58);
-    const bool snk_h_comp_14_58_own_1 = snk_h_comp_14_58.unshared();
-    for (std::int64_t snk_h_v_i_14_58 = 0; snk_h_v_i_14_58 < 400; snk_h_v_i_14_58++) {
+    // L15: con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_15_58;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_15_58);
+    const bool snk_h_comp_15_58_own_1 = snk_h_comp_15_58.unshared();
+    for (std::int64_t snk_h_v_i_15_58 = 0; snk_h_v_i_15_58 < 400; snk_h_v_i_15_58++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_14_58.append(std::pair<snakehead::Int,
-                                snakehead::str>{snakehead::small(snk_h_v_i_14_58) * seed, "text " + snakehead::to_str(snakehead::Int(snk_h_v_i_14_58))},
-                                snakehead::Asked{snk_h_comp_14_58_own_1});
+        snk_h_comp_15_58.append(std::pair<snakehead::Int,
+                                snakehead::str>{snakehead::small(snk_h_v_i_15_58) * seed, "text " + snakehead::to_str(snakehead::Int(snk_h_v_i_15_58))},
+                                snakehead::Asked{snk_h_comp_15_58_own_1});
     }
     con->executemany("insert into t (v, s) values (?, ?)",
-                     snakehead::dyn::box_copy(snk_h_comp_14_58));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_58);
+                     snakehead::dyn::box_copy(snk_h_comp_15_58));
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_15_58);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(14);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::Int total = 0;
     snakehead::shadow::root<3>(snk_roots_, total);
     for (std::int64_t turn = 0; turn < 5; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(16);
+        SNK_SAFEPOINT(17);
         const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 5, 1);
         for (; turn < turn_end_1; turn++) {
             snakehead::shadow::safe_point();
             snakehead::tuple_of<snakehead::Any> row;
             snakehead::shadow::root<4>(snk_roots_, row);
-            // L17: for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+            // L18: for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
             //          v = row[0]
             //          if isinstance(v, int):
             //              total += v
             ::snk::sqlite3::Cursor* execute_1 = con->execute("select v, s from t where id % 5 = ? order by v desc",
                                                              snakehead::box(std::tuple<snakehead::Int>{turn}));
-            SNK_CHECK(17);
+            SNK_CHECK(18);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 = snakehead::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
             snakehead::shadow::root<5>(snk_roots_, Cursor_iter_1);
             while (Cursor_iter_1->snk_h_next(row)) {
                 snakehead::shadow::root<4>(snk_roots_, row);
                 snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(17);
+                SNK_SAFEPOINT(18);
                 snakehead::Any v = row[0];
                 snakehead::shadow::root<6>(snk_roots_, v);
                 if (snakehead::any_is_int(v)) {
                     snakehead::shadow::root<6>(snk_roots_, v);
-                    // L20: total += v
+                    // L21: total += v
                     snakehead::Int tmp_1 = snakehead::unbox_int(v, nullptr);
                     snakehead::shadow::root<6>(snk_roots_, v);
-                    SNK_CHECK(20);
+                    SNK_CHECK(21);
                     snakehead::shadow::root<3>(snk_roots_, total += tmp_1);
                 } else {
                     snakehead::shadow::root<6>(snk_roots_, v);
@@ -98,39 +98,39 @@ void own(snakehead::Int seed)
             snakehead::shadow::root<4>(snk_roots_, row);
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(17);
-            // L21: con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+            SNK_CHECK(18);
+            // L22: con.execute("select id from t").fetchone()   # (left in the middle of its rows)
             ::snk::sqlite3::Cursor* execute_2 = con->execute("select id from t",
                                                              snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
             snakehead::shadow::root<7>(snk_roots_, execute_2);
-            SNK_CHECK(21);
+            SNK_CHECK(22);
             execute_2->fetchone();
             snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(21);
+            SNK_CHECK(22);
         }
     }
     con->commit();
-    SNK_CHECK(22);
+    SNK_CHECK(23);
     con->close();
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     {
-        auto snk_held_5 = snakehead::load_global(::snk::threads_sqlite3::lock);
-        snakehead::shadow::root<8>(snk_roots_, snk_held_5);
-        snakehead::with_(snk_fn_, 24, snk_held_5, [&](bool) {
+        auto snk_held_8 = snakehead::load_global(::snk::threads_sqlite3::lock);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_8);
+        snakehead::with_(snk_fn_, 25, snk_held_8, [&](bool) {
             snakehead::load_global(::snk::threads_sqlite3::sums).append(total);
         });
     }
     SNK_PASS
 }
 
-// L28: def churn(rounds: int) -> None:
+// L29: def churn(rounds: int) -> None:
 void churn(snakehead::Int rounds)
 {
-    static constexpr snakehead::Function fn_{"churn", "threads_sqlite3.py", 28};
+    static constexpr snakehead::Function fn_{"churn", "threads_sqlite3.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L29: for n in range(rounds):
+    // L30: for n in range(rounds):
     //          kept.append([str(n), str(n + 1)])
     //          if len(kept) > 50:
     //              kept.clear()
@@ -156,7 +156,7 @@ void churn(snakehead::Int rounds)
             snakehead::shadow::root<3>(snk_roots_, n_big_1);
             snakehead::shadow::root<2>(snk_roots_, n_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(29);
+            SNK_SAFEPOINT(30);
             snakehead::load_global(::snk::threads_sqlite3::kept).append(snakehead::list<snakehead::str>{snakehead::to_str(n_big_1),
                                                                                                         snakehead::to_str(n_big_1 + 1)});
             snakehead::shadow::root<3>(snk_roots_, n_big_1);
@@ -168,7 +168,7 @@ void churn(snakehead::Int rounds)
     } else {
         for (std::int64_t n = n_a_1; n < n_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(29);
+            SNK_SAFEPOINT(30);
             const std::int64_t n_end_1 = snakehead::range_block_end(n, n_b_1, 1);
             for (; n < n_end_1; n++) {
                 snakehead::shadow::safe_point();
@@ -182,10 +182,10 @@ void churn(snakehead::Int rounds)
     }
 }
 
-// L39: def add(who: int) -> None:
+// L40: def add(who: int) -> None:
 void add(snakehead::Int who)
 {
-    static constexpr snakehead::Function fn_{"add", "threads_sqlite3.py", 39};
+    static constexpr snakehead::Function fn_{"add", "threads_sqlite3.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(who), snakehead::tuple_of<snakehead::Any>,
@@ -193,17 +193,17 @@ void add(snakehead::Int who)
     snakehead::shadow::root<0>(snk_roots_, who);
     for (std::int64_t n = 0; n < 100; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(40);
+        SNK_SAFEPOINT(41);
         const std::int64_t n_end_1 = snakehead::range_block_end(n, 100, 1);
         for (; n < n_end_1; n++) {
             snakehead::shadow::safe_point();
             snakehead::load_global(::snk::threads_sqlite3::shared)->execute(snakehead::format("insert into c values (", who, ", ?)"),
                                                                             snakehead::box(std::tuple<snakehead::Int>{n}));
             snakehead::shadow::root<0>(snk_roots_, who);
-            SNK_CHECK(41);
+            SNK_CHECK(42);
             snakehead::tuple_of<snakehead::Any> row;
             snakehead::shadow::root<1>(snk_roots_, row);
-            // L43: for row in shared.execute(f"select count(*) from c where who = {who}"):
+            // L44: for row in shared.execute(f"select count(*) from c where who = {who}"):
             //          v = row[0]
             //          if not isinstance(v, int) or v != n + 1:
             //              with lock:
@@ -211,16 +211,16 @@ void add(snakehead::Int who)
             ::snk::sqlite3::Cursor* execute_1 = snakehead::load_global(::snk::threads_sqlite3::shared)->execute(snakehead::format("select count(*) from c where who = ", who),
                                                                                                                 snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
             snakehead::shadow::root<0>(snk_roots_, who);
-            SNK_CHECK(43);
+            SNK_CHECK(44);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 = snakehead::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
             snakehead::shadow::root<2>(snk_roots_, Cursor_iter_1);
             while (Cursor_iter_1->snk_h_next(row)) {
                 snakehead::shadow::root<1>(snk_roots_, row);
                 snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(43);
+                SNK_SAFEPOINT(44);
                 snakehead::Any v = row[0];
                 snakehead::shadow::root<3>(snk_roots_, v);
-                // L45: if not isinstance(v, int) or v != n + 1:
+                // L46: if not isinstance(v, int) or v != n + 1:
                 //          with lock:
                 //              sums.append(-1)
                 bool or_1 = !snakehead::any_is_int(v);
@@ -228,15 +228,15 @@ void add(snakehead::Int who)
                 if (!or_1) {
                     snakehead::Int tmp_1 = snakehead::unbox_int(v, nullptr);
                     snakehead::shadow::root<3>(snk_roots_, v);
-                    SNK_CHECK(45);
+                    SNK_CHECK(46);
                     or_1 = tmp_1 != snakehead::small(n + 1);
                 }
                 snakehead::shadow::unroot<3>(snk_roots_);
                 if (or_1) {
                     {
-                        auto snk_held_6 = snakehead::load_global(::snk::threads_sqlite3::lock);
-                        snakehead::shadow::root<4>(snk_roots_, snk_held_6);
-                        snakehead::with_(snk_fn_, 46, snk_held_6, [&](bool) {
+                        auto snk_held_9 = snakehead::load_global(::snk::threads_sqlite3::lock);
+                        snakehead::shadow::root<4>(snk_roots_, snk_held_9);
+                        snakehead::with_(snk_fn_, 47, snk_held_9, [&](bool) {
                             snakehead::load_global(::snk::threads_sqlite3::sums).append(-1);
                         });
                     }
@@ -246,15 +246,15 @@ void add(snakehead::Int who)
             snakehead::shadow::root<1>(snk_roots_, row);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(43);
+            SNK_CHECK(44);
         }
     }
 }
 
-// L54: def refused() -> None:
+// L55: def refused() -> None:
 void refused()
 {
-    static constexpr snakehead::Function fn_{"refused", "threads_sqlite3.py", 54};
+    static constexpr snakehead::Function fn_{"refused", "threads_sqlite3.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>);
@@ -263,19 +263,40 @@ void refused()
             SNK_FRAME(void);
             snakehead::load_global(::snk::threads_sqlite3::strict)->execute("select 1",
                                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
-            SNK_CHECK(56);
+            SNK_CHECK(57);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::sqlite3::ProgrammingError>([&](::snk::sqlite3::ProgrammingError* e) {
             SNK_FRAME(void);
-            // L58: said.append(str(e).split(".")[0])
+            // L59: said.append(str(e).split(".")[0])
             snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).split(".");
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(58);
+            SNK_CHECK(59);
             snakehead::shadow::safe_point();
             snakehead::load_global(::snk::threads_sqlite3::said).append(tmp_1[0]);
         }));
     SNK_PASS
+}
+
+// L66: def stop() -> None:
+void stop()
+{
+    static constexpr snakehead::Function fn_{"stop", "threads_sqlite3.py", 66};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L67: while not stopped.wait(0.01):
+    //          endless.interrupt()
+    while (true) {
+        snakehead::shadow::safe_point();
+        bool wait_1 = snakehead::load_global(::snk::threads_sqlite3::stopped)->wait(std::variant<double,
+                                                                                    std::monostate>{std::in_place_index<0>, 0.01});
+        SNK_CHECK(67);
+        if (!(!wait_1))
+            break;
+        SNK_SAFEPOINT(67);
+        snakehead::load_global(::snk::threads_sqlite3::endless)->interrupt();
+        SNK_CHECK(68);
+    }
 }
 
 // threads_sqlite3.py's top, which the initialisation runs.
@@ -285,10 +306,12 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::sqlite3::Connection*, ::snk::sqlite3::Connection*,
-              snakehead::list<::snk::threading::Thread*>, snakehead::shadow::ErasedWide,
-              snakehead::Int, ::snk::threading::Thread*, snakehead::list<::snk::threading::Thread*>,
+              ::snk::sqlite3::Connection*, snakehead::list<::snk::threading::Thread*>,
+              snakehead::shadow::ErasedWide, snakehead::Int, ::snk::threading::Thread*,
+              snakehead::list<::snk::threading::Thread*>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, snakehead::shadow::ErasedWide, ::snk::threading::Thread*,
+              ::snk::threading::Thread*, ::snk::threading::Thread*, snakehead::shadow::ErasedWide,
+              ::snk::threading::Thread*, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, ::snk::threading::Thread*,
               snakehead::tuple_of<snakehead::Any>, ::snk::sqlite3::Cursor*,
               ::snk::sqlite3::Cursor_ZuZuiter_Zu*, snakehead::list<snakehead::Int>,
@@ -296,7 +319,7 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::sqlite3::snk_h_init();
-    SNK_CHECK(3);
+    SNK_CHECK(4);
     snakehead::store_global(::snk::threads_sqlite3::lock,
                             snakehead::stored_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
     snakehead::store_global(::snk::threads_sqlite3::sums,
@@ -305,51 +328,64 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_sqlite3::kept,
                             snakehead::stored_global<snakehead::list<snakehead::list<snakehead::str>>>(snakehead::list<snakehead::list<snakehead::str>>()));
     snakehead::shadow::safe_point();
-    // L35: shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+    // L36: shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
     ::snk::sqlite3::Connection* connect_1 = ::snk::sqlite3::connect(":memory:", 5.0,
                                                                     std::variant<snakehead::str,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     false, 128, false);
     snakehead::shadow::root<0>(snk_roots_, connect_1);
-    SNK_CHECK(35);
+    SNK_CHECK(36);
     snakehead::store_global(::snk::threads_sqlite3::shared,
                             snakehead::stored_global<::snk::sqlite3::Connection*>(connect_1));
-    SNK_CHECK(35);
+    SNK_CHECK(36);
     snakehead::load_global(::snk::threads_sqlite3::shared)->execute("create table c (who int, n int)",
                                                                     snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
-    SNK_CHECK(36);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
-    // L50: strict = sqlite3.connect(":memory:")
+    // L51: strict = sqlite3.connect(":memory:")
     ::snk::sqlite3::Connection* connect_2 = ::snk::sqlite3::connect(":memory:", 5.0,
                                                                     std::variant<snakehead::str,
                                                                     std::monostate>{std::in_place_index<0>, ""},
                                                                     true, 128, false);
     snakehead::shadow::root<1>(snk_roots_, connect_2);
-    SNK_CHECK(50);
+    SNK_CHECK(51);
     snakehead::store_global(::snk::threads_sqlite3::strict,
                             snakehead::stored_global<::snk::sqlite3::Connection*>(connect_2));
-    SNK_CHECK(50);
+    SNK_CHECK(51);
     snakehead::store_global(::snk::threads_sqlite3::said,
                             snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
-    // L61: threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_61_10;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_61_10);
+    // L62: endless = sqlite3.connect(":memory:", check_same_thread=False)
+    ::snk::sqlite3::Connection* connect_3 = ::snk::sqlite3::connect(":memory:", 5.0,
+                                                                    std::variant<snakehead::str,
+                                                                    std::monostate>{std::in_place_index<0>, ""},
+                                                                    false, 128, false);
+    snakehead::shadow::root<2>(snk_roots_, connect_3);
+    SNK_CHECK(62);
+    snakehead::store_global(::snk::threads_sqlite3::endless,
+                            snakehead::stored_global<::snk::sqlite3::Connection*>(connect_3));
+    SNK_CHECK(62);
+    snakehead::store_global(::snk::threads_sqlite3::stopped,
+                            snakehead::stored_global<::snk::threading::Event*>(snakehead::init_rooted(snakehead::make<::snk::threading::Event>())));
+    snakehead::shadow::safe_point();
+    // L71: threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_71_10;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_71_10);
     {
-        auto snk_held_7 = snakehead::list<snakehead::Int>{1, 2, 3};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_7);
-        for (snakehead::Int snk_h_v_s_61_10 : snk_held_7) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_s_61_10);
+        auto snk_held_10 = snakehead::list<snakehead::Int>{1, 2, 3};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_10);
+        for (snakehead::Int snk_h_v_s_71_10 : snk_held_10) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_s_71_10);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(61);
-            // L61: [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+            SNK_SAFEPOINT(71);
+            // L71: [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call1<snakehead::Int>(::snk::threads_sqlite3::own, snk_h_v_s_61_10),
+                                                                        ::snk::threading::_call1<snakehead::Int>(::snk::threads_sqlite3::own, snk_h_v_s_71_10),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "own");
-            SNK_CHECK(61);
-            snk_h_comp_61_10.append(thread_1);
+            SNK_CHECK(71);
+            snk_h_comp_71_10.append(thread_1);
         }
     }
     ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
@@ -357,32 +393,32 @@ void snk_h_top()
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "churn");
-    snakehead::shadow::root<5>(snk_roots_, thread_2);
-    SNK_CHECK(61);
+    snakehead::shadow::root<6>(snk_roots_, thread_2);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_sqlite3::threads,
-                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_61_10 + snakehead::list<::snk::threading::Thread*>{thread_2}));
+                            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(snk_h_comp_71_10 + snakehead::list<::snk::threading::Thread*>{thread_2}));
     snakehead::shadow::safe_point();
-    // L62: threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+    // L72: threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
     snakehead::list<::snk::threading::Thread*> old_1 = snakehead::load_global(::snk::threads_sqlite3::threads);
-    snakehead::shadow::root<6>(snk_roots_, old_1);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_62_11;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_62_11);
-    for (std::int64_t snk_h_v_n_62_11 = 0; snk_h_v_n_62_11 < 3; ) {
+    snakehead::shadow::root<7>(snk_roots_, old_1);
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_72_11;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_72_11);
+    for (std::int64_t snk_h_v_n_72_11 = 0; snk_h_v_n_72_11 < 3; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(62);
-        const std::int64_t snk_h_v_n_62_11_end_1 = snakehead::range_block_end(snk_h_v_n_62_11, 3,
+        SNK_SAFEPOINT(72);
+        const std::int64_t snk_h_v_n_72_11_end_1 = snakehead::range_block_end(snk_h_v_n_72_11, 3,
                                                                               1);
-        for (; snk_h_v_n_62_11 < snk_h_v_n_62_11_end_1; snk_h_v_n_62_11++) {
+        for (; snk_h_v_n_72_11 < snk_h_v_n_72_11_end_1; snk_h_v_n_72_11++) {
             snakehead::shadow::safe_point();
-            // L62: [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+            // L72: [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
             ::snk::threading::Thread* thread_3 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call1<snakehead::Int>(::snk::threads_sqlite3::add, snakehead::small(snk_h_v_n_62_11)),
+                                                                        ::snk::threading::_call1<snakehead::Int>(::snk::threads_sqlite3::add, snakehead::small(snk_h_v_n_72_11)),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "add");
-            SNK_CHECK(62);
-            snk_h_comp_62_11.append(thread_3);
+            SNK_CHECK(72);
+            snk_h_comp_72_11.append(thread_3);
         }
     }
     ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
@@ -390,104 +426,143 @@ void snk_h_top()
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "refused");
-    snakehead::shadow::root<8>(snk_roots_, thread_4);
-    SNK_CHECK(62);
+    snakehead::shadow::root<9>(snk_roots_, thread_4);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<6>(snk_roots_,
-                               old_1 += snk_h_comp_62_11 + snakehead::list<::snk::threading::Thread*>{thread_4});
+    snakehead::shadow::root<7>(snk_roots_,
+                               old_1 += snk_h_comp_72_11 + snakehead::list<::snk::threading::Thread*>{thread_4});
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_sqlite3::threads,
                             snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(old_1));
+    // L73: threads.append(threading.Thread(target=stop))
+    ::snk::threading::Thread* thread_5 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
+                                                                ::snk::threading::_call0<bool>(::snk::threads_sqlite3::stop, false),
+                                                                std::variant<snakehead::str,
+                                                                std::monostate>{std::in_place_index<1>},
+                                                                "stop");
+    snakehead::shadow::root<10>(snk_roots_, thread_5);
+    SNK_CHECK(73);
+    snakehead::shadow::safe_point();
+    snakehead::load_global(::snk::threads_sqlite3::threads).append(thread_5);
     ::snk::threading::Thread* t_value;
     {
-        auto snk_held_8 = snakehead::load_global(::snk::threads_sqlite3::threads);
-        snakehead::shadow::root<10>(snk_roots_, snk_held_8);
-        for (::snk::threading::Thread* t_value_item_1 : snk_held_8) {
-            snakehead::shadow::root<11>(snk_roots_, t_value_item_1);
+        auto snk_held_11 = snakehead::load_global(::snk::threads_sqlite3::threads);
+        snakehead::shadow::root<12>(snk_roots_, snk_held_11);
+        for (::snk::threading::Thread* t_value_item_1 : snk_held_11) {
+            snakehead::shadow::root<13>(snk_roots_, t_value_item_1);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<9>(snk_roots_, t_value = t_value_item_1);
-            SNK_SAFEPOINT(63);
+            snakehead::shadow::root<11>(snk_roots_, t_value = t_value_item_1);
+            SNK_SAFEPOINT(74);
             snakehead::store_global(::snk::threads_sqlite3::t,
                                     snakehead::stored_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sqlite3::snk_h_set_t, true);
             snakehead::load_global(::snk::threads_sqlite3::t)->start();
-            SNK_CHECK(64);
+            SNK_CHECK(75);
         }
     }
-    {
-        auto snk_held_9 = snakehead::load_global(::snk::threads_sqlite3::threads);
-        snakehead::shadow::root<12>(snk_roots_, snk_held_9);
-        for (::snk::threading::Thread* t_value_item_2 : snk_held_9) {
-            snakehead::shadow::root<13>(snk_roots_, t_value_item_2);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::load_global(::snk::threads_sqlite3::endless)->execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c",
+                                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+            SNK_CHECK(77);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<9>(snk_roots_, t_value = t_value_item_2);
-            SNK_SAFEPOINT(65);
+            snakehead::print("it ended");
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<::snk::sqlite3::OperationalError>([&](::snk::sqlite3::OperationalError* e) {
+            // L80: print(e, e.sqlite_errorname)
+            snakehead::str snk_h_print_arg1_80_4 = snakehead::load(e->sqlite_errorname);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_80_4);
+            snakehead::str snk_h_print_text0_80_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_print_text0_80_4);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_h_print_text0_80_4, snk_h_print_arg1_80_4);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_80_4);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_print_text0_80_4);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    snakehead::load_global(::snk::threads_sqlite3::stopped)->set();
+    SNK_CHECK(81);
+    {
+        auto snk_held_12 = snakehead::load_global(::snk::threads_sqlite3::threads);
+        snakehead::shadow::root<16>(snk_roots_, snk_held_12);
+        for (::snk::threading::Thread* t_value_item_2 : snk_held_12) {
+            snakehead::shadow::root<17>(snk_roots_, t_value_item_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<11>(snk_roots_, t_value = t_value_item_2);
+            SNK_SAFEPOINT(82);
             snakehead::store_global(::snk::threads_sqlite3::t,
                                     snakehead::stored_global<::snk::threading::Thread*>(t_value));
             snakehead::store_global(::snk::threads_sqlite3::snk_h_set_t, true);
             snakehead::load_global(::snk::threads_sqlite3::t)->join(std::variant<double,
                                                                     std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(66);
+            SNK_CHECK(83);
         }
     }
     snakehead::print(snakehead::sorted(snakehead::load_global(::snk::threads_sqlite3::sums), false),
                      snakehead::load_global(::snk::threads_sqlite3::said));
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Any> row_value;
-    snakehead::shadow::root<14>(snk_roots_, row_value);
-    // L68: for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+    snakehead::shadow::root<18>(snk_roots_, row_value);
+    // L85: for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
     //          print([v for v in row if isinstance(v, int)])
     ::snk::sqlite3::Cursor* execute_1 = snakehead::load_global(::snk::threads_sqlite3::shared)->execute("select who, count(*) = 100 from c group by who order by who",
                                                                                                         snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
-    snakehead::shadow::root<15>(snk_roots_, execute_1);
+    snakehead::shadow::root<19>(snk_roots_, execute_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(68);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 = snakehead::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
-    snakehead::shadow::root<16>(snk_roots_, Cursor_iter_1);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<20>(snk_roots_, Cursor_iter_1);
+    snakehead::shadow::unroot<19>(snk_roots_);
     while (Cursor_iter_1->snk_h_next(row_value)) {
-        snakehead::shadow::root<14>(snk_roots_, row_value);
+        snakehead::shadow::root<18>(snk_roots_, row_value);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(68);
+        SNK_SAFEPOINT(85);
         snakehead::store_global(::snk::threads_sqlite3::row,
                                 snakehead::stored_global<snakehead::tuple_of<snakehead::Any>>(row_value));
         snakehead::store_global(::snk::threads_sqlite3::snk_h_set_row, true);
-        // L69: print([v for v in row if isinstance(v, int)])
-        snakehead::list<snakehead::Int> snk_h_comp_69_10;
-        snakehead::shadow::root<17>(snk_roots_, snk_h_comp_69_10);
+        // L86: print([v for v in row if isinstance(v, int)])
+        snakehead::list<snakehead::Int> snk_h_comp_86_10;
+        snakehead::shadow::root<21>(snk_roots_, snk_h_comp_86_10);
         {
-            auto snk_held_10 = snakehead::load_global(::snk::threads_sqlite3::row);
-            snakehead::shadow::root<18>(snk_roots_, snk_held_10);
-            for (snakehead::Any snk_h_v_v_69_10 : snk_held_10) {
-                snakehead::shadow::root<19>(snk_roots_, snk_h_v_v_69_10);
+            auto snk_held_13 = snakehead::load_global(::snk::threads_sqlite3::row);
+            snakehead::shadow::root<22>(snk_roots_, snk_held_13);
+            for (snakehead::Any snk_h_v_v_86_10 : snk_held_13) {
+                snakehead::shadow::root<23>(snk_roots_, snk_h_v_v_86_10);
                 snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(69);
-                if (snakehead::any_is_int(snk_h_v_v_69_10)) {
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_v_v_69_10);
-                    // L69: [v for v in row if isinstance(v, int)])
-                    snakehead::Int tmp_1 = snakehead::unbox_int(snk_h_v_v_69_10, nullptr);
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_v_v_69_10);
-                    SNK_CHECK(69);
-                    snk_h_comp_69_10.append(tmp_1);
+                SNK_SAFEPOINT(86);
+                if (snakehead::any_is_int(snk_h_v_v_86_10)) {
+                    snakehead::shadow::root<23>(snk_roots_, snk_h_v_v_86_10);
+                    // L86: [v for v in row if isinstance(v, int)])
+                    snakehead::Int tmp_1 = snakehead::unbox_int(snk_h_v_v_86_10, nullptr);
+                    snakehead::shadow::root<23>(snk_roots_, snk_h_v_v_86_10);
+                    SNK_CHECK(86);
+                    snk_h_comp_86_10.append(tmp_1);
                 } else {
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_v_v_69_10);
+                    snakehead::shadow::root<23>(snk_roots_, snk_h_v_v_86_10);
                 }
             }
         }
-        snakehead::print(snk_h_comp_69_10);
-        snakehead::shadow::root<17>(snk_roots_, snk_h_comp_69_10);
-        snakehead::shadow::unroot<17>(snk_roots_);
+        snakehead::print(snk_h_comp_86_10);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_comp_86_10);
+        snakehead::shadow::unroot<21>(snk_roots_);
     }
-    snakehead::shadow::root<14>(snk_roots_, row_value);
-    SNK_CHECK(68);
+    snakehead::shadow::root<18>(snk_roots_, row_value);
+    SNK_CHECK(85);
 }
 
 // The module's initialisation (threads_sqlite3.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -506,12 +581,12 @@ void snk_h_init()
     snk_h_done.end(!snakehead::raised());
 }
 
-// L3: import sqlite3 import threading lock = threading.Lock() sums:
+// L4: import sqlite3 import threading lock = threading.Lock() sums:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::threads_sqlite3::snk_h_init();
-    SNK_CHECK(3);
+    SNK_CHECK(4);
 }
 
 }  // namespace snk::threads_sqlite3

@@ -24,23 +24,28 @@ inline snakehead::list<snakehead::list<snakehead::str>> kept = snakehead::list<s
 inline ::snk::sqlite3::Connection* shared{};
 inline ::snk::sqlite3::Connection* strict{};
 inline snakehead::list<snakehead::str> said = snakehead::list<snakehead::str>::of_object(nullptr);
+inline ::snk::sqlite3::Connection* endless{};
+inline ::snk::threading::Event* stopped{};
 inline snakehead::list<::snk::threading::Thread*> threads = snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 inline snakehead::tuple_of<snakehead::Any> row = snakehead::tuple_of<snakehead::Any>(snakehead::list<snakehead::Any>::of_object(nullptr));
 inline bool snk_h_set_row{};
 
-// L11: def own(seed: int) -> None:
+// L12: def own(seed: int) -> None:
 void own(snakehead::Int seed);
 
-// L28: def churn(rounds: int) -> None:
+// L29: def churn(rounds: int) -> None:
 void churn(snakehead::Int rounds);
 
-// L39: def add(who: int) -> None:
+// L40: def add(who: int) -> None:
 void add(snakehead::Int who);
 
-// L54: def refused() -> None:
+// L55: def refused() -> None:
 void refused();
+
+// L66: def stop() -> None:
+void stop();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -51,6 +56,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, shared);
     snakehead::trace(snk_h_tracer, strict);
     snakehead::trace(snk_h_tracer, said);
+    snakehead::trace(snk_h_tracer, endless);
+    snakehead::trace(snk_h_tracer, stopped);
     snakehead::trace(snk_h_tracer, threads);
     snakehead::trace(snk_h_tracer, t);
     snakehead::trace(snk_h_tracer, row);
@@ -62,7 +69,7 @@ void snk_h_top();
 // The module's initialisation (threads_sqlite3.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import sqlite3 import threading lock = threading.Lock() sums:
+// L4: import sqlite3 import threading lock = threading.Lock() sums:
 void snk_h_start();
 
 }  // namespace snk::threads_sqlite3

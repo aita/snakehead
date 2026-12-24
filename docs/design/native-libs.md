@@ -51,7 +51,7 @@ cache beside the runtime's, compiled with `-O2` in a dev build too.
 | clang, GCC on Linux | pkg-config, `-lz`, the sources |
 | clang on macOS | the SDK's, the sources (the CI has no macOS: not tested) |
 | MSVC, clang on Windows | what `INCLUDE` and `LIB` lead to (vcpkg), the sources |
-| Emscripten | its ports of zlib, SQLite and bzip2, which it fetches itself; the sources for liblzma |
+| Emscripten | its ports of zlib and bzip2, which it fetches itself; the sources for SQLite (its port is 3.39, of 2022) and liblzma |
 
 **Licences.** Where the library's code is in the program (sources, a port, a static library), its licence is
 added to `THIRD-PARTY-NOTICES.txt` beside it and to `third_party_notices()`: zlib's own, a BSD one for bzip2, 0BSD for liblzma;
@@ -101,7 +101,7 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
 | Module | Library, licence | C files | Debian's package | Emscripten's port | A console without an OS |
 |---|---|---|---|---|---|
 | `zlib` | zlib 1.3.2, Zlib | 0.9 MB | `zlib1g-dev` | yes | inflate (40 KB of state); deflate takes 268 KB |
-| `sqlite3` | SQLite 3.53.4, public domain | 10 MB | `libsqlite3-dev` | yes | no: it wants files |
+| `sqlite3` | SQLite 3.53.4, public domain | 10 MB | `libsqlite3-dev` | an old one, not taken | no: it wants files |
 | `hashlib`, `hmac` | HACL*, MIT | 0.7 MB | none | none | yes |
 | `compression.zstd` | libzstd 1.6.0, BSD (or GPL-2.0, not taken) | 2.0 MB | `libzstd-dev` | none | decompression, with small windows |
 | `bz2` | libbzip2 1.0.8, BSD-like | 0.2 MB | `libbz2-dev` | yes | no: 4 MB to decompress |

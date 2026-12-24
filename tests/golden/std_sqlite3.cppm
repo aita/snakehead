@@ -70,13 +70,13 @@ void errors(::snk::sqlite3::Connection* con);
 // L144: def transactions() -> None:
 void transactions();
 
-// L193: def shared() -> None:
+// L189: def shared() -> None:
 void shared();
 
-// L213: def many() -> None:
+// L209: def many() -> None:
 void many();
 
-// L233: def main() -> None:
+// L229: def main() -> None:
 void main();
 
 // std_sqlite3.py's top, which the initialisation runs.

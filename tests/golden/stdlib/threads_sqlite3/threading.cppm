@@ -77,6 +77,181 @@ struct Lock : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L126: class RLock:
+// This class implements reentrant lock objects.
+//
+// A reentrant lock must be released by the thread that acquired it. Once a
+// thread has acquired a reentrant lock, the same thread may acquire it
+// again without blocking; the thread must release it once for each time it
+// has acquired it.
+struct RLock : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Lock> _block{};
+    snakehead::Int _owner{};
+    snakehead::Int _count{};
+
+    // L135: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L140: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // Acquire a lock, blocking or non-blocking.
+    SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
+
+    // L153: def release(self) -> None:
+    // Release a lock, decrementing the recursion level.
+    void release();
+
+    // L162: def locked(self) -> bool:
+    // Return whether this object is locked.
+    SNK_SMALL bool locked();
+
+    // L166: def __enter__(self) -> bool:
+    bool enter_();
+
+    // L169: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException*);
+
+    // L174: def _acquire_restore(self, count: int, owner: int) -> None:
+    SNK_SMALL void _acquire_restore(snakehead::Int count, snakehead::Int owner);
+
+    // L179: def _release_save(self) -> int:
+    snakehead::Int _release_save();
+
+    // L188: def _is_owned(self) -> bool:
+    SNK_SMALL bool _is_owned();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L192: class Condition:
+// Class that implements a condition variable.
+//
+// A condition variable allows one or more threads to wait until they are
+// notified by another thread.
+//
+// If the lock argument is given and not None, it must be a Lock or RLock
+// object, and it is used as the underlying lock. Otherwise, a new RLock object
+// is created and used as the underlying lock.
+struct Condition : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Lock> _lock{};
+    snakehead::member<RLock> _rlock{};
+    snakehead::list<Lock*> _waiters{};
+
+    // L203: def __init__(self, lock: Lock | RLock | None = None) -> None:
+    SNK_SMALL void init_(std::variant<Lock*, RLock*, std::monostate> lock = std::variant<Lock*,
+                         RLock*, std::monostate>{std::in_place_index<2>});
+
+    // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+    // Acquire the underlying lock.
+    bool acquire(bool blocking = true, double timeout = -1.0);
+
+    // L224: def release(self) -> None:
+    // Release the underlying lock.
+    SNK_SMALL void release();
+
+    // L234: def locked(self) -> bool:
+    // Return whether the underlying lock is locked.
+    SNK_SMALL bool locked();
+
+    // L243: def __enter__(self) -> bool:
+    SNK_SMALL bool enter_();
+
+    // L246: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException*);
+
+    // L249: def _is_owned(self) -> bool:
+    bool _is_owned();
+
+    // L261: def wait(self, timeout: float | None = None) -> bool:
+    // Wait until notified or until a timeout occurs.
+    //
+    // If the calling thread has not acquired the lock when this method is
+    // called, a RuntimeError is raised.
+    //
+    // This method releases the underlying lock, and then blocks until it is
+    // awakened by a notify() or notify_all() call for the same condition
+    // variable in another thread, or until the optional timeout occurs. Once
+    // awakened or timed out, it re-acquires the lock and returns.
+    bool wait(std::variant<double, std::monostate> timeout = std::variant<double,
+              std::monostate>{std::in_place_index<1>});
+
+    // L300: def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+    // Wait until a condition evaluates to True.
+    //
+    // predicate should be a callable which result will be interpreted as a
+    // boolean value.  A timeout may be provided giving the maximum time to
+    // wait.
+    bool wait_for(snakehead::fn<bool()> predicate, std::variant<double,
+                  std::monostate> timeout = std::variant<double,
+                  std::monostate>{std::in_place_index<1>});
+
+    // L322: def notify(self, n: int = 1) -> None:
+    // Wake up one or more threads waiting on this condition, if any.
+    //
+    // If the calling thread has not acquired the lock when this method is
+    // called, a RuntimeError is raised.
+    void notify(snakehead::Int n = 1);
+
+    // L336: def notify_all(self) -> None:
+    // Wake up all threads waiting on this condition.
+    //
+    // If the calling thread has not acquired the lock when this method
+    // is called, a RuntimeError is raised.
+    SNK_SMALL void notify_all();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L349: class Event:
+// Class implementing event objects.
+//
+// Events manage a flag that can be set to true with the set() method and reset
+// to false with the clear() method. The wait() method blocks until the flag is
+// true.  The flag is initially false.
+struct Event : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Condition> _cond{};
+    bool _flag{};
+
+    // L357: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L361: def is_set(self) -> bool:
+    // Return true if and only if the internal flag is true.
+    SNK_SMALL bool is_set();
+
+    // L365: def set(self) -> None:
+    // Set the internal flag to true.
+    //
+    // All threads waiting for it to become true are awakened. Threads
+    // that call wait() once the flag is true will not block at all.
+    void set();
+
+    // L375: def clear(self) -> None:
+    // Reset the internal flag to false.
+    //
+    // Subsequently, threads calling wait() will block until set() is called to
+    // set the internal flag to true again.
+    void clear();
+
+    // L384: def wait(self, timeout: float | None = None) -> bool:
+    // Block until the internal flag is true.
+    //
+    // If the internal flag is true on entry, return immediately. Otherwise,
+    // block until another thread calls set() to set the flag to true, or until
+    // the optional timeout occurs.
+    //
+    // This method returns the internal flag on exit.
+    bool wait(std::variant<double, std::monostate> timeout = std::variant<double,
+              std::monostate>{std::in_place_index<1>});
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L414: class Thread:
 // A class that represents a thread of control.
 //
@@ -159,6 +334,9 @@ SNK_SMALL void _lock_release(Lock* lock);
 // L53: def _lock_locked(lock: Lock) -> bool:
 SNK_SMALL bool _lock_locked(Lock* lock);
 
+// L58: def _lock_restore(lock: Lock) -> None:
+SNK_SMALL void _lock_restore(Lock* lock);
+
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
 SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
 
@@ -176,6 +354,9 @@ void _check_range(double timeout);
 
 // L84: def _check_timeout(blocking: bool, timeout: float) -> None:
 void _check_timeout(bool blocking, double timeout);
+
+// L346: def _time() -> float:
+SNK_SMALL double _time();
 
 // L404: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target);
@@ -272,6 +453,70 @@ inline const snakehead::dyn::Method snk_dyn_Lock_methods_[] = {
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = snakehead::dyn::register_class(&snk_dyn_Lock_);
+
+// the names of class RLock for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_RLock_fields_[] = {
+    {"_block", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(static_cast<RLock*>(o)->_block)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_block = snakehead::dyn::to_object<Lock>(v, false); }},
+    {"_owner", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_owner); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_owner = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_count", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_count); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_count = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_RLock_params0_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_RLock_params4_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_RLock_params5_[] = {{"count", 0, false}, {"owner", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_RLock_methods_[] = {
+    {"acquire", snk_dyn_RLock_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
+    {"release", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->release(); return snakehead::Any(); }},
+    {"locked", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->locked()); }},
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_RLock_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<RLock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
+    {"_acquire_restore", snk_dyn_RLock_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->_acquire_restore(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
+    {"_release_save", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_release_save()); }},
+    {"_is_owned", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_is_owned()); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3, snk_dyn_RLock_methods_, 8, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<RLock>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<RLock>};
+inline const bool snk_dyn_RLock_registered_ = snakehead::dyn::register_class(&snk_dyn_RLock_);
+
+// the names of class Condition for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Condition_fields_[] = {
+    {"_lock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(static_cast<Condition*>(o)->_lock)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_lock = snakehead::dyn::to_object<Lock>(v, true); }},
+    {"_rlock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(static_cast<Condition*>(o)->_rlock)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_rlock = snakehead::dyn::to_object<RLock>(v, true); }},
+    {"_waiters", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Condition*>(o)->_waiters); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_waiters = snakehead::stored<snakehead::list<Lock*>>(o, snakehead::dyn::to_list_by<Lock*>(v, "list[Lock]", [](const snakehead::Any& x) -> Lock* { return snakehead::dyn::to_object<Lock>(x, false); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Condition*>(o)->_waiters, set, fill); }},
+};
+inline const snakehead::dyn::Param snk_dyn_Condition_params0_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params4_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params6_[] = {{"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params7_[] = {{"predicate", 0, false}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params8_[] = {{"n", 0, true}};
+inline const snakehead::dyn::Method snk_dyn_Condition_methods_[] = {
+    {"acquire", snk_dyn_Condition_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
+    {"release", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->release(); return snakehead::Any(); }},
+    {"locked", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->locked()); }},
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_Condition_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Condition*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
+    {"_is_owned", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->_is_owned()); }},
+    {"wait", snk_dyn_Condition_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
+    {"wait_for", snk_dyn_Condition_params7_, 2, nullptr},
+    {"notify", snk_dyn_Condition_params8_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))); return snakehead::Any(); }},
+    {"notify_all", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify_all(); return snakehead::Any(); }},
+};
+inline const snakehead::dyn::Param snk_dyn_Condition_init_[] = {{"lock", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor, snk_dyn_Condition_fields_, 3, snk_dyn_Condition_methods_, 10, nullptr, 0, nullptr, snk_dyn_Condition_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Condition>(), (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None"))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Condition>};
+inline const bool snk_dyn_Condition_registered_ = snakehead::dyn::register_class(&snk_dyn_Condition_);
+
+// the names of class Event for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Event_fields_[] = {
+    {"_cond", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(static_cast<Event*>(o)->_cond)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Event*>(o)->_cond = snakehead::dyn::to_object<Condition>(v, false); }},
+    {"_flag", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->_flag); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Event*>(o)->_flag = snakehead::dyn::to_bool(v); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_Event_params3_[] = {{"timeout", 0, true}};
+inline const snakehead::dyn::Method snk_dyn_Event_methods_[] = {
+    {"is_set", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->is_set()); }},
+    {"set", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->set(); return snakehead::Any(); }},
+    {"clear", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->clear(); return snakehead::Any(); }},
+    {"wait", snk_dyn_Event_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2, snk_dyn_Event_methods_, 4, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Event>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Event>};
+inline const bool snk_dyn_Event_registered_ = snakehead::dyn::register_class(&snk_dyn_Event_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Thread_fields_[] = {

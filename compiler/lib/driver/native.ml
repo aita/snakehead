@@ -41,7 +41,7 @@ let libraries = [
   (* (its sources: the archive CPython's builds take, SQLite's own amalgamation) *)
   { name = "sqlite3"; modules = [ "sqlite3" ]; header = "sqlite3.h";
     test = "#include <sqlite3.h>\nint main(void) { return sqlite3_libversion()[0] == 0; }\n";
-    pkg = "sqlite3"; link = "sqlite3"; windows = "sqlite3"; port = [ "-sUSE_SQLITE3=1" ];
+    pkg = "sqlite3"; link = "sqlite3"; windows = "sqlite3"; port = [];   (* (Emscripten's is 3.39, of 2022) *)
     sources = { version = "3.53.4"; archive = "sqlite-3.53.4.0.tar.gz";
                 urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/sqlite-3.53.4.0.tar.gz" ];
                 sha256 = "acc27a72ca7745781bb902269370303e778736a090585cc13acd2ea9ab785666"; top = "cpython-source-deps-sqlite-3.53.4.0";

@@ -1,17 +1,20 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
-86 414 class Thread:
-188 489 def run() -> None:
-200 490 function()
-211 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-213 489 def run() -> None:
-214 491 return run
-218 495 def run() -> None:
-230 496 function(a)
-241 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-243 495 def run() -> None:
-244 497 return run
+87 126 class RLock:
+136 192 class Condition:
+214 349 class Event:
+261 414 class Thread:
+369 489 def run() -> None:
+381 490 function()
+392 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+394 489 def run() -> None:
+395 491 return run
+399 495 def run() -> None:
+411 496 function(a)
+422 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+424 495 def run() -> None:
+425 497 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -26,64 +29,229 @@ file threading.impl.cpp ../../stdlib/threading.py
 80 120 return _lock_acquire(self, True, -1.0)
 86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
 89 123 _lock_release(self)
-112 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 430 self._target = target
-118 432 self.name = _newname(_target_name) if name is None or name == "" else name
-136 433 self._ident: int = 0  # set before the thread runs
-137 434 self._started: int = 0
-138 435 self._done: int = 0
-146 437 def start(self) -> None:
-151 443 _thread_start(self, self.name, self.run)
-162 445 def run(self) -> None:
-166 452 target = self._target
-169 453 if target is not None:
-170 454 target()
-182 456 def join(self, timeout: float | None = None) -> None:
-187 463 if self._started == 0:
-189 464 raise RuntimeError("cannot join thread before it is started")
-192 465 if self._ident == get_ident():
-194 466 raise RuntimeError("cannot join current thread")
-197 467 if timeout is None:
-198 468 _thread_join(self, -1.0)
-201 470 _check_range(timeout)
-203 471 _thread_join(self, max(timeout, 0.0))
-211 474 def ident(self) -> int | None:
-213 476 ident = self._ident
-214 477 return ident if ident != 0 else None
-220 479 def is_alive(self) -> bool:
-222 481 return self._started != 0 and not _thread_done(self)
-245 34 def get_ident() -> int:
-255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-265 49 def _lock_release(lock: Lock) -> None: ...
-273 53 def _lock_locked(lock: Lock) -> bool: ...
-279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-297 70 def _thread_done(thread: Thread) -> bool: ...
-303 74 def _isnan(x: float) -> bool: ...
-309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-314 79 raise ValueError("Invalid value NaN (not a number)")
-317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-319 81 raise OverflowError("timestamp out of range for platform time_t")
-325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-328 85 _check_range(timeout)
-330 86 if not blocking and timeout != -1.0:
-332 87 raise ValueError("can't specify a timeout for a non-blocking call")
-335 88 if timeout < 0 and timeout != -1.0:
-337 89 raise ValueError("timeout value must be a non-negative number")
-343 404 def _newname(target: str) -> str:
-350 406 with _counter_lock:
-354 407 _counter += 1
-356 408 n = _counter
-l 353 358
-360 406 with _counter_lock:
-361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
-382 30 TIMEOUT_MAX: float = 9223372036.0
+107 135 def __init__(self) -> None:
+109 136 self._block = Lock()
+110 137 self._owner: int = 0
+111 138 self._count: int = 0
+116 140 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+119 142 _check_timeout(blocking, timeout)
+123 143 me = get_ident()
+125 144 if self._owner == me:
+126 145 self._count += 1
+128 146 return True
+130 147 rc = _lock_acquire(self._block, blocking, timeout)
+132 148 if rc:
+133 149 self._owner = me
+134 150 self._count = 1
+136 151 return rc
+141 153 def release(self) -> None:
+144 155 if self._owner != get_ident():
+146 156 raise RuntimeError("cannot release un-acquired lock")
+149 157 self._count -= 1
+150 158 if self._count == 0:
+151 159 self._owner = 0
+152 160 _lock_release(self._block)
+159 162 def locked(self) -> bool:
+161 164 return _lock_locked(self._block)
+165 166 def __enter__(self) -> bool:
+169 167 return self.acquire()
+175 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+178 170 self.release()
+184 174 def _acquire_restore(self, count: int, owner: int) -> None:
+190 175 _lock_restore(self._block)
+191 176 self._count = count
+192 177 self._owner = owner
+196 179 def _release_save(self) -> int:
+199 180 if self._count == 0:
+201 181 raise RuntimeError("cannot release un-acquired lock")
+204 182 count = self._count
+205 183 self._count = 0
+206 184 self._owner = 0
+207 185 _lock_release(self._block)
+209 186 return count
+213 188 def _is_owned(self) -> bool:
+215 189 return self._owner == get_ident()
+233 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
+235 205 self._lock: Lock | None = None
+236 206 self._rlock: RLock | None = None
+240 207 if lock is None:
+241 208 self._rlock = RLock()
+242 209 elif isinstance(lock, Lock):
+243 210 self._lock = lock
+246 212 self._rlock = lock
+250 213 self._waiters: list[Lock] = []
+256 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+259 217 lock = self._lock
+262 218 if lock is not None:
+264 219 return lock.acquire(blocking, timeout)
+269 220 rlock = self._rlock
+271 221 assert rlock is not None
+276 222 return rlock.acquire(blocking, timeout)
+283 224 def release(self) -> None:
+286 226 lock = self._lock
+287 227 if lock is not None:
+288 228 lock.release()
+290 229 return
+292 230 rlock = self._rlock
+293 231 assert rlock is not None
+297 232 rlock.release()
+303 234 def locked(self) -> bool:
+306 236 lock = self._lock
+307 237 if lock is not None:
+308 238 return lock.locked()
+310 239 rlock = self._rlock
+311 240 assert rlock is not None
+315 241 return rlock.locked()
+319 243 def __enter__(self) -> bool:
+323 244 return self.acquire()
+329 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+332 247 self.release()
+338 249 def _is_owned(self) -> bool:
+341 251 lock = self._lock
+344 252 if lock is not None:
+348 253 if lock.acquire(False):
+351 254 lock.release()
+353 255 return False
+355 256 return True
+358 257 rlock = self._rlock
+360 258 assert rlock is not None
+364 259 return rlock._is_owned()
+377 261 def wait(self, timeout: float | None = None) -> bool:
+383 272 if not self._is_owned():
+387 273 raise RuntimeError("cannot wait on un-acquired lock")
+390 274 waiter = Lock()
+392 275 waiter.acquire()
+394 276 self._waiters.append(waiter)
+395 277 rlock = self._rlock
+397 278 count = 0
+399 279 if rlock is not None:
+400 280 count = rlock._release_save()
+403 282 self.release()
+406 283 gotit = False
+407 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+410 285 if timeout is None:
+412 286 gotit = waiter.acquire()
+415 287 elif timeout > 0:
+417 288 gotit = waiter.acquire(True, timeout)
+422 290 gotit = waiter.acquire(False)
+l 408 426
+429 292 if rlock is not None:
+430 293 rlock._acquire_restore(count, get_ident())
+431 294 elif self._lock is not None:
+433 295 _lock_restore(self._lock)
+441 296 if not gotit and waiter in self._waiters:
+443 297 self._waiters.remove(waiter)
+l 427 449
+450 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+451 298 return gotit
+460 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+464 307 waittime = timeout
+465 308 endtime = -1.0
+469 309 result = predicate()
+470 310 while not result:
+471 311 if waittime is not None:
+472 312 if endtime < 0:
+473 313 endtime = _time() + waittime
+476 315 waittime = endtime - _time()
+478 316 if waittime <= 0:
+480 317 break
+486 318 self.wait(waittime)
+488 319 result = predicate()
+490 320 return result
+498 322 def notify(self, n: int = 1) -> None:
+505 328 if not self._is_owned():
+509 329 raise RuntimeError("cannot notify on un-acquired lock")
+512 330 waiters = self._waiters
+514 331 while len(waiters) > 0 and n > 0:
+515 332 waiter = waiters.pop(0)
+517 333 waiter.release()
+519 334 n -= 1
+528 336 def notify_all(self) -> None:
+531 342 self.notify(len(self._waiters))
+551 357 def __init__(self) -> None:
+553 358 self._cond = Condition(Lock())
+555 359 self._flag = False
+560 361 def is_set(self) -> bool:
+562 363 return self._flag
+570 365 def set(self) -> None:
+574 371 with self._cond:
+579 372 self._flag = True
+580 373 self._cond.notify_all()
+l 577 582
+584 371 with self._cond:
+592 375 def clear(self) -> None:
+596 381 with self._cond:
+600 382 self._flag = False
+l 599 601
+603 381 with self._cond:
+614 384 def wait(self, timeout: float | None = None) -> bool:
+619 393 with self._cond:
+624 394 signaled = self._flag
+625 395 if not signaled:
+627 396 signaled = self._cond.wait(timeout)
+631 397 return signaled
+l 622 632
+634 393 with self._cond:
+657 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+661 430 self._target = target
+663 432 self.name = _newname(_target_name) if name is None or name == "" else name
+681 433 self._ident: int = 0  # set before the thread runs
+682 434 self._started: int = 0
+683 435 self._done: int = 0
+691 437 def start(self) -> None:
+696 443 _thread_start(self, self.name, self.run)
+707 445 def run(self) -> None:
+711 452 target = self._target
+714 453 if target is not None:
+715 454 target()
+727 456 def join(self, timeout: float | None = None) -> None:
+732 463 if self._started == 0:
+734 464 raise RuntimeError("cannot join thread before it is started")
+737 465 if self._ident == get_ident():
+739 466 raise RuntimeError("cannot join current thread")
+742 467 if timeout is None:
+743 468 _thread_join(self, -1.0)
+746 470 _check_range(timeout)
+748 471 _thread_join(self, max(timeout, 0.0))
+756 474 def ident(self) -> int | None:
+758 476 ident = self._ident
+759 477 return ident if ident != 0 else None
+765 479 def is_alive(self) -> bool:
+767 481 return self._started != 0 and not _thread_done(self)
+790 34 def get_ident() -> int:
+800 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+810 49 def _lock_release(lock: Lock) -> None: ...
+818 53 def _lock_locked(lock: Lock) -> bool: ...
+824 58 def _lock_restore(lock: Lock) -> None: ...
+830 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+838 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+848 70 def _thread_done(thread: Thread) -> bool: ...
+854 74 def _isnan(x: float) -> bool: ...
+860 77 def _check_range(timeout: float) -> None:
+863 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+865 79 raise ValueError("Invalid value NaN (not a number)")
+868 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+870 81 raise OverflowError("timestamp out of range for platform time_t")
+876 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+879 85 _check_range(timeout)
+881 86 if not blocking and timeout != -1.0:
+883 87 raise ValueError("can't specify a timeout for a non-blocking call")
+886 88 if timeout < 0 and timeout != -1.0:
+888 89 raise ValueError("timeout value must be a non-negative number")
+894 346 def _time() -> float: ...
+900 404 def _newname(target: str) -> str:
+907 406 with _counter_lock:
+911 407 _counter += 1
+913 408 n = _counter
+l 910 915
+917 406 with _counter_lock:
+918 409 if target != "":
+919 410 return f"Thread-{n} ({target})"
+922 411 return f"Thread-{n}"
+930 30 TIMEOUT_MAX: float = 9223372036.0
+933 400 _counter_lock = Lock()
+935 401 _counter: int = 0
+939 30 TIMEOUT_MAX: float = 9223372036.0
 file sqlite3.cppm ../../stdlib/sqlite3.py
 181 336 class Warning(Exception):
 189 340 class Error(Exception):
@@ -475,72 +643,87 @@ l 1741 1749
 2582 0 
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
-23 11 def own(seed: int) -> None:
-33 12 con = sqlite3.connect(":memory:")
-40 13 con.execute("create table t (id integer primary key, v int, s text)")
-45 14 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
-61 15 total = 0
-63 16 for turn in range(5):
-75 17 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-84 18 v = row[0]
-86 19 if isinstance(v, int):
-89 20 total += v
-101 17 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-103 21 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
-112 22 con.commit()
-114 23 con.close()
-117 24 with lock:
-121 25 sums.append(total)
+23 12 def own(seed: int) -> None:
+33 13 con = sqlite3.connect(":memory:")
+40 14 con.execute("create table t (id integer primary key, v int, s text)")
+45 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
+61 16 total = 0
+63 17 for turn in range(5):
+75 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+84 19 v = row[0]
+86 20 if isinstance(v, int):
+89 21 total += v
+101 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+103 22 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+112 23 con.commit()
+114 24 con.close()
+117 25 with lock:
+121 26 sums.append(total)
 l 120 122
-124 24 with lock:
-f 24 125 11 own
-128 28 def churn(rounds: int) -> None:
-137 29 for n in range(rounds):
-160 30 kept.append([str(n), str(n + 1)])
-163 31 if len(kept) > 50:
-164 32 kept.clear()
-171 29 for n in range(rounds):
-175 30 kept.append([str(n), str(n + 1)])
-177 31 if len(kept) > 50:
-178 32 kept.clear()
-f 129 183 28 churn
-186 39 def add(who: int) -> None:
-194 40 for n in range(100):
-200 41 shared.execute(f"insert into c values ({who}, ?)", (n,))
-211 43 for row in shared.execute(f"select count(*) from c where who = {who}"):
-221 44 v = row[0]
-226 45 if not isinstance(v, int) or v != n + 1:
-236 46 with lock:
-240 47 sums.append(-1)
+124 25 with lock:
+f 24 125 12 own
+128 29 def churn(rounds: int) -> None:
+137 30 for n in range(rounds):
+160 31 kept.append([str(n), str(n + 1)])
+163 32 if len(kept) > 50:
+164 33 kept.clear()
+171 30 for n in range(rounds):
+175 31 kept.append([str(n), str(n + 1)])
+177 32 if len(kept) > 50:
+178 33 kept.clear()
+f 129 183 29 churn
+186 40 def add(who: int) -> None:
+194 41 for n in range(100):
+200 42 shared.execute(f"insert into c values ({who}, ?)", (n,))
+211 44 for row in shared.execute(f"select count(*) from c where who = {who}"):
+221 45 v = row[0]
+226 46 if not isinstance(v, int) or v != n + 1:
+236 47 with lock:
+240 48 sums.append(-1)
 l 239 241
-243 46 with lock:
-249 43 for row in shared.execute(f"select count(*) from c where who = {who}"):
-f 187 252 39 add
-255 54 def refused() -> None:
-261 55 try:
-264 56 strict.execute("select 1")
+243 47 with lock:
+249 44 for row in shared.execute(f"select count(*) from c where who = {who}"):
+f 187 252 40 add
+255 55 def refused() -> None:
+261 56 try:
+264 57 strict.execute("select 1")
 l 262 268
-272 58 said.append(str(e).split(".")[0])
+272 59 said.append(str(e).split(".")[0])
 l 269 277
-278 55 try:
-f 256 279 54 refused
-282 3 import sqlite3
-300 6 lock = threading.Lock()
-302 7 sums: list[int] = []
-305 8 kept: list[list[str]] = []
-309 35 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-318 36 shared.execute("create table c (who int, n int)")
-323 50 strict = sqlite3.connect(":memory:")
-332 51 said: list[str] = []
-336 61 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-367 62 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
-402 63 for t in threads:
-413 64 t.start()
-417 65 for t in threads:
-428 66 t.join()
-433 67 print(sorted(sums), said)
-440 68 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-464 69 print([v for v in row if isinstance(v, int)])
-490 68 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-f 283 491 1 <module>
-494 3 import sqlite3
+278 56 try:
+f 256 279 55 refused
+282 66 def stop() -> None:
+289 67 while not stopped.wait(0.01):
+297 68 endless.interrupt()
+f 283 300 66 stop
+303 4 import sqlite3
+323 7 lock = threading.Lock()
+325 8 sums: list[int] = []
+328 9 kept: list[list[str]] = []
+332 36 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+341 37 shared.execute("create table c (who int, n int)")
+346 51 strict = sqlite3.connect(":memory:")
+355 52 said: list[str] = []
+359 62 endless = sqlite3.connect(":memory:", check_same_thread=False)
+368 63 stopped = threading.Event()
+372 71 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+403 72 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+438 73 threads.append(threading.Thread(target=stop))
+448 74 for t in threads:
+459 75 t.start()
+463 76 try:
+466 77 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+470 78 print("it ended")
+l 464 472
+475 80 print(e, e.sqlite_errorname)
+l 473 486
+487 76 try:
+488 81 stopped.set()
+490 82 for t in threads:
+501 83 t.join()
+506 84 print(sorted(sums), said)
+513 85 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+539 86 print([v for v in row if isinstance(v, int)])
+565 85 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+f 304 566 1 <module>
+569 4 import sqlite3
