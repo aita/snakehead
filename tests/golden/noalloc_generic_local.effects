@@ -1,0 +1,6 @@
+pick: noraise; noalloc
+both: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+Point.__init__: noraise; noalloc
+main: may raise IndexError; may allocate: line 32 allocates a list
+$init: may raise IndexError; may allocate: line 47 calls main, which allocates a list (line 32)
+$start: may raise IndexError; may allocate: line 47 calls $init, which calls main, which allocates a list (line 32)

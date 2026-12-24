@@ -575,7 +575,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      which may be a pointer, a value *)
   let null_init = List.map (function
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
-      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, C.Brace [])
+      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, unset_value t)
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;

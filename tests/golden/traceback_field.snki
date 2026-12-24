@@ -1,0 +1,18 @@
+snakehead-interface 1
+module traceback_field (traceback_field.py)
+imports traceback
+class Report: heap
+  field tb: TracebackType
+  field at: float
+  def __init__(tb: TracebackType, at: float) -> None: may raise RecursionError; noalloc; escapes tb, at
+class Late(Report): heap
+  field urgent: bool
+  def __init__(tb: TracebackType, at: float, urgent: bool) -> None: may raise RecursionError; noalloc; escapes tb, at, urgent
+def fail(n: int) -> None: may raise ValueError, RecursionError; noalloc
+def report(n: int) -> Report: may raise RecursionError, AssertionError, OverflowError; may allocate
+def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def names(tb: TracebackType) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError; may allocate
+def $init() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError; may allocate
+def $start() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError; may allocate
+cpp-interface 9eed33d9b274f4580aff089ac2a2c9a4

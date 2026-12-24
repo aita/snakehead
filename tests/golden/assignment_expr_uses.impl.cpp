@@ -401,7 +401,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, total_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    Mode m{};
+    Mode m = snakehead::unset<Mode>();
     snakehead::shadow::root<6>(snk_roots_, m);
     // L120: if (m := b.mode) == Mode.A:
     //           print("A", m == Mode.A)

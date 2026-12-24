@@ -420,7 +420,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::list<Perm> snk_h_comp_42_41;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_42_41);
-    Perm snk_h_elt_42_41{};
+    Perm snk_h_elt_42_41 = snakehead::unset<Perm>();
     snakehead::shadow::root<7>(snk_roots_, snk_h_elt_42_41);
     ::snk::generator_over_enum::perms* perms_1 = snakehead::make<::snk::generator_over_enum::perms>();
     snakehead::shadow::root<8>(snk_roots_, perms_1);

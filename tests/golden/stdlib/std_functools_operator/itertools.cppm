@@ -64,12 +64,12 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::fn<T(T, T)> func;
     std::variant<T, std::monostate> initial;
     snakehead::Iterator<T>* it = nullptr;
-    T total{};
+    T total = snakehead::unset<T>();
     snakehead::list<T> first;
-    T element{};
+    T element = snakehead::unset<T>();
     snakehead::list<T> _take_1;
-    T value_1{};
-    T result_1{};
+    T value_1 = snakehead::unset<T>();
+    T result_1 = snakehead::unset<T>();
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -112,7 +112,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     case 0:
         while (generator_1->next(element)) {
             // L104: total = total + element if func is None else func(total, element)
-            value_1 = T{};
+            value_1 = snakehead::unset<T>();
             if (func == nullptr) {
                 value_1 = total + element;
             } else {
@@ -260,7 +260,7 @@ namespace snk::itertools {
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x{};
+    T x = snakehead::unset<T>();
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
