@@ -4303,7 +4303,7 @@ let emit_class (c : cls) =
   let write_fields dc bits keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l lor bits dc); List.iter (u32 b) l) dc in
   write_fields repr_gen (fun _ -> 0) (fun f -> f.fopts.frepr);
   (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23;
-     bit 29: a NamedTuple, which dynamic code takes as a tuple too; image version 25) *)
+     bit 29: a NamedTuple, which dynamic code takes as a tuple too; image version 26) *)
   write_fields eq_gen (fun x -> (if (generic_of x).dorder then 1 lsl 30 else 0) lor (if is_namedtuple x then 1 lsl 29 else 0)) (fun f -> f.fopts.fcompare);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
@@ -4394,7 +4394,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 25;
+  u16 b 26;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

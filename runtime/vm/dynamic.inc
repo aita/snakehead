@@ -543,7 +543,7 @@ int value_equal(Word a, Word b)
     return -1;
 }
 
-// w as a tuple of Anys where it is an object of a NamedTuple class (image version 25), else w
+// w as a tuple of Anys where it is an object of a NamedTuple class (image version 26), else w
 Word as_tuple_w(Word w);
 bool is_namedtuple_w(Word w);
 

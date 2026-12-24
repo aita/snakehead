@@ -1185,7 +1185,7 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **A NamedTuple** is a tuple too, on both engines: `==`, order and hash with plain tuples (a dict key
   equal to one), `isinstance(n, tuple)`, items, slices, `len`, loops, unpacking, `+`, `*`, `in`,
   `index` and `count`, `_fields`, `_asdict()` and `_replace()`, and where typed code takes a tuple
-  (the image says which class is one: version 25). Not yet: `_make`, `N._fields` of the class, and a
+  (the image says which class is one: version 26). Not yet: `_make`, `N._fields` of the class, and a
   NamedTuple whose fields are all values in a typed module (a C++ value without a type of its own).
 - **A frozen dataclass**'s fields are not set: CPython's FrozenInstanceError.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives

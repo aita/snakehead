@@ -4624,7 +4624,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 25)
+    if (r.u16() != 26)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
