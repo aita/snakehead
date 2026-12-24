@@ -210,36 +210,29 @@ struct lambda_closure_20 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L151: lambda:
+// L155: lambda:
 struct lambda_closure_21 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L152: lambda:
+// L156: lambda:
 struct lambda_closure_22 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L153: lambda:
+// L157: lambda:
 struct lambda_closure_23 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L154: lambda:
+// L158: lambda:
 struct lambda_closure_24 {
-    void operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L155: lambda:
-struct lambda_closure_25 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
@@ -248,7 +241,7 @@ struct lambda_closure_25 {
 // L112: def errors() -> None:
 void errors();
 
-// L159: def main() -> None:
+// L162: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::std_array

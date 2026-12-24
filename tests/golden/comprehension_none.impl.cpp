@@ -120,19 +120,14 @@ snakehead::Int count(snakehead::list<Node*> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L29: return len([x for x in xs if x is not None])
-    snakehead::list<Node*> snk_h_comp_29_15;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<Node*>, Node*);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_29_15);
+    std::int64_t snk_h_len_of_comp_29_15 = 0;
     for (Node* snk_h_v_x_29_15 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_29_15);
         SNK_SAFEPOINT(29);
         if (snk_h_v_x_29_15 != nullptr) {
-            snakehead::shadow::safe_point();
-            snk_h_comp_29_15.append(snk_h_v_x_29_15);
+            snk_h_len_of_comp_29_15 += 1;
         }
     }
-    return snakehead::len(snk_h_comp_29_15);
+    return snakehead::small(snk_h_len_of_comp_29_15);
 }
 
 // L32: def twice(x: int) -> int:

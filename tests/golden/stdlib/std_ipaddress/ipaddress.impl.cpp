@@ -159,9 +159,6 @@ SNK_SMALL bool BaseAddress_::eq_(BaseAddress_* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    if (!true) {
-        return false;
-    }
     // L135: return self._ip == other._ip and self.version == other.version and self._zone() == other._zone()
     bool and_1 = _ip == other->_ip;
     if (and_1) {
@@ -683,7 +680,7 @@ snakehead::str IPv6Address::str_()
     }
     std::variant<snakehead::str, std::monostate> zone = scope_id;
     snakehead::shadow::root<2>(snk_roots_, zone);
-    return zone.index() == 1 ? text : text + "%" + *std::get_if<0>(&zone);
+    return zone.index() == 1 ? text : snakehead::format(text, "%", *std::get_if<0>(&zone));
 }
 
 // L440: def __repr__(self) -> str:
