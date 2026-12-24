@@ -554,8 +554,8 @@ let () =
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
-      let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
-      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
+      let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release ~static_cxx:project.static_cxx o ~build_dir in

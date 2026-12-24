@@ -168,6 +168,9 @@ let ffi_library_path dir l =
 (* Which rewrites of the HIR run (docs/design/hir-opt.md): all, none, or those named *)
 type opt = Opt_all | Opt_none | Opt_only of string list
 
+(* Which of the program's own modules a host finds by name (build(register=...); Register_cpp) *)
+type register = Reg_none | Reg_all | Reg_modules of string list
+
 type t = {
   pfile : string option;
   entry : string option;  (** the C++ function the generated main calls *)
@@ -194,6 +197,9 @@ type t = {
   host_threads : bool;
       (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
+  register : register;
+      (** build(register=True), or a list of modules' Python names: a record of their public functions and
+          classes for a host (docs/hosts.md) *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
@@ -216,7 +222,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; host_threads = false; register = Reg_none; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
 
 (* Whether the build's program has files: as build(files=) says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -254,6 +260,12 @@ let read path : t =
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
+            | "register" ->
+              p := { !p with register = (match v with
+                  | VBool true -> Reg_all
+                  | VBool false -> Reg_none
+                  | VList (_ :: _) -> Reg_modules (strs loc "register" v)
+                  | _ -> error loc "register= takes True, False or a list of the names of modules") }
             | "opt" ->
               p := { !p with opt = (match v with
                   | VBool true -> Opt_all

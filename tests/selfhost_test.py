@@ -57,7 +57,7 @@ PORT = ROOT / "selfhost"
 FORMS = {"headers": "--no-modules", "modules": "--modules"}
 
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
-MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
+MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 
 
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:

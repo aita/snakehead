@@ -95,6 +95,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
                 ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
 
 

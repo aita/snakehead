@@ -22,8 +22,12 @@ let eq_other (k : cls) o =
    Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
    objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
    the left operand's is called, with nothing to ask. *)
+(* Whether the program has a record for a host (build(register=...), Register_cpp), whose calls take and give Anys *)
+let registers = ref false
+
 (* Whether values of [c], a value class, go into an Any, in a snakehead::ValueBox *)
-let value_boxes (c : cls) = c.value && Semantic.Types.unboxable (TClass c) = None
+let value_boxes (c : cls) =
+  c.value && (Semantic.Types.unboxable (TClass c) = None || (!registers && c.tparams = [] && c.targs = [] && not c.cbuiltin && c.chost = None))
 
 let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
 
