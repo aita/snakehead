@@ -459,10 +459,10 @@ maximum_greater keeps: C_maximum_greater_keeps: heap (it escapes: stored in a li
 maximum_greater keeps: C_maximum_greater_keeps: heap (it escapes: stored in a literal at line 53)
 maximum_greater reads: C_maximum_greater_reads: heap (it escapes: stored in a literal at line 53)
 maximum_greater reads: C_maximum_greater_reads: heap (it escapes: stored in a literal at line 53)
-or_value keeps: N: heap (it escapes: stored in a list at line 48)
-or_value keeps: N: heap (it escapes: stored in a list at line 48)
-or_value reads: N: frame
-or_value reads: N: frame
+or_value does: M_or_value: heap (it escapes: stored in a list at line 56)
+or_value does: M_or_value: heap (it escapes: stored in a list at line 56)
+or_value_read does: M_or_value_read: frame
+or_value_read does: M_or_value_read: frame
 protocol_narrowed keeps: C_protocol_narrowed_keeps: heap (it escapes: passed to P_protocol_narrowed_keeps_of(), which keeps it at line 61)
 protocol_narrowed keeps: P_protocol_narrowed_keeps_of: heap (it escapes: passed to f_protocol_narrowed_keeps, which keeps it at line 61)
 protocol_narrowed reads: C_protocol_narrowed_reads: heap (it escapes: passed to P_protocol_narrowed_reads_of(), which keeps it at line 61)
@@ -1117,10 +1117,10 @@ maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: pass
 maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: passed to a built-in at line 50)
 maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: passed to a built-in at line 50)
 maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: passed to a built-in at line 50)
-or_value keeps (dynamic): N: heap (it escapes: passed to a built-in at line 46)
-or_value keeps (dynamic): N: heap (it escapes: passed to a built-in at line 44)
-or_value reads (dynamic): N: heap (it escapes: passed to a built-in at line 46)
-or_value reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+or_value does (dynamic): M_or_value: heap (it escapes: passed to a built-in at line 52)
+or_value does (dynamic): M_or_value: heap (it escapes: passed to a built-in at line 50)
+or_value_read does (dynamic): M_or_value_read: heap (it escapes: passed to a built-in at line 49)
+or_value_read does (dynamic): M_or_value_read: heap (it escapes: passed to a built-in at line 49)
 protocol_narrowed keeps (dynamic): C_protocol_narrowed_keeps: heap (it escapes: passed to f_protocol_narrowed_keeps, which keeps it at line 58)
 protocol_narrowed reads (dynamic): C_protocol_narrowed_reads: heap (it escapes: passed to f_protocol_narrowed_reads, which keeps it at line 58)
 map_function keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)

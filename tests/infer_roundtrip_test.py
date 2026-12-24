@@ -130,6 +130,10 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::passed_on": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
@@ -1375,7 +1379,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_wider.py::Mosaic.__add__": WIDER_OVERRIDE,
     "tests/cases/override_wider.py::through_shape": WIDER_OVERRIDE,
     "tests/cases/eq_optional.py::Holder.__init__": NARROWED_UNIONS,
-    "tests/cases/std_random.py::errors:empty": PARTIAL_TYPES,
     "tests/cases/protocol_isinstance.py::Square.__init__": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_isinstance.py::Square.area": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_isinstance.py::Dot.area": BY_DESIGN_PROTOCOL,
