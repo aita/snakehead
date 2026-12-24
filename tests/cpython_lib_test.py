@@ -453,6 +453,22 @@ SUITES: dict[str, Suite] = {
             "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
             "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
+    "gzip": Suite(["test_gzip.py"], changes=[
+        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?ms)^TEMPDIR = .*?(?=^class TestGzip)", ""),
+        (r"\(BaseTest\)", "(unittest.TestCase)"),
+        (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
+        "TestOpen.*": "gzip.open() (there are no files)", "TestCommandLine.*": "the command line",
+        "TestGzip.test_issue112346": "struct.unpack()",
+        **{f"TestGzip.test_{t}": "GzipFile (there are no files)" for t in (
+            "write", "write_read_with_pathlike_file", "write_memoryview", "write_bytearray", "write_array", "write_incompatible_type", "read",
+            "read1", "readinto", "readinto1", "read_large", "io_on_closed_object", "append", "many_append", "exclusive_write", "buffered_reader",
+            "readline", "readlines", "seek_read", "seek_whence", "seek_write", "mode", "1647484", "paddedfile_getattr", "mtime", "metadata",
+            "metadata_ascii_name", "compresslevel_metadata", "with_open", "zero_padded_file", "gzip_BadGzipFile_exception", "bad_gzip_file",
+            "non_seekable_file", "peek", "textio_readlines", "fileobj_with_name", "fileobj_from_fdopen", "fileobj_mode", "bytes_filename",
+            "fileobj_without_name", "fileobj_and_filename", "decompress_limited", "compress", "compress_mtime", "compress_mtime_default",
+            "decompress", "read_truncated", "read_with_extra", "prepend_error", "issue44439", "flush_flushes_compressor", "flush_modes",
+            "write_seek_write", "refloop_unraisable")},
+    }),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
@@ -961,8 +977,8 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
            "warnings", "datetime", "gc"}
 
 
-# the modules over a C library, which a shvm of their own has (runtime/vm/build.py --native)
-NATIVE = {"sqlite3", "zlib"}
+# the modules over a C library, and the one a shvm of their own has (runtime/vm/build.py --native)
+NATIVE = {"gzip": "zlib", "sqlite3": "sqlite3", "zlib": "zlib"}
 
 
 def lib_file(lib: Path | None, name: str) -> Path:
@@ -1187,8 +1203,8 @@ def main() -> int:
     for module in args.modules or list(SUITES):
         suite = SUITES[module]
         # (shvm: with the C library that the module is written over)
-        native = ["--native", module] if module in NATIVE else []
-        out = ROOT / "build" / ("vm-native-" + module if native else "vm")
+        native = ["--native", NATIVE[module]] if module in NATIVE else []
+        out = ROOT / "build" / ("vm-native-" + NATIVE[module] if native else "vm")
         subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), *native], check=True, stdout=subprocess.DEVNULL)
         shvm = str(out / "shvm")
         jobs: list[tuple[Case, Path, str]] = []

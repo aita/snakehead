@@ -110,8 +110,8 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
 | `xml.parsers.expat`, `xml.etree` | Expat 2.8.1, MIT | 0.6 MB | `libexpat1-dev` | none | yes |
 
 1. **`zlib`, whole**: `compress`, `decompress`, both objects (`unused_data`, `unconsumed_tail`, `eof`,
-   `max_length`, `copy()`, `zdict`), `_ZlibDecompressor`, `crc32`, `adler32`, the constants, `error`. Data is `bytes`. Then `gzip`
-   and `zipfile`, which are Python over it and files.
+   `max_length`, `copy()`, `zdict`), `_ZlibDecompressor`, `crc32`, `adler32`, the constants, `error`. Data is `bytes`. Over it `gzip`'s
+   `compress()` and `decompress()`; `GzipFile` and `zipfile` are written over file objects, and wait for those.
 2. **`sqlite3`**: `connect` (a path or `:memory:`), `execute`, `executemany`, `executescript`, parameters from a
    tuple, a list or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
    `rollback`, the context manager, `getlimit`, `setlimit`, `interrupt`, the exceptions with their codes. A row is a `tuple[Any, ...]`. Not
