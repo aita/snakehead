@@ -109,8 +109,7 @@ SNK_SMALL void Bag::snk_h_set_q(snakehead::Int v)
 
 void Bag::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
-                                     &Bag::descriptor};
+const snakehead::GcType Bag::gc_type{sizeof(Bag), nullptr, nullptr, false, 0, &Bag::descriptor};
 const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Bag"),
                                             snakehead::Kind::Class, 0,
@@ -129,8 +128,8 @@ SNK_SMALL snakehead::Int Sized::snk_u_ZuZulen_Zu()
 
 void Sized::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Sized::gc_type{sizeof(Sized), &snakehead::trace_object<Sized>, nullptr,
-                                       false, 0, &Sized::descriptor};
+const snakehead::GcType Sized::gc_type{sizeof(Sized), nullptr, nullptr, false, 0,
+                                       &Sized::descriptor};
 const snakehead::Descriptor Sized::descriptor{"Sized", nullptr, &Sized::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Sized"),
                                               snakehead::Kind::Class, 0,
@@ -156,8 +155,8 @@ SNK_SMALL snakehead::str Shown::str_()
 
 void Shown::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
+const snakehead::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0,
+                                       &Shown::descriptor};
 const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shown"),
                                               snakehead::Kind::Class, 0,
@@ -165,8 +164,8 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 
 void Clearing::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Clearing::gc_type{sizeof(Clearing), &snakehead::trace_object<Clearing>,
-                                          nullptr, false, 0, &Clearing::descriptor};
+const snakehead::GcType Clearing::gc_type{sizeof(Clearing), nullptr, nullptr, false, 0,
+                                          &Clearing::descriptor};
 const snakehead::Descriptor Clearing::descriptor{"Clearing", nullptr, &Clearing::gc_type,
                                                  "__main__",
                                                  snakehead::type_id("__main__", "Clearing"),

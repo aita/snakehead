@@ -45,7 +45,7 @@ struct Bits {
      * the cycle under way, by its trace or before its first change; written
      * under the object's lock byte */
     std::atomic<std::uint64_t> traced[bitmap_words];
-    /* and an array's trace is partway: before its elements move, traced whole (before_shift()) */
+    /* and an array's trace is partway: before its elements move, asked how far (shared_mark_reached()) */
     std::atomic<std::uint64_t> begun[bitmap_words];
     /* a promoted object's header is after a vtable pointer (PageHeader::shifted
      * is its owner's alone to read) */
@@ -179,10 +179,15 @@ enum class SharedPhase : std::uint8_t { idle, marking, sweeping };
 /* An array partway traced by the concurrent marking, and the element it goes on from: a
  * list's node. */
 struct Partway {
-    Partway *next;
+    Partway *next;      /* in the pool, or in a tracer's own list */
+    Partway *chained;   /* in Shared::begun, until the mark ends */
     Object *object;
-    std::size_t from;
+    std::size_t from;           /* (under the object's lock, as the next) */
+    std::uint32_t anew;         /* how many times it was started anew */
 };
+/* How many times in one mark the trace of an array may start anew (mark_again()). */
+inline constexpr std::uint32_t anew_most = 4;
+inline constexpr std::size_t begun_chains = 1024;
 
 struct Shared {
     std::mutex lock;
@@ -206,6 +211,8 @@ struct Shared {
      * pool, under this lock, with the arrays partway traced and where each goes on */
     std::atomic<LockWord> pool{lock_free};
     Partway *partway = nullptr;
+    /* every array partway traced in this mark, by its address: where a change finds how far its trace is */
+    std::atomic<Partway *> begun[begun_chains] = {};
     std::uint32_t tracers = 0;
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;     /* over pages, then block_pages, then runs */
@@ -563,8 +570,12 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
     Owner &w = owner(id);
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
-    if (won && !o->type.may_be_shared())
-        const_cast<Object *>(o)->type.set_shared();
+    if (won) {
+        if (o->type->on_share != nullptr)
+            o->type->on_share(const_cast<Object *>(o));
+        if (!o->type.may_be_shared())
+            const_cast<Object *>(o)->type.set_shared();
+    }
 #endif
     if (won && !SNAKEHEAD_GC_MUT(6)) {
         detail::SideEntry entry = detail::side_entry(page_index(c.page));
@@ -573,7 +584,7 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
             g_counters.mixed_pages.fetch_add(1, std::memory_order_relaxed);
     }
     /* Another region's promotion (a load check, a store into an unscanned
-     * holder) is paired with the owner's stores that still take the object for
+     * holder: the store entry that promotes one object at a time, which Snakehead's code does not use) is paired with the owner's stores that still take the object for
      * a local holder (shared.hpp, store()): the bits above are set, and what
      * the promoter reads of the object's fields comes after this fence. */
     if (detail::current->state.id != id)
@@ -1229,10 +1240,31 @@ Access promote_from(const Object *value, bool bound) noexcept
         if (!heap_entry(e) || promoted(value))
             return Access::ok;
     }
+    const Type *const type = value->type;
+    if (type != nullptr && type->trace == nullptr && type->trace_range == nullptr && !region_bound(type)) {
+        /* (an object that refers to nothing, the thread's own: no walk) */
+        const std::uint16_t e = detail::entry_of(value);
+        const Cell c = cell_of(value);
+        const Bits *b = bits_of(c.page);
+        if ((e & id_mask) == h.state.id && (b == nullptr || !test_bit(b->local, c))) {
+            std::vector<Object *> &list = records(h).to_enter;
+            const WalkContext context{&list, h.state.id};
+            promote(value, e, &Counters::promoted_at_store, &context);
+            list.clear();
+            set_scanned(value);
+            return Access::ok;
+        }
+    }
     /* (the heap's own two lists, kept from one promotion to the next: nothing in here comes back to it) */
     std::vector<Object *> &list = records(h).to_enter;
     std::vector<const Object *> &children = records(h).referred;
     list.clear();
+    /* (nor kept for good at the size that one large structure needed) */
+    constexpr std::size_t kept_most = 4096;
+    if (list.capacity() > kept_most)
+        std::vector<Object *>().swap(list);
+    if (children.capacity() > kept_most)
+        std::vector<const Object *>().swap(children);
     const WalkContext context{&list, h.state.id};
     Tracer t(h, Tracer::Mode::collect, &children);
     /* x is referred to by a shared object: settled as the walk would settle it,
@@ -1281,6 +1313,19 @@ Access promote_from(const Object *value, bool bound) noexcept
 }
 
 }  // namespace
+
+void publish_whole(const Object *o) noexcept
+{
+    const std::uint16_t e = detail::entry_of(o);
+    if (!heap_entry(e) || promoted(o))
+        return;
+    Heap &h = *detail::current;
+    std::vector<Object *> &list = records(h).to_enter;
+    const WalkContext context{&list, h.state.id};
+    promote(o, e, &Counters::promoted_at_store, &context);
+    list.clear();  /* (nothing to walk) */
+    set_scanned(o);
+}
 
 Access promote_graph(const Object *value) noexcept
 {
@@ -1514,6 +1559,8 @@ Status adopt_shared(void *cell, Object *o) noexcept
     }
     const Type *t = o->type;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (t->on_share != nullptr)
+        t->on_share(o);
     o->type.set_shared();
 #endif
 #if defined(SNAKEHEAD_GC_DEBUG)
@@ -2055,8 +2102,15 @@ void end_boundary(Shared &s, bool lazy) noexcept
                 w.acked_cycle.store(cycle, std::memory_order_release);
         }
     });
-    if (acked)
-        finish_shared_mark(s, lazy);
+    if (!acked)
+        return;
+    for (std::atomic<Partway *> &chain : s.begun)
+        for (Partway *p = chain.exchange(nullptr, std::memory_order_acquire); p != nullptr;) {
+            Partway *const next = p->chained;
+            std::free(p);
+            p = next;
+        }
+    finish_shared_mark(s, lazy);
 }
 
 }  // namespace

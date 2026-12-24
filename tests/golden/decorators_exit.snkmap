@@ -11,93 +11,93 @@ f 31 36 39 __enter__
 39 42 def __exit__(self, kind: object, exc: object, tb: object) -> bool:
 45 43 return isinstance(exc, KeyError)
 f 40 46 42 __exit__
-58 47 @log
-63 49 return 5
-f 59 64 47 __enter__
-67 47 @log
-72 10 print("in", f.__name__)
-73 11 r = f(*args, **kwargs)
-75 12 print("out", f.__name__)
-76 13 return r
-f 68 77 47 w
-80 51 @log
-88 53 print("exit", a is None, none(b))
-f 83 91 51 __exit__
-94 51 @log
-103 10 print("in", f.__name__)
-104 11 r = f(*args, **kwargs)
-107 12 print("out", f.__name__)
-109 13 return r
-f 96 111 51 w
-123 57 @log
-128 59 return 6
-f 124 129 57 __enter__
-132 57 @log
-137 10 print("in", f.__name__)
-138 11 r = f(*args, **kwargs)
-140 12 print("out", f.__name__)
-141 13 return r
-f 133 142 57 w
-145 61 @log
-153 68 print("typed", b, a is None, c is None)
-165 69 return b is not None
-f 148 166 61 __exit__
-169 61 @log
-176 10 print("in", f.__name__)
-178 11 r = f(*args, **kwargs)
-180 12 print("out", f.__name__)
-182 13 return r
-f 171 183 61 w
-195 26 def __enter__(self) -> int:
-200 27 return 5
-f 196 201 26 __enter__
-204 29 def __exit__(self, a: object, b: object, c: object) -> None:
-215 30 print("exit", a is None, none(a), none(b), none(c))
-228 31 junk = [str(i) for i in range(2000)]
-237 32 kept.append(b)
-238 33 print(len(junk), isinstance(b, ValueError), isinstance(b, KeyError))
-243 34 if isinstance(b, ValueError):
-246 35 print("args", b)
-f 206 261 29 __exit__
-264 18 def none(a: object) -> bool:
-269 19 return a is None
-f 265 270 18 none
-273 22 kept: list[object] = []
-296 72 with Plain() as r:
-303 73 print(r)
-l 300 305
-307 72 with Plain() as r:
-308 74 for cm in range(2):
-316 75 try:
-319 76 with Plain():
-325 77 raise ValueError("no", cm)
-l 322 327
-329 76 with Plain():
-l 317 330
-332 79 print(e)
-l 331 333
-334 75 try:
-337 80 with One():
-343 81 raise KeyError("k")
-l 340 345
-347 80 with One():
-348 82 with Logged() as r:
-355 83 print(r)
-l 352 357
-359 82 with Logged() as r:
-360 84 try:
-363 85 with Logged():
-370 86 raise ValueError(1)
-l 367 372
-374 85 with Logged():
-l 361 375
-377 88 print(e)
-l 376 379
-380 84 try:
-381 89 with Typed() as r:
-390 90 raise ValueError(r)
-l 385 392
-394 89 with Typed() as r:
-396 91 print(len(kept), [x is None for x in kept])
-f 274 415 1 <module>
-418 22 kept: list[object] = []
+57 47 @log
+62 49 return 5
+f 58 63 47 __enter__
+66 47 @log
+71 10 print("in", f.__name__)
+72 11 r = f(*args, **kwargs)
+74 12 print("out", f.__name__)
+75 13 return r
+f 67 76 47 w
+79 51 @log
+87 53 print("exit", a is None, none(b))
+f 82 90 51 __exit__
+93 51 @log
+102 10 print("in", f.__name__)
+103 11 r = f(*args, **kwargs)
+106 12 print("out", f.__name__)
+108 13 return r
+f 95 110 51 w
+122 57 @log
+127 59 return 6
+f 123 128 57 __enter__
+131 57 @log
+136 10 print("in", f.__name__)
+137 11 r = f(*args, **kwargs)
+139 12 print("out", f.__name__)
+140 13 return r
+f 132 141 57 w
+144 61 @log
+152 68 print("typed", b, a is None, c is None)
+164 69 return b is not None
+f 147 165 61 __exit__
+168 61 @log
+175 10 print("in", f.__name__)
+177 11 r = f(*args, **kwargs)
+179 12 print("out", f.__name__)
+181 13 return r
+f 170 182 61 w
+194 26 def __enter__(self) -> int:
+199 27 return 5
+f 195 200 26 __enter__
+203 29 def __exit__(self, a: object, b: object, c: object) -> None:
+214 30 print("exit", a is None, none(a), none(b), none(c))
+227 31 junk = [str(i) for i in range(2000)]
+236 32 kept.append(b)
+237 33 print(len(junk), isinstance(b, ValueError), isinstance(b, KeyError))
+242 34 if isinstance(b, ValueError):
+245 35 print("args", b)
+f 205 260 29 __exit__
+263 18 def none(a: object) -> bool:
+268 19 return a is None
+f 264 269 18 none
+272 22 kept: list[object] = []
+295 72 with Plain() as r:
+302 73 print(r)
+l 299 304
+306 72 with Plain() as r:
+307 74 for cm in range(2):
+315 75 try:
+318 76 with Plain():
+324 77 raise ValueError("no", cm)
+l 321 326
+328 76 with Plain():
+l 316 329
+331 79 print(e)
+l 330 332
+333 75 try:
+336 80 with One():
+342 81 raise KeyError("k")
+l 339 344
+346 80 with One():
+347 82 with Logged() as r:
+354 83 print(r)
+l 351 356
+358 82 with Logged() as r:
+359 84 try:
+362 85 with Logged():
+369 86 raise ValueError(1)
+l 366 371
+373 85 with Logged():
+l 360 374
+376 88 print(e)
+l 375 378
+379 84 try:
+380 89 with Typed() as r:
+389 90 raise ValueError(r)
+l 384 391
+393 89 with Typed() as r:
+395 91 print(len(kept), [x is None for x in kept])
+f 273 414 1 <module>
+417 22 kept: list[object] = []

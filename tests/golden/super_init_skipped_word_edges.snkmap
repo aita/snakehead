@@ -433,110 +433,110 @@ f 1028 1037 431 __init__
 f 1057 1064 438 __init__
 1067 442 def peek(self) -> None:
 f 1068 1072 442 peek
-1089 447 def __init__(self) -> None:
-1094 448 super().__init__()
-1097 449 self.b00 = 0
-1099 450 self.b01 = 1
-1101 451 self.b02 = 2
-1103 452 self.b03 = 3
-1105 453 self.b04 = 4
-1107 454 self.b05 = 5
-1109 455 self.b06 = 6
-1111 456 self.b07 = 7
-1113 457 self.b08 = 8
-1115 458 self.b09 = 9
-1117 459 self.b10 = 10
-1119 460 self.b11 = 11
-1121 461 self.b12 = 12
-1123 462 self.b13 = 13
-1125 463 self.b14 = 14
-1127 464 self.b15 = 15
-1129 465 self.b16 = 16
-1131 466 self.b17 = 17
-1133 467 self.b18 = 18
-1135 468 self.b19 = 19
-1137 469 self.b20 = 20
-1139 470 self.b21 = 21
-1141 471 self.b22 = 22
-1143 472 self.b23 = 23
-1145 473 self.b24 = 24
-1147 474 self.b25 = 25
-1149 475 self.b26 = 26
-1151 476 self.b27 = 27
-1153 477 self.b28 = 28
-1155 478 self.b29 = 29
-1157 479 self.b30 = 30
-1159 480 self.b31 = 31
-1161 481 self.b32 = 32
-1163 482 self.b33 = 33
-1165 483 self.b34 = 34
-1167 484 self.b35 = 35
-1169 485 self.b36 = 36
-1171 486 self.b37 = 37
-1173 487 self.b38 = 38
-1175 488 self.b39 = 39
-1177 489 self.b40 = 40
-1179 490 self.b41 = 41
-1181 491 self.b42 = 42
-1183 492 self.b43 = 43
-1185 493 self.b44 = 44
-1187 494 self.b45 = 45
-1189 495 self.b46 = 46
-1191 496 self.b47 = 47
-1193 497 self.b48 = 48
-1195 498 self.b49 = 49
-1197 499 self.b50 = 50
-1199 500 self.b51 = 51
-1201 501 self.b52 = 52
-1203 502 self.b53 = 53
-1205 503 self.b54 = 54
-1207 504 self.b55 = 55
-1209 505 self.b56 = 56
-1211 506 self.b57 = 57
-1213 507 self.b58 = 58
-1215 508 self.b59 = 59
-1217 509 self.b60 = 60
-1219 510 self.b61 = 61
-1221 511 self.b62 = 62
-1223 512 self.b63 = 63
-1225 513 self.b64 = 64
-f 1090 1227 447 __init__
-1230 515 def peek(self) -> None:
-1235 516 self.b64 = -1
-1237 517 print("peek", hasattr(self, "b63"), hasattr(self, "b64"))
-f 1231 1239 515 peek
-1320 520 def count(o: W64 | W65 | W128 | W129 | Base) -> tuple[int, str, str]:
-1326 521 names: list[str] = []
-1343 522 if isinstance(o, W64):
-1346 523 for k, v in vars(o).items():
-1363 524 names.append(k)
-1366 525 elif isinstance(o, W65):
-1369 526 for k, v in vars(o).items():
-1386 527 names.append(k)
-1389 528 elif isinstance(o, W128):
-1392 529 for k, v in vars(o).items():
-1409 530 names.append(k)
-1412 531 elif isinstance(o, W129):
-1415 532 for k, v in vars(o).items():
-1432 533 names.append(k)
-1438 535 for k, v in vars(o).items():
-1455 536 names.append(k)
-1459 537 return (len(names), names[0], names[-1])
-f 1322 1460 520 count
-1463 540 def main() -> None:
-1468 541 a = LazyW64(False)
-1470 542 b = LazyW65(False)
-1472 543 c = LazyW128(False)
-1474 544 d = LazyW129(False)
-1487 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
-1492 546 a.a063 = 1
-1493 547 b.a064 = 2
-1494 548 setattr(c, ["a127"][0], 3)
-1499 549 d.a128 = 4
-1500 550 setattr(d, ["a064"][0], 5)
-1505 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
-1512 552 print(count(a), count(b), count(c), count(d))
-1552 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
-1603 554 e = Late65()
-1607 555 print(count(e), e.b64)
-f 1464 1621 540 main
+1088 447 def __init__(self) -> None:
+1093 448 super().__init__()
+1096 449 self.b00 = 0
+1098 450 self.b01 = 1
+1100 451 self.b02 = 2
+1102 452 self.b03 = 3
+1104 453 self.b04 = 4
+1106 454 self.b05 = 5
+1108 455 self.b06 = 6
+1110 456 self.b07 = 7
+1112 457 self.b08 = 8
+1114 458 self.b09 = 9
+1116 459 self.b10 = 10
+1118 460 self.b11 = 11
+1120 461 self.b12 = 12
+1122 462 self.b13 = 13
+1124 463 self.b14 = 14
+1126 464 self.b15 = 15
+1128 465 self.b16 = 16
+1130 466 self.b17 = 17
+1132 467 self.b18 = 18
+1134 468 self.b19 = 19
+1136 469 self.b20 = 20
+1138 470 self.b21 = 21
+1140 471 self.b22 = 22
+1142 472 self.b23 = 23
+1144 473 self.b24 = 24
+1146 474 self.b25 = 25
+1148 475 self.b26 = 26
+1150 476 self.b27 = 27
+1152 477 self.b28 = 28
+1154 478 self.b29 = 29
+1156 479 self.b30 = 30
+1158 480 self.b31 = 31
+1160 481 self.b32 = 32
+1162 482 self.b33 = 33
+1164 483 self.b34 = 34
+1166 484 self.b35 = 35
+1168 485 self.b36 = 36
+1170 486 self.b37 = 37
+1172 487 self.b38 = 38
+1174 488 self.b39 = 39
+1176 489 self.b40 = 40
+1178 490 self.b41 = 41
+1180 491 self.b42 = 42
+1182 492 self.b43 = 43
+1184 493 self.b44 = 44
+1186 494 self.b45 = 45
+1188 495 self.b46 = 46
+1190 496 self.b47 = 47
+1192 497 self.b48 = 48
+1194 498 self.b49 = 49
+1196 499 self.b50 = 50
+1198 500 self.b51 = 51
+1200 501 self.b52 = 52
+1202 502 self.b53 = 53
+1204 503 self.b54 = 54
+1206 504 self.b55 = 55
+1208 505 self.b56 = 56
+1210 506 self.b57 = 57
+1212 507 self.b58 = 58
+1214 508 self.b59 = 59
+1216 509 self.b60 = 60
+1218 510 self.b61 = 61
+1220 511 self.b62 = 62
+1222 512 self.b63 = 63
+1224 513 self.b64 = 64
+f 1089 1226 447 __init__
+1229 515 def peek(self) -> None:
+1234 516 self.b64 = -1
+1236 517 print("peek", hasattr(self, "b63"), hasattr(self, "b64"))
+f 1230 1238 515 peek
+1319 520 def count(o: W64 | W65 | W128 | W129 | Base) -> tuple[int, str, str]:
+1325 521 names: list[str] = []
+1342 522 if isinstance(o, W64):
+1345 523 for k, v in vars(o).items():
+1362 524 names.append(k)
+1365 525 elif isinstance(o, W65):
+1368 526 for k, v in vars(o).items():
+1385 527 names.append(k)
+1388 528 elif isinstance(o, W128):
+1391 529 for k, v in vars(o).items():
+1408 530 names.append(k)
+1411 531 elif isinstance(o, W129):
+1414 532 for k, v in vars(o).items():
+1431 533 names.append(k)
+1437 535 for k, v in vars(o).items():
+1454 536 names.append(k)
+1458 537 return (len(names), names[0], names[-1])
+f 1321 1459 520 count
+1462 540 def main() -> None:
+1467 541 a = LazyW64(False)
+1469 542 b = LazyW65(False)
+1471 543 c = LazyW128(False)
+1473 544 d = LazyW129(False)
+1486 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
+1491 546 a.a063 = 1
+1492 547 b.a064 = 2
+1493 548 setattr(c, ["a127"][0], 3)
+1498 549 d.a128 = 4
+1499 550 setattr(d, ["a064"][0], 5)
+1504 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
+1511 552 print(count(a), count(b), count(c), count(d))
+1551 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
+1602 554 e = Late65()
+1606 555 print(count(e), e.b64)
+f 1463 1620 540 main

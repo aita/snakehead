@@ -155,8 +155,8 @@ void Shown::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->ready);
 }
 
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
+const snakehead::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0,
+                                       &Shown::descriptor};
 const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shown"),
                                               snakehead::Kind::Class, 0,

@@ -91,6 +91,7 @@ class FileIO(RawIOBase): heap
   def _whole(n: int) -> bytes: may raise ValueError, MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
   def read(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
   def readall() -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _all_that_comes() -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def readinto(buffer: bytearray) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def write(data: bytes) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def close() -> None: may raise Exception, BaseException, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
@@ -332,4 +333,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 6a416d324282f73a76fb2cc0fe3dd830
+cpp-interface 14aa41df0eacb3c275e08ea438eb2e15

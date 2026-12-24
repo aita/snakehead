@@ -1,7 +1,7 @@
 """A host API written by hand (no handmade_iter.cppm exists): an __iter__ of the host's own."""
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __cpp_module__: Final = "handmade_iter"
 

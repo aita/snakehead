@@ -68,7 +68,8 @@ let packed ?runtime ~(project : Semantic.Project.t) ~build_dir ~packs ~kind file
         let runtime = Driver.Build.find_runtime ?runtime () in
         let _, _, _, _, program, _ = Semantic.Front.root_of file in
         let libraries = if kind = "native" then Semantic.Ffi.files () else [] in
-        let notices = Driver.Build.notices_text ~runtime ~project and dir = Filename.concat (Filename.concat build_dir "pack") kind in
+        (* (those the build has just written beside the executable: with its C libraries') *)
+        let notices = Driver.Pack.read (Filename.concat (Filename.dirname exe) "THIRD-PARTY-NOTICES.txt") and dir = Filename.concat (Filename.concat build_dir "pack") kind in
         if pack = "app" then Driver.Pack.app ~notices ~project ~dir ~program ~libraries exe
         else Driver.Pack.appimage ~runtime_dir:runtime ~notices ~project ~dir ~program ~libraries exe) packs
 
@@ -112,6 +113,8 @@ let image ~kind ~(project : Semantic.Project.t) file =
   let host what = failwith (Printf.sprintf "%s: %s: %s, build it with --kind=native (or run it with snakehead vm --run)" file what (why (noun kind))) in
   if project.main <> None then host "build(main=...)";
   if project.runner <> None then host "build(runner=...)";
+  if project.register <> Semantic.Project.Reg_none then host "build(register=...)";
+  ignore (Opt.run ~vm:true p);
   match Vmgen.compile p with
   | exception Vmgen.Unsupported (l, msg) ->
     raise (Syntax.Diag.Error (l, Printf.sprintf "not supported by the VM yet, which %s runs on: %s" (noun kind) msg))
@@ -132,12 +135,12 @@ let write_bytecode ?runtime ~project ~build_dir file image =
   let out = Filename.concat dir (program ^ ".shbc") in
   let same = Sys.file_exists out && In_channel.with_open_bin out In_channel.input_all = image in
   if not same then Out_channel.with_open_bin out (fun oc -> output_string oc image);
-  Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~project dir;
+  Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~natives:[] ~project dir;
   out
 
 (* DIR/bundle-SYSTEM/PROGRAM: [shvm] with the image attached, and the notices of both beside it *)
-let write_bundle ?runtime ~project ~build_dir ~shvm file image =
+let write_bundle ?runtime ~needs ~project ~build_dir ~shvm file image =
   let _, _, _, _, program, _ = Semantic.Front.root_of file in
-  let out, dir = Driver.Bundle.write ~shvm ~build_dir ~program image in
-  Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~project dir;
+  let out, dir, natives = Driver.Bundle.write ~shvm ~needs ~build_dir ~program image in
+  Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~natives ~project dir;
   out

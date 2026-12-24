@@ -199,12 +199,26 @@ let begins_nothing (b : stmt list) =
   b <> [] && all st b   (* (none: a method the compiler writes, a default __str__, which runs __repr__) *)
 
 (* The entry of a function or method that counts its depth and begins no other activation. *)
+(* Whether a program with threads calls sys.setrecursionlimit(). What a thread sets there holds for the others at their
+   next count, so no function is without one then; elsewhere a leaf looks at the thread's own count alone. *)
+let limit_moves = ref false
+let find_limit_moves (p : program) =
+  let sets (x : expr) = match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::sys::setrecursionlimit"; _ }; _ }, _, _) -> true | _ -> false in
+  let body b =
+    let found = ref false in
+    List.iter (iter_stmt (fun s -> List.iter (iter_expr (fun x -> if sets x then found := true)) (stmt_exprs s))) b;
+    !found in
+  limit_moves := !Syntax.Threads.on
+    && (List.exists (fun (f : func) -> body f.body) (program_funcs p) || List.exists (fun (m : meth) -> body m.mbody) (program_meths p)
+        || List.exists (fun (m : module_) -> Option.fold ~none:false ~some:(fun (f : func) -> body f.body) m.main) p.modules
+        || Hashtbl.fold (fun _ (f : func) r -> r || body f.body) Context.mod_inits false)
+
 let leaf_func (f : func) =
-  let r = counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
+  let r = not !limit_moves && counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
   Facts.note "leaf" (fact_func_key f) (fun () -> fact_bool r); r
 
 let leaf_meth (m : meth) =
-  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
+  let r = not !limit_moves && counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
   Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
 
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
@@ -848,7 +862,7 @@ let dunders_raises names (x : expr) =
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names) [] (classes_in x.ty)
+        acc names) [] (classes_for names x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -856,37 +870,14 @@ let key_dunders = [ "__eq__"; "__hash__" ]
 (* What == or != runs on its left operand's objects: __eq__, and for != __ne__ (a default
    __ne__ runs __eq__; a class's own, or a subclass's over the default, its own:). *)
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+(* An order of two values of a type parameter runs the methods of the classes given for it, the left
+   one's or the right one's mirrored *)
+let compare_dunders (op : Syntax.Ast.cmpop) (a : expr) =
+  match (op, a.ty) with
+  | (Lt | Gt), TVar _ -> [ "__lt__"; "__gt__" ]
+  | (LtE | GtE), TVar _ -> [ "__lt__"; "__le__"; "__ge__" ]   (* (__lt__ tells the classes: Runtime_calls.classes_for) *)
+  | _ -> cmp_dunders op
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
-
-(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
-   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
-   those it formats. *)
-let runtime_methods (x : expr) : meth list =
-  let of_classes names cs =
-    List.concat_map (fun c -> List.concat_map (fun n ->
-        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
-  let of_value names (y : expr) = of_classes names (classes_in y.ty) in
-  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
-  match x.e with
-  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
-  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
-  | Compare (op, a, b) -> compared (cmp_dunders op) a @ compared (cmp_dunders op) b
-  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
-  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
-  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
-  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map (of_value text_dunders) xs
-  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
-  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
-  | _ -> []
-
-(* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
-   generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
-   (Lexpr, Cpp_shape.needs_pre). *)
-let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
-  match a.ty with
-  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
-    dunders_raises (cmp_dunders op) a
-  | _ -> []
 
 (* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
    ValueError(node)), and the __str__ and __repr__ methods of theirs, which the text of that exception
@@ -901,9 +892,44 @@ let rec holds_any = function
   | TTuple ts | TUnion ts -> List.exists holds_any ts
   | _ -> false
 
+(* What a log call runs for the objects its Anys may hold *)
+let logged_texts (b : builtin) (xs : expr list) =
+  if Builtin_facts.logs b && List.exists (fun (x : expr) -> holds_any x.ty) xs then !held_texts else []
+
+(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
+   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
+   those it formats. *)
+let runtime_methods (x : expr) : meth list =
+  let of_classes names cs =
+    List.concat_map (fun c -> List.concat_map (fun n ->
+        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
+  let of_value names (y : expr) = of_classes names (classes_for names y.ty) in
+  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
+  match x.e with
+  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
+  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
+  | Compare (op, a, b) -> compared (compare_dunders op a) a @ compared (compare_dunders op b) b
+  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
+  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
+  | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.concat_map (of_value text_dunders) xs @ logged_texts b xs
+  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
+  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
+  | _ -> []
+
+(* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
+   generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
+   (Lexpr, Cpp_shape.needs_pre). *)
+let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
+  match a.ty with
+  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
+    dunders_raises (cmp_dunders op) a
+  | TVar _ when Types.ordered_classes () <> [] -> dunders_raises (compare_dunders op a) a
+  | _ -> []
+
 let note_held_texts (bodies : stmt list list) =
   let is_exc (c : cls) = subclass c Exceptions.base_exc in
-  let held = ref [] and any = ref false in
+  let held = ref [] and any = ref false and boxed = ref [] and logs = ref false in
   let arg (x : expr) =
     let x = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> x in
     if holds_any x.ty then any := true else List.iter (fun c -> if not (List.memq c !held) then held := c :: !held) (classes_in x.ty) in
@@ -912,11 +938,15 @@ let note_held_texts (bodies : stmt list list) =
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
     | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
+    | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
     | _ -> () in
   let rec block b = List.iter (iter_stmt (fun s ->
       (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
       List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
   List.iter block bodies;
+  if !logs then List.iter arg !boxed;
   held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (subclass k) !held)) !all_classes;
   held_texts := List.concat_map (fun (k : cls) -> List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !held_classes
 
@@ -948,12 +978,17 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
+  (* what a log call's texts raise stays in the record, but for what is no Exception (sys.exit()'s): snakehead::report_text *)
+  | Call (Builtin b, xs, _) when Builtin_facts.logs b ->
+    let of_texts = List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs in
+    let all = List.fold_left (fun acc m -> union acc (callee_raises (Method m))) of_texts (logged_texts b xs) in
+    List.filter (fun c -> not (subclass c Exceptions.exc)) all
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
   | Format ps ->
     List.fold_left (fun acc p -> match p with FValue y | FFixed (y, _) -> union acc (dunders_raises text_dunders y) | FLit _ -> acc) [] ps
-  | Compare (op, a, _) -> dunders_raises (cmp_dunders op) a
+  | Compare (op, a, _) -> dunders_raises (compare_dunders op a) a
   | Chain (xs, ops) -> List.fold_left (fun acc x -> union acc (dunders_raises (chain_dunders ops) x)) [] xs
   | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
@@ -1065,6 +1100,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
   | Index (l, _) when index_ok l -> any (children e)
+  | Compare (op, ({ ty = TVar _; _ } as a), b) when compare_raises op a <> [] -> ignore b; true
   | Compare ((Syntax.Ast.Eq | NotEq), ({ ty = TUnion _ | TOptional _; _ } as a), b) -> runtime_calls_raises e <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
@@ -1337,7 +1373,10 @@ let constrained_site at (t : ty) =
     let cs =
       match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
       | Some { tbound = Some { desc = Syntax.Ast.Tuple cs; _ }; _ } ->
-        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
+        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with
+            | Name ("int" | "float" | "bool" as t) -> t
+            | Name n when n = Syntax.Read_params.numeric_mark -> "float"
+            | _ -> "str") cs
       | _ -> [] in
     if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
     else if !Syntax.Int_mode.bigint && (not !for_steps) && List.mem "int" cs then
@@ -1364,10 +1403,10 @@ let dunders_unsafe at names (classes : cls list) =
     classes
 
 let runtime_calls_unsafe (e : expr) : unsafe option =
-  let runs names (x : expr) = dunders_unsafe e.loc names (classes_in x.ty) in
+  let runs names (x : expr) = dunders_unsafe e.loc names (classes_for names x.ty) in
   let hashed (t : ty) = match t with TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false in
   match e.e with
-  | Compare (op, a, _) -> first (runs (cmp_dunders op) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
+  | Compare (op, a, _) -> first (runs (compare_dunders op a) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
   | Chain (xs, ops) -> first_of (fun (x : expr) -> first (runs (chain_dunders ops) x) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in x.ty)))) xs
   | Index (({ ty = TDict _; _ }), k) -> runs key_dunders k
   | Call (Builtin { bk = Contains _ | Hash _; _ }, xs, _) -> first_of (runs key_dunders) xs
@@ -1594,7 +1633,7 @@ and expr_raise_site want (e : expr) =
             | Call (c, xs, _) when claimed_host c xs <> None ->
               (* the argument that may not fit, asked of the ranges of this function's ints too *)
               let m, xs = Option.get (claimed_host c xs) in
-              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) <> Ranges.Tagged | None -> false in
+              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64 | None -> false in
               List.find_map (fun ((p : param), x) ->
                   if fits_host ~known x then None
                   else here (Printf.sprintf "gives %s of the host method %s an int that may be past 64 bits, which raises " p.pname (meth_name m)) (host_own_raises m))
@@ -1607,7 +1646,7 @@ and expr_raise_site want (e : expr) =
 (* A call at [at] of [name] ([key]), whose raise set is [rs] and body [body]: where in the body
    the classes of [want] among [rs] come from. Of an int given to a host's method alone ([converted]),
    None where the ranges of [params] and the body show that each fits. *)
-and body_raise_site want at name key params rs body =
+and body_raise_site want at name key ~in_mod params rs body =
   match List.filter (fun c -> List.memq c want) rs with
   | [] -> None
   | cs ->
@@ -1618,7 +1657,10 @@ and body_raise_site want at name key params rs body =
       | None when Hashtbl.mem raise_busy k -> None
       | None ->
         Hashtbl.replace raise_busy k ();
-        let r = with_ranges params body (fun () -> block_raise_site cs body) in
+        (* (its sites quote its own module's source) *)
+        let caller = !cur_mod in
+        cur_mod := in_mod;
+        let r = Fun.protect ~finally:(fun () -> cur_mod := caller) (fun () -> with_ranges params body (fun () -> block_raise_site cs body)) in
         Hashtbl.remove raise_busy k;
         (* (None inside a cycle may be another's still being searched) *)
         if r <> None || Hashtbl.length raise_busy = 0 then Hashtbl.replace raise_sites k r;
@@ -1634,12 +1676,12 @@ and meth_raise_site want at (m : meth) =
     (match List.filter (fun c -> List.memq c want) (host_own_raises m) with
      | [] -> None
      | cs -> Some (site at (Printf.sprintf "calls the host method %s, which may raise %s" (meth_name m) (class_names cs))))
-  | None -> body_raise_site want at (meth_name m) (meth_key m) m.msig.params m.mraises m.mbody
+  | None -> body_raise_site want at (meth_name m) (meth_key m) ~in_mod:m.mcls.cmod m.msig.params m.mraises m.mbody
 
 and callee_raise_site want at (c : callee) =
   match c with
   | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) ->
-    body_raise_site want at f.name (func_key f) f.fsig.params f.raises f.body
+    body_raise_site want at f.name (func_key f) ~in_mod:f.fmod f.fsig.params f.raises f.body
   | Func ({ extern = Some _; _ } as f) | Generic (({ extern = Some _; _ } as f), _) -> (
     match List.filter (fun c -> List.memq c want) (callee_raises c) with
     | [] -> None
@@ -1731,11 +1773,11 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
   let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
@@ -1748,14 +1790,15 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
-     (* ffi.release: a destructor, which may call the program as any C function *)
-     | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+      | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
+      (* ffi.release: a destructor, which may call the program as any C function *)
+      | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
+      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> runtime (cmp_dunders op) a
+     | Compare (op, a, _) -> runtime (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
@@ -1799,7 +1842,7 @@ let reads_of body =
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
@@ -1807,12 +1850,12 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> dunders (cmp_dunders op) a
+     | Compare (op, a, _) -> dunders (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a
@@ -2218,7 +2261,8 @@ let check_noraise_texts funcs meths =
           | Some (None, _, path, body) ->
             let types = ref [] in
             let value t = types := t :: !types; Callgraph.S first_value in
-            let callees = List.rev (calls_of ~value (uncaught body)) in
+            (* (what a __repr__ raises in a log call stays in the record) *)
+            let callees = List.rev (calls_of ~logged:false ~value (uncaught body)) in
             let called = List.filter_map (fun (t, n) -> if List.exists (fun u -> ty_match t u) !types then Some n else None)
                 (if !types = [] then [] else Lazy.force values) in
             let generators = if List.mem (Callgraph.S resumed_by_call) callees || List.mem (Callgraph.S resumed_by_loop) callees

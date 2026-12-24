@@ -1,0 +1,2 @@
+"""A host runs the modules' tops, and with them a main guard that is not one call at the end."""
+build(main="host.cpp", register=True)

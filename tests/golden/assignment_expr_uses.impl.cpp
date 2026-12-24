@@ -48,8 +48,7 @@ snakehead::str Base::name()
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -78,8 +77,8 @@ void Sub::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-                                     Base::gc_type.finalize, false, 0, &Sub::descriptor};
+const snakehead::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
+                                     &Sub::descriptor};
 const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Sub"),
                                             snakehead::Kind::Class, 0,
@@ -402,7 +401,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, total_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    Mode m;
+    Mode m{};
     snakehead::shadow::root<6>(snk_roots_, m);
     // L120: if (m := b.mode) == Mode.A:
     //           print("A", m == Mode.A)

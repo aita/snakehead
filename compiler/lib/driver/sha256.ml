@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* SHA-256 (FIPS 180-4), for the files the build fetches: OCaml's Digest has none. Words of 32 bits
-   in OCaml's 63-bit ints. *)
+(* SHA-256 (FIPS 180-4) of a string, in hexadecimal: what the archives of the C libraries' sources
+   are checked with (Native). OCaml's own Digest has none. *)
 
 let k = [|
   0x428a2f98; 0x71374491; 0xb5c0fbcf; 0xe9b5dba5; 0x3956c25b; 0x59f111f1; 0x923f82a4; 0xab1c5ed5;
@@ -14,32 +14,34 @@ let k = [|
 
 let hex s =
   let n = String.length s in
-  let total = (n + 9 + 63) / 64 * 64 in
-  let m = Bytes.make total '\000' in
-  Bytes.blit_string s 0 m 0 n;
-  Bytes.set m n '\x80';
-  Bytes.set_int64_be m (total - 8) (Int64.of_int (8 * n));
+  (* the message, a one bit, zeros, its length in bits as 64 *)
+  let total = (n + 8) / 64 * 64 + 64 in
+  let b = Bytes.make total '\000' in
+  Bytes.blit_string s 0 b 0 n;
+  Bytes.set b n '\x80';
+  Bytes.set_int64_be b (total - 8) (Int64.of_int (n * 8));
   let mask = 0xffffffff in
   let rotr x r = ((x lsr r) lor (x lsl (32 - r))) land mask in
   let h = [| 0x6a09e667; 0xbb67ae85; 0x3c6ef372; 0xa54ff53a; 0x510e527f; 0x9b05688c; 0x1f83d9ab; 0x5be0cd19 |] in
   let w = Array.make 64 0 in
-  for block = 0 to total / 64 - 1 do
-    for i = 0 to 15 do w.(i) <- Int32.to_int (Bytes.get_int32_be m (64 * block + 4 * i)) land mask done;
+  for block = 0 to (total / 64) - 1 do
+    for i = 0 to 15 do
+      w.(i) <- Int32.to_int (Bytes.get_int32_be b ((block * 64) + (i * 4))) land mask
+    done;
     for i = 16 to 63 do
-      let a = w.(i - 15) and b = w.(i - 2) in
-      let s0 = rotr a 7 lxor rotr a 18 lxor (a lsr 3) and s1 = rotr b 17 lxor rotr b 19 lxor (b lsr 10) in
+      let x = w.(i - 15) and y = w.(i - 2) in
+      let s0 = rotr x 7 lxor rotr x 18 lxor (x lsr 3) and s1 = rotr y 17 lxor rotr y 19 lxor (y lsr 10) in
       w.(i) <- (w.(i - 16) + s0 + w.(i - 7) + s1) land mask
     done;
     let v = Array.copy h in
     for i = 0 to 63 do
       let a = v.(0) and e = v.(4) in
-      let s1 = rotr e 6 lxor rotr e 11 lxor rotr e 25 and ch = (e land v.(5)) lxor (lnot e land mask land v.(6)) in
-      let t1 = v.(7) + s1 + ch + k.(i) + w.(i) in
-      let s0 = rotr a 2 lxor rotr a 13 lxor rotr a 22 and maj = (a land v.(1)) lxor (a land v.(2)) lxor (v.(1) land v.(2)) in
+      let t1 = v.(7) + (rotr e 6 lxor rotr e 11 lxor rotr e 25) + ((e land v.(5)) lxor (lnot e land mask land v.(6))) + k.(i) + w.(i) in
+      let t2 = (rotr a 2 lxor rotr a 13 lxor rotr a 22) + ((a land v.(1)) lxor (a land v.(2)) lxor (v.(1) land v.(2))) in
       Array.blit v 0 v 1 7;
       v.(4) <- (v.(4) + t1) land mask;
-      v.(0) <- (t1 + s0 + maj) land mask
+      v.(0) <- (t1 + t2) land mask
     done;
     Array.iteri (fun i x -> h.(i) <- (h.(i) + x) land mask) v
   done;
-  String.concat "" (List.map (Printf.sprintf "%08x") (Array.to_list h))
+  String.concat "" (Array.to_list (Array.map (Printf.sprintf "%08x") h))

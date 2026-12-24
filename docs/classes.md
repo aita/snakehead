@@ -455,7 +455,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the type the getter gives; a subclass overriding the property gives a setter too.
   - Not yet: `cls(*args)`, `cls(...)` in a generic class, a call on a class deriving from a host
     class (on an object of it works), a static or class method overriding another kind, either in
-    a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
+    a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker
@@ -826,7 +826,7 @@ statement's annotations in its own module: a class, an Enum, `int`, `float`, `bo
 is that type object; any other annotation a form (`snakehead::type_form`, interned by its text,
 `DescFlags::type_form`) whose repr is CPython 3.14's: `list[int]`, `int | None` (Optional and
 Union too), `typing.Literal['a']`, `typing.ClassVar[int]`, `dataclasses.InitVar[int]`,
-`typing.Any`, `<class 'snakehead.i32'>`; `Annotated[X, ...]` is X. The result is a
+`typing.Any`, `<class 'snakehead.types.i32'>`; `Annotated[X, ...]` is X. The result is a
 `dict[str, type[Any]]`. Callable and other annotations are rejected for now.
 
 **Methods by name** (step 3, N1): `reflect.method(o, name, R, A1, ..., An)` (0 to 4 parameter

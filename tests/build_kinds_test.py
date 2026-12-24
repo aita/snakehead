@@ -72,6 +72,12 @@ except MemoryError:
 zeros = [0] * 100_000_000
 print(len(nodes), nodes[-1].xs, len(zeros), sum(n.i for n in nodes))
 """
+LIBRARIES = """import hashlib
+import zlib
+
+packed = zlib.compress(b"snake" * 100)
+print(zlib.decompress(packed) == b"snake" * 100, hashlib.sha256(b"snake").hexdigest())
+"""
 WARNS = "x: float = 1\nprint(x)\n"
 
 ODD_DIRECTORY = "a dir \xe9 \u65e5"
@@ -361,6 +367,38 @@ class Test:
             if b.returncode == 0 or "data= " not in b.stderr:
                 self.fail(f"data={text}: exit status {b.returncode}, {b.stderr!r}")
 
+    def libraries(self, tmp: Path) -> None:
+        """Standard modules over C libraries: the build makes a shvm that has them, linked in, with their notices; one given
+        without them is refused, and so is build(register=...)"""
+        src = tmp / "libraries" / "packs.py"
+        src.parent.mkdir()
+        src.write_text(LIBRARIES, encoding="utf-8")
+        self.refused("a shvm without the C libraries", src, ["--kind=bundle"],
+                     f"snakehead: error: {self.shvm}: it is built without the C libraries of the program's standard modules (zlib, hashlib): "
+                     "runtime/vm/build.py --ship --native zlib --native hashlib makes one with them")
+        env = {k: v for k, v in self.env.items() if k != "SNAKEHEAD_SHVM"}
+        py = run([sys.executable, src.name], cwd=src.parent, env=env)
+        b = run([str(self.snakehead), "build", src.name, "--kind=bundle"], cwd=src.parent, env=env)
+        if b.returncode != 0:
+            self.fail(f"a bundle with C libraries: {b.stderr[-1500:]}")
+            return
+        app = src.parent / b.stdout.strip()
+        got = run([str(app)], cwd=tmp, env=env)
+        notices = (app.parent / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+        shared = b"libz.so" in app.read_bytes()
+        if (got.returncode, got.stdout) != (0, py.stdout) or "Jean-loup Gailly" not in notices or shared:
+            self.fail(f"a bundle with C libraries: exit status {got.returncode}, {got.stdout!r}, {got.stderr[-500:]!r}; zlib's notice: "
+                      f"{'Jean-loup Gailly' in notices}; needs libz.so: {shared}")
+        else:
+            print("ok   a bundle with C libraries", flush=True)
+        (src.parent / "snakehead.build").write_text("build(register=True)\n", encoding="utf-8")
+        for kind in ("bytecode", "bundle"):
+            b = self.build(src, tmp / "registered", f"--kind={kind}")
+            if b.returncode == 0 or "build(register=...)" not in b.stderr or (tmp / "registered").exists():
+                self.fail(f"build(register=True) as {kind}: exit status {b.returncode}, {b.stderr!r}")
+            else:
+                print(f"ok   build(register=True) as {kind}", flush=True)
+
     def warnings(self, tmp: Path) -> None:
         """A warning of the program comes once, however many kinds check it, and again with the next build"""
         src = tmp / "warns.py"
@@ -446,6 +484,7 @@ def main() -> int:
         if on_vm:
             t.errors(tmp)
         if "bundle" in t.kinds:
+            t.libraries(tmp)
             t.damaged(tmp)
             t.macos(tmp)
         if on_vm:

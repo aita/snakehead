@@ -1,5 +1,5 @@
 # error: 23:12: has is claimed @noraise (line 21), but this may raise ValueError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class K:

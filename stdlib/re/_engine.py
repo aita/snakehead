@@ -23,7 +23,8 @@ have are found for more patterns, for the search and for alternatives.
 
 from typing import Any, Final
 
-from snakehead import cpp, i64
+from snakehead.pragma import cpp
+from snakehead.types import i64
 
 from ._constants import *
 

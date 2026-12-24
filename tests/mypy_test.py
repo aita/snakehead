@@ -55,7 +55,7 @@ def system_stub() -> str:
 
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
-        ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
+        ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "types.py", ROOT / "cpython-compat" / "snakehead" / "runtime.py", ROOT / "cpython-compat" / "snakehead" / "pragma.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),

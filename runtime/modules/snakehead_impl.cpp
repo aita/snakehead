@@ -60,12 +60,14 @@ module;
 #include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
 #endif
 #endif
-#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
-#include <fcntl.h>   // set_stand_alone (interrupt.cpp)
-#include <sys/stat.h>   // place.cpp
+#if !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>   // set_stand_alone (interrupt.cpp), files (log.cpp)
+#include <sys/stat.h>   // place.cpp, log.cpp
+#if !defined(_WIN32)
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>   // place.cpp
+#endif
 #endif
 #endif
 #if defined(__EMSCRIPTEN__)
@@ -84,6 +86,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <io.h>   // _isatty (log.cpp)
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
@@ -145,6 +148,7 @@ extern "C++" {
 #include "../src/math.cpp"
 #include "../src/ffi.cpp"
 #include "../src/jobs.cpp"
+#include "../src/log.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
 #include "../src/place.cpp"

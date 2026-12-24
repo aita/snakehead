@@ -220,6 +220,32 @@ list.sort_i
 list.sort_less
 list.sort_s
 list.sort_t
+log.clean = snakehead::log::clean
+log.complain = snakehead::log::complain
+log.converted
+log.emit
+log.emit_bound
+log.enter_sink = snakehead::log::enter_sink
+log.error_text = snakehead::log::error_text
+log.file_plan = snakehead::log::file_plan
+log.format = snakehead::log::format
+log.leave_sink = snakehead::log::leave_sink
+log.now = snakehead::log::now
+log.on = snakehead::log::on
+log.plan = snakehead::log::plan
+log.pop_route = snakehead::log::pop_route
+log.push_route = snakehead::log::push_route
+log.same_function
+log.set_deliver
+log.set_level = snakehead::log::set_level
+log.set_levels = snakehead::log::set_levels
+log.set_redact = snakehead::log::set_redact
+log.set_route = snakehead::log::set_route
+log.set_values = snakehead::log::set_values
+log.tee_plan = snakehead::log::tee_plan
+log.thread = snakehead::log::thread
+log.wanted = snakehead::log::wanted
+log.write = snakehead::log::write
 math.acos
 math.acosh
 math.asin

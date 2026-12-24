@@ -26,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import tokenize
 import unicodedata
 import urllib.request
@@ -34,6 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,9 +48,9 @@ class Suite:
     files: list[str]
     # Class.test (or Class.*, or *.test): why it is not run
     not_run: dict[str, str] = field(default_factory=dict)
-    # changes of the files' text (a regular expression and what replaces it), and modules of
+    # changes of the files' text (a regular expression, what replaces it and how often), and modules of
     # tests/cpython_lib put beside the programs, for what a test package shares
-    changes: list[tuple[str, str | Callable[[re.Match[str]], str]]] = field(default_factory=list)
+    changes: list[tuple[str, str | Callable[[re.Match[str]], str]] | tuple[str, str | Callable[[re.Match[str]], str], int]] = field(default_factory=list)
     beside: list[str] = field(default_factory=list)
     # of DROPPED, what the programs keep; decorators to leave out, besides those that say where a
     # test runs; whether the statements that read a bytes literal are left out; files whose text
@@ -76,6 +78,52 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
     f"operator.{name} = lambda a, b: a {op} b\n" for name, op in (
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
+
+# test_sqlite3/util.py's
+MEMORY_DATABASE = """import time
+
+
+class memory_database:
+    def __init__(self, **kwargs):
+        self.con = sqlite.connect(":memory:", **kwargs)
+
+    def __enter__(self):
+        return self.con
+
+    def __exit__(self, kind, e, tb):
+        self.con.close()
+        return False
+
+
+class cx_limit:
+    def __init__(self, cx, category=sqlite.SQLITE_LIMIT_SQL_LENGTH, limit=128):
+        self.cx = cx
+        self.category = category
+        self.limit = limit
+
+    def __enter__(self):
+        self.before = self.cx.setlimit(self.category, self.limit)
+        return self.limit
+
+    def __exit__(self, kind, e, tb):
+        self.cx.setlimit(self.category, self.before)
+        return False
+
+
+class MemoryDatabaseMixin(unittest.TestCase):
+    def setUp(self):
+        self.con = sqlite.connect(":memory:")
+        self.cur = self.con.cursor()
+        self.cx = self.con
+        self.cu = self.cur
+
+    def tearDown(self):
+        self.cur.close()
+        self.con.close()
+
+
+"""
+
 
 class _Typed(ast.NodeTransformer):
     """The assertions of bytes as statements of the subset (a bytes cannot be an Any, which
@@ -147,6 +195,18 @@ def _other_inputs(node: ast.AST) -> bool:
 
 def typed_asserts(text: str) -> str:
     return ast.unparse(ast.fix_missing_locations(_Typed().visit(ast.parse(text))))
+
+
+def set_up_at_top(text: str) -> str:
+    """test_zstd.py's setUpModule() as the module's top, with no file read and no random"""
+    text = re.sub(r"(?m)^[A-Z_0-9]+ = None$", "", text)
+    for old, new in (("random.randint(0, 127)", "_ * _ * 31 % 8191 % 128"), ("random.choice(words)", "words[(i * 7 + j * j) % len(words)]"),
+                     ("random.randrange(100)", "i * j % 100")):
+        text = text.replace(old, new)
+    text = text.replace("b'%s = %d' % (", "b' = '.join((").replace("i * j % 100)", "str(i * j % 100).encode()))")
+    a, b = text.index("def setUpModule():"), text.index("class FunctionsTestCase")
+    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n', text[a:b].split("\n", 1)[1])
+    return text[:a] + textwrap.dedent(re.sub(r"(?m)^    global .*$", "", body)) + "\n\n" + text[b:]
 
 
 def of_floats(text: str) -> str:
@@ -336,10 +396,208 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    # (bigmemtest gives a test its size: 5147 where no memory limit is set, as here)
+    "zlib": Suite(["test_zlib.py"], keep={"random"}, changes=[
+        (r"(?m)^zlib = import_helper\..*$", "import zlib\n\n_1G = 1 << 30\n_4G = 4 << 30"),
+        (r"(?ms)^requires_\w+ = .*?(?=^\S)", ""), (r"(?m)^HW_ACCELERATED = .*$", "HW_ACCELERATED = False"),
+        (r"(?m)^    @bigmemtest\(.*\)\n(    def \w+\(self, size)\)", r"\1=5147)"),
+        (r"(?m)^    @(requires_\w+|support\.\w+|unittest\.skipUnless\(.*\n?.*\))$", ""),
+        # (randbytes() makes one int of them all: 10 MiB take it minutes)
+        (r"randbytes\(_1M \* 10\)", "randbytes(_1M // 16)"),
+        (r"(?m)^class BaseCompressTestCase\(object\)", "class BaseCompressTestCase"),
+        # (two tests call another with other arguments: that one's body as a method they share)
+        (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
+        (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
+        "ChecksumBigBufferTestCase.test_big_buffer": "makes a bytes of 4 GiB",
+        **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
+            "test_badcompressobj", "test_baddecompressobj")},
+        "CompressTestCase.test_keywords": "a call that is an error when compiling",
+        **{f"{t}": "takes a bytearray as data (bytes only)" for t in ("CompressTestCase.test_speech128", "CompressObjectTestCase.test_pair")},
+        **{f"{t}": "an object with __index__ as an int" for t in (
+            "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
+        "CompressObjectTestCase.test_flushes": "a module as a value",
+        "CompressObjectTestCase.test_dictionary": "random.shuffle() from dynamic code",
+        **{f"{t}": PICKLE for t in (
+            "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
+        "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
+        "ZlibDecompressorTest.test_refleaks_in___init__": "counts references",
+    }),
+    "sqlite3": Suite([f"test_sqlite3/test_{name}.py" for name in ("dbapi", "transactions", "types", "regression", "factory")], changes=[
+        (r"(?m)^from \.util import .*\n", ""), (r"(?m)^try:\n    import zlib\n.*\n    zlib = None$", ""), (r"(?m)^class ", MEMORY_DATABASE + "class ", 1),
+        (r"(?m)^    @threading_helper\..*\n|^@.*(?:\n    .*)*\n(?=class )", ""),
+        (r"\(MemoryDatabaseMixin, unittest\.TestCase\)", "(MemoryDatabaseMixin)"), (r"\bis sqlite\.PrepareProtocol", "is None"),
+        (r"self\.assertIsSubclass\((.*)\)", r"self.assertTrue(issubclass(\1))"),
+        (r",?\s*\bdetect_types=sqlite\.PARSE_\w+", ""),
+        # (the setUp()s that register one; the tests of converters are not run)
+        (r"(?m)^( +)(del )?sqlite\.(converters|adapters|register_adapter|register_converter)\b.*$", r"\1pass"),
+        # (a file of its own for each test, which the runner removes)
+        (r"(?m)^from test\.support\.os_helper import .*$", ""), (r"\bTESTFN\b", "self.path"), (r"(?m)^( +)self\.con1 = ", r'\1self.path = f"{time.time_ns()}.db"\n\1self.con1 = '),
+        (r"(?m)^( +)unlink\(self\.path\)$", r"\1pass")], not_run={
+        **{f"{t}": "needs what has SQLite call Python: functions, collations, hooks, a trace" for t in (
+            "ConnectionTests.test_use_after_close", "ClosedConTests.test_closed_create_function", "ClosedConTests.test_closed_create_aggregate",
+            "ClosedConTests.test_closed_set_authorizer", "ClosedConTests.test_closed_set_progress_callback", "RegressionTests.test_collation",
+            "RegressionTests.test_executescript_step_through_select", "IsolationLevelFromInit.*", "IsolationLevelPostInit.*")},
+        **{f"{t}": "needs adapters, converters or detect_types" for t in (
+            "DeclTypesTests.*", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
+            "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
+            "RegressionTests.test_register_adapter", "RegressionTests.test_convert_timestamp_microsecond_padding", "RecursiveUseOfCursors.*")},
+        "RowTests.test_row_is_a_sequence": "collections.abc.Sequence", "RowFactoryTests.test_sqlite_row_as_sequence": "collections.abc.Sequence",
+        "RowFactoryTests.test_sqlite_row_slice": "a slice of an object of a class", "RowFactoryTests.test_sqlite_row_index": "complex",
+        **{f"{t}": "needs text_factory" for t in (
+            "TextFactoryTests.test_string", "TextFactoryTests.test_custom", "TextFactoryTestsWithEmbeddedZeroBytes.test_bytes",
+            "TextFactoryTestsWithEmbeddedZeroBytes.test_bytearray", "TextFactoryTestsWithEmbeddedZeroBytes.test_custom", "ConnectionTests.test_connection_reinit")},
+        **{f"{t}": "needs factory=, or a class of the test's derived from Connection or Cursor" for t in (
+            "ConnectionFactoryTests.*", "CursorFactoryTests.test_is_instance", "RowFactoryTestsBackwardsCompat.*", "RowFactoryTests.test_fake_cursor_class")},
+        "BlobTests.*": "needs blobopen()", "SerializeTests.*": "needs serialize()",
+        **{f"AutocommitAttribute.test_autocommit_{t}": "needs autocommit=" for t in (
+            "setget", "setget_invalid", "disabled", "disabled_implicit_rollback", "enabled", "enabled_txn_ctl", "disabled_then_enabled",
+            "enabled_then_disabled", "explicit_then_disabled", "enabled_ctx_mgr", "disabled_ctx_mgr", "compat_ctx_mgr",
+            "enabled_executescript", "disabled_executescript", "compat_executescript", "disabled_implicit_shutdown")},
+        "ConnectionTests.test_connection_config": "needs setconfig()",
+        **{f"{t}": "a connection as a function, or the exceptions as its attributes" for t in (
+            "ConnectionTests.test_exceptions", "ClosedConTests.test_closed_call", "RegressionTests.test_surrogates", "RegressionTests.test_large_sql")},
+        **{f"{t}": "a module as a value" for t in ("ModuleTests.test_module_constants", "ConnectionTests.test_connection_exceptions")},
+        "ModuleTests.test_disallow_instantiation": "the classes are Python's here",
+        **{f"{t}": "a class made without its __init__()" for t in (
+            "UninitialisedConnectionTests.*", "RegressionTests.test_cursor_constructor_call_check", "RegressionTests.test_connection_constructor_call_check")},
+        **{f"{t}": "a database's path that is no str, or files of os" for t in (
+            "ModuleTests.test_error_code_on_exception", "ConnectionTests.test_connection_bad_reinit", "OpenTests.test_open_with_bytes_path",
+            "OpenTests.test_open_with_path_like_object", "OpenTests.test_open_with_undecodable_path", "OpenTests.test_open_uri",
+            "OpenTests.test_open_unquoted_uri", "OpenTests.test_open_uri_readonly", "OpenTests.test_open_undecodable_uri",
+            "OpenTests.test_factory_database_arg")},
+        **{f"{t}": "expects a warning" for t in (
+            "ConnectionTests.test_connect_positional_arguments", "ConnectionTests.test_connection_resource_warning",
+            "CursorTests.test_execute_indexed_nameless_params")},
+        "ConnectionTests.test_connection_signature": "needs inspect", "MultiprocessTests.*": "needs subprocess",
+        "ThreadTests.*": "Thread's kwargs= (tests/cases/threads_sqlite3.py has these)",
+        **{f"{t}": "parameters of a class of its own" for t in (
+            "CursorTests.test_execute_param_sequence", "CursorTests.test_execute_param_sequence_bad_len", "CursorTests.test_execute_dict_mapping_mapping")},
+        "CursorTests.test_execute_named_param_and_sequence": RE,
+        **{f"{t}": "functools.partial" for t in ("CursorTests.test_invalid_array_size", "RegressionTests.test_bpo37347")},
+        **{f"{t}": "del of a name or an attribute" for t in (
+            "RowFactoryTests.test_delete_connection_row_factory", "RowFactoryTests.test_delete_connection_text_factory",
+            "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault",
+            "RegressionTests.test_table_lock_cursor_dealloc", "RegressionTests.test_table_lock_cursor_non_readonly_select")},
+        **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
+        "SqliteTypeTests.test_blob": "memoryview",
+        **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
+            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
+            "test_invalid_isolation_level_type", "test_bpo31770")},
+    }),
+    "gzip": Suite(["test_gzip.py"], changes=[
+        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?ms)^TEMPDIR = .*?(?=^class TestGzip)", ""),
+        (r"\(BaseTest\)", "(unittest.TestCase)"),
+        (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
+        "TestOpen.*": "gzip.open() (its file class is not written yet)", "TestCommandLine.*": "the command line",
+        **{f"TestGzip.test_{t}": "GzipFile (its file class is not written yet)" for t in (
+            "write", "write_read_with_pathlike_file", "write_memoryview", "write_bytearray", "write_array", "write_incompatible_type", "read",
+            "read1", "readinto", "readinto1", "read_large", "io_on_closed_object", "append", "many_append", "exclusive_write", "buffered_reader",
+            "readline", "readlines", "seek_read", "seek_whence", "seek_write", "mode", "1647484", "paddedfile_getattr", "mtime", "metadata",
+            "metadata_ascii_name", "compresslevel_metadata", "with_open", "zero_padded_file", "gzip_BadGzipFile_exception", "bad_gzip_file",
+            "non_seekable_file", "peek", "textio_readlines", "fileobj_with_name", "fileobj_from_fdopen", "fileobj_mode", "bytes_filename",
+            "fileobj_without_name", "fileobj_and_filename", "decompress_limited", "compress", "compress_mtime", "compress_mtime_default",
+            "decompress", "read_truncated", "read_with_extra", "prepend_error", "issue44439", "flush_flushes_compressor", "flush_modes",
+            "write_seek_write", "refloop_unraisable")},
+    }),
+    "bz2": Suite(["test_bz2.py"], changes=[
+        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2Compressor, BZ2Decompressor"),
+        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""),
+        (r"(?ms)^has_cmdline_bunzip2 = .*?(?=^class )", "def ext_decompress(data):\n    return bz2.decompress(data)\n\n\n", 1), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        # (more than two blocks of text, which the file gathers from the tests' own files)
+        (r"(?ms)^    test_size = .*?(?=^class )", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n\n', 1)], not_run={
+        "BZ2FileTest.*": "BZ2File (its file class is not written yet)", "OpenTest.*": "bz2.open() (its file class is not written yet)",
+        "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
+        "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
+        "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
+        "BZ2DecompressorTest.test_uninitialized_BZ2Decompressor_crash": "a class made without its __init__()"}),
+    "lzma": Suite(["test_lzma.py"], changes=[
+        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", ""), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
+        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError"),
+        (r"(?m)^(from test|import os|from compression|from io).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        # (the one test of that class that is of no file)
+        (r"(?m)^    def test_issue21872", "class FileTestCase2(unittest.TestCase):\n    def test_issue21872")], not_run={
+        "FileTestCase.*": "LZMAFile (its file class is not written yet)", "FileTestCase2.test_issue44439": "LZMAFile (its file class is not written yet)",
+        "OpenTestCase.*": "lzma.open() (its file class is not written yet)",
+        "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
+        "CompressDecompressFunctionTestCase.test_bad_args": "an argument of a wrong type is an error of the compiler's",
+        "CompressorDecompressorTestCase.test_compressor_bigmem": "makes a bytes of 4 GiB",
+        "CompressorDecompressorTestCase.test_decompressor_bigmem": "makes a bytes of 4 GiB",
+        "CompressorDecompressorTestCase.test_pickle": PICKLE,
+        "CompressorDecompressorTestCase.test_refleaks_in_decompressor___init__": "counts references",
+        "CompressorDecompressorTestCase.test_uninitialized_LZMADecompressor_crash": "a class made without its __init__()",
+        **{"MiscellaneousTestCase." + n: "private functions of CPython's module" for n in (
+            "test__encode_filter_properties", "test__decode_filter_properties", "test_filter_properties_roundtrip")}}),
+    "zstd": Suite(["test_zstd.py"], rewrite=set_up_at_top, changes=[
+        (r"(?m)^import (array|gc|io|pathlib|re|os|tempfile|threading)$", ""), (r"(?m)^from test\..*$", ""),
+        (r'(?m)^_zstd = import_module.*$', ""), (r'(?m)^zstd = import_module.*$', "from compression import zstd"),
+        (r"(?m)^    (open|ZstdFile),$", ""), (r"\b_1M\b", "1048576"),
+        (r"(?m)^_1K = 1024$", """_1K = 1024
+
+
+class Pieces:
+    def __init__(self, data):
+        self.rest = data
+
+    def read(self, n=-1):
+        end = len(self.rest) if n < 0 else n
+        piece = self.rest[:end]
+        self.rest = self.rest[end:]
+        return piece
+
+"""), (r"io\.BytesIO\(DAT\)", "Pieces(DAT)"),
+        (r"(?m)^    @classmethod\n    def setUpClass", "    def setUp"), (r"\bcls\b", "self"),
+        (r"\bSAMPLES, ", "[bytes(s) for s in SAMPLES], "),
+        (r"options = \{CompressionParameter.checksum_flag:1\}\n        c = ZstdCompressor\(options=options\)", "c = ZstdCompressor(options={201: 1})")], not_run={
+        "FileTestCase.*": "ZstdFile (its file class is not written yet)", "OpenTestCase.*": "zstd.open() (its file class is not written yet)",
+        "FreeThreadingMethodTests.*": "threads in dynamic code",
+        "FunctionsTestCase.test_version": "iterates a tuple of typed code",
+        **{"CompressorTestCase.test_" + n: "a member of an Enum as a dynamic value, or a regular expression" for n in (
+            "simple_compress_bad_args", "compress_parameters", "unknown_compression_parameter", "zstd_multithread_compress",
+            "set_pledged_input_size")},
+        **{"DecompressorTestCase.test_" + n: "a member of an Enum as a dynamic value" for n in (
+            "decompress_parameters", "unknown_decompression_parameter", "decompressor_arg")},
+        **{"ZstdDictTestCase.test_" + n: "an argument of a wrong type is an error of the compiler's" for n in (
+            "is_raw", "finalize_dict_arguments")},
+        **{"ZstdDictTestCase.test_" + n: "a regular expression" for n in ("invalid_dict", "train_dict")},
+        **{"ZstdDictTestCase.test_" + n: "functions of _zstd" for n in ("train_dict_c", "finalize_dict_c")},
+        "ZstdDictTestCase.test_train_buffer_protocol_samples": "arrays and memoryviews as samples",
+        "ZstdDictTestCase.test_advanced_compression_parameters": "a member of an Enum as a dynamic value"}),
     "colorsys": Suite(["test_colorsys.py"]),
+    # a dynamic class that overrides a typed class's method takes its signature
+    "htmlparser": Suite(["test_htmlparser.py"], not_run={
+        **{f"HTMLParserTestCase.test_{t}": "a test decorator of CPython's test support" for t in (
+            "script_content style_content rcdata_content rawtext_content script_closing_tag closing_tag invalid_closing_tag "
+            "invalid_nonascii_closing_tag eof_in_script eof_in_title eof_in_cdata cdata_section_content").split()},
+        "HTMLParserTestCase.test_convert_charrefs": "str.join of a list of Any in dynamic code",
+        "TestInheritance.test_base_class_methods_called": "unittest.mock",
+    }, changes=[
+        (r"html\.parser\.HTMLParser\.__init__\(self, ", "super().__init__("),
+        (r"self\.fail\('This should never be called with convert_charrefs=True'\)", "raise AssertionError()"),
+        (r"def (handle_starttag|handle_startendtag)\(self, tag, attrs\):",
+         r"def \1(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:"),
+        (r"def (handle_endtag|handle_comment|handle_charref|handle_data|handle_decl|handle_entityref|handle_pi|unknown_decl)"
+         r"\(self, (\w+)\):", r"def \1(self, \2: str) -> None:")]),
+    "tomllib": Suite(["test_tomllib/test_misc.py", "test_tomllib/test_error.py"], not_run={
+        "TestMiscellaneous.test_load": "the file's import of tempfile",
+        "TestMiscellaneous.test_incorrect_load": "the file's import of tempfile",
+        "TestMiscellaneous.test_deepcopy": "the file's import of datetime",
+        "TestMiscellaneous.test_inline_array_recursion_limit": "support.get_recursion_available",
+        "TestMiscellaneous.test_inline_table_recursion_limit": "support.get_recursion_available",
+        "TestMiscellaneous.test_key_recursion_limit": "a private module",
+        "TestMiscellaneous.test_types_import": "importlib",
+        "TestError.test_type_error": "passes bytes where a str is expected",
+        "TestError.test_module_name": "__module__ of a class",
+        "TestError.test_invalid_parse_float": "a bare dict annotation",
+        "TestError.test_deprecated_tomldecodeerror": "assertWarns",
+    }, changes=[
+        (r"(?m)^from \. import tomllib$", "import tomllib"), (r"  # type: ignore\S*", "")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
+        "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
+        "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
+        "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
+        "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
+        "Coverage.test_radix": "dynamic code's == of a Decimal and another type",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
-        "ExplicitConstructionTest.test_explicit_from_tuples": "Decimal() of a tuple",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
         "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
@@ -352,10 +610,9 @@ SUITES: dict[str, Suite] = {
         "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
-        **dict.fromkeys(["FormatTest.test_decimal_from_float_argument_type", "UsabilityTest.test_as_tuple", "UsabilityTest.test_as_integer_ratio", "UsabilityTest.test_implicit_context", "UsabilityTest.test_conversions_from_int", "PythonAPItests.test_create_decimal_from_float", "Coverage.test_radix"], "a method that is not there yet"),
-        "ArithmeticOperatorsTest.test_powering": "** is not there yet",
+        
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_round", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
@@ -1293,6 +1550,10 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
            "warnings", "datetime", "gc"}
 
 
+# the modules over a C library, and the library a shvm of their own has (native_vm.py)
+NATIVE = {"bz2": "bz2", "gzip": "zlib", "lzma": "lzma", "sqlite3": "sqlite3", "zlib": "zlib", "zstd": "zstd"}
+
+
 def lib_file(lib: Path | None, name: str) -> Path:
     if lib is not None:
         return lib / "test" / name
@@ -1312,8 +1573,8 @@ def test_source(lib: Path | None, suite: Suite, name: str) -> str:
     text = re.sub(r"\\N\{([A-Z0-9 -]+)\}", lambda m: f"\\U{ord(unicodedata.lookup(m[1])):08x}", text)
     if suite.text:
         text = bytes_as_text(text)
-    for pattern, new in suite.changes:
-        text = re.sub(pattern, new, text)
+    for pattern, new, *times in suite.changes:
+        text = re.sub(pattern, new, text, count=times[0] if times else 0)
     text = evaluated(text)
     if suite.rewrite is not None:
         text = suite.rewrite(text)
@@ -1591,10 +1852,15 @@ def main() -> int:
     require_oracle("tests/cpython_lib_test.py")
     exe = str(args.snakehead.resolve())
     failures = 0
-    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
-    shvm = str(ROOT / "build" / "vm" / "shvm")
     for module in args.modules or list(SUITES):
         suite = SUITES[module]
+        # (shvm: with the C library that the module is written over)
+        if module in NATIVE:
+            shvm = str(shvm_with(args.snakehead.resolve(), NATIVE[module]))
+        else:
+            out = ROOT / "build" / "vm"
+            subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out)], check=True, stdout=subprocess.DEVNULL)
+            shvm = str(out / "shvm")
         jobs: list[tuple[Case, Path, str]] = []
         for name in suite.files:
             path = lib_file(args.lib, name)

@@ -77,7 +77,13 @@ let macho_open ~name s =
   (b, length, finish)
 
 (* [image] attached to the shvm file [shvm]: the program's file, and the system it is for *)
-let attach ~shvm image =
+(* The C libraries a shvm is built with (runtime/vm/build.py --native), from its slot *)
+let libraries_at s slot =
+  let names = String.sub s (slot + 48) 80 in
+  List.filter (fun n -> n <> "") (String.split_on_char ' ' (List.hd (String.split_on_char '\000' names)))
+
+(* [needs]: the C libraries of the image's standard modules *)
+let attach ~shvm ~needs image =
   let s = try In_channel.with_open_bin shvm In_channel.input_all with Sys_error e -> failwith e in
   let sys = system_of ~name:shvm s in
   let slot = match find_all mark s with
@@ -87,6 +93,14 @@ let attach ~shvm image =
   let runs = u32 s (slot + 20) and is = u16 image 4 in
   if runs <> is then
     failwith (Printf.sprintf "%s: it runs images of version %d, and this Snakehead makes version %d" shvm runs is);
+  let libraries = libraries_at s slot in
+  (match List.filter (fun n -> not (List.mem n libraries)) needs with
+   | [] -> ()
+   | missing ->
+     let names = String.concat ", " missing in
+     failwith (Printf.sprintf "%s: it is built without the C libraries of the program's standard modules (%s): \
+                               runtime/vm/build.py --ship%s makes one with them" shvm names
+                 (String.concat "" (List.map (fun n -> " --native " ^ n) needs))));
   let head, length, finish =
     if sys.os = "macos" then macho_open ~name:shvm s else (Bytes.of_string s, String.length s, ignore) in
   let offset = align length 16 in
@@ -98,11 +112,12 @@ let attach ~shvm image =
   let out = Bytes.make total '\000' in
   Bytes.blit head 0 out 0 length;
   Bytes.blit_string image 0 out offset (String.length image);
-  (Bytes.unsafe_to_string out, sys)
+  (Bytes.unsafe_to_string out, sys, libraries)
 
-(* DIR/bundle-OS-CPU/PROGRAM (.exe on Windows), written beside and renamed into place *)
-let write ~shvm ~build_dir ~program image =
-  let data, sys = attach ~shvm image in
+(* DIR/bundle-OS-CPU/PROGRAM (.exe on Windows), written beside and renamed into place; and the C
+   libraries its shvm has *)
+let write ~shvm ~needs ~build_dir ~program image =
+  let data, sys, libraries = attach ~shvm ~needs image in
   let dir = Filename.concat build_dir (Printf.sprintf "bundle-%s-%s" sys.os sys.cpu) in
   Toolchain.mkdir_p dir;
   let out = Filename.concat dir (program ^ if sys.os = "windows" then ".exe" else "") in
@@ -115,4 +130,4 @@ let write ~shvm ~build_dir ~program image =
     if not signed then prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --sign - %s" out out)
   end;
   Sys.rename part out;
-  (out, dir)
+  (out, dir, libraries)

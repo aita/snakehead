@@ -19,6 +19,10 @@
 
 #include "vm.hpp"
 
+#ifndef SNAKEHEAD_VM_LIBRARIES   // (build.py, with --native)
+#define SNAKEHEAD_VM_LIBRARIES ""
+#endif
+
 namespace snakehead::vm {
 
 namespace {
@@ -26,7 +30,7 @@ namespace {
 // (volatile: its values are those of the file, not the ones the compiler sees here)
 alignas(16) constinit volatile Slot slot{
     {'S', 'H', 'V', 'M', '-', 'S', 'L', 'O', 'T', '-', '\x91', '\xc3', '\x5e', '\xa8', '\x17', '\xf2'},
-    1, image_version, 0, 0, 0, {}};
+    1, image_version, 0, 0, 0, SNAKEHEAD_VM_LIBRARIES};
 
 // This executable's file, open to read; null where the system does not say which it is
 std::FILE* open_self()

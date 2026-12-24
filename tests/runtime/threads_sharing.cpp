@@ -79,6 +79,19 @@ int in_a_poll()
     const Outcome o = enter([] { (void)safepoint(); });
     return o.stopped == Fatal::host_contract ? 7 : 9;
 }
+struct Shares : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    void trace_fields(Tracer&) const {}
+};
+const GcType Shares::gc_type = heap_type<Shares, [](Object*) noexcept { snakehead::begin_sharing(); }>();
+const Descriptor Shares::descriptor = detail::runtime_descriptor<Shares>("Shares");
+int in_a_finalizer()
+{
+    for (int i = 0; i < 1000; ++i)
+        (void)make<Shares>();
+    return snakehead::collect() ? 9 : 8;
+}
 int after_a_poll()
 {
     set_interrupt_poll([](void*) { return false; }, nullptr, 1);
@@ -119,6 +132,7 @@ int main()
 #if !defined(_WIN32)
     const std::string poll = child(&in_a_poll), other = child(&by_another_thread), none = child(&not_called);
     CHECK(has(poll, "begin_sharing() in an interrupt poll's callback") && has(poll, "[7]"));
+    CHECK(has(child(&in_a_finalizer), "begin_sharing() in a finalizer"));
     CHECK(has(other, "begin_sharing() on another thread than the one that has run the program") && has(other, "[1]"));
     CHECK(has(none, "a second thread enters script code: call snakehead::begin_sharing()") && has(none, "[1]"));   // (before its entry has a record)
     CHECK(has(child(&after_a_poll), "[1]"));

@@ -1,6 +1,6 @@
 """frozensets of nested tuples compared and used as keys, inside lists and dicts too, and
 fixed-width keys (specification 3.4), as CPython compares them."""
-from snakehead import i32
+from snakehead.types import i32
 
 
 def main() -> None:

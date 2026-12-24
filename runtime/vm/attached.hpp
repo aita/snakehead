@@ -19,7 +19,7 @@ struct Slot {
     std::uint64_t offset;         // the image's first byte in the file; 0: nothing is attached
     std::uint64_t size;           // its bytes
     std::uint64_t digest;         // their FNV-1a, 64 bits
-    char libraries[80];           // the C libraries this shvm is built with, by name, a space between; none yet
+    char libraries[80];           // the C libraries this shvm is built with, by name, a space between: build.py's --native
 };
 static_assert(sizeof(Slot) == 128 && offsetof(Slot, offset) == 24 && offsetof(Slot, libraries) == 48);
 

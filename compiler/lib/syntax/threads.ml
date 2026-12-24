@@ -32,15 +32,32 @@ let racy = ref false
    (tests/corpus_test.py --all-threads). Lifetime: the process. *)
 let always = ref false
 
+(* Whether what is compiled is a stand-alone program, no host's part: `snakehead build` and `run` without one
+   (Driver.Build). What `snakehead cpp` writes may go anywhere. *)
+let whole = ref false
+
+(* Whether such a program never makes a second thread (Semantic.Thread_vars.find_alone, before the lowering): its one thread needs none of T7.
+   It is built as under racy, which is right for it, having nobody to race with;
+   the runtime is told as well (SNAKEHEAD_THREADS_ALONE), and ends a program that starts one all the same. Lifetime: one program. *)
+let alone = ref false
+
+(* No lock and no atomic read, by either *)
+let unlocked () = !racy || !alone
+
 (* T7's atomic operations *)
-let atomic () = !on && not !racy
+let atomic () = !on && not (unlocked ())
 
 (* Whether fields and module variables are read and stored as atomics in the module being lowered:
    in the standard library's modules under racy too, since threading.py's classes, as CPython's, read
    a field of theirs without the lock (RLock._owner, Event._flag), and a program that synchronises
    its own use races in none of them. Lifetime: a module's lowering (Decls.lower_module). *)
 let in_library = ref false
-let atomic_fields () = !on && (!in_library || not !racy)
+let atomic_fields () = !on && not !alone && (!in_library || not !racy)
+
+(* Whether a store of what may refer to an object, into a field or a closure's cell, goes through the runtime
+   (snakehead::store): under racy too, where the collector alone reads the field beside the program, and has to
+   see what is overwritten while it marks. *)
+let marked_stores () = !on && not !alone
 
 let hidden_call n = Printf.sprintf "$thread_call%d" n
 let most_args = 6

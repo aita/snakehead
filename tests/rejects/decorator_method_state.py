@@ -1,5 +1,8 @@
-# error: 31:6: this decorator on a method is not supported yet: it does more than
+# error: 36:6: this decorator on a method is not supported yet: it does more than set
 from collections.abc import Callable
+
+
+DEEP = True
 
 
 def log[**P, R](f: Callable[P, R]) -> Callable[P, R]:
@@ -18,6 +21,8 @@ def one(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
 
 def count(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
     n = 0
+    if DEEP:
+        n = 1
 
     def w(c: "C", x: int) -> int:
         nonlocal n

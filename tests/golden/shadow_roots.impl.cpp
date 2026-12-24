@@ -118,8 +118,8 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -173,8 +173,7 @@ SNK_SMALL bool Mgr::exit_(snakehead::BaseException*)
 
 void Mgr::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Mgr::gc_type{sizeof(Mgr), &snakehead::trace_object<Mgr>, nullptr, false, 0,
-                                     &Mgr::descriptor};
+const snakehead::GcType Mgr::gc_type{sizeof(Mgr), nullptr, nullptr, false, 0, &Mgr::descriptor};
 const snakehead::Descriptor Mgr::descriptor{"Mgr", nullptr, &Mgr::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Mgr"),
                                             snakehead::Kind::Class, 0,

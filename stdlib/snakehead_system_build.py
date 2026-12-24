@@ -27,6 +27,7 @@ ffibuilder.cdef("""
     const char *sys_data(void);
     int64_t sys_strerror(int64_t code);
     int64_t sys_is_windows(void);
+    int64_t sys_no_children(void);
     int64_t sys_utf8_whole(const char *data, int64_t n);
 
     int64_t sys_open(const char *path, int64_t flags);
@@ -37,6 +38,7 @@ ffibuilder.cdef("""
     int64_t sys_size_left(int64_t fd);
     int64_t sys_isatty(int64_t fd);
     int64_t sys_read(int64_t fd, int64_t n, int64_t waits);
+    int64_t sys_read_on(int64_t fd, int64_t used, int64_t waits);
     int64_t sys_read_to(int64_t fd, const char *to, int64_t at, int64_t n);
     int64_t sys_seek(int64_t fd, int64_t offset, int64_t whence);
     int64_t sys_truncate(int64_t fd, int64_t size);
@@ -82,6 +84,13 @@ ffibuilder.cdef("""
     int64_t file_buffer(sys_file *f, int64_t size);
     int64_t file_pending(sys_file *f);
     int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n);
+    int64_t child_start(sys_file *f, const char *args, int64_t nargs, const char *programs, int64_t nprograms, const char *env, int64_t nenv, const char *cwd, int64_t in, int64_t out, int64_t err, const char *keep, int64_t nkeep, int64_t how, int64_t mask, int64_t group);
+    int64_t child_step(void);
+    int64_t child_poll(sys_file *f);
+    int64_t child_sleep(sys_file *f, int64_t ms);
+    int64_t child_signal(sys_file *f, int64_t number);
+    int64_t child_ready(int64_t in, int64_t out, int64_t err, int64_t ms);
+    int64_t sys_signal_name(int64_t number);
     int64_t file_put_now(sys_file *f, const char *data, int64_t n);
     int64_t random_buffer(sys_file *f, int64_t size);
     int64_t random_ahead(sys_file *f);
@@ -102,6 +111,7 @@ ffibuilder.cdef("""
 ffibuilder.set_source("snakehead_system", r"""
 #define _CRT_RAND_S
 #include <errno.h>
+#include <signal.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <stdint.h>
@@ -124,6 +134,14 @@ ffibuilder.set_source("snakehead_system", r"""
 #include <pthread.h>
 #include <sys/ioctl.h>
 #include <sys/statvfs.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#elif defined(__APPLE__) || defined(__FreeBSD__)
+#include <sys/event.h>
+#endif
+#if !defined(__EMSCRIPTEN__)
+#include <sys/wait.h>
+#endif
 #include <time.h>
 #include <unistd.h>
 #if defined(__APPLE__) || defined(__EMSCRIPTEN__)
@@ -236,6 +254,18 @@ static int sys_native(int64_t code) { return (int)code; }
 #endif
 
 static int64_t sys_error(void) { return -sys_code(errno != 0 ? errno : EIO); }
+
+/* The system that starts no child here yet: 1 Windows, 2 WebAssembly; 0 where one is started */
+static int64_t sys_no_children(void)
+{
+#if defined(_WIN32)
+    return 1;
+#elif defined(__EMSCRIPTEN__)
+    return 2;
+#else
+    return 0;
+#endif
+}
 
 static int64_t sys_is_windows(void)
 {
@@ -477,16 +507,12 @@ static int64_t sys_isatty(int64_t fd)
 
 /* Up to n bytes into the thread's buffer: how many, 0 at the end. [waits]: sys_check's; a Ctrl+C
    interrupts the wait (the program's handler restarts other calls, but never a poll()). */
-static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
+static int64_t sys_read_at(int64_t fd, size_t at, int64_t n, int64_t waits)
 {
     int64_t r = -1;
-    if (n > (waits ? 1 << 26 : INT_MAX))   /* (what a pipe or a terminal gives at once is less) */
-        n = waits ? 1 << 26 : INT_MAX;
-    if (sys_room((size_t)n) == NULL)
-        return -sys_code(ENOMEM);
 #if defined(_WIN32)
     SetLastError(0);
-    SYS_QUIET(r = _read((int)fd, sys_bytes, (unsigned)n));
+    SYS_QUIET(r = _read((int)fd, sys_bytes + at, (unsigned)n));
     if (waits && r <= 0 && GetLastError() == ERROR_OPERATION_ABORTED) {
         Sleep(50);   /* (the console's handler runs on a thread of its own) */
         return -sys_code(EINTR);
@@ -500,9 +526,35 @@ static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
         if (poll(&p, 1, -1) < 0 && errno == EINTR)
             return -sys_code(EINTR);
     }
-    r = (int64_t)read((int)fd, sys_bytes, (size_t)n);
+    r = (int64_t)read((int)fd, sys_bytes + at, (size_t)n);
 #endif
     return r < 0 ? sys_error() : r;
+}
+
+static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
+{
+    if (n > (waits ? 1 << 26 : INT_MAX))   /* (what a pipe or a terminal gives at once is less) */
+        n = waits ? 1 << 26 : INT_MAX;
+    if (sys_room((size_t)n) == NULL)
+        return -sys_code(ENOMEM);
+    return sys_read_at(fd, 0, n, waits);
+}
+
+/* More after the `used` bytes of the thread's buffer, which grows by half where it is full: how many; for all of a
+   pipe, whose length nobody knows, without a piece of memory for each read */
+static int64_t sys_read_on(int64_t fd, int64_t used, int64_t waits)
+{
+    if (used == 0 && sys_room(65536) == NULL)
+        return -sys_code(ENOMEM);
+    if (sys_capacity - (size_t)used < 65536) {
+        size_t more = sys_capacity + sys_capacity / 2 + 65536;
+        char *p = (char *)realloc(sys_bytes, more);
+        if (p == NULL)
+            return -sys_code(ENOMEM);
+        sys_bytes = p;
+        sys_capacity = more;
+    }
+    return sys_read_at(fd, (size_t)used, (int64_t)(sys_capacity - (size_t)used < INT_MAX ? sys_capacity - (size_t)used - 1 : INT_MAX - 1), waits);
 }
 
 /* The same of a file on a disk, into to[at .. at + n): a bytes io has just made and nothing else has
@@ -1247,13 +1299,23 @@ static int64_t sys_listdir(const char *path)
 
 static int64_t sys_fsync(int64_t fd) { return fsync((int)fd) < 0 ? sys_error() : 0; }
 static int64_t sys_dup(int64_t fd) { int r = fcntl((int)fd, F_DUPFD_CLOEXEC, 0); return r < 0 ? sys_error() : r; }
+static int sys_pipe_of(int f[2])
+{
+#if defined(__linux__)
+    return pipe2(f, O_CLOEXEC);   /* (so that no other thread's child has it) */
+#else
+    if (pipe(f) < 0)
+        return -1;
+    (void)fcntl(f[0], F_SETFD, FD_CLOEXEC);
+    (void)fcntl(f[1], F_SETFD, FD_CLOEXEC);
+    return 0;
+#endif
+}
 static int64_t sys_pipe(void)
 {
     int f[2];
-    if (pipe(f) < 0)
+    if (sys_pipe_of(f) < 0)
         return sys_error();
-    (void)fcntl(f[0], F_SETFD, FD_CLOEXEC);
-    (void)fcntl(f[1], F_SETFD, FD_CLOEXEC);
     return ((int64_t)f[0] << 32) | (int64_t)f[1];
 }
 static int64_t sys_umask(int64_t mask) { return (int64_t)umask((mode_t)mask); }
@@ -1602,6 +1664,8 @@ struct sys_file {
        at, that position in the file, -1 where it is not known. Nothing there: pos, raw and have are 0. */
     int random, wrote;
     int64_t pos, raw, have, at;
+    int64_t child, code; /* a child process's number and status (child_start) */
+    int running;
     char *doomed;        /* a path to remove when the record is freed or the program ends */
     int tree;            /* it is a directory's, with all that is in it */
 #if !defined(SNAKEHEAD_THREADS)
@@ -1881,6 +1945,464 @@ static int64_t file_close(sys_file *f, int64_t drain)
     return r;
 }
 
+/* -- child processes (stdlib/subprocess.py; docs/design/subprocess.md) -----------------------
+
+   A child has a record of the files' kind, so that its finalizer is file_free: running is 1 until its
+   status is taken, under the record's lock, by whichever thread asks first; code is Python's returncode. */
+
+enum { CHILD_RUNS = -1000000 };
+enum { CHILD_CLOSE = 1, CHILD_SIGNALS = 2, CHILD_SESSION = 4, CHILD_CWD = 8, CHILD_ENV = 16 };
+
+/* The step of a start that failed: 1 cwd, 2 the program, 0 before the child's own */
+static SYS_THREAD int64_t sys_child_step;
+static int64_t child_step(void) { return sys_child_step; }
+
+/* The name of a signal, for CalledProcessError's text: how many bytes */
+static int64_t sys_signal_name(int64_t number)
+{
+    static const struct { int number; const char *name; } names[] = {
+        {SIGINT, "SIGINT"}, {SIGILL, "SIGILL"}, {SIGABRT, "SIGABRT"}, {SIGFPE, "SIGFPE"}, {SIGSEGV, "SIGSEGV"}, {SIGTERM, "SIGTERM"},
+#if !defined(_WIN32)
+        {SIGHUP, "SIGHUP"}, {SIGQUIT, "SIGQUIT"}, {SIGTRAP, "SIGTRAP"}, {SIGBUS, "SIGBUS"}, {SIGKILL, "SIGKILL"}, {SIGUSR1, "SIGUSR1"},
+        {SIGUSR2, "SIGUSR2"}, {SIGPIPE, "SIGPIPE"}, {SIGALRM, "SIGALRM"}, {SIGCHLD, "SIGCHLD"}, {SIGCONT, "SIGCONT"}, {SIGSTOP, "SIGSTOP"},
+        {SIGTSTP, "SIGTSTP"}, {SIGTTIN, "SIGTTIN"}, {SIGTTOU, "SIGTTOU"}, {SIGURG, "SIGURG"}, {SIGXCPU, "SIGXCPU"}, {SIGXFSZ, "SIGXFSZ"},
+        {SIGVTALRM, "SIGVTALRM"}, {SIGPROF, "SIGPROF"}, {SIGWINCH, "SIGWINCH"}, {SIGIO, "SIGIO"}, {SIGSYS, "SIGSYS"},
+#if defined(SIGSTKFLT)
+        {SIGSTKFLT, "SIGSTKFLT"},
+#endif
+#if defined(SIGPWR)
+        {SIGPWR, "SIGPWR"},
+#endif
+#endif
+    };
+    size_t i;
+    for (i = 0; i < sizeof names / sizeof names[0]; ++i)
+        if (names[i].number == number)
+            return sys_give(names[i].name, strlen(names[i].name));
+    return 0;
+}
+
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
+
+static int64_t child_start(sys_file *f, const char *args, int64_t nargs, const char *programs, int64_t nprograms, const char *env, int64_t nenv,
+                           const char *cwd, int64_t in, int64_t out, int64_t err, const char *keep, int64_t nkeep, int64_t how, int64_t mask, int64_t group)
+{
+    (void)f, (void)args, (void)nargs, (void)programs, (void)nprograms, (void)env, (void)nenv, (void)cwd, (void)in, (void)out, (void)err;
+    (void)keep, (void)nkeep, (void)how, (void)mask, (void)group;
+    sys_child_step = 0;
+    return -sys_code(ENOTSUP);
+}
+static int64_t child_poll(sys_file *f) { return f->code; }
+static int64_t child_sleep(sys_file *f, int64_t ms) { (void)f, (void)ms; return 0; }
+static int64_t child_signal(sys_file *f, int64_t number) { (void)f, (void)number; return 0; }
+static int64_t child_ready(int64_t in, int64_t out, int64_t err, int64_t ms) { (void)in, (void)out, (void)err, (void)ms; return -sys_code(ENOTSUP); }
+static void child_free(sys_file *f) { (void)f; }
+
+#else
+
+#if defined(__SANITIZE_THREAD__) || defined(__SANITIZE_ADDRESS__)
+#define CHILD_FORK 1
+#elif defined(__has_feature)
+#if __has_feature(thread_sanitizer) || __has_feature(address_sanitizer)
+#define CHILD_FORK 1
+#endif
+#endif
+#if !defined(__linux__) && !defined(CHILD_FORK)
+#define CHILD_FORK 1
+#endif
+
+/* Children that nobody waits for any more: reaped where the next one starts (CPython's _active) */
+typedef struct sys_orphan sys_orphan;
+struct sys_orphan { pid_t pid; sys_orphan *next; };
+static sys_orphan *sys_orphans;
+
+static void child_reap_orphans(void)
+{
+    sys_orphan **at;
+    sys_enter();
+    for (at = &sys_orphans; *at != NULL;) {
+        sys_orphan *o = *at;
+        if (waitpid(o->pid, NULL, WNOHANG) == 0) {
+            at = &o->next;
+        } else {
+            *at = o->next;
+            free(o);
+        }
+    }
+    sys_leave();
+}
+
+/* What the child is given, all of it made before the fork */
+typedef struct {
+    char **args, **programs, **env;
+    const char *cwd;
+    int in, out, err, tell;
+    const int *keep;
+    int nkeep, how, mask, group, most;
+    const sigset_t *signals;   /* the parent's mask */
+} child_plan;
+
+static int child_kept(const child_plan *p, int fd)
+{
+    int i;
+    if (fd == p->tell)
+        return 1;
+    for (i = 0; i < p->nkeep; ++i)
+        if (p->keep[i] == fd)
+            return 1;
+    return 0;
+}
+
+static int child_inherit(int fd)
+{
+    int flags = fcntl(fd, F_GETFD);
+    return flags < 0 ? -1 : fcntl(fd, F_SETFD, flags & ~FD_CLOEXEC);
+}
+
+/* fd as the child's descriptor `as` */
+static int child_place(int fd, int as)
+{
+    if (fd < 0)
+        return 0;
+    return fd == as ? child_inherit(fd) : dup2(fd, as) < 0 ? -1 : 0;
+}
+
+/* The descriptors from 3 on closed, but those to keep, by calls that allocate nothing */
+static void child_close(const child_plan *p)
+{
+    int fd;
+#if defined(__linux__) && defined(SYS_close_range)
+    /* the gaps between the kept ones (keep is in order; tell among them) */
+    int from = 3, i = 0, told = p->tell < 3, whole = 1;
+    while (whole && (i < p->nkeep || !told)) {
+        int next = told || (i < p->nkeep && p->keep[i] < p->tell) ? p->keep[i++] : (told = 1, p->tell);
+        if (next > from)
+            whole = syscall(SYS_close_range, (unsigned)from, (unsigned)(next - 1), 0) == 0;
+        if (next >= from)
+            from = next + 1;
+    }
+    if (whole && syscall(SYS_close_range, (unsigned)from, ~0u, 0) == 0)
+        return;
+#endif
+    for (fd = 3; fd < p->most; ++fd)
+        if (!child_kept(p, fd))
+            close(fd);
+}
+
+/* In the child, which may share the parent's memory (vfork): system calls and locals alone. Never returns. */
+static void child_run(const child_plan *p)
+{
+    int told[2] = { 0, 0 };   /* the step, the error */
+    int in = p->in, out = p->out, err = p->err, i, saved = 0;
+    ssize_t sent;
+
+    /* every handler of the parent's to its default before a signal can come: it would run on shared memory */
+    for (i = 1; i < NSIG; ++i) {
+        struct sigaction now;
+        if (i == SIGKILL || i == SIGSTOP || sigaction(i, NULL, &now) < 0 || now.sa_handler == SIG_DFL || now.sa_handler == SIG_IGN)
+            continue;
+        memset(&now, 0, sizeof now);
+        now.sa_handler = SIG_DFL;
+        sigemptyset(&now.sa_mask);
+        (void)sigaction(i, &now, NULL);
+    }
+    (void)pthread_sigmask(SIG_SETMASK, p->signals, NULL);
+
+    for (i = 0; i < p->nkeep; ++i)
+        if (child_inherit(p->keep[i]) < 0)
+            goto failed;
+    /* (one that is 0, 1 or 2 itself is moved out of the way before that number is given away) */
+    if (out == 0 && (out = dup(out)) < 0)
+        goto failed;
+    while (err == 0 || err == 1)
+        if ((err = dup(err)) < 0)
+            goto failed;
+    if (child_place(in, 0) < 0 || child_place(out, 1) < 0 || child_place(err, 2) < 0)
+        goto failed;
+    if ((p->how & CHILD_CWD) != 0 && chdir(p->cwd) < 0) {
+        told[0] = 1;
+        goto failed;
+    }
+    if (p->mask >= 0)
+        umask((mode_t)p->mask);
+    if ((p->how & CHILD_SIGNALS) != 0) {
+        signal(SIGPIPE, SIG_DFL);
+        signal(SIGXFSZ, SIG_DFL);
+    }
+    if ((p->how & CHILD_SESSION) != 0)
+        (void)setsid();
+    if (p->group >= 0 && setpgid(0, p->group) < 0)
+        goto failed;
+    if ((p->how & CHILD_CLOSE) != 0)
+        child_close(p);
+    told[0] = 2;
+    for (i = 0; p->programs[i] != NULL; ++i) {
+        if ((p->how & CHILD_ENV) != 0)
+            execve(p->programs[i], p->args, p->env);
+        else
+            execv(p->programs[i], p->args);
+        if (errno != ENOENT && errno != ENOTDIR && saved == 0)
+            saved = errno;
+    }
+    if (saved != 0)
+        errno = saved;
+failed:
+    told[1] = errno;
+    do
+        sent = write(p->tell, told, sizeof told);
+    while (sent < 0 && errno == EINTR);
+    _exit(255);
+}
+
+/* The fork in a function of its own: what the child of a vfork writes on the stack is below the parent's */
+static __attribute__((noinline)) pid_t child_fork(const child_plan *p)
+{
+    pid_t pid;
+#if !defined(CHILD_FORK)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    pid = vfork();
+#pragma GCC diagnostic pop
+    if (pid < 0)   /* (refused, as by a sandbox) */
+        pid = fork();
+#else
+    pid = fork();
+#endif
+    if (pid == 0)
+        child_run(p);
+    return pid;
+}
+
+/* n texts, one after another with a NUL after each, as an array with NULL at its end */
+static char **child_texts(const char *texts, int64_t n)
+{
+    char **out = (char **)malloc(((size_t)n + 1) * sizeof *out);
+    int64_t i;
+    if (out == NULL)
+        return NULL;
+    for (i = 0; i < n; ++i) {
+        out[i] = (char *)(uintptr_t)texts;
+        texts += strlen(texts) + 1;
+    }
+    out[n] = NULL;
+    return out;
+}
+
+static int64_t child_start(sys_file *f, const char *args, int64_t nargs, const char *programs, int64_t nprograms, const char *env, int64_t nenv,
+                           const char *cwd, int64_t in, int64_t out, int64_t err, const char *keep, int64_t nkeep, int64_t how, int64_t mask, int64_t group)
+{
+    child_plan p;
+    sigset_t all, before;
+    int tell[2] = { -1, -1 }, told[2] = { 0, 0 }, fault = 0;
+    int *kept = NULL;
+    pid_t pid = -1;
+    int64_t i;
+    long most = sysconf(_SC_OPEN_MAX);
+    ssize_t got;
+
+    sys_child_step = 0;
+    child_reap_orphans();
+    memset(&p, 0, sizeof p);
+    p.args = child_texts(args, nargs);
+    p.programs = child_texts(programs, nprograms);
+    p.env = child_texts(env, nenv);
+    kept = (int *)malloc(((size_t)nkeep + 1) * sizeof *kept);
+    if (p.args == NULL || p.programs == NULL || p.env == NULL || kept == NULL) {
+        fault = ENOMEM;
+        goto done;
+    }
+    for (i = 0; i < nkeep; ++i)
+        kept[i] = (int)strtol(keep, (char **)(uintptr_t)&keep, 10);
+    if (sys_pipe_of(tell) < 0) {
+        fault = errno;
+        goto done;
+    }
+    /* (not a number the child gives to one of its three) */
+    for (i = 0; i < 2; ++i)
+        if (tell[i] < 3) {
+            int high = fcntl(tell[i], F_DUPFD_CLOEXEC, 3);
+            if (high < 0) {
+                fault = errno;
+                goto done;
+            }
+            close(tell[i]);
+            tell[i] = high;
+        }
+    p.cwd = cwd;
+    p.in = (int)in;
+    p.out = (int)out;
+    p.err = (int)err;
+    p.tell = tell[1];
+    p.keep = kept;
+    p.nkeep = (int)nkeep;
+    p.how = (int)how;
+    p.mask = (int)mask;
+    p.group = (int)group;
+    p.most = most < 0 || most > INT_MAX ? 65536 : (int)most;
+    p.signals = &before;
+    sigfillset(&all);
+    pthread_sigmask(SIG_SETMASK, &all, &before);
+    pid = child_fork(&p);
+    if (pid < 0)
+        fault = errno;
+    pthread_sigmask(SIG_SETMASK, &before, NULL);
+    close(tell[1]);
+    tell[1] = -1;
+    if (pid > 0) {
+        do
+            got = read(tell[0], told, sizeof told);
+        while (got < 0 && errno == EINTR);
+        if (got == (ssize_t)sizeof told) {   /* it is no program: gone, with the reason */
+            while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
+            sys_child_step = told[0];
+            fault = told[1];
+        } else {
+            file_enter(f);
+            f->child = pid;
+            f->running = 1;
+            f->code = CHILD_RUNS;
+            file_leave(f);
+        }
+    }
+done:
+    if (tell[0] >= 0)
+        close(tell[0]);
+    if (tell[1] >= 0)
+        close(tell[1]);
+    free(p.args);
+    free(p.programs);
+    free(p.env);
+    free(kept);
+    return fault != 0 ? -sys_code(fault) : (int64_t)pid;
+}
+
+/* Its status taken if it has one (the lock held): one that something else has reaped counts as 0, as CPython's */
+static void child_ask(sys_file *f)
+{
+    int status = 0;
+    pid_t r;
+    if (!f->running)
+        return;
+    do
+        r = waitpid((pid_t)f->child, &status, WNOHANG);
+    while (r < 0 && errno == EINTR);
+    if (r == 0)
+        return;
+    f->running = 0;
+    f->code = r < 0 ? 0 : WIFSIGNALED(status) ? -(int64_t)WTERMSIG(status) : (int64_t)WEXITSTATUS(status);
+}
+
+/* Python's returncode, or CHILD_RUNS */
+static int64_t child_poll(sys_file *f)
+{
+    int64_t code;
+    file_enter(f);
+    child_ask(f);
+    code = f->code;
+    file_leave(f);
+    return code;
+}
+
+/* Waits until the child may have ended, or ms have passed (less than 0: no limit), or a signal came (EINTR) */
+static int64_t child_sleep(sys_file *f, int64_t ms)
+{
+    struct timespec t;
+#if defined(__linux__) && defined(SYS_pidfd_open)
+    int fd = -1, over;
+    file_enter(f);   /* (its number is its own while the status is not taken) */
+    child_ask(f);
+    over = !f->running;
+    if (!over)
+        fd = (int)syscall(SYS_pidfd_open, (pid_t)f->child, 0);
+    file_leave(f);
+    if (over)
+        return 0;
+    if (fd >= 0) {
+        struct pollfd p;
+        int r, fault;
+        p.fd = fd;
+        p.events = POLLIN;
+        p.revents = 0;
+        r = poll(&p, 1, ms < 0 ? -1 : ms > INT_MAX ? INT_MAX : (int)ms);
+        fault = errno;
+        close(fd);
+        return r < 0 && fault == EINTR ? -sys_code(EINTR) : 0;
+    }
+#elif defined(__APPLE__) || defined(__FreeBSD__)
+    int queue = kqueue();
+    if (queue >= 0) {
+        struct kevent ask, answer;
+        int r, fault;
+        EV_SET(&ask, (uintptr_t)f->child, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
+        t.tv_sec = (time_t)(ms / 1000);
+        t.tv_nsec = (long)(ms % 1000) * 1000000;
+        r = kevent(queue, &ask, 1, &answer, 1, ms < 0 ? NULL : &t);
+        fault = errno;
+        close(queue);
+        return r < 0 && fault == EINTR ? -sys_code(EINTR) : 0;   /* (gone already: ESRCH) */
+    }
+#endif
+    /* a moment: the caller asks again */
+    if (ms < 0 || ms > 20)
+        ms = 20;
+    t.tv_sec = 0;
+    t.tv_nsec = (long)ms * 1000000;
+    return nanosleep(&t, NULL) < 0 && errno == EINTR ? -sys_code(EINTR) : 0;
+}
+
+/* A signal to a child that runs yet; none to a process that has got its number since */
+static int64_t child_signal(sys_file *f, int64_t number)
+{
+    int64_t r = 0;
+    file_enter(f);
+    child_ask(f);
+    if (f->running && kill((pid_t)f->child, (int)number) < 0 && errno != ESRCH)
+        r = sys_error();
+    file_leave(f);
+    return r;
+}
+
+/* The record goes: a child that runs yet is left for the next start to reap */
+static void child_free(sys_file *f)
+{
+    sys_orphan *o;
+    if (!f->running)
+        return;
+    child_ask(f);
+    if (f->running && (o = (sys_orphan *)malloc(sizeof *o)) != NULL) {
+        o->pid = (pid_t)f->child;
+        sys_enter();
+        o->next = sys_orphans;
+        sys_orphans = o;
+        sys_leave();
+    }
+}
+
+/* Which of a child's pipes can go on, of those that are not -1: 1 to write into, 2 and 4 to read from; 0 once ms
+   have passed */
+static int64_t child_ready(int64_t in, int64_t out, int64_t err, int64_t ms)
+{
+    struct pollfd p[3];
+    int64_t which = 0;
+    int i, r;
+    p[0].fd = (int)in;
+    p[1].fd = (int)out;
+    p[2].fd = (int)err;
+    for (i = 0; i < 3; ++i) {
+        p[i].events = i == 0 ? POLLOUT : POLLIN;
+        p[i].revents = 0;
+    }
+    r = poll(p, 3, ms < 0 ? -1 : ms > INT_MAX ? INT_MAX : (int)ms);
+    if (r < 0)
+        return sys_error();
+    for (i = 0; i < 3; ++i)
+        if (p[i].revents != 0)
+            which |= 1 << i;
+    return which;
+}
+
+#endif
+
 /* The finalizer of a file the program let go of */
 static void file_free(sys_file *f)
 {
@@ -1894,6 +2416,7 @@ static void file_free(sys_file *f)
     sys_leave();
     file_flush_all(f);
     file_close(f, 0);
+    child_free(f);
     free(f->out);
     f->out = NULL;
     if (file_remove(f)) {

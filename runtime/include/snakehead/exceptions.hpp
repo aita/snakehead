@@ -221,10 +221,17 @@ void fill_unicode_error(UnicodeError* e);
 // e.add_note(text)
 void add_note(BaseException* e, const char* text, std::size_t size);
 
+#if defined(SNAKEHEAD_MCU)
+void link_key_text();   // (any.hpp, link_argument_texts)
+#endif
 // A new exception of a built-in class made from a message (args as set_text_args).
 template <class E>
 E* exception_of(const char* text, std::size_t size)
 {
+#if defined(SNAKEHEAD_MCU)
+    if constexpr (std::is_base_of_v<KeyError, E>)
+        link_key_text();
+#endif
     E* e = make<E>();
     set_text_args(e, text, size);
     return e;

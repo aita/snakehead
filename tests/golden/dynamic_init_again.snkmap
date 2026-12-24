@@ -2,6 +2,8 @@ snakehead-sourcemap 1
 file dynamic_init_again.cppm dynamic_init_again.py
 17 4 class A:
 31 10 class B(A):
+g 57
+58 10 class B(A):
 file dynamic_init_again.impl.cpp dynamic_init_again.py
 17 5 def __init__(self, x, y=2):
 22 6 self.x = x

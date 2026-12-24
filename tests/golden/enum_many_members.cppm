@@ -194,7 +194,7 @@ struct walk final : snakehead::Generator<E, snakehead::NoneType, snakehead::None
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    E e;
+    E e{};
     decltype(enum_members_(E{})) e_seq_1;
     snakehead::iterator_of<decltype(enum_members_(E{}))> e_it_1;
 
@@ -219,7 +219,7 @@ struct texts final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    S s;
+    S s{};
     snakehead::str t;
     decltype(enum_members_(S{})) s_seq_1;
     snakehead::iterator_of<decltype(enum_members_(S{}))> s_it_1;

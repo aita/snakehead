@@ -1,5 +1,5 @@
 # error: 18:5: bump is claimed @noalloc (line 16), but this calls Tag.__hash__, which allocates a str (line 13)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Tag:

@@ -1,0 +1,9 @@
+snakehead-interface 1
+module _snakehead_protocols (../../stdlib/_snakehead_protocols.py)
+imports 
+class Closable: heap
+  def close() -> None: virtual; noalloc; overridden in io.TextIOWrapper, io.BufferedFile
+class Seekable: heap
+  def seek(pos: int, whence: int) -> int: virtual; noalloc; overridden in io.BufferedReader, io.TextIOWrapper
+  def tell() -> int: virtual; noalloc; overridden in io.BufferedReader, io.TextIOWrapper
+cpp-interface 21280d62a25fc655889e809ae06aa26b

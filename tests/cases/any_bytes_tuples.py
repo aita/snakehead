@@ -1,7 +1,7 @@
 # bytes, a bytearray and tuples stored as Any, and read back where isinstance() narrows.
 from typing import Any
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def kind(x: Any) -> str:

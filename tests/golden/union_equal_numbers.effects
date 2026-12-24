@@ -1,0 +1,3 @@
+where: noraise; noalloc
+$init: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 3 allocates a list
+$start: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 3)

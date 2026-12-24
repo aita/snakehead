@@ -3,7 +3,7 @@ value and a float: integers compare as integers, exactly (an int with a float to
 after rounding the int to a float), around 2**53, at the 64-bit limits and below zero."""
 from typing import Final
 
-from snakehead import i32, u64
+from snakehead.types import i32, u64
 
 TWO53: Final = 9007199254740992
 ODD: Final = TWO53 + 1

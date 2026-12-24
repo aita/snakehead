@@ -190,6 +190,8 @@ dict_unpack
 dict_views
 display_tables
 driven
+dyn_int_of_bool
+dyn_operator
 dyn_slice_texts
 dynamic_bytes
 dynamic_bytes_basics
@@ -275,6 +277,8 @@ enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
+eq_asked
+eq_asked_more
 eq_changes_container
 eq_declined
 eq_declined_dropped
@@ -289,6 +293,7 @@ eq_raises_checked
 eq_reflected
 eq_with_none
 eq_with_none_fields
+eqdynmain
 errors
 escape_kept_by_runtime
 escape_kept_operands
@@ -447,6 +452,8 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+hashable_bound
+hashable_listed
 hashes
 heap_figures
 heapq_objects_expression
@@ -535,6 +542,7 @@ jobs_generic
 jobs_many
 jobs_ordered
 jobs_snakehead_futures
+journal
 json_scanstring
 jump_cancelled
 key_collects
@@ -563,6 +571,18 @@ lists
 literal_in_comprehension
 literals
 locals
+log_bind
+log_claims
+log_colors
+log_dynamic
+log_file
+log_inject
+log_levels
+log_limits
+log_names
+log_pipe
+log_sinks
+log_values
 long_chain
 long_line_string_brackets
 loop_else_print
@@ -631,6 +651,11 @@ number_sweeps
 number_text
 number_text_space
 numbers
+numdecimal
+numeric_bound
+numeric_class
+numeric_decimal
+numeric_listed
 object_annotation
 object_part_after_vtable
 objects
@@ -653,6 +678,9 @@ or_nested
 or_operand_read_once
 order
 order_reflected
+ordered_listed
+ordered_objects
+ordered_sorting
 os_errors
 os_files
 os_path
@@ -677,6 +705,7 @@ private_names
 privateconst
 properties
 property_setters
+protocol_bases
 protocol_called_early
 protocol_in_union
 protocol_isinstance
@@ -696,6 +725,8 @@ range_limits
 range_nested_big
 range_proofs
 range_reversed_big
+read_params
+readmain
 recursion
 recursion_caught
 recursion_leaf
@@ -758,6 +789,8 @@ shelf
 shift_constants
 skipped
 slice_big
+snakehead_types
+some_systems
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -789,6 +822,8 @@ std_counter
 std_csv
 std_datetime
 std_decimal
+std_decimal_eq_dynamic
+std_decimal_eq_other
 std_decimal_random
 std_deepcopy_fields
 std_defaultdict
@@ -841,6 +876,8 @@ std_struct_dynamic_formats
 std_struct_formats
 std_struct_layouts
 std_struct_objects
+std_subprocess
+std_subprocess_types
 std_sys
 std_sys_maxsize
 std_tempfile
@@ -866,6 +903,7 @@ str_tables
 str_translate_fault
 strings
 subclassed
+sum_objects
 super_calls
 super_init_branches
 super_init_late_nested
@@ -891,6 +929,8 @@ text
 text_changes_container
 timeclash
 toplevel
+total_ordering
+totalmain
 trace_pair_value_structs
 tracebacks
 tryimport
@@ -901,12 +941,15 @@ tuple_of_unions
 tuple_values
 two_phase
 type_aliases
+type_as_function
 type_checking_annotations
 type_checking_reads
 type_name_union
 type_values
 typechecking
 typed_dicts
+types_closable
+types_closable_files
 typing_cast
 typing_self
 typing_self_more
@@ -919,6 +962,8 @@ union_classes
 union_containers_equal
 union_containers_narrowed
 union_containers_typed
+union_equal_nested
+union_equal_numbers
 union_family_equal
 union_features
 union_fields

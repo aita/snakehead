@@ -7,10 +7,10 @@
 // functools: reduce.
 //
 // Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:
-// ParamSpec), total_ordering (a class decorator), and
-// cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
+// ParamSpec) and cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 // type than the elements needs generic overloads: here the function takes two elements.
-// cache and lru_cache (Syntax.Memo), and @wraps(f) on a nested function (Syntax.Decorate), are the
+// cache and lru_cache (Syntax.Memo), @wraps(f) on a nested function (Syntax.Decorate) and
+// @total_ordering on a class of a module's top (Semantic.Total_ordering) are the
 // compiler's own; CacheInfo is what cache_info() gives (CPython's functools._CacheInfo).
 //
 // reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
@@ -61,7 +61,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     }
     snakehead::Iterator<T>* it = iterable;
     snakehead::shadow::root<3>(snk_roots_, it);
-    T value;
+    T value{};
     snakehead::shadow::root<4>(snk_roots_, value);
     if (snakehead::len(args) == 1) {
         snakehead::shadow::root<4>(snk_roots_, value = args[0]);
@@ -79,7 +79,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    T element;
+    T element{};
     snakehead::shadow::root<6>(snk_roots_, element);
     // L57: for element in it:
     //          value = function(value, element)
@@ -108,7 +108,7 @@ namespace snk::functools {
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x;
+    T x{};
     // L63: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;

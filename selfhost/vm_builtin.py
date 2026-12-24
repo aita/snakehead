@@ -38,12 +38,16 @@ from hir import (
     Ty,
     generic_of,
     is_exception_class,
+    CMethod,
+    TVar,
+    find_method,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    dyn,
     dynamic,
     flag_function,
     flag_members,
@@ -70,6 +74,7 @@ from vm_expr import (
     is_boxed_type,
     is_tuple_list,
     key_there,
+    narrowed_tuple,
     lappend,
     native,
     read_place,
@@ -155,6 +160,9 @@ from vm_types import (
     union_ok,
 )
 
+# The standard modules over a C library: Stdmods.native_modules
+NATIVE_MODULES = ["zlib", "sqlite3", "hashlib", "bz2", "lzma", "zstd"]
+
 # The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
 MATH = {
     "math_1": "ffii",
@@ -215,6 +223,16 @@ MATH = {
 def one(g: Gen, code: Code, op: int, a: Expr, d: int) -> None:
     r = expr(g, code, a)
     code.abc(op, d, r, 0)
+
+
+def param_hash(g: Gen, t: Ty | None, x: Expr, line: int) -> Expr | None:
+    """The call of __hash__ of a type parameter's value that is an object here, for hash(x)."""
+    match t, base_ty(x.ty):
+        case TVar(), TClass(i):
+            m = find_method(g.program.classes[i], "__hash__")
+            return None if m is None else Expr(Call(CMethod(m), [x], [0]), INT, line)
+        case _:
+            return None
 
 
 def native_call(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -430,7 +448,11 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             code.abc(DYNTO, d, r, 0)
             code.word(type_index(g, b.of, line))
         case "hash" if b.of is not None:
-            hash_of(g, code, line, args[0], b.of, d)
+            hashed = param_hash(g, b.of, args[0], line)
+            if hashed is None:
+                hash_of(g, code, line, args[0], b.of, d)
+            else:
+                native_call(g, code, line, "hash_result", [hashed], [0], d)
         case "reflect":
             reflect(g, code, x, b.name, b.of, args, order, d)
         case "executor_new":
@@ -598,6 +620,10 @@ def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) 
 
 
 def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, dyn("len", INT, line, [narrowed]), d)
+        return
     match base_ty(a.ty):
         case TList() | TTupleOf():
             one(g, code, LLEN, a, d)
@@ -806,6 +832,16 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
+        case "snakehead::log::emit":
+            log_values(g, code, line, "log.emit", 7, args, d)
+        case "snakehead::log::emit_bound":
+            log_values(g, code, line, "log.emit_bound", 8, args, d)
+        case "snakehead::log::converted":
+            log_values(g, code, line, "log.converted", 1, args, d)
+        case "snakehead::log::same_function":
+            native_call(g, code, line, "log.same_function", args, order, d)
+        case "snakehead::log::set_deliver":
+            native_call(g, code, line, "log.set_deliver", args, order, d)
         case _:
             for a in args:
                 match base_ty(a.ty):
@@ -815,6 +851,20 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
                         pass
             return False
     return True
+
+
+def log_values(g: Gen, code: Code, line: int, name: str, fixed: int, args: list[Expr], d: int) -> None:
+    """A record's values, those after the `fixed` first, each followed by its type's index."""
+    base = code.temps(2 * len(args) - fixed, line)
+    r = base
+    for i, a in enumerate(args):
+        into(g, code, a, r)
+        r += 1
+        if i >= fixed:
+            into(g, code, int_expr(type_index(g, a.ty, a.line), a.line), r)
+            r += 1
+    native(g, code, base, r - base, name)
+    code.move(d, base)
 
 
 def keyed(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -1054,6 +1104,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     if known is not None:
         native_call(g, code, line, known, args, order, d)
         return
+    for module in NATIVE_MODULES:   # (its natives are in a shvm built with it)
+        if name.startswith(f"snakehead::{module}::"):
+            native_call(g, code, line, module + ":" + name[len(module) + 13:], args, order, d)
+            return
     match name:
         case "snakehead::id_of" if n == 1 and kind_of(args[0].ty) == KR:
             native_call(g, code, line, "id", args, order, d)

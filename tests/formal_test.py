@@ -19,7 +19,8 @@ In none of them may
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
 - an int local or expression have a value outside the range the compiler gives it, with big integers
-  and with --int 64 and --int 32, where an int wraps;
+  and with --int 64 and --int 32, where an int wraps (the raise sets and the ranges are those of a build, with what relations
+  between values prove: where the verified walk proves it too, the verdict is verified, else given the compiler's);
 - a place where the compiler leaves a check out by relations between values (docs/design/relations.md) be left
   unproven by the verified walk (snakehead-formal relations) that is not in tests/formal/relations_left.txt, which
   has what it cannot prove, program by program and without line numbers;
@@ -88,7 +89,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
+          "ranged": "functions with their int ranges verified", "ranged_given": "of them given bounds by relations between values that are not proven", "bounds_given": "such bounds", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -123,10 +124,6 @@ def compared(was: str, now: str) -> tuple[str, str]:
     weaker = [f"{k} {'%d/%d' % a[k]} then, {'%d/%d' % b.get(k, (0, 0))} now" for k, _, _ in PAIRS if k in a and b.get(k, (0, 0))[0] < a[k][0] and b.get(k, (0, 0))[1] > a[k][1]]
     return "", "; ".join(weaker + (["no longer run by the interpreter"] if was.endswith("run") and not now.endswith("run") else []))
 
-
-# Programs whose claims (@noraise, @noalloc) hold only by relations between values, which the checks are run
-# without (docs/design/relations.md, section 8): the compiler rejects them too with --no-relations
-BY_RELATIONS = {"relations_claims.py"}
 
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
@@ -449,6 +446,13 @@ def relations_control(exe: Path, update: bool) -> int:
                 print(f"FAIL {f.name}: relations {' '.join(options + mode)}\n{r.stderr}{r.stdout}")
                 return 1
             got += f"== {' '.join(options + mode)}".rstrip() + "\n" + "".join(line + "\n" for line in r.stdout.splitlines())
+    # check says verified only where the walk proves it
+    claims = ROOT / "tests" / "cases" / "relations_claims.py"
+    for options, said in ([], "raise sets: 5 verified, 6 given"), (["--keep-all"], "raise sets: 0 verified, 11 given"):
+        r = formal(exe, "check", claims, None, *options)
+        if r.returncode != 0 or said not in r.stdout:
+            print(f"FAIL {claims.name}: check {' '.join(options)} does not say {said}\n{r.stderr}{r.stdout}")
+            return 1
     expected = f.with_suffix(".claims.txt")
     if update:
         expected.write_text(got, encoding="utf-8", newline="\n")
@@ -637,6 +641,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # the ranges the compiler gives the ints
     if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
         n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
+    if m := re.search(r"^int ranges: (\d+) of them given (\d+) bounds? by relations", r.stdout, re.M):
+        n["ranged_given"], n["bounds_given"] = map(int, m.groups())
     if m := re.search(r"^int ranges: (\d+) functions? with an assignment expression not checked$", r.stdout, re.M):
         n["ranged_not"] = int(m.group(1))
     n["trusted_f"] = r.stdout.count("frame placement " + given)
@@ -658,7 +664,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", *(["--no-relations"] if f.name in BY_RELATIONS else []), str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
@@ -869,7 +875,7 @@ def main() -> int:
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_given']} given {n['bounds_given']} bounds by relations that are not proven; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         failed += relations_corpus(args.snakehead, args.formal, corpus, args.jobs, args.update)

@@ -202,8 +202,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->s);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>, nullptr,
-                                        false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, nullptr, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,

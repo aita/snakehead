@@ -1,5 +1,5 @@
 # error: 9:13: at is claimed @noraise (line 5), but this may raise IndexError: `i < len(xs)` is not proven: it may be len(xs)
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

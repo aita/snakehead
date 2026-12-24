@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,6 +94,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
                 ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
 
 
@@ -135,6 +137,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         try:
             vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
                                 cwd=src.parent, env=run_env)
+            if needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr):
+                vm = subprocess.run([str(shvm_with(snakehead, needs[1])), str(image), *args], capture_output=True, text=True, timeout=120,
+                                    cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
