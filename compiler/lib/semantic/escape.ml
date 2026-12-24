@@ -126,6 +126,8 @@ let rec flows (e : expr) : value list =
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
+  (* an object of dynamic code given to a typed place is that object *)
+  | Call (Builtin { bk = DynTo (TClass _ | TOptional _ | TUnion _ | TAny); _ }, [ x ], _) -> flows x
   | _ -> []
 
 (* Whether an expression names local [vid], in a comprehension's statements or as what a
