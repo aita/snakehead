@@ -19,7 +19,16 @@
 #include <string_view>
 #include <utility>
 
+#if defined(_WIN32)   // (bzlib.h includes windows.h)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#endif
 #include <bzlib.h>
+#undef small
 
 #include "snakehead/os.hpp"
 #include "snakehead/snakehead.hpp"

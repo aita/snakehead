@@ -975,8 +975,9 @@ public:
     // at the program's line, before anything is allocated
     static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
     {
+        using Slot = typename detail::ListSlot<T>::type;   // (MSVC 19.44 refuses it inside sizeof in a module)
         const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
-        check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
+        check_request(request_bytes(count, 8), request_bytes(count, sizeof(Slot)));
         return count;
     }
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)

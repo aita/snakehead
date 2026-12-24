@@ -693,8 +693,8 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
     "recursion_limit": ("200\n", "1000\n"),
-    "recursion_leaf": ("[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 0\n",
-                       "[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 800\n"),
+    "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
+                       "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),
