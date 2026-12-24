@@ -11804,9 +11804,18 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     if List.length star > 1 then error l "a sequence pattern has one starred name at most";
     let n = List.length ps in
     let k = match star with [ (k, _) ] -> k | _ -> n in
+    let whole = path in
+    let path = if ty = TAny && not (dynamic_now ()) then a_name (Hidden.part "sequence" l) l else path in
     let tests, ty' =
       match ty with
       | TList _ | TTuple _ | TTupleOf _ -> ([], ty)
+      | TAny when not (dynamic_now ()) ->
+        (* of what an object holds in typed code a list and a tuple are sequences: held as a list[Any] *)
+        if Hashtbl.length Types.dynamic_mods > 0 then
+          error l "a sequence pattern on an object, in a program with modules of dynamic code, is not supported yet: a deque or a range of theirs matches in CPython (test isinstance(x, list) first)";
+        let is n = isinstance whole (a_name n l) l in
+        let as_list = A.mk (A.IfExp (is "list", whole, A.mk (A.IfExp (is "tuple", a_call "list" [ whole ] l, A.mk (A.List []) l)) l)) l in
+        ([ MTest (a_or [ is "list"; is "tuple" ] l); MLet (a_assign (Hidden.part "sequence" l) as_list l, false) ], TList TAny)
       | TUnion ts -> (
         match List.filter (function TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) ts with
         | [ m ] -> ([ MTest (isinstance path (type_expr m l) l) ], m)
@@ -11885,6 +11894,10 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         | [] -> error l "a mapping pattern never matches a %s" (ty_name ty)
         | _ -> error l "a mapping pattern on a %s, which has several dict members, is not supported" (ty_name ty))
       | TAny when dynamic_now () -> ([ MTest (isinstance path (a_name "dict" l) l) ], TAny)
+      | TAny ->   (* (what an object holds in typed code: a dict[str, Any]) *)
+        if Hashtbl.length Types.dynamic_mods > 0 then
+          error l "a mapping pattern on an object, in a program with modules of dynamic code, is not supported yet (test isinstance(x, dict) first)";
+        ([ MTest (isinstance path (a_name "dict" l) l) ], TDict (TStr, TAny))
       | t -> error l "a mapping pattern matches a dict, never a %s" (ty_name t) in
     let vt = match ty' with TDict (_, v) -> v | TAny -> TAny | _ -> assert false in
     let rec dup = function

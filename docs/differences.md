@@ -479,8 +479,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
-  anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
-  never matches a str).
+  anything but a dict, and sequence patterns of anything but a list or a tuple, held as an `object`
+  or not (as CPython never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
   them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
