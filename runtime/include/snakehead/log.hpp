@@ -92,6 +92,7 @@ struct Text {
 
 // The same with a name or a level known only when the program runs.
 bool wanted(Text logger, Int level);
+bool wanted_of_any(Int level);   // of the logger that wants the most, as on<"", level>()
 
 // A record's value (docs/design/log.md, section 3): data, no object. The texts and the items are
 // the program's, or in the Store of the record.
@@ -374,9 +375,18 @@ public:
         keys_.remove_prefix(end == std::string_view::npos ? keys_.size() : end + 1);
     }
     void bound(const dict<str, Any>& d) { values_.add_all(value(convert_, d)); }
-    // the record written, where only built-in sinks want it; else its values
-    std::variant<dict<str, Any>, std::monostate> finish();
+    // the record written, where only built-in sinks want it; else false, and values() are the record's
+    bool written();
     bool dropped() const;   // made while this thread's sink handles a record
+    std::variant<dict<str, Any>, std::monostate> finish()
+    {
+        if (written())
+            return std::monostate{};
+        return to_dict(values_.dict());
+    }
+    // (the VM's, whose values it converts itself)
+    Convert& convert() { return convert_; }
+    Values& values() { return values_; }
 
 private:
     Store store_;
@@ -465,8 +475,11 @@ void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<s
 str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func,
            Int thread, Text span, Text trace_id, Text span_id);
 
-// What the VM uses, whose values are not C++'s: the parts of emit()
-std::string line_of(int kind, bool color, bool time, const Record& r);
+// The same with the values converted already (the VM's, whose own are not C++'s)
+void set_values(const Value& values);
+Value clean(Store& store, const Value& values);
+void write(Int plan, Record r, const Value& values);
+std::string format(Int kind, bool color, bool time, Record r, const Value& values);
 
 // Set while a job runs on this thread: its records go to built-in sinks only.
 class InJob {

@@ -1597,6 +1597,7 @@ std::string exc_own_text(BaseException* e, bool to_str);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
+void log_native(int which, Word* a, int n, Word* r);
 // a Flag value's name by its type d (snakehead::flag_name over d's members): empty for none
 std::string flag_value_name(const Image* im, const TypeDesc& d, std::int64_t v)
 {
@@ -2153,6 +2154,30 @@ const NativeEntry native_table[] = {
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},
     {"time.time", NV(x) *r = wf(snakehead::time::time()); NE},
     {"time.time_ns", NV(x) *r = wI(snakehead::time::time_ns()); NE},
+    // snakehead.log (runtime/include/snakehead/log.hpp)
+    {"log.on", NV(x) *r = wi(as_str(a[0]).size() == Int(0) ? snakehead::log::wanted_of_any(iv(a[1])) : snakehead::log::wanted(as_str(a[0]), iv(a[1]))); NE},
+    {"log.wanted", NV(x) *r = wi(snakehead::log::wanted(as_str(a[0]), iv(a[1]))); NE},
+    {"log.emit", NV(x) log_native(0, a, n, r); NE},
+    {"log.emit_bound", NV(x) log_native(1, a, n, r); NE},
+    {"log.converted", NV(x) log_native(2, a, n, r); NE},
+    {"log.clean", NV(x) log_native(3, a, n, r); NE},
+    {"log.set_values", NV(x) log_native(4, a, n, r); NE},
+    {"log.write", NV(x) log_native(5, a, n, r); NE},
+    {"log.format", NV(x) log_native(6, a, n, r); NE},
+    {"log.set_level", NV(x) snakehead::log::set_level(iv(a[0])); *r = wp(nullptr); NE},
+    {"log.set_levels", NV(x) snakehead::log::set_levels(as_str(a[0])); *r = wp(nullptr); NE},
+    {"log.set_redact", NV(x) snakehead::log::set_redact(as_str(a[0])); *r = wp(nullptr); NE},
+    {"log.plan", NV(x) *r = wI(snakehead::log::plan(iv(a[0]), iv(a[1]), a[2].i != 0, a[3].i != 0)); NE},
+    {"log.tee_plan", NV(x) *r = wI(snakehead::log::tee_plan(as_str(a[0]))); NE},
+    {"log.set_route", NV(x) snakehead::log::set_route(iv(a[0]), iv(a[1])); *r = wp(nullptr); NE},
+    {"log.push_route", NV(x) snakehead::log::push_route(iv(a[0]), iv(a[1])); *r = wp(nullptr); NE},
+    {"log.pop_route", NV(x) snakehead::log::pop_route(); *r = wp(nullptr); NE},
+    {"log.enter_sink", NV(x) *r = wi(snakehead::log::enter_sink() ? 1 : 0); NE},
+    {"log.leave_sink", NV(x) snakehead::log::leave_sink(); *r = wp(nullptr); NE},
+    {"log.complain", NV(x) snakehead::log::complain(iv(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
+    {"log.same_function", NV(x) *r = wi(a[0].p == a[1].p); NE},
+    {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
+    {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
     {"heap.collections", NV(x) *r = wI(snakehead::heap::collections()); NE},
@@ -3961,6 +3986,219 @@ std::string any_text(Word w, bool as_str_)
     if (o->type->trace != trace_vobj && !is_dynamic_iterator(o))   // the runtime's own (object()): no VClass
         return snakehead::any_repr_text(to_any(wp(o)));
     return object_text(o, as_str_);
+}
+
+// -- snakehead.log: a record's values from the VM's (snakehead::log::value is C++'s) --------------------
+
+namespace slog = snakehead::log;
+
+slog::Value log_any(slog::Convert& c, Word w);
+slog::Value log_typed(slog::Convert& c, Word w, const Image* im, std::uint32_t t);
+
+// A value shown by its repr()
+struct LogShown {
+    Word w;
+    const Image* im;   // null: an Any
+    std::uint32_t t;
+};
+std::string log_text(const LogShown& s, bool as_str) { return s.im != nullptr ? text_of(s.w, s.im, s.t, as_str) : any_text(s.w, as_str); }
+slog::Value log_shown(slog::Convert& c, const LogShown& s)
+{
+    return c.shown([](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), false); }, &s);
+}
+
+// The items of a container [o], each converted by [each](add), or "<cycle>"
+template <class Each>
+slog::Value log_items(slog::Convert& c, const Object* o, slog::Value::Kind kind, Each each)
+{
+    if (c.path != nullptr && c.path->holds(o))
+        return c.text("<cycle>");
+    const slog::Path here{o, c.path};
+    c.path = &here;
+    slog::Items items;
+    each(items);
+    c.path = here.outer;
+    return items.done(c.store, kind);
+}
+
+slog::Value log_object(slog::Convert& c, const LogShown& s)
+{
+    Object* o = s.w.p;
+    const Descriptor* d = descriptor_of(o);
+    if (d != nullptr && is_instance(o, &BaseException::descriptor))
+        return c.exception(static_cast<BaseException*>(o));
+    if (const Descriptor* m = slog::moment_class(d); m != nullptr)
+        return c.moment(m, [](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), true); }, &s);
+    return log_shown(c, s);
+}
+
+slog::Value log_typed(slog::Convert& c, Word w, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_INT: return c.integer(iv(w));
+    case T_FLOAT: return slog::Value::of(w.f);
+    case T_BOOL: return slog::Value::of(w.i != 0);
+    case T_NONE: return slog::Value();
+    case T_STR: return slog::Value::of(as_str(w).view());
+    case T_OPT: return w.p == nullptr ? slog::Value() : log_typed(c, w, im, d.a);
+    case T_ENUM: return c.member(text_of(w, im, t, false));
+    case T_LIST:
+    case T_TUPOF:
+        return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
+            list_each(w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
+        });
+    case T_TUPLE:
+        return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
+            for (std::size_t i = 0; i < d.items.size(); i++)
+                items.add(log_typed(c, fields_of(w.p)[i], im, d.items[i]));
+        });
+    case T_DICT:
+        if (!is_dict_s(w.p))
+            break;
+        return log_items(c, w.p, slog::Value::Kind::dict, [&](slog::Items& items) {
+            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).items()) {
+                items.add(slog::Value::of(k.view()));
+                items.add(log_typed(c, v, im, d.b));
+            }
+        });
+    case T_EXC:
+    case T_CLASS: return w.p == nullptr ? slog::Value() : log_object(c, {w, im, t});
+    case T_ANY:
+        if (const std::int64_t m = any_member(w, im, d); m >= 0 && im->types[static_cast<std::size_t>(m)].tag != T_TUPOF)
+            return log_typed(c, w, im, static_cast<std::uint32_t>(m));
+        return log_any(c, w);
+    default: break;
+    }
+    return log_shown(c, {w, im, t});
+}
+
+slog::Value log_any(slog::Convert& c, Word w)
+{
+    switch (any_kind(w)) {
+    case A_NONE: return slog::Value();
+    case A_BOOL: return slog::Value::of(w.u == anyw::true_);
+    case A_INT: return c.integer(any_Int(w));
+    case A_FLOAT: return slog::Value::of(any_float(w));
+    case A_OBJ: break;
+    }
+    Object* o = w.p;
+    if (o->type == &StrObject::gc_type)
+        return slog::Value::of(as_str(w).view());
+    if (enum_box(w) != nullptr)
+        return c.member(any_text(w, false));
+    if (is_typebox(o))
+        return log_shown(c, {w, nullptr, 0});
+    if (is_list_object(o))
+        return log_items(c, o, slog::Value::Kind::list, [&](slog::Items& items) {
+            for (std::int64_t i = 0; i < list_size(o); i++)
+                items.add(log_any(c, any_of_element(o, i)));
+        });
+    if (is_dict_s(o))
+        return log_items(c, o, slog::Value::Kind::dict, [&](slog::Items& items) {
+            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
+                items.add(slog::Value::of(k.view()));
+                items.add(log_any(c, v));
+            }
+        });
+    if (o->type == &VDictA::gc_type)
+        return log_items(c, o, slog::Value::Kind::dict, [&](slog::Items& items) {
+            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
+                if (any_kind(k.w) != A_OBJ || k.w.p == nullptr || k.w.p->type != &StrObject::gc_type)
+                    snakehead::fault_built(FaultKind::TypeError, [&] { return std::string("log: a dict's keys must be strs, not ") + any_type_name(k.w); });
+                items.add(slog::Value::of(as_str(k.w).view()));
+                items.add(log_any(c, v));
+            }
+        });
+    if (is_tuple_object(o))
+        return log_items(c, o, slog::Value::Kind::list, [&](slog::Items& items) {
+            for (std::int64_t i = 0; i < tuple_size(o); i++)
+                items.add(log_any(c, fields_of(o)[i]));
+        });
+    if (is_set_object(o))
+        snakehead::fault(FaultKind::TypeError, "log: a set has no order; pass sorted(s)");
+    return log_object(c, {w, nullptr, 0});
+}
+
+// A record's value as the program's Record holds it: an Any's word
+Word log_word(const slog::Value& v)
+{
+    switch (v.kind) {
+    case slog::Value::Kind::none: return wp(nullptr);
+    case slog::Value::Kind::boolean: return box_bool(v.b);
+    case slog::Value::Kind::integer: return box_int(Int(v.i));
+    case slog::Value::Kind::digits: return box_int(snakehead::parse_int(str(v.text())));
+    case slog::Value::Kind::real: return box_float(v.f);
+    case slog::Value::Kind::text: return of_str(str(v.text()));
+    case slog::Value::Kind::list: {
+        Object* out = new_list(K_W);
+        for (std::uint32_t i = 0; i < v.size; ++i)
+            list_append(out, log_word(v.items[i]));
+        return wp(out);
+    }
+    case slog::Value::Kind::dict: {
+        dict<str, Word> d;
+        d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
+        for (std::uint32_t i = 0; i < v.size; ++i)
+            d.set(str(v.items[2 * i].text()), log_word(v.items[2 * i + 1]));
+        return wp(d.object());
+    }
+    }
+    return wp(nullptr);
+}
+
+void log_native(int which, Word* a, int n, Word* r)
+{
+    const Image* im = native_image;
+    // (the values of a call: each a word and its type's index)
+    const auto values = [&](slog::Convert& c, int from, std::string_view keys, auto add) {
+        for (int i = from; i + 1 < n; i += 2) {
+            const std::size_t end = keys.find(' ');
+            add(keys.substr(0, end), log_typed(c, a[i], im, static_cast<std::uint32_t>(iv(a[i + 1]).value())));
+            keys.remove_prefix(end == std::string_view::npos ? keys.size() : end + 1);
+        }
+    };
+    *r = wp(nullptr);
+    switch (which) {
+    case 0:   // logger, level, msg, keys, file, line, func, the values
+    case 1: {   // the logger's own values before them
+        const Word* p = a + which;
+        slog::Call call(as_str(p[0]), iv(p[1]), as_str(p[2]), as_str(p[3]), as_str(p[4]), iv(p[5]), as_str(p[6]));
+        if (call.dropped())
+            return;
+        const str keys = as_str(p[3]);
+        values(call.convert(), which + 7, keys.view(), [&](std::string_view k, const slog::Value& v) { call.values().add(k, v); });
+        if (which == 1)
+            call.values().add_all(log_any(call.convert(), a[0]));
+        if (!call.written())
+            *r = log_word(call.values().dict());
+        return;
+    }
+    default: break;
+    }
+    slog::Store store;
+    slog::Convert c(store);
+    const auto record = [&](const Word* p) {   // time_ns, level, logger, msg, (values), file, line, func, thread, span, trace_id, span_id
+        return slog::Record{iv(p[0]).value(), iv(p[1]).value(), as_str(p[2]).view(), as_str(p[3]).view(), as_str(p[5]).view(), as_str(p[7]).view(),
+                            as_str(p[9]).view(), as_str(p[10]).view(), as_str(p[11]).view(), iv(p[6]).value(), iv(p[8]).value(), true, nullptr};
+    };
+    switch (which) {
+    case 2: {   // keys, the values
+        const str keys = as_str(a[0]);
+        slog::Items items;
+        values(c, 1, keys.view(), [&](std::string_view k, const slog::Value& v) {
+            items.add(slog::Value::of(k));
+            items.add(v);
+        });
+        *r = log_word(items.done(store, slog::Value::Kind::dict));
+        return;
+    }
+    case 3: *r = log_word(slog::clean(store, log_any(c, a[0]))); return;
+    case 4: slog::set_values(log_any(c, a[0])); return;
+    case 5: slog::write(iv(a[0]), record(a + 1), log_any(c, a[5])); return;
+    case 6: *r = of_str(str(std::string_view(slog::format(iv(a[0]), a[1].i != 0, a[2].i != 0, record(a + 3), log_any(c, a[7]))))); return;
+    default: return;
+    }
 }
 
 // x == y of two Anys, as CPython compares them: numbers by value (a bool is an int), strs by

@@ -1199,6 +1199,7 @@ bool settle(Site& s)
     return s.on.load(std::memory_order_relaxed) == 1;
 }
 
+bool wanted_of_any(Int level) { return level.value() >= lowest(config()); }
 bool wanted(Text logger, Int level) { return level.value() >= level_of(config(), logger.view()); }
 
 bool Call::dropped() const
@@ -1209,7 +1210,7 @@ bool Call::dropped() const
     return true;
 }
 
-std::variant<dict<str, Any>, std::monostate> Call::finish()
+bool Call::written()
 {
     const Config& c = config();
     if (c.values != nullptr)
@@ -1218,7 +1219,7 @@ std::variant<dict<str, Any>, std::monostate> Call::finish()
     std::int64_t plan = to.plan;
     if (level_ >= to.low) {
         if (!here.in_job)
-            return to_dict(values_.dict());
+            return false;
         complain_once(2, "a job's records do not reach the program's sink: they are written to stderr");
         plan = 1;
     }
@@ -1226,21 +1227,39 @@ std::variant<dict<str, Any>, std::monostate> Call::finish()
     const Record r{snakehead::time::time_ns().value(), level_, logger_.view(), msg_.view(), file_.view(), func_.view(), {}, {}, {}, line_,
                    thread, thread == 1, &values_};
     write_plan(plan, r);
-    return std::monostate{};
+    return true;
 }
 
 // -- stdlib/_snakehead_log.py's -------------------------------------------------------------------
+
+Value clean(Store& store, const Value& values)
+{
+    Values out(store);
+    out.add_all(values);
+    // (copied out: Values is a frame's)
+    Value v = out.dict();
+    Value* kept = store.values(2 * static_cast<std::size_t>(v.size));
+    std::copy(v.items, v.items + 2 * v.size, kept);
+    v.items = kept;
+    return v;
+}
+
+namespace {
+
+// A dict of the program's, converted: it may hold any values
+Value read(Convert& c, const dict<str, Any>& values)
+{
+    const Unrooted runtime_frame;
+    return value(c, values);
+}
+
+}  // namespace
 
 dict<str, Any> clean(const dict<str, Any>& values)
 {
     Store store;
     Convert convert(store);
-    Values out(store);
-    {
-        const Unrooted runtime_frame;
-        out.add_all(value(convert, values));
-    }
-    return to_dict(out.dict());
+    return to_dict(clean(store, read(convert, values)));
 }
 
 void set_level(Int level)
@@ -1272,16 +1291,19 @@ void set_redact(Text keys)
     change([&](Config& c) { set_redact_keys(c, keys.view()); });
 }
 
-void set_values(const dict<str, Any>& values)
+void set_values(const Value& values)
 {
     auto* kept = new Store;   // (the settings are never freed)
-    Convert convert(*kept);
     Value* all = kept->values(1);
-    {
-        const Unrooted runtime_frame;
-        *all = deep_copy(*kept, value(convert, values));
-    }
+    *all = deep_copy(*kept, values);
     change([&](Config& c) { c.values = all; });
+}
+
+void set_values(const dict<str, Any>& values)
+{
+    Store store;
+    Convert convert(store);
+    set_values(read(convert, values));
 }
 
 Int plan(Int kind, Int stream, bool color, bool time)
@@ -1363,44 +1385,45 @@ Int now() { return snakehead::time::time_ns(); }
 
 Int thread() { return Int(thread_number()); }
 
-std::string line_of(int kind, bool color, bool time, const Record& r) { return kind == 2 ? text_line(r, color, time) : json_line(r); }
-
-namespace {
-
-// A record of the program's (a Record object), whose values may be any by now
-template <class Use>
-void with_record(const dict<str, Any>& values, Record r, Use use)
+void write(Int plan, Record r, const Value& values)
 {
     Store store;
-    Convert convert(store);
     Values out(store);
-    {
-        const Unrooted runtime_frame;
-        out.add_all(value(convert, values));
-    }
+    out.add_all(values);
     r.values = &out;
     r.main_thread = r.thread == 1;
-    use(r);
+    write_plan(plan.value(), r);
 }
 
-}  // namespace
+std::string format(Int kind, bool color, bool time, Record r, const Value& values)
+{
+    Store store;
+    Values out(store);
+    out.add_all(values);
+    r.values = &out;
+    r.main_thread = r.thread == 1;
+    return kind.value() == 2 ? text_line(r, color, time) : json_line(r);
+}
 
 void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func, Int thread, Text span,
            Text trace_id, Text span_id)
 {
-    with_record(values, {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
-                         span_id.view(), line.value(), thread.value(), true, nullptr},
-                [&](const Record& r) { write_plan(plan.value(), r); });
+    Store store;
+    Convert convert(store);
+    write(plan, {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(), span_id.view(),
+                 line.value(), thread.value(), true, nullptr},
+          read(convert, values));
 }
 
 str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func,
            Int thread, Text span, Text trace_id, Text span_id)
 {
-    str text;
-    with_record(values, {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
-                         span_id.view(), line.value(), thread.value(), true, nullptr},
-                [&](const Record& r) { text = str(std::string_view(line_of(static_cast<int>(kind.value()), color, time, r))); });
-    return text;
+    Store store;
+    Convert convert(store);
+    return str(std::string_view(format(kind, color, time,
+                                       {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
+                                        span_id.view(), line.value(), thread.value(), true, nullptr},
+                                       read(convert, values))));
 }
 
 InJob::InJob() : before_(here.in_job) { here.in_job = true; }
