@@ -237,6 +237,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
   `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
   and store it. One with a key that is no str is a `TypeError` there.
+  A call that gives such a dict to typed code that changes it is a `cpython-may-diff` warning; one through a function
+  value, and a change of a dict the callee kept (`Box(d)`, then `box.put()`), are not seen.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
@@ -353,7 +355,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
   (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
   "backslashreplace" and "surrogatepass" are applied); a `while` with `collect_for()` in its condition (False each time
-  under a host). By `Passes.cpython_diffs`
+  under a host). By `Opt.Lend`, a dict of dynamic code given to typed code that may change it. By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
