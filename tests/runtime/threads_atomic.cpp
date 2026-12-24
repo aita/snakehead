@@ -159,7 +159,7 @@ void fault_under_a_lock()
             const LockedPair hold(texts.object(), numbers.object());
             fault(FaultKind::MemoryError, "under two locks");
         }));
-        CHECK(snakehead::detail::held_locks.n == 0);
+        CHECK(snakehead::detail::held_locks == nullptr);
         numbers.append(i);
         CHECK(numbers.pop() == i);
         CHECK(len(texts) == 5);
