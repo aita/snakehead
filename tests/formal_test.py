@@ -147,6 +147,7 @@ UNTYPED = {
     ("tests/cases/std_json.py", "main"): "no local",
     ("tests/cases/dict_reversed.py", "$init"): "the iterators of reversed(d)",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
+    ("tests/cases/declared_types_kept.py", "Grid.reset"): "a comprehension's list of empty ones, by the field it goes to",
     ("tests/cases/threads_faults.py", "main"): "a comprehension's list",
     ("tests/cases/threads_pop_none.py", "main"): "a comprehension's list",
     ("tests/cases/threads_key_errors.py", "main"): "a comprehension's list",
@@ -163,11 +164,11 @@ UNTYPED = {
 
 # The functions the verified inference types otherwise than the compiler with their hints there: a display
 # in `[x] * n` or inside another display, whose element type the compiler takes from where the list goes (Any
-# in dynamic code); and
+# in dynamic code, an *args of the base class's); and
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
-            ("dynamic_list_of_tuples.py", "dl"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+            ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
 
@@ -507,7 +508,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
 NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
-            ("class_level_final.py", "Shape.another"), ("exception_in_args_text.py", "Bad.__repr__"),
+            ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("exception_in_args_text.py", "Bad.__repr__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left
