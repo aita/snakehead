@@ -227,6 +227,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     has (write `import posixpath`). `tests/cases/std_posixpath.py`; the 9 tests of
     `test_posixpath.py` of these functions, their statements of bytes left out. `join` (which
     takes `*p`) cannot yet be called from dynamic code on the C++ path (`snakehead vm` runs it).
+  - `getopt` (CPython 3.14's, typed): `getopt`, `gnu_getopt` and `GetoptError` (`msg`, `opt`).
+    A program has no environment (`POSIXLY_CORRECT` is not read); an option string beginning with
+    `-` raises ValueError; `longopts` is a list; `except getopt.error` does not compile (name
+    `GetoptError`). `tests/cases/std_getopt.py`; 3 of the 7 tests of `test_getopt.py` (the others
+    call private functions). Dynamic code cannot call `getopt` on the C++ path yet (its pairs are
+    a list of tuples; `snakehead vm` runs it).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -464,6 +470,7 @@ module was the root.
 | `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | a bytes in a union (str and bytearray arguments) | uu, quoted-printable, `crc_hqx` |
 | `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (a bytes in a union) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
 | `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
+| `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

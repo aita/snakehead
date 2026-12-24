@@ -318,6 +318,16 @@ SUITES: dict[str, Suite] = {
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
+    "getopt": Suite(["test_getopt.py"], changes=[
+        # a program has no environment, and no option string of the module begins with '-'
+        (r"(?ms)^    def setUp\(self\):.*?(?=^    def assertError)", ""),
+        (r"(?ms)^        # Return positional arguments intermixed.*?(?=^        # Posix style via \+)", ""),
+        (r"(?ms)^        # Posix style via POSIXLY_CORRECT.*?(?=^    def test_issue4629)", ""),
+        (r"(?ms)^def test_libref_examples.*?(?=^if __name__)", ""),
+        (r"(?m)^from (test\.support\.os_helper|test\.support\.i18n_helper|test\.support\.\w+) import .*$", ""),
+        (r"(?m)^import doctest$", "")], not_run={
+        **{f"GetoptTests.test_{name}": "a function the module does not export" for name in (
+            "short_has_arg", "long_has_args", "do_shorts", "do_longs")}}),
     "base64": Suite(["test_base64.py"], changes=[
         (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
         "LazyImportTest.*": "uses CPython's own test helpers",
