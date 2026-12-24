@@ -261,8 +261,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
-  for a `def` in a loop, a lambda, a parameter with a hint and a default that reads a name of the
-  method's own class: there it must be a constant. A method may take other parameters than the one it
+  for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
+  that reads a name of the method's own class: there it must be a constant, or the call that leaves the
+  argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
 - An `Enum` of a typed module is used in dynamic code where it is written (`Color.RED`,
   a parameter `c: Color`); its member in a name without a hint, a `for` loop's included, is refused.
