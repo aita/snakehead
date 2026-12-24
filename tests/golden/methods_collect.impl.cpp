@@ -508,7 +508,7 @@ void Row::init_(Num* a, snakehead::list<Num*> b)
 // (the __repr__ @dataclass generates)
 snakehead::str Row::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(a=", a->repr_(), ", b=", b, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(a=", a->repr_(), ", b=", b, ")");
 }
 
 // (object.__str__: its __repr__)

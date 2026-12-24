@@ -54,7 +54,7 @@ from hir import (
     ordered_class,
 )
 from pyast import Loc, SourceError
-from type_names import ty_name
+from type_names import is_new_type, ty_name
 
 NONE = TNone()
 ANY = TAny()
@@ -258,6 +258,14 @@ def literal_key(value: str) -> tuple[int, int, str]:
             return (2, 1 if text == "True" else 0, "")
         case _:
             return (3, int(text), "")
+
+
+def base_type(t: Ty) -> Ty:
+    match t:
+        case TLiteral(b, _):
+            return b
+        case _:
+            return t
 
 
 def literal_type(base: Ty, values: list[str]) -> Ty:
@@ -531,6 +539,7 @@ class Types:
         literals = self.literal_union(members)
         if literals is not None:
             return literals
+        self.check_new_types(at, members)
         flat: list[tuple[Loc, Ty]] = []
         for l, t in members:
             match t:
@@ -567,6 +576,8 @@ class Types:
                 case TVar(n) if len(self.constraints_of(n)) > 0:
                     pass
                 case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TNone() | TClass() | TEnum():
+                    pass
+                case TLiteral():  # (a NewType's: the others are refused above)
                     pass
                 case _ if container_kind(t) != "":
                     pass
@@ -615,29 +626,42 @@ class Types:
         return TUnion(tuple(first))
 
     def literal_union(self, members: list[tuple[Loc, Ty]]) -> Ty | None:
-        """Literal['a'] | Literal['b'] is Literal['a', 'b']."""
+        """Literal['a'] | Literal['b'] is Literal['a', 'b']; a typing.NewType's stands beside other types."""
         values: list[str] = []
         base: Ty = NONE
-        first = -1
         n = 0
         same = True
-        for i, (_, t) in enumerate(members):
+        for _, t in members:
             match t:
                 case TLiteral(b, vs):
-                    if first < 0:
-                        first = i
+                    if n == 0:
                         base = b
                     same = same and b == base
                     values.extend(list(vs))
                     n += 1
                 case _:
                     pass
-        if n == 0:
-            return None
-        if n < len(members) or not same:
-            what = "a Literal in a union with other types is not supported yet (a union of Literals of one type is)"
-            raise SourceError(members[first][0], what)
-        return literal_type(base, values)
+        if n > 0 and n == len(members) and same:
+            return literal_type(base, values)
+        for l, t in members:
+            match t:
+                case TLiteral(_, vs) if not all(is_new_type(v) for v in vs):
+                    what = "a Literal in a union with other types is not supported yet (a union of Literals of one type is)"
+                    raise SourceError(l, what)
+                case _:
+                    pass
+        return None
+
+    def check_new_types(self, at: Loc, members: list[tuple[Loc, Ty]]) -> None:
+        """A typing.NewType beside its base, or beside another of that base: one type when the program runs."""
+        bases = [base_type(t) for _, t in members]
+        for _, t in members:
+            match t:
+                case TLiteral(b, _) if bases.count(b) > 1:
+                    what = "a union of a NewType with its base, or with another of that base beside other types, is not supported yet"
+                    raise SourceError(at, what + ": they are one type when the program runs")
+                case _:
+                    pass
 
     def check_apart(self, at: Loc, a: Ty, b: Ty) -> None:
         match a, b:
@@ -1001,6 +1025,8 @@ class Types:
         match t:
             case TInt() | TFloat() | TStr() | TBool() | TFixed():
                 return True
+            case TLiteral(b, _):
+                return b == TInt() or b == TFloat() or b == TStr()
             case TTuple(ts):
                 return all(u == TInt() or u == TFloat() or u == TStr() or u == TBool() for u in ts)
             case _:

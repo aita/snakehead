@@ -504,7 +504,7 @@ struct Pattern_finditer final : snakehead::Generator<Match<AnyStr>*, snakehead::
     using snakehead::Generator<Match<AnyStr>*, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<Match<AnyStr>*, snakehead::NoneType, snakehead::NoneType>::returned;
     Pattern<AnyStr>* self = nullptr;
-    AnyStr string{};
+    AnyStr string = snakehead::unset<AnyStr>();
     snakehead::Int pos;
     snakehead::Int endpos;
     ::snk::re::_engine::State* st = nullptr;

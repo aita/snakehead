@@ -577,7 +577,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      which may be a pointer, a value *)
   let null_init = List.map (function
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
-      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, C.Brace [])
+      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, unset_value t)
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
@@ -1081,8 +1081,8 @@ let repr_method (c : cls) : C.member =
     | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
     | _ -> parts @ [ C.Id (c_string ")") ] in
   (* __qualname__: the descriptor's name without the module that names a class of an imported
-     module (snakehead::type_short_name) *)
-  let parts = if named then C.Call (C.Id "snakehead::type_short_name", [ C.Id "type" ]) :: parts else parts in
+     module (snakehead::type_qual_name) *)
+  let parts = if named then C.Call (C.Id "snakehead::type_qual_name", [ C.Id "type" ]) :: parts else parts in
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
