@@ -51,6 +51,7 @@
 // runtime as the module snakehead (the collector's headers stay plain, as in its global module fragment)
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/core/hash.hpp"
 import snakehead;
 // (the runtime's macros this file reads, which a module does not carry: core.hpp's and int.hpp's)
 #ifndef SNAKEHEAD_BIGINT

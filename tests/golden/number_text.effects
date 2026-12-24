@@ -1,0 +1,9 @@
+show: noraise; may allocate: line 6 allocates a str
+edges: noraise; may allocate: line 10 allocates a list
+powers: noraise; may allocate: line 21 allocates a str
+some: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 41 allocates a str
+long_ones: noraise; may allocate: line 47 allocates a str
+texts: may raise ValueError; may allocate: line 58 allocates a str
+rounds: may raise OverflowError; may allocate: line 71 allocates a list
+$init: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 76 calls edges, which allocates a list (line 10)
+$start: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 76 calls $init, which calls edges, which allocates a list (line 10)

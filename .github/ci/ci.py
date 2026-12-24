@@ -109,6 +109,7 @@ JOBS = [
             "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         py("tools/unicode_tables.py", "--check"),
+        py("tools/number_tables.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
@@ -125,7 +126,7 @@ JOBS = [
     Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
     Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
-    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
+    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
         py("tests/runtime_test.py", "--store-entry"),
@@ -233,6 +234,7 @@ JOBS = [
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
+        py("tests/system_profile_test.py", "--cc", "emscripten"),
         py("tests/notices_test.py", "--cc", "wasm"),
     ]),
     expect("wasm", FULL, WASM, "--cc", "wasm"),
