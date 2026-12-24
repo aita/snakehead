@@ -301,7 +301,36 @@ inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
 inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
 inline bool any_is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
 inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
-inline bool any_is_tuple(const Any& a) { return a.type() == &tuple_type; }
+// (a NamedTuple is a tuple too)
+inline bool any_is_tuple(const Any& a)
+{
+    return a.type() == &tuple_type || (a.object() != nullptr && a.type()->tuple_items != nullptr);
+}
+namespace detail {
+// Descriptor::tuple_items of the NamedTuple class T
+template <class T>
+Any namedtuple_items(const Object* o)
+{
+    const auto items = [&] {
+        if constexpr (BoxedValue<T>)
+            return as_tuple_(*boxed_value<T>(const_cast<Object*>(o)));
+        else
+            return as_tuple_(static_cast<const T*>(o));
+    }();
+    if constexpr (requires { box(items); })
+        return box(items);
+    else {
+        raise_kind(FaultKind::TypeError, "a NamedTuple with a field that an Any cannot hold, held as an object and read as a tuple, is not supported yet");
+        return Any::of_object(&tuple_type, tuple_of<Any>().object());
+    }
+}
+// The items of an Any that any_is_tuple: a tuple's own, a NamedTuple's fields in a new one
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> tuple_in(const Any& a)
+{
+    const Any t = a.type() == &tuple_type ? a : a.type()->tuple_items(a.object());
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(t.object())));
+}
+}  // namespace detail
 template <class T>
 bool any_is_object(const Any& a)
 {
@@ -386,7 +415,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const 
 {
     if (!any_is_tuple(a)) [[unlikely]]
         return detail::raise_unbox(a, "tuple", where), tuple_of<Any>{};
-    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+    return detail::tuple_in(a);
 }
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto unbox_object(const Any& a, const char* where = nullptr)
@@ -827,7 +856,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray narrow_any_bytearray(const Any& a)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> narrow_any_tuple(const Any& a)
 {
     if (any_is_tuple(a)) [[likely]]
-        return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+        return detail::tuple_in(a);
     detail::narrow_any_failed("tuple", a);
     return tuple_of<Any>();
 }

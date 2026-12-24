@@ -134,7 +134,9 @@ const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object
 const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Person"),
                                                snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Person>};
+                                               snakehead::object_offset_of<Person>, 0, nullptr,
+                                               nullptr,
+                                               &snakehead::detail::namedtuple_items<Person>};
 
 // (the __init__ @dataclass generates)
 void Grade::init_(snakehead::str subject, snakehead::Int score)
@@ -184,7 +186,8 @@ const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<G
 const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Grade"),
                                               snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Grade>};
+                                              snakehead::object_offset_of<Grade>, 0, nullptr,
+                                              nullptr, &snakehead::detail::namedtuple_items<Grade>};
 
 // (the __repr__ @dataclass generates)
 snakehead::str Marked::repr_() const

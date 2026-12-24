@@ -176,36 +176,36 @@ file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 30 9 class P(NamedTuple):
 f 31 63 9 _make
 f 67 93 9 __repr__
-135 24 def __init__(self, v):
-140 25 self.v = v
-141 26 self.w = v
-f 136 142 24 __init__
-159 29 def main():
-176 30 held = [1]
-219 31 p = P(1, [2, 3], held)
-223 32 a, b = copy.copy(p), copy.deepcopy(p)
-235 33 held.append(4)
-239 34 print(p, a, b)
-245 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-285 36 f = F(p, p, {"k": 1})
-304 37 c, g = copy.copy(f), copy.deepcopy(f)
-316 38 held.append(5)
-320 39 print(f, c, g)
-326 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-363 41 e = copy.deepcopy(Box(p))
-372 42 print(e.v, e.v is e.w, e.v is p)
-400 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-424 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-462 45 try:
-465 46 setattr(o, n, 1)
-l 463 468
-471 48 print(type(err).__name__, err)
-l 469 477
-478 45 try:
-f 160 481 29 main
-484 4 import copy
-490 0 
-492 9 class P(NamedTuple):
-497 51 main()
-f 485 499 1 <module>
-502 4 import copy
+136 24 def __init__(self, v):
+141 25 self.v = v
+142 26 self.w = v
+f 137 143 24 __init__
+160 29 def main():
+177 30 held = [1]
+220 31 p = P(1, [2, 3], held)
+224 32 a, b = copy.copy(p), copy.deepcopy(p)
+236 33 held.append(4)
+240 34 print(p, a, b)
+246 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+286 36 f = F(p, p, {"k": 1})
+305 37 c, g = copy.copy(f), copy.deepcopy(f)
+317 38 held.append(5)
+321 39 print(f, c, g)
+327 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+364 41 e = copy.deepcopy(Box(p))
+373 42 print(e.v, e.v is e.w, e.v is p)
+401 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+425 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+463 45 try:
+466 46 setattr(o, n, 1)
+l 464 469
+472 48 print(type(err).__name__, err)
+l 470 478
+479 45 try:
+f 161 482 29 main
+485 4 import copy
+491 0 
+493 9 class P(NamedTuple):
+498 51 main()
+f 486 500 1 <module>
+503 4 import copy

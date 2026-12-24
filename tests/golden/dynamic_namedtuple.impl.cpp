@@ -142,8 +142,9 @@ const snakehead::GcType M::gc_type{sizeof(M), &snakehead::trace_object<M>, nullp
                                    &M::descriptor};
 const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
                                           snakehead::type_id("__main__", "M"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<M>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<M>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<M>};
 
 // (the __init__ @dataclass generates)
 void Q::init_(snakehead::Any k)
@@ -238,8 +239,9 @@ const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullp
                                    &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<Q>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Q>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<Q>};
 
 // L36: def t(f):
 void t(snakehead::Any f)

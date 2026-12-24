@@ -1475,6 +1475,10 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | [], None -> ""
            | [], Some t -> ", 0, nullptr, " ^ t
            | xs, t -> Printf.sprintf ", %d, snakehead::ancestors<%s>%s" (List.length xs) (String.concat ", " xs) (match t with Some t -> ", " ^ t | None -> "") in
+         (* (of a NamedTuple: its fields as a tuple of Anys, for isinstance(x, tuple) of an object) *)
+         let display = if not (is_namedtuple c) then display else
+             (if display = "" then ", 0, nullptr, nullptr" else if members_arg = None then display ^ ", nullptr" else display)
+             ^ Printf.sprintf ", &snakehead::detail::namedtuple_items<%s>" cn in
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)

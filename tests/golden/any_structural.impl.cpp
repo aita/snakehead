@@ -170,7 +170,8 @@ const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Spa
 const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Span"),
                                              snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Span>};
+                                             snakehead::object_offset_of<Span>, 0, nullptr, nullptr,
+                                             &snakehead::detail::namedtuple_items<Span>};
 
 void Oops::trace_fields(snakehead::Tracer&) const {}
 

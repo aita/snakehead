@@ -14,42 +14,42 @@ g 32
 f 87 92 14 norm1
 g 112
 g 119
-g 147
-g 190
-g 196
-g 202
-g 214
-g 226
-g 238
-259 35 def shift(p: Point, dx: int) -> Point:
-264 36 return p._replace(x=p.x + dx)
-f 260 265 35 shift
-268 39 def main() -> None:
-293 40 p = Point(3, -4)
-295 41 q = Point(1)
-298 42 print(p, q, p.norm1(), q.y)
-304 43 print(p[0], p[1], p[-1], len(p))
-306 44 x, y = p
-311 45 print(x + y)
-313 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
-319 47 print(shift(p, 2), p._replace(y=9))
-323 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
-325 49 total = 0
-327 50 for a, b in points:
-335 51 total += a * b
-338 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
-343 53 seen: set[Point] = {p, Point(3, -4), q}
-346 54 print(len(seen), Point(1, 0) in seen)
-349 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
-353 56 best[Grade("art", 9)] = "still top"
-355 57 print(best)
-359 58 ann = Person("Ann", 31, ["a"])
-363 59 ann.tags.append("b")
-364 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
-368 61 older = ann._replace(age=32)
-371 62 print(older.age, len(older.tags), older == ann)
-376 63 m = Marked(Point(1, 2), 1)
-378 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
-382 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
-386 66 print(len(marks), Marked(Point(1, 0)) in marks)
-f 269 389 39 main
+g 149
+g 193
+g 199
+g 205
+g 217
+g 229
+g 241
+262 35 def shift(p: Point, dx: int) -> Point:
+267 36 return p._replace(x=p.x + dx)
+f 263 268 35 shift
+271 39 def main() -> None:
+296 40 p = Point(3, -4)
+298 41 q = Point(1)
+301 42 print(p, q, p.norm1(), q.y)
+307 43 print(p[0], p[1], p[-1], len(p))
+309 44 x, y = p
+314 45 print(x + y)
+316 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
+322 47 print(shift(p, 2), p._replace(y=9))
+326 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
+328 49 total = 0
+330 50 for a, b in points:
+338 51 total += a * b
+341 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
+346 53 seen: set[Point] = {p, Point(3, -4), q}
+349 54 print(len(seen), Point(1, 0) in seen)
+352 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
+356 56 best[Grade("art", 9)] = "still top"
+358 57 print(best)
+362 58 ann = Person("Ann", 31, ["a"])
+366 59 ann.tags.append("b")
+367 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
+371 61 older = ann._replace(age=32)
+374 62 print(older.age, len(older.tags), older == ann)
+379 63 m = Marked(Point(1, 2), 1)
+381 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
+385 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
+389 66 print(len(marks), Marked(Point(1, 0)) in marks)
+f 272 392 39 main

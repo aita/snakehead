@@ -105,6 +105,7 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
     return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
 }
 
+class Any;
 struct TypeTable;   // a type's members by name (reflection, step 1b: null until then)
 
 // What kind of value a type's values are: what isinstance(v, list) of an Any and
@@ -178,6 +179,8 @@ struct Descriptor {
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const TypeTable* members = nullptr;   // its members by name (step 1b; null: none yet)
+    // of a NamedTuple class: an object's fields as a tuple of Anys, boxed (any.hpp); null for any other
+    Any (*tuple_items)(const Object* o) = nullptr;
 };
 
 namespace detail {

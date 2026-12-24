@@ -249,8 +249,9 @@ const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullp
                                    &N::descriptor};
 const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::type_id("__main__", "N"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<N>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<N>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<N>};
 static const bool N_repr_registered_ = snakehead::register_object_repr(&N::descriptor,
                                                                        [](snakehead::Object* o) -> snakehead::str { return static_cast<N*>(o)->repr_(); });
 
