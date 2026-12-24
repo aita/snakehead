@@ -416,8 +416,15 @@ local, not 0 only where the object is the local's alone. In the model the room i
 does not say that the text fits: the room's size, and that the runtime keeps to it, are not
 modelled. A read lends the object or is a share, which sets the room to 0; which of the two is the
 compiler's decision, and the check refuses a read taken for a loan that may keep the object. That a
-built-in function of plain values keeps none of its arguments is taken as given. Bringing the check
-to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
+built-in function of plain values keeps none of its arguments is taken as given.
+
+A known limit of this check, for the integers and the strs: a loan ends in the command once its operand is
+evaluated, not where the operation reads all its operands (an f-string its pieces, a built-in its arguments). So
+what a later operand does to an earlier one's object is not checked. Only a `:=` can do it,
+`f"{s}{(s := s + t)}"`, and `eager.ml` takes no local that a `:=` binds (its `Comp (_, v)` case);
+a change of that decision needs the loans held to the end in `ownership` first.
+
+Bringing the check to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
 The ranges the compiler gives ints (`compiler/lib/semantic/ranges.ml`) decide what is computed in a
