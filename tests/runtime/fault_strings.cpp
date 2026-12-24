@@ -65,6 +65,16 @@ int main()
     frees("a str's width past a str", [] { (void)format_str(str("a text longer than fifteen bytes"), str("9223372036854775000")); });
     frees("binary digits", [] { (void)format_int(Int(1LL << 40), str("+#9223372036854775000_b")); });
     frees("ljust", [] { (void)str("a text longer than fifteen bytes").ljust(Int(9223372036854775000LL)); });
+    // dynamic code's errors, whose messages are made when they are raised
+    frees("a multiplication", [] {
+        Any out;
+        (void)dyn::binary(dyn::Op::Mul, box(str("a text")), box(str("another")), out);
+    });
+    frees("a slice refused", [] {
+        const dyn::BytesHost none{};
+        const Any b = box(bytearray(std::string_view("0123456789")));
+        dyn::bytes_setslice(b, nullptr, nullptr, Int(2), box(bytes(std::string_view("a longer value than the five places it is given"))), none);
+    });
     if (failures == 0)
         std::printf("ok\n");
     return failures == 0 ? 0 : 1;

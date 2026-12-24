@@ -1,0 +1,13 @@
+snakehead-interface 1
+module threads_publish (threads_publish.py)
+imports threading
+class Box: heap
+  field n: int
+  field s: str
+  field xs: list[str]
+  def __init__() -> None: may raise RecursionError; may allocate
+def churn(n: int) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def main(number: str, text: str) -> None: may raise AttributeError, TypeError, OverflowError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes number, text
+def $init() -> None: may raise AttributeError, TypeError, OverflowError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise AttributeError, TypeError, OverflowError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface ea8958ba53f5c5b62d5c8ffd012028ec

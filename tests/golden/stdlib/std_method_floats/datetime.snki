@@ -7,8 +7,8 @@ const _MAXORDINAL: int = 3652059
 const _DAY_SECONDS: int = 86400
 const _US: int = 1000000
 const _EPOCH_ORDINAL: int = 719163
-def _local_offset(t: int) -> int: may raise Exception; noalloc
-def _local_name(t: int) -> str: noalloc
+def _local_offset(t: int) -> int: may raise Exception; may allocate
+def _local_name(t: int) -> str: may allocate
 def _is_leap(year: int) -> bool: noalloc
 def _days_before_year(year: int) -> int: may allocate
 def _days_in_month(year: int, month: int) -> int: may raise IndexError; noalloc
@@ -109,7 +109,7 @@ class date: heap
   def __hash__() -> int: noalloc
   def __add__(other: timedelta) -> date: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate
   def __sub__(other: date) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
-def _floor_seconds(timestamp: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes timestamp
+def _floor_seconds(timestamp: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes timestamp
 def _check_utc_offset(offset: timedelta | None) -> timedelta | None: may raise ZeroDivisionError, TypeError, ValueError; may allocate; escapes offset
 class tzinfo: heap
   def __repr__() -> str: virtual; may allocate; overridden in datetime.timezone

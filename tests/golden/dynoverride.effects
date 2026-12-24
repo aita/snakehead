@@ -30,8 +30,8 @@ A.count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 A.$own_5_count_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 14 runs a dynamic operation, which may do anything
 A.name: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 16 calls A.$own_4_name_A, which runs a dynamic operation, which may do anything (line 17)
 A.$own_4_name_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 17 runs a dynamic operation, which may do anything
-A.note: noraise; noalloc
-A.$own_4_note_A: noraise; noalloc
+A.note: noraise; may allocate: line 19 calls A.$own_4_note_A, which makes the text it prints, which allocates (line 20)
+A.$own_4_note_A: noraise; may allocate: line 20 makes the text it prints, which allocates
 A.maybe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 23 calls A.$own_5_maybe_A, which runs a dynamic operation, which may do anything (line 24)
 A.$own_5_maybe_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 24 runs a dynamic operation, which may do anything
 A.size: may raise TypeError; noalloc

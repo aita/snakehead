@@ -1,0 +1,21 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+[threads_publish.py]
+Box.__init__: noraise; may allocate: line 11 allocates a list
+churn: may raise IndexError; may allocate: line 20 allocates a str
+main: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 29 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+$init: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

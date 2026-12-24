@@ -47,35 +47,35 @@ f 166 172 55 name_len
 181 61 return (a or b).n
 f 176 186 60 sized
 189 64 def main() -> None:
-219 65 print(text(None), text(""), text("x"), text(None, "q"))
-238 66 print(num(None), num(0), num(3))
-249 67 k = C(1)
-254 68 print(node(None).n, node(k) is k)
-266 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
-289 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
-309 71 print(both([], [1]), both([1], [2]), both([1], []))
-332 72 print(boolean(1, 2), boolean(0, 0))
-339 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
-362 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-391 75 print(get([]) or [8], get([4]) or get([5]), calls)
-419 76 xs = get([]) or []
-430 77 xs.append(1)
-431 78 print(xs, calls)
-434 79 d: dict[str, int] = {}
-436 80 e = d or {"a": 1}
-439 81 e["b"] = 2
-440 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
-446 83 k.tags = k.tags or ["t"]
-448 84 k.tags += k.tags and ["u"]
-451 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
-486 86 t = (1, 2) if k.tags or d else (3, 4)
-488 87 print(t)
-490 88 if not (xs or d) or (k.n and xs):
-491 89 print("cond")
-498 90 while (xs and xs.pop()):
-509 91 print("popped", xs)
-f 190 512 64 main
-515 19 calls: list[str] = []
-522 94 main()
-f 516 524 1 <module>
+220 65 print(text(None), text(""), text("x"), text(None, "q"))
+239 66 print(num(None), num(0), num(3))
+250 67 k = C(1)
+255 68 print(node(None).n, node(k) is k)
+267 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
+290 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
+310 71 print(both([], [1]), both([1], [2]), both([1], []))
+333 72 print(boolean(1, 2), boolean(0, 0))
+340 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
+363 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
+392 75 print(get([]) or [8], get([4]) or get([5]), calls)
+420 76 xs = get([]) or []
+431 77 xs.append(1)
+432 78 print(xs, calls)
+435 79 d: dict[str, int] = {}
+437 80 e = d or {"a": 1}
+440 81 e["b"] = 2
+441 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
+448 83 k.tags = k.tags or ["t"]
+452 84 k.tags += k.tags and ["u"]
+463 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
+498 86 t = (1, 2) if k.tags or d else (3, 4)
+500 87 print(t)
+502 88 if not (xs or d) or (k.n and xs):
+503 89 print("cond")
+510 90 while (xs and xs.pop()):
+521 91 print("popped", xs)
+f 190 524 64 main
 527 19 calls: list[str] = []
+534 94 main()
+f 528 536 1 <module>
+539 19 calls: list[str] = []

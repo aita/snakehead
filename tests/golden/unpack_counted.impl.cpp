@@ -625,7 +625,7 @@ void main()
     snakehead::Int b = snk_h_unpacked72_4[1];
     snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::list<snakehead::Int> snk_h_unpacked73_4 = xs.slice(1,
-                                                                  std::int64_t{9223372036854775807}) + xs.slice(0, 1);
+                                                                  snakehead::int_constant<std::int64_t{9223372036854775807}>()) + xs.slice(0, 1);
     snakehead::shadow::root<10>(snk_roots_, snk_h_unpacked73_4);
     snakehead::shadow::safe_point();
     if (snakehead::len(snk_h_unpacked73_4) < 2) {

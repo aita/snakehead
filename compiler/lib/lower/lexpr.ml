@@ -168,7 +168,6 @@ type ik =
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
 (* An int as a std::int64_t: a snakehead::Int's value (which must fit: proven by I2's ranges) *)
-let to64 c k = if k = KInt then C.Call (C.Dot (c, "value"), []) else c
 
 (* C9b (docs/design/integers.md 2.7): whether an int expression is proven to be a 64-bit value
    by I2's ranges in the function being lowered, so that it is computed as a std::int64_t *)
@@ -199,6 +198,38 @@ let proven ~line (r : Semantic.Ranges.range) c exact =
     C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
   | _ -> c
 
+(* An int past the small ints (big integers on): a constant with a Big's layout in the program's data
+   (bigint.hpp, Constant), read as a word; its digits are the compiler's limbs, 30 bits each
+   as the runtime's. *)
+let big_literal (b : Syntax.Bigint.t) =
+  let n = Array.length b.mag in
+  let digits = String.concat ", " (Array.to_list (Array.map (fun d -> Printf.sprintf "%du" d) b.mag)) in
+  Printf.sprintf "([]() noexcept { static constexpr snakehead::bigint::Constant<%d> k{&snakehead::bigint::Big::gc_type, %d, %d, {%s}}; return snakehead::bigint::constant_int(k); }())"
+    n n (if b.sign < 0 then -n else n) digits
+
+(* A constant that fits 64 bits but not a small int (big integers on): the program's one big int of that value
+   (snakehead::int_constant), which reading makes no other of; [text], its machine integer. Its kind is KInt. *)
+let const_prefix = "snakehead::int_constant<" and const_suffix = ">()"
+let int_constant text = C.Id (const_prefix ^ text ^ const_suffix)
+let rec machine_constant (c : C.expr) =
+  match c with
+  | C.Lined (id, a) -> Option.map (fun a -> C.Lined (id, a)) (machine_constant a)
+  | C.Id s when String.starts_with ~prefix:const_prefix s ->
+    let n = String.length const_prefix in
+    Some (C.Id (String.sub s n (String.length s - n - String.length const_suffix)))
+  | _ -> None
+
+(* ... the machine integer again, where one is wanted: a constant's own declaration, a comparison *)
+let unconst (c, k) = match (if k = KInt then machine_constant c else None) with Some c -> (c, KRaw) | None -> (c, k)
+
+let past_small (e : expr) =
+  if not !Syntax.Int_mode.bigint || e.ty <> TInt || not (Semantic.Types.const_exact e) then None
+  else match Semantic.Types.const_value e with
+    | Some v when Int64.compare v 0x3FFFFFFFFFFFFFFFL > 0 || Int64.compare v (-0x4000000000000000L) < 0 -> Some v
+    | _ -> None
+
+let to64 c k = match unconst (c, k) with c, KInt -> C.Call (C.Dot (c, "value"), []) | c, _ -> c
+
 (* The int expression [x], lowered to [c] of kind [k], where a snakehead::Int is wanted: a machine
    integer proven to be in the small range is made one without the test for it (snakehead::small);
    any other converts where it goes, as C++ does. Not with --assert-ranges. *)
@@ -209,15 +240,6 @@ let int_value (place : Analysis.placement) (x : expr) (c, k) =
   else (c, k)
 
 let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
-
-(* An int past 64 bits (big integers on): a constant with a Big's layout in the program's data
-   (bigint.hpp, Constant), read as a word; its digits are the compiler's limbs, 30 bits each
-   as the runtime's. *)
-let big_literal (b : Syntax.Bigint.t) =
-  let n = Array.length b.mag in
-  let digits = String.concat ", " (Array.to_list (Array.map (fun d -> Printf.sprintf "%du" d) b.mag)) in
-  Printf.sprintf "([]() noexcept { static constexpr snakehead::bigint::Constant<%d> k{&snakehead::bigint::Big::gc_type, %d, %d, {%s}}; return snakehead::bigint::constant_int(k); }())"
-    n n (if b.sign < 0 then -n else n) digits
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
@@ -304,6 +326,7 @@ let chain_cmp op (a : expr) (b : expr) ca cb =
   else C.Bin (cmp_text op, ca, cb)
 
 let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
+  let c, k = unconst (c, k) in
   if x.ty = TInt && other.ty = TFloat && k <> KInt then
     match x.e with
     | Int n when Int64.abs n <= 9007199254740992L -> c
@@ -971,7 +994,12 @@ and lexpr_checked fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   if (pre <> []) <> Semantic.Cpp_shape.needs_pre e then
     internal "line %d: Cpp_shape.needs_pre is %b, but the lowering wrote %s statements before the expression"
       e.loc.line (pre = []) (if pre = [] then "no" else "some");
-  r
+  match r with
+  | pre, c, KRaw -> (
+    match past_small e with
+    | None -> r
+    | Some v -> (pre, int_constant (match c with C.Id s when not (String.contains s '(') -> s | _ -> int_literal v), KInt))
+  | _ -> r
 
 and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
@@ -1237,8 +1265,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         (* folded at compile time: the value itself (wrapped where it passes 64 bits, which
            C++'s std::int64_t arithmetic must not compute) *)
         ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
-      | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, ca, cb), KLit)   (* 3 * 4: fits C++'s int *)
-      | Some _ -> (pre, C.Bin (binop_text op, ca, cb), KRaw)   (* on constants: std::int64_t, proven *)
+      | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, to64 ca ka, to64 cb kb), KLit)   (* 3 * 4: fits C++'s int *)
+      | Some _ -> (pre, C.Bin (binop_text op, to64 ca ka, to64 cb kb), KRaw)   (* on constants: std::int64_t, proven *)
       | None -> (
         let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
         (* an operand of an operation on snakehead::Int *)
@@ -1341,6 +1369,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
+    let x, k = if Semantic.Check.const_value e <> None then unconst (x, k) else (x, k) in
     (* a std::int64_t that is not a constant (a range counter, a host function's result): negated
        as a snakehead::Int, which wraps, not as a C++ integer, whose overflow is undefined *)
     if e.ty = TInt && Semantic.Check.const_value a = None && machine64 fx.place e && machine64 fx.place a then
@@ -1448,9 +1477,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
-    (* an int against a machine integer: as words, where that one is small *)
-    let ca, ka = if kb = KInt then int_value fx.place a (ca, ka) else (ca, ka) in
-    let cb, kb = if ka = KInt then int_value fx.place b (cb, kb) else (cb, kb) in
+    (* an int against a machine integer: as words, where that one is small; one past the small ints stays a machine
+       integer, whose comparison with a small int asks for no digits *)
+    let (ca, ka), (cb, kb) = (unconst (ca, ka), unconst (cb, kb)) in
+    let as_word x ck other = if other = KInt && past_small x = None then int_value fx.place x ck else ck in
+    let ca, ka = as_word a (ca, ka) kb in
+    let cb, kb = as_word b (cb, kb) ka in
     (* s[i] == "(": the code points *)
     let coded x c (lit : expr) =
       if op <> Syntax.Ast.Eq && op <> NotEq then None
@@ -1586,6 +1618,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let cl = as_str_object l cl in
     (pre, (if unchecked_index l i then unchecked_at cl ci ki
            else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci)), int_k e)
+  | ListLit _ when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
@@ -1840,6 +1873,11 @@ and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
   (pre, c)
 
+(* ... a constant's, as the machine integer its declaration holds *)
+and lexpr_const fx sx (e : expr) : C.stmt list * C.expr =
+  let pre, c, k = lexpr_k fx sx e in
+  (pre, fst (unconst (c, k)))
+
 (* ... whose value goes where the program holds an int of any size: a result, a local, a store *)
 and lexpr_int fx sx (e : expr) : C.stmt list * C.expr =
   let pre, c, k = lexpr_k fx sx e in
@@ -1913,10 +1951,54 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   let pre, c, _ = lcall_k fx sx ~top e callee args order in
   (pre, c)
 
+(* A list, set or dict display of literals (Cpp_shape.is_table): made by the runtime from a constant table
+   (snakehead::of_rows). An int has 32 bits in its row where every row's fits, 64 otherwise. *)
+and table fx sx (e : expr) : C.expr =
+  let xs, dict, make = match e.e with
+    | ListLit xs -> (xs, false, "of_rows")
+    | Call (Builtin { bk = DictLit; _ }, xs, _) -> (xs, true, "of_rows")
+    | Call (Builtin { bk = SetLit; info = { bcall = CFunc "snakehead::set_constant"; _ } }, xs, _) -> (xs, false, "constant_of_rows")
+    | Call (Builtin { bk = SetLit; _ }, xs, _) -> (xs, false, "of_rows")
+    | _ -> internal "line %d: a table of no display" e.loc.line in
+  let parts (x : expr) = match x.e with TupleLit ys -> ys | _ -> assert false in
+  let tuple = function
+    | [ a; b ] -> need "utility"; "std::pair<" ^ a ^ ", " ^ b ^ ">"
+    | ts -> need "tuple"; "std::tuple<" ^ String.concat ", " ts ^ ">" in
+  (* the C++ type of a column: of the values [xs], one from each row *)
+  let rec column (xs : expr list) =
+    let x = List.hd xs in
+    match x.e with
+    | TupleLit ys -> tuple (List.mapi (fun i _ -> column (List.map (fun x -> List.nth (parts x) i) xs)) ys)
+    | Str _ -> "snakehead::TextRow"
+    | _ when x.ty = TInt ->
+      need "cstdint";
+      let narrow x = match Semantic.Cpp_shape.literal_int x with
+        | Some v -> Int64.compare v (-2147483647L) >= 0 && Int64.compare v 2147483647L <= 0 | None -> false in
+      if List.for_all narrow xs then "std::int32_t" else "std::int64_t"
+    | _ -> cty x.ty in
+  let rec value (x : expr) = match x.e with
+    | TupleLit ys -> C.Braced (None, List.map value ys)
+    | _ ->
+      match Semantic.Cpp_shape.literal_int x with
+      | Some v -> C.Id (int_literal v)
+      | None ->
+        match Semantic.Cpp_shape.literal_special x with
+        | Some f -> C.Id (float_literal f "")
+        | None -> snd (lexpr fx sx x) in
+  let rec pairs = function k :: v :: rest -> (k, v) :: pairs rest | _ -> [] in
+  let row, rows =
+    if dict then
+      let kvs = pairs xs in
+      let ks, vs = List.split kvs in
+      (tuple [ column ks; column vs ], List.map (fun (k, v) -> C.Braced (None, [ value k; value v ])) kvs)
+    else (column xs, List.map value xs) in
+  C.Rows (Printf.sprintf "snakehead::%s<%s>" make (cty e.ty), row, rows)
+
 (* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
    the check of a call that can raise (checked_call). *)
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
+  | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
   | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->

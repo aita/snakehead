@@ -112,8 +112,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 609 programs, 8712 functions are typed the same, 4806 of them with something to infer and
-2036 of those with no part typed by the compiler; 60 are not inferred; 130 definitions (240 types) are left to the
+Over 703 programs, 11405 functions are typed the same, 5791 of them with something to infer and
+2371 of those with no part typed by the compiler; 107 are not inferred; 171 definitions (331 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
@@ -240,7 +240,7 @@ changes. Then:
   no opaque part of its own);
 - `not verified`: neither. Nothing is then known of the claim: it may be wrong. The command does not
   fail for it, but the test does: no raise set, frame placement, side-effect level or claim to allocate
-  nothing of the test programs is so (`tests/formal/corpus.txt`).
+  nothing of the test programs is so.
 
 In each, the type of what an opaque part gives is the compiler's word.
 
@@ -262,7 +262,7 @@ checked with that type: a result, a parameter, a field or a yield of another typ
 checks do not see inside an opaque part: its operands are checked by themselves, but not against what the
 operation takes; and a value put into a union outside the slice is an opaque part that takes any
 type. Two things the typing rules cannot see leave a function out rather than fail, each named in
-`tests/formal/corpus.txt`, where another fails the test:
+`tests/formal/corpus.txt`; a function accepted there that is left out now fails the test:
 
 - a `match` that covers every value, or a `while True` with no `break`, has no way past it (28 functions of
   the test programs: the check must pass with those places taken as not reached, and no others);
@@ -312,8 +312,8 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1089 generic functions and methods
-of this kind, 1056 are checked once. (Where the slice leaves out an instance by itself, its signature is
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1276 generic functions and methods
+of this kind, 1178 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -432,7 +432,7 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (5109 functions, 49105 expressions; 5070 functions
+and runs the check: every function of the test programs passes (6455 functions, 61975 expressions; 6416 functions
 without big integers, where the literals of one program are errors), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
@@ -469,7 +469,8 @@ frame object escape or read one after its storage is reused, change an object, p
 the compiler's word (what a raising path allocates does not count, SPEC.md 4.5); or if a class has a field that may be read before it is set
 and that the compiler does not test, an integer may be given back while something else holds it, or
 an int's range does not hold by the rules. It exits 0 where a claim is only not verified, or a function
-left out: `tests/formal/corpus.txt` has their counts, exactly.
+left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
+not list yet is checked the same and only told of.
 
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
 fail: each range narrower by one (`snakehead-formal narrow`), a class left out of the raise sets, every
@@ -479,10 +480,10 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 97 | 0 | 9 |
-| another return type | 349 | 0 | 0 |
-| another parameter type | 365 | 0 | 3 |
-| a parameter said to be lent | 171 | 3 | 57 |
+| a class left out of a raise set | 102 | 0 | 9 |
+| another return type | 363 | 0 | 0 |
+| another parameter type | 375 | 0 | 3 |
+| a parameter said to be lent | 174 | 3 | 58 |
 
 On 467 of the 579 programs `tests/cases` had then (a run by hand, cut short by a time limit; not pinned):
 
@@ -570,16 +571,16 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (868
-programs, 5 of them checked but not run) gives: 682 identical to CPython, 31 stopping as their
-`# expect:` line and the compiled program do (some of them replaying a host), 18 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 19 different, named with why in the test
+module as plain Python), as `tests/corpus_test.py` does. The corpus (967
+programs) gives: 714 identical to CPython, 31 stopping as their
+`# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
+compiler's checker (programs the compiler refuses, exit 1), 22 different, named with why in the test
 (`INTERP_GAPS`: four print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), and 113 not run: they
+`__eq__` that changes the list being searched), 6 that take more than its 60 s, and 174 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
-own `__eq__`, host code beyond the trace), reach a value it cannot use, or take more than its 60 s. In a program built with 64-bit ints
+own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
 (`build(bigint=False)`) the interpreter wraps int arithmetic as the compiled program does; the
 theorems are about `int` as Python has it, of any size.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
@@ -690,12 +691,12 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 592 programs of
-`tests/cases`, 309 have every function in the slice and every raise set and frame placement verified, 292 of
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 686 programs of
+`tests/cases`, 343 have every function in the slice and every raise set and frame placement verified, 326 of
 them given the compiler's word for some opaque part and 17 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 868 test
-programs, 8856 functions are accepted, 4978 of them with opaque parts, and 793 are outside the slice; 2942
-raise sets are verified and 5914 given the compiler's; 8023 frame placements are verified and 833 given the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 967 test
+programs, 11446 functions are accepted, 6784 of them with opaque parts, and 1109 are outside the slice; 3391
+raise sets are verified and 8055 given the compiler's; 10100 frame placements are verified and 1346 given the
 compiler's; none of either is not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.

@@ -179,6 +179,7 @@ NATIVES = {
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
+    "snakehead::random::entropy": "random.entropy",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
     "snakehead::structs::read_bool": "struct.read_bool",
@@ -284,6 +285,8 @@ MATH = {
     "remainder": "ff",
     "pow": "ff",
     "fma": "fff",
+    "hypot2": "ff",
+    "hypot3": "fff",
     "ldexp": "fi",
     "frexp_mantissa": "f",
     "frexp_exponent": "f",
@@ -380,6 +383,18 @@ def is_sized_seq(t: Ty) -> bool:
             return False
 
 
+def whole_of_float(bits: str) -> Builtin:
+    match bits:
+        case "snakehead::trunc_bits":
+            return Builtin("float_to_int", "", None, "form", "", True, False)
+        case "snakehead::round_bits":
+            return Builtin("round", "", None, "form", "", True, False)
+        case "snakehead::floor_bits":
+            return Builtin("runtime", "", None, "function", "snakehead::math::floor", True, False)
+        case _:
+            return Builtin("runtime", "", None, "function", "snakehead::math::ceil", True, False)
+
+
 def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: list[int], d: int) -> None:
     line = x.line
     args = given if keeps_view(b) else [view_list(a) if live_view(a.ty) else a for a in given]
@@ -413,6 +428,13 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             match args[0].e:
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
+                case Call(
+                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    [y],
+                ):
+                    # the int of a float inside the conversion: whole, then wrapped
+                    whole = Expr(Call(CBuiltin(whole_of_float(name)), [y], [0]), TInt(), args[0].line)
+                    builtin(g, code, x, b, [whole], [0], d)
                 case _:
                     fixed_call(g, code, line, fixed_width(TFixed(b.name)), 11, args[0], None, d)
         case "store_fixed":

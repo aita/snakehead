@@ -17,10 +17,10 @@ def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def cos(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def acos(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def _ceil(x: float) -> int: may raise ValueError, OverflowError; noalloc
-def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
-def ceil(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def fabs(x: float) -> float: noalloc
 def isfinite(x: float) -> bool: noalloc
 def _bit_length(n: int) -> int: noalloc; escapes n

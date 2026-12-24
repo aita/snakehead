@@ -609,7 +609,7 @@ snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs, snakehead::dict<H*
                     snakehead::shadow::root<12>(snk_roots_, snk_h_v_h_71_26);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(71);
-                    if (snakehead::py_contains(hs.slice(1, std::int64_t{9223372036854775807}),
+                    if (snakehead::py_contains(hs.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                snk_h_v_h_71_26)) {
                         snakehead::shadow::root<12>(snk_roots_, snk_h_v_h_71_26);
                         snk_h_comp_71_26.append(1);

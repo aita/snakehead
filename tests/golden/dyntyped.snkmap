@@ -187,27 +187,27 @@ f 21 115 7 use
 f 119 138 15 make
 141 19 def show(x: Any) -> None:
 146 20 print(x)
-f 142 147 19 show
-150 23 def reads(o: Any) -> None:
-170 24 xs = o.xs
-203 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-280 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-355 27 for x in xs:
-368 28 print(x, end=" ")
-372 27 for x in xs:
-373 29 a, *b = xs
-388 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-470 31 ys = list(xs)
-474 32 ys.append(7)
-477 33 zs = xs.copy()
-481 34 zs.append(8)
-485 35 print(ys, zs, o.xs)
-495 36 o.xs = o.xs + [4]
-507 37 o.ys = ys
-511 38 print(o.xs, o.ys)
-523 39 t = [xs, xs]
-527 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 151 597 23 reads
+f 142 148 19 show
+151 23 def reads(o: Any) -> None:
+171 24 xs = o.xs
+204 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+281 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+356 27 for x in xs:
+369 28 print(x, end=" ")
+373 27 for x in xs:
+374 29 a, *b = xs
+389 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+471 31 ys = list(xs)
+475 32 ys.append(7)
+478 33 zs = xs.copy()
+482 34 zs.append(8)
+486 35 print(ys, zs, o.xs)
+496 36 o.xs = o.xs + [4]
+508 37 o.ys = ys
+512 38 print(o.xs, o.ys)
+524 39 t = [xs, xs]
+528 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 152 598 23 reads
 file dyntyped.cppm dyntyped.py
 21 13 class Guard:
 40 26 class Bag:

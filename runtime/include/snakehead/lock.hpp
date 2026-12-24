@@ -35,41 +35,43 @@ SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.c
 // (a read without the lock that met a change: a pause that grows with the tries)
 SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
 SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
-// The locks this thread holds, the last one taken last: a LockedPair's two, one more for each level
-// of containers that a comparison goes into (a list of lists sorted). Past the array they are
-// counted alone.
-struct HeldLocks {
-    static constexpr std::uint32_t most = 16;
-    std::uint32_t n;
-    std::atomic<LockWord>* at[most];
+// A lock this thread holds, in the frame of the operation that took it, and the one it took before:
+// what a fault that jumps out of the operation lets go (drop_held_locks).
+struct HeldLock {
+    std::atomic<LockWord>* b;
+    HeldLock* before;
 };
-inline constinit thread_local HeldLocks held_locks = {};
-SNAKEHEAD_INLINE void lock_take(std::atomic<LockWord>& b) noexcept
+inline constinit thread_local HeldLock* held_locks = nullptr;
+SNAKEHEAD_INLINE void lock_acquire(std::atomic<LockWord>& b) noexcept
 {
     LockWord was = b.load(std::memory_order_relaxed);
     if ((was & lock_state) != lock_free || !b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
         lock_wait(b);
-    HeldLocks& held = held_locks;
-    if (held.n < HeldLocks::most) [[likely]]
-        held.at[held.n] = &b;
-    ++held.n;
 }
-// (the last one taken)
-SNAKEHEAD_INLINE void lock_drop(std::atomic<LockWord>& b) noexcept
+SNAKEHEAD_INLINE void lock_release(std::atomic<LockWord>& b, LockWord counted) noexcept
 {
-    --held_locks.n;
-    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + lock_count;
+    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + counted;
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
+}
+SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
+{
+    lock_acquire(*h.b);
+    h.before = held_locks;
+    held_locks = &h;
+}
+// (the last one taken)
+SNAKEHEAD_INLINE void lock_drop(HeldLock& h) noexcept
+{
+    held_locks = h.before;
+    lock_release(*h.b, lock_count);
 }
 // The same after an operation that changed nothing: the count stays, and a read without the lock that
 // was under way holds.
-SNAKEHEAD_INLINE void lock_drop_unchanged(std::atomic<LockWord>& b) noexcept
+SNAKEHEAD_INLINE void lock_drop_unchanged(HeldLock& h) noexcept
 {
-    --held_locks.n;
-    const LockWord free = b.load(std::memory_order_relaxed) & ~lock_state;
-    if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
-        lock_wake(b);
+    held_locks = h.before;
+    lock_release(*h.b, 0);
 }
 
 // A read without the lock (docs/design/threads-gc.md section 10) looks at the count before and after, and
@@ -110,10 +112,8 @@ SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
 // On a fault's way out, before the jump: no Locked that it leaves is destroyed.
 inline void drop_held_locks() noexcept
 {
-    if (held_locks.n > HeldLocks::most) [[unlikely]]
-        held_locks.n = HeldLocks::most;
-    while (held_locks.n != 0)
-        lock_drop(*held_locks.at[held_locks.n - 1]);
+    while (held_locks != nullptr)
+        lock_drop(*held_locks);
 }
 // Whether another thread may reach the object p points into.
 SNAKEHEAD_INLINE bool shared_now(const void* p) noexcept { return snakehead::gc::shared_at(p); }
@@ -124,73 +124,72 @@ std::atomic<LockWord>& global_lock(const void* p) noexcept;
 // The lock of the object p points into (its start, or a member's address), while it lives.
 class Locked {
 public:
-    SNAKEHEAD_INLINE explicit Locked(const void* p, Asked asked = {}) noexcept : b_(asked.unshared ? nullptr : snakehead::gc::lock_byte(p))
+    SNAKEHEAD_INLINE explicit Locked(const void* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : snakehead::gc::lock_byte(p), nullptr}
     {
-        if (b_ != nullptr) [[unlikely]]
-            detail::lock_take(*b_);
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_take(held_);
     }
     SNAKEHEAD_INLINE ~Locked()
     {
-        if (b_ != nullptr) [[unlikely]]
-            detail::lock_drop(*b_);
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_drop(held_);
     }
     Locked(const Locked&) = delete;
     Locked& operator=(const Locked&) = delete;
 
     // (the object is shared, and its lock taken)
-    SNAKEHEAD_INLINE bool taken() const noexcept { return b_ != nullptr; }
+    SNAKEHEAD_INLINE bool taken() const noexcept { return held_.b != nullptr; }
 
 private:
-    std::atomic<detail::LockWord>* b_;
+    detail::HeldLock held_;
 };
 // The same, for an operation that only reads.
 class LockedRead {
 public:
-    SNAKEHEAD_INLINE explicit LockedRead(const void* p, Asked asked = {}) noexcept : b_(asked.unshared ? nullptr : snakehead::gc::lock_byte(p))
+    SNAKEHEAD_INLINE explicit LockedRead(const void* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : snakehead::gc::lock_byte(p), nullptr}
     {
-        if (b_ != nullptr) [[unlikely]]
-            detail::lock_take(*b_);
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_take(held_);
     }
     SNAKEHEAD_INLINE ~LockedRead()
     {
-        if (b_ != nullptr) [[unlikely]]
-            detail::lock_drop_unchanged(*b_);
+        if (held_.b != nullptr) [[unlikely]]
+            detail::lock_drop_unchanged(held_);
     }
     LockedRead(const LockedRead&) = delete;
     LockedRead& operator=(const LockedRead&) = delete;
 
 private:
-    std::atomic<detail::LockWord>* b_;
+    detail::HeldLock held_;
 };
 
 // The locks of two objects, in address order; one when they are the same object.
 class LockedPair {
 public:
     SNAKEHEAD_INLINE LockedPair(const void* a, const void* b) noexcept
-        : a_(snakehead::gc::lock_byte(a)), b_(snakehead::gc::lock_byte(b))
+        : a_{snakehead::gc::lock_byte(a), nullptr}, b_{snakehead::gc::lock_byte(b), nullptr}
     {
-        if (a_ == b_)
-            b_ = nullptr;
-        if (a_ != nullptr && b_ != nullptr && b_ < a_)
-            std::swap(a_, b_);
-        if (a_ != nullptr)
-            detail::lock_take(*a_);
-        if (b_ != nullptr)
-            detail::lock_take(*b_);
+        if (a_.b == b_.b)
+            b_.b = nullptr;
+        if (a_.b != nullptr && b_.b != nullptr && b_.b < a_.b)
+            std::swap(a_.b, b_.b);
+        if (a_.b != nullptr)
+            detail::lock_take(a_);
+        if (b_.b != nullptr)
+            detail::lock_take(b_);
     }
     SNAKEHEAD_INLINE ~LockedPair()
     {
-        if (b_ != nullptr)
-            detail::lock_drop(*b_);
-        if (a_ != nullptr)
-            detail::lock_drop(*a_);
+        if (b_.b != nullptr)
+            detail::lock_drop(b_);
+        if (a_.b != nullptr)
+            detail::lock_drop(a_);
     }
     LockedPair(const LockedPair&) = delete;
     LockedPair& operator=(const LockedPair&) = delete;
 
 private:
-    std::atomic<detail::LockWord>* a_;
-    std::atomic<detail::LockWord>* b_;
+    detail::HeldLock a_, b_;
 };
 namespace detail {
 #if defined(SNAKEHEAD_PAUSE_REPORT)

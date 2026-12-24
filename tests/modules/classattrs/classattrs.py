@@ -2,6 +2,7 @@
 
 import registry
 from registry import Low as L, Reg, total
+from sizes import Box
 
 
 class Mine(Reg):
@@ -38,3 +39,4 @@ c.level = 8
 m.name = "near"
 print(c.level, m.level, registry.Conf().level, c.name, m.name, registry.Conf.name)
 print(c.text(), m.text(), registry.make().text())
+print(Box.side, Box.area, Box().names)

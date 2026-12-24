@@ -313,6 +313,11 @@ type plan = {
   redo : cell list;         (* the earlier cells to compile again *)
 }
 
+(* The highest number the device has of each name: that of a definition that raised is not used again,
+   though the name keeps its earlier one *)
+let used_numbers : (string, int) Hashtbl.t = Hashtbl.create 16
+let used n = Option.value (Hashtbl.find_opt used_numbers n) ~default:0
+
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
    [retype]: variables whose declared type a plain assignment ends (`x = "s"` after `x: int = 5`),
    for a chunk that does not check with the types they have. *)
@@ -328,7 +333,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
             else Some (Some (m, level), a.aname)) names
         | _ -> []) st.cells in
   let numbers = ref st.numbers and changed = ref [] in
-  let bind n = numbers := (n, number !numbers n + 1) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
+  let bind n = numbers := (n, 1 + max (number !numbers n) (used n)) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
   let same_import n what = number st.numbers n > 0 && List.mem what (imported n) in
   let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else [] in
   List.iter (fun (s : A.stmt) ->
@@ -551,12 +556,16 @@ let run ~project ~device:cmd ~dynamic () =
     match result with
     | Error (l, msg) -> complain l msg
     | Ok (p, image) ->
-      match deliver image with
+      let status = deliver image in
+      if status <> Some 3 then List.iter (fun (n, k) -> Hashtbl.replace used_numbers n (max k (used n))) p.after.numbers;
+      match status with
       | Some 0 -> state := p.after
       | Some 1 ->
-        (* it raised: an assignment or an import alone has bound nothing *)
+        (* it raised: an assignment, an import, a def (its default, its decorator) or a class (its body)
+           alone has bound nothing *)
         let bound_nothing = match stmts with
-          | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _; _ } ] -> true
+          | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _
+                 | A.FunctionDef _ | A.ClassDef _; _ } ] -> true
           | _ -> false in
         if not bound_nothing || p.after.numbers = before.numbers then state := p.after
         else if p.redo <> [] then begin

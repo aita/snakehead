@@ -1,4 +1,4 @@
 two: noraise; noalloc
-main: noraise; may allocate: line 8 may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates
-$init: noraise; may allocate: line 12 calls main, which may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates (line 8)
-$start: noraise; may allocate: line 12 calls $init, which calls main, which may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates (line 8)
+main: noraise; may allocate: line 8 makes an int that has no range (`two(2)` is a call's result of plain int), which may be a big int, which allocates
+$init: noraise; may allocate: line 12 calls main, which makes an int that has no range (`two(2)` is a call's result of plain int), which may be a big int, which allocates (line 8)
+$start: noraise; may allocate: line 12 calls $init, which calls main, which makes an int that has no range (`two(2)` is a call's result of plain int), which may be a big int, which allocates (line 8)

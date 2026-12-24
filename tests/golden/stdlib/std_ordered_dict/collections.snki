@@ -14,8 +14,8 @@ class odict_keys: heap
   field _od: OrderedDict[K, V]
   def __init__(od: OrderedDict[K, V]) -> None: noalloc; escapes od
   def __len__() -> int: noalloc
-  def __iter__() -> Iterator[K]: noalloc
-  def __reversed__() -> Iterator[K]: noalloc
+  def __iter__() -> Iterator[K]: may allocate
+  def __reversed__() -> Iterator[K]: may allocate
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
   def __repr__() -> str: may raise RuntimeError, ValueError, KeyError; may allocate
 class odict_values: heap
@@ -46,8 +46,8 @@ class OrderedDict: heap
   def _append(link: _Link[K]) -> None: may allocate; escapes link
   def _unlink(link: _Link[K]) -> None: may allocate
   def __len__() -> int: noalloc
-  def __iter__() -> Iterator[K]: noalloc; escapes self
-  def __reversed__() -> Iterator[K]: noalloc; escapes self
+  def __iter__() -> Iterator[K]: may allocate; escapes self
+  def __reversed__() -> Iterator[K]: may allocate; escapes self
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
   def __getitem__(key: K) -> V: may raise KeyError, ValueError; noalloc; escapes key
   def __setitem__(key: K, value: V) -> None: may raise ValueError; may allocate; escapes key, value

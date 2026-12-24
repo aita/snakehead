@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file or_operand_read_once.cppm or_operand_read_once.py
+17 4 class T:
+31 17 class Holder:
+47 38 def change() -> bool:
+file or_operand_read_once.impl.cpp or_operand_read_once.py
+30 18 def __init__(self, t: T) -> None:
+35 19 self.t = t
+f 31 36 18 __init__
+51 5 def __init__(self, name: str, truth: bool) -> None:
+56 6 self.name = name
+57 7 self.truth = truth
+f 52 58 5 __init__
+61 9 def __bool__(self) -> bool:
+66 11 old = self.truth
+68 12 holder.t = T("field again", not old)
+72 13 current = T("global again", not old)
+76 14 return old
+f 62 77 9 __bool__
+79 38 def change() -> bool:
+85 40 local = T("local again", True)
+89 41 return True
+f 80 90 38 change
+98 26 def main() -> None:
+109 28 other = T("other", True)
+114 29 print((holder.t or other).name)
+126 30 holder.t = T("field", False)
+130 31 print((holder.t and other).name)
+142 32 current = T("global", True)
+147 33 print((current or other).name)
+159 34 current = T("global", False)
+164 35 print((current and other).name)
+176 36 local = T("local", True)
+180 38 def change() -> bool:
+183 43 print((local and other).name, change(), (local or other).name)
+f 99 210 26 main
+213 22 holder = Holder(T("field", True))
+226 23 current = T("global", True)
+231 46 main()
+235 47 top = T("top", True)
+240 48 print((current or top).name, (top or current).name)
+f 214 261 1 <module>
+264 22 holder = Holder(T("field", True))

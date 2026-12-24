@@ -27,7 +27,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
-  constant expression past 64 bits is folded exactly and written into the program's data.
+  constant expression past that is folded exactly and written into the program's data, once
+  (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
   The rest of this item, and the folding below, describe `--no-bigint`
   (`tests/expect/no_bigint/`).
 - **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as

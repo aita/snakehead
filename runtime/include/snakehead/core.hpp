@@ -747,8 +747,9 @@ void add_module_roots(RootTracerFn fn, void* data);
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
+namespace detail {
 template <class T>
-SNAKEHEAD_INLINE const T& shaded(const T& v)
+SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
     if (snakehead::gc::marking()) [[unlikely]] {
         Tracer t;
@@ -758,15 +759,28 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
 }
 #if SNAKEHEAD_BIGINT
 // a small int refers to nothing: tested first, as it is nearly always one and often known to be
-SNAKEHEAD_INLINE const Int& shaded(const Int& v)
+SNAKEHEAD_INLINE const Int& only_shaded(const Int& v)
 {
     if (!v.is_small()) [[unlikely]]
-        return shaded<Int>(v);
+        return only_shaded<Int>(v);
     return v;
 }
 #endif
+}  // namespace detail
+// In a program with threads the barrier alone is not enough for any store: what goes into an object that
+// other threads reach is published first. A store there names its holder, stored(holder, v), or says
+// that the holder was just made and nobody else has it, stored_new(holder, v), which a checked
+// build tests; shaded() does not compile.
+template <class T>
+SNAKEHEAD_INLINE const T& shaded(const T& v)
+{
+#if defined(SNAKEHEAD_THREADS)
+    static_assert(!std::is_same_v<T, T>, "with threads a store names its holder: snakehead::stored(holder, v), or stored_new(holder, v)");
+#endif
+    return detail::only_shaded(v);
+}
 
-// T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise shaded(v)): v,
+// T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise the barrier alone): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a
 // container's member), has each object it refers to published (snakehead::gc::promote_graph:
 // with everything it reaches) when the holder is shared, so that no shared object refers to an
@@ -789,26 +803,40 @@ SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
 {
     if (snakehead::gc::shared_at(holder)) [[unlikely]]
         detail::publish(v);
-    return shaded(v);
+    return detail::only_shaded(v);
 }
 template <class T>
 SNAKEHEAD_INLINE const T& stored_global(const T& v)
 {
     detail::publish(v);
-    return shaded(v);
+    return detail::only_shaded(v);
 }
 #else
 template <class T>
 SNAKEHEAD_INLINE const T& stored(const void*, const T& v)
 {
-    return shaded(v);
+    return detail::only_shaded(v);
 }
 template <class T>
 SNAKEHEAD_INLINE const T& stored_global(const T& v)
 {
-    return shaded(v);
+    return detail::only_shaded(v);
 }
 #endif
+
+// A store into an object that was just made, which no other thread reaches yet.
+namespace detail {
+SNAKEHEAD_COLD void new_holder_shared();   // (core.cpp; the fatal error)
+}
+template <class T>
+SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const void* holder, const T& v)
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
+    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+        detail::new_holder_shared();
+#endif
+    return detail::only_shaded(v);
+}
 
 // -- the fields of a shared object (T7) ----------------------------------------------------
 //
@@ -943,9 +971,16 @@ SNAKEHEAD_INLINE T load(const T& f) noexcept
         return f;
     }
 }
+namespace detail {
+template <class T>
+inline constexpr bool is_member_ref = false;
+template <class T>
+inline constexpr bool is_member_ref<snakehead::gc::Ref<T>> = true;
+}  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
 {
+    static_assert(!detail::is_member_ref<T>, "a member<T> is given a T*, which it publishes: the store below");
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
@@ -972,9 +1007,9 @@ SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
         std::atomic<detail::LockWord>& b = detail::global_lock(&f);
-        detail::lock_take(b);
+        detail::lock_acquire(b);   // (a copy: nothing in it can fault)
         const T v = f;
-        detail::lock_drop(b);
+        detail::lock_release(b, detail::lock_count);
         return v;
     } else
 #endif
@@ -986,9 +1021,9 @@ SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
         std::atomic<detail::LockWord>& b = detail::global_lock(&f);
-        detail::lock_take(b);
+        detail::lock_acquire(b);
         f = std::move(v);
-        detail::lock_drop(b);
+        detail::lock_release(b, detail::lock_count);
         return;
     } else
 #endif
@@ -1152,8 +1187,15 @@ public:
     // what it has room for; it never gives a block back, so a HeapVec that has ever held an
     // element keeps one (list.sort's test of a change: list.hpp)
     std::size_t capacity() const { return capacity_; }
+    // An element, to read; with threads no way to store one that refers to something, as whoever does has
+    // to publish it: in_place() is for one who did, or who changes what is no reference.
+#if defined(SNAKEHEAD_THREADS)
+    std::conditional_t<std::is_arithmetic_v<T>, T&, const T&> operator[](std::size_t i) { return data_[i]; }
+#else
     T& operator[](std::size_t i) { return data_[i]; }
+#endif
     const T& operator[](std::size_t i) const { return data_[i]; }
+    T& in_place(std::size_t i) { return data_[i]; }
     T& back() { return data_[size_ - 1]; }
 
     void reserve(std::size_t n)
@@ -1278,6 +1320,9 @@ public:
         if (buffer_ != before)
             const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);
     }
+
+    // the block shaded, where another's storage was taken in (swap) while a mark is under way
+    void shade_buffer() const { snakehead::gc::shade(buffer_); }
 
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
     void swap(HeapVec& other) noexcept
@@ -2133,7 +2178,10 @@ SNAKEHEAD_INLINE T& stamp_field(T& f, FieldOrder<N>& order, int i)
 template <class O, class C, class B, class T>
 void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int bit)
 {
-    store(o->*m, std::move(v));
+    if constexpr (detail::is_member_ref<T>)
+        store(o->*m, v.get());
+    else
+        store(o->*m, std::move(v));
     const Locked hold(o);
     std::uint64_t& w = detail::set_word(o->*bits, bit);
     store(w, w | detail::set_mask(bit));
@@ -2480,9 +2528,9 @@ public:
     T* const* begin() const { return items_.begin(); }
     T* const* end() const { return items_.end(); }
 
-    void set(std::size_t i, T* p) { items_[i] = stored(this, p); }
-    void push_back(T* p) { items_.push_back(shaded(p)); }
-    void insert(std::size_t i, T* p) { items_.insert(items_.begin() + i, shaded(p)); }
+    void set(std::size_t i, T* p) { items_.in_place(i) = stored(this, p); }
+    void push_back(T* p) { items_.push_back(detail::only_shaded(p)); }
+    void insert(std::size_t i, T* p) { items_.insert(items_.begin() + i, detail::only_shaded(p)); }
     void erase(std::size_t i) { items_.erase(items_.begin() + i); }
     // The first element that is p, or -1.
     std::ptrdiff_t index_of(const T* p) const

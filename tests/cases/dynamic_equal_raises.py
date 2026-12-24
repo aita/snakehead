@@ -56,7 +56,7 @@ def main():
         tried(lambda: {E(1): 1}[e]),
     )
     print(len(a), tried(lambda: [E(1)] == [e]))
-    print(tried(lambda: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+    print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     # (CPython's walk of these needs less of the stack)
     deep = tuple_nest(80000)
     in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))

@@ -113,35 +113,35 @@ l 1216 1219
 f 1167 1221 126 numbers
 1224 134 def unpacking() -> None:
 1229 135 x, y = Vec(1.5, 2.5)
-1271 136 print(x, y)
-1273 137 body = Body(Vec(3.0, 4.0))
-1276 138 bx, by = body.pos * 2.0
-1316 139 print(bx, by)
-1318 140 x, y = Vec(y, x)
-1348 141 print(x, y)
-1352 142 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1391 143 print(px * py, end=" ")
-1395 144 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-1445 145 row = Row()
-1447 146 a, b, c = row
-1492 147 print(a.row, b.row, c.row)
-1494 148 first, *rest = row
-1533 149 print(first.col, len(rest))
-1541 150 for n in (2, 5):
-1548 151 row.resize(n)
-1553 152 try:
-1556 153 a, b, c = row
-l 1554 1596
-1598 155 print("ValueError:", e)
-l 1597 1599
-1600 152 try:
-1604 156 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 1225 1692 134 unpacking
-1695 159 def main() -> None:
-1700 160 arithmetic()
-1703 161 in_place()
-1705 162 equality()
-1707 163 numbers()
-1709 164 unpacking()
-1711 165 tracks()
-f 1696 1713 159 main
+1274 136 print(x, y)
+1276 137 body = Body(Vec(3.0, 4.0))
+1279 138 bx, by = body.pos * 2.0
+1319 139 print(bx, by)
+1321 140 x, y = Vec(y, x)
+1351 141 print(x, y)
+1355 142 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1394 143 print(px * py, end=" ")
+1398 144 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+1448 145 row = Row()
+1450 146 a, b, c = row
+1495 147 print(a.row, b.row, c.row)
+1497 148 first, *rest = row
+1583 149 print(first.col, len(rest))
+1591 150 for n in (2, 5):
+1598 151 row.resize(n)
+1603 152 try:
+1606 153 a, b, c = row
+l 1604 1646
+1648 155 print("ValueError:", e)
+l 1647 1649
+1650 152 try:
+1654 156 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 1225 1839 134 unpacking
+1842 159 def main() -> None:
+1847 160 arithmetic()
+1850 161 in_place()
+1852 162 equality()
+1854 163 numbers()
+1856 164 unpacking()
+1858 165 tracks()
+f 1843 1860 159 main

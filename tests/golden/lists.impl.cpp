@@ -78,9 +78,10 @@ void main()
     ys.sort(false);
     snakehead::shadow::safe_point();
     snakehead::print(ys, xs.slice(1, 4), xs.slice(0, 2),
-                     xs.slice(-3, std::int64_t{9223372036854775807}),
-                     xs.slice(2, std::int64_t{9223372036854775807}), xs.slice(5, 1),
-                     xs.slice(0, std::int64_t{9223372036854775807}));
+                     xs.slice(-3, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(5, 1),
+                     xs.slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<4>(snk_roots_, ys);
     snakehead::shadow::safe_point();
     ys.reverse();

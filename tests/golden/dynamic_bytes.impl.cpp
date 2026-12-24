@@ -712,6 +712,7 @@ void run(snakehead::Any b)
                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}),
                                                             snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(3))}),
                                                             snakehead::box(snakehead::Int(5)),
+                                                            snakehead::box(3.5),
                                                             snakehead::box(snakehead::str("ab")),
                                                             snakehead::Any(),
                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}),

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "builtins.hpp"
+#include "array.hpp"
 #include "bytes.hpp"
 #include "any.hpp"
 #include "bigint.hpp"
