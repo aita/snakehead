@@ -3886,7 +3886,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return dict_method(self, name, args, n);
     if (is_set(self))
         return set_method(self, name, args, n);
-    if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self))
+    if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         not_yet(std::string("a method of a '") + type_name(self) + "'");
     attribute_error(self, name);
 }
@@ -5100,13 +5100,13 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const RangeObj* rg = range_obj(x[0]);
             return Any::of_int(name == "start" ? rg->start : name == "stop" ? rg->stop : rg->step);
         }
-        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]))
+        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]) || (is_func(x[0]) && !name.starts_with("__")))
             attribute_error(x[0], name);
         not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
             return Any();
-        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
+        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
             attribute_error(x[0], name);
         not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
     case Op::Call: {
