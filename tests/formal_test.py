@@ -439,10 +439,10 @@ def relations_corpus(snakehead: Path, exe: Path, corpus: list[Path], jobs: int, 
 
 def relations_control(exe: Path, update: bool) -> int:
     """Every claim of tests/formal/relations.py made narrower by one, at the low end and at the high one: those the walk
-    proves all the same are the ones that hold so."""
+    proves all the same are the ones that hold so. With every function said to change no length, it proves nothing."""
     f = ROOT / "tests" / "formal" / "relations.py"
     got = ""
-    for options in ([], ["--narrower", "low"], ["--narrower", "high"], ["--extras"]):
+    for options in ([], ["--narrower", "low"], ["--narrower", "high"], ["--extras"], ["--keep-all"]):
         for mode in MODES.values():
             r = formal(exe, "relations", f, None, *options, *mode)
             if r.returncode != 0:

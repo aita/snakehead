@@ -11,6 +11,9 @@ let usage =
                  then each it does not prove
   relations --narrower low|high FILE
                  the control of that: each claim narrower by one at that end, and those the walk still proves
+  relations --keep-all FILE
+                 the control of its calls: with every function said to leave each length as it was, nothing is
+                 proven where one may not
   relations --extras FILE
                  the indexes the compiler left checked, and those the walk proves
   narrow FILE    the control of the check of the ints' ranges: how many of them it refuses when they
@@ -59,6 +62,7 @@ let parse_opts args =
     | "--lend-all" :: rest -> Formal.Bridge.lend_all := true; go rest
     | "--wrong-yield" :: rest -> Formal.Bridge.wrong_yield := true; go rest
     | "--narrower" :: ("low" | "high" as e) :: rest -> Formal.Relations_bridge.(ends := if e = "low" then Low_by_one else High_by_one); go rest
+    | "--keep-all" :: rest -> Formal.Relations_bridge.keep_all := true; go rest
     | "--extras" :: rest -> Formal.Relations_bridge.extras := true; go rest
     | "--opt" :: rest -> o.opt <- true; go rest
     | "--no-bigint" :: rest -> o.int_size <- Some Syntax.Int_mode.Native; go rest
