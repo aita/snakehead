@@ -372,25 +372,25 @@ file threads_struct_array.cppm threads_struct_array.py
 file threads_struct_array.impl.cpp threads_struct_array.py
 28 11 def work(k: int) -> None:
 32 12 word = 0x01010101 * k
-39 13 for _ in range(3000):
-43 14 struct.pack_into("<II", SHARED, 8, word, word)
-62 15 a, b = struct.unpack_from("<II", SHARED, 8)
-77 16 for x in (a, b):
-80 17 if x % 0x01010101 != 0:
-81 18 BAD.append(x)
-86 19 struct.pack_into("<I", SHARED, 4 * k, k)
-f 29 102 11 work
-105 22 def main() -> None:
-109 23 ts = [threading.Thread(target=work, args=(k,)) for k in range(4, 8)]
-127 24 for t in ts:
-129 25 t.start()
-131 26 for t in ts:
-133 27 t.join()
-136 28 print(BAD, SHARED[4:], len(SHARED))
-f 106 139 22 main
-142 3 import struct
-150 7 SHARED = array("I", [0] * 8)
-154 8 BAD: list[int] = []
-157 31 main()
-f 143 158 1 <module>
-162 3 import struct
+38 13 for _ in range(3000):
+42 14 struct.pack_into("<II", SHARED, 8, word, word)
+81 15 a, b = struct.unpack_from("<II", SHARED, 8)
+102 16 for x in (a, b):
+105 17 if x % 0x01010101 != 0:
+106 18 BAD.append(x)
+111 19 struct.pack_into("<I", SHARED, 4 * k, k)
+f 29 144 11 work
+147 22 def main() -> None:
+151 23 ts = [threading.Thread(target=work, args=(k,)) for k in range(4, 8)]
+169 24 for t in ts:
+171 25 t.start()
+173 26 for t in ts:
+175 27 t.join()
+178 28 print(BAD, SHARED[4:], len(SHARED))
+f 148 181 22 main
+184 3 import struct
+192 7 SHARED = array("I", [0] * 8)
+196 8 BAD: list[int] = []
+199 31 main()
+f 185 200 1 <module>
+204 3 import struct

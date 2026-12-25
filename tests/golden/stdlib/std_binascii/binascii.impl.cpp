@@ -214,7 +214,7 @@ bytes b2a_base64(bytes data, bool newline)
     std::int64_t n = py::len(data).value();
     std::int64_t whole = n - py::mod64(n, 3);
     Int v;  SNK_KEEP(v);
-    for (std::int64_t i = 0; i < whole; i = py::range_step(i, 3, whole)) {
+    for (std::int64_t i = 0; i < whole; i += 3) {
         // L104: v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
         std::int64_t tmp_1 = py::lshift64(data.unchecked(i).value(), 16);
         Int item_1{};

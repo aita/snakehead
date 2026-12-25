@@ -1586,8 +1586,8 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
 {
     SNK_LIB_FRAME(void);
 
-    std::uint64_t lo_digits_room = 0;
     std::uint64_t hi_digits_room = 0;
+    std::uint64_t lo_digits_room = 0;
     Int here = source->tell();
     Int lo = 0;
     Int hi = ::snk::re::_constants::MAXREPEAT;

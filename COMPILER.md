@@ -113,6 +113,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
 | Self-hosting: the files a part of the checker is tested with | built | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
+| One grammar for two parsers: polypact | in part: the compiler in Python has it | [docs/design/parser-generator.md](docs/design/parser-generator.md) |
 | The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
 | snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
@@ -128,7 +129,9 @@ experiment (made to measure, not a part of a release); dropped.
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits | built in part | [docs/design/types-module.md](docs/design/types-module.md) |
 | Protocols of special methods as bounds of type parameters | built in part | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
-| `memoryview`, and a str's UTF-8 as one: a proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
+| `memoryview` and `mmap`: files and arrays in place (built); `Span` (proposed) | built in part | [docs/design/span.md](docs/design/span.md) |
+| Programs where speed is the point: spans, unchecked code, parallel loops, SIMD, GPU kernels | built in part | [docs/design/performance.md](docs/design/performance.md) |
+| A str's UTF-8 as a `memoryview`: an earlier proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | `utf8_view`: a str read as its UTF-8 bytes (recommended: not now) | proposed | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
 
 ## Titles inside a section

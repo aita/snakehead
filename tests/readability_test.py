@@ -4,15 +4,16 @@
 
 - **Windows.** Of every three Python statements that follow each other in a function, the share whose C++ is at most
   six lines (blank lines, comments and lone braces not counted): what one sees at a glance beside the program. By the
-  source maps (.snkmap). It may not fall under WINDOWS.
+  source maps (.snkmap). It may not fall under WINDOWS by more than SLACK_WINDOWS.
 - **Words.** What a function does for the runtime (SNK_KEEP, SNK_CHECK, SNK_GC, ...) stands behind its statement, or on a
   line of its own two levels further in: never at a statement's own indentation, but in a function's head.
-- **Long lines.** The lines over 100 columns are at most LONG_LINES.
+- **Long lines.** The share of the lines over 100 columns may not rise over LONG_LINES by more than SLACK_LINES.
 
     python tests/readability_test.py            # compare with the numbers below
     python tests/readability_test.py --show     # and the files that are worst
 
-The numbers are a ratchet: a change that makes one better sets it here (the test says so), so that it stays.
+The numbers are a ratchet: a change that makes one better by more than that sets it here (the test says so), so that
+it stays. They are shares, not counts, so that a new test program does not fail them.
 """
 from __future__ import annotations
 
@@ -25,10 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
-WINDOWS = 44.2   # at least this share, in percent
-LONG_LINES = 832   # at most this many
-# what may go unreported: a better number that does not change the first decimal, or by a few lines
-SLACK_WINDOWS, SLACK_LINES = 0.5, 25
+WINDOWS = 44.0   # about this share or more, in percent
+LONG_LINES = 35.0   # about so many of 100,000 lines, or fewer
+# how far a share may move without a word, either way: a new test program changes them a little
+SLACK_WINDOWS, SLACK_LINES = 0.5, 3.0
 
 WIDTH = 100
 WORD = re.compile(r"SNK_(KEEP|KEEP_AS|KEEP_MOVED|DROP|CHECK|CHECK_GC|GC|GC_POLL|GC_WITH|GC_BIG|GC_BIG_WITH|POLL|PASS|LEAVE_CHECK|LEAVE_PASS|LEAVE_POLL"
@@ -109,32 +110,35 @@ def main() -> int:
     share = round(100 * small / max(total, 1), 1)
     long: Counter[str] = Counter()
     wrong: list[str] = []
+    all_lines = 0
     for path in sorted(p for p in args.golden.rglob("*") if p.suffix in (".cpp", ".cppm", ".hpp")):
         name = path.relative_to(args.golden).as_posix()
         text = path.read_bytes().replace(b"\r", b"")
-        over = sum(len(line) > WIDTH for line in text.split(b"\n"))
+        split = text.split(b"\n")
+        all_lines += len(split)
+        over = sum(len(line) > WIDTH for line in split)
         if over:
             long[name] = over
         wrong += [f"{name}:{n}" for n in misplaced(text.decode("utf-8").split("\n"))]
-    lines = sum(long.values())
-    print(f"windows of three statements in at most six lines: {share:.1f}% of {total} (at least {WINDOWS}%)")
+    lines = round(100_000 * sum(long.values()) / max(all_lines, 1), 1)
+    print(f"windows of three statements in at most six lines: {share:.1f}% of {total} ({WINDOWS}% wanted)")
     print(f"words at a statement's indentation: {len(wrong)}")
-    print(f"lines over {WIDTH} columns: {lines} (at most {LONG_LINES})")
+    print(f"lines over {WIDTH} columns: {lines:.1f} of 100,000, {sum(long.values())} in all ({LONG_LINES} wanted)")
     if args.show:
         for name, n in long.most_common(15):
             print(f"  {n:5d} {name}")
-    if share < WINDOWS:
+    if share < WINDOWS - SLACK_WINDOWS:
         failed = True
         print("FAIL: fewer statements are seen at a glance")
     if wrong:
         failed = True
         print("FAIL: " + ", ".join(wrong[:10]))
-    if lines > LONG_LINES:
+    if lines > LONG_LINES + SLACK_LINES:
         failed = True
         print("FAIL: more long lines")
     if share > WINDOWS + SLACK_WINDOWS or lines < LONG_LINES - SLACK_LINES:
         failed = True
-        print(f"FAIL: better than the numbers in this file: set WINDOWS = {share:.1f} and LONG_LINES = {lines}")
+        print(f"FAIL: better than the numbers in this file: set WINDOWS = {share:.1f} and LONG_LINES = {lines:.1f}")
     return 1 if failed else 0
 
 

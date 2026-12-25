@@ -471,7 +471,7 @@ void main()
     list<Int> comp_23;  SNK_KEEP(comp_23);
     for (std::int64_t elt_23 = -1; elt_23 < n; ) {  SNK_GC_POLL(70);
         const std::int64_t elt_end_1_3 = py::range_block_end(elt_23, n, 4);
-        for (; elt_23 < elt_end_1_3; elt_23 = py::range_step(elt_23, 4, elt_end_1_3)) {  SNK_GC();
+        for (; elt_23 < elt_end_1_3; elt_23 += 4) {  SNK_GC();
             comp_23.append(py::small(elt_23));
         }
     }

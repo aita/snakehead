@@ -244,6 +244,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/callable_objects_kinds.py::Dbl.__call__": FUNCTION_VALUES,
     "tests/cases/class_slots.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/class_slots.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/memoryview_bytes.py::error": OBJECT_PARAMETER,
+    "tests/cases/memoryview_cast.py::error": OBJECT_PARAMETER,
+    "tests/cases/struct_memoryview.py::error": OBJECT_PARAMETER,
+    "tests/cases/std_mmap.py::error": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
@@ -1970,6 +1974,15 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exhausted_bools.py::none_first": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
+    'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
+    'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',
+    'tests/cases/module_forms.py::C.__exit__': 'a method that only a with statement calls is not inferred',
+    'tests/cases/module_forms.py::C.run': 'a method called through a Protocol needs its result',
+    'tests/cases/module_forms.py::first': 'xs: inferred list[int], written t.Sequence[T]; result: inferred int, written T',
+    'tests/cases/module_forms.py::apply': 'the hints name a type by its module (collections.abc.Callable), and a list is taken for an Iterable',
+    'tests/cases/module_forms.py::go': "r: inferred C, written R (a Protocol); m: inferred str, written t.Literal['t.a', 'b']",
+    'tests/cases/str_join_tuple.py::listed': VARARGS,
+    'tests/cases/str_join_tuple.py::joined': 'a tuple of any length is not inferred',
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

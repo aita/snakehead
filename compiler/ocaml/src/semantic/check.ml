@@ -1020,7 +1020,7 @@ and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
   (* what nothing else may assign between the reads: a constant, or a local no other function and
      no thread has *)
   let rec settled (y : expr) = match y.e with
-    | Local v -> not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+    | Local v -> own_local fs v
     | Field _ -> false
     | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> settled z
     | _ -> plain_read y in
@@ -1248,6 +1248,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
+  | TClass c, A.Slice (lo, hi, st) when Bytes_check.is_view v.ty -> dunder fs loc v c "_part" (view_bounds lo hi st i.loc) ~order:[ 0; 1; 2 ]
+  | TClass c, _ when Bytes_check.is_view v.ty && not (is_slice_object fs i) -> dunder fs loc v c "_item" [ i ] ~order:[ 0; 1 ]
   | TClass c, A.Slice _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | (TStr | TList _ | TTupleOf _ | TBytes | TByteArray), _ when is_slice_object fs i ->
     let pre, part = sliced_by fs loc v i in
@@ -1284,7 +1286,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
       let k = Int64.to_int k in
       let k = if k < 0 then k + n else k in
       if k < 0 || k >= n then error i.loc "tuple index out of range";
-      tuple_item loc v k
+      let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
+      (match Struct_expand.item hold loc v k with Some x -> x | None -> tuple_item loc v k)
     | None -> (
       (* an index known only when it runs: the items must be of one type *)
       match ts with
@@ -1318,6 +1321,14 @@ and slice_object fs (i : A.expr) name owner =
     let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) i.loc in
     construct fs i.loc c [ bound lo; bound hi; bound st ] []
   | _ -> error i.loc "a slice of a %s: its %s takes no slice (its parameter would be annotated `slice`, or `int | slice`)" owner name
+
+(* The bounds of a memoryview's slice, None where one is left out: _part's and _put_part's *)
+and view_bounds lo hi st loc =
+  (match st with
+   | Some (s : A.expr) when s.desc <> A.Constant A.None_ -> error s.loc "a slice of a memoryview with a step is not supported (CPython gives a view of every k-th item)"
+   | _ -> ());
+  let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) loc in
+  [ bound lo; bound hi ]
 
 (* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
    slice's bounds for its length, and v[a:b:c] of those *)
@@ -3517,6 +3528,13 @@ and compare_checked fs loc ops xs =
     let x = as_union fs loc u x in
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (Bytes_check.is_view x.ty && Bytes_check.is_byte_seq y.ty) || (Bytes_check.is_byte_seq x.ty && Bytes_check.is_view y.ty) ->
+    (* a memoryview and a bytes or a bytearray, by their items (a released view is equal to none); a bytearray on the
+       left compares the bytes, as CPython's does *)
+    let view, other, name, order = if Bytes_check.is_view x.ty then (x, y, "_same_bytes", [ 0; 1 ]) else (y, x, "_same_as_left", [ 1; 0 ]) in
+    let c = match view.ty with TClass c -> c | _ -> assert false in
+    let same = dunder_of fs loc view c name [ (other.loc, other) ] ~order in
+    if op = A.Eq then same else mk (Not same) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -3809,7 +3827,11 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (hinted_var p.pvar) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
-    else expect_ty a.loc ~target:p.pty (std_arg p.pty a) in
+    else
+      let x = std_arg p.pty a in
+      (* (every parameter `data` of a standard module takes what holds bytes: what they are at the call) *)
+      let x = if floats && p.pty = TBytes && p.pname = "data" then Bytes_check.as_bytes x else x in
+      expect_ty a.loc ~target:p.pty x in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
   let npos = List.length positional in
@@ -4944,6 +4966,10 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
 
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
+(* A local that no other function and no thread assigns: read twice, it gives the same *)
+and own_local fs (v : var) =
+  not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+
 and module_var fs (v : var) =
   v.vglobal <> None
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
@@ -6953,7 +6979,7 @@ and struct_call fs loc home name layout args (kws : A.keyword list) =
       | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
     | _ -> error loc "internal error: stdlib/struct.py has no %s" f in
   let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
-  Struct_expand.expand { call; hold } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
+  Struct_expand.expand { call; hold; own = own_local fs } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
 
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
@@ -7167,7 +7193,8 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name (("bytes" | "bytearray") as n) when attr = "maketrans" && builtin_name fs n && not (dynamic_now ()) ->
     Bytes_check.maketrans (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
-    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) loc
+    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) ~own:(own_local fs)
+      (fun what x -> let v, s = hold_hidden fs loc ("bytes_" ^ what) loc x in (mk (Local v) v.vty loc, s)) loc
       (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)
       (List.map (fun (k : A.keyword) -> if k.arg = Some "bytes" then { k with value = ints_source fs k.value } else k) kws)
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
@@ -7180,6 +7207,8 @@ and ints_source fs (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
     let v = A.mk (A.Name Hidden.elt) e.loc in
     { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  (* (a memoryview gives its bytes, which are not its items where it is cast) *)
+  | _ when Dunders.may_iterate ~builtin:(builtin_name fs) e && Bytes_check.is_view (check_expr fs e).ty -> e
   | _ -> as_list_arg fs e
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -7761,6 +7790,12 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod ~method_:true loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
+    if kws = [] && List.mem attr [ "readinto"; "readinto1" ] && Stdmods.is_std_module m.mcls.cmod
+       && (match args with [ { desc = A.Starred _; _ } ] -> false | [ a ] -> Bytes_check.is_view (check_expr fs a).ty | _ -> false) then
+      (* f.readinto(v) of a memoryview: into a bytearray of its length, then through the view *)
+      let v = check_expr fs (List.hd args) in
+      dunder fs loc v (match v.ty with TClass c -> c | _ -> assert false) "_filled_by" [ f ] ~order:[ 1; 0 ]
+    else
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
     let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~iters ~recv:b fs loc params args kws in
@@ -8068,7 +8103,9 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     | TDict (_, v), "pop", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("pop_or_none", [ k ])
     | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny && not (Builtins.pointer_reference v) -> (attr, [ k; A.mk (A.Constant A.None_) loc ])
     | _ -> (attr, args) in
-  let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
+  (* (a tuple written out, ",".join((a, b)): the strs in order, as a list's) *)
+  let joined (a : A.expr) = match a.desc with A.Tuple xs -> { a with desc = A.List xs } | _ -> as_list_arg fs a in
+  let xs = if t = TStr && attr = "join" then List.map joined args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method ~loc t attr (List.length xs) with
   | None when (match t with TList (TClass c) -> is_frame_summary c | _ -> false) && List.mem attr [ "format"; "format_frame_summary" ] ->
@@ -8097,6 +8134,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
         let x = if t = TStr && attr = "join" then (match x.ty with
             | TDictView _ -> view_list x
+            | TTupleOf TStr -> as_seq x
             | TStr -> call_rt_ (method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ]
             | _ -> x) else x in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
@@ -9908,6 +9946,9 @@ and find_fields menv (c : cls) ~reader =
               | _ -> ());
           check_slots c);
       Hashtbl.remove mctx.in_progress c.cname;
+      (* a field its body declares that a base's __init__ makes: the base's *)
+      if List.exists (fun (f : field) -> f.fdefault = None && Decl.declared_above c f) c.fields then
+        c.fields <- List.filter (fun f -> not (Decl.declared_above c f)) c.fields;
       Implicit.note_done c;
       c.fields_done <- true
     end
@@ -11008,6 +11049,11 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   let ty = ann_ty fs.menv ann in
   let written = written_ann ann in
   match (target.desc, value) with
+  (* `x: T` alone: the variable's type; what assigns it comes later (a read before that is Defassign's error) *)
+  | A.Name n, None ->
+    let var = declare_var fs loc n ty in
+    if written then note_var var;
+    []
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
@@ -13866,6 +13912,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t when Cdata_check.is_cdata t ->
     one (ExprStmt (Cdata_check.store_slice (fun ?expected a -> check_expr fs ?expected a) loc l lo hi st value))
+  | TClass c when Bytes_check.is_view l.ty ->
+    one (ExprStmt (dunder fs loc l c "_put_part" (view_bounds lo hi st loc @ [ value ]) ~order:[ 3; 0; 1; 2 ]))
   | TClass c when Dunders.find l.ty "__setitem__" <> None ->
     one (ExprStmt (dunder fs loc l c "__setitem__" [ A.mk (A.Slice (lo, hi, st)) loc; value ] ~order:[ 2; 0; 1 ]))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
@@ -13888,7 +13936,8 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* o[k] = v: v first, then o, then k *)
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    one (ExprStmt (dunder fs loc d c "__setitem__" [ kx; value ] ~order:[ 2; 0; 1 ]))
+    let name = if Bytes_check.is_view d.ty && not (is_slice_object fs kx) then "_put" else "__setitem__" in
+    one (ExprStmt (dunder fs loc d c name [ kx; value ] ~order:[ 2; 0; 1 ]))
   | A.Subscript (dv, _) when Dunders.find (check_expr fs dv).ty "__getitem__" <> None ->
     error loc "%s has no __setitem__ (CPython raises TypeError)" (ty_name (check_expr fs dv).ty)
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TList _ | TByteArray -> is_slice_object fs kx | _ -> false) ->

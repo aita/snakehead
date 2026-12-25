@@ -1043,9 +1043,13 @@ Each is tested against a mock host first (`tests/hosts`).
   2. Speed that needs no new analysis of the program: `memoryview`, `mmap` and words of bytes ([docs/design/memoryview.md](docs/design/memoryview.md)); an operation of two machine ints done in 64 bits with an overflow test, and in more only where that fails ([docs/design/program-ranges.md](docs/design/program-ranges.md)); an ordinary class whose objects are never changed after they are made, nor compared by identity, held by value as a frozen dataclass is.
   3. Loading while a program runs.
   4. The VM: its exceptions made faster, then its JIT on by default on x86-64 Linux.
-  5. Inline caches for the operations on `Any` in compiled code.
-  6. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
-  7. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
+  5. **A program compiled to C++ holds the VM and loads bytecode** (decided, 2026-12-25; [docs/design/loading.md](docs/design/loading.md), section 1):
+     - the VM on the desktop's collector as well as on the mini collector, which boards keep;
+     - compiled code and the VM in one program: the lists, strs and ints are the runtime's in both already, an `Any` is converted at the border, and a loaded module, which is dynamic code, uses the program's objects through it. One form of `Any` for both is a question of speed, for later;
+     - then `importlib.import_module` in a compiled program.
+  6. Inline caches for the operations on `Any` in compiled code.
+  7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
+  8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
   - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
 - **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; and the VM's JIT on arm64 and macOS.
 - **0.4 where there is room: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.
@@ -1057,7 +1061,7 @@ Each is tested against a mock host first (`tests/hosts`).
   - Loading: a C library chosen at run time (`ffi.dlopen`), a module as bytecode (`importlib.import_module`, verified at load), and a compiled module in a development build. The standard library as shared libraries stays after 0.4.
   - Tests against the release build: test code runs on the VM and calls the functions and classes that were compiled to C++ with `--release`, so that changing a test needs no C++ build and what is tested is the optimised code.
   - **[Proposed]** How. The build records what the VM may call, on 0.3's record of the program's classes for a host; a function that is called only from tests is kept by naming it, and that the build differs from the shipped one there is said in the documentation. A generic function or class is callable for the types the build holds, and any other is an error that names them. The command, `snakehead test --native`.
-- **0.4: the VM's JIT on by default on x86-64 Linux** (decided, 2026-12-25; it is a build option in 0.3: [docs/design/jit.md](docs/design/jit.md), section 7). In this order:
+- **0.4: the VM's JIT on by default on x86-64 Linux** (decided, 2026-12-25; **1 and 2 are built**: [docs/design/jit.md](docs/design/jit.md)). In this order:
   1. Nothing gets slower by it: generators, exceptions, str building and big ints no slower than interpreted, and the interpreter of a VM with the JIT as fast as that of one without.
   2. More than one thread, and the code of functions that are defined anew is freed (the REPL).
   3. In 0.5: arm64 (Linux, macOS), then macOS's rules for memory that code is made in. Windows comes after these. Where code may not be made at run time (microcontrollers, iOS, browsers) the VM interprets, as now.

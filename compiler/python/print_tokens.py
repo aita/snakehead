@@ -43,7 +43,7 @@ def show_parts(parts: list[Part], out: list[str]) -> None:
         match p:
             case Literal(text):
                 out.append(f"text {text.hex()}")
-            case FieldPart(tokens, conversion, spec):
+            case FieldPart(tokens, _, conversion, spec):
                 out.append(f"field {conversion} (")
                 show_tokens(tokens, out)
                 if spec is not None:

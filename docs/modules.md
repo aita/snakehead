@@ -20,6 +20,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   are), the first that has the module winning. A module from another directory is named in
   tracebacks and the source map by its path from the program's directory (`../shared/m.py`);
   `tests/modules/shelf` finds `tests/modules/shared/measures.py` so, and CPython on PYTHONPATH.
+- **`import typing as t`**, and `dataclasses`, `enum`, `types` and `collections.abc` (`from collections import abc` too), at
+  a module's top (`tests/cases/module_forms.py`): their names stand for something when compiling, and these modules are
+  no values. `Syntax.Module_forms` imports what the module reads of one (`t.Optional`) by its own name, before the
+  passes that look for the names. So a module that has another `Optional` where `t.Optional` is read is rejected
+  ("give the other one another name"), and so is a read of the module itself (`print(t)`). In dynamic code these modules
+  are values.
 - **`from m import *`** binds what m's `__all__` lists, or else every name of m that does not
   start with `_`: its definitions and what its own imports bind (also `from typing import
   Final` there, repeated in the importing module). A name the star import binds that the module

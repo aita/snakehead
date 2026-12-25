@@ -53,8 +53,10 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
    clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
    Emscripten (whose wasm-ld is lld already).
    [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
-   [small]: a release build is optimised for size before speed (--size=small). *)
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool }
+   [small]: a release build is optimised for size before speed (--size=small).
+   [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
+   baseline, which every machine of the target runs. *)
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; cpu : string option }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -65,6 +67,7 @@ let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else
 (* The build directory of this toolchain and profile (under -o): the two profiles keep separate
    caches, so switching between them throws neither away; so does a release build for size. *)
 let dir_name t = t.name ^ "-" ^ profile_name t.profile ^ (if t.small && t.profile = Release then "-small" else "")
+  ^ (match t.cpu with Some c when t.profile = Release -> "-" ^ c | _ -> "")
 
 (* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
    platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
@@ -84,6 +87,18 @@ let wants_lld t =
 let optimise t =
   if not t.small then (match t.kind with Clang _ | Gcc _ -> "-O3" | Emscripten _ | Msvc _ -> "-O2") else match t.kind with Gcc _ -> "-Os" | Clang _ | Emscripten _ | Msvc _ -> "-Oz"
 
+(* The options for the processor [cpu], a name of the compiler's own (x86-64-v3, native, znver4). MSVC knows
+   levels of x86-64 only. Floats give the same results: -ffp-contract=off keeps a * b + c two operations. *)
+let cpu_flags t =
+  match (t.cpu, t.kind, t.profile) with
+  | None, _, _ | _, _, Dev -> []
+  | Some c, (Clang _ | Gcc _), Release -> [ "-march=" ^ c ]
+  | Some "x86-64-v2", Msvc _, Release -> []
+  | Some "x86-64-v3", Msvc _, Release -> [ "/arch:AVX2" ]
+  | Some "x86-64-v4", Msvc _, Release -> [ "/arch:AVX512" ]
+  | Some _, Msvc _, Release -> failwith "--cpu with MSVC takes x86-64-v2, x86-64-v3 or x86-64-v4 (or baseline)"
+  | Some _, Emscripten _, Release -> failwith "--cpu is of machine code: WebAssembly has no processors to choose from"
+
 (* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
 let opt_flags ?(engine = false) t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
@@ -93,9 +108,9 @@ let opt_flags ?(engine = false) t =
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
-  | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ]
+  | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ] @ cpu_flags t
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _ | Emscripten _), Release -> optimise t :: (if lto t then [ "-flto=thin" ] else [])
+  | (Clang _ | Gcc _ | Emscripten _), Release -> (optimise t :: cpu_flags t) @ (if lto t then [ "-flto=thin" ] else [])
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -275,7 +290,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; cpu = None }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -291,7 +306,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; cpu = None }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -304,7 +319,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; cpu = None }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -349,7 +364,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; cpu = None }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -635,6 +650,10 @@ let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with 
 
 (* [t] with a release build for size (--size=small, build(size="small")). *)
 let with_small t = { t with small = true }
+
+(* [t] with release builds for the processor [cpu] (--cpu, build(cpu=...)); "baseline": for any *)
+let valid_cpu c = c <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' | '_' | '.' | '+' -> true | _ -> false) c
+let with_cpu cpu t = { t with cpu = (if cpu = "baseline" then None else Some cpu) }
 
 (* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
 let manifest_file exe = Filename.remove_extension exe ^ ".manifest"

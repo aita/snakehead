@@ -347,7 +347,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
 - **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
   CPython's errors (`snakehead::int_to_bytes`). `int.from_bytes(b, byteorder="big", *, signed=False)` of a
-  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`).
+  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`). Of a slice
+  `b[i : i + n]` of a bytes, `n` 1 to 8 and the order a constant, it is one read of the word where the bytes are all there
+  (`Bytes_check.word`; a test that goes where it is proven: design/hir-opt.md), and the call as written elsewhere.
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
@@ -425,9 +427,24 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
+**memoryview** of a `bytes`, a `bytearray`, an `mmap` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
+[design/span.md](design/span.md), section 3).
+- Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
+  `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.
+  Results and messages are CPython 3.14's (`tests/cases/memoryview_bytes.py`).
+- Taken where a bytes-like object is: `bytes(v)`, `ba += v`, `ba[a:b] = v`, `b.find(v)`, `int.from_bytes(v)`. That copies the bytes of a
+  bytearray's view.
+- A view of a bytearray follows it when it is resized, where CPython raises `BufferError` ([differences.md](differences.md)).
+- `cast` between bytes and ints of a size (`b B h H i I l L q Q n N`), in one dimension: `v[i]` is an `int`. A view of floats, characters or bools
+  raises `NotImplementedError` (`tests/cases/memoryview_cast.py`).
+- `struct`'s `unpack`, `unpack_from` and `pack_into`: of a view of a `bytes` in place, of a bytearray's view the format's bytes are copied first
+  (`tests/cases/struct_memoryview.py`).
+- A file's `write()` and `readinto()`, `os.write`, `os.pwrite`, `Path.write_bytes`, and the data of `hashlib`, `zlib`, `gzip`, `bz2`, `lzma` and
+  `binascii`: a `bytearray` or a view is taken where a `bytes` is, and copied at the call (`tests/cases/io_memoryview.py`).
+- Not yet: a slice with a step, a view of an `array.array`, `iter_unpack`, and dynamic code.
+
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
-  lends a bytearray's bytes to C without a copy);
+- the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);
 - the other error handlers, codecs other than the three (above);
 - a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
   bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be

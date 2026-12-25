@@ -236,6 +236,14 @@ a host with a build of its own that includes a generated header needs the option
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
+- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
+  build that may use every instruction of the processor NAME, in a directory of its own
+  (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
+  `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
+  `-v4`. Without it a build runs on every machine of its target, and loops are vectorised for that
+  one's instructions (SSE2 on x86-64). The results are the same, floats included (no `a * b + c` becomes one operation).
+  On a processor without those instructions the program is stopped by the system: `--cpu native` is for a
+  program that stays where it was built. The dev profile does not change.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -371,7 +379,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
   `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
-  [build.md](build.md), "The register VM's options".
+  [build.md](build.md), "The register VM's options". On x86-64 Linux shvm compiles hot functions to machine
+  code as it runs (`SNAKEHEAD_VM_JIT=off`: it interprets); that needs a clang when shvm is built.
 - On QEMU's Cortex-M3 under FreeRTOS:
 
   ```bash

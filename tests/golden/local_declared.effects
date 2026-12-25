@@ -1,0 +1,7 @@
+pick: may raise ValueError; noalloc
+first: noraise; may allocate: line 21 makes an int that has no range (`x` is an element of plain int), which may be a big int, which allocates
+words: noraise; may allocate: line 32 allocates a list
+closure: noraise; may allocate: line 46 makes a function value, which allocates
+$init: may raise ValueError; may allocate: line 54 allocates a list
+$start: may raise ValueError; may allocate: line 54 calls $init, which allocates a list (line 54)
+add (line 46): noraise; may allocate: line 48 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates

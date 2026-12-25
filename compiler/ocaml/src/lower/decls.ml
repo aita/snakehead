@@ -1026,7 +1026,9 @@ let dc_init_method (c : cls) =
      (the class attribute serves), so where it has a set bit it is left unset, its member already
      holding the default (lower_class_), and vars() leaves it out until something assigns it *)
   let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) in
-  let set (f : field) = if assigned f || bit_field c f.fname = None then [ set f ] else [] in
+  (* (nor a field that only an ordinary class above declares, `x: T` in its body) *)
+  let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
+  let set (f : field) = if own f && (assigned f || bit_field c f.fname = None) then [ set f ] else [] in
   (* an object that records the order its fields are first set in: the dataclass's fields' order,
      as CPython's generated __init__ assigns them (Semantic.Unset) *)
   let order = match List.filter_map (fun (f : field) -> if assigned f then Semantic.Unset.order_index c f.fname else None) (dc_fields c) with

@@ -43,10 +43,8 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
             SNK_ROOTS(buf, bad, lock, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) a, (Int) b, (Int) c, (Int) d, (bytearray) part_struct_buffer,
-                    (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
-                    (std::tuple<Int, Int, Int, Int>) values_2, (Int) tmp_5, (Int) tmp_6,
-                    (Int) tmp_7, (std::tuple<Int, Int, Int, Int>) values_1);
+                    (Int) a, (Int) b, (Int) c, (Int) d, (std::tuple<Int, Int, Int, Int>) values_2,
+                    (std::tuple<Int, Int, Int, Int>) values_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -61,19 +59,21 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
             SNK_TRY {
                 // L14: a, b, c, d = REC.unpack_from(buf, 56)
                 bytearray part_struct_buffer = py::structs::snapshot(buf);
-                        SNK_KEEP(part_struct_buffer);
-                std::int64_t part_struct_offset = 56;
-                Int part_struct_at = ::snk::struct_::_start(py::len(part_struct_buffer),
-                        py::small(part_struct_offset), 8);  SNK_KEEP(part_struct_at); SNK_CHECK(14);
+                std::int64_t part_struct_at;
+                if (0 <= 56 && 0 <= py::len(part_struct_buffer).value() - 8 - 56) {
+                    part_struct_at = 56;
+                } else {
+                    // L14: REC.unpack_from(buf, 56)
+                    Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer), 56, 8);
+                            SNK_CHECK(14);
+                    part_struct_at = static_cast<std::int64_t>(
+                            _start_1.low_bits() & 281474976710655ULL);
+                }
                 // L14: REC.unpack_from(buf, 56)
                 Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
-                        SNK_KEEP(tmp_1);
                 Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
-                        SNK_KEEP(tmp_2);
                 Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);
-                        SNK_KEEP(tmp_3);
                 Int tmp_4 = py::structs::read_uint(part_struct_buffer, part_struct_at + 6, 2, true);
-                        SNK_DROP(part_struct_buffer);
                 std::tuple<Int, Int, Int, Int> part_struct_struct =
                         std::tuple<Int, Int, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4};
                 std::tuple<Int, Int, Int, Int> values_2 = part_struct_struct;  SNK_KEEP(values_2);
@@ -105,20 +105,24 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                 SNK_TRY {
                     // L14: a, b, c, d = REC.unpack_from(buf, 56)
                     bytearray part_struct_buffer = py::structs::snapshot(buf);
-                            SNK_KEEP(part_struct_buffer);
-                    std::int64_t part_struct_offset = 56;
-                    Int part_struct_at = ::snk::struct_::_start(py::len(part_struct_buffer),
-                            py::small(part_struct_offset), 8);
-                            SNK_KEEP(part_struct_at); SNK_CHECK(14);
+                    std::int64_t part_struct_at;
+                    if (0 <= 56 && 0 <= py::len(part_struct_buffer).value() - 8 - 56) {
+                        part_struct_at = 56;
+                    } else {
+                        // L14: REC.unpack_from(buf, 56)
+                        Int _start_2 = ::snk::struct_::_start(py::len(part_struct_buffer), 56, 8);
+                                SNK_CHECK(14);
+                        part_struct_at = static_cast<std::int64_t>(
+                                _start_2.low_bits() & 281474976710655ULL);
+                    }
                     // L14: REC.unpack_from(buf, 56)
                     Int tmp_5 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
-                            SNK_KEEP(tmp_5);
                     Int tmp_6 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2,
-                            true);  SNK_KEEP(tmp_6);
+                            true);
                     Int tmp_7 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2,
-                            true);  SNK_KEEP(tmp_7);
+                            true);
                     Int tmp_8 = py::structs::read_uint(part_struct_buffer, part_struct_at + 6, 2,
-                            true);  SNK_DROP(part_struct_buffer);
+                            true);
                     std::tuple<Int, Int, Int, Int> part_struct_struct =
                             std::tuple<Int, Int, Int, Int>{tmp_5, tmp_6, tmp_7, tmp_8};
                     std::tuple<Int, Int, Int, Int> values_1 = part_struct_struct;
@@ -187,8 +191,7 @@ void main()
             (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1,
             (::snk::threading::Thread*) thread_2, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
-            (bytearray) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2,
-            (Int) tmp_3, (Int) tmp_4);
+            (bytearray) part_struct_buffer);
 
     bytearray buf = bytearray::of_view(py::bytes_literal<"\007">() * 64);  SNK_KEEP(buf); SNK_GC();
     list<Int> bad;  SNK_KEEP(bad);
@@ -231,17 +234,20 @@ void main()
     Int snk_u = py::len(buf);  SNK_KEEP(snk_u);
     bytearray part_struct_buffer = py::structs::snapshot(buf);
             SNK_KEEP(part_struct_buffer); SNK_DROP(buf); SNK_GC();
-    Int part_struct_at = ::snk::struct_::_start(py::len(part_struct_buffer), 0, 8);
-            SNK_KEEP(part_struct_at); SNK_CHECK(38);
+    std::int64_t part_struct_at;
+    if (0 <= 0 && 0 <= py::len(part_struct_buffer).value() - 8 - 0) {
+        part_struct_at = 0;
+    } else {
+        // L38: REC.unpack_from(buf))
+        Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer), 0, 8);  SNK_CHECK(38);
+        part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
+    }
     // L38: REC.unpack_from(buf))
     Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
-            SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
-            SNK_KEEP(tmp_2); SNK_GC();
     Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);
-            SNK_KEEP(tmp_3); SNK_GC();
     Int tmp_4 = py::structs::read_uint(part_struct_buffer, part_struct_at + 6, 2, true);
-            SNK_KEEP(tmp_4); SNK_DROP(part_struct_buffer); SNK_GC();
+            SNK_DROP(part_struct_buffer);
     std::tuple<Int, Int, Int, Int> part_struct_struct =
             std::tuple<Int, Int, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4};
     py::print(snk_u, bad, part_struct_struct);  SNK_DROP(bad); SNK_CHECK_GC(38);

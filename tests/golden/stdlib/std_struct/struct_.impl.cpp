@@ -975,7 +975,7 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
-            (Any) value, (Int) whole, (bytes) _char_2);
+            (Any) value, (bytes) _char_2);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     std::int64_t length = py::len(out_).value();
@@ -1083,7 +1083,7 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
                             Int _as_int_1 = struct_::_as_int(value);  SNK_CHECK(409);
                             Int whole = struct_::_int(_as_int_1, code, size,
-                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                                    py::text_has("bhilqn", code));  SNK_CHECK(409);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
                             py::structs::write_int(out_, py::own::add<2>(at, k_big_1 * size), size,
                                     little, whole);
@@ -1119,7 +1119,7 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
                             Int _as_int_2 = struct_::_as_int(value);  SNK_CHECK(409);
                             Int whole = struct_::_int(_as_int_2, code, size,
-                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                                    py::text_has("bhilqn", code));  SNK_CHECK(409);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
                             py::structs::write_int(out_, py::own::add<2>(at, py::small(k) * size),
                                     size, little, whole);
